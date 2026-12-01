@@ -21,4 +21,6 @@ struct S_000392B0_Block {
     int w;                   /* 0x358 */
     int h;                   /* 0x35C */
     int d;                   /* 0x360 */
+    char pad364[8];
+    int f36C;
 };
