@@ -4,6 +4,8 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern char D_002764F0[];
 extern char D_00276310[];
 extern char D_0027CEF0[];
@@ -47,7 +49,7 @@ extern char D_0027D0E8[];
 int __stdcall func_0018C890(int);
 
 struct VehicleV4 {
-    u32 x, y, z, w;
+    float x, y, z, w;
 };
 
 struct VehicleAIOwner {
@@ -196,7 +198,7 @@ struct VehicleAI {
 };
 
 /* trigger item of func_000B2930's target list (flag at +0x3e0) */
-struct S_000B2930_Item { char pad0[0x3e0]; u8 f3E0; VehicleV4 *func_00011E30(VehicleV4 *out); };
+struct S_000B2930_Item { char pad0[0x3e0]; u8 f3E0; VehicleV4 *func_00011E30(VehicleV4 *out); VehicleV4 func_00011E30(); };
 void *func_00011E30(S_000B2930_Item *self);
 extern float D_0027CE50;
 extern float D_0027CE40;
@@ -457,74 +459,73 @@ struct C_000B2530 {
     undefined4 func_000B2530(void);
 };
 
+#pragma optimize("a", on)
 void VehicleAI::func_000B2930(void)
 {
-    float v[4];
-    float nearv;
-    float dx, dy, dz, sq, d;
-    float range, thr, dot;
-    VehicleV4 t;
-    float *pout, *pin;
-    int i;
-
-    v[0] = D_002A2DC4[0];
-    v[1] = D_002A2DC4[1];
-    v[2] = D_002A2DC4[2];
-    v[3] = D_002A2DC4[3];
-    nearv = 10000.0f;
-    for (i = 0; i < D_002B9120->f578; i++) {
-        if (*(volatile char *)&((S_000B2930_Item *)D_002B9120->f57C[i])->f3E0 != 0) {
-            *(VehicleV4 *)v = *((S_000B2930_Item *)D_002B9120->f57C[i])->func_00011E30(&t);
-            dx = v[0] - this->f7C;
-            dy = v[1] - this->f80;
-            dz = v[2] - this->f84;
-            sq = dx * dx + dy * dy + dz * dz;
-            d = AsmSqrtF(sq);
-            if (d > D_00275544 && d < nearv) {
-                nearv = d;
-            }
+    VehicleV4 v, temp;
+    float nearest = 10000.0f;
+    float threshold, distance, range;
+    v = *(VehicleV4 *)D_002A2DC4;
+    for (int i = 0; i < D_002B9120->f578; ++i) {
+        if (((S_000B2930_Item *)((volatile S_000B2630_Game *)D_002B9120)->f57C[i])->f3E0 != 0) {
+            VehicleV4 result;
+            VehicleV4 *source = ((S_000B2930_Item *)((volatile S_000B2630_Game *)D_002B9120)->f57C[i])->func_00011E30(&result);
+            const int *bits = (const int *)source;
+            int xb = bits[0], yb = bits[1];
+            _ReadWriteBarrier();
+            ((int *)&v)[0] = xb;
+            int zb = bits[2];
+            ((int *)&v)[1] = yb;
+            int wb = bits[3];
+            ((int *)&v)[2] = zb;
+            float dx = v.x - f7C;
+            ((int *)&v)[3] = wb;
+            float dy = v.y - f80;
+            float dz = v.z - f84;
+            distance = AsmSqrtF(dx*dx + dy*dy + dz*dz);
+            if (distance > 0.0f && distance < nearest)
+                nearest = distance;
         }
     }
-    if (*(float *)((char *)this + 0x64) < D_00278C48) {
-        range = *(volatile float *)((char *)D_002B9134 + 0x24) * D_002755E8;
-        thr = 0.7f;
+    float *limit;
+    if (*(float *)pad64 < 0.25f) {
+        limit = &D_002B9134->f24;
+        range = *limit * 0.5f;
+        threshold = 0.7f;
     } else {
-        range = *(volatile float *)((char *)D_002B9134 + 0x24);
-        thr = 0.2f;
+        limit = &D_002B9134->f24;
+        range = *limit;
+        threshold = 0.2f;
     }
-    if (nearv < range) {
-        pin = &v[0];
-        pout = &v[0];
-        pout[2] = pin[2] - this->f84,
-        pout[1] = pin[1] - this->f80,
-        pout[0] = pin[0] - this->f7C,
-        pout[3] = 1.0f;
-        AsmVec3Normalize(pout, pin);
-        *(VehicleV4 *)&t = *(VehicleV4 *)this->f3C->f458;
-        {
-            float *n = (float *)&t;
-            dot = n[1] * pout[1] + n[0] * pout[0] + n[2] * pout[2];
-        }
-        if (dot >= thr) {
-            this->f2AB = 1;
-            this->f68 = 0;
+    if (nearest < range) {
+        float *p = (float *)&v;
+        float z = p[2] - f84;
+        float y = p[1] - f80;
+        float x = p[0] - f7C;
+        p[3] = 1.0f;
+        p[0] = x;
+        p[1] = y;
+        p[2] = z;
+        AsmVec3Normalize((float *)&v, (float *)&v);
+        temp = *(VehicleV4 *)f3C->f458;
+        float *n = (float *)&temp;
+        float dot = n[2]*p[2] + (n[0]*p[0] + n[1]*p[1]);
+        if (dot >= threshold) {
+            f2AB = 1;
+            f68 = 0;
             SetState(0x5a);
             return;
         }
-    } else if (!(D_00275544 < thr)) {
-        if (nearv <= *(volatile float *)((char *)D_002B9134 + 0x24) + D_00275548) {
-            return;
-        }
+    } else if (!(0.0f < threshold) && !(*limit + 1.0f < nearest)) {
+        return;
     }
-    this->f2AB = 0;
-    if (this->f2AA == 0) {
-        this->f68 = 0x3f800000;
-        if (this->f5C) {
-            SetState(0);
-        }
+    f2AB = 0;
+    if (f2AA == 0) {
+        f68 = 0x3f800000;
+        SetState(0);
     }
 }
-
+#pragma optimize("", on)
 void VehicleAI::func_000B2C20(int a, int b)
 {
     if (f54 >= 0 && f54 < D_002B9134->f3C) {

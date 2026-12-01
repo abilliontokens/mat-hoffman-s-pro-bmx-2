@@ -2,6 +2,8 @@
 #include "common.h"
 #include "ghidra.h"
 #include <math.h>
+#include "asm_helpers.h"
+extern float D_00275460;
 
 void *func_001E8A44(int size);
 
@@ -45,7 +47,7 @@ struct V4W_0012F0F0 {
 };
 
 struct V4C_0012F0F0 : V4_0012FCF0 {
-V4C_0012F0F0(f32 a, f32 b, f32 c, f32 d) { x = a; y = b; z = c; w = d; }
+    V4C_0012F0F0(f32 a, f32 b, f32 c, f32 d) { x = a; y = b; z = c; w = d; }
     V4C_0012F0F0 operator*(f32 s) const { return V4C_0012F0F0(x * s, y * s, z * s, 1.0f); }
     V4C_0012F0F0 operator+(const V4C_0012F0F0 &b) const { return V4C_0012F0F0(x + b.x, y + b.y, z + b.z, 1.0f); }
 };
@@ -118,7 +120,7 @@ struct C_CarProceduralExtended {
     S_0012F518 *f518;
     S_0012F518 *f51C;
     void func_0012F600(f32 param_1, int param_2);
-    V4_0012FCF0 func_0012F0F0(f32 t);
+    V4C_0012F0F0 func_0012F0F0(f32 t);
     void func_0012E5A0(f32 u, f32 *a, f32 *b, f32 *c, f32 *d);
     int func_0012FCF0(u32 param_1, f32 param_2);
     void func_0012FBF0(int param_1);
@@ -252,7 +254,7 @@ struct C_0012FE30 {
 };
 
 
-V4_0012FCF0 C_CarProceduralExtended::func_0012F0F0(f32 t)
+V4C_0012F0F0 C_CarProceduralExtended::func_0012F0F0(f32 t)
 {
     S_0012F518 *ar = f518;
     f32 r;
@@ -264,13 +266,13 @@ V4_0012FCF0 C_CarProceduralExtended::func_0012F0F0(f32 t)
         r += x;
     }
     if (ar->count > 0) {
+        S_0012F0F0_Key *keys;
         S_0012F0F0_Key *k0;
         S_0012F0F0_Key *k1;
         f32 u;
         f32 h00, h01, h10;
         u32 j;
         u32 cur;
-        V4_0012FCF0 out;
 
         r *= f4C0;
         for (j = f4B8 + 1; j < f518->count; j++) {
@@ -284,13 +286,15 @@ V4_0012FCF0 C_CarProceduralExtended::func_0012F0F0(f32 t)
             j--;
         }
         k0 = &((S_0012F0F0_Key *)ar->arr)[f4B8];
-        k1 = &((S_0012F0F0_Key *)ar->arr)[j];
+        u32 offset = j * sizeof(S_0012F0F0_Key);
+        k1 = (S_0012F0F0_Key *)((char *)ar->arr + offset);
         u = (r - k0->time) / (k1->time - k0->time);
         func_0012E5A0(u, &h00, &h01, &h10, &t);
         ar = f518;
         cur = f4B8;
-        k1 = &((S_0012F0F0_Key *)ar->arr)[j];
-        k0 = &((S_0012F0F0_Key *)ar->arr)[cur];
+        keys = (S_0012F0F0_Key *)ar->arr;
+        k1 = (S_0012F0F0_Key *)((char *)keys + offset);
+        k0 = &keys[cur];
         const V4C_0012F0F0 &P0 = (const V4C_0012F0F0 &)k0->pos;
         const V4C_0012F0F0 &P1 = (const V4C_0012F0F0 &)k1->pos;
         V4C_0012F0F0 d1(P1.x - P0.x, P1.y - P0.y, P1.z - P0.z, 1.0f);
@@ -310,15 +314,12 @@ V4_0012FCF0 C_CarProceduralExtended::func_0012F0F0(f32 t)
             V4C_0012F0F0 p(k1[1].pos.x - P1.x, k1[1].pos.y - P1.y, k1[1].pos.z - P1.z, 1.0f);
             t1 = (p + d1) * k;
         }
-        out = ((P0 * h00 + P1 * h01) + (const V4C_0012F0F0 &)t0 * h10) + (const V4C_0012F0F0 &)t1 * t;
-        return out;
+        return ((P0 * h00 + P1 * h01) + (const V4C_0012F0F0 &)t0 * h10) + (const V4C_0012F0F0 &)t1 * t;
     }
-    return D_002A4130;
+    return (const V4C_0012F0F0 &)D_002A4130;
 }
 
-C_0012F460::C_0012F460()
-{
-}
+C_0012F460::C_0012F460() { f8.x=f8.y=f8.z=0; f8.w=1.0f; f18.x=f18.y=f18.z=0; f18.w=1.0f; }
 
 void C_CarProceduralExtended::func_0012F600(f32 param_1, int param_2)
 {
@@ -334,48 +335,49 @@ void C_CarProceduralExtended::func_0012F600(f32 param_1, int param_2)
 
 f32 C_0012F670::func_0012F670(f32 a, f32 b)
 {
-    C_0012F670 * volatile self = this;
-    S_12F670_Spline *ar = self->f518;
-    f32 r;
-    u32 j;
-
-    r = a * self->f4C0;
-    j = self->idx + 1;
-    if (j < ar->count) {
-        do {
-            if (r <= ar->keys[j].time) {
-                break;
-            }
-            self->idx++;
-            j++;
-        } while (j < self->f518->count);
+    float r=a*f4C0;
+    unsigned j=idx+1;
+    for(;j<f518->count;j++) {
+        if(!(r>f518->keys[j].time)) break;
+        idx++;
     }
-    while (self->idx != 0 && r < ar->keys[self->idx].time) {
-        self->idx--;
-        j--;
-    }
-    if (b > D_00275544) {
-        S_0012F0F0_Key *keys = ar->keys;
-        u32 cur = self->idx;
-        S_0012F0F0_Key *k0 = &keys[cur];
-        S_0012F0F0_Key *k1 = &keys[j];
-        f32 f = (b - k0->time) / (k1->time - k0->time) * k0->f4;
-        u32 e = cur;
-        while (!(f >= b)) {
-            e--;
-            if ((int)e < 0) {
-                e += ar->count;
-            }
-            f += keys[e].f4;
+    while(idx>0 && r<f518->keys[idx].time) { idx--; j--; }
+    if(b>D_00275544) {
+        S_12F670_Spline *ar=f518;
+        S_0012F0F0_Key *keys=ar->keys;
+        S_0012F0F0_Key *k0=&keys[idx];
+        float f=(r-k0->time)/(keys[j].time-k0->time)*k0->f4;
+        j=idx;
+        while(f<b) {
+            j--;
+            if((int)j<0) j+=ar->count;
+            f+=keys[j].f4;
         }
-        k0 = &keys[e];
-        if (k0->f4 == D_00275544) {
-            return D_00275544;
+        k0=&keys[j];
+        if(k0->f4!=D_00275544) {
+            S_0012F0F0_Key *k1=&keys[(j+1)%ar->count];
+            return (k0->time+(f-b)/k0->f4*(k1->time-k0->time))*f4C4;
         }
-        k1 = &keys[(e + 1) % ar->count];
-        return (k0->time + (f - b) / k0->f4 * (k1->time - k0->time)) * self->f4C4;
+    } else {
+        S_0012F0F0_Key *keys=f518->keys;
+        S_0012F0F0_Key *k1=&keys[j];
+        S_0012F0F0_Key *k0=&keys[idx];
+        float f=(k1->time-r)/(k1->time-k0->time)*k0->f4;
+        j=idx;
+        float distance=AsmAbsF(b);
+        while(f<distance) {
+            j=(j+1)%f518->count;
+            f+=f518->keys[j].f4;
+        }
+        S_12F670_Spline *ar=f518;
+        keys=ar->keys;
+        k0=&keys[j];
+        if(k0->f4!=D_00275544) {
+            k1=&keys[(j+1)%ar->count];
+            return (k1->time+(1.0f-(f+b)/k0->f4)*(k1->time-k0->time))*f4C4;
+        }
     }
-    return b * self->f4C4;
+    return D_00275544;
 }
 
 void C_CarProceduralExtended::func_0012FBF0(int param_1)

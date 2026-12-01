@@ -780,17 +780,17 @@ void C_0005C3A0::func_0005C3A0(int param_1)
   int iVar4;
   undefined4 *puVar5;
   undefined4 *puVar6;
-  volatile int local_18;
-  volatile int local_a;
+  int local_18;
+  int local_a;
   undefined4 *local_14;
-  undefined4 * volatile local_10;
+  undefined4 *local_10;
   int local_c;
   int local_8;
   int end;
   
   if ((param_1 >= -1) && (param_1 <= 10)) {
     if (param_1 == -1) {
-      param_1 = 0;
+      memset(&param_1, 0, sizeof(param_1));
       end = 10;
     }
     else {
@@ -820,30 +820,32 @@ void C_0005C3A0::func_0005C3A0(int param_1)
         iVar1 = 0;
         do {
           if (iVar1 == 0) {
-            *(undefined4 *)(local_a + -0x20 + in_ECX) = 1;
+            int offset = *(volatile int *)&local_a;
+            *(volatile undefined4 *)(offset + in_ECX - 0x20) = 1;
           }
           else {
-            *(undefined4 *)(in_ECX + (local_18 + -8 + iVar1) * 4) = 0;
+            *(volatile undefined4 *)(in_ECX + 4 * ((*(volatile int *)&local_18) - (8 - iVar1))) = 0;
           }
           iVar1 = iVar1 + 1;
         } while (iVar1 < 8);
         iVar1 = 0;
         do {
           if (iVar1 == 0) {
-            *(undefined4 *)(local_a + in_ECX) = 1;
+            *(undefined4 *)((*(volatile int *)&local_a) + in_ECX) = 1;
           }
           else {
-            *(undefined4 *)(in_ECX + (local_18 + iVar1) * 4) = 0;
+            *(undefined4 *)(in_ECX + ((*(volatile int *)&local_18) + iVar1) * 4) = 0;
           }
           iVar1 = iVar1 + 1;
         } while (iVar1 < 3);
         iVar1 = 0;
         do {
           if (iVar1 == 0) {
-            *(undefined4 *)(local_a + 0xc + in_ECX) = 1;
+            *(undefined4 *)((*(volatile int *)&local_a) + 0xc + in_ECX) = 1;
           }
           else {
-            *(undefined4 *)(in_ECX + (local_18 + 3 + iVar1) * 4) = 0;
+            int index = (*(volatile int *)&local_18) + iVar1 + 3;
+            ((volatile undefined4 *)in_ECX)[index] = 0;
           }
           iVar1 = iVar1 + 1;
         } while (iVar1 < 8);
@@ -854,7 +856,7 @@ void C_0005C3A0::func_0005C3A0(int param_1)
           puVar5 = local_14;
           do {
             iVar4 = 8;
-            puVar2 = local_10;
+            puVar2 = (*(undefined4 * volatile *)&local_10);
             puVar3 = puVar5;
             do {
               *puVar3 = 0;
@@ -888,15 +890,10 @@ void C_0005C3A0::func_0005C3A0(int param_1)
           puVar5 = puVar5 + 100;
         } while (iVar1 != 0);
         {
-          int c = local_18;
-          undefined4 *b = local_10;
-          int a = local_a;
-          a += 0x1f98;
-          b += 0x7e6;
+          local_a += 0x1f98;
+          local_10 += 0x7e6;
+          local_18 += 0x7e6;
           puVar6 += 0x7e6;
-          local_10 = b;
-          local_a = a;
-          local_18 = c + 0x7e6;
           --local_8;
         }
       } while (local_8 != 0);

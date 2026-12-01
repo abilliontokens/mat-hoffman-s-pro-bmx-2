@@ -445,7 +445,6 @@ void C_001C0110::func_001C01B0(void)
 }
 
 void *func_001E83E8(void *, unsigned int);
-void *func_001E8A44(unsigned int);
 void C_001C05F0::func_001C01E0(char *text)
 {
     if (unk68) {
@@ -459,30 +458,29 @@ void C_001C05F0::func_001C01E0(char *text)
     unk170 = 0;
     int index = -1;
     char *end = text + strlen(text);
-    if (end) {
-        char *next;
-        do {
-            next = func_001E9260(text, 0x40);
-            if (!next) next = end;
-            unk170++;
-            index++;
-            unk68 = (S_001C05F0_Item **)func_001E83E8(unk68, unk170 * 4);
-            S_001C05F0_Item *item = (S_001C05F0_Item *)func_001E8A44(0x184);
-            if (item) item = item->func_001B12C0(1);
-            else item = 0;
-            unk68[index] = item;
-            unk68[index]->func_001B13A0((char *)this + 0x70, (char *)this + 0xF0, 0, next-text);
-            func_001577A0(unk68[index], -1);
-            unk68[index]->func_001B17D0(text);
-            unk68[index]->func_001B1AB0(unk194, 0);
-            unk68[index]->func_001B1BF0(*(int *)((char *)this+0x198));
-            unk68[index]->func_001B19A0(unk178);
-            unk68[index]->func_001B2270(unk184);
-            if (unk190) unk68[index]->func_001B19C0(unk188, unk18C + unk190 * index, 0);
-            else unk68[index]->func_001B19C0(unk188, unk18C + (int)(unk68[index]->unk28->func_0018C210() * unk17C * index), 0);
-            unk68[index]->func_001B1860(0, -1.0f, 255, 1.0f, 0, 0, -1.0f, 255, 1.0f, 0, 0, 0, 0);
-            text = next + 1;
-        } while (next != end);
+    char *start = text;
+    char *next = 0;
+    while (next != end) {
+        next = func_001E9260(start, 0x40);
+        if (!next) next = end;
+        unk170++;
+        index++;
+        unk68 = (S_001C05F0_Item **)func_001E83E8(unk68, unk170 * 4);
+        S_001C05F0_Item *item = (S_001C05F0_Item *)func_001E8A44(0x184);
+        if (item) item = item->func_001B12C0(1);
+        else item = 0;
+        unk68[index] = item;
+        unk68[index]->func_001B13A0((char *)this + 0x70, (char *)this + 0xF0, 0, next-start);
+        func_001577A0(unk68[index], -1);
+        unk68[index]->func_001B17D0(start);
+        unk68[index]->func_001B1AB0(unk194, 0);
+        unk68[index]->func_001B1BF0(*(int *)((char *)this+0x198));
+        unk68[index]->func_001B19A0(unk178);
+        unk68[index]->func_001B2270(unk184);
+        if (unk190) unk68[index]->func_001B19C0(unk188, unk18C + unk190 * index, 0);
+        else unk68[index]->func_001B19C0(unk188, unk18C + (int)(unk68[index]->unk28->func_0018C210() * unk17C * index), 0);
+        unk68[index]->func_001B1860(0, -1.0f, 255, 1.0f, 0, 0, -1.0f, 255, 1.0f, 0, 0, 0, 0);
+        start = next + 1;
     }
 }
 

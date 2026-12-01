@@ -43,7 +43,19 @@ struct C_0007A0F0_L {
             char pad4C[2];
             unsigned char f4E;
         };
+        struct {
+            char pad0f[4];
+            float x4;
+            float y8;
+        };
     };
+    void SetPos7(float x, float y) {
+        if (x4 != x || y8 != y) {
+            x4 = x;
+            y8 = y;
+            f4E |= 6;
+        }
+    }
     C_0007A0F0_L *func_001D5E90(void);
     void func_001D5FA0(int a, int b, int c, int d);
     void func_001D5FA0(int font, const char *s, int a, int b);
@@ -51,6 +63,18 @@ struct C_0007A0F0_L {
     void func_001D6190(int,int,const char *);
     float func_0018C210();
 };
+
+struct LabelPosition7 {
+    float x, y;
+    LabelPosition7(float px, float py) : x(px), y(py) {}
+};
+static __forceinline void SetLabelPosition7(C_0007A0F0_L *p, const LabelPosition7 &pos) {
+    if (p->x4 != pos.x || p->y8 != pos.y) {
+        p->x4 = pos.x;
+        p->y8 = pos.y;
+        p->f4E |= 6;
+    }
+}
 
 struct MenuSetup7 { union { int fontId; float yy; }; int count1, count2, title, key; };
 struct C_0007A0F0_Obj {
@@ -153,10 +177,14 @@ static __forceinline Button7 *CreateButton7() {
  Button7 *p=(Button7 *)func_001E8A44(0x184);
  return p ? p->func_001B12C0(1) : 0;
 }
+static __forceinline int Txt7(int off) {
+ return *(int *)((char *)D_002A8490->f2e8->f4 + off);
+}
 extern "C" int func_001ADCC0(void *,int,const char *,void *,void *);
 extern "C" void func_00160C20(int *,int);
 extern char D_002A5FA8[],D_002A5870[],D_00275678[],D_00275630[];
-extern const float D_002784FC,D_002779FC,D_00275800,D_00278AE8,D_00278F68,D_002756C8,D_00278F64,D_00278D40,D_00278F60;
+const float D_002784FC = 16.0f;
+extern const float D_002779FC,D_00275800,D_00278AE8,D_00278F68,D_002756C8,D_00278F64,D_00278D40,D_00278F60;
 extern char D_00278600[];
 extern char D_00278FC4[];
 extern char D_00278FB8[];
@@ -342,9 +370,8 @@ void *BmxObjectivesMenu::func_0007A0F0(int a)
     w[0x1f0/4]=(int)CreateSprite7();
     ((C_0007A0F0_W *)w[0x1f0/4])->func_001D5810((int)D_00278FC4,0x41a00000,0x42c00000,0);
     { C_0007A0F0_W *p=((C_0007A0F0_W *)w[0x1f0/4]); if(p->w[0x34/4]!=0x40000000) { p->w[0x34/4]=0x40000000; p->f58|=1; } }
-    wid=CreateSprite7();
-    w[0x1f4/4]=(int)wid; wid->func_001D5810(D_00278FB8,0.0f,-D_002784FC,0);
-
+    w[0x1f4/4]=(int)CreateSprite7();
+    ((C_0007A0F0_W *)w[0x1f4/4])->func_001D5810(D_00278FB8,0.0f,-D_002784FC,0);
     { C_0007A0F0_W *p=((C_0007A0F0_W *)w[0x1f4/4]); if(p->w[0x28/4]!=0x43800000) { p->w[0x28/4]=0x43800000; p->f58|=1; } }
     { C_0007A0F0_W *p=((C_0007A0F0_W *)w[0x1f4/4]); if(p->w[0x2c/4]!=0x43800000) { p->w[0x2c/4]=0x43800000; p->f58|=1; } }
     SetSpriteUV7(((C_0007A0F0_W *)w[0x1f4/4]),0.0f,640.0f,D_002784FC,D_002784FC+448.0f);
@@ -364,12 +391,11 @@ void *BmxObjectivesMenu::func_0007A0F0(int a)
     ((C_0007A0F0_W *)w[0x138/4])->func_001D5810((int)D_00278FAC,0,0,0);
     w[0x1b0/4]=(int)CreateSprite7();
     ((C_0007A0F0_W *)w[0x1b0/4])->func_001D5810((int)D_00278F8C,0,0,0);
-    wid=CreateSprite7();
-    w[0x1fc/4]=(int)wid; wid->func_001D5810(D_00278F7C,0.0f,-D_002784FC,0);
-
+    w[0x1fc/4]=(int)CreateSprite7();
+    ((C_0007A0F0_W *)w[0x1fc/4])->func_001D5810(D_00278F7C,0.0f,-D_002784FC,0);
     { C_0007A0F0_W *p=((C_0007A0F0_W *)w[0x1fc/4]); if(p->w[0x28/4]!=0x43000000) { p->w[0x28/4]=0x43000000; p->f58|=1; } }
     { C_0007A0F0_W *p=((C_0007A0F0_W *)w[0x1fc/4]); if(p->w[0x2c/4]!=0x43000000) { p->w[0x2c/4]=0x43000000; p->f58|=1; } }
-    SetSpriteUV7(((C_0007A0F0_W *)w[0x1fc/4]),0.0f,640.0f,D_002784FC,D_002784FC+448.0f);
+    SetSpriteUV7B(((C_0007A0F0_W *)w[0x1fc/4]),0.0f,640.0f,D_002784FC,D_002784FC+448.0f);
     w[0x1f8/4]=(int)CreateSprite7();
     ((C_0007A0F0_W *)w[0x1f8/4])->func_001D5810((int)D_00278F6C,0,0,0);
     { C_0007A0F0_W *p=((C_0007A0F0_W *)w[0x1f8/4]); if(p->w[0x28/4]!=0x44200000) { p->w[0x28/4]=0x44200000; p->f58|=1; } }
@@ -379,11 +405,11 @@ void *BmxObjectivesMenu::func_0007A0F0(int a)
     func_00061B80();
     func_001ADCC0(&D_002A60B0,0x104,D_00275678,D_002A5870,D_002A5FA8);
     w[0x2ac/4]=(int)CreateLabel7();
-    { C_0007A0F0_Root *r=D_002A8490;
-      ((C_0007A0F0_L *)w[0x2ac/4])->func_001D6190(font,
-      *(int *)(*(char **)((char *)r+0x2e0)+4)==0 ?
-      *(int *)((char *)r->f2e8->f4+0xfc0) :
-      *(int *)((char *)r->f2e8->f4+0xac8),D_00278690); }
+    if (*(int *)(*(char **)((char *)D_002A8490+0x2e0)+4)==0) {
+        ((C_0007A0F0_L *)w[0x2ac/4])->func_001D6190(font,*(int *)((char *)D_002A8490->f2e8->f4+0xfc0),D_00278690);
+    } else {
+        ((C_0007A0F0_L *)w[0x2ac/4])->func_001D6190(font,*(int *)((char *)D_002A8490->f2e8->f4+0xac8),D_00278690);
+    }
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2ac/4]); if(p->f4!=0x43a00000 || p->f8!=0x42ea0000) { p->f4=0x43a00000; p->f8=0x42ea0000; p->f4E|=6; } }
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2ac/4]); unsigned c=p->f48; if(c!=0xffcccccc) { p->f4E|=8; p->f48=(c&0xffcccccc)|0xcccccc; } }
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2ac/4]); if(p->f44!=D_0028F5E0) { p->f44=D_0028F5E0; p->f4E|=6; } }
@@ -498,16 +524,15 @@ void *BmxObjectivesMenu::func_0007A0F0(int a)
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2a8/4]); if(p->f4!=0x43a00000 || p->f8!=0x42ea0000) { p->f4=0x43a00000; p->f8=0x42ea0000; p->f4E|=6; } }
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2a8/4]); unsigned c=p->f48; if(c!=0xffcccccc) { p->f4E|=8; p->f48=(c&0xffcccccc)|0xcccccc; } }
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2a8/4]); if(p->f44!=D_0028F5E0) { p->f44=D_0028F5E0; p->f4E|=6; } }
-    for(counter=0;counter<5;++counter) { float f;
+    for(counter=0;counter<5;++counter) {
     w[0x2c8/4+counter]=(int)CreateLabel7();
     ((C_0007A0F0_L *)w[0x2c8/4+counter])->func_001D5FA0(font,(int)D_00278690,45,0);
-    f=(float)counter;
-    { float y=((C_0007A0F0_L *)font)->func_0018C210()*f+D_00278D40; C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2c8/4+counter]); if(p->f4!=0x43a00000 || *(float *)&p->f8!=y) { p->f4=0x43a00000; *(float *)&p->f8=y; p->f4E|=6; } }
+    SetLabelPosition7((C_0007A0F0_L *)w[0x2c8/4+counter], LabelPosition7(320.0f, counter*((C_0007A0F0_L *)font)->func_0018C210()+D_00278D40));
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2c8/4+counter]); unsigned c=p->f48; if(c!=0xffcccccc) { p->f4E|=8; p->f48=(c&0xffcccccc)|0xcccccc; } }
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2c8/4+counter]); if(p->f44!=D_0028F5E0) { p->f44=D_0028F5E0; p->f4E|=6; } }
     w[0x2dc/4+counter]=(int)CreateLabel7();
     ((C_0007A0F0_L *)w[0x2dc/4+counter])->func_001D5FA0(font,(int)D_00278690,45,0);
-    { float y=((C_0007A0F0_L *)font)->func_0018C210()*f+D_00278F60; C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2dc/4+counter]); if(p->f4!=0x43a00000 || *(float *)&p->f8!=y) { p->f4=0x43a00000; *(float *)&p->f8=y; p->f4E|=6; } }
+    SetLabelPosition7((C_0007A0F0_L *)w[0x2dc/4+counter], LabelPosition7(320.0f, counter*((C_0007A0F0_L *)font)->func_0018C210()+D_00278F60));
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2dc/4+counter]); unsigned c=p->f48; if(c!=0xffcccccc) { p->f4E|=8; p->f48=(c&0xffcccccc)|0xcccccc; } }
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2dc/4+counter]); if(p->f44!=D_0028F5E0) { p->f44=D_0028F5E0; p->f4E|=6; } }
     }

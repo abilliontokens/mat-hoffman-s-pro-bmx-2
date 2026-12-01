@@ -328,7 +328,7 @@ void C_00067DA0::func_00067DA0(void)
     int besti;
     int best;
     int tie;
-    int num;
+    char num[2];
     int n;
     int i;
     int score;
@@ -382,8 +382,8 @@ void C_00067DA0::func_00067DA0(void)
         return;
     }
     for (i = 0; i < r10C->unk90; i++) {
-        func_001ADCC0_67DA0((char *)&num, 0x104, D_00277038, i + 1);
-        func_001AC330_67DA0(s3, *(char **)((char *)D_002A8490_67DA0->f2E8->f4 + 0x850), (char *)&num);
+        func_001ADCC0_67DA0(num, 0x104, D_00277038, i + 1);
+        func_001AC330_67DA0(s3, *(char **)((char *)D_002A8490_67DA0->f2E8->f4 + 0x850), num);
         arr[i]->func_0005E840(s3);
         if (D_002A8490_67DA0->f2E0->f4 == 2) {
             f114 = 1;
@@ -391,7 +391,8 @@ void C_00067DA0::func_00067DA0(void)
         if (f114) {
             scores[i] = ((Sc_67DA0 **)(*(char **)((char *)D_002A8490_67DA0->f2A4->f64 + 0x4e0) + 0x1a8))[i]->fA40;
         }
-        int s2[5] = {0, 0, 0, 0, 0};
+        int s2[5];
+        memset(s2, 0, sizeof s2);
         if (scores[i] == 0) {
             func_001ADCC0_67DA0((char *)s2, 0x104, D_00277038, scores[i]);
         } else {
@@ -423,8 +424,8 @@ void C_00067DA0::func_00067DA0(void)
         }
         {
             T_67DA0 *p = arr[i];
-            if (p->f34 != 1.0f) {
-                p->f34 = 1.0f;
+            if (*(int *)&p->f34 != 0x3f800000) {
+                *(int *)&p->f34 = 0x3f800000;
                 p->f4E |= 6;
             }
         }
@@ -456,8 +457,8 @@ void C_00067DA0::func_00067DA0(void)
     if (tie > 0) {
         strcpy(s3, *(char **)((char *)D_002A8490_67DA0->f2E8->f4 + 0xee0));
     } else {
-        func_001ADCC0_67DA0((char *)&num, 0x104, D_00277038, besti + 1);
-        func_001AC330_67DA0(s3, *(char **)((char *)D_002A8490_67DA0->f2E8->f4 + 0x858), (char *)&num);
+        func_001ADCC0_67DA0(num, 0x104, D_00277038, besti + 1);
+        func_001AC330_67DA0(s3, *(char **)((char *)D_002A8490_67DA0->f2E8->f4 + 0x858), num);
     }
     tFC->func_0005E840(s3);
     {
@@ -469,8 +470,8 @@ void C_00067DA0::func_00067DA0(void)
     }
     {
         T_67DA0 *p = tFC;
-        if (p->f34 != 1.0f) {
-            p->f34 = 1.0f;
+        if (*(int *)&p->f34 != 0x3f800000) {
+            *(int *)&p->f34 = 0x3f800000;
             p->f4E |= 6;
         }
     }

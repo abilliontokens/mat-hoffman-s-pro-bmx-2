@@ -58,7 +58,7 @@ struct S_000D1980_Mgr {
     char pad0[0x150];
     S_000D1980_Group *f150;
     char pad154[0x270 - 0x154];
-    S_000D1050_View *f270;
+    S_000D1050_View * volatile f270;
 };
 
 /* per-profile save record: two arrays of 8 flags */
@@ -137,8 +137,8 @@ struct S_000D1050_Hud {
 
 extern S_000D1050_Root *D_002A8490;
 extern S_000D1050_Hud *D_002B91AC;
-extern float D_0027DE70;
-extern float D_0027ED00;
+extern const float D_0027DE70;
+extern const float D_0027ED00;
 extern char D_002A64D0[];
 extern char D_00275678[];
 extern char D_0027ECF0[], D_0027ECE4[], D_0027ECD8[], D_0027ECCC[], D_0027ECBC[], D_0027ECB0[], D_0027ECA0[], D_0027EC94[];
@@ -150,7 +150,7 @@ struct S_000D1980_Str10 {
     char c[10];
 };
 
-extern S_000D1980_Str10 S_000D1980_Cpy;
+extern S_000D1980_Str10 D_0027ED04;
 extern int D_0027ED08;
 extern short D_0027ED0C;
 char *func_001E8920(char *dst, const char *src, int n);
@@ -318,8 +318,14 @@ void C_000D0FD0::func_000D1050()
             f2040++;
     }
     if (D_002A8490->f2E0->f4 == 0) {
-        for (i = 0; i < 8; i++)
-            f1FF0[i] = D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8)->f5EC[i] != 0;
+        int *dst = f1FF0;
+        int offset = 0x5EC - (int)f1FF0;
+        i = 8;
+        do {
+            S_000D1050_Save *save = D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8);
+            *dst = *(int *)((char *)save + (int)dst + offset) != 0;
+            ++dst;
+        } while (--i);
     }
     f1FE0 = 0;
     f203C = 0;
@@ -332,19 +338,18 @@ void C_000D0FD0::func_000D1050()
             } else if (f3E8[i] != 0) {
                 f470 = 1;
             } else if (D_002A8490->f2E0->f4 == 0) {
-                switch (i) {
+                switch ((unsigned)i) {
                 case 0:
-                    f470 = v >= D_002A8490->f2E0->f2E8 ? 4 : 0;
+                    if (v >= D_002A8490->f2E0->f2E8) f470=4; else f470=0;
                     f470 = v >= D_002A8490->f2E0->f2E0 ? 4 : 0;
                     f470 = v >= D_002A8490->f2E0->f2EC ? 4 : 0;
                     break;
                 case 3:
-                    f470 = v >= D_002A8490->f2E0->f2E4 ? 4 : 0;
+                    if (v >= D_002A8490->f2E0->f2E4) f470=4; else f470=0;
                     f470 = v >= D_002A8490->f2E0->f2F0 ? 4 : 0;
                     break;
                 case 2:
-                    f470 = v >= D_002A8490->f2E0->f2F0 ? 4 : 0;
-                case 7:
+                    if (v >= D_002A8490->f2E0->f2F0) f470=4; else f470=0;
                     if (v >= D_002A8490->f2E0->f2F8 && f2040 >= 7)
                         f470 = 4;
                     else
@@ -353,16 +358,22 @@ void C_000D0FD0::func_000D1050()
                 case 5:
                     f470 = v >= D_002A8490->f2E0->f2E4 ? 4 : 0;
                     break;
+                case 7:
+                    if (v >= D_002A8490->f2E0->f2F8 && f2040 >= 7)
+                        f470 = 4;
+                    else
+                        f470 = 0;
+                    break;
                 case 4:
-                    f470 = v >= D_002A8490->f2E0->f2E0 ? 4 : 0;
+                    if (v >= D_002A8490->f2E0->f2E0) f470=4; else f470=0;
                     f470 = v >= D_002A8490->f2E0->f2F4 ? 4 : 0;
                     break;
                 case 1:
-                    f470 = v >= D_002A8490->f2E0->f2EC ? 4 : 0;
+                    if (v >= D_002A8490->f2E0->f2EC) f470=4; else f470=0;
                     f470 = v >= D_002A8490->f2E0->f2F4 ? 4 : 0;
                     break;
                 case 6:
-                    f470 = v >= D_002A8490->f2E0->f2EC ? 4 : 0;
+                    if (v >= D_002A8490->f2E0->f2EC) f470=4; else f470=0;
                     f470 = v >= D_002A8490->f2E0->f2E0 ? 4 : 0;
                     break;
                 }
@@ -370,7 +381,7 @@ void C_000D0FD0::func_000D1050()
                 f470 = 0;
             }
         } else if (f1FF0[i] != 0) {
-            f450[i] = 3;
+            f450[i] = 1 + 2;
         } else {
             f450[i] = f3E8[i] != 0;
         }
@@ -410,9 +421,11 @@ void C_000D0FD0::func_000D1050()
         D_002A8490->f2E0->f2FC->func_00094E40(2, 100, 500);
         D_002A8490->f2E0->f2FC->func_00094E40(3, 100, 500);
     }
+    owner = *(S_000D1980_Mgr * volatile *)&owner;
+    double viewAngle = D_0027ED00 + D_0027DE70;
     owner->f270->f34 = 1;
     owner->f270->f38 = 0;
-    owner->f270->func_000BC4C0(32.0f, D_0027ED00 + D_0027DE70);
+    owner->f270->func_000BC4C0(32.0f, (float)viewAngle);
     owner->f270->func_000BC4A0(1.07f, 0.95f);
     owner->f270->func_00093280(1.0f);
     f3CC = 1;
@@ -490,30 +503,21 @@ void C_000D0FD0::func_000D1050()
 void C_000D0FD0::func_000D1980()
 {
     char buf[0x104];
-    int i;
-
     S_000D1980_Mgr *mgr = f124;
-    f1EDC = S_000D1980_Cpy;
-    i = 0;
-    for (;;) {
-        int cnt = (*mgr->f150->f3A8)->count;
-        if (i >= cnt) break;
+    int i;
+    f1EDC = D_0027ED04;
+    for (i = 0; i < (*mgr->f150->f3A8)->count; i++) {
         S_000D1980_Entry *e = (*mgr->f150->f3A8)->items[i];
         if (e != 0 && e->f4 == 1 && e->f8 != 0) {
             int len = strlen(e->f8->name);
             int lim = 0x103;
             int n = AsmMinI(lim, len);
-            func_001E8920(buf, (*(S_000D1980_Item * volatile *)&e->f8)->name, n);
+            func_001E8920(buf, e->f8->name, n);
             buf[n] = 0;
             char *dot = func_001E8AC0(buf, '.');
-            if (dot != 0) {
-                memset(dot, 0, strlen(dot));
-            }
-            if (func_001EA426(buf, (const char *)&f1EDC) == 0) {
-                f20B0 = e->f8;
-            }
+            if (dot != 0) memset(dot, 0, strlen(dot));
+            if (func_001EA426(buf, f1EDC.c) == 0) f20B0 = e->f8;
         }
-        i++;
     }
 }
 

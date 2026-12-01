@@ -70,12 +70,53 @@ extern float D_00275544;
 struct V4_0011F8E0 {
     float x, y, z, w;
     V4_0011F8E0() { x = y = z = 0; w = 1.0f; }
+    V4_0011F8E0(float x_, float y_, float z_) { w = 1.0f; x = x_; y = y_; z = z_; }
 };
+
+V4_0011F8E0 func_0001C5E0(float t, const V4_0011F8E0 &dir);
+V4_0011F8E0 func_000110E0(const V4_0011F8E0 &a, const V4_0011F8E0 &b);
+
+static __forceinline V4_0011F8E0 operator*(float s, const V4_0011F8E0 &v)
+{
+    return V4_0011F8E0(s * v.x, s * v.y, s * v.z);
+}
+
+static __forceinline V4_0011F8E0 operator+(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    return V4_0011F8E0(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+static __forceinline V4_0011F8E0 operator-(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    return V4_0011F8E0(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+static __forceinline float Length_0011F8E0(const V4_0011F8E0 &v)
+{
+    float s = v.x * v.x + v.y * v.y + v.z * v.z;
+    return AsmSqrtF(s);
+}
+
+static __forceinline float Dot_0011F8E0(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    float s = a.y * b.y + a.x * b.x;
+    return s + a.z * b.z;
+}
+
+static __forceinline float DotXY_0011F8E0(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    float s = a.x * b.x;
+    s += a.y * b.y;
+    return s + a.z * b.z;
+}
 
 extern "C" void __cdecl _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 
-void func_0011EFA0(float *out, float *in);
+static inline void func_0011EFA0(float *out, float *in)
+{
+    AsmVec3Normalize(out, in);
+}
 float *func_0001C5E0(float *out, float t, float *dir);
 float *func_000110E0(float *out, float *a, float *b);
 float *func_00011110(float *out, float *a, float *b);
@@ -180,32 +221,42 @@ static __forceinline float ClampDist_0011F8E0(float *a, float *b, float t1, floa
 float func_0011F8E0(float *p1, float *p2, float *p3, float *p4)
 {
     V4_0011F8E0 n;
-    float t1, t2, num;
-
     AsmVec3Cross(&n.x, p2, p4);
-    if (n.x * n.x + n.z * n.z + n.y * n.y != D_00275544) {
-        float a[4], b[4], c[4], d[4], e[4];
+    if (n.x * n.x + n.z * n.z + n.y * n.y != 0.0f) {
         V4_0011F8E0 m;
-
-        m.x = m.y = m.z = D_00275544;
-        m.w = 1.0f;
         AsmVec3Cross(&m.x, p2, &n.x);
         func_0011EFA0(&m.x, &m.x);
-        num = -(m.x * p3[0] + m.y * p3[1] + m.z * p3[2]);
-        num += m.y * p1[1] + m.x * p1[0];
-        num += m.z * p1[2];
-        t1 = -(num / (m.x * p2[0] + m.y * p2[1] + m.z * p2[2]));
+        float num;
+        float dot;
+        num = -DotXY_0011F8E0(m, *(V4_0011F8E0*)p3);
+        dot = m.x*p1[0]+m.y*p1[1];
+        num += dot + m.z*p1[2];
+        float t1 = -(num/(DotXY_0011F8E0(m, *(V4_0011F8E0*)p2)));
         AsmVec3Cross(&m.x, p4, &n.x);
         func_0011EFA0(&m.x, &m.x);
-        num = -(m.y * p1[1] + m.x * p1[0] + m.z * p1[2]);
-        num += m.x * p3[0] + m.y * p3[1];
-        num += m.z * p3[2];
-        t2 = -(num / (m.y * p4[1] + m.x * p4[0] + m.z * p4[2]));
-        if (t1 >= D_00275544 && t1 <= D_00275460 && t2 >= D_00275544 && t2 <= D_00275460) {
-            return func_00011170(func_00011110(e, func_000110E0(a, func_0001C5E0(b, t1, p2), p1),
-                                               func_000110E0(c, func_0001C5E0(d, t2, p4), p3)));
+        dot = m.x*p1[0]+m.y*p1[1];
+        num = -(dot + m.z*p1[2]);
+        num += DotXY_0011F8E0(m, *(V4_0011F8E0*)p3);
+        float t2 = -(num/(Dot_0011F8E0(m, *(V4_0011F8E0*)p4)));
+        if (t1 >= 0.0f && t1 <= 1.0f && t2 >= 0.0f && t2 <= 1.0f) {
+            return func_00011170(func_00011110(
+                func_000110E0(func_0001C5E0(t1, *(V4_0011F8E0*)p2), *(V4_0011F8E0*)p1),
+                func_000110E0(func_0001C5E0(t2, *(V4_0011F8E0*)p4), *(V4_0011F8E0*)p3)));
+        } else {
+            V4_0011F8E0 a = t1 * *(V4_0011F8E0*)p2 + *(V4_0011F8E0*)p1;
+            V4_0011F8E0 b = t2 * *(V4_0011F8E0*)p4 + *(V4_0011F8E0*)p3;
+            V4_0011F8E0 offset = a - *(V4_0011F8E0*)p3;
+            float s = offset.y*p4[1];
+            s += offset.x*p4[0];
+            s += offset.z*p4[2];
+            s = AsmMaxF(AsmMinF(s, 1.0f), 0.0f);
+            float len1 = Length_0011F8E0((s * *(V4_0011F8E0*)p4 + *(V4_0011F8E0*)p3) - a);
+            V4_0011F8E0 delta = b - *(V4_0011F8E0*)p1;
+            float u = Dot_0011F8E0(delta, *(V4_0011F8E0*)p2);
+            u = AsmMaxF(AsmMinF(u, 1.0f), 0.0f);
+            float len2 = Length_0011F8E0((u * *(V4_0011F8E0*)p2 + *(V4_0011F8E0*)p1) - b);
+            return len1 > len2 ? len1 : len2;
         }
-        return ClampDist_0011F8E0(a, b, t1, t2, p1, p2, p3, p4);
     }
-    return D_00275544;
+    return 0.0f;
 }

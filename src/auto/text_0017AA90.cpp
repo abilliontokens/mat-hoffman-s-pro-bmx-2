@@ -2,6 +2,7 @@
 #include "common.h"
 #include "ghidra.h"
 #include <xmmintrin.h>
+#include "asm_helpers.h"
 struct ShadowObject {
     virtual void v0();
     virtual void v1();
@@ -130,7 +131,13 @@ extern int D_002A8CDC;
 extern C_0017AA90_Mgr *D_002A829C;
 void func_000263B0(void *a, void *b, void *c);
 
-struct V4_0017AD20 { float x, y, z, w; V4_0017AD20() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; } };
+struct V4_0017AD20 { float x, y, z, w; V4_0017AD20() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; } V4_0017AD20(float a,float b,float c) { x=a; y=b; z=c; w=1.0f; } };
+static __forceinline V4_0017AD20 Vec_0017AD20(float x,float y,float z) { return V4_0017AD20(x,y,z); }
+static __forceinline V4_0017AD20 Add_0017AD20(const V4_0017AD20 &a,const V4_0017AD20 &b) { return Vec_0017AD20(a.x+b.x,a.y+b.y,a.z+b.z); }
+static __forceinline V4_0017AD20 Sub_0017AD20(const V4_0017AD20 &a,const V4_0017AD20 &b) { return Vec_0017AD20(a.x-b.x,a.y-b.y,a.z-b.z); }
+static __forceinline V4_0017AD20 Scale_0017AD20(const V4_0017AD20 &a,const float &s) { return Vec_0017AD20(a.x*s,a.y*s,a.z*s); }
+struct AbsScratch_0017AD20 { volatile float in[9]; volatile unsigned int out[9]; };
+struct Bounds_0017AD20 { V4_0017AD20 mn, mx; };
 struct Obj_0017AD20 {
       char pad_00[0xf0];
       float mat[12];
@@ -147,27 +154,7 @@ extern float D_00289080;
 void func_0001C680(void *out, V4_0017AD20 v, float *m);
 static __forceinline void Xform_0017AD20(float *out, float *v, float *m)
 {
-    __m128 r0 = _mm_load_ps(m);
-    __m128 r1 = _mm_load_ps(m + 4);
-    __m128 r2 = _mm_load_ps(m + 8);
-    __m128 vec = _mm_loadu_ps(v);
-    __m128 lo, hi;
-    _mm_storeh_pi((__m64 *)(out + 2), vec);
-    out[3] = 1.0f;
-    vec = _mm_loadh_pi(vec, (__m64 *)(out + 2));
-    r0 = _mm_mul_ps(r0, vec);
-    r1 = _mm_mul_ps(r1, vec);
-    r2 = _mm_mul_ps(r2, vec);
-    lo = _mm_unpacklo_ps(r0, r1);
-    hi = _mm_unpackhi_ps(r0, r1);
-    lo = _mm_add_ps(lo, hi);
-    r2 = _mm_add_ps(r2, _mm_movehl_ps(r2, r2));
-    hi = _mm_movehl_ps(hi, lo);
-    lo = _mm_movelh_ps(lo, r2);
-    hi = _mm_shuffle_ps(hi, r2, 0x14);
-    lo = _mm_add_ps(lo, hi);
-    _mm_storeu_ps(out, lo);
-    out[3] = 1.0f;
+    AsmTransformPoint(out,v,m);
 }
 
 struct Camera_0017AD20 {
@@ -208,6 +195,7 @@ struct Camera_0017AD20 {
     void func_0012AB70(int, int, int, int, float *);
 };
 struct Matrix_0017AD20 { void func_000264C0(void *); };
+struct __declspec(align(16)) MatrixStorage_0017AD20 { float data[16]; };
 float func_0014FBA0(float, float);
 void *func_00161AE0(void *, V4_0017AD20, V4_0017AD20, V4_0017AD20, int);
 
@@ -240,7 +228,7 @@ struct C_0017AA90 {
     int f160;
     int func_0017AA90();
     int func_0017B800();
-        int func_0017AD20();
+    int func_0017AD20();
     void func_001D3F50();
     C_0017AA90 *func_0017ABE0(const char *name);
     C_0017AA90(const char *name);
@@ -273,7 +261,8 @@ int C_0017AA90::func_0017AA90()
     if (D_002A8CDC != 0 && f150 == 0 && fF4 != 0) {
         func_000263B0(fFC + 0x250, fFC + 0xb0, fFC + 0x70);
         D_002A829C->f14[f154].f4->f4C->f18 = f160;
-        for (int i = 0; i < fF4; i++) {
+        int i;
+        for (i = 0; i < fF4; ++i) {
             fF0[i]->v1(this);
         }
     }
@@ -298,7 +287,7 @@ undefined4 C_0017ABC0::func_0017ABC0(byte param_1)
   int func_0017A640(...);
   int func_001E891B(...);
   undefined4 in_ECX = (undefined4)this;
-
+  
   func_0017A640();
   if ((param_1 & 1) != 0) {
     func_001E891B(in_ECX);
@@ -334,116 +323,96 @@ C_0017AA90 *C_0017AA90::func_0017ABE0(const char *name)
 
 int C_0017AA90::func_0017AD20()
 {
-    if (fF0 == 0) return 1;
-    V4_0017AD20 corners[3];
-    V4_0017AD20 upper, lower;
-    V4_0017AD20 mx, mn;
+    if (fF0) {
     V4_0017AD20 ext;
     V4_0017AD20 pt;
+    __declspec(align(16)) Bounds_0017AD20 bounds;
     int i;
 
-    mn.x = 3.402823466e+38f;
-    mn.y = 3.402823466e+38f;
-    mn.z = 3.402823466e+38f;
-    mx.x = -3.402823466e+38f;
-    mx.y = -3.402823466e+38f;
-    mx.z = -3.402823466e+38f;
+    {
+    V4_0017AD20 corners[3];
+    bounds.mn.z = 3.402823466e+38f; bounds.mn.y = 3.402823466e+38f; bounds.mn.x = 3.402823466e+38f;
+    bounds.mx.z = -3.402823466e+38f; bounds.mx.y = -3.402823466e+38f; bounds.mx.x = -3.402823466e+38f;
     for (i = 0; i < fF4; i++) {
         Obj_0017AD20 *obj = ((Node_0017AD20 *)fF0[i])->f4;
-        unsigned int a0, m0, a1, m1, a2, m2;
-        unsigned int a3, m3, a4, m4, a5, m5;
-        unsigned int a6, m6, a7, m7, a8, m8;
-        V4_0017AD20 t0, t1, t2;
 
         obj->func_00198B70(&pt, &ext);
-        t0.x = ext.x;
-        t1.y = ext.y;
-        t2.z = ext.z;
-        corners[0] = t0;
-        corners[1] = t1;
-        corners[2] = t2;
+        corners[0]=Vec_0017AD20(ext.x,0,0);
+        corners[1]=Vec_0017AD20(0,ext.y,0);
+        corners[2]=Vec_0017AD20(0,0,ext.z);
         func_0001C680(&corners[0], corners[0], obj->mat);
         func_0001C680(&corners[1], corners[1], obj->mat);
         func_0001C680(&corners[2], corners[2], obj->mat);
-        a0 = *(unsigned int *)&corners[2].x; m0 = a0 & 0x7fffffff;
-        a1 = *(unsigned int *)&corners[1].x; m1 = a1 & 0x7fffffff;
-        a2 = *(unsigned int *)&corners[0].x; m2 = a2 & 0x7fffffff;
-        ext.x = *(float *)&m0 + *(float *)&m1 + *(float *)&m2;
-        a3 = *(unsigned int *)&corners[2].y; m3 = a3 & 0x7fffffff;
-        a4 = *(unsigned int *)&corners[1].y; m4 = a4 & 0x7fffffff;
-        a5 = *(unsigned int *)&corners[0].y; m5 = a5 & 0x7fffffff;
-        ext.y = *(float *)&m3 + *(float *)&m4 + *(float *)&m5;
-        a6 = *(unsigned int *)&corners[2].z; m6 = a6 & 0x7fffffff;
-        a7 = *(unsigned int *)&corners[1].z; m7 = a7 & 0x7fffffff;
-        a8 = *(unsigned int *)&corners[0].z; m8 = a8 & 0x7fffffff;
-        ext.z = *(float *)&m6 + *(float *)&m7 + *(float *)&m8;
+        float ax=AsmAbsF(corners[0].x);
+        float bx=AsmAbsF(corners[1].x);
+        float cx=AsmAbsF(corners[2].x);
+        ext.x=cx+bx+ax;
+        float ay=AsmAbsF(corners[0].y);
+        float by=AsmAbsF(corners[1].y);
+        float cy=AsmAbsF(corners[2].y);
+        ext.y=cy+by+ay;
+        float az=AsmAbsF(corners[0].z);
+        float bz=AsmAbsF(corners[1].z);
+        float cz=AsmAbsF(corners[2].z);
+        ext.z=cz+bz+az;
         Xform_0017AD20(&pt.x, &pt.x, obj->mat);
+        V4_0017AD20 lower, upper;
         lower.x=pt.x-ext.x; lower.y=pt.y-ext.y; lower.z=pt.z-ext.z;
         upper.x=pt.x+ext.x; upper.y=pt.y+ext.y; upper.z=pt.z+ext.z;
-        if (lower.x < mn.x) mn.x=lower.x;
-        if (lower.y < mn.y) mn.y=lower.y;
-        if (lower.z < mn.z) mn.z=lower.z;
-        if (upper.x > mx.x) mx.x=upper.x;
-        if (upper.y > mx.y) mx.y=upper.y;
-        if (upper.z > mx.z) mx.z=upper.z;
+        if (lower.x < bounds.mn.x) bounds.mn.x=lower.x;
+        if (lower.y < bounds.mn.y) bounds.mn.y=lower.y;
+        if (lower.z < bounds.mn.z) bounds.mn.z=lower.z;
+        if (upper.x > bounds.mx.x) bounds.mx.x=upper.x;
+        if (upper.y > bounds.mx.y) bounds.mx.y=upper.y;
+        if (upper.z > bounds.mx.z) bounds.mx.z=upper.z;
     }
-    *(V4_0017AD20 *)&fD0 = mn;
-    *(V4_0017AD20 *)&fE0 = mx;
-    V4_0017AD20 sum, diff, work;
-    sum.x=mx.x+mn.x; sum.y=mx.y+mn.y; sum.z=mx.z+mn.z;
-    work.x=sum.x*D_002755E8; work.y=sum.y*D_002755E8; work.z=sum.z*D_002755E8;
-    *(V4_0017AD20 *)&fC0=work;
-    diff.x=mx.x-mn.x; diff.y=mx.y-mn.y; diff.z=mx.z-mn.z;
-    work.x=diff.x*D_002755E8; work.y=diff.y*D_002755E8; work.z=diff.z*D_002755E8;
-    *(V4_0017AD20 *)&fB0=work;
+    }
+    *(V4_0017AD20 *)&fD0=bounds.mn;
+    *(V4_0017AD20 *)&fE0=bounds.mx;
+    *(V4_0017AD20 *)&fC0=Scale_0017AD20(Add_0017AD20(bounds.mx,bounds.mn),0.5f);
+    *(V4_0017AD20 *)&fB0=Scale_0017AD20(Sub_0017AD20(bounds.mx,bounds.mn),0.5f);
     {
         float sq = fB0 * fB0 + fB4 * fB4 + fB8 * fB8;
         float len;
-        _mm_store_ss(&len, _mm_sqrt_ss(_mm_load_ss(&sq)));
+        len=AsmSqrtF(sq);
         f12C = len * f134;
         f130 = D_00275460 / f12C;
     }
 
-    Camera_0017AD20 *cam = (Camera_0017AD20 *)fFC;
-    V4_0017AD20 tmp;
+    Camera_0017AD20 *cam;
     float angle;
     if (f118 == 3) {
-        tmp.x = fC0 - D_002A8CE0 * cam->direction.x;
-        tmp.y = fC4 - D_002A8CE0 * cam->direction.y;
-        tmp.z = fC8 - D_002A8CE0 * cam->direction.z;
-        cam->position = tmp;
+        cam=(Camera_0017AD20 *)fFC;
+        cam->position=Sub_0017AD20(*(V4_0017AD20 *)&fC0,Scale_0017AD20(cam->direction,D_002A8CE0));
         angle = func_0014FBA0(f12C, D_002A8CE0) * D_00289080;
-        cam->func_0012AB70(0,0,0,0,&angle);
-        cam->v28();
+        ((Camera_0017AD20 *)fFC)->func_0012AB70(0,0,0,0,&angle);
+        ((Camera_0017AD20 *)fFC)->v28();
         cam = (Camera_0017AD20 *)fFC;
-        tmp.x = fC0 - D_002A8CE0 * cam->direction.x;
-        tmp.y = fC4 - D_002A8CE0 * cam->direction.y;
-        tmp.z = fC8 - D_002A8CE0 * cam->direction.z;
-        cam->position = tmp;
+        cam->position=Sub_0017AD20(*(V4_0017AD20 *)&fC0,Scale_0017AD20(cam->direction,D_002A8CE0));
+        cam=(Camera_0017AD20 *)fFC;
         float result[16];
         ((Matrix_0017AD20 *)(fFC + 0xb0))->func_000264C0(func_00161AE0(result, cam->position, cam->direction, cam->up, cam->f1D4));
         float *m = (float *)(fFC + 0x70);
-        __m128 zero = _mm_setzero_ps();
-        _mm_store_ps(m, zero); _mm_store_ps(m+4, zero); _mm_store_ps(m+8, zero); _mm_store_ps(m+12, zero);
-        m[0]=m[5]=m[10]=m[15]=1.0f;
+        AsmIdentityMatrix(m);
         *(float *)(fFC+0x70) = f130;
         *(float *)(fFC+0x84) = f130;
     } else if (f118 == 1) {
-        float x = fC0-cam->position.x, y=fC4-cam->position.y, z=fC8-cam->position.z;
-        float sq=x*x+y*y+z*z, len;
-        _mm_store_ss(&len, _mm_sqrt_ss(_mm_load_ss(&sq)));
+        cam=(Camera_0017AD20 *)fFC;
+        V4_0017AD20 d=Sub_0017AD20(*(V4_0017AD20 *)&fC0,cam->position);
+        float sq=d.x*d.x; sq+=d.y*d.y; sq+=d.z*d.z; float len;
+        len=AsmSqrtF(sq);
         angle=func_0014FBA0(f12C,len)*D_00289080;
-        cam->func_0012AB70(0,0,0,0,&angle);
+        ((Camera_0017AD20 *)fFC)->func_0012AB70(0,0,0,0,&angle);
     }
     cam=(Camera_0017AD20 *)fFC;
     cam->v30(*(V4_0017AD20 *)&fC0);
     ((Camera_0017AD20 *)fFC)->v28();
-    __declspec(align(16)) float m[16];
-    __m128 zero=_mm_setzero_ps();
-    _mm_store_ps(m,zero); _mm_store_ps(m+4,zero); _mm_store_ps(m+8,zero); _mm_store_ps(m+12,zero);
-    m[0]=m[5]=m[10]=m[15]=1.0f;
-    m[0]=f130*D_002755E8; m[6]=-m[0]; m[3]=0.5f; m[7]=0.5f; m[10]=1.0f; m[11]=0;
+    __m128 rows[4];
+    float *m = (float *)rows;
+    AsmIdentityMatrix(m);
+    m[0]=f130*0.5f; m[6]=-m[0]; m[3]=0.5f; m[7]=0.5f; m[10]=1.0f; m[11]=0;
     func_000263B0((char *)this+0x70,fFC+0xb0,m);
+    }
     return 1;
 }
 

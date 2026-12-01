@@ -21,17 +21,16 @@ struct T {
 
 int T::func_000AD5C0(int a, int *out, int c)
 {
-    char buf[3][0x104];
-    volatile int t[5];
+    int t[5];
     int u[5];
-    unsigned char x[3];
-    int cnt, i, j, k, flag, s, n, v, r;
+    int cnt, i, flag, s, n, v;
 
     func_000A7650(c);
     n = f140;
     if (n == 0)
         return 0;
-    if (a == -1) {
+    int sentinel = -1;
+    if (a == sentinel) {
         for (i = 0; i < 5; i++) {
             if (aF0[i])
                 t[i] = a28[i];
@@ -39,58 +38,19 @@ int T::func_000AD5C0(int a, int *out, int c)
                 t[i] = -2;
         }
         cnt = 0;
-        flag = -1;
-        v = -1;
-        u[0] = v;
-        u[1] = v;
-        u[2] = v;
-        u[3] = v;
-        u[4] = v;
-        v = t[0];
-        if (v == -1) { if (flag != -1) { u[cnt++] = -1; flag = -1; } } else if (flag != v) { u[cnt++] = v; flag = v; }
-        v = t[1];
-        if (v == -1) { if (flag != -1) { u[cnt++] = -1; flag = -1; } } else if (flag != v) { u[cnt++] = v; flag = v; }
-        v = t[2];
-        if (v == -1) { if (flag != -1) { u[cnt++] = -1; flag = -1; } } else if (flag != v) { u[cnt++] = v; flag = v; }
-        v = t[3];
-        if (v == -1) { if (flag != -1) { u[cnt++] = -1; flag = -1; } } else if (flag != v) { u[cnt++] = v; flag = v; }
-        v = t[4];
-        if (v == -1) { if (flag != -1) { u[cnt++] = -1; flag = -1; } } else if (flag != v) { u[cnt++] = v; flag = v; }
-        if (u[0] == 4) {
-            if (u[1] != -1)
-                return 0;
-            if (u[2] == 6) {
-                if (u[3] == -1 && u[4] == 6) {
-                    for (i = 1; i < f140; i++)
-                        a78[i] = 0;
-                    return 5;
-                }
-                for (i = 1; i < f140; i++)
-                    a78[i] = 0;
-                return 2;
-            }
-            if (u[2] == 4 && u[3] == -1 && u[4] == 4) {
-                for (i = 1; i < f140; i++)
-                    a78[i] = 0;
-                return 3;
-            }
-            return 0;
-        }
-        if (u[0] == 6) {
-            if (u[1] != -1)
-                return 0;
-            if (u[2] != 4)
-                return 0;
-            if (u[3] == -1 && u[4] == 4) {
-                for (i = 1; i < f140; i++)
-                    a78[i] = 0;
-                return 4;
-            }
-            for (i = 1; i < f140; i++)
-                a78[i] = 0;
-            return 1;
-        }
-        return 0;
+        memset(u, -1, sizeof(u));
+        flag=1;
+        v=t[0]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {memcpy(&u[cnt++], &v, sizeof(v)); flag=1;}
+        v=t[1]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}
+        v=t[2]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}
+        v=t[3]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}
+        v=t[4]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}
+        if(u[0]==4 && u[1]==-1 && u[2]==6 && u[3]==-1 && u[4]==6) {for(i=1;i<f140;i++) a78[i]=0; return 5;}
+        if(u[0]==4 && u[1]==-1 && u[2]==4 && u[3]==-1 && u[4]==4) {for(i=1;i<f140;i++) a78[i]=0; return 3;}
+        if(u[0]==6 && u[1]==-1 && u[2]==4 && u[3]==-1 && u[4]==4) {for(i=1;i<f140;i++) a78[i]=0; return 4;}
+        if(u[0]==4 && u[1]==-1 && u[2]==6) {for(i=1;i<f140;i++) a78[i]=0; return 2;}
+        if(u[0]==6 && u[1]==-1 && u[2]==4) {for(i=1;i<f140;i++) a78[i]=0; return 1;}
+        goto no_match;
     }
     if (a == 4) {
         cnt = 0;
@@ -101,14 +61,16 @@ int T::func_000AD5C0(int a, int *out, int c)
                 t[cnt++] = 4;
                 flag = 0;
             } else if (a28[i] == -1 && cnt != 0) {
-                t[cnt++] = -1;
+                t[cnt] = -1;
                 flag = 1;
+                ++cnt;
             }
         }
         if (t[0] == 4 && t[1] == -1 && t[2] == 4) {
             func_000A7500();
             return 6;
         }
+no_match:
         return 0;
     }
     if (a == 3) {
@@ -125,69 +87,59 @@ int T::func_000AD5C0(int a, int *out, int c)
     }
     if (a == 2) {
         s = f0;
-        if (s == 4) { *out = s; func_000A7500(); return 8; }
+        if (s == 4) { *out = 4; func_000A7500(); return 8; }
         if (s == 6) { *out = 6; func_000A7500(); return 8; }
-        if (s == 7) { *out = s; func_000A7500(); return 8; }
-        if (s == 5) { *out = s; func_000A7500(); return 8; }
+        if (s == 7) { *out = 7; func_000A7500(); return 8; }
+        if (s == 5) { *out = 5; func_000A7500(); return 8; }
         if (s == 1) { *out = 1; func_000A7500(); return 8; }
-        if (s == 0) { *out = s; func_000A7500(); return 8; }
-        if (s == 2) { *out = s; func_000A7500(); return 8; }
+        if (s == 0) { *out = 0; func_000A7500(); return 8; }
+        if (s == 2) { *out = 2; func_000A7500(); return 8; }
         if (s == 3) { *out = 3; func_000A7500(); return 8; }
         *out = 0;
         return 8;
     }
-    x[0] = 0;
-    x[1] = 0;
-    x[2] = 0;
-    for (j = 0; j < 3; j++)
-        buf[j][0] = 0;
-    k = 0;
-    flag = 1;
-    for (i = n - 1; i >= 0; i--) {
-        v = a28[i];
-        if (v == -1) {
-            flag = 1;
-            continue;
-        }
-        if (flag) {
-            if (k >= 3) {
-                k--;
-                if (k > 0)
-                    memcpy(x, x + 1, k);
-                break;
+    unsigned char codes[3];
+    flag=1;
+    char names[3][260];
+    char *name = names[0];
+    memset(codes,0,sizeof(codes));
+    for (i=0;i<3;i++,name+=260) *name=0;
+    cnt=0;
+    for(i=n-1;i>=0;i--) {
+        s=a28[i];
+        if(s==-1) {flag=1; continue;}
+        if(flag) {
+            if(cnt>=3) { --cnt; for(int j=0;j<cnt;j++) codes[j]=codes[j+1]; break; }
+            switch(s) {
+            case 0: codes[cnt]=2; strcpy(names[cnt],"UR"); flag=0; ++cnt; break;
+            case 1: codes[cnt]=8; strcpy(names[cnt],"DR"); flag=0; ++cnt; break;
+            case 2: codes[cnt]=32; strcpy(names[cnt],"DL"); flag=0; ++cnt; break;
+            case 3: codes[cnt]=128; strcpy(names[cnt],"UL"); flag=0; ++cnt; break;
+            case 4: codes[cnt]=1; strcpy(names[cnt],"U"); flag=0; ++cnt; break;
+            case 5: codes[cnt]=4; strcpy(names[cnt],"R"); flag=0; ++cnt; break;
+            case 6: codes[cnt]=16; strcpy(names[cnt],"D"); flag=0; ++cnt; break;
+            case 7: codes[cnt]=64; strcpy(names[cnt],"L"); flag=0; ++cnt; break;
             }
-            switch (v) {
-            case 0: *(Str3 *)buf[k] = D_0027B520; x[k] = 2; break;
-            case 1: *(Str3 *)buf[k] = D_0027B518; x[k] = 8; break;
-            case 2: *(Str3 *)buf[k] = D_0027B510; x[k] = 0x20; break;
-            case 3: *(Str3 *)buf[k] = D_0027B50C; x[k] = 0x80; break;
-            case 4: strcpy(buf[k], "U"); x[k] = 1; break;
-            case 5: strcpy(buf[k], "R"); x[k] = 4; break;
-            case 6: strcpy(buf[k], "D"); x[k] = 0x10; break;
-            case 7: strcpy(buf[k], "L"); x[k] = 0x40; break;
-            default: continue;
-            }
-            flag = 0;
-            k++;
         } else {
-            switch (v) {
-            case 0: *(Str3 *)buf[k - 1] = D_0027B520; x[k - 1] = 2; break;
-            case 1: *(Str3 *)buf[k - 1] = D_0027B518; x[k - 1] = 8; break;
-            case 2: *(Str3 *)buf[k - 1] = D_0027B510; x[k - 1] = 0x20; break;
-            case 3: *(Str3 *)buf[k - 1] = D_0027B50C; x[k - 1] = 0x80; break;
-            case 4: strcpy(buf[k - 1], "U"); x[k - 1] = 1; break;
-            case 5: strcpy(buf[k - 1], "R"); x[k - 1] = 4; break;
-            case 6: strcpy(buf[k - 1], "D"); x[k - 1] = 0x10; break;
-            case 7: strcpy(buf[k - 1], "L"); x[k - 1] = 0x40; break;
+            switch(s) {
+            case 0: codes[cnt-1]=2; strcpy(names[cnt-1],"UR"); break;
+            case 1: codes[cnt-1]=8; strcpy(names[cnt-1],"DR"); break;
+            case 2: codes[cnt-1]=32; strcpy(names[cnt-1],"DL"); break;
+            case 3: codes[cnt-1]=128; strcpy(names[cnt-1],"UL"); break;
+            case 4: codes[cnt-1]=1; strcpy(names[cnt-1],"U"); break;
+            case 5: codes[cnt-1]=4; strcpy(names[cnt-1],"R"); break;
+            case 6: codes[cnt-1]=16; strcpy(names[cnt-1],"D"); break;
+            case 7: codes[cnt-1]=64; strcpy(names[cnt-1],"L"); break;
             }
         }
     }
-    r = (x[0] ? x[0] : 0) | (x[1] ? x[1] << 8 : 0) | (x[2] ? x[2] << 16 : 0);
-    *out = r;
-    if (r == 0)
-        return 0;
-    for (i = 1; i < f140; i++)
-        a78[i] = 0;
-    aA0[0] = 0;
+    int x=0,y=0,z=0;
+    if(codes[0]) x=codes[0];
+    if(codes[1]) y=codes[1]<<8;
+    if(codes[2]) z=codes[2]<<16;
+    *out=x|y|z;
+    if(!*out) return 0;
+    for(i=1;i<f140;i++) a78[i]=0;
+    aA0[0]=0;
     return 9;
 }

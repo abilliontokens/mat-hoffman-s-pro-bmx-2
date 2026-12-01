@@ -137,6 +137,7 @@ struct S_00089290_Obj {
 };
 
 extern void *func_001E8A44(int size);
+extern char D_0000FF00;
 extern char D_00279B30[];
 extern char D_00279B10[];
 extern char D_00279B00[];
@@ -265,7 +266,7 @@ static void SetPos(W_Widget *w, float x, float y)
 }
 
 
-extern char D_0000FF00;
+#pragma optimize("a", off)
 C_00089290 *C_00089290::func_00089290(void)
 {
     W_Widget *o;
@@ -488,7 +489,7 @@ C_00089290 *C_00089290::func_00089290(void)
     for (; n <= 0x19; slot++) {
         o = (W_Widget *)func_001E8A44(0x64);
         *slot = o ? o->func_001D5760() : 0;
-        (*slot)->func_001D5810(D_00278658, (float)(n - 0x15) * D_00278650, 366.0f, 0);
+        (*slot)->func_001D5810(D_00278658, (float)(n - 0x15) * 128.0f, 366.0f, 0);
         { W_Widget *p = *slot;
           p->f3c = 0.0f; p->f40 = 1.0f; p->f44 = 0.99f; p->f48 = 0.0f; p->flags |= 4;
         }
@@ -526,7 +527,7 @@ C_00089290 *C_00089290::func_00089290(void)
       p->f38 = (p->f38 & 0xff00ff00) | (int)&D_0000FF00; p->flags |= 2;
     }
     { W_Widget *p = w9c;
-      unsigned char flags = p->flags | 2; int color = p->f38; p->flags = flags; color |= 0xff000000; p->f38 = color;
+      unsigned char flags = p->flags | 2; int color = p->f38; *((unsigned char *)p + 0x58) = flags; color |= 0xff000000; p->f38 = color;
     }
     names[0] = (int)&D_002786A0;
     names[1] = (int)&D_0027958C;
@@ -626,7 +627,7 @@ C_00089290 *C_00089290::func_00089290(void)
 
     return this;
 }
-
+#pragma optimize("", on)
 void C_00089FA0::func_00089FA0(void)
 {
     if (unk128 == 0 && unk12C != 0) {

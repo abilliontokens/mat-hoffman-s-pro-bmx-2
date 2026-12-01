@@ -254,8 +254,8 @@ struct C_5EA10_Root {
 
 struct C_5EA10_Cam {
     char pad0[0x40];
-    float f40;
-    float f44;
+    C_5EA10_Pos *p40;
+    C_5EA10_Pos *p44;
 };
 
 struct C_5EA10_World {
@@ -305,20 +305,27 @@ struct BmxMenu {
 struct Img_5ED {
     char pad0[4];
     char pad4[0x24];
-    int width;
-    int height;
+    float width;
+    float height;
     char pad30[8];
-    union {
-        unsigned int color;
-        struct {
-            unsigned int lo : 24;
-            unsigned int hi : 8;
-        } cb;
-    };
+    unsigned int color;
     float a, b, c, d;
     float w, h;
     char pad54[4];
     unsigned char flags;
+    /* setters mark the widget dirty; the size ones only when the value changes */
+    __forceinline void SetRGB(unsigned int rgb) { color = (color & (0xff000000 | rgb)) | (rgb & 0xffffff); flags |= 2; }
+    __forceinline void SetAlpha(unsigned char al) { ((unsigned char *)&color)[3] = al; flags |= 2; }
+    __forceinline void SetW(float v) { if (width != v) { width = v; flags |= 1; } }
+    __forceinline void SetH(float v) { if (height != v) { height = v; flags |= 1; } }
+    __forceinline void Scale()
+    {
+        a = w * 127.0f;
+        flags |= 4;
+        b = w * 0.0f;
+        c = h * 15.0f;
+        d = h * 0.0f;
+    }
     Img_5ED *func_001D5760();
     void func_001D5810(char *name, float x, float y, int z);
 };
@@ -349,9 +356,6 @@ extern float D_00278650;
 static __forceinline void pos5ED(Txt_5ED *p, int x, int y) { if (p->x != x || p->y != y) { p->y = y; p->x = x; p->flags |= 6; } }
 static __forceinline void align5ED(Txt_5ED *p, int a) { if (p->align != a) { p->align = a; p->flags |= 6; } }
 static __forceinline void color5ED(Txt_5ED *p, unsigned int c) { if (p->color != c) { p->flags |= 8; p->color = (p->color & (c | 0xff000000)) | (c & 0xffffff); } }
-static __forceinline void uv5ED(Img_5ED *p) { float a = 127.0f * p->w; p->flags |= 4; p->a = a; p->b = 0.0f * p->w; p->c = 15.0f * p->h; p->d = 0.0f * p->h; }
-static __forceinline void width5ED(Img_5ED *p, int v) { if (p->width != v) { p->width = v; p->flags |= 1; } }
-static __forceinline void height5ED(Img_5ED *p, int v) { if (p->height != v) { p->height = v; p->flags |= 1; } }
 
 /* in-game menu (BmxInGameMenu): builds its widgets */
 struct C_0005EDC0 {
@@ -583,8 +587,8 @@ void BmxMenu::func_0005EA10(int a0)
     for (i = 0; root = D_002A8490, i < root->f2A4->f90; i++) {
         C_5EA10_Mode *mode = root->f2E0;
         if (mode->f4 == 10) {
-            x = D_002B9120->f4E4->f44;
-            y = D_002B9120->f4E4->f40;
+            x = D_002B9120->f4E4->p44->f24;
+            y = D_002B9120->f4E4->p40->f24;
         } else {
             C_5EA10_Rider *r = D_002A8490->f2A4->f64->f4E0->f1A8[i];
             x = r->f9E8->f24;
@@ -696,8 +700,6 @@ C_0005EDC0 *C_0005EDC0::func_0005EDC0(void *a0)
     int i;
     Img_5ED *o;
     Txt_5ED *t;
-    C_5ED_Data *d;
-    int mode;
 
     unk104 = a0;
     ids[0] = (int)D_002786A0;
@@ -714,16 +716,16 @@ C_0005EDC0 *C_0005EDC0::func_0005EDC0(void *a0)
     o = (Img_5ED *)func_001E8A44(0x64);
     unk94 = o ? o->func_001D5760() : 0;
     unk94->func_001D5810(D_00278658, 0, 0, 0);
-    uv5ED(unk94);
-    width5ED(unk94, 0x44200000);
-    height5ED(unk94, 0x42480000);
+    unk94->Scale();
+    unk94->SetH(50.0f);
+    unk94->SetW(640.0f);
 
     o = (Img_5ED *)func_001E8A44(0x64);
     unk98 = o ? o->func_001D5760() : 0;
     unk98->func_001D5810(D_00278658, 0, 398.0f, 0);
-    width5ED(unk98, 0x44200000);
-    height5ED(unk98, 0x42480000);
-    uv5ED(unk98);
+    unk98->SetW(640.0f);
+    unk98->SetH(50.0f);
+    unk98->Scale();
 
     for (i = 0; i < 5; i++) {
         float x;
@@ -758,9 +760,11 @@ C_0005EDC0 *C_0005EDC0::func_0005EDC0(void *a0)
     pos5ED(unk124, 0x43a00000, 0x42ea0000);
     align5ED(unk124, D_0028F5E0);
     color5ED(unk124, 0xffcccccc);
-    mode = D_002A8490->f2E0->f4;
-    d = D_002A8490->f2E8->f4;
-    unk124->func_0005E840(mode == 0 ? d->fFC0 : d->fAC8);
+    if (D_002A8490->f2E0->f4 == 0) {
+        unk124->func_0005E840(D_002A8490->f2E8->f4->fFC0);
+    } else {
+        unk124->func_0005E840(D_002A8490->f2E8->f4->fAC8);
+    }
 
     o = (Img_5ED *)func_001E8A44(0x64);
     unkD4 = o ? o->func_001D5760() : 0;
@@ -781,21 +785,10 @@ C_0005EDC0 *C_0005EDC0::func_0005EDC0(void *a0)
     o = (Img_5ED *)func_001E8A44(0x64);
     unk10C = o ? o->func_001D5760() : 0;
     unk10C->func_001D5810(D_00278600, 0, 0, 0);
-    {
-        Img_5ED *p = unk10C;
-        unsigned int c = p->color;
-        p->flags |= 2;
-        p->color = c & 0xff000000;
-    }
-    {
-        Img_5ED *p = unk10C;
-        unsigned char fl = p->flags;
-        fl |= 2;
-        *((unsigned char *)&p->color + 3) = 0x80;
-        p->flags = fl;
-    }
-    height5ED(unk10C, 0x43e00000);
-    width5ED(unk10C, 0x44200000);
+    unk10C->SetRGB(0);
+    unk10C->SetAlpha(0x80);
+    unk10C->SetH(448.0f);
+    unk10C->SetW(640.0f);
 
     func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
     v27();

@@ -214,7 +214,7 @@ void BmxUIPageParkLevel::func_000C66E0()
     func_001BE3F0();
 }
 
-extern "C" unsigned int __cdecl strlen(const char *s);
+extern "C" unsigned int __cdecl strlen(const char*);
 #pragma intrinsic(strlen)
 BmxUIPageParkLevel *BmxUIPageParkLevel::func_000C6720(int a, int b, int c)
 {
@@ -257,8 +257,8 @@ BmxUIPageParkLevel *BmxUIPageParkLevel::func_000C6720(int a, int b, int c)
         d->f48 = 1.0f;
         unsigned char flags = d->f58 | 4;
         d->f40 = 0;
-        d->f44 = 0;
         d->f58 = flags;
+        d->f44 = 0;
         d = (ParkDrawable *)f2f0[j];
         if (*(int *)&d->f28 != 0x435d0000) {
             d->f28 = 221.0f;
@@ -267,6 +267,7 @@ BmxUIPageParkLevel *BmxUIPageParkLevel::func_000C6720(int a, int b, int c)
     }
     return this;
 }
+
 void BmxUIPageParkLevel::func_000C6AD0()
 {
     int i;
@@ -348,10 +349,11 @@ void BmxUIPageParkLevel::func_000C6D70()
     s->unk2C->func_001D5AD0();
     s->unk30->func_001D5AD0();
     for (i = 0; i < 6; i++) {
-        if (i == f28c * 2 || i == f28c * 2 + 1)
+        if (i == f28c * 2 || i == f28c * 2 + 1) {
             setMatColor(m2f0[i], 0xffbfa35a, 0xbfa35a);
-        else
+            m2f0[i]->func_001D5AD0();
+        } else {
             setMatColor(m2f0[i], 0xffcccccc, 0xcccccc);
-        m2f0[i]->func_001D5AD0();
+        }
     }
 }

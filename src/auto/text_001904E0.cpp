@@ -1,6 +1,8 @@
 /* 4 functions from 0x001904E0 to 0x00191470, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+#include <string.h>
+extern char D_00275630[], D_0028A8A4[], D_0028A89C[], D_0028A8B4[], D_0028A8BC[], D_0028A8AC[], D_0028A874[], D_0028A86C[], D_0028A864[];
 
 struct C_000264C0 {
     void func_000264C0(void *param);
@@ -29,6 +31,7 @@ struct S_1904E0_Entry {
 };
 
 struct S_1904E0_Native { float asFloat(); double asDouble(); int asInt(); };
+union NativeResult_1904E0 { float f; double d; int i; };
 struct S_1904E0_Param { char pad0[8]; int f8; unsigned int flags; int *types; int count; void *callee; };
 struct S_1904E0_Table { char pad0[0x20]; S_1904E0_Param *params; int pad24; int pad28; void *fields; char pad30[8]; };
 
@@ -141,7 +144,6 @@ struct C_00191400 {
 
 #pragma intrinsic(strcmp)
 extern "C" int strcmp(const char *a, const char *b);
-extern char D_00275630[], D_0028A8A4[], D_0028A89C[], D_0028A8BC[], D_0028A8B4[], D_0028A8AC[], D_0028A874[], D_0028A86C[], D_0028A864[];
 #pragma optimize("y", off)
 void C_00191270::func_001904E0(S_00191270_Owner *owner, int slot, S_00191270_Node *node, int c, int d)
 {
@@ -149,7 +151,6 @@ void C_00191270::func_001904E0(S_00191270_Owner *owner, int slot, S_00191270_Nod
     C_0018F350 ctxB;
     C_0018F350 ctxC;
     S_1904E0_Rec rec;
-    S_1904E0_Rec arg;
     S_1904E0_Frame fr;
     void *frObj;
     int i;
@@ -236,7 +237,7 @@ void C_00191270::func_001904E0(S_00191270_Owner *owner, int slot, S_00191270_Nod
                 for (j = i + 1; j < end; ++j) {
                     if (j >= node->f24) break;
                     ++read;
-                    arg = node->f20[j].rec;
+                    S_1904E0_Rec arg = node->f20[j].rec;
                     if (node->f20[j].f4C != 2 ||
                         ((f164[sidx].params[rec.f40].types[n-read] ^ node->f20[j].f48) & 0xff00) ||
                         (arg.name[0] == '$' && !func_0018E7D0(0, arg.name, &objIdx))) {
@@ -305,16 +306,16 @@ void C_00191270::func_001904E0(S_00191270_Owner *owner, int slot, S_00191270_Nod
                 fr.count = -1;
                 if (callee && frObj) {
                     void *out = ctxB.f150.func_00191400();
+ NativeResult_1904E0 value;
+ value.d=0.0;
                     if (type == 1) {
-                        float value = 0.0f;
-                        value = (((S_1904E0_Native *)frObj)->*(*(float (S_1904E0_Native::**)(void *))&callee))(out);
+                                                value.f = (((S_1904E0_Native *)frObj)->*(*(float (S_1904E0_Native::**)(void *))&callee))(out);
                         ctxB.func_0018F390(D_00275630, 0x100, &value);
                     } else if (type == 4) {
-                        double value = 0.0;
-                        value = (((S_1904E0_Native *)frObj)->*(*(double (S_1904E0_Native::**)(void *))&callee))(out);
+                                                value.d = (((S_1904E0_Native *)frObj)->*(*(double (S_1904E0_Native::**)(void *))&callee))(out);
                         ctxB.func_0018F390(D_00275630, 0x400, &value);
                     } else {
-                        int value = (((S_1904E0_Native *)frObj)->*(*(int (S_1904E0_Native::**)(void *))&callee))(out);
+                        value.i = (((S_1904E0_Native *)frObj)->*(*(int (S_1904E0_Native::**)(void *))&callee))(out);
                         if (type != 0 && type != 9)
                             ctxB.func_0018F390(D_00275630, type << 8, &value);
                     }

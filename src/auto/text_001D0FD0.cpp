@@ -20,6 +20,12 @@ void __stdcall func_001FE490(int a);
 void __stdcall func_00200390(int index, int value);
 void __stdcall func_001FEFE0(int a);
 
+static __forceinline void SetStage_001D1060(unsigned int stage, int state, int value)
+{
+    D_0020C6DC |= 1 << stage;
+    ((volatile int *)&D_0020C6E4)[stage * 0x20 + state] = value;
+}
+
 struct S_002F07B8;
 
 struct V_002EFDB8 {
@@ -289,9 +295,9 @@ int XboxGame::func_001D1060(void)
     D_0020C728 = 2;
     func_001FD020(&D_0004037C, 0x1d01);
     for (i = 0; i < *(unsigned int *)((char *)D_002F07B8 + 0x108); i++) {
-        ((volatile int *)&D_0020C6E4)[i * 0x20 - 1] = 3;
+        SetStage_001D1060(i, -1, 3);
+        SetStage_001D1060(i, 0, 3);
         D_0020C6DC |= 1 << i;
-        ((volatile int *)&D_0020C6E4)[i * 0x20] = 3;
         ((volatile int *)&D_0020C6E4)[i * 0x20 + 1] = 3;
         func_00200390(i, 0);
     }
@@ -320,9 +326,7 @@ int XboxGame::func_001D1060(void)
 
 V_002EFDB8 *XboxGame::func_001D1290()
 {
-    S_001D1290_Alloc *p;
-
-    p = (S_001D1290_Alloc *)func_001E8A44(0x544);
+    S_001D1290_Alloc *p = (S_001D1290_Alloc *)func_001E8A44(0x544);
     if (p != 0) {
         D_002EFDB8 = p->func_001D48E0();
     } else {
@@ -452,7 +456,8 @@ int S_15D0_Pad::func_001D15D0(float dt)
     int changedRight;
     float v;
 
-    if (f6B8 && func_0026ECB6(f6B8, &p) < 0)
+    if (!f6B8) return 0;
+    if (func_0026ECB6(f6B8, &p) < 0)
         return 0;
     if (p.id != f6C0) {
         f6C0 = p.id;
@@ -463,10 +468,10 @@ int S_15D0_Pad::func_001D15D0(float dt)
                 if (b > 0x38) {
                     if (btn[i].mode == 1) {
                         btn[i].fc = (int)((float)(unsigned)btn[i].fc + dt);
-                        btn[i].val = b * D_00284758;
+                        btn[i].val = b * 0.00392156886f;
                     } else {
                         btn[i].mode = 1;
-                        btn[i].val = b * D_00284758;
+                        btn[i].val = b * 0.00392156886f;
                         btn[i].f14 = 0;
                         btn[i].fc = 0;
                         ((S_15D0_H *)*(void **)(D_002A8490 + 8))->func_00135E90(i, 2, 1, f320);
@@ -511,14 +516,15 @@ int S_15D0_Pad::func_001D15D0(float dt)
                 mask <<= 1;
             }
         }
-        axis[0] = st.lx * D_00287B68 + D_00278650;
+        float lx = (float)st.lx;
         f6BC = st.buttons;
-        axis[1] = D_00278784 - (st.ly * D_00287B68 + D_00278650);
-        axis[2] = st.rx * D_00287B68 + D_00278650;
-        axis[5] = D_00278784 - (st.ry * D_00287B68 + D_00278650);
+        axis[0] = lx * 0.00390625f + 128.0f;
+        axis[1] = 256.0f - (st.ly * 0.00390625f + 128.0f);
+        axis[2] = st.rx * 0.00390625f + 128.0f;
+        axis[5] = 256.0f - (st.ry * 0.00390625f + 128.0f);
         for (i = 0; i < 6; i++) {
             if (i == 2)
-                v = D_00278784 - axis[2];
+                v = 256.0f - axis[2];
             else
                 v = axis[i];
             func_0015AFC0(i, v, 256.0f);
@@ -534,7 +540,7 @@ int S_15D0_Pad::func_001D15D0(float dt)
                 f6C4 = 0.0f;
             }
         } else if (f6C4 > D_00275544) {
-            rumble.left = (unsigned short)(int)((double)f6CC * D_00278784);
+            rumble.left = (unsigned short)(int)(f6CC * 256.0f);
             changedLeft = 1;
             f6D8 = 1;
         }
@@ -547,7 +553,7 @@ int S_15D0_Pad::func_001D15D0(float dt)
                 f6C8 = 0.0f;
             }
         } else if (f6C8 > D_00275544) {
-            rumble.right = (unsigned short)(int)((double)f6D0 * D_00278784);
+            rumble.right = (unsigned short)(int)(f6D0 * 256.0f);
             changedRight = 1;
             f6DC = 1;
         }
@@ -572,8 +578,9 @@ int __stdcall func_001D1A50(int a0, int a1, int a2) {
     return 0;
 }
 
-int __stdcall func_001D1A60(int a0, int a1) { return 0; }
-
+#pragma optimize("y", off)
+__declspec(noinline) int __stdcall func_001D1A60(int a0, int a1) { return 0; }
+#pragma optimize("", on)
 void *C_001D1B70::func_001D1B70(unsigned int flags)
 {
     void func_001E891B(void *);

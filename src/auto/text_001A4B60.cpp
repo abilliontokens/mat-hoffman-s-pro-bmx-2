@@ -65,28 +65,6 @@ struct Vec4 {
     int x, y, z, w;
 };
 
-struct S_001A4B60_Arg {
-    char pad0[0x28];
-    float f28;
-    char pad2c[0x24];
-    int f50;
-    char pad54[0x54];
-    float fA8, fAC, fB0, fB4, fB8, fBC, fC0;
-    char padC4[0x24];
-    float fE8;
-    char padEC[0x4];
-    float *fF0;
-    char padF4[0x8];
-    void *fFc;
-    void *f100;
-    int f104;
-    float f10C;
-    char pad110[0x20];
-    float *f130;
-    char pad134[0x90];
-    void **f1c4;
-};
-
 struct C_000264C0 {
     void func_000264C0(void *param_1);
 };
@@ -122,7 +100,7 @@ struct C_SphereCollisionObject {
     void func_001A52D0(void *a);
     void func_001A5370(void);
     void func_001A53C0(f32 *center, f32 *extent);
-    void func_001A57E0(int a, int b, int c, int d, f32 r, void *e);
+    void func_001A57E0(Vec4 center, f32 r, void *e);
     void *func_001A57A0(unsigned int flags);
 };
 
@@ -168,9 +146,9 @@ struct S_001A5730_Item {
 struct S_001A53C0_V4 {
     f32 x, y, z, w;
     S_001A53C0_V4() { z = 0; y = 0; x = 0; w = 1.0f; }
-          S_001A53C0_V4(f32 a, f32 b, f32 c, f32 d = 1.0f) { x = a; y = b; z = c; w = d; }
-    S_001A53C0_V4(const f32 *p) { x=p[0]; y=p[1]; z=p[2]; w=1.0f; }
-    void set(const f32 *p) { x=p[0]; y=p[1]; z=p[2]; w=1.0f; }
+    S_001A53C0_V4(f32 a, f32 b, f32 c) { x = a; y = b; z = c; w = 1.0f; }
+    S_001A53C0_V4(const f32 *p) { set(p); }
+    void set(const f32 *p) { ((u32 *)this)[0]=((const u32 *)p)[0]; ((u32 *)this)[1]=((const u32 *)p)[1]; ((u32 *)this)[2]=((const u32 *)p)[2]; w=1.0f; }
     S_001A53C0_V4 operator*(f32 s) const { return S_001A53C0_V4(x * s, y * s, z * s); }
 };
 
@@ -207,6 +185,8 @@ static inline f32 Fabs_001A53C0(f32 x)
     return *(f32 *)&i;
 }
 
+
+
 static __forceinline void SetIdentity(f32 *volatile arg)
 {
     f32 *m = arg;
@@ -236,6 +216,10 @@ extern char *D_002B92EC;
 int func_001225C0(void *, void *, void *, int, int, void *);
 int func_00123940(void *, int, int, int, void *, void *, void *, int);
 void func_0001C680(void *, Vec4, void *);
+struct Bounds_001A4FC0 {
+    int lo, hi;
+    Bounds_001A4FC0(int a, int b) : lo(a), hi(b) {}
+};
 struct C_001A4FC0 {
     int func_001A4FC0(char *a);
 };
@@ -248,51 +232,54 @@ int func_00122730(float *, float, float *, float *, float, float *);
 float *func_000110E0(float *, float *, float *);
 float *func_00011110(float *, float *, float *);
 float *func_0001C5E0(float *, float, float *);
-int C_SphereCollisionObject::func_001A4B60(char *o)
+int C_SphereCollisionObject::func_001A4B60(char *other)
 {
-    S_001A4B60_Arg *arg = (S_001A4B60_Arg *)o;
     S_001A53C0_V4 c;
-    AsmTransformPoint(&c.x, (float *)&fA8, matrix);
-    switch (arg->f50) {
+    Xform_001A4B60(&c, (float *)&fA8, matrix);
+    char *o = *(char *volatile *)&other;
+    other = o;
+    unsigned int type = *(unsigned int *)(o + 0x50);
+    switch (type) {
     case 5:
-        return func_00122730((float *)&fA8, *(f32 *)&f100, matrix, &arg->fA8, *(f32 *)&arg->f100, &arg->fC0);
+        return func_00122730((float *)&fA8, *(f32 *)&f100, matrix, (float *)(o + 0xa8), *(f32 *)(o + 0x100), (float *)(o + 0xc0));
     case 6: {
         S_001A53C0_V4 a;
         a = *(S_001A53C0_V4 *)&fA8 * f10C;
         func_00030AC0(&a.x, &a.x, matrix);
-        return func_001225C0(&arg->fF0, &arg->f100, &a, f100, *(int *)((char *)this + 0x104), &arg->fB0);
+        return func_001225C0(o + 0xf0, o + 0x100, &a, f100, *(int *)((char *)this + 0x104), o + 0xb0);
     }
     case 3: {
         S_Matrix16 m;
         AsmIdentityMatrix(&m);
-        return func_00122730((float *)&fA8, *(f32 *)&f100, matrix, &arg->f28, arg->fE8, (float *)&m);
+        return func_00122730((float *)&fA8, *(f32 *)&f100, matrix, (float *)(o + 0x28), *(f32 *)(o + 0xe8), (float *)&m);
     }
     case 0: {
-        S_001A53C0_V4 a(*(float **)(o + 0x1c4) + 3);
-        S_001A53C0_V4 b(*(float **)(o + 0x1c4) + 6);
-        return func_001225C0(&a, &b, &c, f100, *(int *)((char *)this + 0x104), (char *)arg + 0x130);
+        S_001A53C0_V4 a(*(float **)(other + 0x1c4) + 3);
+        S_001A53C0_V4 b(*(float **)(other + 0x1c4) + 6);
+        return func_001225C0(&a, &b, &c, f100, *(int *)((char *)this + 0x104), o + 0x130);
     }
     case 1:
-        return func_001225C0(&arg->fA8, &arg->fB8, &c, f100, *(int *)((char *)this + 0x104), (char *)arg + 0x130);
+        return func_001225C0(o + 0xa8, o + 0xb8, &c, f100, *(int *)((char *)this + 0x104), o + 0x130);
     case 2: {
         S_001A53C0_V4 a, b;
-        if (arg->fFc) {
-            a.set((float *)arg->fFc + 3);
-            b.set((float *)arg->fFc + 6);
+        if (*(float **)(other + 0xfc)) {
+            a.set(*(float **)(other + 0xfc) + 3);
+            b.set(*(float **)(other + 0xfc) + 6);
         } else {
             float t[4], u[4], v[4], w[4];
-            a = *(S_001A53C0_V4 *)func_0001C5E0(u, 0.5f, func_000110E0(t, (float *)((char *)arg->f100 + 0x10), (float *)arg->f100));
-            b = *(S_001A53C0_V4 *)func_0001C5E0(w, 0.5f, func_00011110(v, (float *)((char *)arg->f100 + 0x10), (float *)arg->f100));
+            a = *(S_001A53C0_V4 *)func_0001C5E0(u, 0.5f, func_000110E0(t, (float *)(*(char **)(other + 0x100) + 0x10), *(float **)(other + 0x100)));
+            b = *(S_001A53C0_V4 *)func_0001C5E0(w, 0.5f, func_00011110(v, (float *)(*(char **)(other + 0x100) + 0x10), *(float **)(other + 0x100)));
         }
-        return func_001225C0(&a, &b, &c, f100, *(int *)((char *)this + 0x104), &arg->fB0);
+        return func_001225C0(&a, &b, &c, f100, *(int *)((char *)this + 0x104), o + 0xb0);
     }
     }
     return 0;
 }
 
-int __fastcall func_001A4FC0(char *self, int, char *a)
+#pragma optimize("a", on)
+int C_001A4FC0::func_001A4FC0(char *a)
 {
-    int bounds[2];
+    char *self = (char *)this;
     char *hit;
     int i;
     if (a[0x21] & 1) {
@@ -301,8 +288,8 @@ int __fastcall func_001A4FC0(char *self, int, char *a)
         if (!func_001225C0(a+0xa8,a+0xb8,self+0x28,*(int *)(self+0x100),*(int *)(self+0x104),a+0x130)) return 0;
         for (i=0;i<*(int *)(a+0x190);i++) {
             hit=(*(char ***)(a+0x1a0))[i];
-            bounds[1]=*(int *)(hit+0x1c8); bounds[0]=*(int *)(hit+0x1c4);
-            if (func_00123940(self+0x28,*(int *)(self+0x100),*(int *)(self+0x104),0,bounds,hit+0xb0,hit+0x1b0,1)) {
+            Bounds_001A4FC0 bounds(*(int *)(hit+0x1c4),*(int *)(hit+0x1c8));
+            if (func_00123940(self+0x28,*(int *)(self+0x100),*(int *)(self+0x104),0,&bounds,hit+0xb0,hit+0x1b0,1)) {
                 char *out=D_002B92EC;
                 *(Vec4 *)(out+0x14)=*(Vec4 *)(self+0x28);
                 for(i=0;i<*(int *)(out+4);i++) if (!((int *)(out+0x84))[i]) {
@@ -314,10 +301,10 @@ int __fastcall func_001A4FC0(char *self, int, char *a)
             }
         }
         return 0;
-    case 0:
-        bounds[0]=*(int *)(a+0x1c4); bounds[1]=*(int *)(a+0x1c8);
+    case 0: {
+        Bounds_001A4FC0 bounds(*(int *)(a+0x1c4),*(int *)(a+0x1c8));
         hit=a+0xb0;
-        if (!func_00123940(self+0x28,*(int *)(self+0x100),*(int *)(self+0x104),0,bounds,hit,a+0x1b0,1)) return 0;
+        if (!func_00123940(self+0x28,*(int *)(self+0x100),*(int *)(self+0x104),0,&bounds,hit,a+0x1b0,1)) return 0;
         {
             char *out=D_002B92EC;
             *(Vec4 *)(out+0x14)=*(Vec4 *)(self+0x28);
@@ -330,9 +317,10 @@ int __fastcall func_001A4FC0(char *self, int, char *a)
         return 1;
     }
     }
+    }
     return 0;
 }
-
+#pragma optimize("", on)
 void C_001A52C0::func_001A52C0(void)
 {
   int* in_ECX = (int*)this;
@@ -368,32 +356,26 @@ void C_SphereCollisionObject::func_001A5370(void)
 
 void C_SphereCollisionObject::func_001A53C0(f32 *center, f32 *extent)
 {
-    volatile f32 r = f10C;
-    volatile f32 scratch[4];
-    int bits;
-    S_001A53C0_V4 v(*(f32 *)&fA8.x * r, *(f32 *)&fA8.y * r, *(f32 *)&fA8.z * r);
-    f32 t = f108 * *(f32 *)&f100;
+    S_001A53C0_V4 v = *(S_001A53C0_V4 *)&fA8 * f10C;
+    S_001A53C0_V4 e(f108 * *(f32 *)&f100, f108 * *(f32 *)&f100, f108 * *(f32 *)&f100);
     S_001A53C0_V4 a[3];
-    a[0] = S_001A53C0_V4(t, 0, 0);
-    a[1] = S_001A53C0_V4(0, t, 0);
-    a[2] = S_001A53C0_V4(0, 0, t);
+    a[0] = S_001A53C0_V4(e.x, 0, 0);
+    a[1] = S_001A53C0_V4(0, e.y, 0);
+    a[2] = S_001A53C0_V4(0, 0, e.z);
     Vec4 c0 = *(Vec4 *)&a[0];
     AsmTransformPoint(center, &v.x, matrix);
     func_0001C680(&a[0], c0, matrix);
     func_0001C680(&a[1], *(Vec4 *)&a[1], matrix);
     func_0001C680(&a[2], *(Vec4 *)&a[2], matrix);
-    scratch[1] = a[0].x; bits = *(volatile int *)&scratch[1]; bits &= 0x7fffffff; *(volatile int *)&scratch[3] = bits;
-    scratch[1] = a[1].x; bits = *(volatile int *)&scratch[1]; bits &= 0x7fffffff; *(volatile int *)&scratch[2] = bits;
-    scratch[1] = a[2].x; bits = *(volatile int *)&scratch[1]; bits &= 0x7fffffff; *(volatile int *)&scratch[0] = bits;
-    extent[0] = scratch[0] + scratch[2] + scratch[3];
-    scratch[3] = a[0].y; bits = *(volatile int *)&scratch[3]; bits &= 0x7fffffff; *(volatile int *)&scratch[0] = bits;
-    scratch[3] = a[1].y; bits = *(volatile int *)&scratch[3]; bits &= 0x7fffffff; *(volatile int *)&scratch[1] = bits;
-    scratch[3] = a[2].y; bits = *(volatile int *)&scratch[3]; bits &= 0x7fffffff; *(volatile int *)&scratch[2] = bits;
-    extent[1] = scratch[2] + scratch[1] + scratch[0];
-    scratch[3] = a[0].z; bits = *(volatile int *)&scratch[3]; bits &= 0x7fffffff; *(volatile int *)&scratch[0] = bits;
-    scratch[3] = a[1].z; bits = *(volatile int *)&scratch[3]; bits &= 0x7fffffff; *(volatile int *)&scratch[1] = bits;
-    scratch[3] = a[2].z; bits = *(volatile int *)&scratch[3]; bits &= 0x7fffffff; *(volatile int *)&scratch[2] = bits;
-    extent[2] = scratch[2] + scratch[1] + scratch[0];
+    float outX=AsmAbsF(a[0].x)+AsmAbsF(a[1].x)+AsmAbsF(a[2].x);
+    unsigned y=*(unsigned*)&a[0].y;
+    {
+    extent[0]=outX;
+    float outY=AsmAbsF(*(float*)&y)+AsmAbsF(a[1].y)+AsmAbsF(a[2].y);
+    unsigned z=*(unsigned*)&a[0].z;
+    extent[1]=outY;
+    extent[2]=AsmAbsF(*(float*)&z)+AsmAbsF(a[1].z)+AsmAbsF(a[2].z);
+    }
 }
 
 C_001A5730 *C_001A5730::func_001A5730(void)
@@ -446,7 +428,7 @@ void *C_SphereCollisionObject::func_001A57A0(unsigned int flags)
 }
 
 void *func_001E8A44(unsigned int size);
-void C_SphereCollisionObject::func_001A57E0(int a, int b, int c, int d, f32 r, void *e)
+void C_SphereCollisionObject::func_001A57E0(Vec4 center, f32 r, void *e)
 {
  int *p=(int*)func_001E8A44(0x90);
  if(p) p=(int*)((C_001A5730*)p)->func_001A5730();
@@ -454,8 +436,7 @@ void C_SphereCollisionObject::func_001A57E0(int a, int b, int c, int d, f32 r, v
  p[0]=3; p[1]=0;
  f54=p;
  f110=e;
- int *v=(int*)&fA8;
- v[0]=a; v[1]=b; v[2]=c; v[3]=d;
+ fA8=center;
  *(float*)&f100=r;
  float q=*(float*)&f100;
  ((float*)&f100)[1]=q*q;
@@ -533,4 +514,3 @@ void SplashScreenManager::func_001A59F0(void)
         func_001E891B(obj);
     }
 }
-

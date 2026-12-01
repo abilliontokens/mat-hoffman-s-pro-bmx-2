@@ -134,8 +134,6 @@ extern float D_002F08B4;
 extern char D_0028EA3C[];
 extern float D_0028E850;
 extern float D_00287B68;
-extern float D_0027A060;
-extern int D_002EFEA0;
 extern float D_002AB85C;
 extern char D_0028EA28[];
 extern char D_00275630[];
@@ -375,7 +373,7 @@ struct C_001C8960 {
 
 extern float D_0028E850;
 extern float D_00287B68;
-extern float D_0027A060;
+extern const float D_0027A060;
 extern float D_002F0BCC;
 extern float D_002F08D0;
 extern float D_002F0BD8;
@@ -386,7 +384,7 @@ extern float D_002AB7FC;
 extern float D_002F08B8;
 extern float D_002F08B4;
 extern float D_002AB85C;
-extern int D_002EFEA0;
+extern float D_002EFEA0;
 extern char D_0028EBA4[];
 extern char D_0028EB94[];
 extern char D_0028EB7C[];
@@ -436,7 +434,8 @@ extern char D_0028E964[];
 extern char D_0028E95C[];
 int C_001C8960::func_001C8960(char *name)
 {
-    C_001C8960_Parameters parameters;
+    int total;
+    C_001C8960_LayerParameters parameters;
     float v[8];
     int axis[6];
     C_001C8960_Faces faces;
@@ -469,15 +468,15 @@ int C_001C8960::func_001C8960(char *name)
     storage.ini.func_00168C50(D_0028EA58, 0.1f, &D_002AB7FC);
     storage.ini.func_00168C50(D_0028EA4C, 0.0003f, &D_002F08B8);
     storage.ini.func_00168C50(D_0028EA3C, 2.0f, &D_002F08B4);
-    D_002F08AC = (D_0028E850 * D_00287B68) * D_002F08AC;
-    D_002F08B0 = (D_0028E850 * D_00287B68) * D_002F08B0;
-    parameters.total = 0;
+    D_002F08AC = (D_00287B68 * D_0028E850) * D_002F08AC;
+    D_002F08B0 = (D_00287B68 * D_0028E850) * D_002F08B0;
+    total = 0;
     if (w[0x68/4]) {
         v[0]=0; v[1]=0; v[2]=0; v[3]=1; v[4]=0; v[5]=0; v[6]=1; v[7]=1;
         w[0xd0/4] = (int)func_001E8A44(w[0x68/4]*24+4);
         w[0x6c/4] = 1;
         D_002AB85C = D_002F08AC * D_0027A060;
-        D_002EFEA0 = *(int *)&D_002F08AC;
+        D_002EFEA0 = D_002F08AC;
         int index = 0;
         for (int i=0; i<w[0x68/4]; ++i) {
             func_001ADCC0(storage.section,128,D_0028EA28,i+1);
@@ -515,10 +514,7 @@ int C_001C8960::func_001C8960(char *name)
                 faces.suffix[3]=D_0028E934;faces.suffix[4]=D_0028E92C;faces.suffix[5]=D_0028E924;
                 axis[0]=0;axis[1]=0;axis[2]=1;axis[3]=1;axis[4]=2;axis[5]=2;
                 faces.flags[0]=0;faces.flags[1]=1;faces.flags[2]=0;faces.flags[3]=1;faces.flags[4]=0;faces.flags[5]=1;
-                int first=parameters.special ? 2 : 0;
-                if (first < 6) {
-                parameters.total -= first - 6;
-                for(int j=first;j<6;++j) {
+                for(int j=parameters.special ? 2 : 0;j<6;++j) {
                     if (!axis[j]) { float speed = D_0028E850*D_00287B68; speed *= parameters.speed; parameters.value = speed; }
                     else parameters.value = parameters.amount;
                     C_001C8960_Layer *layer=(C_001C8960_Layer *)func_001E8A44(0x104);
@@ -526,10 +522,10 @@ int C_001C8960::func_001C8960(char *name)
                     func_001ADCC0(storage.resolved,256,D_0028E918,D_002A5A80,storage.texture);
                     ((C_001C8960_Layer **)w[0xd0/4])[index]->func_00143A40(storage.resolved,faces.suffix[j]);
                     ++index;
-                }
+                    ++total;
                 }
             } else {
-                parameters.mode+=2; ++parameters.total;
+                parameters.mode+=2; ++total;
                 if (parameters.offset == D_00275544) ++w[0x84/4+parameters.mode]; else w[0x84/4+parameters.mode]+=2;
                 ++w[0x6c/4+parameters.mode];
                 C_001C8960_Layer *layer=(C_001C8960_Layer *)func_001E8A44(0x104);
@@ -545,7 +541,7 @@ int C_001C8960::func_001C8960(char *name)
             layer->func_00194310(D_00275460/w[0x6c/4+layer->type],D_00275460/w[0x84/4+layer->type]);
         }
     }
-    w[0x68/4]=parameters.total;
+    w[0x68/4]=total;
     if (w[0x50/4]) {
         func_0014FF00(name,0,storage.resolved,0,0);
         char *src=D_002A60B0, *dst=storage.saved;

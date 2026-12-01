@@ -1,6 +1,5 @@
 /* 7 functions from 0x000186F0 to 0x000195B0, found by Ghidra. */
 #include "common.h"
-#include "asm_helpers.h"
 #include <string.h>
 #include <xmmintrin.h>
 struct ObjABA_186 { void func_0019ABA0(int a, int b); int func_00198330(char *s); };
@@ -355,19 +354,13 @@ static __forceinline float wrap_angle_00016D60(float x)
 {
     int n;
     int *p = &n;
-    int *q = p;
-    float t;
     float r;
-
-    t = *(volatile float *)&x * D_002756EC;
-    AsmFloatToInt(t, q);
-    r = x - (float)n * D_002756B8;
-    if (r > D_002756D0) {
-        r = r - D_002756B8;
-    }
-    if (r < D_002756E8) {
-        r = r + D_002756B8;
-    }
+    float t = *(volatile float *)&x * D_002756EC;
+    AsmFloatToInt(t, p);
+    r = (float)n * 6.2831854820251465f;
+    r = *(volatile float *)&x - r;
+    if (r > 3.1415927410125732f) return r - 6.2831854820251465f;
+    if (r < -3.1415927410125732f) return r + 6.2831854820251465f;
     return r;
 }
 
@@ -581,16 +574,14 @@ void C_00019070::func_00019070()
     if (this->f3a4[5].fc == 0) n++;
     if (n > 1) {
         if (this->f398->f2c == 0) {
-            *(int *)&pos.x = D_002A0718;
-            *(volatile float *)&pos.y = D_002A071C;
-            pos.z = D_002A0720;
-            pos.w = D_002A0724;
+            pos = *(V4_00018EB0 *)&D_002A0718;
         } else this->f398->f2c->f1a4->f4->func_00199B00(&pos.x, 0);
         step = 360 / (n - 1);
         pos.y = 500.0f;
         angle = 0;
         first = 1;
         for (int i = 0; i < 6; i++) {
+            
             if (this->f3a4[i].fc != 1) {
                 if (first == 1) {
                     first = 0;
@@ -599,9 +590,8 @@ void C_00019070::func_00019070()
                     pos.z -= D_0027599C;
                 } else {
                     float rad = angle * D_00275998;
-                    float rad2 = rad;
                     pos.x = func_0014F510(wrap_angle_00016D60(rad)) * D_00275994 + pos.x;
-                    pos.z = func_0014F550(wrap_angle_00016D60(rad2)) * D_00275994 + pos.z;
+                    pos.z = func_0014F550(wrap_angle_00016D60(rad)) * D_00275994 + pos.z;
                     func_00017810(&this->f3a4[i], &pos.x);
                     angle += step;
                 }
@@ -613,38 +603,38 @@ void C_00019070::func_00019070()
 extern "C" float __cdecl sqrtf(float);
 #pragma intrinsic(sqrtf)
 int C_000192D0::func_000192D0(int a, int b) {
-    struct Vecs {
-        float other[4];
-        float pos[4];
-        float out[4];
-    } v;
-    float d, bestd, sq;
     int best;
-    v.out[0] = v.out[1] = v.out[2] = 0.0f;
-    v.out[3] = 1.0f;
+    float sq, bestd, d;
+    V4_00018EB0 vectors[3];
+    float *other = &vectors[0].x;
+    float *pos = &vectors[1].x;
+    float *out = &vectors[2].x;
+    out[0] = out[1] = out[2] = 0.0f;
+    out[3] = 1.0f;
     if (!f398->f2c) {
-        *(int *)&v.other[0] = D_002A0718;
-        v.other[1] = D_002A071C;
-        v.other[2] = D_002A0720;
-        v.other[3] = D_002A0724;
+        *(int *)&other[0] = D_002A0718;
+        other[1] = D_002A071C;
+        other[2] = D_002A0720;
+        other[3] = D_002A0724;
     } else {
-        f398->f2c->f1a4->f4->func_00199B00(v.other, 0);
+        f398->f2c->f1a4->f4->func_00199B00(other, 0);
     }
     bestd = 10000.0f;
     best = -1;
     for (int i = 0; i < f4d8; i++) {
         if (a == 1 && i == f4dc) continue;
-        void *src = &f49c[i].f4;
-        memcpy(v.pos, src, 16);
-        v.pos[1] += D_002757FC;
-        if (b == 0 && func_00017AD0(v.pos, v.other, v.out, 0)) continue;
-        float x = v.other[0] - v.pos[0];
-        float y = v.other[1] - v.pos[1];
-        float z = v.other[2] - v.pos[2];
+        memcpy(pos, &f49c[i].f4, 16);
+        pos[1] += D_002757FC;
+        if (b == 0 && func_00017AD0(pos, other, out, 0)) continue;
+        float x = other[0] - pos[0];
+        float y = other[1] - pos[1];
+        float z = other[2] - pos[2];
         sq = z * z + y * y + x * x;
         d = AsmSqrtF(sq);
-        if (d < bestd && d > f49c[i].f0) { best = i; bestd = d; }
-        int chk = b == 0;
+        C_000192D0 *self = this;
+        if (d < bestd) {
+            if (d > self->f49c[i].f0) { best = i; bestd = d; }
+        }
     }
     return best == f4dc ? -1 : best;
 }

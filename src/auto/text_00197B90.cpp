@@ -32,8 +32,29 @@ struct C_00197EC0_Vec4 {
     float y;
     float z;
     float w;
+    C_00197EC0_Vec4() {}
+    C_00197EC0_Vec4(float a, float b, float c) : x(a), y(b), z(c), w(1.0f) {}
 };
 
+static __forceinline void Assign_001985D0(C_00197EC0_Vec4 &d, const C_00197EC0_Vec4 &s)
+{
+    int x=((const int*)&s)[0], y=((const int*)&s)[1], z=((const int*)&s)[2], w=((const int*)&s)[3];
+    ((int*)&d)[0]=x; ((int*)&d)[1]=y; ((int*)&d)[2]=z; ((int*)&d)[3]=w;
+}
+struct C_001985D0_Vec3 { float x,y,z; };
+
+static __forceinline C_00197EC0_Vec4 Vec_001985D0(float x, float y, float z)
+{
+    return C_00197EC0_Vec4(x,y,z);
+}
+static __forceinline C_00197EC0_Vec4 Sub_001985D0(const C_00197EC0_Vec4 &a, const C_00197EC0_Vec4 &b)
+{
+    return Vec_001985D0(a.x-b.x,a.y-b.y,a.z-b.z);
+}
+static __forceinline C_00197EC0_Vec4 Add_001985D0(const C_00197EC0_Vec4 &a, const C_00197EC0_Vec4 &b)
+{
+    return Vec_001985D0(a.x+b.x,a.y+b.y,a.z+b.z);
+}
 struct __declspec(align(16)) M_00198040 { __m128 m[4]; };
 
 static __forceinline void Copy_00198120(M_00198040 *dst, const M_00198040 *src)
@@ -105,6 +126,7 @@ struct C_00197EC0 {
     void func_00197AA0(void);
     C_00197EC0_Vec4 func_00197EC0(float *v);
     C_00197EC0_Vec4 func_00197F70(float *v);
+    C_00197EC0_Vec4 func_00198040(C_00197EC0_Vec4 *v);
     C_00197EC0_Vec4 *func_00198040(C_00197EC0_Vec4 *out, C_00197EC0_Vec4 *v);
     C_00197EC0_Vec4 func_00198120(float *v);
 };
@@ -118,7 +140,9 @@ extern float D_00275544;
 static float fabs_00198440(float x)
 {
     volatile int tmp;
+    _ReadWriteBarrier();
     tmp = *(int *)&x & 0x7fffffff;
+    _ReadWriteBarrier();
     return *(float *)&tmp;
 }
 
@@ -294,6 +318,7 @@ C_00197EC0_Vec4 C_00197EC0::func_00197F70(float *vin)
 }
 
 void func_0001C680(C_00197EC0_Vec4 *out, C_00197EC0_Vec4 v, float *m);
+#pragma optimize("a", on)
 C_00197EC0_Vec4 *C_00197EC0::func_00198040(C_00197EC0_Vec4 *out, C_00197EC0_Vec4 *v)
 {
     C_00197EC0_Vec4 q;
@@ -303,24 +328,23 @@ C_00197EC0_Vec4 *C_00197EC0::func_00198040(C_00197EC0_Vec4 *out, C_00197EC0_Vec4
     AsmCopyMatrix(&m, &fF0);
     func_0011AC30(&m, &m);
     func_0001C680(&q, *v, (float *)&m);
-    int *d = (int *)out;
-    d[0] = ((int *)&q)[0];
-    d[1] = ((int *)&q)[1];
-    d[2] = ((int *)&q)[2];
-    d[3] = ((int *)&q)[3];
+    C_001983E0_V4 *dst=(C_001983E0_V4*)out;
+    C_001983E0_V4 &src=*(C_001983E0_V4*)&q;
+    int x=src.x, y=src.y;
+    dst->x=x; x=src.z; dst->y=y; y=src.w; dst->z=x; dst->w=y;
     return out;
 }
-
+#pragma optimize("", on)
 C_00197EC0_Vec4 C_00197EC0::func_00198120(float *v)
 {
-    C_00197EC0_Vec4 q;
-    M_00198040 m;
-    q.z = 0; q.y = 0; q.x = 0; q.w = 1.0f;
-    func_00197AA0();
-    AsmCopyMatrix(&m, &fF0);
-    func_0011AC30(&m, &m);
-    AsmTransformPoint(&q.x, v, (float *)&m);
-    return q;
+ C_00197EC0_Vec4 q;
+ M_00198040 m;
+ q.z=0; q.y=0; q.x=0; q.w=1.0f;
+ func_00197AA0();
+ AsmCopyMatrix(&m, &fF0);
+ func_0011AC30(&m, &m);
+ AsmTransformPoint(&q.x, v, (float*)&m);
+ return q;
 }
 
 void C_00198230::func_00198230(C_00198230 *child)
@@ -431,70 +455,75 @@ void C_001983E0::func_001983E0(void *out0, void *out1)
     *(C_001983E0_V4 *)out1 = f140;
 }
 
-void C_00197EC0::func_00198440(float * volatile pos, float * volatile maxDist, int recurse)
+#pragma optimize("a", on)
+void C_00197EC0::func_00198440(float *pos, float *maxDist, int recurse)
 {
  C_00197EC0_Vec4 v;
- C_00197EC0 * volatile self=this;
  if (f180 & 4) {
   if (*maxDist > D_00275544) {
    v = func_00197F70(f130);
-   float x = fabs_00198440(v.x-pos[0]);
-   float m = x;
-   float e = fabs_00198440(v.y-pos[1]);
-   if (e > m) m=e;
-   float f = fabs_00198440(v.z-pos[2]);
-   if (f > m) m=f;
-   float r=m+self->f184;
-   if(r>*maxDist) *maxDist=r;
+   float x = AsmAbsF(v.x-pos[0]);
+   float dy = v.y-pos[1];
+   float d = x;
+   float e = AsmAbsF(dy);
+   if (e > x) d=e;
+   e=AsmAbsF(v.z-pos[2]);
+   if(e>d) d=e;
+   float r=d+this->f184;
+   float *limit=maxDist;
+   if(r>*limit) *limit=r;
   } else {
    *maxDist=f184;
-   *(C_00197EC0_Vec4*)pos=func_00197F70(f130);
+   C_00197EC0 *s=this;
+   *(C_00197EC0_Vec4*)pos=s->func_00197F70(s->f130);
   }
  }
- if(recurse) for(C_00197EC0 *c=self->f174;c;c=c->f178) c->func_00198440(pos,maxDist,1);
+ if(recurse) for(C_00197EC0 *c=this->f174;c;c=c->f178) c->func_00198440(pos,maxDist,1);
 }
-
+#pragma optimize("a", on)
 void C_00197EC0::func_001985D0(int *flag, C_00197EC0_Vec4 *mn, C_00197EC0_Vec4 *mx, float *m, int n)
 {
-    C_00197EC0 * volatile self = this;
-    if (self->f180 & 4) {
-        C_00197EC0_Vec4 p;
+    if (f180 & 4) {
+        float sy=f140[1], sz=f140[2];
+        C_00197EC0_Vec4 ax(f140[0],0,0), ay(0,sy,0), az(0,0,sz);
         C_00197EC0_Vec4 center;
-        C_00197EC0_Vec4 ax, ay, az;
-        ax.x = self->f140[0]; ax.y = 0.0f; ax.z = 0.0f; ax.w = 1.0f;
-        ay.x = 0.0f; ay.y = self->f140[1]; ay.z = 0.0f; ay.w = 1.0f;
-        az.x = 0.0f; az.y = 0.0f; az.z = self->f140[2]; az.w = 1.0f;
-        center = self->func_00197F70(self->f130);
-        ax = self->func_00197EC0((float *)&ax);
-        ay = self->func_00197EC0((float *)&ay);
-        az = self->func_00197EC0((float *)&az);
-        func_0011F540(&p, center, m);
+        center = func_00197F70(f130);
+        C_00197EC0_Vec4 p;
+        *(C_001985D0_Vec3*)&p = *(C_001985D0_Vec3*)&center;
+        ax = func_00197EC0((float *)&ax);
+        ay = func_00197EC0((float *)&ay);
+        az = func_00197EC0((float *)&az);
+        func_0011F540((C_00197EC0_Vec4*)&p, center, m);
         func_00030A30(&ax, ax, m);
         func_00030A30(&ay, ay, m);
         func_00030A30(&az, az, m);
-        center.x = fabs_00198440(ax.x) + fabs_00198440(ay.x) + fabs_00198440(az.x);
-        center.y = fabs_00198440(ax.y) + fabs_00198440(ay.y) + fabs_00198440(az.y);
-        center.z = fabs_00198440(ax.z) + fabs_00198440(ay.z) + fabs_00198440(az.z);
-        if (*flag == 0) {
-            mn->x = p.x - center.x; mn->y = p.y - center.y; mn->z = p.z - center.z; mn->w = 1.0f;
-            mx->x = p.x + center.x; mx->y = p.y + center.y; mx->z = p.z + center.z; mx->w = 1.0f;
-            *flag = 1;
+        C_00197EC0_Vec4 e;
+        float x=AsmAbsF(ax.x), y=AsmAbsF(ay.x), z=AsmAbsF(az.x);
+        e.x=z+y+x;
+        x=AsmAbsF(ax.y); y=AsmAbsF(ay.y); z=AsmAbsF(az.y);
+        e.y=z+y+x;
+        x=AsmAbsF(ax.z); y=AsmAbsF(ay.z); z=AsmAbsF(az.z);
+        e.z=z+y+x;
+        if (*flag) {
+            C_00197EC0_Vec4 lo=Sub_001985D0(*(C_00197EC0_Vec4*)&p,e), hi=Add_001985D0(*(C_00197EC0_Vec4*)&p,e);
+            mn->x=AsmMinF(mn->x,lo.x);
+            mn->y=AsmMinF(mn->y,lo.y);
+            mn->z=AsmMinF(mn->z,lo.z);
+            mx->x=AsmMaxF(mx->x,hi.x);
+            mx->y=AsmMaxF(mx->y,hi.y);
+            mx->z=AsmMaxF(mx->z,hi.z);
         } else {
-            float lo, hi;
-            lo = p.x - center.x; mn->x = AsmMinF(mn->x, lo);
-            lo = p.y - center.y; mn->y = AsmMinF(mn->y, lo);
-            lo = p.z - center.z; mn->z = AsmMinF(mn->z, lo);
-            hi = p.x + center.x; mx->x = AsmMaxF(mx->x, hi);
-            hi = p.y + center.y; mx->y = AsmMaxF(mx->y, hi);
-            hi = p.z + center.z; mx->z = AsmMaxF(mx->z, hi);
+            *mn=Sub_001985D0(*(C_00197EC0_Vec4*)&p,e);
+            *mx=Add_001985D0(*(C_00197EC0_Vec4*)&p,e);
         }
+        *flag=1;
     }
     if (n) {
-        C_00197EC0 *child = self->f174;
-        while (child) {
-            child->func_001985D0(flag, mn, mx, m, 1);
-            child = child->f178;
+        C_00197EC0 *child=f174;
+        while(child) {
+            child->func_001985D0(flag,mn,mx,m,1);
+            child=child->f178;
         }
     }
 }
-
+#pragma optimize("", on)

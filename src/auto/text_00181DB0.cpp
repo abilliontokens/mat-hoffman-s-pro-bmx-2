@@ -65,10 +65,17 @@ extern C_00182750_Global *D_002A8490;
 
 struct V4_00181E10 {
     float x, y, z, w;
-    V4_00181E10() {}
+    V4_00181E10() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
     V4_00181E10(float a, float b, float c) { x = a; y = b; z = c; w = 1.0f; }
     V4_00181E10 operator-(const V4_00181E10 &o) const { V4_00181E10 r; r.x = x - o.x; r.w = 1.0f; r.y = y - o.y; r.z = z - o.z; return r; }
 };
+
+static __forceinline V4_00181E10 Vec_00182110(float x, float y, float z) {
+    return V4_00181E10(x, y, z);
+}
+static __forceinline V4_00181E10 Add_00182110(const V4_00181E10 &a, const V4_00181E10 &b) { return Vec_00182110(a.x + b.x, a.y + b.y, a.z + b.z); }
+static __forceinline V4_00181E10 Sub_00182110(const V4_00181E10 &a, const V4_00181E10 &b) { return Vec_00182110(a.x - b.x, a.y - b.y, a.z - b.z); }
+static __forceinline V4_00181E10 Scale_00182110(const V4_00181E10 &a, float s) { return Vec_00182110(a.x * s, a.y * s, a.z * s); }
 
 struct S_00181E10_Cam {
     char pad0[0x170];
@@ -216,6 +223,9 @@ struct C_00182110 {
     char pad194[0x18];
     C_00182110_Elem **f1AC;
     void func_00182110(void);
+    void func_00197AA0(void);
+    V4_00181E10 func_00197F70(V4_00181E10 *p);
+    V4_00181E10 func_00198120(V4_00181E10 *p);
 };
 
 struct C_00182830_Target {
@@ -453,6 +463,7 @@ void C_00181DB0::func_00181DB0(int a0)
   }
 }
 
+#pragma optimize("a", on)
 void C_00182750::func_00181E10(void)
 {
  float threshold, sq, len, diff, mn, inv, t1, val2;
@@ -464,27 +475,34 @@ void C_00182750::func_00181E10(void)
  *(int *)&threshold = f190 == 1 ? *(int *)&f184 : *(int *)&f188;
  p = f190 == 1 ? &f130 : &f150;
  temp = *p - D_002EFDB8->f4->f170;
- Copy4_00181E10((int *)&d, (const int *)&temp);
+ ((int *)&d)[1]=((int *)&temp)[1]; ((int *)&d)[0]=((int *)&temp)[0]; ((int *)&d)[2]=((int *)&temp)[2]; *(volatile int *)&d.w=*(int *)&temp.w;
  sq=(d.z+fDC)*(d.z+fDC)+(d.y+fCC)*(d.y+fCC)+(d.x+fBC)*(d.x+fBC);
  len=AsmSqrtF(sq);
  f1B0=len;
  mn=0.1f;
  diff=f1B0-threshold;
  inv=D_00275460/AsmMaxF(mn,diff);
+ double scale=inv;
  t1=inv*D_002EFDB8->f4->f1d8;
+ scale*=D_002EFDB8->f4->f1d8;
+ scale*=D_002A8F40;
+ val2=scale*threshold;
+ val2*=2.0f;
  tbl=f1A4;
- lvl=0; i=0; n=tbl->f8-1;
- val2=inv*D_002EFDB8->f4->f1d8*D_002A8F40*threshold;
- val2=val2+val2;
- if(n>0) { e=tbl->f10; do {
- if(e->f4*tbl->fC*D_002A8F3C*t1<D_00275460) lvl=i+1;
- i++; e++;
- }while(i<n); }
+ lvl=0; i=0;
+ if(tbl->f8-1>0) { float *entry = (float *)tbl->f10; ++entry; do {
+ double size=*entry;
+ size*=tbl->fC;
+ size*=D_002A8F3C;
+ float screenSize=size*t1;
+ if(screenSize<D_00275460) lvl=i+1;
+ i++; entry += 3;
+ }while(i<tbl->f8-1); }
  f1A0=lvl;
  ent=&f1A4->f10[f1A0];
  i=0; if(ent->count>0) do { ent->f8[i].v2(&f1A8[i],val2,t1,f1B8[i]); ++i; } while(i<ent->count);
 }
-
+#pragma optimize("", on)
 int C_00181DB0::func_00182020(int a0, int a1)
 {
   int i;
@@ -525,54 +543,43 @@ void C_00181DB0::func_001820B0(int a0, int a1, int a2)
 extern "C" float __cdecl sqrtf(float);
 void C_00182110::func_00182110(void)
 {
-    V4_00181E10 tmp;
-    int i;
-
-    if (this->f180 & 0x10) {
+    if (f180 & 0x10) {
         func_00197AA0();
-        V4_00181E10 pos(0, 0, 0);
+        V4_00181E10 a;
         float s = 0;
-
-        if (this->f180 & 4) {
-            pos = *func_00197F70(&tmp, &this->f130);
-            s = this->f184;
+        if (f180 & 4) {
+            a = func_00197F70(&f130);
+            s = f184;
         }
-        for (i = 0; i < this->f190; i++) {
-            C_00182110_Elem *e = this->f1AC[i];
-            e->func_00198440(&pos, &s, 0);
+        for (int i = 0; i < f190; i++) {
+            f1AC[i]->func_00198440(&a, &s, 0);
         }
-        this->f150 = *func_00198120(&tmp, &pos);
-        this->f160.x = s;
-        this->f160.y = s;
-        this->f160.z = s;
-        this->f188 = s;
+        f150 = func_00198120(&a);
+        f160.x = s;
+        f160.y = s;
+        f160.z = s;
+        f188 = s;
+        if (f188 > D_00275544) f180 |= 0x40;
     } else {
         func_00197AA0();
-        V4_00181E10 mx(0, 0, 0);
-        V4_00181E10 mn(0, 0, 0);
+        V4_00181E10 b;
+        V4_00181E10 a;
         int flag = 0;
-
-        if (this->f180 & 4) {
+        if (f180 & 4) {
             flag = 1;
-            mn = this->f130 - this->f140;
-            mx = V4_00181E10(this->f140.x + this->f130.x, this->f140.y + this->f130.y, this->f140.z + this->f130.z);
+            b = Sub_00182110(f130, f140);
+            a = Add_00182110(f130, f140);
         }
-        for (i = 0; i < this->f190; i++) {
-            C_00182110_Elem *e = this->f1AC[i];
-            e->func_001985D0(&flag, &mn, &mx, this->fF0, 0);
+        for (int i = 0; i < f190; i++) {
+            f1AC[i]->func_001985D0(&flag, &b, &a, fF0, 0);
         }
-        {
-            float dx = mx.x + mn.x, dy = mx.y + mn.y, dz = mx.z + mn.z;
-            this->f150 = V4_00181E10(dx * D_002755E8, dy * D_002755E8, dz * D_002755E8);
-        }
-        {
-            float ex = mx.x - mn.x, ey = mx.y - mn.y, ez = mx.z - mn.z;
-            this->f160 = V4_00181E10(ex * D_002755E8, ey * D_002755E8, ez * D_002755E8);
-        }
-        this->f188 = AsmSqrtF(this->f160.x * this->f160.x + this->f160.y * this->f160.y + this->f160.z * this->f160.z);
+        V4_00181E10 t = Scale_00182110(Add_00182110(a, b), 0.5f);
+        f150 = t;
+        V4_00181E10 u = Scale_00182110(Sub_00182110(a, b), 0.5f);
+        f160 = u;
+        f188 = AsmSqrtF(f160.x * f160.x + f160.y * f160.y + f160.z * f160.z);
+        if (f188 > D_00275544) f180 |= 0x40;
     }
-    if (this->f188 > D_00275544)
-        this->f180 |= 0x40;
 }
 
 C_001824E0_Vec C_001824E0::func_001824E0(int x, int y, int z)
@@ -612,7 +619,6 @@ void C_00182570::func_00182570(int key, int a1)
     int i;
     int j;
     int n;
-
     D_002BEAAC->func_0013C8A0(key, &count, 4, 1);
     entries = (C_00182570_Entry *)func_001E8AA5(count * sizeof(C_00182570_Entry));
     memset(entries, 0, count * sizeof(C_00182570_Entry));

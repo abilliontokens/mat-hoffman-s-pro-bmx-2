@@ -1,15 +1,23 @@
 /* 5 functions from 0x00028CD0 to 0x00029BD0, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+#include <string.h>
 #include "asm_helpers.h"
+#include "string.h"
 struct C_00029290 {
     undefined4 func_00029290(void);
 };
 
-struct Q_292C0 { float x, y, z, w; };
-static inline float dot_295D0(const Q_292C0 &a, const Q_292C0 &b) { return a.y*b.y + a.x*b.x + a.z*b.z; }
-static inline Q_292C0 subtract_295D0(const Q_292C0 &a, const Q_292C0 &b) { Q_292C0 r; r.x=a.x-b.x; r.y=a.y-b.y; r.z=a.z-b.z; r.w=a.w-b.w; return r; }
+struct Q_292C0 {
+    float x, y, z, w;
+    __forceinline void Assign(const Q_292C0 &v) { x=v.x; y=v.y; z=v.z; w=v.w; }
+};
+static __forceinline float Abs_292C0(float x) { return AsmAbsF(x); }
+static inline float dot_295D0(const Q_292C0 &a, const Q_292C0 &b) { return a.x*b.x + a.y*b.y + a.z*b.z; }
+static __forceinline Q_292C0 subtract_295D0(const Q_292C0 &a, const Q_292C0 &b) { Q_292C0 r; r.x=a.x-b.x; r.y=a.y-b.y; r.z=a.z-b.z; r.w=a.w-b.w; return r; }
 static __forceinline void copy_295D0(Q_292C0 *dst, const Q_292C0 *src) { *dst = *src; }
+static __forceinline void assign_295D0(Q_292C0 &dst, Q_292C0 src) { dst=src; }
+static __forceinline void pair_copy_295D0(Q_292C0 &dst, const Q_292C0 &src) { const int *s=(const int *)&src; int *d=(int *)&dst; int x=s[0], y=s[1]; d[0]=x; int z=s[2]; d[1]=y; int w=s[3]; d[2]=z; d[3]=w; }
 struct Q_292C0_Src { char pad0[0x74]; Q_292C0 *f74; Q_292C0 *f78; };
 struct Q_292C0_Obj {
     char pad0[0x54]; Q_292C0_Src *f54; char pad58[0xa7 - 0x58]; unsigned char fa7;
@@ -24,6 +32,8 @@ struct C_000292C0 {
     int func_000292C0();
 };
 Q_292C0 *func_0001C610(Q_292C0 *, Q_292C0 *, Q_292C0 *);
+Q_292C0 func_0001C610(Q_292C0 *, Q_292C0 *);
+Q_292C0 func_0001E9E0(Q_292C0 *);
 struct C_295D0_Event { void func_0011A550(Q_292C0 *, Q_292C0 *); };
 struct C_295D0 {
  char p0[0x1e0]; Q_292C0_Aux *f1e0; char p1e4[0x1c]; Q_292C0_Obj *f200; char p204[0x18]; C_295D0_Event *f21c; char p220[0x10]; Q_292C0_Orient *f230; char p234[0x470]; int f6a4,f6a8; char p6ac[0x20]; Q_292C0 f6cc,f6dc; float f6ec,f6f0; int f6f4; char p6f8[0xc]; int f704; char p708[4]; int f70c; char p710[4]; int f714;
@@ -79,7 +89,7 @@ struct S_28CD0 {
     char pad744[0x760 - 0x744];
     float f760;
 };
-struct C_28CD0 { char data[0x764]; void func_00028CD0(void *); void func_00027C30(); };
+struct C_28CD0 : S_28CD0 { void func_00028CD0(void *); void func_00027C30(); };
 void func_00026340(Q_292C0 *, Q_292C0 *);
 float func_0014F510(float);
 extern float D_002756DC, D_00275F58;
@@ -91,6 +101,7 @@ extern float D_00275544;
 
 struct V4_000298F0 {
     float x, y, z, w;
+    void Assign(const V4_000298F0 &v) { x=v.x; y=v.y; z=v.z; w=v.w; }
 };
 
 static __forceinline void InitV4_00028CD0(V4_000298F0 *v)
@@ -180,30 +191,32 @@ struct C_000298F0 {
 
 void C_28CD0::func_00028CD0(void *arg0)
 {
-    S_28CD0 *self = (S_28CD0 *)this;
     V4_000298F0 a, b, c, d, e, f, g, h, up;
     V4_000298F0 neg, cross;
     V4_000298F0 *p;
-#define SELF (*(S_28CD0 *volatile *)&self)
-#define ARG (*(S_28CD0_Arg *volatile *)&arg0)
+    S_28CD0 *state;
+#define THIS this
+#define SELF this
+#define ARG ((S_28CD0_Arg *)arg0)
 
-    a.z = a.y = a.x = 0; a.w = 1;
-    b.z = b.y = b.x = 0; b.w = 1;
-    c.z = c.y = c.x = 0; c.w = 1;
-    d.z = d.y = d.x = 0; d.w = 1;
-    e.z = e.y = e.x = 0; e.w = 1;
-    f.z = f.y = f.x = 0; f.w = 1;
-    g.z = g.y = g.x = 0; g.w = 1;
-    h.z = h.y = h.x = 0; h.w = 1;
+    a.z = 0; a.y = 0; a.x = 0; a.w = 1;
+    b.z = 0; b.y = 0; b.x = 0; b.w = 1;
+    c.z = 0; c.y = 0; c.x = 0; c.w = 1;
+    d.z = 0; d.y = 0; d.x = 0; d.w = 1;
+    e.z = 0; e.y = 0; e.x = 0; e.w = 1;
+    f.z = 0; f.y = 0; f.x = 0; f.w = 1;
+    g.z = 0; g.y = 0; g.x = 0; g.w = 1;
+    h.z = 0; h.y = 0; h.x = 0; h.w = 1;
+    int active = THIS->f478;
     up.x = 0; up.y = 1; up.z = 0; up.w = 1;
-    if (SELF->f478 == 0) {
+    if (active == 0) {
         return;
     }
-    if (SELF->f760 < D_00275544 || ARG->f8 == 0) {
-        SELF->f470 = 0;
+    if (THIS->f760 < 0.0f || ARG->f8 == 0) {
+        THIS->f470 = 0;
         return;
     }
-    SELF->f230->func_00197B40((Q_292C0 *)&a, (Q_292C0 *)&b);
+    THIS->f230->func_00197B40((Q_292C0 *)&a, (Q_292C0 *)&b);
     f = a;
     f.y = 0;
     func_00026340((Q_292C0 *)&f, (Q_292C0 *)&f);
@@ -216,10 +229,7 @@ void C_28CD0::func_00028CD0(void *arg0)
     p = (V4_000298F0 *)&ARG->f40;
     g = *p;
     func_00026340((Q_292C0 *)&g, (Q_292C0 *)&g);
-    if (abs_28CD0(g.y) > D_002756DC) {
-        SELF->f470 = 0;
-        return;
-    }
+    if (AsmAbsF(g.y) > 0.1f) goto fail;
     h = g;
     h.y = 0;
     func_00026340((Q_292C0 *)&h, (Q_292C0 *)&h);
@@ -228,27 +238,28 @@ void C_28CD0::func_00028CD0(void *arg0)
     up.x = neg.x * D_00275F58;
     up.y = neg.y * D_00275F58;
     up.z = neg.z * D_00275F58;
-    if (func_0014F510((float)(D_00276698 - SELF->f4ac)) < abs_28CD0(g.x * d.x + d.y * g.y + g.z * d.z)) {
-        SELF->f470 = 0;
-        return;
-    }
+    if (func_0014F510((float)(1.5707961469888687 - SELF->f4ac)) < AsmAbsF(g.x * d.x + d.y * g.y + g.z * d.z)) goto fail;
     SELF->f210->func_0005DA40(ARG);
     SELF->f210->func_0005DA80(2);
-    if (SELF->f1e8->func_00026A70(D_002B9108) != 0 || SELF->f680 != 0) {
-        SELF->f480 = 0;
+    state = this;
+    if (state->f1e8->func_00026A70(D_002B9108) != 0 || state->f680 != 0) {
+        state->f480 = 0;
         SELF->f218->func_000B6080(SELF->f210);
     } else {
         if (ARG->f10 == 0) {
-            SELF->f480 = 1;
+            state->f480 = 1;
+            SELF->f214->func_000B6080(SELF->f210);
+            goto done;
         } else {
-            SELF->f480 = (SELF->f684 != 0) + 2;
+            state->f480 = (state->f684 != 0) + 2;
             if (ARG->f10 == 1) {
-                if (neg.x * e.x + neg.y * e.y + neg.z * e.z >= D_00275544) {
+                if (neg.x * e.x + neg.y * e.y + neg.z * e.z >= 0.0f) {
+fail:
                     SELF->f470 = 0;
                     return;
                 }
             } else {
-                if (up.x * e.x + up.y * e.y + up.z * e.z >= D_00275544) {
+                if (up.x * e.x + up.y * e.y + up.z * e.z >= 0.0f) {
                     SELF->f470 = 0;
                     return;
                 }
@@ -259,14 +270,16 @@ void C_28CD0::func_00028CD0(void *arg0)
         SELF->f484 = 0;
         SELF->f488 = 0;
     }
+done:
     SELF->f468 = 1;
     SELF->f470 = 1;
-    ((C_28CD0 *)SELF)->func_00027C30();
+    func_00027C30();
     SELF->f47c = 1;
     SELF->f738 = 0;
     SELF->f740 = 0;
     p = (V4_000298F0 *)&SELF->f1e0->f238;
     *p = *(V4_000298F0 *)&D_002A10F0;
+#undef THIS
 #undef SELF
 #undef ARG
 }
@@ -282,5 +295,125 @@ undefined4 C_00029290::func_00029290(void)
     uVar1 = 1;
   }
   return uVar1;
+}
+
+#pragma optimize("a", on)
+int C_000292C0::func_000292C0() {
+    int result = 0;
+    if (f6a8) {
+        f1fc->func_00133ED0();
+        f1fc->func_00133F10(0);
+        if (f1fc->fa7 & 0x20) {
+            if (!f69c) {
+                f6c8++;
+                f6fc = 0;
+            }
+            if (f6c8 <= f6c4 && !(f760 < D_00275544)) {
+                Q_292C0 v[7];
+                Q_292C0 &q=v[0], &c=v[1], &g=v[2], &p=v[3], &r=v[4], &t1=v[5], &t2=v[6];
+                Q_292C0_Src *s = f1fc->f54;
+                f6cc = *s->f78;
+                f6dc = *s->f74;
+                if (!f69c) {
+                    float a1, a2;
+                    q.x = q.y = q.z = 0; q.w = 1.0f;
+                    p.x = p.y = p.z = 0; p.w = 1.0f;
+                    f230->func_00197B40(&q, &p);
+                    memcpy(&c, &f1e0->f238, sizeof(c));
+                    c.y = 0;
+                    memcpy(&c, func_0001E9E0(&g, &c), sizeof(c));
+                    q = *func_0001E9E0(&t1, &q);
+                    memcpy(&g, func_0001E9E0(&t2, &f6dc), sizeof(g));
+                    a1 = AsmAbsF(((g.y*q.y + g.x*q.x) + g.z*q.z));
+                    a2 = AsmAbsF(((g.y*c.y + g.x*c.x) + g.z*c.z));
+                    if (a2 > f6bc || a2 < f6c0 || a1 > f6b4 || a1 < f6b8)
+                        goto fail;
+                }
+                f230->func_00198120(&r, &f6cc);
+                f6a4 = r.x < D_00275544;
+                result = 1;
+            }
+        }
+    }
+fail:
+    f69c = result;
+    return result;
+}
+#pragma optimize("", on)
+extern "C" void * __cdecl memcpy(void *, const void *, unsigned int);
+#pragma optimize("a", on)
+int C_295D0::func_000295D0(int activate) {
+ if (!f704 && f6a8 && f714) {
+ f200->func_00133ED0(); f200->func_00133F10(0);
+ if (f200->fa7 & 0x20) {
+ char *s=(char*)f200->f54;
+ f6cc=**(Q_292C0**)(s+0x78); f6dc=**(Q_292C0**)(s+0x74);
+ Q_292C0 v[8]; Q_292C0 *normal=&f6dc;
+ f6f4=0; f230->func_00198120(&v[5],&f6cc);
+ v[0].x=v[0].y=v[0].z=0; v[0].w=1; v[2].x=v[2].y=v[2].z=0; v[2].w=1;
+ f230->func_00197B40(&v[0],&v[2]);
+ v[0]=*func_0001E9E0(&v[4],&v[0]); v[2]=*func_0001E9E0(&v[1],&v[2]);
+ v[4]=*func_0001E9E0(&v[6],func_0001C610(&v[1],&v[0],&v[2])),
+ v[1]=f1e0->f238; {Q_292C0 *r=func_0001E9E0(&v[7],&v[1]);v[1].y=r->y;v[1].x=r->x;v[1].z=r->z;v[1].w=r->w;}
+ v[3].x=v[3].y=v[3].z=0; v[3].w=1; f230->func_00197E70(&v[3]);
+ Q_292C0 delta = subtract_295D0(v[3], f6cc);
+ float side=delta.y*normal->y;side+=delta.x*normal->x;side+=delta.z*normal->z;
+ if (!(side < D_00275544)) {
+ float pz=v[0].z*normal->z;
+ double y=v[0].y;
+ float pxy=y*normal->y+v[0].x*normal->x;
+ double qy=v[1].y;
+ float q=qy*normal->y;q+=v[1].x*normal->x;q+=v[1].z*normal->z;
+ if (q > -f6f0) { f704=0; f70c=0; return 0; }
+ if (pz+pxy > -f6ec) goto reset;
+ {
+ if (!activate) return 0;
+ f704=1; double vy=v[4].y;float facing=vy*normal->y;facing+=v[4].x*normal->x;facing+=v[4].z*normal->z;f6a4=(facing<D_00275544)?1:0;
+ f714=0; f21c->func_0011A550(&f6cc,&f6dc); func_00027C30(); return 1;
+ }
+ }
+reset:
+ f704=0; f70c=0;
+ }
+ }
+ return 0;
+}
+#pragma optimize("", on)
+void C_000298F0::func_000298F0(int a0)
+{
+    float t;
+    V4_000298F0 v;
+    f230->func_001994C0(0, &f10C, &f11C);
+    if ((f468 != 0 || f704 != 0 || f70C != 0 || f680 != 0 || f1E8->f68 != 0) && f5C8 == 0) {
+        if (f468 != 0) {
+            t = f5C0;
+            v = D_002A1110;
+        } else if (f704 != 0 || f70C != 0 || f460 != 0) {
+            t = D_00275544;
+            v = D_002A1110;
+        } else if (f680 != 0 || f1E0->f28 < D_00275548) {
+            t = D_00275544;
+            v = f1E8->f1A0;
+        } else {
+            float c = f1E0->f26C * f60C * D_002766A0;
+            c = AsmMaxF(c, -1.0f);
+            c = AsmMinF(c, 1.0f);
+            if (f20C->f30 != 0) {
+                t = func_00011020(func_00011040(c, -f614), f614);
+            } else {
+                t = func_00011020(func_00011040(c, -f610), f610);
+            }
+            if (f1E0->f250 < D_00275544 && f20C->f30 == 0) {
+                t = -t;
+            }
+            v = f1E8->f1A0;
+        }
+        func_00158390(-t, f10C, v, &f12C);
+    } else {
+        f220->func_000269B0(f11C.x, FLT_MAX_298F0, FLT_MAX_298F0);
+        f224->func_000269B0(f11C.y, FLT_MAX_298F0, FLT_MAX_298F0);
+        f228->func_000269B0(f11C.z, FLT_MAX_298F0, FLT_MAX_298F0);
+        f12C = f11C;
+    }
 }
 

@@ -193,7 +193,6 @@ struct StopLight {
 void StopLight::func_000B4850(ParserB4850 * volatile p)
 {
     int v;
-    float fl;
     int n = 0;
     int i;
     int old;
@@ -239,9 +238,9 @@ void StopLight::func_000B4850(ParserB4850 * volatile p)
                     t48 = (ObjB1EE0 **)func_001E8A44(cnt * 4);
                 } else {
                     old = f38;
-                    f38 = n2 + old;
+                    f38 = n2 + f38;
                     cnt = f38;
-                    t48 = (ObjB1EE0 **)func_001E83E8(t48, cnt * 4);
+                    t48 = (ObjB1EE0 **)func_001E83E8(t48, f38 * 4);
                 }
                 for (i = old; i < cnt; i++) {
                     ObjB1EE0 *o;
@@ -269,25 +268,21 @@ void StopLight::func_000B4850(ParserB4850 * volatile p)
                     cnt = c40;
                 } else {
                     old = c40;
-                    c40 = n3 + old;
+                    c40 = n3 + c40;
                     cnt = c40;
-                    t50 = (Obj14B4850 **)func_001E83E8(t50, cnt * 4);
+                    t50 = (Obj14B4850 **)func_001E83E8(t50, c40 * 4);
                 }
                 for (i = old; i < cnt; i++) {
-                    int t0;
+                    float fl;
                     t50[i] = (Obj14B4850 *)func_001E8A44(0x14);
                     func_001ADCC0(buf, 0x20, D_0027D2A8, i - old + 1);
                     p->func_00169710(buf);
                     p->func_00168C20(D_002764A8, 0, &v);
-                    t0 = v - 1;
-                    t0 = AsmMinI(n, t0);
-                    t50[i]->f0 = AsmMaxI(0, t0);
+                    t50[i]->f0 = AsmMaxI(0, AsmMinI(n, v - 1));
                     p->func_00168C20(D_0027649C, 0, &v);
                     t50[i]->f4 = v - 1;
                     p->func_00168C20(D_00276490, 0, &v);
-                    t0 = v - 1;
-                    t0 = AsmMinI(n, t0);
-                    t50[i]->f8 = AsmMaxI(0, t0);
+                    t50[i]->f8 = AsmMaxI(0, AsmMinI(n, v - 1));
                     p->func_00168C20(D_00276488, 0, &v);
                     t50[i]->fC = v - 1;
                     p->func_00168C50(D_0027D29C, 0.0f, &fl);
@@ -341,9 +336,9 @@ void StopLight::func_000B4850(ParserB4850 * volatile p)
                 }
             } else {
                 old = f34;
-                f34 = old + nB;
+                f34 = f34 + nB;
                 cnt = f34;
-                t44 = (BigObjB4850 **)func_001E83E8(t44, cnt * 4);
+                t44 = (BigObjB4850 **)func_001E83E8(t44, f34 * 4);
                 for (i = old; i < cnt; i++) {
                     BigObjB4850 *o;
                     void *mem = func_001E8A44(0x370);
@@ -373,11 +368,14 @@ void StopLight::func_000B4850(ParserB4850 * volatile p)
                         t44[i]->f3C = sub;
                     }
                 }
+                cnt = nA;
             }
+        } else {
+            cnt = nA;
         }
         if (nA > 0) {
             int j;
-            for (j = 0; j < nA; j++) {
+            for (j = 0; j < cnt; j++) {
                 char name[0x3c];
                 func_001ADCC0(name, 0x3c, D_0027CF7C, j + 1);
                 if (p->func_00169710(name) != 0) {
@@ -453,6 +451,7 @@ BmxStallConstraint *BmxStallConstraint::func_000B50B0(int param_1)
     return this;
 }
 
+#pragma optimize("a", on)
 void BmxStallConstraint::func_000B5120(void)
 {
     Vec4 v;
@@ -465,7 +464,7 @@ void BmxStallConstraint::func_000B5120(void)
     f32 neg = -obj->f144;
     f34 = Vec4(0.0f, (double)(neg + v.y), (double)v.z, 1.0f);
 }
-
+#pragma optimize("", on)
 void BmxStallConstraint::func_000B51C0(void)
 {
     Vec4 v;
@@ -475,8 +474,9 @@ void BmxStallConstraint::func_000B51C0(void)
     v.w = 1.0f;
     C_00198330 *obj = f30->func_00198330(&D_0027D3FC);
     obj->func_00199A70(f30, &v);
-    f32 neg = -obj->f144;
+    double neg = -obj->f144;
+    neg += v.y;
     f32 x0 = 0.0f;
-    f44 = Vec4(x0, (double)neg + v.y, (double)v.z, 1.0f);
+    f44 = Vec4(x0, neg, (double)v.z, 1.0f);
 }
 

@@ -50,7 +50,7 @@ struct Node_1596 {
  virtual void v44();
  virtual void v45();
  virtual void enable(int,int);
- char pad4[0x22C]; void *xf; void func_0012FE50(float,int);
+ char pad4[0x228]; void *xf; void func_0012FE50(float,int);
 };
 struct Skeleton_1596 { void *func_00198330(char *); };
 struct Ref_1596 { int pad; Skeleton_1596 *skeleton; };
@@ -72,19 +72,8 @@ struct C_0015A640 {
 };
 
 #include <string.h>
-#include <xmmintrin.h>
-extern float D_002874A0, D_00287490, D_00287480;
-static __forceinline void norm1596(float *out, const float *in)
-{
-    __m128 v = _mm_loadu_ps(in), q = _mm_mul_ps(v, v);
-    __m128 sum = _mm_movehl_ps(q, q); sum = _mm_add_ss(sum, q); q = _mm_shuffle_ps(q, q, 0xe1); sum = _mm_add_ss(sum, q);
-    __m128 eps = _mm_load_ss(&D_002874A0); sum = _mm_add_ss(sum, _mm_and_ps(_mm_cmplt_ss(sum, eps), eps));
-    __m128 r = _mm_rsqrt_ps(sum); __m128 c = _mm_load_ss(&D_00287490);
-    sum = _mm_mul_ss(sum, r); sum = _mm_mul_ss(sum, r); r = _mm_mul_ss(r, _mm_load_ss(&D_00287480));
-    r = _mm_mul_ss(r, _mm_sub_ss(c, sum)); r = _mm_shuffle_ps(r, r, 0);
-    _mm_storeu_ps(out, _mm_mul_ps(r, v));
-}
-struct GLV { float x, y, z, w; };
+#include "asm_helpers.h"
+struct GLV { float x, y, z, w; GLV() {} GLV(float a, float b, float c) { x = a; y = b; z = c; w = 1.0f; } GLV operator-(const GLV &v) const { return GLV(x-v.x, y-v.y, z-v.z); } };
 struct GLObj { GLObj *func_00193490(); };
 void *func_001E83E8(void *p, unsigned n);
 void *func_001E8A44(unsigned n);
@@ -168,21 +157,27 @@ struct GL2 {
     V4 s1;
     Sh *sh;
 };
-V4 *func_00159480(V4 *out, V4 *in);
+void func_00159480(V4 *out, const V4 *in);
 static __forceinline float v3abs(volatile float x) { volatile unsigned int bits = *(volatile unsigned int *)&x & 0x7fffffff; return *(float *)&bits; }
 static __forceinline V4 v4(float x, float y, float z) { V4 r; r.x = x; r.y = y; r.z = z; r.w = 1.0f; return r; }
 static __forceinline V4 v4sub(const V4 &a, const V4 &b) { return v4(a.x - b.x, a.y - b.y, a.z - b.z); }
 static __forceinline V4 v4add(const V4 &a, const V4 &b) { return v4(a.x + b.x, a.y + b.y, a.z + b.z); }
-static __forceinline V4 v4scale(const V4 &a, float s) { return v4(a.x * s, a.y * s, a.z * s); }
+static __forceinline V4 v4scale(const V4 &a, const float &s) { return v4(a.x * s, a.y * s, a.z * s); }
 static inline V4 partialAdd1596(const V4 &a,const V4 &b) { V4 r; r.x=a.x+b.x;r.y=a.y+b.y;r.z=a.z+b.z;return r; }
 static inline V4 partialSub1596(const V4 &a,const V4 &b) { V4 r; r.x=a.x-b.x;r.y=a.y-b.y;r.z=a.z-b.z;return r; }
 static inline V4 partialScale1596(const V4 &a,float s) { V4 r; r.w=1; r.x=a.x*s;r.y=a.y*s;r.z=a.z*s;return r; }
+static __forceinline V4 Mid_1596(GL2 *g) { V4 r; r.x=*(volatile float *)&g->p0.x+g->p1.x; r.y=g->p1.y+g->p0.y; r.z=g->p1.z+g->p0.z; r.w=1; return r; }
+static __forceinline V4 Delta_1596(GL2 *g) { return v4(g->p1.x-g->p0.x,g->p1.y-g->p0.y,g->p1.z-g->p0.z); }
 extern float D_002755E8;
 void func_001E891B(void *p);
 int func_001EA426(char *a, char *b);
 
+struct AbsTemps_1596 { volatile unsigned int bx; volatile float y; volatile unsigned int bz; volatile float x; volatile float z; volatile unsigned int by; };
+struct TransformTemps_1596 { V4 second; V4 first; };
+struct VectorState_1596 { V4 ext; V4 center; int skip; };
+struct LoopTemps_1596 { int found; V4 ext; V4 center; int skip; };
 struct L_001596C0 {
-    GrindLineManager *self;
+    GrindLineManager * volatile self;
     int found;
     V4 ext;
     V4 center;
@@ -190,13 +185,81 @@ struct L_001596C0 {
 };
 
 
-void GrindLineManager::func_00159C40(GL2 * volatile g)
+#pragma optimize("", on)
+void GrindLineManager::func_001596C0(Scene_1596 * volatile scene) {
+ int j=0;
+ int kind;
+ int i=0;
+ if(unk28>0) do {
+ VectorState_1596 l; l.skip=0;
+ Scene_1596 *active=scene;
+ if(active && this->unk34[i]->unk18) {
+ char name[64]; strcpy(name,(*(GrindLine ** volatile *)&this->unk34)[i]->unk18);
+ int found=0;
+ j=0;
+ if(active->count>0) do {
+ if(found) break;
+ Item_1596 *item=active->items[j];
+ if(item->type==1) {
+ if(!func_001EA426(item->name,this->unk34[i]->unk18)) {
+ Ref_1596 *ref=item->ref;
+ if(ref) { this->unk34[i]->unk50=ref->skeleton->func_00198330(this->unk34[i]->unk1C); found=1; }
+ }
+ } else {
+ Item_1596 *other=(*(Item_1596 ** volatile *)&active->items)[j];
+ char path[64]; strcpy(path,(char *)other->node+0x300);
+ char *dot=func_001E8AC0(path,'.'); if(dot) memset(dot,0,strlen(dot));
+ if(!func_001EA426(path,this->unk34[i]->unk18)) {
+ other->node->enable(0,1); other->node->set(0.0001f);
+ this->unk34[i]->unk50=other->node->xf; this->unk34[i]->unk8=0; found=1;
+ }
+ }
+ }while(++j<(active=scene)->count);
+ if(!found) {
+ if(D_002B9134) {
+ for(int k=0;k<D_002B9134->count;k++) {
+ char path[64]; strcpy(path,D_002B9134->items[k]->name);
+ char *dot=func_001E8AC0(path,'.'); if(dot) memset(dot,0,strlen(dot));
+ if(!func_001EA426(path,name)) {
+ D_002B9134->items[k]->node->enable(0,1);
+ D_002B9134->items[k]->node->func_0012FE50(0.0001f,0);
+ this->unk34[i]->unk50=D_002B9134->items[k]->node->xf;
+ this->unk34[i]->unk8=0; found=1; break;
+ }
+ }
+ }
+ if(!found) l.skip=1;
+ }
+ }
+ GrindLine *line=this->unk34[i];
+ if(line->unk50) {
+ line->unk4=1;
+ V4 tmp, tmp2;
+ 
+ V4 *r0=((Xf *)this->unk34[i]->unk50)->func_00197F70(&tmp,&((GL2 *)this->unk34[i])->s0);
+  ((GL2 *)this->unk34[i])->p0=*r0;
+ 
+ V4 *r1=((Xf *)this->unk34[i]->unk50)->func_00197F70(&tmp2,&((GL2 *)this->unk34[i])->s1);
+  ((GL2 *)this->unk34[i])->p1=*r1;
+  this->unk34[i]->unk54=(int)this->unk34[i]->unk50;
+ } else line->unk4=0;
+ 
+ l.center.z=0;l.center.y=0;l.center.x=0;l.center.w=1;
+ l.ext.z=0;l.ext.y=0;l.ext.x=0;l.ext.w=1;
+ 
+ l.center=v4scale(Mid_1596((GL2 *)this->unk34[i]),0.5f);
+ l.ext=v4scale(Delta_1596((GL2 *)this->unk34[i]),0.5f);
+ l.ext.x=AsmAbsF(l.ext.x);
+ l.ext.y=AsmAbsF(l.ext.y);
+ l.ext.z=AsmAbsF(l.ext.z);
+ if(this->unk34[i]->unk4) { int n=*(int *)this->pad30; ++n; kind=2; *(int *)this->pad30=n; } else { int n=this->unk2C; ++n; kind=1; this->unk2C=n; }
+ if(!l.skip) {  int id=this->unk38; GL2 *g=(GL2 *)this->unk34[i]; g->sh->func_001938C0(g,id,kind,&l.center,&l.ext,0); }
+ }while(++i<this->unk28);
+}
+void GrindLineManager::func_00159C40(GL2 *g)
 {
-    GL2 *q = g;
-    GrindLineManager * volatile self = this;
     V4 ext;
     V4 center;
-    V4 tmp;
 
     center.z = 0.0f;
     center.y = 0.0f;
@@ -206,38 +269,21 @@ void GrindLineManager::func_00159C40(GL2 * volatile g)
     ext.y = 0.0f;
     ext.x = 0.0f;
     ext.w = 1.0f;
-    if (q->xf != 0) {
-        V4 *r = q->xf->func_00197F70(&tmp, &q->s0);
-        g->p0 = *r;
-        q = g;
-        r = q->xf->func_00197F70(&tmp, &q->s1);
-        g->p1 = *r;
-        q = g;
-        q->d = v4sub(q->p1, q->p0);
-        q = g;
-        center = v4scale(v4add(q->p1, q->p0), D_002755E8);
-        ext = v4(q->d.x * D_002755E8, q->d.y * D_002755E8, q->d.z * D_002755E8);
-        func_00159480(&q->d, &q->d);
-        {
-            volatile float f = ext.x;
-            volatile int i = *(int *)&f & 0x7fffffff;
-            ext.x = *(float *)&i;
-        }
-        {
-            volatile float f = ext.y;
-            volatile int i = *(int *)&f & 0x7fffffff;
-            ext.y = *(float *)&i;
-        }
-        {
-            volatile float f = ext.z;
-            volatile int i = *(int *)&f & 0x7fffffff;
-            ext.z = *(float *)&i;
-        }
-        self->unk2C++;
-        g->sh->func_001938C0(g, self->unk38, 1, &center, &ext, 0);
+    if (g->xf != 0) {
+        g->p0 = g->xf->func_00197F70(&g->s0);
+        g->p1 = g->xf->func_00197F70(&g->s1);
+        g->d = v4sub(g->p1, g->p0);
+        center = v4scale(v4add(g->p1, g->p0), 0.5f);
+        ext = v4scale(g->d, 0.5f);
+        func_00159480(&g->d, &g->d);
+        ext.x = AsmAbsF(ext.x);
+        ext.y = AsmAbsF(ext.y);
+        ext.z = AsmAbsF(ext.z);
+        unk2C++;
+        g->sh->func_001938C0(g, unk38, 1, &center, &ext, 0);
     }
 }
-
+#pragma optimize("", on)
 void GrindLineManager::func_0015A180(void *arg)
 {
     int i;
@@ -278,54 +324,34 @@ void GrindLineManager::func_0015A180(void *arg)
     unk28--;
 }
 
-void GrindLineManager::func_0015A250(GrindLine * volatile a)
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+void GrindLineManager::func_0015A250(GrindLine *a)
 {
-    V4 ext;
-    V4 center;
-    V4 tmp;
-
-    GrindLine *p = a;
-    if (p == 0 || p->unk54 == 0)
-        return;
-    center.x = 0.0f;
-    center.y = 0.0f;
-    center.z = 0.0f;
-    center.w = 1.0f;
-    ext.x = 0.0f;
-    ext.y = 0.0f;
-    ext.z = 0.0f;
-    ext.w = 1.0f;
-    p = a;
-    *(V4 *)&p->unk20 = *((Xf *)p->unk54)->func_00197F70(&tmp, (V4 *)&p->unk58);
-    p = a;
-    *(V4 *)&p->unk30 = *((Xf *)p->unk54)->func_00197F70(&tmp, (V4 *)&p->unk68);
-    p = a;
-    V4 *d = (V4 *)&p->unk40;
-    *d = v4sub(*(V4 *)&p->unk30, *(V4 *)&p->unk20);
-    p = a;
-    center = v4scale(v4add(*(V4 *)&p->unk30, *(V4 *)&p->unk20), D_002755E8);
-    d = (V4 *)&p->unk40;
-    ext = v4(d->x * D_002755E8, d->y * D_002755E8, d->z * D_002755E8);
-    func_00159480(d, d);
+    V4 ext, center, tmp;
+    GL2 *q = (GL2 *)a;
+    if (!q || !q->xf) return;
+    center.z=0; center.y=0; center.x=0; center.w=1;
+    ext.z=0; ext.y=0; ext.x=0; ext.w=1;
+    ((GL2 *)a)->p0 = q->xf->func_00197F70(&q->s0);
+    q = (GL2 *)a;
+    ((GL2 *)a)->p1 = q->xf->func_00197F70(&q->s1);
+    q = (GL2 *)a;
+    q->d = v4sub(q->p1,q->p0);
+    q = (GL2 *)a;
     {
-        volatile float f = ext.x;
-        volatile int i = *(int *)&f & 0x7fffffff;
-        ext.x = *(float *)&i;
+        double x=q->p1.x;
+        tmp=v4(x+q->p0.x,q->p1.y+q->p0.y,q->p1.z+q->p0.z);
+        center=v4scale(tmp,0.5f);
     }
-    {
-        volatile float f = ext.y;
-        volatile int i = *(int *)&f & 0x7fffffff;
-        ext.y = *(float *)&i;
-    }
-    {
-        volatile float f = ext.z;
-        volatile int i = *(int *)&f & 0x7fffffff;
-        ext.z = *(float *)&i;
-    }
-    p = a;
-    ((Sh *)p->unk78)->func_00193950((GL2 *)p, &center, &ext, 0);
+    ext = v4scale(q->d,0.5f);
+    func_00159480(&q->d,&q->d);
+    ext.x=AsmAbsF(ext.x);
+    ext.y=AsmAbsF(ext.y);
+    ext.z=AsmAbsF(ext.z);
+    q = (GL2 *)a;
+    q->sh->func_00193950(q,&center,&ext,0);
 }
-
 void GrindLineManager::func_0015A490(char *a1, int a2, int a3)
 {
     int i;
@@ -418,7 +444,7 @@ undefined4 C_0015A640::func_0015A640(byte param_1)
   }
   return in_ECX;
 }
-#pragma optimize("y", off)
+#pragma optimize("y", on)
 GrindLine *GrindLineManager::func_00159E90(char *name, GLV *p0, GLV *p1, char *s2, char *s3, int n)
 {
     int i;
@@ -455,12 +481,7 @@ GrindLine *GrindLineManager::func_00159E90(char *name, GLV *p0, GLV *p1, char *s
     e->unk30 = *p1;
     e->unk58 = *p0;
     e->unk68 = *p1;
-    GLV d;
-    d.x = p1->x - p0->x;
-    d.y = p1->y - p0->y;
-    d.z = p1->z - p0->z;
-    d.w = 1.0f;
-    e->unk40 = d;
+    e->unk40 = *p1 - *p0;
     e->unk4 = 0;
     e->unk8 = 1;
     e->unkC = 0;
@@ -469,7 +490,7 @@ GrindLine *GrindLineManager::func_00159E90(char *name, GLV *p0, GLV *p1, char *s
     e->unk54 = n;
     void *o = func_001E8A44(0x28);
     e->unk78 = o ? ((GLObj *)o)->func_00193490() : 0;
-    norm1596((float *)&e->unk40, (const float *)&e->unk40);
+    AsmVec3Normalize((float *)&e->unk40, (const float *)&e->unk40);
     char c = *name;
     if (c == 'L' || c == 'l') e->unk10 = 1;
     else if (c == 'R' || c == 'r') e->unk10 = 2;

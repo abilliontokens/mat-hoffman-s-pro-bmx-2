@@ -77,20 +77,18 @@ void func_00082250(char *out, float value, int fractions)
 {
     const char *text;
     float t;
-    int *p;
     int n;
     int a;
 
     if (value != D_00275544 && !(value > D_00279150)) {
         t = *(volatile float *)&value * D_00275994;
-        p = (int *)&value;
-        AsmFloatToIntRound(t, p);
-        if (*(int *)&value < 0) {
+        AsmFloatToIntRound(t, (int *)&value);
+        n = *(int *)&value;
+        if (n < 0) {
             *out++ = '-';
+            a = *(int *)&value;
+            n = AsmMaxI(a, -a);
         }
-        a = *(int *)&value;
-        a = -a > 0 ? -a : a;
-        n = *(volatile int *)&a;
         out[0] = n / 60000 + '0';
         out[1] = n / 6000 % 10 + '0';
         out[2] = ':';

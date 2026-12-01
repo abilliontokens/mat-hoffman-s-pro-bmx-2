@@ -92,7 +92,10 @@ struct C_001670C0 {
 void func_001641B0(void *, void *);
 void func_001640D0(void *, int, void *, void *);
 float func_00164220(float,float,float);
-struct __declspec(align(16)) S_00167AF0_Vector { float x, y, z, w; };
+struct S_00167AF0_Vector { float x, y, z, w; };
+static __forceinline S_00167AF0_Vector Translate_00167AF0(S_00167AF0_Vector a, char *m) {
+ a.x += *(float *)(m+0xfc); a.y += *(float *)(m+0x10c); a.z += *(float *)(m+0x11c); return a;
+}
 struct C_00167AF0_Obj {
 virtual void v0();
 virtual void v1();
@@ -414,75 +417,75 @@ void C_001670C0::func_001670C0(float dt, int remap, int *mask)
  if(finished) { f10=1; f34=0; f38=0; }
 }
 
-C_001673B0_Base *C_001673B0::func_001673B0(const char * volatile name, const char * volatile slt, void *unused, int id, int arg4)
+C_001673B0_Base *C_001673B0::func_001673B0(const char * name, const char * slt, void *unused, int id, int arg4)
 {
-    C_001673B0 * volatile self = this;
-    C_001673B0_Found *found = 0;
-    int key = -1;
-    int key2;
-    volatile int n;
-    int len;
-    int lim = 0x4f;
+    C_001673B0_Found *found;
+    int key;
     char buf[0x100];
     char path[0x104];
     C_00168280 *mem;
 
     f1e0 = id;
+    key = -1;
+    found = 0;
     if (slt) {
         strcpy(buf, name);
         strcat(buf, slt);
     }
-    if (D_002BEAAC->func_0013D310(buf, D_00275FB4, &key, &found, 0) == 0 &&
+    if ((!slt || D_002BEAAC->func_0013D310(buf, D_00275FB4, &key, &found, 0) == 0) &&
         D_002BEAAC->func_0013D310((char *)name, D_00275FB4, &key, &found, 0) == 0) {
-        self->v2();
+        this->v2();
         return 0;
     }
     if (found == 0) {
-        key2 = key;
-        if (slt)
+        int key2;
+        int selected;
+        if (slt) {
             D_002BEAAC->func_0013AC40(buf, 0, 0, 0, &key2, 0);
-        D_002BEAAC->func_0013B1F0(key2, self);
+            selected = key2;
+        } else selected = key;
+        D_002BEAAC->func_0013B1F0(selected, this);
         D_002BEAAC->func_0013C110(key);
     }
     mem = (C_00168280 *)func_001E8A44(0x4cc);
-    self->f8 = mem ? mem->func_00168280() : 0;
-    len = strlen(name);
-    n = Min(lim, len);
-    func_001E8920((char *)self + 0x48, name, n);
-    ((char *)self)[0x48 + n] = 0;
-    self->f8->func_00169490(name, 0);
-    self->f8->func_00169710(D_00287E90);
+    this->f8 = mem ? mem->func_00168280() : 0;
+    {
+    int len = strlen(name);
+    int lim = 0x4f;
+    int n = AsmMinI(lim, len);
+    func_001E8920((char *)this + 0x48, name, n);
+    ((char *)this)[0x48 + n] = 0;
+    }
+    this->f8->func_00169490(name, 0);
+    this->f8->func_00169710(D_00287E90);
     if (slt) {
-        strcpy(self->f138, slt);
-        self->f188 = 1;
+        strcpy(this->f138, slt);
+        this->f188 = 1;
     } else {
-        self->f8->func_00168550(D_00287EA8, self->f138, -1);
-        self->f188 = 0;
+        this->f8->func_00168550(D_00287EA8, this->f138, -1);
+        this->f188 = 0;
     }
-    if (found) {
-        func_0014FF00(found->f4 + 0x28, 0, 0, path, 0);
-        func_00030F30(path, D_00287EA0);
-        if (func_001EA426(path, self->f138) == 0)
-            goto useFound;
+    if (!found || (func_0014FF00(found->f4 + 0x28, 0, 0, path, 0),
+        func_00030F30(path, D_00287EA0),
+        func_001EA426(path, this->f138) != 0 && (found = 0, true))) {
+fallback:
+    this->func_00166EB0(arg4);
+    if (C_00168280 *p = this->f8) {
+        p->func_001691E0();
+        func_001E891B(p);
     }
-    found = 0;
-    self->func_00166EB0(arg4);
-    if (self->f8) {
-        self->f8->func_001691E0();
-        func_001E891B(self->f8);
+    return this->func_001D3F50();
     }
-    return self->func_001D3F50();
 
-useFound:
     if (found) {
-        self->func_00166CA0(found, arg4);
-        if (self->f8) {
-            self->f8->func_001691E0();
-            func_001E891B(self->f8);
+        this->func_00166CA0(found, arg4);
+        if (C_00168280 *p = this->f8) {
+            p->func_001691E0();
+            func_001E891B(p);
         }
-        return self;
+        return this;
     }
-    return 0;
+    goto fallback;
 }
 
 C_001676D0 *C_001676D0::func_001676D0(int n)
@@ -625,20 +628,22 @@ C_00167AC0 *C_00167AC0::func_00167AC0(void)
     return this;
 }
 
+#pragma optimize("a", on)
 int C_00167DD0::func_00167AF0(void *p) {
  char *list=(char*)p;
  S_00167AF0_Vector pos=*(S_00167AF0_Vector*)(f24+0xc0);
  for(int i=0;i<*(int*)(list+0x10);++i) {
  char *obj;
  if(*(int*)(list+0x10)>0 && *(void**)(list+0x14) && i<*(int*)(list+0x10)) obj=(*(char***)(list+0x14))[i]; else obj=0;
- if(obj[0x20]!=list[0x24] || !(obj[0x1a3]&8)) continue;
+ if(obj[0x20]==list[0x24] && (obj[0x1a3]&8)) {
  float radius=*(int*)(obj+0x190)==1 ? *(float*)(obj+0x184):*(float*)(obj+0x188);
- if(!(*(float*)(obj+0x1b0)-radius < *(float*)((char*)this+0x358))) continue;
- if(((C_00167AF0_Obj*)obj)->test()) continue;
- S_00167AF0_Vector center=*(S_00167AF0_Vector*)(obj+0x150);
- float cx=center.x+*(float*)(obj+0xfc), cy=center.y+*(float*)(obj+0x10c), cz=center.z+*(float*)(obj+0x11c);
- float x=cx-pos.x,y=cy-pos.y,z=cz-pos.z;
- if(!(x*x+y*y+z*z-radius*radius < *(float*)((char*)this+0x35c))) continue;
+ if(*(float*)(obj+0x1b0)-radius < *(float*)((char*)this+0x358) && !((C_00167AF0_Obj*)obj)->test()) {
+ S_00167AF0_Vector translated=Translate_00167AF0(*(S_00167AF0_Vector*)(obj+0x150),obj);
+ float x=translated.x-pos.x,y=translated.y-pos.y,z=translated.z-pos.z;
+ float yy=y*y; float xx=x*x; float zz=z*z;
+ float xy = yy + xx;
+ if(xy+zz-radius*radius < *(float*)((char*)this+0x35c)) {
+ S_00167AF0_Vector center;
  S_00167AF0_Vector extent=*(S_00167AF0_Vector*)(obj+0x160);
  center=*(S_00167AF0_Vector*)(obj+0x150);
  __declspec(align(16)) float matrix[16];
@@ -648,9 +653,12 @@ int C_00167DD0::func_00167AF0(void *p) {
  if(++f350>=200) break;
  }
  }
+ }
+ }
+ }
  return 1;
 }
-
+#pragma optimize("", on)
 C_00167760 *C_00167760::func_00167D10(C_0017A860 *owner, int b)
 {
     C_00167760_Stream *s = (C_00167760_Stream *)func_001E8A44(0x14);

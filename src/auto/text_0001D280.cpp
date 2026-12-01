@@ -1,5 +1,7 @@
 /* 20 functions from 0x0001D280 to 0x0001E260, found by Ghidra. */
 #include "common.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 #include <algorithm>
 #include "asm_helpers.h"
 struct C_0001E0A0 {
@@ -315,6 +317,7 @@ struct C_0001D370 {
 };
 
 #include <string.h>
+#include "asm_helpers.h"
 extern "C" char *func_001E8920(char *dst, const char *src, unsigned int n);
 extern "C" char *func_001E8AC0(const char *s, int c);
 extern "C" int func_001EA426(const char *a, const char *b);
@@ -346,12 +349,11 @@ struct C_0001D450_Item {
 
 struct C_0001D450 {
     char pad0[0x70];
-    volatile int unk70;
+    int unk70;
     C_0001D450_Item **unk74;
     C_0001D450_Item *itemAt(int i) {
-int n = unk70;
-if (n > 0 && unk74 != 0 && i < n) {
-return unk74[i];
+        if (unk70 > 0 && unk74 != 0 && i < unk70) {
+            return unk74[i];
         }
         return 0;
     }
@@ -535,36 +537,38 @@ C_0001D450_Item *C_0001D450::func_0001D450(const char *name)
 {
     char buf[0x104];
     char key[0x104];
+    {
     int len = strlen(name);
     int lim = 0x103;
-    int sz = AsmMinI(lim, len);
-    func_001E8920(key, name, sz);
-    key[sz] = 0;
+    int n = AsmMinI(lim, len);
+    func_001E8920(key, name, n);
+    key[n] = 0;
+    }
     char *p = func_001E8AC0(key, '.');
     if (p) memset(p, 0, strlen(p));
-    for (int i = 0; i < unk70; i++) {
+    for (int i = 0; i < *(volatile int *)&unk70; i++) {
         C_0001D450_Item *item = itemAt(i);
         if (item) {
             const char *s = item->name;
-            int len2 = strlen(s);
-            int lim2 = 0x103;
-            int n = AsmMinI(lim2, len2);
+            int len = strlen(s);
+            int lim = 0x103;
+            int n = AsmMinI(lim, len);
             func_001E8920(buf, s, n);
             buf[n] = 0;
             p = func_001E8AC0(buf, '.');
             if (p) memset(p, 0, strlen(p));
             if (func_001EA426(key, buf) == 0) return item;
             if (item->unk1BC) {
-                const char *s3 = item->unk1BC->name;
-                int len3 = strlen(s3);
-                int lim3 = 0x103;
-                int n3 = AsmMinI(lim3, len3);
-                func_001E8920(buf, s3, n3);
-                buf[n3] = 0;
+                const char *s = item->unk1BC->name;
+                int len = strlen(s);
+                int lim = 0x103;
+                int n = AsmMinI(lim, len);
+                func_001E8920(buf, s, n);
+                buf[n] = 0;
                 p = func_001E8AC0(buf, '.');
                 if (p) memset(p, 0, strlen(p));
-                if (func_001EA426(key, buf) == 0) return item;
             }
+            if (func_001EA426(key, buf) == 0) return item;
         }
     }
     return 0;
@@ -729,7 +733,7 @@ void C_0001E0E0::func_0001E0E0(int n)
     union { unsigned int i; unsigned short s[2]; unsigned char c[4]; } u;
     int words = (this->nbits + 31) / 32;
     unsigned int *first = this->data;
-    int m = 32 - n;
+    int m = 32 - *(volatile int *)&n;
     unsigned int *next;
     int i;
 
@@ -743,7 +747,9 @@ void C_0001E0E0::func_0001E0E0(int n)
             continue;
         }
         if (*next == 0xffffffff) {
-            *first |= ~D_002A0C18[m];
+            u.i = *first;
+            u.i |= ~D_002A0C18[m];
+            *first = u.i;
             *next = D_002A0C18[m];
             first++;
         } else {
@@ -758,12 +764,12 @@ void C_0001E0E0::func_0001E0E0(int n)
             *next = ((b[0] << 8 | b[1]) << 8 | b[2]) << 8 | b[3];
         }
     }
-    unsigned int t = *first;
-    unsigned int mask = D_002A0C18[m];
+    
+    
     if (this->fill == 0) {
-        *first = t & mask;
+        *first &= D_002A0C18[m];
     } else {
-        *first = t | ~mask;
+        *first |= ~D_002A0C18[m];
     }
 }
 

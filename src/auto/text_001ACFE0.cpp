@@ -1,6 +1,7 @@
 /* 7 functions from 0x001ACFE0 to 0x001ADFD0, found by Ghidra. */
 #include "common.h"
 #include <string.h>
+#include <stdarg.h>
 
 extern int D_0028C1D0;
 extern int D_0028C1DC;
@@ -30,7 +31,7 @@ char *func_001ACD40(int ndec, char fmt, double value, int alt, int *sign, char *
 char *func_001ACB40(double value, int ndec, char *buf, int alt);
 char *func_001E9260(const char *s, int c);
 
-static char *func_001ACCF0(int flag, int *sign, unsigned value, char *end, int *len)
+static __declspec(noinline) char *func_001ACCF0(int flag, int *sign, unsigned value, char *end, int *len)
 {
     char *p = end;
     if (flag) {
@@ -49,6 +50,56 @@ static char *func_001ACCF0(int flag, int *sign, unsigned value, char *end, int *
     } while (value);
     *len = (int)(end - p);
     return p;
+}
+
+extern char D_0028C154[], D_0028C140[];
+static __declspec(noinline) char *func_001ACF30(unsigned value, char *end, int shift, char fmt, int *len)
+{
+    char *start=end;
+    unsigned mask=(1U<<shift)-1;
+    const char *digits=fmt=='X'?D_0028C12C:D_0028C118;
+    do { char c=digits[value & mask]; --end; *end=c; value >>= shift; } while(value);
+    *len=start-end;
+    return end;
+}
+static __declspec(noinline) char *func_001ACF80(int value, int shift, char *end, char fmt, int *len)
+{
+    char *start=end;
+    int mask=(1<<shift)-1;
+    const char *digits=fmt=='X'?D_0028C154:D_0028C140;
+    if((unsigned)value<=0xffffffffU)
+        return func_001ACF30((unsigned)value,end,shift,fmt,len);
+    do { char c=digits[value & mask]; --end; *end=c; value >>= shift; } while(value);
+    *len=start-end;
+    return end;
+}
+
+int func_001EA211(int c);
+char *func_001AC940(int *sign, char *digits, double value, int ndec, int *decpt, int mode);
+static __declspec(noinline) char *func_001ACD40(int ndec, char fmt, double value, int alt, int *sign, char *buf, int *outlen)
+{
+ int decpt; char expbuf[10]; char digits[0x50]; char *src; char *p=buf; int esign; unsigned int len; char format;
+ if(fmt=='f') src=func_001AC940(sign,digits,value,ndec,&decpt,0);
+ else src=func_001AC940(sign,digits,value,ndec+1,&decpt,1);
+ if(func_001EA211(*src)){strcpy(buf,src);*outlen=strlen(buf);*sign=0;return buf;}
+ format=fmt;
+ if(format=='f'){
+ len=decpt;
+ if((int)len<=0){*p++='0';if(ndec>0){*p++='.';if((int)len<0){int n=-len;memset(p,'0',n);p+=n;len+=n;}len++;}else if(alt)*p++='.';}
+ else {do{*p++=*src++;}while(len-- != 1);--len;if(ndec>0||alt)*p++='.';}
+ }else{*p++=*src++;if(ndec>0||alt)*p++='.';len=decpt;}
+ while(*src)*p++=*src++;
+ if(format!='f'){
+ *p++=format;
+ if(--len){
+ src=func_001ACCF0(0,&esign,len,expbuf+10,&decpt);
+ *p++=esign?'-':'+';
+ len=decpt;
+ if(len==1)*p++='0';
+ if(len)do{*p++=*src++;}while(--len);
+ }else{*p++='+';*p++='0';*p++='0';}
+ }
+ *outlen=p-buf;return buf;
 }
 
 struct S_func_001ADD80_arg0 {
@@ -159,9 +210,9 @@ struct SpriteTweak {
 
 int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmt, void *b)
 {
- unsigned int *args=(unsigned int *)b;
- char *end=range->end;
+ unsigned int *&args=(unsigned int *&)b;
  char *out=range->cur;
+ char *end=range->end;
  char sign, pad;
  char small[2];
  char buffer[512];
@@ -169,7 +220,8 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmt,
  int length,negative;
  int precision=0,width=0;
  unsigned int count=0;
- unsigned int value;
+ volatile unsigned int value=0;
+ double number;
  char c=*fmt;
  if(c) do {
   if(c!='%') {
@@ -184,7 +236,7 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmt,
   }
   {
    int alternate,plus,space,right,emit,hasWidth,hasPrecision,kind;
-   emit=right=1; space=plus=alternate=0; sign=0; pad=' ';
+   right=emit=1; alternate=plus=space=0; sign=0; pad=' ';
    ++fmt;
    if(!func_001EA23F(*fmt)) {
     for(;;) {
@@ -223,49 +275,70 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmt,
    c=*fmt;
    switch(c) {
    case 'u':
-    value=*args++; if(kind==2) value=(unsigned short)value;
-    negative=0; s=buffer+512;
-    if(kind!=0) {s=func_001ACCF0(1,&negative,value,buffer+512,&length);goto unsigned_precision;}
-    if(kind==0 && value>0xffffffffU) {
-     int n=(int)value;
-     do {int q=n/10;*--s=(char)(n-q*10)+'0';n=q;}while(n);
+    if(kind==0) {
+     unsigned int n=*args++;
+     s=buffer+512; negative=0;
+     if(n<=0xffffffffU) {
+      do {unsigned int q=n/10;*--s=(char)(n-q*10)+'0';n=q;}while(n);
+     } else {
+      int v=(int)n;
+      do {int q=v/10;*--s=(char)(v-q*10)+'0';v=q;}while(v);
+     }
     } else {
-     do {unsigned int q=value/10;--s;*s=(char)(value-q*10)+'0';value=q;} while(value);
+     if(kind==1) value=*args++;
+     else if(kind==2) value=(unsigned short)*args++;
+     else value=*args++;
+     s=buffer+512; negative=0;
+     unsigned int n=value;
+     do {unsigned int q=n/10;*--s=(char)(n-q*10)+'0';n=q;}while(n);
     }
     length=buffer+512-s;
-unsigned_precision:
     if(hasPrecision && length<precision) {int n=precision-length;length+=n;do {*--s='0';}while(--n);}
     break;
    case 'd': case 'i':
-    value=*args++; if(kind==2) value=(short)value;
+    ++args;
     if(kind==0) {
+     int n=(int)args[-1];
      s=buffer+512;
-     if((int)value<=0x7fffffff) {
-      negative=(int)value<0;if(negative)value=0-value;
-      do {unsigned q=value/10;*--s=(char)(value-q*10)+'0';value=q;}while(value);
+     if(n<=0x7fffffff) {
+      negative=n<0;
+      if(negative)n=-n;
+      unsigned int v=(unsigned)n;
+      do {unsigned q=v/10;*--s=(char)(v-q*10)+'0';v=q;}while(v);
      } else {
-      int n=(int)value;
-      negative=n<0;if(negative)n=-n;
+      negative=n<0;
+      if(negative)n=-n;
       do {int q=n/10;*--s=(char)(n-q*10)+'0';n=q;}while(n);
      }
      length=buffer+512-s;
-    } else s=func_001ACCF0(kind<0,&negative,value,buffer+512,&length);
+    } else {
+     if(kind==1)value=args[-1];
+     else if(kind==2)value=(short)args[-1];
+     else value=args[-1];
+     s=func_001ACCF0(0,&negative,value,buffer+512,&length);
+    }
     if(hasPrecision && length<precision) {int n=precision-length;length+=n;do {*--s='0';}while(--n);}
     if(negative)sign='-'; else if(plus)sign='+';else if(space)sign=' ';
     break;
-   case 'o': case 'x': case 'X': {
-    unsigned int original=value=*args++;
+   case 'o': {
+    value=*args++;
     if(kind==2)value=(unsigned short)value;
-    int shift=*fmt=='o'?3:4;
-    char *digits=*fmt=='X'?D_0028C12C:D_0028C118;
     s=buffer+512;
-    do {unsigned int digit=value&((1<<shift)-1);*--s=digits[digit];value>>=shift;}while(value);
+    do {*--s=D_0028C118[value&7];value>>=3;}while(value);
     length=buffer+512-s;
     if(hasPrecision && length<precision) {int n=precision-length;length+=n;do {*--s='0';}while(--n);}
-    if(alternate) {
-     if(*fmt=='o') {if(*s!='0'){*--s='0';++length;}}
-     else if(original) {*--s=*fmt;*--s='0';length+=2;}
-    }
+    if(alternate && *s!='0'){*--s='0';++length;}
+    break;
+   }
+   case 'x': case 'X': {
+    unsigned int original=value=*args++;
+    if(kind==2)value=(unsigned short)value;
+    char *digits=*fmt=='X'?D_0028C12C:D_0028C118;
+    s=buffer+512;
+    do {*--s=digits[value&15];value>>=4;}while(value);
+    length=buffer+512-s;
+    if(hasPrecision && length<precision) {int n=precision-length;length+=n;do {*--s='0';}while(--n);}
+    if(alternate && original) {*--s=*fmt;*--s='0';length+=2;}
     break;
    }
    case 'p':
@@ -276,16 +349,16 @@ unsigned_precision:
     do {*--s=D_0028C118[value&15];value>>=4;}while(value);
     length=buffer+512-s;pad=' ';break;
    case 'e': case 'E': case 'f': {
-    s=func_001ACD40(hasPrecision?precision:6,*fmt,*(double *)args,alternate,&negative,buffer+1,&length);
+    number=*(double *)args;
     args+=2;
+    s=func_001ACD40(hasPrecision?precision:6,*fmt,number,alternate,&negative,buffer+1,&length);
     if(negative)sign='-';else if(plus)sign='+';else if(space)sign=' ';
     break;
    }
    case 'g': case 'G': {
     int p=hasPrecision?precision:6;
     if(!p)precision=p=1;
-    s=func_001ACB40(*(double *)args,p,buffer+1,alternate);
-    args+=2;
+    s=func_001ACB40(*(double *)((args+=2)-2),p,buffer+1,alternate);
     if(*s=='-'){sign='-';++s;}else if(plus)sign='+';else if(space)sign=' ';
     char *e;
     length=strlen(s);

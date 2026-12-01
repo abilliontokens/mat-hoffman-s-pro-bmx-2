@@ -132,6 +132,7 @@ struct S_000A3170_EFE08 {
     S_000A3170_Rec60 *unk158;
 };
 extern S_000A3170_EFE08 *D_002EFE08;
+static __forceinline const char *TableName_3170(int index) { return D_002EFE08->unk158[index].name; }
 struct S_000A3170_Obj {
     char pad0[0xd4];
     char name[0x2dc - 0xd4];
@@ -319,50 +320,63 @@ void C_000A2ED0::func_000A2F20()
 
 void C_000A2ED0::func_000A3170(void)
 {
-    int i;
-    if (!unk3B4) {
-        return;
-    }
-    for (i = 0; i < unk3B4->count; i++) {
-        if (((S_000A3170_Obj *)unk3B4->items[i]->unk4)->name[0] != 0 &&
-            ((S_000A3170_Obj *)unk3B4->items[i]->unk4)->unk2DC == 0) {
-            char name[0x104];
-            char buf[0x104];
-            int lim; int n;
-            unsigned long len;
-            unsigned long index;
-            int found;
-            int j;
-            strcpy(name, ((S_000A3170_Obj *)unk3B4->items[i]->unk4)->name);
-            found = 0;
-            if (D_002B9134 != 0) {
-                for (j = 0; j < D_002B9134->unk38 && !found; j++) {
-                    len = strlen(D_002B9134->unk48[j]->name);
-                    lim = 0x103;
-                    n = AsmMinI(lim, len);
-                    func_001E8920(buf, D_002B9134->unk48[j]->name, n);
-                    buf[n] = 0;
-                    if (func_001EA426(buf, name) == 0) {
-                        ((S_000A3170_Obj *)unk3B4->items[i]->unk4)->unk2DC = D_002B9134->unk48[j]->unk3C->unk22C;
-                        found = 1;
-                    }
-                }
-                for (j = 0; j < D_002B9134->unk34 && !found; j++) {
-                    index = D_002B9134->unk44[j]->unk38;
-                    if (func_001EA426(D_002EFE08->unk158[index].name, name) == 0) {
-                        ((S_000A3170_Obj *)unk3B4->items[i]->unk4)->unk2DC = D_002B9134->unk44[j]->unk40->unk8;
-                        found = 1;
-                    }
-                }
-            }
-            for (j = 0; j < unk578 && !found; j++) {
-                if (func_001EA426(unk57C[j]->name, name) == 0) {
-                    ((S_000A3170_Obj *)unk3B4->items[i]->unk4)->unk2DC = unk57C[j]->unk3C->unk4;
-                    found = 1;
-                }
-            }
+  int i;
+  if (unk3B4 == 0)
+  {
+    return;
+  }
+  for (i = 0; i < unk3B4->count; i++)
+  {
+    if ((((S_000A3170_Obj *) unk3B4->items[i]->unk4)->name[0] != 0) && (((S_000A3170_Obj *) unk3B4->items[i]->unk4)->unk2DC == 0))
+    {
+      char name[0x104];
+      char buf[0x104];
+      int lim;
+      int n;
+      int len;
+      int found;
+      int j;
+      strcpy(name, ((S_000A3170_Obj *) unk3B4->items[i]->unk4)->name);
+      found = 0;
+      if (D_002B9134 != 0)
+      {
+        for (j = 0; (j < D_002B9134->unk38) && (!found); j++)
+        {
+          len = strlen(D_002B9134->unk48[j]->name);
+          lim = 0x103;
+          n = AsmMinI(lim, len);
+          func_001E8920(buf, D_002B9134->unk48[j]->name, n);
+          buf[n] = 0;
+          if (func_001EA426(buf, name) == 0)
+          {
+            ((S_000A3170_Obj *) unk3B4->items[i]->unk4)->unk2DC = D_002B9134->unk48[j]->unk3C->unk22C;
+            found = 1;
+          }
         }
+
+        for (j = 0; (j < D_002B9134->unk34) && (!found); j++)
+        {
+          int index = D_002B9134->unk44[j]->unk38;
+          if (func_001EA426(TableName_3170(index), name) == 0)
+          {
+            ((S_000A3170_Obj *) unk3B4->items[i]->unk4)->unk2DC = D_002B9134->unk44[j]->unk40->unk8;
+            found = 1;
+          }
+        }
+
+      }
+      for (j = 0; (j < unk578) && (!found); j++)
+      {
+        if (func_001EA426(unk57C[j]->name, name) == 0)
+        {
+          ((S_000A3170_Obj *) unk3B4->items[i]->unk4)->unk2DC = unk57C[j]->unk3C->unk4;
+          found = 1;
+        }
+      }
+
     }
+  }
+
 }
 
 void C_000A33F0::func_000A33F0(unsigned int a, int b)
@@ -371,9 +385,9 @@ void C_000A33F0::func_000A33F0(unsigned int a, int b)
         if (v26(f134)) {
             v2b();
             v38();
-            func_00157BF0(a, b);
         }
     }
+    func_00157BF0(a, b);
 }
 
 int C_000A3780::func_000A3780(int a1, const char *volatile path, S_000A3780_Out *out)

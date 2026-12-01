@@ -140,7 +140,8 @@ struct C_0012EF30 {
     void *vtbl;
     char pad4[0x3FC];
     void *f400;
-    char pad404[0x10];
+    int f404;
+    char pad408[0x0c];
     S_0012E5F0 *f414;
     char pad418[0xA0];
     u32 f4b8;
@@ -180,11 +181,15 @@ static inline float Abs_0012E380(float x)
     return *(float *)&b;
 }
 
+static __forceinline float Remaining_0012E380(K_0012E380 *next, K_0012E380 *current, float time) {
+ return (next->t-time)/(next->t-current->t)*current->len;
+}
 struct C_0012E6F0 {
     undefined4 func_0012E6F0(byte param_1);
 };
 
 
+#pragma optimize("", on)
 float C_0012EF30::func_0012E380(float time, float dist)
 {
     float t = time * f4c0;
@@ -194,33 +199,33 @@ float C_0012EF30::func_0012E380(float time, float dist)
     for (; f4b8 > 0 && t < ((K_0012E380 *)f414->arr)[f4b8].t; i--)
         f4b8--;
     if (dist > D_00275544) {
-        int j = f4b8;
-        float v = (t - ((K_0012E380 *)f414->arr)[j].t) / (((K_0012E380 *)f414->arr)[i].t - ((K_0012E380 *)f414->arr)[j].t) * ((K_0012E380 *)f414->arr)[j].len;
+        float v = (t - ((K_0012E380 *)f414->arr)[f4b8].t) / (((K_0012E380 *)f414->arr)[i].t - ((K_0012E380 *)f414->arr)[f4b8].t) * ((K_0012E380 *)f414->arr)[f4b8].len;
+        i=f4b8;
         while (v < dist) {
-            j--;
-            if (j < 0)
-                j += f414->count;
-            v += ((K_0012E380 *)f414->arr)[j].len;
+            i--;
+            if ((int)i < 0)
+                i += f414->count;
+            v += ((K_0012E380 *)f414->arr)[i].len;
         }
-        K_0012E380 *kj = &((K_0012E380 *)f414->arr)[j];
+        K_0012E380 *kj = &((K_0012E380 *)f414->arr)[i];
         if (kj->len != D_00275544)
-            return ((((K_0012E380 *)f414->arr)[(j + 1) % (u32)f414->count].t - kj->t) * ((v - dist) / kj->len) + kj->t) * f4c4;
+            return ((((K_0012E380 *)f414->arr)[(i + 1) % (u32)f414->count].t - kj->t) * ((v - dist) / kj->len) + kj->t) * f4c4;
+        return D_00275544;
     } else {
-        u32 j = f4b8;
-        float w = (((K_0012E380 *)f414->arr)[i].t - t) / (((K_0012E380 *)f414->arr)[i].t - ((K_0012E380 *)f414->arr)[j].t) * ((K_0012E380 *)f414->arr)[j].len;
-        while (w < Abs_0012E380(dist)) {
-            j = (j + 1) % (u32)f414->count;
-            w += ((K_0012E380 *)f414->arr)[j].len;
+        float w = (((K_0012E380 *)f414->arr)[i].t - t) / (((K_0012E380 *)f414->arr)[i].t - ((K_0012E380 *)f414->arr)[f4b8].t) * ((K_0012E380 *)f414->arr)[f4b8].len;
+        i=f4b8;
+        while (w < AsmAbsF(dist)) {
+            i = (i + 1) % (u32)f414->count;
+            w += ((K_0012E380 *)f414->arr)[i].len;
         }
-        K_0012E380 *kj = &((K_0012E380 *)f414->arr)[j];
+        K_0012E380 *kj = &((K_0012E380 *)f414->arr)[i];
         if (kj->len != D_00275544) {
-            K_0012E380 *n = &((K_0012E380 *)f414->arr)[(j + 1) % (u32)f414->count];
+            K_0012E380 *n = &((K_0012E380 *)f414->arr)[(i + 1) % (u32)f414->count];
             return ((D_00275460 - (w + dist) / kj->len) * (n->t - kj->t) + n->t) * f4c4;
         }
     }
     return D_00275544;
 }
-
 void __stdcall func_0012E5A0(float t, float *a, float *b, float *c, float *d)
 {
     float t2 = t * t;
@@ -284,25 +289,25 @@ int C_0012EF30::func_0012E710(char *name, char *arg)
     node = 0;
     if (D_002BEAAC->func_0013D310(name, D_00275FB4, &h, &node, 1)) {
         if (node != 0) {
+cached:
             f414 = (S_0012E5F0 *)node;
-            f414->f4++;
-            return 1;
+            f414->f4 += (node != 0);
+        } else {
+    ((C_0012EF30_Vtbl *)this)->v48(h);
+    D_002BEAAC->func_0013B1F0(h, f414);
+    D_002BEAAC->func_0013C110(h);
+    f404 = 1;
+
         }
-        ((C_0012EF30_Vtbl *)this)->v48(h);
-        D_002BEAAC->func_0013B1F0(h, f414);
-        D_002BEAAC->func_0013C110(h);
-        *(int *)((char *)this + 0x404) = 1;
         return 1;
     }
     func_00030F30(name, D_0028422C);
     h = -1;
     node = 0;
     if (D_002BEAAC->func_0013D310(name, D_00276274, &h, &node, 1)) {
-        if (node != 0) {
-            f414 = (S_0012E5F0 *)node;
-            f414->f4++;
-            return 1;
-        }
+        if (node == 0) goto allocate;
+        goto cached;
+allocate:
         f414 = (S_0012E5F0 *)func_001E8A44(0x18);
         f414->count = 0;
         f414->f10 = 0;

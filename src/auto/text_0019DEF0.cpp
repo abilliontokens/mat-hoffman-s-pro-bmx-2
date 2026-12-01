@@ -7,42 +7,58 @@ struct V4_0019DEF0 {
     float x, y, z, w;
     V4_0019DEF0() { x = y = z = 0.0f; w = 1.0f; }
     V4_0019DEF0(float ax, float ay, float az, float aw = 1.0f) { x = ax; y = ay; z = az; w = aw; }
+    V4_0019DEF0(const float *p) { x=p[0]; y=p[1]; z=p[2]; w=1.0f; }
+    V4_0019DEF0 operator+(const V4_0019DEF0 &b) const { return V4_0019DEF0(x+b.x, y+b.y, z+b.z); }
+    V4_0019DEF0 operator-(const V4_0019DEF0 &b) const { return V4_0019DEF0(x-b.x, y-b.y, z-b.z); }
+    V4_0019DEF0 operator*(float s) const { return V4_0019DEF0(x*s, y*s, z*s); }
 };
 
-struct __declspec(align(16)) M_0019DEF0 { __m128 m[4]; };
+struct __declspec(align(16)) M_0019DEF0 { __m128 m[4]; __forceinline void Assign(const M_0019DEF0 &v) { AsmCopyMatrix(this, &v); } };
 
-static __forceinline void Xform_0019DEF0(V4_0019DEF0 * volatile out, const M_0019DEF0 * volatile mat, const V4_0019DEF0 * volatile v)
+static __forceinline void Xform_0019DEF0(V4_0019DEF0 * volatile out, const V4_0019DEF0 * volatile v, const M_0019DEF0 * volatile mat)
 {
-    __m128 t = _mm_loadu_ps(&v->x);
-    _mm_storeh_pi((__m64 *)&out->z, t);
-    out->w = 1.0f;
-    t = _mm_loadh_pi(t, (__m64 *)&out->z);
-    __m128 r0 = _mm_mul_ps(mat->m[0], t);
-    __m128 r1 = _mm_mul_ps(mat->m[1], t);
-    __m128 r2 = _mm_mul_ps(mat->m[2], t);
-    __m128 lo = _mm_unpacklo_ps(r0, r1);
-    __m128 hi = _mm_unpackhi_ps(r0, r1);
+    const V4_0019DEF0 *pv = v;
+    const M_0019DEF0 *pm = mat;
+    V4_0019DEF0 *po = out;
+    __m128 t = _mm_loadu_ps(&pv->x);
+    __m128 r0 = pm->m[0];
+    _mm_storeh_pi((__m64 *)&po->z, t);
+    __m128 r1 = pm->m[1];
+    po->w = 1.0f;
+    __m128 r2 = pm->m[2];
+    t = _mm_loadh_pi(t, (__m64 *)&po->z);
+    r0 = _mm_mul_ps(r0, t);
+    r1 = _mm_mul_ps(r1, t);
+    r2 = _mm_mul_ps(r2, t);
+    __m128 hi = r0;
+    r0 = _mm_unpacklo_ps(r0, r1);
+    hi = _mm_unpackhi_ps(hi, r1);
     __m128 junk;
     junk = _mm_movehl_ps(junk, r2);
-    lo = _mm_add_ps(lo, hi);
+    r0 = _mm_add_ps(r0, hi);
     r2 = _mm_add_ps(r2, junk);
-    hi = _mm_movehl_ps(hi, lo);
-    lo = _mm_movelh_ps(lo, r2);
+    hi = _mm_movehl_ps(hi, r0);
+    r0 = _mm_movelh_ps(r0, r2);
     hi = _mm_shuffle_ps(hi, r2, 0x14);
-    lo = _mm_add_ps(lo, hi);
-    _mm_storeu_ps(&out->x, lo);
-    out->w = 1.0f;
+    r0 = _mm_add_ps(r0, hi);
+    _mm_storeu_ps(&po->x, r0);
+    po->w = 1.0f;
 }
 
 static __forceinline void Copy_0019DEF0(M_0019DEF0 * volatile dst, const M_0019DEF0 * volatile src)
 {
     const M_0019DEF0 *s = src;
-    __m128 r0 = s->m[0], r1 = s->m[1], r2 = s->m[2], r3 = s->m[3];
     M_0019DEF0 *d = dst;
+    __m128 r0 = s->m[0], r1 = s->m[1], r2 = s->m[2], r3 = s->m[3];
     d->m[0] = r0; d->m[1] = r1; d->m[2] = r2; d->m[3] = r3;
 }
 
-static inline float Abs_0019DEF0(float f) { int i = *(int *)&f & 0x7fffffff; return *(float *)&i; }
+static __forceinline float Abs_0019DEF0(float f) { return AsmAbsF(f); }
+static __forceinline float AbsBits_0019DEF0(volatile int bits)
+{
+    volatile int result = bits & 0x7fffffff;
+    return *(float *)&result;
+}
 
 struct Bone_0019DEF0 {
     float pad0[3];
@@ -69,9 +85,11 @@ struct C_0019DEF0 {
 };
 
 void func_0011AC30(M_0019DEF0 *out, M_0019DEF0 *in);
-V4_0019DEF0 func_0001C680(V4_0019DEF0 v, M_0019DEF0 *m);
+void func_0001C680(V4_0019DEF0 *out, V4_0019DEF0 v, M_0019DEF0 *m);
+extern float D_002755E8;
 V4_0019DEF0 func_0019D9A0(V4_0019DEF0 *a, V4_0019DEF0 *b);
 V4_0019DEF0 func_0019DA10(V4_0019DEF0 *a, V4_0019DEF0 *b);
+static __forceinline V4_0019DEF0 *TempPtr_0019DEF0(const V4_0019DEF0 &v) { return (V4_0019DEF0 *)&v; }
 
 struct S_0019EB10_Node {
     char pad0[0x170];
@@ -151,15 +169,15 @@ struct SoultreeHierarchyCollisionObject {
 struct V4_0019E860 {
     float x, y, z, w;
     V4_0019E860() { x = y = z = 0.0f; w = 1.0f; }
-    V4_0019E860(float ax, float ay, float az, float aw) { x = ax; y = ay; z = az; w = aw; }
+    V4_0019E860(float ax, double ay, double az, float aw) { x = ax; z = (float)az; y = (float)ay; w = aw; }
+    void Set(float ax, double ay, double az, float aw) { x=ax; z=(float)az; y=(float)ay; w=aw; }
+    void SetZ(float ax, float ay, double az, float aw) { x=ax; z=(float)az; y=ay; w=aw; }
 };
 
 static inline float fabs_0019E860(float f)
 {
-    union { float f; int i; } u;
-    u.f = f;
-    u.i &= 0x7fffffff;
-    return u.f;
+    int i = *(int *)&f & 0x7fffffff;
+    return *(float *)&i;
 }
 
 extern S_0019EB10_Loader *D_002BEAAC;
@@ -176,94 +194,100 @@ void func_00030AC0(float *out, float *v, float *m);
 void func_0001C680(V4_0019E860 *out, V4_0019E860 v, float *m);
 void C_0019DEF0::func_0019DEF0(void)
 {
-    int pad0 = 0, pad1 = 0;
     oldCenter = center;
     oldExtent = extent;
     M_0019DEF0 inv;
     AsmCopyMatrix(&inv, &xf);
     func_0011AC30(&inv, &inv);
+    int initialCount = count;
     V4_0019DEF0 vmin, vmax;
-    int i;
-    for (i = 0; i < count; i++) {
-        if (active[i] == 0)
-            continue;
+    int i = 0;
+    if (i < initialCount) do {
+        if (active[i] != 0) {
         Obj_0019DEF0 *o = objs[i];
         V4_0019DEF0 axes[3];
-        Shape_0019DEF0 *s = o->f1c4;
-        float ex = s->ex, ey = s->ey, ez = s->ez;
-        axes[0] = V4_0019DEF0(ex, 0.0f, 0.0f);
-        axes[1] = V4_0019DEF0(0.0f, ey, 0.0f);
-        axes[2] = V4_0019DEF0(0.0f, 0.0f, ez);
-        axes[0] = func_0001C680(axes[0], &o->xf);
-        axes[0] = func_0001C680(axes[0], &inv);
-        axes[1] = func_0001C680(axes[1], &o->xf);
-        axes[1] = func_0001C680(axes[1], &inv);
-        axes[2] = func_0001C680(axes[2], &o->xf);
-        axes[2] = func_0001C680(axes[2], &inv);
+        float *e = &o->f1c4->ex;
+        V4_0019DEF0 shapeExtent(e);
+        float ex = shapeExtent.x, ey = shapeExtent.y, ez = shapeExtent.z;
+        V4_0019DEF0 a(ex, 0.0f, 0.0f, 1.0f);
+        axes[0] = a;
+        axes[1] = V4_0019DEF0(0.0f, ey, 0.0f, 1.0f);
+        axes[2] = V4_0019DEF0(0.0f, 0.0f, ez, 1.0f);
+        func_0001C680(&axes[0], a, &o->xf);
+        func_0001C680(&axes[0], axes[0], &inv);
+        func_0001C680(&axes[1], axes[1], &o->xf);
+        func_0001C680(&axes[1], axes[1], &inv);
+        func_0001C680(&axes[2], axes[2], &o->xf);
+        func_0001C680(&axes[2], axes[2], &inv);
         V4_0019DEF0 ext;
-        ext.x = Abs_0019DEF0(axes[2].x) + Abs_0019DEF0(axes[1].x) + Abs_0019DEF0(axes[0].x);
-        ext.y = Abs_0019DEF0(axes[2].y) + Abs_0019DEF0(axes[1].y) + Abs_0019DEF0(axes[0].y);
-        ext.z = Abs_0019DEF0(axes[2].z) + Abs_0019DEF0(axes[1].z) + Abs_0019DEF0(axes[0].z);
+        ext.x = AsmAbsF(axes[0].x) + AsmAbsF(axes[1].x) + AsmAbsF(axes[2].x);
+        ext.y = AsmAbsF(axes[0].y) + AsmAbsF(axes[1].y) + AsmAbsF(axes[2].y);
+        ext.z = AsmAbsF(axes[0].z) + AsmAbsF(axes[1].z) + AsmAbsF(axes[2].z);
         V4_0019DEF0 p;
-        V4_0019DEF0 c(s->cx, s->cy, s->cz);
+        float *cp = &o->f1c4->cx;
+        V4_0019DEF0 c(cp);
         AsmTransformPoint(&p.x, &c.x, (float *)&o->xf);
         AsmTransformPoint(&p.x, &p.x, (float *)&inv);
         if (i != 0) {
-            V4_0019DEF0 lo(p.x - ext.x, p.y - ext.y, p.z - ext.z);
-            vmin = func_0019D9A0(&vmin, &lo);
-            V4_0019DEF0 hi(p.x + ext.x, p.y + ext.y, p.z + ext.z);
-            vmax = func_0019DA10(&vmax, &hi);
+            vmin = func_0019D9A0(&vmin, TempPtr_0019DEF0(p-ext));
+            vmax = func_0019DA10(&vmax, TempPtr_0019DEF0(p+ext));
         } else {
-            vmin = V4_0019DEF0(p.x - ext.x, p.y - ext.y, p.z - ext.z);
-            vmax = V4_0019DEF0(p.x + ext.x, p.y + ext.y, p.z + ext.z);
+            vmin = p - ext;
+            vmax = p + ext;
         }
-        pad0 += i; pad1 += pad0;
-    }
-    center = V4_0019DEF0((vmax.x + vmin.x) * 0.5f, (vmax.y + vmin.y) * 0.5f, (vmax.z + vmin.z) * 0.5f);
-    extent = V4_0019DEF0((vmax.x - vmin.x) * 0.5f, (vmax.y - vmin.y) * 0.5f, (vmax.z - vmin.z) * 0.5f);
-    (void)pad1;
+        }
+    } while (++i < count);
+    center = (vmax + vmin) * 0.5f;
+    V4_0019DEF0 difference = vmax - vmin;
+    extent = difference * 0.5f;
 }
 
 void SoultreeHierarchyCollisionObject::func_0019E860(float *m, float *ext)
 {
-    SoultreeHierarchyCollisionObject * volatile self = this;
-    SoultreeHierarchyCollisionObject *p;
-    float r[8];
     V4_0019E860 v[3];
-    p = self;
-    V4_0019E860 a(p->fB8, 0.0f, 0.0f, 1.0f);
+    V4_0019E860 temp;
+    temp.SetZ(fB8, 0.0, 0.0, 1.0f);
+    V4_0019E860 a(temp);
+    double ez=fC0;
+    temp.SetZ(0.0f, fBC, 0.0, 1.0f);
+    v[1] = temp;
+    temp.SetZ(0.0f, 0.0, ez, 1.0f);
     v[0] = a;
-    v[1] = V4_0019E860(0.0f, p->fBC, 0.0f, 1.0f);
-    v[2] = V4_0019E860(0.0f, 0.0f, p->fC0, 1.0f);
-    func_00030AC0(m, p->fA8, p->f130);
-    func_0001C680(&v[0], a, self->f130);
-    func_0001C680(&v[1], v[1], self->f130);
-    func_0001C680(&v[2], v[2], self->f130);
-    r[0] = fabs_0019E860(v[2].x); r[1] = fabs_0019E860(v[1].x); r[2] = fabs_0019E860(v[0].x);
-    ext[0] = r[0] + r[1] + r[2];
-    r[0] = fabs_0019E860(v[2].y); r[1] = fabs_0019E860(v[1].y); r[2] = fabs_0019E860(v[0].y);
-    ext[1] = r[0] + r[1] + r[2];
-    r[0] = fabs_0019E860(v[2].z); r[1] = fabs_0019E860(v[1].z); r[2] = fabs_0019E860(v[0].z);
-    ext[2] = r[0] + r[1] + r[2];
+    v[2] = temp;
+    func_00030AC0(m, fA8, f130);
+    func_0001C680(&v[0], a, f130);
+    func_0001C680(&v[1], v[1], f130);
+    func_0001C680(&v[2], v[2], f130);
+    unsigned int y0;
+    unsigned int z0;
+    { float a0=AsmAbsF(v[0].x); float a1=AsmAbsF(v[1].x); float a2=AsmAbsF(v[2].x); y0=*(unsigned int *)&v[0].y; ext[0]=a2+a1+a0; }
+    { float a0=AsmAbsF(*(float *)&y0); float a1=AsmAbsF(v[1].y); float a2=AsmAbsF(v[2].y); z0=*(unsigned int *)&v[0].z; ext[1]=a2+a1+a0; }
+    { float a0=AsmAbsF(*(float *)&z0); float a1=AsmAbsF(v[1].z); float a2=AsmAbsF(v[2].z); ext[2]=a2+a1+a0; }
 }
+
+struct NodeList_0019EB10 {
+    S_0019EB10_Node **list;
+    int count, dummy;
+    NodeList_0019EB10(S_0019EB10_Node *root) {
+        list = (S_0019EB10_Node **)func_001E8A44(root->func_00198270() * 4);
+        list[0] = root;
+        count = 1;
+        root->func_001982A0(&count, list);
+    }
+};
 
 void C_0019EB10::func_0019EB10(int h)
 {
     struct { S_0019EB10_Node **list; int count; int dummy; } c;
-    void *mem;
-    S_0019EB10_Obj *obj;
-    long i;
     S_0019EB10_Node *node;
     int fh;
-
+    int i;
+    void *mem;
+    S_0019EB10_Obj *obj;
     node = f19c;
-    while (node->f170 != 0) {
-        node = node->f170;
-    }
-    *c.list = node;
+    while (node->f170 != 0) node = node->f170;
     c.list = (S_0019EB10_Node **)func_001E8A44(node->func_00198270() * 4);
-    c.count = 1;
-    node->func_001982A0(&c.count, c.list);
+    node->func_001982A0(&c.count, (c.count = 1, *c.list = node, c.list));
     fh = h;
     D_002BEAAC->func_0013C8A0(fh, &f190, 4, 1);
     D_002BEAAC->func_0013C8A0(fh, &c.dummy, 4, 1);
@@ -276,7 +300,7 @@ void C_0019EB10::func_0019EB10(int h)
         mem = func_001E8A44(0x1e0);
         obj = mem != 0 ? ((S_0019EB10_Obj *)mem)->func_0019B700(1) : 0;
         f1a0[i] = obj;
-        f1a0[i]->f1c0 = c.list[h];
+        f1a0[i]->f1c0 = h[c.list];
         f1a0[i]->func_0019CCE0(fh);
         f1a0[i]->f1d4 = 0;
         f194[i] = 1;
@@ -302,11 +326,11 @@ void C_0019EB10::func_0019ECB0(S_0019EB10_Node *root, S_0019EB10_Sub *d)
             node = node->f170;
         } while (node->f170 != 0);
     }
-    mem = func_001E8A44(node->func_00198270() * 4);
-    list = (S_0019EB10_Node **)mem;
-    count = 1;
-    *list = node;
-    node->func_001982A0(&count, list);
+    int n=node->func_00198270();
+    list=(S_0019EB10_Node**)func_001E8A44(n*4);
+    count=1;
+    *list=node;
+    node->func_001982A0(&count,list);
     dd = d;
     f190 = d->f8;
     f1a0 = (S_0019EB10_Obj **)func_001E8AA5(f190 * 4);

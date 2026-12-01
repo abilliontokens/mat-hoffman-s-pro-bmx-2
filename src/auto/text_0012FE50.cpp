@@ -1,5 +1,6 @@
 /* 1 function from 0x0012FE50 to 0x00130C90, found by Ghidra. */
 #include "common.h"
+#include <string.h>
 #include "asm_helpers.h"
 #include <xmmintrin.h>
 
@@ -15,9 +16,17 @@ extern float D_002756E8;
 struct V4_0012FE50 {
     float x, y, z, w;
     V4_0012FE50() { x = y = z = 0.0f; w = 1.0f; }
+    void Assign(const V4_0012FE50 &v) { x = v.x; y = v.y; z = v.z; w = v.w; }
 };
 
 typedef V4_0012FE50 V4P_0012FE50;
+static __forceinline void Difference_0012FE50(V4_0012FE50 &out, const V4_0012FE50 &a, const V4_0012FE50 &b)
+{
+    out.w = 1.0f;
+    out.x = a.x - b.x;
+    out.y = a.y - b.y;
+    out.z = a.z - b.z;
+}
 
 static __forceinline V4_0012FE50 operator*(const V4_0012FE50 &a, float s)
 {
@@ -45,7 +54,8 @@ static __forceinline V4_0012FE50 operator-(const V4_0012FE50 &a, const V4_0012FE
 }
 static __forceinline float Dot_0012FE50(const V4_0012FE50 &a, const V4_0012FE50 &b)
 {
-    return a.y * b.y + a.x * b.x + a.z * b.z;
+    float xy = a.x * b.x + a.y * b.y;
+    return xy + a.z * b.z;
 }
 
 extern V4_0012FE50 D_002A4110;
@@ -113,6 +123,7 @@ struct Attach_0012FE50 {
 void __stdcall func_00011FF0(void *arr, int size, int count, void *ctor);
 void func_00011060();
 void func_00030A30(V4_0012FE50 *out, V4_0012FE50 v, void *m);
+static __forceinline void TransformZ_0012FE50(V4_0012FE50 *out, const V4_0012FE50 &v, void *m) { out->z = 0.0f; func_00030A30(out, v, m); }
 void func_0001C680(V4_0012FE50 *out, V4_0012FE50 v, void *m);
 void func_0012EEC0(V4_0012FE50 *out, V4_0012FE50 *in);
 float func_0014FBA0(float a, float b);
@@ -190,12 +201,12 @@ struct C_0012FE50 {
     int func_0012FE50(float dt, int b);
 };
 
-#pragma intrinsic(fmod)
 #pragma optimize("y", on)
 int C_0012FE50::func_0012FE50(float dt, int b)
 {
     int ret = func_00171230(dt);
     float t;
+    __declspec(align(16)) float m[16];
 
     if (dt <= D_00275544) {
         return ret;
@@ -208,7 +219,7 @@ int C_0012FE50::func_0012FE50(float dt, int b)
         Spline_0012FE50 *s = f518;
         f510 = (float)fmod((double)(dt + f510), (double)(s->arr[s->count - 1].time * f4c4));
     }
-    V4_0012FE50 a;
+    __declspec(align(16)) V4_0012FE50 a;
     V4_0012FE50 c;
     if (f4a4 == 0) {
         float vv[8];
@@ -237,13 +248,10 @@ int C_0012FE50::func_0012FE50(float dt, int b)
     }
     float sampleData[4];
     V4_0012FE50 *sample=(V4_0012FE50*)sampleData;
-    f438 = *this->sample(sample,t);
+    f438 = *sample2(sample,t);
     float ddata[4];
     V4_0012FE50 &d=*(V4_0012FE50*)ddata;
-    d.w=1.0f;
-    d.x = f438.x - f428.x;
-    d.y = f438.y - f428.y;
-    d.z = f438.z - f428.z;
+    Difference_0012FE50(d, f438, f428);
     if (D_002844CC <= d.x && D_002844CC <= d.y && D_002844CC <= d.z &&
         d.x <= D_0027D268 && d.y <= D_0027D268 && d.z <= D_0027D268) {
         f428 = f438;
@@ -274,20 +282,17 @@ int C_0012FE50::func_0012FE50(float dt, int b)
         f458 = f458 * f4f0 + buf * (D_00275460 - f4f0);
     }
     if (f4a0 != 0 && f4b4 > 0) {
-        const V4_0012FE50 *position=&f438;
         float t2 = v51(t, -f4e4);
+        const V4_0012FE50 *position=&f438;
         const V4_0012FE50 &rr = *sample2(sample,t2);
         float o2data[4];
         V4_0012FE50 &o2=*(V4_0012FE50*)o2data;
         o2.x=o2.z=0.0f;
         V4_0012FE50 &d2=d;
-        d2.w=1.0f;
-        d2.x = rr.x - position->x;
-        d2.y = rr.y - position->y;
-        d2.z = rr.z - position->z;
+        Difference_0012FE50(d2, rr, *position);
         func_00030A30(&o2, d2, (char *)f400 + 0xf0);
         f4e0 = func_0014FBA0(o2.x, o2.z);
-        f4e0 = AsmMinF(AsmMaxF(f4e0, -0.5235988f), 0.5235988f);
+        f4e0 = AsmMinF(AsmMaxF(f4e0, -0.5235987305641174f), 0.5235987305641174f);
     }
     V4_0012FE50 o;
     f400->func_00199A70(0, &o);
@@ -301,11 +306,10 @@ int C_0012FE50::func_0012FE50(float dt, int b)
             f = func_0012F0F0(t);
         }
         if (f4b0 != 0) {
-            __declspec(align(16)) float m[16];
             func_000265C0(m, &o, &D_002A4140, &D_002A4130, 1, 1);
             f408->v31(m);
             f408->func_00133F10(0);
-            if (f408->fA4 & 0x20000000) {
+            if (((unsigned char *)&f408->fA4)[3] & 0x20) {
                 CamData_0012FE50 *cd = f408->f54;
                 float s = (D_00275460 - cd->f94) * f4d8;
                 s = s + s - f4d8;
@@ -343,8 +347,8 @@ int C_0012FE50::func_0012FE50(float dt, int b)
     }
     V4_0012FE50 g;
     g.x = f448.x + f438.x;
-    g.y = e.y;
     g.z = f448.z + f438.z;
+    g.y = e.y;
     V4_0012FE50 h;
     if (f190.x == D_002A4110.x && f190.y == D_002A4110.y && f190.z == D_002A4110.z) {
         f400->func_00199790(0, &g);

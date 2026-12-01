@@ -11,10 +11,16 @@ extern float D_002755E8;
 extern "C" unsigned __int64 __ftol2(double x);
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+static __forceinline void Convert_00196560(int *out, float value) { AsmFloatToInt(value, out); }
 static __forceinline void Trunc_00196560(int *out, const float &f)
 {
     int * volatile p = out;
     *p = _mm_cvttss_si32(*(__m128 *)&f);
+}
+
+static __forceinline float DecodeDelta_001968C0(float code, float scale)
+{
+    return code * scale;
 }
 
 struct S_001968C0_Hdr {
@@ -31,8 +37,10 @@ struct C_00196290 {
     int f34;
     int f38;
     char pad3c[0x48 - 0x3c];
-    int f48;
-    u32 f4c;
+    union {
+        struct { int f48; u32 f4c; };
+        S_001968C0_Hdr header;
+    };
     u8 *f50;
     u8 *f54;
     u8 *f58;
@@ -67,6 +75,10 @@ struct C_00196290 {
     u8 *fcc;
     void func_00196290(void);
     int func_001968C0(void);
+    __forceinline void Read_001968C0(void *out, unsigned int size) {
+        memcpy(out, f58, size);
+        f58 += size;
+    }
     void func_00196BD0(void);
     void func_00196350(int param_1);
     int func_001961E0(int param_1, int param_2, int param_3);
@@ -74,6 +86,15 @@ struct C_00196290 {
     void func_00196360(u8 *param_1);
     void func_001963D0(void);
     void func_00196560(void);
+    __forceinline void Write4_00196560(const void *value) {
+        f54[0] = ((const u8 *)value)[0];
+        f54[1] = ((const u8 *)value)[1];
+        f54[2] = (u8)((const u16 *)value)[1];
+        f54[3] = (u8)(((const u16 *)value)[1] >> 8);
+        f54 += 4;
+        f68 += 4;
+        f64 += 4;
+    }
 };
 
 int C_00196290::func_001960F0(float param_1, int param_2, int param_3, int param_4, int param_5, int param_6, int param_7)
@@ -223,86 +244,91 @@ void C_00196290::func_001963D0(void)
     }
 }
 
+#pragma optimize("a", on)
 void C_00196290::func_00196560(void)
 {
     u32 i;
     if ((u32)(f60 + f68 + 8) < fc8) {
+        {
+            int hdr[2];
+            hdr[0] = f24;
+            hdr[1] = f64;
+            f64 = 0;
+            this->func_00196360((u8 *)hdr);
+        }
+        float v;
+        float diff;
         int q;
-        int hdr[2];
-        hdr[0] = f24;
-        hdr[1] = f64;
-        f64 = 0;
-        func_00196360((u8 *)hdr);
         C_00196290 *p = this;
         for (i = 0; i < p->f74; i++) {
             int type = p->f80[i];
             if (type == 0) {
-                float v = *(float *)p->f78[i];
-                float diff;
-                hdr[0] = -1;
+                v = *(float *)p->f78[i];
+                int sign = -1;
                 diff = v - ((float *)p->f98)[i];
                 if (!(diff < D_00275544)) {
-                    hdr[0] = 1;
+                    sign = 1;
                 }
-                q = (int)(diff * p->f90[i] + hdr[0] * D_002755E8);
+                q = (int)(diff * p->f90[i] + sign * D_002755E8);
                 if (q <= 126 && q >= -127) {
                     signed char c = (signed char)q;
                     *p->f54 = c;
-                    f54++;
-                    f68++;
-                    f64++;
-                    ((float *)f98)[i] = c * f94[i] + v - diff;
+                    this->f54++;
+                    this->f68++;
+                    this->f64++;
+                    ((float *)this->f98)[i] = c * this->f94[i] + v - diff;
                 } else {
                     *p->f54 = 0x7f;
-                    f54++;
-                    f68++;
-                    f64++;
-                    f54[0] = ((u8 *)&v)[0];
-                    f54[1] = ((u8 *)&v)[1];
-                    f54[2] = (u8)((u16 *)&v)[1];
-                    f54[3] = (u8)(((u16 *)&v)[1] >> 8);
-                    f54 += 4;
-                    f68 += 4;
-                    f64 += 4;
-                    ((float *)f98)[i] = v;
+                    this->f54++;
+                    this->f68++;
+                    this->f64++;
+                    this->f54[0] = ((u8 *)&v)[0];
+                    this->f54[1] = ((u8 *)&v)[1];
+                    this->f54[2] = (u8)((u16 *)&v)[1];
+                    this->f54[3] = (u8)(((u16 *)&v)[1] >> 8);
+                    this->f54 += 4;
+                    this->f68 += 4;
+                    this->f64 += 4;
+                    ((float *)this->f98)[i] = v;
                 }
             } else if (type == 1) {
                 int iv = *(int *)p->f78[i];
-                int idiff = iv - p->fac[i];
+                int idiff = -p->fac[i];
+                idiff += iv;
                 float fd = (float)idiff;
-                hdr[0] = -1;
+                int sign = -1;
                 if (!(fd < D_00275544)) {
-                    hdr[0] = 1;
+                    sign = 1;
                 }
-                AsmFloatToInt(fd * p->f90[i] + hdr[0] * D_002755E8, &q);
+                AsmFloatToInt(fd * p->f90[i] + sign * D_002755E8, &q);
                 if (q <= 126 && q >= -127) {
                     signed char c = (signed char)q;
-                    *f54 = c;
-                    f54++;
-                    f68++;
-                    f64++;
+                    *this->f54 = c;
+                    this->f54++;
+                    this->f68++;
+                    this->f64++;
                     int r;
-                    AsmFloatToInt(c * f94[i], &r);
-                    fac[i] = r - idiff + iv;
+                    AsmFloatToInt(c * this->f94[i], &r);
+                    this->fac[i] = r - idiff + iv;
                 } else {
-                    *f54 = 0x7f;
-                    f54++;
-                    f68++;
-                    f64++;
-                    f54[0] = ((u8 *)&iv)[0];
-                    f54[1] = ((u8 *)&iv)[1];
-                    f54[2] = (u8)((u16 *)&iv)[1];
-                    f54[3] = (u8)(((u16 *)&iv)[1] >> 8);
-                    f54 += 4;
-                    f68 += 4;
-                    f64 += 4;
-                    fac[i] = iv;
+                    *this->f54 = 0x7f;
+                    this->f54++;
+                    this->f68++;
+                    this->f64++;
+                    this->f54[0] = ((u8 *)&iv)[0];
+                    this->f54[1] = ((u8 *)&iv)[1];
+                    this->f54[2] = (u8)((u16 *)&iv)[1];
+                    this->f54[3] = (u8)(((u16 *)&iv)[1] >> 8);
+                    this->f54 += 4;
+                    this->f68 += 4;
+                    this->f64 += 4;
+                    this->fac[i] = iv;
                 }
             } else if (type == 2) {
                 *p->f54 = *(u8 *)p->f78[i];
-                f54++;
-                f68++;
-                f64++;
+                this->f54++;
+                this->f68++;
+                this->f64++;
             }
             p = this;
         }
@@ -314,12 +340,10 @@ void C_00196290::func_00196560(void)
         fc0 |= 0x80;
     }
 }
-
+#pragma optimize("", on)
 int C_00196290::func_001968C0(void)
 {
-    C_00196290 * volatile self = this;
     S_001968C0_Hdr h;
-    u32 i;
     char c;
     int t;
 
@@ -328,63 +352,49 @@ int C_00196290::func_001968C0(void)
         return 1;
     }
     f30 = f48;
-    {
-        C_00196290 *p = self;
-        *(S_001968C0_Hdr *)&p->f48 = *(S_001968C0_Hdr *)p->f58;
-    }
-    {
-        C_00196290 *p = self;
-        p->f58 += 8;
-    }
-    if ((self->f4c & 0x80000000) == 0x80000000) {
-        for (i = 0; i < self->f74; i++) {
-            C_00196290 *p = self;
-            int m = p->f80[i];
+    Read_001968C0(&header, 8);
+    if ((this->f4c & 0x80000000) == 0x80000000) {
+        for (u32 i=0; i < this->f74; i++) {
+            u32 offset = i * 4;
+            int m = (*(int *)((char *)this->f80+offset));
             if (m == 0) {
-                p->f9c[i] = p->fa0[i];
-                { C_00196290 *q = self; q->fa0[i] = *(int *)q->f58; }
-                { C_00196290 *q = self; q->f58 += 4; }
-                { C_00196290 *q = self; if ((q->f4c & 0x7fffffff) == 0) q->f9c[i] = q->fa0[i]; }
+                (*(int *)((char *)this->f9c+offset)) = (*(int *)((char *)this->fa0+offset));
+                Read_001968C0((char *)this->fa0+offset, 4);
+                { if ((this->f4c & 0x7fffffff) == 0) (*(int *)((char *)this->f9c+offset)) = (*(int *)((char *)this->fa0+offset)); }
             } else if (m == 1) {
-                p->fb0[i] = p->fb4[i];
-                { C_00196290 *q = self; q->fb4[i] = *(int *)q->f58; }
-                { C_00196290 *q = self; q->f58 += 4; }
-                { C_00196290 *q = self; if ((q->f4c & 0x7fffffff) == 0) q->fb0[i] = q->fb4[i]; }
+                (*(int *)((char *)this->fb0+offset)) = (*(int *)((char *)this->fb4+offset));
+                Read_001968C0((char *)this->fb4+offset, 4);
+                { if ((this->f4c & 0x7fffffff) == 0) (*(int *)((char *)this->fb0+offset)) = (*(int *)((char *)this->fb4+offset)); }
             } else if (m == 2) {
-                p->fbc[i] = p->fb8[i];
-                { C_00196290 *q = self; q->fb8[i] = *q->f58; }
-                { C_00196290 *q = self; q->f58 += 1; }
-                { C_00196290 *q = self; if ((q->f4c & 0x7fffffff) == 0) q->fbc[i] = q->fb8[i]; }
+                this->fbc[i] = this->fb8[i];
+                Read_001968C0(this->fb8+i, 1);
+                { if ((this->f4c & 0x7fffffff) == 0) this->fbc[i] = this->fb8[i]; }
             }
         }
     } else {
-        for (i = 0; i < self->f74; i++) {
-            C_00196290 *p = self;
-            int m = p->f80[i];
+        for (u32 i=0; i < this->f74; i++) {
+            u32 offset = i * 4;
+            int m = (*(int *)((char *)this->f80+offset));
             if (m == 0) {
-                p->f9c[i] = p->fa0[i];
-                { C_00196290 *q = self; c = *(char *)q->f58; q->f58++; }
+                (*(int *)((char *)this->f9c+offset)) = (*(int *)((char *)this->fa0+offset));
+                { c = *(char *)this->f58; this->f58++; }
                 if (c == 0x7f) {
-                    { C_00196290 *q = self; q->fa0[i] = *(int *)q->f58; }
-                    { C_00196290 *q = self; q->f58 += 4; }
+                    Read_001968C0((char *)this->fa0+offset, 4);
                 } else {
-                    C_00196290 *q = self;
-                    *(float *)&q->fa0[i] += (float)c * q->f94[i];
+                    float delta = DecodeDelta_001968C0(c, *(float *)((char *)this->f94+offset));
+                    *(float *)&(*(int *)((char *)this->fa0+offset)) += delta;
                 }
             } else if (m == 1) {
-                p->fb0[i] = p->fb4[i];
-                { C_00196290 *q = self; c = *(char *)q->f58; q->f58++; }
+                (*(int *)((char *)this->fb0+offset)) = (*(int *)((char *)this->fb4+offset));
+                { c = *(char *)this->f58; this->f58++; }
                 if (c == 0x7f) {
-                    { C_00196290 *q = self; q->fb4[i] = *(int *)q->f58; }
-                    { C_00196290 *q = self; q->f58 += 4; }
+                    Read_001968C0((char *)this->fb4+offset, 4);
                 } else {
-                    C_00196290 *q = self;
-                    t = (int)((float)c * q->f94[i]);
-                    { C_00196290 *r = self; r->fb4[i] += t; }
+                    AsmFloatToInt(DecodeDelta_001968C0(c, *(float *)((char *)this->f94+offset)), &t);
+                    { (*(int *)((char *)this->fb4+offset)) += t; }
                 }
             } else if (m == 2) {
-                { C_00196290 *q = self; q->fb8[i] = *q->f58; }
-                { C_00196290 *q = self; q->f58 += 1; }
+                Read_001968C0(this->fb8+i, 1);
             }
         }
     }

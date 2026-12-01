@@ -206,7 +206,7 @@ struct S_00185110_Obj {
 };
 
 struct S_00184930_Col { void *vtbl; float f4; float f8; float fC; float f10; int f14; int f18; };
-struct S_00184930_Fx { virtual void v0(); virtual void v1(); virtual void v2(); S_00184930_Fx *func_00150360(int a); };
+struct S_00184930_Fx { virtual void v0(); virtual void v1(); virtual void v2(); S_00184930_Fx *func_00150360(int a); int func_00150810(int a, int b, int c, float d, float e, float f); };
 extern float D_00275F58, D_0028937C, D_00289380;
 int func_001E8858(float f);
 void func_001E891B(void *p);
@@ -359,16 +359,12 @@ int C_00184930::func_00184930(float a, float b)
         c = (c | ((int)p->f8 & 0xff)) << 8;
         c |= (int)p->fC & 0xff;
         S_00184930_Fx *o = (S_00184930_Fx *)func_001E8A44(0x54);
-        S_00184930_Fx *r;
-        if (o)
-            r = o->func_00150360(1);
-        else
-            r = 0;
-        f3dc = r;
-        float x = a, y = b;
-        if (a == D_00275F58) x = D_0028937C;
-        if (b == D_00275F58) y = D_00289380;
-        if (!func_00150810(c, f390->f14, f390->f18, x, y, 64.0f)) {
+        f3dc = o ? o->func_00150360(1) : 0;
+        float x = a;
+        float y = b;
+        if (x == -1.0f) x = D_0028937C;
+        if (y == -1.0f) y = D_00289380;
+        if (!f3dc->func_00150810(c, f390->f14, f390->f18, x, y, 64.0f)) {
             f3dc->v2();
             f3dc = 0;
             return 0;
@@ -404,10 +400,9 @@ int C_00184930::func_00184C00(void)
 
 int C_00184930::func_00184C60(void)
 {
-    S_00184C00_Obj *p = f3c0;
-
-    if (p != 0) {
-        p->v28(this);
+    while (f3c0 != 0) {
+        f3c0->v28(this);
+        break;
     }
     return 1;
 }
@@ -454,7 +449,7 @@ int C_00184930::func_00184DD0(int a0, int a1, int a2)
  if (!f388) return 1;
  name=(char*)f388+0x114;
  if (strcmp(name,"none")==0) return 1;
- n=0x5a; switch((unsigned)a0) { case 0: n=0x78; break; case 1u: n=0x5a; break; }
+ switch(a0) { case 0: n=0x78; break; default: n=0x5a; case 1: n=0x5a; break; }
  func_001ADCC0(buf,0x104,D_00275678,f30,name);
  if(D_002BEAAC->func_0013B1A0(buf)) {
  if(!D_002F07E8) { f350=1; ((S_00184DD0_Vt*)this)->v65(); }
@@ -558,13 +553,7 @@ int C_00184930::func_00185110(int a)
     return 1;
 }
 
-int C_00184930::func_00185200(void)
-{
-    if (f3b4 != 0) {
-        f3b4->v29(this);
-    }
-    return 1;
-}
+int C_00184930::func_00185200(void) { S_00184C00_Obj *volatile p=f3b4; if(p) p->v29(this); return 1; }
 
 void S_00185610_Scene::func_00185610(S_00185610_Out *out)
 {
@@ -582,7 +571,7 @@ void S_00185610_Scene::func_00185610(S_00185610_Out *out)
 
     for (; l != 0; l = l->next) {
         if (l->test->func_0017A1D0(pos, D_002A9118, &dist) != 0) {
-            float w = (D_002A9118 - dist) / D_002A9118;
+            float w = (float)(D_002A9118 - dist) / D_002A9118;
             S_00185610_Elem *o = &f344[l->node->f3c];
             S_00185610_Vec4 q = o->f134;
             total += w;

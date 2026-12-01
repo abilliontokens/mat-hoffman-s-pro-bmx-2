@@ -59,23 +59,17 @@ struct Wid_779C0 {
     float f3c, f40, f44, f48, f4c, f50;
     char pad54[4];
     unsigned char b58;
-    __forceinline void SetRGB(unsigned int rgb) { unsigned int c = color; b58 |= 2; color = (c & 0xff000000) | rgb; }
-    __forceinline void SetAlpha(unsigned int al)
-    {
-        unsigned char dirty = (unsigned char)(b58 | 2);
-        color = (color & 0x00ffffff) | (al << 24);
-        b58 = dirty;
-    }
+    __forceinline void SetRGB(unsigned int rgb) { color = (color & (0xff000000 | rgb)) | (rgb & 0xffffff); b58 |= 2; }
+    __forceinline void SetAlpha(unsigned char al) { ((unsigned char *)&color)[3] = al; b58 |= 2; }
     __forceinline void SetW(float w) { if (f28 != w) { f28 = w; b58 |= 1; } }
     __forceinline void SetH(float h) { if (f2c != h) { f2c = h; b58 |= 1; } }
     __forceinline void Scale()
     {
-        float left = *(volatile float *)&f4c * D_00278654;
-        f3c = left;
+        f3c = f4c * 127.0f;
         b58 |= 4;
-        f40 = *(volatile float *)&f4c * D_00275544;
-        f44 = *(volatile float *)&f50 * D_0027653C;
-        f48 = *(volatile float *)&f50 * D_00275544;
+        f40 = f4c * 0.0f;
+        f44 = f50 * 15.0f;
+        f48 = f50 * 0.0f;
     }
     Wid_779C0 *func_001D5760();
     void func_001D5810(char *, float, float, float);

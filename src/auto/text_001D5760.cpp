@@ -371,7 +371,6 @@ C_001D5810 *C_001D5810::func_001D5810(float a, int b, int c, int d)
     char name[0x104];
     Cfg_001D5810 cfg;
     Size_001D5810 sz;
-    C_001D5FA0Obj *p;
     Part_001D5810 *part;
     Info_001D5810 *info;
     char *src;
@@ -430,25 +429,14 @@ Ldef:
     h = 640.0f;
     w = 448.0f;
 Ldone:
-    f4C = D_00275460 / h;
+    f4C = 1.0f / h;
     f28 = h;
     f2C = w;
     f4 = b;
     f8 = c;
-    f50 = D_00275460 / w;
-    p = (C_001D5FA0Obj *)func_001E8A44(0x70);
-    if (p != 0) {
-        p->vtbl = &D_0028F5F4;
-        p->f8 = 0;
-        p->fC = 0;
-        p->f64 = 0;
-        p->f10 = 6;
-        p->f14 = 0;
-    } else {
-        p = 0;
-    }
-    f60 = p;
-    f5C->f10 = p;
+    f50 = 1.0f / w;
+    f60 = new C_001D5FA0Obj;
+    f5C->f10 = f60;
     f60->func_001D5660(4, 6);
     f58 = f58 | 7;
     f54 = d;
@@ -472,43 +460,51 @@ undefined4 C_001D5AA0::func_001D5AA0(void)
 
 void C_001D5760::func_001D5AD0()
 {
- Vertex_001D5AD0 *v=0;
- if(f58&7) v=(Vertex_001D5AD0*)func_001FF410(*(void**)((char*)f60+0x14),0);
- if(f58&1) {
-  float w=f28*f24,h=f2c*f24;
-  float x,y,r,b;
-  if(f54) { x=v4.x-w; y=v4.y-h; r=v4.x+w; b=v4.y+h; }
-  else { x=v4.x; y=v4.y; r=x+w; b=h+y; }
-  volatile int z=f34;
-  if(*(float*)&f30 != D_00275544) {
-   float cs=0,sn=0;
-   x-=v14.x;y-=v14.y;r-=v14.x;b-=v14.y;
-   func_0014F670(*(float*)&f30,&sn,&cs);
-   float xc=x*cs,xs=x*sn,yc=y*cs,ys=y*sn,rc=r*cs,rs=r*sn,bc=b*cs,bs=b*sn;
-   v[0].x=(xc-ys+v14.x)*D_002ABDD0;
-   v[0].y=(yc+xs+v14.y)*D_002ABDD4; v[0].z=z;
-   v[1].x=(xc-bs+v14.x)*D_002ABDD0;
-   v[1].y=(bc+xs+v14.y)*D_002ABDD4; v[1].z=z;
-   v[2].x=(rc-ys+v14.x)*D_002ABDD0;
-   v[2].y=(rs+yc+v14.y)*D_002ABDD4; v[2].z=z;
-   v[3].x=(rc-bs+v14.x)*D_002ABDD0;
-   v[3].y=(bc+rs+v14.y)*D_002ABDD4;
-  } else {
-   v[1].x=v[0].x=x*D_002ABDD0;
-   v[2].y=v[0].y=D_002ABDD4*y;
-   v[3].y=v[1].y=D_002ABDD4*b;
-   v[3].x=v[2].x=D_002ABDD0*r;
-   v[0].z=z;v[1].z=z;v[2].z=z;
-  }
-  v[3].z=z; f58&=~1;
- }
- if(f58&2) { v[0].color=f38;v[1].color=f38;v[2].color=f38;v[3].color=f38;f58&=~2; }
- if(f58&4) { v[0].u=f3c;v[0].v=f44;v[1].u=f3c;v[1].v=*(int*)&f48;v[2].u=*(int*)&f40;v[2].v=f44;v[3].u=*(int*)&f40;v[3].v=*(int*)&f48;f58&=~4; }
- float *m=(float*)((char*)f60+0x20);
- AsmIdentityMatrix(m);
- *(float*)((char*)f60+0x2c)=(float)*(unsigned int*)(*(char**)(D_002EFDB8+4)+0x1e0);
- *(float*)((char*)f60+0x3c)=(float)*(unsigned int*)(*(char**)(D_002EFDB8+4)+0x1e4);
- if(D_002ABDC4) ((Draw_001D5AD0*)f5c)->func_001446B0(f60,0,-1);
+    Vertex_001D5AD0 *v = 0;
+    if (f58 & 7) {
+        void *buffer = *(void **)((char *)f60 + 0x14);
+        v = (Vertex_001D5AD0 *)func_001FF410(buffer, 0);
+    }
+    if (f58 & 1) {
+        float u = f28 * f24, vv = f2c * f24;
+        float p, q, s, t;
+        if (f54) { p = v4.x-u; q = v4.y-vv; s = v4.x+u; t = v4.y+vv; }
+        else { p = v4.x; q = v4.y; s = p+u; t = vv+q; }
+        volatile int zz = f34;
+        if (*(float *)&f30 != D_00275544) {
+            float cs = 0, sn = 0;
+            p -= v14.x; q -= v14.y; s -= v14.x; t -= v14.y;
+            func_0014F670(*(float *)&f30, &sn, &cs);
+            int z = zz;
+            float pc=p*cs, ps=p*sn, qc=q*cs, qs=q*sn, sc=s*cs, ss=s*sn, tc=t*cs, ts=t*sn;
+            v[0].x=(pc-qs+v14.x)*D_002ABDD0;
+            double y0 = qc + ps;
+            v[0].y=(y0+v14.y)*D_002ABDD4; v[0].z=z;
+            v[1].x=(pc-ts+v14.x)*D_002ABDD0;
+            double y1 = tc + ps;
+            v[1].y=(y1+v14.y)*D_002ABDD4; v[1].z=z;
+            v[2].x=(sc-qs+v14.x)*D_002ABDD0;
+            double y2 = ss + qc;
+            v[2].y=(y2+v14.y)*D_002ABDD4; v[2].z=z;
+            v[3].x=(sc-ts+v14.x)*D_002ABDD0;
+            double y3 = tc + ss;
+            v[3].y=(y3+v14.y)*D_002ABDD4;
+        } else {
+            v[1].x=v[0].x=p*D_002ABDD0;
+            v[2].y=v[0].y=D_002ABDD4*q;
+            v[3].y=v[1].y=D_002ABDD4*t;
+            v[3].x=v[2].x=D_002ABDD0*s;
+            v[0].z=zz; v[1].z=zz; v[2].z=zz;
+        }
+        v[3].z=zz; f58&=~1;
+    }
+    if (f58&2) { v[0].color=f38; v[1].color=f38; v[2].color=f38; v[3].color=f38; f58&=~2; }
+    if (f58&4) { v[0].u=f3c; v[0].v=f44; v[1].u=f3c; v[1].v=*(int *)&f48; v[2].u=*(int *)&f40; v[2].v=f44; v[3].u=*(int *)&f40; v[3].v=*(int *)&f48; f58&=~4; }
+    float *m = (float *)((char *)f60+0x20);
+    AsmIdentityMatrix(m);
+    *(float *)((char *)f60+0x2c) = (float)*(unsigned int *)(*(char **)(D_002EFDB8+4)+0x1e0);
+    *(float *)((char *)f60+0x3c) = (float)*(unsigned int *)(*(char **)(D_002EFDB8+4)+0x1e4);
+    if (D_002ABDC4) ((Draw_001D5AD0 *)f5c)->func_001446B0(f60,0,-1);
 }
 
 void C_001D5E90::func_001D5F00(int param)
@@ -527,6 +523,8 @@ void C_001D5E90::func_001D5F00(int param)
 
 void C_001D6190::func_001D5FA0(int a, int b, int c, int d)
 {
+ int max, len, n;
+ C_001D5FA0Obj *o;
  ((C_001D5E90 *)this)->f4e |= 0x20;
  char *p = ((C_001D5E90 *)this)->f0;
  if (p) func_001E891B(p);
@@ -541,9 +539,9 @@ void C_001D6190::func_001D5FA0(int a, int b, int c, int d)
  if (b == 0) ((C_001D5E90 *)this)->func_001D5F00(((int *)((C_001D5E90 *)this)->f40)[1]);
  else ((C_001D5E90 *)this)->func_001D5F00(b);
  if (d) {
- int slen = strlen((const char *)d);
- int lim = ((C_001D5E90 *)this)->f4f;
- int n = AsmMinI(slen, lim);
+ len = strlen((const char *)d);
+ max = ((C_001D5E90 *)this)->f4f;
+ n = AsmMinI(len, max);
  ((C_001D5E90 *)this)->f50 = (unsigned char)n;
  func_001E8920(((C_001D5E90 *)this)->f0, (const char *)d, ((C_001D5E90 *)this)->f50);
  ((C_001D5E90 *)this)->f0[((C_001D5E90 *)this)->f50] = 0;
@@ -555,7 +553,7 @@ void C_001D6190::func_001D5FA0(int a, int b, int c, int d)
  ((C_001D5E90 *)this)->v24.x = 0; ((C_001D5E90 *)this)->v24.y = 0;
  ((C_001D5E90 *)this)->f3c = 0; ((C_001D5E90 *)this)->f44 = 0;
  ((C_001D5E90 *)this)->f4e |= 1; ((C_001D5E90 *)this)->f4e |= 2; ((C_001D5E90 *)this)->f4e |= 4; ((C_001D5E90 *)this)->f4e |= 8; ((C_001D5E90 *)this)->f4e &= ~0x10;
- C_001D5FA0Obj *o = (C_001D5FA0Obj *)func_001E8A44(0x70);
+ o = (C_001D5FA0Obj *)func_001E8A44(0x70);
  if (o) { o->vtbl = &D_0028F5F4; o->f8 = 0; o->fC = 0; o->f64 = 0; o->f10 = 6; o->f14 = 0; } else o = 0;
  ((C_001D5E90 *)this)->f58 = (int)o;
  ((int *)((C_001D5E90 *)this)->f5c)[4] = ((C_001D5E90 *)this)->f58;
@@ -619,29 +617,23 @@ int C_001D6290::func_001D6290(void)
     int result;
     float total = D_00275544;
     C_001D6290Sub *last = 0;
-
-    if (unk50 == 0) {
-        return 0;
-    }
+    if (unk50 == 0) return 0;
     for (int i = 0; i < unk50; i++) {
         C_001D6290Entry *e = unk40->tbl[unk0[i]];
-        if (e == 0) {
-            e = unk40->tbl[0];
-        }
+        if (e == 0) e = unk40->tbl[0];
         if (e != 0) {
             last = &e->f14;
-            if (last->f8 == 0) {
-                total += e->f8 - e->f4;
-            } else {
-                total += (float)(last->s0 + last->s4);
-            }
+            if (last->f8 == 0) total += e->f8 - e->f4;
+            else total += (float)(last->s0 + last->s4);
         }
     }
     if (last != 0 && last->f8 == 0) {
-        AsmFloatToInt((float)unk40->func_0018C070()->f8 * unk34 * total, &result);
-        return result;
+        float f = (float)unk40->func_0018C070()->f8 * unk34 * total;
+        AsmFloatToInt(f, &result);
+    } else {
+        float f = total * unk34;
+        AsmFloatToInt(f, &result);
     }
-    AsmFloatToInt(total * unk34, &result);
     return result;
 }
 
@@ -696,20 +688,21 @@ void C_001D6410::func_001D6410(void)
 void C_001D5E90::func_001D6440(void)
 {
  int tmp;
- float w, h;
- if (this->f44 != 0 && *this->f0 != 0) {
+ float w,h;
+ if (this->f44 == 0 || *this->f0 == 0) { this->v14.x = this->v4.x; this->v14.y = this->v4.y; }
+ else {
  w = (float)((C_001D6290 *)this)->func_001D6290();
  h = (float)((C_001D61E0 *)this)->func_001D61E0();
  switch (this->f44) {
- case 0: this->v14.x = this->v4.x; this->v14.y = this->v4.y; goto done;
- case 1: AsmFloatToInt(this->v4.x - *(volatile float *)&w * D_002755E8, &tmp); this->v14.x = (float)tmp; break;
- case 2: this->v14.x = this->v4.x; AsmFloatToInt(this->v4.y - *(volatile float *)&h * D_002755E8, &tmp); this->v14.y = (float)tmp; goto done;
- case 3: AsmFloatToInt(this->v4.x - *(volatile float *)&w * D_002755E8, &tmp); this->v14.x = (float)tmp; AsmFloatToInt(this->v4.y - *(volatile float *)&h * D_002755E8, &tmp); this->v14.y = (float)tmp; goto done;
- default: AsmFloatToInt(this->v4.x - w, &tmp); this->v14.x = (float)tmp; break;
+ case 0: this->v14.x = this->v4.x; this->v14.y = this->v4.y; break;
+ case 1: w = this->v4.x - w * 0.5f; AsmFloatToInt(w, &tmp); this->v14.x = (float)tmp; this->v14.y = this->v4.y; break;
+ case 2: this->v14.x = this->v4.x; h = this->v4.y - h * 0.5f; AsmFloatToInt(h, &tmp); this->v14.y = (float)tmp; break;
+ case 3: w = this->v4.x - w * 0.5f; AsmFloatToInt(w, &tmp); this->v14.x = (float)tmp; h = this->v4.y - h * 0.5f; AsmFloatToInt(h, &tmp); this->v14.y = (float)tmp; break;
+ default: AsmFloatToInt(this->v4.x - w, &tmp); this->v14.x = (float)tmp; this->v14.y = this->v4.y; break;
  }
- } else { this->v14.x = this->v4.x; }
- this->v14.y = this->v4.y;
+ }
+done:
  this->f4e |= 4;
-done: this->f4e &= ~2; this->f4e |= 0x10;
+ this->f4e &= ~2; this->f4e |= 0x10;
 }
 

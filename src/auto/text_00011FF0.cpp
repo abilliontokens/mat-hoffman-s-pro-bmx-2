@@ -52,6 +52,8 @@ struct S_11FF0_Mgr {
     int f1c8;
 };
 
+static __forceinline int IsZero_12150(S_11FF0_Mgr* m) { return m && m->f1c8==0; }
+
 struct S_11FF0_Global {
     char pad0[4];
     S_11FF0_Coll *f4;
@@ -312,16 +314,14 @@ void func_00012140(void) {
 
 int AIPedFallState::func_00012150(int arg)
 {
-    S_11FF0_Mgr *mgr = D_002A8490->f2a4;
-    int state = mgr->f1c8;
-    if (state != 1 && owner->f3c->f10 == 1) {
-        if (mgr != 0 && state == 0) {
-            owner->f3bc = 3;
-        }
-        owner->f384->func_0008AB90(owner->f39c);
-        return 1;
-    }
-    owner->func_001C6DA0(owner->f418, 1);
+ S_11FF0_Mgr *mgr = D_002A8490->f2a4;
+ int state = mgr->f1c8;
+ if (state != 1 && owner->f3c->f10 == 1) {
+ if (mgr != 0 && state == 0) owner->f3bc = 3;
+ owner->f384->func_0008AB90(owner->f39c);
+ return 1;
+ }
+ owner->func_001C6DA0(owner->f418,1);
 }
 
 void AIPedTurningBackState::func_000121E0()
@@ -421,22 +421,29 @@ float S_11FF0_Owner::func_00012510(float *p, int start)
     return best;
 }
 
-int C_00012590::func_00012590(int a) {
- if(D_002A8490->f124!=1) {
- if(D_002A8490->f2a4->f1c8==1) {
- f3c->f4->func_00199650(&f3e4);
- f3c->f4->func_00198F50(f3f4,D_002A051C,0,1,0);
- S_12590_Anim *anim=f384->f24;
- if((anim?anim->f4:-1)!=f3bc) func_000114D0(f3bc);
- } else {
- f3e4=func_00011E30();
- S_12590_Vec4f v;v.z=0;v.y=0;v.x=0;v.w=1;
- f3c->f4->func_00197B40(f3f4,&v);
- if(f3e1==1&&f3ac) {if(f3ac->v7()==1) D_002A8490->f4->func_0001CE80(f3ac,&f3e4,D_002A04FC,15.0f,50.0f);else f3e1=0;}
- }
- f384->v12(a);
- if(!f3de&&!f3df) f3c->f4->func_0019AC50(); else {func_001C7EB0(a); f3de=0;return 1;}
- f3de=0;return 1;
+int C_00012590::func_00012590(int a)
+{
+ if (D_002A8490->f124 != 1) {
+    if (D_002A8490->f2a4->f1c8 == 1) {
+        f3c->f4->func_00199650(&f3e4);
+        f3c->f4->func_00198F50(f3f4, D_002A051C, 0, 1, 0);
+        S_12590_Anim *anim = f384->f24;
+        if ((anim ? anim->f4 : -1) != f3bc) func_000114D0(f3bc);
+    } else {
+        f3e4 = func_00011E30();
+        S_12590_Vec4f v;
+        v.z = 0; v.y = 0; v.x = 0; v.w = 1;
+        f3c->f4->func_00197B40(f3f4, &v);
+        if (f3e1 == 1 && f3ac) {
+            if (f3ac->v7() == 1) D_002A8490->f4->func_0001CE80(f3ac, &f3e4, D_002A04FC, 15.0f, 50.0f);
+            else f3e1 = 0;
+        }
+    }
+    f384->v12(a);
+    if (!f3de && !f3df) f3c->f4->func_0019AC50();
+    else { func_001C7EB0(a); }
+    f3de = 0;
+    return 1;
  }
  return 1;
 }

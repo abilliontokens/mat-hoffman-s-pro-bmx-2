@@ -36,6 +36,7 @@ void __stdcall func_00011FF0(void *, int, int, void *);
 void func_00011060();
 void func_001A7FE0();
 extern int D_002BA15C;
+struct V4_001A8B80;
 struct C_001A8BC0 {
     char pad0[0x24];
     int f24;
@@ -45,7 +46,7 @@ struct C_001A8BC0 {
     void *f54;
     void func_001577A0(S_001A8BC0_Mesh *, int);
     void func_001D3F50();
-    void func_001A8BC0(int a, int b, int c, int d, int e, int f, int g, int h, int i);
+    void func_001A8BC0(int a, int b, int c, int d, V4_001A8B80 v, int i);
 };
 
 extern int D_0028BFC4;
@@ -66,6 +67,11 @@ struct C_00157660 {
 struct V4_001A8B80 {
     float x, y, z, w;
 };
+static __forceinline V4_001A8B80 *AllocateVerts_001A8BC0(int n) {
+ V4_001A8B80 *p=(V4_001A8B80*)func_001E8A44(n*16);
+ if(p) { func_00011FF0(p,16,n,(void*)func_00011060); return p; }
+ return 0;
+}
 
 /* first of the four consecutive floats (D_002AA248..D_002AA254) copied by func_001A9680 */
 extern V4_001A8B80 D_002AA248;
@@ -261,58 +267,47 @@ static __forceinline float Max_001A8720(float a, float b) { float r; _mm_store_s
 
 void func_001E891B(void *);
 
-void C_001A8BC0::func_001A8BC0(int a, int b, int c, int d, int e, int f, int g, int h, int i)
+void C_001A8BC0::func_001A8BC0(int a, int b, int c, int d, V4_001A8B80 v, int i)
 {
     S_001A8BC0_Mesh *mesh;
     V4_001A8B80 *verts;
     int n;
-
-    f24 = a;
-    f28 = b;
-    if (!b)
-        ((S_001A8720_Body *)a)->f3c = 0;
-    mesh = 0;
-    if (c) {
-        S_001A8BC0_Mesh *temp = (S_001A8BC0_Mesh *)func_001E8A44(0xf4);
-        if (temp)
-            mesh = temp->func_0014AB30(1);
+    f24=a; f28=b;
+    if(!b) ((S_001A8720_Body *)a)->f3c=0;
+    if(!c && !d) return;
+    if(c) {
+        S_001A8BC0_Mesh *temp=(S_001A8BC0_Mesh *)func_001E8A44(0xf4);
+        mesh=temp ? temp->func_0014AB30(1) : 0;
         mesh->func_00129920(2);
-        n = ((S_001A8720_Body *)f24)->f80 * 2;
-        verts = (V4_001A8B80 *)func_001E8A44(n * 16);
-        if (verts)
-            func_00011FF0(verts, 16, n, (void *)func_00011060);
-        else
-            verts = 0;
-        f54 = verts;
-        mesh->func_0014C1C0(((S_001A8720_Body *)f24)->f80, 0, 0);
-    } else if (d) {
-        S_001A8BC0_Mesh *temp = (S_001A8BC0_Mesh *)func_001E8A44(0x110);
-        if (temp)
-            mesh = temp->func_0017F050(1);
+        n=((S_001A8720_Body *)f24)->f80*2;
+        verts=(V4_001A8B80 *)func_001E8A44(n*16);
+        if(verts) func_00011FF0(verts,16,n,(void *)func_00011060);
+        else verts=0;
+        f54=verts;
+        mesh->func_0014C1C0(((S_001A8720_Body *)f24)->f80,0,0);
+    } else {
+        S_001A8BC0_Mesh *temp=(S_001A8BC0_Mesh *)func_001E8A44(0x110);
+        mesh=temp ? temp->func_0017F050(1) : 0;
         mesh->func_0017F0A0(2);
-        n = ((S_001A8720_Body *)f24)->f80 * 2;
-        verts = (V4_001A8B80 *)func_001E8A44(n * 16);
-        if (verts)
-            func_00011FF0(verts, 16, n, (void *)func_00011060);
-        else
-            verts = 0;
-        V4_001A8B80 *dst = verts;
-        for (int j = 0; j < ((S_001A8720_Body *)f24)->f80; j++, dst += 2) {
-            dst[0] = *(V4_001A8B80 *)&e;
-            dst[1] = *(V4_001A8B80 *)&((S_001A8720_Body *)f24)->f84[j].f10;
+        n=((S_001A8720_Body *)f24)->f80*2;
+        verts=(V4_001A8B80 *)func_001E8A44(n*16);
+        if(verts) func_00011FF0(verts,16,n,(void *)func_00011060);
+        else verts=0;
+        V4_001A8B80 (*dst)[2]=(V4_001A8B80 (*)[2])verts;
+        for(int j=0;j<((S_001A8720_Body *)f24)->f80;j++, ++dst) {
+            (*dst)[0]=v;
+            (*dst)[1]=*(V4_001A8B80 *)&((S_001A8720_Body *)f24)->f84[j].f10;
         }
-        mesh->func_00180E00(((S_001A8720_Body *)f24)->f80, verts, 1,
-                            ((S_001A8720_Body *)f24)->f84->f40);
+        mesh->func_00180E00(((S_001A8720_Body *)f24)->f80,verts,1,((S_001A8720_Body *)f24)->f84->f40);
         func_001E891B(verts);
-    } else
-        return;
-    f2C = mesh;
-    func_001577A0(mesh, 2);
-    f2C->func_00133140(i, 2);
-    f2C->f9C = (void *)func_001A7FE0;
-    f2C->f68 = D_002BA15C;
-    f2C->f60 = f24;
-    f2C->f64 = *(int *)(f24 + 0x24);
+    }
+    f2C=mesh;
+    func_001577A0(mesh,2);
+    f2C->func_00133140(i,2);
+    f2C->f9C=(void *)func_001A7FE0;
+    f2C->f68=D_002BA15C;
+    f2C->f60=f24;
+    f2C->f64=*(int *)(f24+0x24);
     f2C->func_001334E0(1);
     func_001D3F50();
 }

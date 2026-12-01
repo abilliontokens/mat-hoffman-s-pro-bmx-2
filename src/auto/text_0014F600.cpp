@@ -134,6 +134,7 @@ struct C_0012B510R {
 };
 
 struct V_1500 { float x,y,z,w; V_1500() { x=y=z=0; w=1; } };
+struct CameraBasis1500 { V_1500 v,u,r; };
 struct T_1500 {
  V_1500 *func_00199B00(V_1500 *, int);
  V_1500 func_00199B00(int);
@@ -144,6 +145,11 @@ void func_000263B0(void *, void *, void *);
 void func_00030AC0(void *, void *, void *);
 float func_0014F510(float);
 float func_0014F550(float);
+static __forceinline void camera_rotation1500(void *m, float x, float y, float z, float angle) {
+ float s = func_0014F510(angle);
+ float c = func_0014F550(angle);
+ func_0011F400(m,x,y,z,s,c);
+}
 static __forceinline void cross_1500(V_1500 * volatile out, V_1500 * volatile a, V_1500 * volatile b) {
  V_1500 *pa=a, *pb=b;
  __m128 va = _mm_loadu_ps(&pa->x);
@@ -278,27 +284,24 @@ float func_0014F870(float x)
 }
 
 float func_0014F890(float x) {
-    int *p;
-    float v;
-    volatile float sign, offset;
-    if (x > D_00275460) { x = D_00275460; goto positive; }
-    if (x < D_00275F58) { x = D_00275F58; goto negative; }
-    if (x < D_00275544) goto negative;
+ float sign, offset;
+ if (x > D_00275460) { x = D_00275460; goto positive; }
+ if (x < D_00275F58) { x = D_00275F58; goto negative; }
+ if (x < D_00275544) goto negative;
 positive:
-    offset = 0.0f; x = D_00275460 - x; sign = 1.0f;
-    goto lookup;
+ x = D_00275460 - x; offset = 0.0f; sign = 1.0f;
+ goto lookup;
 negative:
-    offset = 3.14159265358979323846f; sign = -1.0f; x += D_00275460;
+ offset = 3.14159265358979323846f; sign = -1.0f; x += 1.0f;
 lookup:
-    int n = ((*(unsigned int *)&x >> 23) & 255) - 102;
-    if (n > 24) n = 24;
-    else if (n < 0) n = 0;
-    v = (x - D_002DF740[n * 3]) * D_002DF744[n * 3];
-    p = (int *)&x;
-    AsmFloatToInt(v, p);
-    float f = v - (float)*p;
-    float *table = (float *)D_002DF748[n].f0 + *p;
-    return ((D_00275460 - f) * table[0] + f * table[1]) * sign + offset;
+ int n = ((*(unsigned int *)&x >> 23) & 255) - 102;
+ if (n > 24) n = 24;
+ else if (n < 0) n = 0;
+ float v = (x - D_002DF740[n * 3]) * D_002DF744[n * 3];
+ AsmFloatToInt(v, (int *)&x);
+ float f = v - (float)*(int *)&x;
+ float *table = (float *)D_002DF748[n].f0 + *(int *)&x;
+ return ((D_00275460 - f) * table[0] + f * table[1]) * sign + offset;
 }
 
 float func_0014F990(float x)
@@ -396,7 +399,8 @@ float func_0014FB30(float v)
     return r;
 }
 
-float func_0014FBA0(volatile float y, volatile float x)
+static __forceinline void AbsAssign_14FBA0(volatile float &out, const float &in);
+float func_0014FBA0(float y, float x)
 {
     extern float D_002756D0;
     extern float D_002756D4;
@@ -415,40 +419,40 @@ float func_0014FBA0(volatile float y, volatile float x)
         if (y > D_00275544) {
             if (x > D_00275544) {
                 q = y / x;
-                *(int *)&x = *(int *)&q & 0x7fffffff;
+                x = AsmAbsF(q);
                 if (x > D_00275460) {
                     d = x * x + D_00286AC0;
                     return D_002756D4 - x / d;
                 }
-                d = x * x * D_00286AC0 + D_00275460;
+                d = (float)(x * x) * D_00286AC0 + D_00275460;
                 return x / d;
             }
             q = y / x;
-            *(int *)&x = *(int *)&q & 0x7fffffff;
+            x = AsmAbsF(q);
             if (x > D_00275460) {
                 d = x * x + D_00286AC0;
                 return x / d + D_002756D4;
             }
-            d = x * x * D_00286AC0 + D_00275460;
+            d = (float)(x * x) * D_00286AC0 + D_00275460;
             return D_002756D0 - x / d;
         }
         if (x > D_00275544) {
             q = y / x;
-            *(int *)&x = *(int *)&q & 0x7fffffff;
+            x = AsmAbsF(q);
             if (x > D_00275460) {
                 d = x * x + D_00286AC0;
                 return x / d - D_002756D4;
             }
-            d = x * x * D_00286AC0 + D_00275460;
+            d = (float)(x * x) * D_00286AC0 + D_00275460;
             return -(x / d);
         }
         q = y / x;
-        *(int *)&x = *(int *)&q & 0x7fffffff;
+        x = AsmAbsF(q);
         if (x > D_00275460) {
             d = x * x + D_00286AC0;
             return D_00286AC4 - x / d;
         }
-        d = x * x * D_00286AC0 + D_00275460;
+        d = (float)(x * x) * D_00286AC0 + D_00275460;
         return x / d - D_002756D0;
     }
     if (y > D_00275544) {
@@ -462,17 +466,11 @@ float func_0014FBA0(volatile float y, volatile float x)
 
 void func_0014FD80(float *p)
 {
-    extern double D_002843A0;
-    extern float D_002756D0;
-    extern float D_002756B8;
-    extern float D_002756E8;
-
-    *p = (float)fmod(*p, D_002843A0);
-    if (*p > D_002756D0) {
-        *p = *p - D_002756B8;
-    } else if (*p < D_002756E8) {
-        *p = *p + D_002756B8;
-    }
+extern double D_002843A0;
+extern float D_002756D0, D_002756B8, D_002756E8;
+float r=(float)fmod(*p,D_002843A0);
+if(r > D_002756D0) { *p=r; *p -= D_002756B8; }
+else { *p=r; if (*p < D_002756E8) *p += 6.2831855f; }
 }
 
 void func_0014FDD0(void)
@@ -542,11 +540,7 @@ void func_0014FE90(void *stream, const char *fmt, ...)
     func_001E9A58(stream, buf);
 }
 
-void func_0014FED0(void)
-{
-    int func_001E9B9B(...);
-    func_001E9B9B();
-}
+void __cdecl func_0014FED0(void) { int func_001E9B9B(...); return (void)func_001E9B9B(); }
 
 void func_0014FF00(char *path, char *drive, char *dir, char *fname, char *ext)
 {
@@ -578,29 +572,19 @@ C_001500A0 *C_001500A0::func_001500A0(void)
 }
 
 void C_001500A0::func_001500D0(int a, int *b, V_1500 *c, int d, float *e, V_1500 *f, V_1500 *g, int *h) {
- C_001500A0 *self=this;
  if (f4) {
  V_1500 v,u,r;
- 
- float m[16]; V_1500 p;
- p=((T_1500 *)self->f4)->func_00199B00(0);
- ((T_1500 *)self->f4)->func_00197B40(&v,&u);
- p.y+=*(float *)&self->f8;
- cross_1500(&r,&v,&u);
- float ax=r.x, ay=r.y, az=r.z;
- float angle=*(float *)&self->fC;
- float s=func_0014F510(angle);
- float co=func_0014F550(angle);
- func_0011F400(m,ax,ay,az,s,co);
- float n[16],o[16];
- angle=*(float *)&self->f10;
- s=func_0014F510(angle);
- co=func_0014F550(angle);
- func_0011F400(n,0,1,0,s,co);
+ __declspec(align(16)) float m[16],n[16],o[16]; V_1500 p;
+ p=((T_1500 *)this->f4)->func_00199B00(0);
+ ((T_1500 *)this->f4)->func_00197B40(&v,&u);
+ p.y+=*(float *)&this->f8;
+ AsmVec3Cross(&r.x,&v.x,&u.x);
+ camera_rotation1500(m,r.x,r.y,r.z,*(float *)&this->fC);
+ camera_rotation1500(n,0,1,0,*(float *)&this->f10);
  func_000263B0(o,m,n);
+ func_00030AC0(&v,&v,o);
  func_00030AC0(&u,&u,o);
- func_00030AC0(&r,&r,o);
- *b=0; *c=p; *e=self->f14; *f=u; *g=r; *h=0;
+ *b=0; *c=p; *e=this->f14; *f=v; *g=u; *h=0;
  }
 }
 
@@ -635,18 +619,14 @@ void C_00150360::func_00150390(int a, float b, float c, int d)
 
 void C_00150360::func_001503E0(float a, float b, float c)
 {
-    double s;
-    double t;
-
-    f30 = (float)(s = f30);
-    f34 = (float)(t = f34);
-    f44 = a;
-    f48 = b;
-    f4C = c;
-    f2C = (a - b) * s + b;
-    f28 = (D_00275460 - t) * (f2C - c);
-    D_002EFDB8->f2C = f24;
-    f50 = 1;
+ double s,t;
+ f30 = (float)(s = f30);
+ f34 = (float)(t = f34);
+ f44 = a; f48 = b; f4C = c;
+ f2C = (a-b)*s+b;
+ f28 = (D_00275460-t)*(f2C-c);
+ D_002EFDB8->f2C=f24;
+ f50=1;
 }
 
 int C_00150440::func_00150440(void)
@@ -655,4 +635,9 @@ int C_00150440::func_00150440(void)
     D_002EFDB8->v13(f28, f2C);
     return 1;
 }
-
+static __forceinline void AbsAssign_14FBA0(volatile float &out, const float &in)
+{
+    unsigned long bits = *(const unsigned long *)&in;
+    bits &= 0x7fffffffUL;
+    *(volatile unsigned long *)&out = bits;
+}

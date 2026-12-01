@@ -374,20 +374,12 @@ void C_001A6B70::func_001A6B70()
 
 void C_001A6D30::func_001A6BA0()
 {
-    static const unsigned SET_X = 0x43fa0000;
-    static const unsigned SET_Y = 0x43c48000;
-
     if (f6C == 9) {
         f48->func_0005E840(D_002A8490->f2e8->f4->f1248);
         f48->func_001D6600();
         if (f60) f40->func_001D5AD0(); else f38->func_001D5AD0();
         f44->func_0005E840(D_002A8490->f2e8->f4->f7a0);
-        C_001D6410 *q = f44;
-        if (!(q->x == SET_X && q->yi == SET_Y)) {
-            q->yi = SET_Y;
-            q->x = SET_X;
-            q->flags |= 6;
-        }
+        f44->setPos(0x43fa0000, 0x43c48000);
         f44->func_001D6600();
         if (f5C) f3C->func_001D5AD0(); else f34->func_001D5AD0();
     } else if (f6C == 3 || f6C == 6) {
@@ -400,14 +392,12 @@ void C_001A6D30::func_001A6BA0()
             else f34->func_0005E7C0(461.0f, 388.0f);
             f34->func_001D5AD0();
         }
-        unsigned x;
-        if (f6C == 3) { f44->func_0005E840(D_002A8490->f2e8->f4->f11a0); x = 0x43af0000; }
-        else { f44->func_0005E840(D_002A8490->f2e8->f4->f7a0); x = SET_X; }
-        C_001D6410 *p = f44;
-        if (!(p->x == x && p->yi == SET_Y)) {
-            p->yi = SET_Y;
-            p->x = x;
-            p->flags |= 6;
+        if (f6C == 3) {
+            f44->func_0005E840(D_002A8490->f2e8->f4->f11a0);
+            f44->setPos(0x43af0000, 0x43c48000);
+        } else {
+            f44->func_0005E840(D_002A8490->f2e8->f4->f7a0);
+            f44->setPos(0x43fa0000, 0x43c48000);
         }
         f44->func_001D6600();
     }
@@ -457,11 +447,10 @@ void C_001A6E90::func_001A6E90(float dt)
     S_001A6E90_Msg msg;
     float sum;
     int s;
-    float t2;
 
     sum = dt + f54;
     f54 = sum;
-    if (sum >= D_002755E8 && f6C != 6) {
+    if (sum >= 0.5f && f6C != 6) {
         if (f78->func_00092A10()) {
             if (f84 != 0) {
                 f78->func_00093120();
@@ -510,7 +499,7 @@ void C_001A6E90::func_001A6E90(float dt)
             }
         }
     }
-    if (D_002EFF78 >= D_00275460 && f68 != 0) {
+    if (D_002EFF78 >= 1.0f && f68 != 0) {
         if (f6C == 4) {
             f78->func_00093A00(0x43a00000, 0x431f0000, D_0028F5E0, 0, 1, 0x3e800000);
         } else {
@@ -520,9 +509,8 @@ void C_001A6E90::func_001A6E90(float dt)
     }
 after_draw:
     if (f5C != 0 || f60 != 0) {
-        t = dt + f64;
-        f64 = (t2 = t);
-        if (t >= D_002755E8) {
+        f64 += dt;
+        if (f64 >= 0.5f) {
             if (f5C != 0) {
                 if (f6C == 3) {
                     if (f78->func_00092A10() == 0) {
@@ -535,7 +523,7 @@ after_draw:
                     f4C->f24 = 9;
                     f5C = 0;
                 }
-            } else if (f60 != 0 && t >= D_00278C48) {
+            } else if (f60 != 0 && f64 >= 0.25f) {
                 if (f6C == 9) {
                     msg.type = 2;
                     msg.code = 0x55;
@@ -737,12 +725,14 @@ C_001A7260 *C_001A7260::func_001A7320(C_Holder24 *owner)
         D_002EFDB8->v4(0, f28, 0, 0);
     }
     if (D_002A8490->f2e0->f4 == 0xb) {
-        i = func_00011260(0, f24->f1d8 - 1);
+        i = f24->f1d8;
+        i = func_00011260(0, i - 1);
         func_001ADCC0(bufB, 0x104, D_00276F28, f24->f1d4[i]);
         func_001A5C30(bufB, f34, 0x1e, 8);
     } else {
-        int idx = func_00011260(0, f24->f1d0 - 1);
-        func_001ADCC0(bufB, 0x104, D_00276F28, f24->f1cc[idx]);
+        i = f24->f1d0;
+        i = func_00011260(0, i - 1);
+        func_001ADCC0(bufB, 0x104, D_00276F28, f24->f1cc[i]);
         func_001A5C30(bufB, f34, 0x1e, 8);
     }
     f2c = 0;

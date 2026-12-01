@@ -310,190 +310,157 @@ void BmxUIPageGameOptions::func_000CAA80()
 
 int BmxUIPageGameOptions::func_000CAB90(int a, int b)
 {
-    int v;
-    UiObj_CA *ui;
-    int i;
-    ui = f124->f24;
-    if (f308 == 0) {
-        if (f124->f25C->f74->func_000301D0() == 0) {
-            if (f124->f138 != 4 && f124->f138 != 3 && f2C0 != 0 && (f280 == 0 || f284 != 0)) {
-                if (b == D_002A8490->f8->func_00136170(0, 2, 0)) {
-                    switch (f2A4) {
-                    case 1:
-                        f2BC = 1;
-                        D_002A8490->p2E0->f18 += -10;
-                        if (D_002A8490->p2E0->f18 < 0)
-                            D_002A8490->p2E0->f18 = 100;
-                        D_002A8490->p2E0->f2FC->f28->v30(D_002A8490->p2E0->f18);
-                        return 1;
-                    case 2:
-                        ui->func_000B9A80(5, 1);
-                        f2BC = 1;
-                        D_002A8490->p2E0->f1C += -10;
-                        if (D_002A8490->p2E0->f1C < 0)
-                            D_002A8490->p2E0->f1C = 100;
-                        f124->f150->f4C0->v30(D_002A8490->p2E0->f1C);
-                        return 1;
-                    case 3:
-                        ui->func_000B9A80(2, 1);
-                        v = (f2E4 == 0);
-                        f2BC = 1;
-                        f2E4 = v;
-                        if (v == 0) {
-                            for (i = 0; i < 8; i++) {
-                                if (D_002A8490->f8->arr14[i] != 0)
-                                    D_002A8490->f8->arr14[i]->func_0015ABF0(0);
-                            }
-                        } else {
-                            for (i = 0; i < 8; i++) {
-                                if (D_002A8490->f8->arr14[i] != 0)
-                                    D_002A8490->f8->arr14[i]->func_0015ABF0(1);
-                            }
-                        }
-                        D_002A8490->p2E0->f460 = f2E4;
-                        return 1;
-                    case 4:
-                        ui->func_000B9A80(2, 1);
-                        v = (f320 == 0);
-                        f2BC = 1;
-                        f320 = v;
-                        if (v == 0)
-                            D_002A8490->p2E0->f38C = 0;
-                        else
-                            D_002A8490->p2E0->f38C = 1;
-                        return 1;
-                    case 0:
-                        ui->func_000B9A80(2, 1);
-                        f2BC = 1;
-                        if (D_002A8490->p2E0->fC == 2) {
-                            f2D4 = 1;
-                            D_002A8490->p2E0->fC = 1;
-                        } else {
-                            f2D4 = 2;
-                            D_002A8490->p2E0->fC = 2;
-                        }
-                        return 1;
-                    case 5:
-                        ui->func_000B9A80(2, 1);
-                        v = (f2E8 == 0);
-                        f2BC = 1;
-                        f2E8 = v;
-                        D_002A8490->p2E0->f464 = v;
-                        return 1;
-                    }
-                    return 0;
+    UiObj_CA *ui = f124->f24;
+    if (f308 || f124->f25C->f74->func_000301D0() ||
+        f124->f138 == 4 || f124->f138 == 3 || !f2C0 ||
+        (f280 && !f284)) goto unhandled;
+    if (b == D_002A8490->f8->func_00136170(0,2,0)) {
+        switch (f2A4) {
+        case 1:
+            f2BC=1;
+            D_002A8490->p2E0->f18 -= 10;
+            if (D_002A8490->p2E0->f18 < 0) D_002A8490->p2E0->f18=100;
+            D_002A8490->p2E0->f2FC->f28->v30(D_002A8490->p2E0->f18);
+            goto handled;
+        case 2:
+            ui->func_000B9A80(5,1);
+            f2BC=1;
+            D_002A8490->p2E0->f1C -= 10;
+            if (D_002A8490->p2E0->f1C < 0) D_002A8490->p2E0->f1C=100;
+            f124->f150->f4C0->v30(D_002A8490->p2E0->f1C);
+            goto handled;
+        case 3:
+            ui->func_000B9A80(2,1);
+            f2BC=1;
+            f2E4=!f2E4;
+            if (!f2E4) {
+                for(int off=0x14;off<0x34;off+=4) {
+                    Obj15_CA *p=*(Obj15_CA **)((char *)D_002A8490->f8+off);
+                    if(p) p->func_0015ABF0(0);
                 }
-                if (b == D_002A8490->f8->func_00136170(1, 2, 0)) {
-                    switch (f2A4) {
-                    case 0:
-                        ui->func_000B9A80(2, 1);
-                        f2BC = 1;
-                        if (D_002A8490->p2E0->fC == 2) {
-                            f2D4 = 1;
-                            D_002A8490->p2E0->fC = 1;
-                        } else {
-                            f2D4 = 2;
-                            D_002A8490->p2E0->fC = 2;
-                        }
-                        return 1;
-                    case 1:
-                        f2BC = 1;
-                        D_002A8490->p2E0->f18 += 10;
-                        if (D_002A8490->p2E0->f18 > 100)
-                            D_002A8490->p2E0->f18 = 0;
-                        D_002A8490->p2E0->f2FC->f28->v30(D_002A8490->p2E0->f18);
-                        D_002A8490->p2E0->f2FC->f28->v30(D_002A8490->p2E0->f18);
-                        return 1;
-                    case 2:
-                        ui->func_000B9A80(5, 1);
-                        f2BC = 1;
-                        D_002A8490->p2E0->f1C += 10;
-                        if (D_002A8490->p2E0->f1C > 100)
-                            D_002A8490->p2E0->f1C = 0;
-                        f124->f150->f4C0->v30(D_002A8490->p2E0->f1C);
-                        return 1;
-                    case 3:
-                        ui->func_000B9A80(2, 1);
-                        v = (f2E4 == 0);
-                        f2BC = 1;
-                        f2E4 = v;
-                        if (v == 0) {
-                            for (i = 0; i < 8; i++) {
-                                if (D_002A8490->f8->arr14[i] != 0)
-                                    D_002A8490->f8->arr14[i]->func_0015ABF0(0);
-                            }
-                        } else {
-                            for (i = 0; i < 8; i++) {
-                                if (D_002A8490->f8->arr14[i] != 0)
-                                    D_002A8490->f8->arr14[i]->func_0015ABF0(1);
-                            }
-                        }
-                        D_002A8490->p2E0->f460 = f2E4;
-                        return 1;
-                    case 5:
-                        ui->func_000B9A80(2, 1);
-                        v = (f2E8 == 0);
-                        f2BC = 1;
-                        f2E8 = v;
-                        D_002A8490->p2E0->f464 = v;
-                        return 1;
-                    case 4:
-                        ui->func_000B9A80(2, 1);
-                        v = (f320 == 0);
-                        f2BC = 1;
-                        f320 = v;
-                        if (v == 0)
-                            D_002A8490->p2E0->f38C = 0;
-                        else
-                            D_002A8490->p2E0->f38C = 1;
-                        return 1;
-                    }
-                    return 0;
-                }
-                if (b == D_002A8490->f8->func_00136170(2, 2, 0)) {
-                    ui->func_000B9A80(2, 1);
-                    f2C4 = f2A4;
-                    f2A4--;
-                    if (f2A4 < 0)
-                        f2A4 = 5;
-                    if (f2A4 != 1)
-                        f328 = 1;
-                    f2D0 = f2A4 + 1;
-                    f328 = 1;
-                    func_001BEC10(a);
-                    return 1;
-                }
-                if (b == D_002A8490->f8->func_00136170(3, 2, 0)) {
-                    ui->func_000B9A80(2, 1);
-                    f2C4 = f2A4;
-                    f2A4++;
-                    if (f2A4 > 5)
-                        f2A4 = 0;
-                    if (f2A4 != 1)
-                        f328 = 1;
-                    f2D0 = f2A4 + 1;
-                    f328 = 1;
-                    func_001BEB90(a);
-                    return 1;
-                }
-                if (b == D_002A8490->f8->func_00136170(5, 2, 0) || b == D_002A8490->f8->func_00136170(0x18, 2, 0)) {
-                    if (f280 == 0) {
-                        ui->func_000B9A80(1, 1);
-                        f2B0 = 1;
-                        f290 = a;
-                        f280 = 1;
-                        f288 = 0;
-                        f28C = b;
-                        if (f284 == 0)
-                            return 0;
-                    }
-                    f124->f138 = 7;
-                    f124->f134 = 4;
-                    return 1;
+            } else {
+                for(int off=0x14;off<0x34;off+=4) {
+                    Obj15_CA *p=*(Obj15_CA **)((char *)D_002A8490->f8+off);
+                    if(p) p->func_0015ABF0(1);
                 }
             }
+            goto saveToggle;
+        case 4:
+            ui->func_000B9A80(2,1);
+            f2BC=1;
+            f320=!f320;
+            if(f320) D_002A8490->p2E0->f38C=1;
+            else D_002A8490->p2E0->f38C=0;
+            goto handled;
+        case 0:
+            ui->func_000B9A80(2,1);
+            f2BC=1;
+            if(D_002A8490->p2E0->fC==2) {
+                f2D4=1; D_002A8490->p2E0->fC=1;
+            } else {
+                f2D4=2; D_002A8490->p2E0->fC=2;
+            }
+            goto handled;
+        case 5:
+            goto toggle5;
         }
+    } else if (b == D_002A8490->f8->func_00136170(1,2,0)) {
+        switch (f2A4) {
+        case 0:
+            ui->func_000B9A80(2,1);
+            f2BC=1;
+            if(D_002A8490->p2E0->fC==2) {
+                f2D4=1; D_002A8490->p2E0->fC=1;
+            } else {
+                f2D4=2; D_002A8490->p2E0->fC=2;
+            }
+            goto handled;
+        case 1:
+            f2BC=1;
+            D_002A8490->p2E0->f18 += 10;
+            if (D_002A8490->p2E0->f18 > 100) D_002A8490->p2E0->f18=0;
+            D_002A8490->p2E0->f2FC->f28->v30(D_002A8490->p2E0->f18);
+            D_002A8490->p2E0->f2FC->f28->v30(D_002A8490->p2E0->f18);
+            goto handled;
+        case 2:
+            ui->func_000B9A80(5,1);
+            f2BC=1;
+            D_002A8490->p2E0->f1C += 10;
+            if (D_002A8490->p2E0->f1C > 100) D_002A8490->p2E0->f1C=0;
+            f124->f150->f4C0->v30(D_002A8490->p2E0->f1C);
+            goto handled;
+        case 3:
+            ui->func_000B9A80(2,1);
+            f2BC=1;
+            f2E4=!f2E4;
+            if (!f2E4) {
+                for(int off=0x14;off<0x34;off+=4) {
+                    Obj15_CA *p=*(Obj15_CA **)((char *)D_002A8490->f8+off);
+                    if(p) p->func_0015ABF0(0);
+                }
+            } else {
+                for(int off=0x14;off<0x34;off+=4) {
+                    Obj15_CA *p=*(Obj15_CA **)((char *)D_002A8490->f8+off);
+                    if(p) p->func_0015ABF0(1);
+                }
+            }
+        saveToggle:
+            D_002A8490->p2E0->f460=f2E4;
+            goto handled;
+        case 5:
+        toggle5:
+            ui->func_000B9A80(2,1);
+            f2BC=1;
+            f2E8=!f2E8;
+            D_002A8490->p2E0->f464=f2E8;
+            goto handled;
+        case 4:
+            ui->func_000B9A80(2,1);
+            f2BC=1;
+            f320=!f320;
+            if(f320) D_002A8490->p2E0->f38C=1;
+            else D_002A8490->p2E0->f38C=0;
+            goto handled;
+        }
+    } else if (b == D_002A8490->f8->func_00136170(2,2,0)) {
+        ui->func_000B9A80(2,1);
+        f2C4=f2A4;
+        if (--f2A4<0) f2A4=5;
+        if(f2A4!=1) f328=1;
+        f2D0=f2A4+1;
+        f328=1;
+        func_001BEC10(a);
+        goto handled;
+    } else if (b == D_002A8490->f8->func_00136170(3,2,0)) {
+        ui->func_000B9A80(2,1);
+        f2C4=f2A4;
+        if (++f2A4>5) f2A4=0;
+        if(f2A4!=1) f328=1;
+        f2D0=f2A4+1;
+        f328=1;
+        func_001BEB90(a);
+        goto handled;
+    } else {
+        if (b != D_002A8490->f8->func_00136170(5,2,0) &&
+            b != D_002A8490->f8->func_00136170(24,2,0)) goto handled;
+        if (!f280) {
+            ui->func_000B9A80(1,1);
+            f2B0=1;
+        }
+        f290=a;
+        f280=1;
+        f288=0;
+        f28C=b;
+        if(f284) {
+            f124->f138=7;
+            f124->f134=4;
+            goto handled;
+        }
+        goto unhandled;
     }
+handled:
+    return 1;
+unhandled:
     return 0;
 }
 
@@ -547,76 +514,74 @@ void BmxUIPageGameOptions::func_000CB3B0()
 
 C_000CB480 *C_000CB480::func_000CB480(int a0)
 {
-    int k = 0;
+    int k;
     func_001BE360(a0);
-    at(0x2BC) = k;
+    at(0x2BC) = 0;
     vtbl = (void *)&D_0027E49C;
     at(0x2C4) = 0x3f000000;
     at(0x2C0) = 1;
-    for (; k < 2; k++) {
-        (&at(0x298))[k] = 0;
-    }
+    *(__int64 *)&at(0x298) = 0;
     at(0x304) = -1;
     at(0x308) = -1;
-    at(0x2CC) = 0;
-    at(0x2D8) = 0;
-    at(0x2E4) = 0;
-    at(0x2D0) = 0;
-    at(0x2D4) = 0;
+    at(0x2cc) = 0;
+    at(0x2d8) = 0;
+    at(0x2e4) = 0;
+    at(0x2d0) = 0;
+    at(0x2d4) = 0;
     at(0x290) = 0;
-    at(0x2DC) = 0;
-    at(0x2E0) = 0;
-    at(0x2F0) = 0;
-    at(0x2EC) = 0;
-    at(0x2F8) = 0;
-    at(0x2FC) = 0;
+    at(0x2dc) = 0;
+    at(0x2e0) = 0;
+    at(0x2f0) = 0;
+    at(0x2ec) = 0;
+    at(0x2f8) = 0;
+    at(0x2fc) = 0;
     at(0x300) = 0;
     at(0x280) = 0;
     at(0x284) = 0;
     at(0x288) = 0;
-    at(0x28C) = 0;
+    at(0x28c) = 0;
     at(0x318) = 0;
-    at(0x31C) = 0;
+    at(0x31c) = 0;
     at(0x348) = 0;
     at(0x350) = 0;
     at(0x394) = 0;
     at(0x354) = 0;
     at(0x358) = 0;
-    at(0x35C) = 0;
+    at(0x35c) = 0;
     at(0x360) = 0;
     at(0x364) = 0;
     at(0x368) = 0;
     at(0x374) = 0;
-    at(0x36C) = 0;
+    at(0x36c) = 0;
     at(0x370) = 0;
     at(0x378) = 0;
     at(0x380) = 0;
-    at(0x37C) = 0;
+    at(0x37c) = 0;
     at(0x34C) = 1;
     for (k = 0; k < 4; k++) {
         (&at(0x2A0))[k] = 0;
     }
-    at(0x2B0) = 0;
+    at(0x2b0) = 0;
     at(0x398) = 0;
-    at(0x39C) = 0;
-    at(0x3A0) = 0;
-    at(0x3A4) = 0;
-    at(0x3A8) = 0;
-    at(0x2C8) = 0;
+    at(0x39c) = 0;
+    at(0x3a0) = 0;
+    at(0x3a4) = 0;
+    at(0x3a8) = 0;
+    at(0x2c8) = 0;
     at(0x294) = 0;
     at(0x384) = 0;
     at(0x388) = 0;
-    at(0x38C) = 0;
-    at(0x2E8) = 0;
+    at(0x38c) = 0;
+    at(0x2e8) = 0;
     at(0x328) = 0;
-    at(0x3AC) = 0;
+    at(0x3ac) = 0;
     at(0x324) = 0;
-    at(0x32C) = 0;
+    at(0x32c) = 0;
     at(0x330) = 0;
     at(0x334) = 0;
     at(0x338) = 0;
-    at(0x33C) = 0;
-    at(0x3B0) = 0;
+    at(0x33c) = 0;
+    at(0x3b0) = 0;
     at(0x390) = 0;
     at(0x320) = 1;
     return this;

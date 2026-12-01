@@ -1,6 +1,7 @@
 /* 2 functions from 0x0002B1C0 to 0x0002C120, found by Ghidra. */
 #include "common.h"
 #include <xmmintrin.h>
+#include "asm_helpers.h"
 
 struct S_0002B1C0_Mat {
     __m128 r0;
@@ -14,7 +15,21 @@ struct C_000264C0 {
     void *func_000264C0(S_0002B1C0_Mat *src);
 };
 
+struct V4k_0002B1C0 {
+    float x, y, z, w;
+    V4k_0002B1C0(float px, float py, float pz, float pw) { x = px; y = py; z = pz; w = pw; }
+    __forceinline V4k_0002B1C0 &operator=(const V4k_0002B1C0 &v) {
+        ((volatile int *)this)[0] = ((const volatile int *)&v)[0];
+        ((volatile int *)this)[1] = ((const volatile int *)&v)[1];
+        ((volatile int *)this)[2] = ((const volatile int *)&v)[2];
+        ((volatile int *)this)[3] = ((const volatile int *)&v)[3];
+        return *this;
+    }
+};
+
 struct C_0002C100 {
+    char pad0[0x570];
+    V4k_0002B1C0 f570;
     void *func_0002C100(unsigned int flags);
     void *func_0002B1C0(int param);
     void func_00026A90();
@@ -47,18 +62,7 @@ struct V4_0002B1C0 {
     V4_0002B1C0 *Init() { x = y = z = 0.0f; w = 1.0f; return this; }
 };
 
-struct V4k_0002B1C0 {
-    float x, y, z, w;
-    V4k_0002B1C0() {}
-    V4k_0002B1C0(float px, float py, float pz, float pw) { x = px; y = py; z = pz; w = pw; }
-    __forceinline V4k_0002B1C0 &operator=(const V4k_0002B1C0 &v) {
-        ((int *)this)[0] = ((const volatile int *)&v)[0];
-        ((int *)this)[1] = ((const volatile int *)&v)[1];
-        ((int *)this)[2] = ((const volatile int *)&v)[2];
-        ((int *)this)[3] = ((const volatile int *)&v)[3];
-        return *this;
-    }
-};
+
 
 struct S5_0002B1C0 {
     int a, b, c, d, e;
@@ -73,116 +77,103 @@ struct S5_0002B1C0 {
 #define V4_CPY_B(off) V4_COPY4(off, D_002A1120, D_002A1124, D_002A1128, D_002A112C)
 #define V4_CPY_C(off) V4_COPY4(off, D_002A1110, D_002A1114, D_002A1118, D_002A111C)
 
-static void Identity_0002B1C0(S_0002B1C0_Mat *m)
+static __forceinline void Identity_0002B1C0(S_0002B1C0_Mat *m)
 {
     m->r0 = _mm_setzero_ps(); m->r1 = _mm_setzero_ps(); m->r2 = _mm_setzero_ps(); m->r3 = _mm_setzero_ps();
     ((float *)m)[0] = 1.0f; ((float *)m)[5] = 1.0f; ((float *)m)[10] = 1.0f; ((float *)m)[15] = 1.0f;
 }
 
-static void V4New(V4_0002B1C0 *v)
-{
-    v->x = 0.0f; v->y = 0.0f; v->z = 0.0f; v->w = 1.0f;
-}
-
 void *C_0002C100::func_0002B1C0(int param)
 {
-    S_0002B1C0_Mat mat[2];
-    V4k_0002B1C0 volatile vtmp;
-    S_0002B1C0_Mat * volatile pm;
-    unsigned int * volatile p = (unsigned int *)this;
+    S_0002B1C0_Mat mats[2];
     V4_0002B1C0 *q4;
     int i;
     func_00157600(param);
-    p[0] = (unsigned int)&D_0027661C;
-    V4_AT(0x2c)->Init();
-    V4_AT(0x3c)->Init();
-    q4 = V4_AT(0x4c); i = 3;
+    ((unsigned int *)this)[0] = (unsigned int)&D_0027661C;
+    ((V4_0002B1C0 *)((char *)this + 0x2c))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x3c))->Init();
+    q4 = ((V4_0002B1C0 *)((char *)this + 0x4c)); i = 3;
     do { q4->Init(); q4 = q4 + 1; i = i - 1; } while (i != 0);
-    V4_AT(0x7c)->Init();
-    V4_AT(0x8c)->Init();
-    V4_AT(0x9c)->Init();
-    V4_AT(0xac)->Init();
-    V4_AT(0xbc)->Init();
-    V4_AT(0xcc)->Init();
-    V4_AT(0xdc)->Init();
-    V4_AT(0xec)->Init();
-    V4_AT(0xfc)->Init();
-    V4_AT(0x10c)->Init();
-    V4_AT(0x11c)->Init();
-    V4_AT(0x12c)->Init();
-    q4 = V4_AT(0x13c); i = 2;
+    ((V4_0002B1C0 *)((char *)this + 0x7c))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x8c))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x9c))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0xac))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0xbc))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0xcc))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0xdc))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0xec))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0xfc))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x10c))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x11c))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x12c))->Init();
+    q4 = ((V4_0002B1C0 *)((char *)this + 0x13c)); i = 2;
     do { q4->Init(); q4 = q4 + 1; i = i - 1; } while (i != 0);
-    V4_AT(0x53c)->Init();
-    V4_AT(0x54c)->Init();
-    V4_AT(0x55c)->Init();
-    V4_AT(0x570)->Init();
-    V4_AT(0x688)->Init();
-    V4_AT(0x6cc)->Init();
-    V4_AT(0x6dc)->Init();
-    V4_AT(0x748)->Init();
-    V4_AT(0x758)->Init();
-    V4_AT(0x768)->Init();
-    S5_AT(0x778)->Init();
-    p[0x82] = 0; p[0xce] = 0xffffffff; p[0x10f] = 0; p[0x110] = 0; p[0x111] = 0;
-    p[0x11a] = 0; p[0x11b] = 0; p[0x1a8] = 0; p[0x11c] = 0; p[0x11e] = 1; p[0x120] = 0;
-    p[0x112] = 0; p[0x113] = 0; p[0x114] = 0; p[0x115] = 0; p[0x116] = 0; p[0x118] = 0; p[0x119] = 0;
-    p[0x8d] = 0; p[10] = 0x4200cccd; p[300] = 0; p[0x12d] = 0; p[0x12e] = 0x41200000; p[0x12f] = 0x428c0000;
-    p[0x130] = 0x3f800000; p[0x131] = 0x3e99999a; p[0x134] = 0x3e99999a; p[0x135] = 0x3f19999a; p[0x136] = 0;
-    p[0x132] = 0x3e19999a; p[0x133] = 0x3e99999a; p[0x139] = 0x3e4ccccd; p[0x13b] = 0; p[0x13a] = 0x3e4ccccd;
-    p[0x13c] = 0; p[0x137] = 0x40800000; p[0x138] = 0x3e800000; p[0x16f] = 0x3dcccccd;
-    p[0x199] = 0x3f9c61a9; p[0x19a] = 0x3f490fd9; p[0x19b] = 0x3f9c61a9; p[0x19c] = 0x3f9c61a9; p[0x19d] = 0x3f490fd9; p[0x19e] = 0x3f9c61a9;
-    p[0x2b] = 0x447a0000; p[0x2c] = 0x447a0000; p[0x2d] = 0x447a0000; p[0x2f] = 0x447a0000; p[0x30] = 0x447a0000; p[0x31] = 0x447a0000;
-    p[0x33] = 0x447a0000; p[0x34] = 0x447a0000; p[0x35] = 0x447a0000; p[0x37] = 0x447a0000; p[0x38] = 0x447a0000; p[0x39] = 0x447a0000;
-    p[0x143] = 0; p[0x144] = 0; p[0x145] = 0; p[0x146] = 0; p[0x147] = 0; p[0x167] = 0; p[0x148] = 0; p[0x149] = 0; p[0x14a] = 0; p[0x14b] = 0; p[0x14c] = 0;
-    p[0x14d] = 0x3dcccccd; p[0x14e] = 0; p[0x13d] = 0; p[0x13e] = 0; p[0x13f] = 0;
-    V4_CPY(0x53c, D_002A10F0);
-    V4_CPY(0x54c, D_002A10F0);
-    p[0x15b] = 0; p[0x162] = 0; p[0x160] = 0;
-    vtmp.x = 0.0f; vtmp.y = 0.0f; vtmp.z = 5000.0f; vtmp.w = 1.0f;
-    *(V4k_0002B1C0 *)((char *)p + 0x570) = *(V4k_0002B1C0 *)&vtmp;
-    p[0x161] = 0x3e4ccccd;
-    p[0x184] = 0x3f060a91; p[0x187] = 0x418ba057; p[0x186] = 0x418ba057; p[0x188] = 0x41200000; p[0x189] = 0; p[0x18a] = 0; p[0x18b] = 0;
-    p[0x18c] = 0x40400000; p[0x18d] = 0; p[0x18e] = 0x3f060a91; p[400] = 0; p[0x191] = 0; p[0x192] = 0; p[0x185] = 0x3f490fd9;
-    p[0x88] = 0; p[0x89] = 0; p[0x8a] = 0; p[0x163] = 0; p[0x164] = 0; p[0x165] = 0; p[0x166] = 0; p[0x168] = 0; p[0x169] = 0; p[0x16b] = 0; p[0x16c] = 0; p[0x16d] = 0; p[0x170] = 0;
-    p[0x125] = 0x3f800000; p[0x126] = 0x3f800000; p[0x127] = 0x3f800000; p[0x128] = 0x3f800000; p[0x171] = 0; p[0x129] = 0; p[0x12a] = 0; p[299] = 0;
-    p[0x173] = 0; p[0x174] = 0; p[0x175] = 0; p[0x176] = 0; p[0x177] = 0; p[0x178] = 0; p[0x179] = 0;
+    ((V4_0002B1C0 *)((char *)this + 0x53c))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x54c))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x55c))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x570))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x688))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x6cc))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x6dc))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x748))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x758))->Init();
+    ((V4_0002B1C0 *)((char *)this + 0x768))->Init();
+    ((S5_0002B1C0 *)((char *)this + 0x778))->Init();
+    ((unsigned int *)this)[0x82] = 0; ((unsigned int *)this)[0xce] = 0xffffffff; ((unsigned int *)this)[0x10f] = 0; ((unsigned int *)this)[0x110] = 0; ((unsigned int *)this)[0x111] = 0;
+    ((unsigned int *)this)[0x11a] = 0; ((unsigned int *)this)[0x11b] = 0; ((unsigned int *)this)[0x1a8] = 0; ((unsigned int *)this)[0x11c] = 0; ((unsigned int *)this)[0x11e] = 1; ((unsigned int *)this)[0x120] = 0;
+    ((unsigned int *)this)[0x112] = 0; ((unsigned int *)this)[0x113] = 0; ((unsigned int *)this)[0x114] = 0; ((unsigned int *)this)[0x115] = 0; ((unsigned int *)this)[0x116] = 0; ((unsigned int *)this)[0x118] = 0; ((unsigned int *)this)[0x119] = 0;
+    ((unsigned int *)this)[0x8d] = 0; ((unsigned int *)this)[10] = 0x4200cccd; ((unsigned int *)this)[300] = 0; ((unsigned int *)this)[0x12d] = 0; ((unsigned int *)this)[0x12e] = 0x41200000; ((unsigned int *)this)[0x12f] = 0x428c0000;
+    ((unsigned int *)this)[0x130] = 0x3f800000; ((unsigned int *)this)[0x131] = 0x3e99999a; ((unsigned int *)this)[0x134] = 0x3e99999a; ((unsigned int *)this)[0x135] = 0x3f19999a; ((unsigned int *)this)[0x136] = 0;
+    ((unsigned int *)this)[0x132] = 0x3e19999a; ((unsigned int *)this)[0x133] = 0x3e99999a; ((unsigned int *)this)[0x139] = 0x3e4ccccd; ((unsigned int *)this)[0x13b] = 0; ((unsigned int *)this)[0x13a] = 0x3e4ccccd;
+    ((unsigned int *)this)[0x13c] = 0; ((unsigned int *)this)[0x137] = 0x40800000; ((unsigned int *)this)[0x138] = 0x3e800000; ((unsigned int *)this)[0x16f] = 0x3dcccccd;
+    ((unsigned int *)this)[0x199] = 0x3f9c61a9; ((unsigned int *)this)[0x19a] = 0x3f490fd9; ((unsigned int *)this)[0x19b] = 0x3f9c61a9; ((unsigned int *)this)[0x19c] = 0x3f9c61a9; ((unsigned int *)this)[0x19d] = 0x3f490fd9; ((unsigned int *)this)[0x19e] = 0x3f9c61a9;
+    ((unsigned int *)this)[0x2b] = 0x447a0000; ((unsigned int *)this)[0x2c] = 0x447a0000; ((unsigned int *)this)[0x2d] = 0x447a0000; ((unsigned int *)this)[0x2f] = 0x447a0000; ((unsigned int *)this)[0x30] = 0x447a0000; ((unsigned int *)this)[0x31] = 0x447a0000;
+    ((unsigned int *)this)[0x33] = 0x447a0000; ((unsigned int *)this)[0x34] = 0x447a0000; ((unsigned int *)this)[0x35] = 0x447a0000; ((unsigned int *)this)[0x37] = 0x447a0000; ((unsigned int *)this)[0x38] = 0x447a0000; ((unsigned int *)this)[0x39] = 0x447a0000;
+    ((unsigned int *)this)[0x143] = 0; ((unsigned int *)this)[0x144] = 0; ((unsigned int *)this)[0x145] = 0; ((unsigned int *)this)[0x146] = 0; ((unsigned int *)this)[0x147] = 0; ((unsigned int *)this)[0x167] = 0; ((unsigned int *)this)[0x148] = 0; ((unsigned int *)this)[0x149] = 0; ((unsigned int *)this)[0x14a] = 0; ((unsigned int *)this)[0x14b] = 0; ((unsigned int *)this)[0x14c] = 0;
+    ((unsigned int *)this)[0x14d] = 0x3dcccccd; ((unsigned int *)this)[0x14e] = 0; ((unsigned int *)this)[0x13d] = 0; ((unsigned int *)this)[0x13e] = 0; ((unsigned int *)this)[0x13f] = 0;
+    *(V4_0002B1C0 *)((char *)this + 0x53c) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0x54c) = *(V4_0002B1C0 *)&D_002A10F0;
+    ((unsigned int *)this)[0x15b] = 0; ((unsigned int *)this)[0x162] = 0; ((unsigned int *)this)[0x160] = 0; { V4k_0002B1C0 t(0.0f, 0.0f, 5000.0f, 1.0f); V4k_0002B1C0 C_0002C100::*field = &C_0002C100::f570; this->*field = t; } ((unsigned int *)this)[0x161] = 0x3e4ccccd;
+    ((unsigned int *)this)[0x184] = 0x3f060a91; ((unsigned int *)this)[0x187] = 0x418ba057; ((unsigned int *)this)[0x186] = 0x418ba057; ((unsigned int *)this)[0x188] = 0x41200000; ((unsigned int *)this)[0x189] = 0; ((unsigned int *)this)[0x18a] = 0; ((unsigned int *)this)[0x18b] = 0;
+    ((unsigned int *)this)[0x18c] = 0x40400000; ((unsigned int *)this)[0x18d] = 0; ((unsigned int *)this)[0x18e] = 0x3f060a91; ((unsigned int *)this)[400] = 0; ((unsigned int *)this)[0x191] = 0; ((unsigned int *)this)[0x192] = 0; ((unsigned int *)this)[0x185] = 0x3f490fd9;
+    ((unsigned int *)this)[0x88] = 0; ((unsigned int *)this)[0x89] = 0; ((unsigned int *)this)[0x8a] = 0; ((unsigned int *)this)[0x163] = 0; ((unsigned int *)this)[0x164] = 0; ((unsigned int *)this)[0x165] = 0; ((unsigned int *)this)[0x166] = 0; ((unsigned int *)this)[0x168] = 0; ((unsigned int *)this)[0x169] = 0; ((unsigned int *)this)[0x16b] = 0; ((unsigned int *)this)[0x16c] = 0; ((unsigned int *)this)[0x16d] = 0; ((unsigned int *)this)[0x170] = 0;
+    ((unsigned int *)this)[0x125] = 0x3f800000; ((unsigned int *)this)[0x126] = 0x3f800000; ((unsigned int *)this)[0x127] = 0x3f800000; ((unsigned int *)this)[0x128] = 0x3f800000; ((unsigned int *)this)[0x171] = 0; ((unsigned int *)this)[0x129] = 0; ((unsigned int *)this)[0x12a] = 0; ((unsigned int *)this)[299] = 0;
+    ((unsigned int *)this)[0x173] = 0; ((unsigned int *)this)[0x174] = 0; ((unsigned int *)this)[0x175] = 0; ((unsigned int *)this)[0x176] = 0; ((unsigned int *)this)[0x177] = 0; ((unsigned int *)this)[0x178] = 0; ((unsigned int *)this)[0x179] = 0;
     D_002A1030 = 1;
-    p[0x17b] = 0; p[0x17c] = 0; p[0x17d] = 0; p[0x17a] = 0; p[0x17e] = 0; p[0x17f] = 0; p[0x1c6] = 7; p[0x1c7] = 7;
-    p[0x195] = 0; p[0x196] = 0; p[0x197] = 0; p[0x198] = 0;
-    V4_CPY(0xec, D_002A10F0);
-    V4_CPY(0xfc, D_002A10F0);
-    V4_CPY(0x4c, D_002A10F0);
-    V4_CPY(0x5c, D_002A10F0);
-    V4_CPY(0x6c, D_002A10F0);
-    V4_CPY(0x10c, D_002A1120);
-    V4_CPY(0x11c, D_002A1110);
-    V4_CPY(0x12c, D_002A1110);
-    pm = &mat[0];
-    Identity_0002B1C0(pm);
-    mat[1] = mat[0];
-    ((C_000264C0 *)((char *)p + 0x160))->func_000264C0(&mat[1]);
-    pm = &mat[1];
-    Identity_0002B1C0(pm);
-    mat[0] = mat[1];
-    ((C_000264C0 *)((char *)p + 0x1a0))->func_000264C0(&mat[0]);
-    V4_CPY(0x688, D_002A10F0);
-    V4_CPY(0x7c, D_002A10F0);
-    p[0x67c/4] = 0; p[0x680/4] = 0; p[0x684/4] = 0; p[0x490/4] = 0; p[0x5c8/4] = 0; p[0x698/4] = 0;
-    *(unsigned short *)((char *)p + 0x500) = D_002BA160;
-    p[0x504/4] = 0; p[0x508/4] = 0x3f800000; p[0x6ac/4] = 0x3f800000; p[0x6b0/4] = 0x3f400000; p[0x6b4/4] = 0x3f000000; p[0x6b8/4] = 0x3dcccccd; p[0x6bc/4] = 0x3f000000; p[0x6c0/4] = 0x3dcccccd; p[0x6c8/4] = 0; p[0x6c4/4] = 1; p[0x69c/4] = 0; p[0x6a4/4] = 0; p[0x6a8/4] = 0;
-    V4_CPY(0x6cc, D_002A10F0);
-    V4_CPY(0x6dc, D_002A10F0);
-    p[0x6ec/4] = 0x3f000000; p[0x6f0/4] = 0x3f000000; p[0x704/4] = 0; p[0x714/4] = 1; p[0x70c/4] = 0; p[0x6f4/4] = 0; p[0x6f8/4] = 0x3f800000; p[0x6fc/4] = 0; p[0x700/4] = 0x3f800000;
-    p[0x724/4] = 0; p[0x720/4] = 0; p[0x72c/4] = 0x3e4ccccd; p[0x730/4] = 0; p[0x728/4] = 0x3f800000; p[0x734/4] = 0x3e4ccccd; p[0x738/4] = 0; p[0x740/4] = 0; p[0x73c/4] = 0;
-    p[0x484/4] = 0; p[0x488/4] = 0; p[0x48c/4] = 0; p[0x744/4] = 0;
-    V4_CPY(0x748, D_002A10F0);
-    V4_CPY(0x768, D_002A10F0);
-    V4_CPY(0x758, D_002A10F0);
-    V4_CPY(0x55c, D_002A10F0);
-    V4_CPY(0x13c, D_002A10F0);
-    V4_CPY(0x14c, D_002A10F0);
-    p[0x214/4] = 0; p[0x218/4] = 0; p[0x210/4] = 0; p[0x78c/4] = 0;
-    return (void *)p;
+    ((unsigned int *)this)[0x17b] = 0; ((unsigned int *)this)[0x17c] = 0; ((unsigned int *)this)[0x17d] = 0; ((unsigned int *)this)[0x17a] = 0; ((unsigned int *)this)[0x17e] = 0; ((unsigned int *)this)[0x17f] = 0; ((unsigned int *)this)[0x1c6] = 7; ((unsigned int *)this)[0x1c7] = 7;
+    ((unsigned int *)this)[0x195] = 0; ((unsigned int *)this)[0x196] = 0; ((unsigned int *)this)[0x197] = 0; ((unsigned int *)this)[0x198] = 0;
+    *(V4_0002B1C0 *)((char *)this + 0xec) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0xfc) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0x4c) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0x5c) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0x6c) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0x10c) = *(V4_0002B1C0 *)&D_002A1120;
+    *(V4_0002B1C0 *)((char *)this + 0x11c) = *(V4_0002B1C0 *)&D_002A1110;
+    *(V4_0002B1C0 *)((char *)this + 0x12c) = *(V4_0002B1C0 *)&D_002A1110;
+    AsmIdentityMatrix(&mats[0]);
+    mats[1] = mats[0];
+    ((C_000264C0 *)((char *)((unsigned int *)this) + 0x160))->func_000264C0(&mats[1]);
+    AsmIdentityMatrix(&mats[1]);
+    mats[0] = mats[1];
+    ((C_000264C0 *)((char *)((unsigned int *)this) + 0x1a0))->func_000264C0(&mats[0]);
+    *(V4_0002B1C0 *)((char *)this + 0x688) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0x7c) = *(V4_0002B1C0 *)&D_002A10F0;
+    ((unsigned int *)this)[0x67c/4] = 0; ((unsigned int *)this)[0x680/4] = 0; ((unsigned int *)this)[0x684/4] = 0; ((unsigned int *)this)[0x490/4] = 0; ((unsigned int *)this)[0x5c8/4] = 0; ((unsigned int *)this)[0x698/4] = 0;
+    *(unsigned short *)((char *)((unsigned int *)this) + 0x500) = D_002BA160;
+    ((unsigned int *)this)[0x504/4] = 0; ((unsigned int *)this)[0x508/4] = 0x3f800000; ((unsigned int *)this)[0x6ac/4] = 0x3f800000; ((unsigned int *)this)[0x6b0/4] = 0x3f400000; ((unsigned int *)this)[0x6b4/4] = 0x3f000000; ((unsigned int *)this)[0x6b8/4] = 0x3dcccccd; ((unsigned int *)this)[0x6bc/4] = 0x3f000000; ((unsigned int *)this)[0x6c0/4] = 0x3dcccccd; ((unsigned int *)this)[0x6c8/4] = 0; ((unsigned int *)this)[0x6c4/4] = 1; ((unsigned int *)this)[0x69c/4] = 0; ((unsigned int *)this)[0x6a4/4] = 0; ((unsigned int *)this)[0x6a8/4] = 0;
+    *(V4_0002B1C0 *)((char *)this + 0x6cc) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0x6dc) = *(V4_0002B1C0 *)&D_002A10F0;
+    ((unsigned int *)this)[0x6ec/4] = 0x3f000000; ((unsigned int *)this)[0x6f0/4] = 0x3f000000; ((unsigned int *)this)[0x704/4] = 0; ((unsigned int *)this)[0x714/4] = 1; ((unsigned int *)this)[0x70c/4] = 0; ((unsigned int *)this)[0x6f4/4] = 0; ((unsigned int *)this)[0x6f8/4] = 0x3f800000; ((unsigned int *)this)[0x6fc/4] = 0; ((unsigned int *)this)[0x700/4] = 0x3f800000;
+    ((unsigned int *)this)[0x724/4] = 0; ((unsigned int *)this)[0x720/4] = 0; ((unsigned int *)this)[0x72c/4] = 0x3e4ccccd; ((unsigned int *)this)[0x730/4] = 0; ((unsigned int *)this)[0x728/4] = 0x3f800000; ((unsigned int *)this)[0x734/4] = 0x3e4ccccd; ((unsigned int *)this)[0x738/4] = 0; ((unsigned int *)this)[0x740/4] = 0; ((unsigned int *)this)[0x73c/4] = 0;
+    ((unsigned int *)this)[0x484/4] = 0; ((unsigned int *)this)[0x488/4] = 0; ((unsigned int *)this)[0x48c/4] = 0; ((unsigned int *)this)[0x744/4] = 0;
+    *(V4_0002B1C0 *)((char *)this + 0x748) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0x768) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0x758) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0x55c) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0x13c) = *(V4_0002B1C0 *)&D_002A10F0;
+    *(V4_0002B1C0 *)((char *)this + 0x14c) = *(V4_0002B1C0 *)&D_002A10F0;
+    ((unsigned int *)this)[0x214/4] = 0; ((unsigned int *)this)[0x218/4] = 0; ((unsigned int *)this)[0x210/4] = 0; ((unsigned int *)this)[0x78c/4] = 0;
+    return (void *)((unsigned int *)this);
 }
 
 void *C_0002C100::func_0002C100(unsigned int flags)

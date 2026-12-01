@@ -142,7 +142,7 @@ struct S_ModeObj {
     virtual void v7();
     virtual void v8();
     virtual void v9();
-    virtual int v10();
+    virtual S_ModeObj *v10();
     S_ModeObj *func_0004BAB0(int a);
     S_ModeObj *func_000511A0(int a);
     S_ModeObj *func_000536A0(int a);
@@ -212,19 +212,17 @@ struct C_0005B880 {
 };
 
 
-extern "C" int __cdecl strcmp(const char *, const char *);
-#pragma intrinsic(strcmp)
 int BmxGame::func_0005A8F0()
 {
     void *mem;
     S_ModeObj *obj;
+    int r;
 
     ((S_GGame *)D_002A8490)->f4->fB4->v7(D_002781D4);
     D_002F07B8->func_001D7FB0(1.1f, 1.1f, 1.15f, 0);
-    int n = -1;
+    int n[2] = {-1,0};
     int m = 0;
-    int r = 0;
-    if (((S_GGame *)D_002A8490)->f4->fB4->func_001CB170(D_002781C4, &n))
+    if (((S_GGame *)D_002A8490)->f4->fB4->func_001CB170(D_002781C4, n))
         return 0;
     func_001ADCC0(D_002A48F8, 0x104, D_00276F28, D_002A47F0);
     if (func_001EA426(name1, D_002781B8) == 0)
@@ -234,12 +232,17 @@ int BmxGame::func_0005A8F0()
     D_002AA46C->func_00147890(D_002781A8);
     D_002AA470->func_00147890(D_00278198);
     mem = func_001E8A44(8);
-    f2EC = mem ? ((S_Obj2EC *)mem)->func_001D5350() : 0;
+    S_Obj2EC *base = (S_Obj2EC *)mem;
+    f2EC = base ? (base->func_001D5350(), base) : 0;
     f2EC = f2EC->func_001D3F50();
     mem = func_001E8A44(0x46c);
     f2E0 = mem ? ((S_LevelInfo *)mem)->func_0005D6A0() : 0;
 
-    if (!strcmp(name1, "miniui") || !func_001EA426(name1, D_00278188) || !func_001EA426(name1, D_0027817C))
+    if (!strcmp(name1, "miniui"))
+        f2E0->f324 = 1;
+    else if (!func_001EA426(name1, D_00278188))
+        f2E0->f324 = 0;
+    else if (!func_001EA426(name1, D_0027817C))
         f2E0->f324 = 1;
     else if (!func_001EA426(name1, D_00278170))
         f2E0->f324 = 0;
@@ -272,13 +275,15 @@ int BmxGame::func_0005A8F0()
         f2E0->f4 = 9;
     else if (!strcmp(name2, "fps"))
         f2E0->f4 = 10;
-    else if (!strcmp(name2, "fpsbuild") || !strcmp(name2, "editbuild")) {
+    else if (!strcmp(name2, "fpsbuild")) {
         m = 14;
         r = AsmMinI(m, 5);
         func_001E8920(name2, D_0027815C, r);
         name2[r] = 0;
         f2E0->f4 = 10;
     } else if (!strcmp(name2, "edit"))
+        f2E0->f4 = 11;
+    else if (!strcmp(name2, "editbuild"))
         f2E0->f4 = 11;
 
     f2E0->f0 = f2D8;
@@ -326,13 +331,13 @@ int BmxGame::func_0005A8F0()
     f2E0->arr300[6] = 6;
     f2E0->arr300[7] = 7;
     switch (f2E0->f4) {
-    case 0:
-        mem = func_001E8A44(0x360);
-        obj = mem ? ((S_ModeObj *)mem)->func_000511A0(1) : 0;
-        break;
     case 1:
         mem = func_001E8A44(0x2a4);
         obj = mem ? ((S_ModeObj *)mem)->func_0004BAB0(1) : 0;
+        break;
+    case 0:
+        mem = func_001E8A44(0x360);
+        obj = mem ? ((S_ModeObj *)mem)->func_000511A0(1) : 0;
         break;
     case 2:
         mem = func_001E8A44(0x28c);
@@ -372,13 +377,13 @@ int BmxGame::func_0005A8F0()
         obj = mem ? ((S_ModeObj *)mem)->func_000378D0(1) : 0;
         break;
     default:
-        obj = 0;
-        break;
+        return 1;
     }
-    r = obj ? obj->v10() : 0;
-    f2A4 = f14->func_001577A0((void *)r, -1);
+    S_ModeObj& mode=*obj;
+    f2A4 = f14->func_001577A0((void *)mode.v10(), -1);
     return 1;
 }
+
 void C_0005B220::func_0005B220(void)
 {
   int in_ECX = (int)this;

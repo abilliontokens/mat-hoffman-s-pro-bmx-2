@@ -23,9 +23,14 @@ struct S_00049470_This {
     void func_0003AD50();
     int func_00042840();
     void func_00049470();
+    void func_000361F0(int);
 };
 
-struct V4_49470 { float x, y, z, w; };
+struct V4_49470 {
+    float x, y, z, w;
+    V4_49470() { z=0; y=0; x=0; w=1; }
+    V4_49470(float a,float b,float c,float d) { x=a; y=b; z=c; w=d; }
+};
 struct C_00198390;
 
 struct S_49470_Table {
@@ -60,6 +65,7 @@ struct S_49470_F5C {
 };
 
 struct S_49470_F34 { char pad0[0x5c]; S_49470_F5C *f5c; };
+struct S_49470_Adjusted { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); };
 struct S_49470_VB0 { virtual void vb0(); };
 struct S_49470_VObj : virtual S_49470_VB0 {
     virtual void w0(); virtual void w1(); virtual void w2(); virtual void w3();
@@ -67,8 +73,6 @@ struct S_49470_VObj : virtual S_49470_VB0 {
 };
 struct S_49470_F1A4 { char pad0[4]; C_00198390 *f4; S_49470_VObj *vobj; };
 struct S_49470_F28 { char pad0[0x1a4]; S_49470_F1A4 *f1a4; };
-struct S_49470_VBase { virtual void b0(); virtual void b1(); virtual void b2(); virtual void b3(); virtual void b4(); };
-struct S_49470_F1A4V : virtual S_49470_VBase { char pad4[4]; C_00198390 *f4; };
 
 struct S_49470_F540 {
     char pad0[0x24];
@@ -97,6 +101,15 @@ extern V4_49470 D_002A14E4;
 int func_001E8AF0(void *a, char *b);
 void func_00034820(V4_49470 *a, V4_49470 *b);
 void __stdcall func_000361F0(int a);
+static __forceinline S_49470_Elem *get49470(volatile S_49470_F64 *f, int i)
+{
+    int count = f->f5a8;
+    if (count > 0) {
+        S_49470_Elem **arr = f->f5ac;
+        if (arr && i < count) return arr[i];
+    }
+    return 0;
+}
 static __forceinline S_49470_Elem *get49470(S_49470_Elem **arr, int count, int i)
 {
     if (count > 0 && arr != 0 && i < count)
@@ -125,6 +138,12 @@ struct S_00049A20_Inner {
     int unk0;
     C_00198390 *f4;
     void func_00164820(int);
+    void set_name(const char *name) {
+        f4->func_001983A0();
+        func_00164820(D_002EF7D0->func_00162B20(name, 1));
+        f4->func_00198E60();
+        f4->func_0019ABA0(*D_002B9120->f4A8, 2);
+    }
 };
 
 struct S_00049A20_Holder {
@@ -311,11 +330,10 @@ void S_00049470_This::func_00049470()
 {
     S_49470_F64 *f;
     S_49470_F540 *sub;
-    S_49470_Table *tab;
-    S_49470_Elem *c;
-    S_49470_Elem * volatile a, * volatile b, * volatile d;
+    S_49470_Table *volatile tab;
+    S_49470_Elem *a, *b, *c, *d;
     int idx, i;
-    int av, bv, cv;
+    int av, bv; volatile int cv;
     float fy;
 
     this->f47c = 15;
@@ -326,24 +344,12 @@ void S_00049470_This::func_00049470()
 
     f = (S_49470_F64 *)this->f64;
     i = this->f47c;
-    tab = &f->f5a4[i];
-    idx = tab->f44 + this->f480;
-    if (f->f5a8 > 0 && f->f5ac != 0 && idx < f->f5a8)
-        a = f->f5ac[idx];
-    else
-        a = 0;
-    if (f->f5a8 > 0 && f->f5ac != 0 && idx < f->f5a8)
-        b = f->f5ac[idx];
-    else
-        b = 0;
-    if (f->f5a8 > 0 && f->f5ac != 0 && idx < f->f5a8)
-        c = f->f5ac[idx];
-    else
-        c = 0;
-    if (this->f5c8 > 0 && this->f5cc != 0 && idx < this->f5c8)
-        d = ((S_49470_Elem **)this->f5cc)[idx];
-    else
-        d = 0;
+    idx = f->f5a4[i].f44 + this->f480;
+    a = get49470(f, idx);
+    b = get49470(f, idx);
+    c = get49470(f, idx);
+    d = 0;
+    if (this->f5c8 > 0 && this->f5cc && idx < this->f5c8) d = ((S_49470_Elem **)this->f5cc)[idx];
 
     av = a->f35c;
     cv = c->f360;
@@ -351,15 +357,16 @@ void S_00049470_This::func_00049470()
     sub = (S_49470_F540 *)this->f540;
     bv = b->f358;
 
+    V4_49470 v60, v30, v70, v40, v80;
     if (d != 0) {
-        V4_49470 v30 = {0,0,0,1}, v40 = {0,0,0,1}, v60 = {0,0,0,1}, v70 = {0,0,0,1}, v80 = {0,0,0,1};
-        V4_49470 v50;
-        int m, n, t38, t3c, t40;
-        double tt;
+        int m, t38, t3c, t40;
+        float n;
+        float tt;
         float len;
 
         D_002EFDB8->v7(1);
         D_002EFDB8->v8();
+        tab = &f->f5a4[i];
         t38 = tab->f38;
         t3c = tab->f3c;
         t40 = tab->f40;
@@ -371,7 +378,8 @@ void S_00049470_This::func_00049470()
             sub->f24 = 0;
         } else if (sub->f28 != 0) {
             sub->f28->f1a4->f4->func_00198390();
-            ((S_49470_F1A4V *)sub->f28->f1a4)->b4();
+            char *obj = (char *)sub->f28->f1a4;
+            ((S_49470_Adjusted *)(obj + (*(int **)obj)[1]))->v4();
             sub->f28 = 0;
         }
         sub->f24 = (C_00198390 *)d;
@@ -382,32 +390,21 @@ void S_00049470_This::func_00049470()
             v40.z -= D_00275AEC;
         sub->f2c = 0;
 
-        if (cv <= bv) {
-            if (bv > av) m = bv;
-            else if (av > cv) m = av;
-            else m = cv;
-        } else {
-            m = av;
-        }
-        if (t3c <= t40) {
-            if (t40 <= t38) n = t38;
-            else n = (m > t40) ? m : t40;
-        } else {
-            if (t3c <= t38) n = t38;
-            else n = (m > t3c) ? m : t3c;
-        }
+        if (cv > bv) m = cv > av ? cv : av;
+        else if (bv > av) m = bv;
+        else if (av > cv) m = av;
+        else m = cv;
+        if (t3c > t40 && t3c > t38) n = m > t3c ? (double)m : (double)t3c;
+        else if (t40 > t38) n = m > t40 ? (double)m : (double)t40;
+        else n = m > t38 ? (double)m : (double)t38;
         tt = n * D_0027653C * D_002766C8;
-        v50.x = 0;
-        v40.w = fy;
+        v40.y = fy;
         v60.x = v40.x;
         v60.w = 1.0f;
         v60.y = D_00276220 * tt + fy;
-        v60.z = v40.z - tt * D_00276D50;
-        v30.x = v50.x;
-        v30.w = v60.w;
-        v30.y = fy - v60.y;
-        v30.z = v40.z - v60.z;
-        len = AsmSqrtF(v30.z * v30.z + v30.y * v30.y + v50.x * v50.x);
+        v60.z = v40.z - tt * 0.666666687f;
+        v30 = V4_49470(v40.x - v60.x, v40.y - v60.y, v40.z - v60.z, 1.0f);
+        len = AsmSqrtF(v30.z * v30.z + (v30.y * v30.y + v30.x * v30.x));
         *(float *)&sub->f38 = len;
         func_00034820(&v30, &v30);
         AsmVec3Cross(&v70.x, &v30.x, &D_002A14E4.x);
@@ -415,16 +412,14 @@ void S_00049470_This::func_00049470()
         sub->f34->f5c->func_00194E60(v60);
         sub->f34->f5c->f4 = 0;
         sub->f34->f5c->func_00194F90(60.0f);
-        sub->f34->f5c->func_00194EB0(v40);
+        sub->f34->f5c->func_00194EB0(v30);
         sub->f34->f5c->func_00194F60(v70);
     }
 
     if (this->func_00042840()) {
-        if (this->f564 != 0 && ((S_49470_F564 *)this->f564)->f0 != 0) {
-            if (((S_49470_F564 *)this->f564)->f0 >= 3)
-                ((S_49470_Obj *)this->f554)->func_0008A920();
-            ((S_49470_Obj *)this->f550)->func_0008A0A0();
-        }
+        if (((S_49470_F564 *)this->f564)->f0 == 0 || ((S_49470_F564 *)this->f564)->f0 >= 3)
+            ((S_49470_Obj *)this->f554)->func_0008A920();
+        ((S_49470_Obj *)this->f550)->func_0008A0A0();
         ((S_49470_Obj *)this->f53c)->func_001A4100(2, 1, 0);
         return;
     }
@@ -549,7 +544,9 @@ void E49Fps::func_00049C90() {
 
 void BmxEventFPS::func_00049F30()
 {
-    if (f2D4 == 0 && f2D8 == 0) func_00032A60();
+ bool active = f2D4 != 0;
+ if(!active) { active = f2D8 != 0; }
+ if(!active) func_00032A60();
 }
 
 int C_0004A1A0::func_0004A1A0(void)

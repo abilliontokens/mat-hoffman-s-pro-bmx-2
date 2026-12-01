@@ -1,6 +1,9 @@
 /* 5 functions from 0x0006B4B0 to 0x0006C470, found by Ghidra. */
 #include "common.h"
 extern "C" unsigned int strlen(const char *);
+extern "C" char *strcpy(char *, const char *);
+extern "C" char *strcat(char *, const char *);
+struct S26_BD40 { char b[0x26]; };
 
 struct V_002EFDB8 {
     virtual void vf0();
@@ -114,6 +117,8 @@ struct C_001B17D0 {
 struct C_0005E840 {
     void func_0005E840(void *p);
 };
+
+static inline void SetLabel_BD40(C_0005E840 *label, char *text) { label->func_0005E840(text); }
 
 struct S_0006BBF0_15C {
     char pad0[0x21];
@@ -242,8 +247,13 @@ struct C_0006BD40 {
     int unk1f0;
     int unk1f4;
     S_0006BD40_Msg *unk1f8;
-    void func_00157BF0(S_0006BD40_Msg *m, int a);
+    int func_00157BF0(S_0006BD40_Msg *m, int a);
     int func_0006BD40(S_0006BD40_Msg *m, int a);
+    int FinishEvent(S_0006BD40_Msg *m, int a) { return func_00157BF0(m,a); }
+    int BeginRepeat(int &state, S_0006BD40_Msg *m, const int &a) {
+        state=1; unk1e8=0; unk1f8=m;
+        return func_00157BF0(m,unk1f4=a);
+    }
 };
 
 extern int D_002B9024;
@@ -273,6 +283,7 @@ int C_0006B4B0_R::func_0006B4B0(void)
 {
     int i;
     Wid_B4B0 *w;
+    C_001D5AD0 **p;
 
     unk98->func_001D5AD0();
     unk9C->func_001D5AD0();
@@ -282,15 +293,15 @@ int C_0006B4B0_R::func_0006B4B0(void)
     }
     if (unk164) {
         i = 0;
-        do {
+        for (p = unk10C; i < 16; p++) {
             if (i == unk154 * 2 || i == unk154 * 2 + 1) {
-                w = (Wid_B4B0 *)unk10C[i];
+                w = (Wid_B4B0 *)*p;
                 w->color = (w->color & 0xffbfa35a) | 0xbfa35a;
                 w->b58 |= 2;
+                (*p)->func_001D5AD0();
             }
-            unk10C[i]->func_001D5AD0();
             i++;
-        } while (i < 16);
+        }
         if (unk168) {
             for (i = 0; i < 2; i++) {
                 unkB8[i]->func_001D5AD0();
@@ -426,180 +437,77 @@ int C_0006BBF0::func_0006BBF0(void)
 
 int C_0006BD40::func_0006BD40(S_0006BD40_Msg *m, int a)
 {
-    struct S26 { char b[0x26]; };
-    S_0006BD40_Msg *mm = m;
+    S_0006BD40_Msg *mm=m;
     int len;
-    char tmp[0x10];
-    char name[0x10];
-    char alpha[0x26];
-    char *p;
-    char *q;
-
-    if (unk1a8 != 0) {
-        D_002B9024 = mm->unk8;
-        unk1a8 = 0;
-    }
-    if (unk1b4 != 0) return 0;
-    if (unk1b8 != 0) return 0;
-
-    if (unk168 != 0) {
-        len = strlen(*unk174);
-        p = *unk174;
-        q = tmp;
-        while ((*q++ = *p++) != 0) { }
-        *(S26 *)alpha = *(S26 *)D_002789C4;
-
-        if (func_001361E0(2, 2, mm, 0x80000000)) {
-            unk15C->func_00031610(2, 1);
-            if (++unk188 >= 0x25) unk188 = 0;
-            func_001ADCC0((char *)&m, 0x104, D_002789C0, alpha[unk188]);
-            unk178->func_0005E840((char *)&m);
-            if (unk1f0 == 0) {
-                unk1f0 = 1;
-                unk1e8 = 0;
-                unk1f8 = mm;
-                unk1f4 = a;
-                func_00157BF0(mm, a);
-                return 0;
+    char tmp[16];
+    S_0006BD40_Msg **new_var=&m;
+    char name[16], alpha[38];
+    if(unk1a8) { D_002B9024=mm->unk8; unk1a8=0; }
+    if(unk1b4 || unk1b8) return 0;
+    if(unk168) {
+        len=strlen(*unk174);
+        strcpy(tmp,*unk174);
+        *(S26_BD40*)alpha=*(S26_BD40*)D_002789C4;
+        if(func_001361E0(2,2,mm,0x80000000)) {
+            unk15C->func_00031610(2,1);
+            if(++unk188>=37) unk188=0;
+            func_001ADCC0((char*)new_var,0x104,D_002789C0,alpha[unk188]);
+            unk178->func_0005E840((char*)new_var);
+            if(!unk1f0) { unk1f0=1; unk1e8=0; unk1f8=mm; unk1f4=a; return func_00157BF0(mm,a); }
+        } else if(func_001361E0(3,2,mm,0x80000000)) {
+            unk15C->func_00031610(2,1);
+            if(--unk188<0) unk188=36;
+            func_001ADCC0((char*)new_var,0x104,D_002789C0,alpha[unk188]);
+            unk178->func_0005E840((char*)new_var);
+            if(!unk1ec) { unk1ec=1; unk1e8=0; unk1f8=mm; unk1f4=a; return func_00157BF0(mm,a); }
+        } else if(func_001361E0(0,2,mm,0x80000000)) {
+            unk15C->func_00031610(2,1);
+            if(len>0) {
+                strcpy(name,*unk174);
+                tmp[len-1]=0;
+                unk178->func_0005E840(name+len-1);
+                unk188=(int)(func_001E8AF0(alpha,name+len-1)-alpha);
+                ((C_0005E840*)unk174)->func_0005E840(tmp);
+                return func_00157BF0(mm,a);
+            } else { unk178->func_0005E840(D_002789BC); unk188=0; return func_00157BF0(mm,a); }
+        } else if(func_001361E0(1,2,mm,0x80000000)) {
+            unk15C->func_00031610(2,1);
+            if(len<15) {
+                strcat(tmp,*(char**)unk178);
             }
-        }
-        if (func_001361E0(3, 2, mm, 0x80000000)) {
-            unk15C->func_00031610(2, 1);
-            if (--unk188 < 0) unk188 = 0x24;
-            func_001ADCC0((char *)&m, 0x104, D_002789C0, alpha[unk188]);
-            unk178->func_0005E840((char *)&m);
-            if (unk1ec == 0) {
-                unk1ec = 1;
-                unk1e8 = 0;
-                unk1f8 = mm;
-                unk1f4 = a;
-                func_00157BF0(mm, a);
-                return 0;
-            }
-        }
-        if (func_001361E0(0, 2, mm, 0x80000000)) {
-            unk15C->func_00031610(2, 1);
-            if (len > 0) {
-                p = *unk174;
-                q = name;
-                while ((*q++ = *p++) != 0) { }
-                tmp[len - 1] = 0;
-                unk178->func_0005E840(&name[len - 1]);
-                unk188 = (int)(func_001E8AF0(alpha, &name[len - 1]) - (alpha + 8));
-                unk178->func_0005E840(tmp);
-                func_00157BF0(mm, a);
-                return 0;
-            }
+            ((C_0005E840*)unk174)->func_0005E840(tmp);
+            unk184=1; unk180=0; unk188=0;
             unk178->func_0005E840(D_002789BC);
-            unk188 = 0;
-            func_00157BF0(mm, a);
-            return 0;
+            return func_00157BF0(mm,a);
+        } else if(func_001361E0(4,2,mm,0x80000000) || func_001361E0(23,2,mm,0x80000000)) {
+            if(unk1b4) return 0;
+            unk15C->func_00031610(4,1); unk160=0; unk1b4=1; return 0;
+        } else if(func_001361E0(5,2,mm,0x80000000) || func_001361E0(24,2,mm,0x80000000)) {
+            if(unk1b8) return 0;
+            unk15C->func_00031610(4,1); unk160=0; unk1b8=1; return 0;
         }
-        if (func_001361E0(1, 2, mm, 0x80000000)) {
-            unk15C->func_00031610(2, 1);
-            if (len < 0xf) {
-                p = *(char **)unk178;
-                q = tmp;
-                while ((*q++ = *p++) != 0) { }
-                ((C_0005E840 *)unk174)->func_0005E840(tmp);
-                unk184 = 1;
-                unk180 = 0;
-                unk188 = 0;
-                unk178->func_0005E840(D_002789BC);
-                func_00157BF0(mm, a);
-                return 0;
+    } else {
+        if(func_001361E0(2,2,mm,0x80000000)) {
+            unk15C->func_00031610(2,1);
+            unk158=unk154; unk1e4=1; --unk154;
+            if(unk154<0) { unk154=7; return func_00157BF0(mm,a); }
+        } else if(func_001361E0(3,2,mm,0x80000000)) {
+            unk15C->func_00031610(2,1);
+            unk158=unk154; unk1e4=1; ++unk154;
+            if(unk154>=8) { unk154=0; return func_00157BF0(mm,a); }
+        } else if(func_001361E0(4,2,mm,0x80000000) || func_001361E0(23,2,mm,0x80000000)) {
+            if(unk1b4) return 0;
+            unk15C->func_00031610(4,1); unk1b4=1; unk160=0; return 0;
+        } else if(func_001361E0(5,2,mm,0x80000000) || func_001361E0(24,2,mm,0x80000000)) {
+            if(unk1b8) return 0;
+            unk15C->func_00031610(4,1); unk160=0; unk1b8=1; return 0;
+        } else if(func_001361E0(6,2,mm,0x80000000)) {
+            if(unk1d8==1 && !unk1bc) {
+                unk15C->func_00031610(4,1); unk1bc=1; unk160=0;
             }
         }
-        goto tail;
     }
-
-    if (func_001361E0(4, 2, mm, 0x80000000)) goto other;
-    if (func_001361E0(0x17, 2, mm, 0x80000000)) goto other;
-    if (func_001361E0(5, 2, mm, 0x80000000)) goto keys23;
-    if (func_001361E0(0x18, 2, mm, 0x80000000)) {
-        if (unk1b8 != 0) return 0;
-        unk15C->func_00031610(4, 1);
-        unk160 = 0;
-        unk1b8 = 1;
-        return 0;
-    }
-    goto tail;
-
-other:
-    if (func_001361E0(2, 2, mm, 0x80000000)) {
-        unk15C->func_00031610(2, 1);
-        unk158 = unk154;
-        if (--unk154 < 0) unk154 = 7;
-        unk1e4 = 1;
-        if (unk154 >= 0) goto tail;
-        func_00157BF0(mm, a);
-        return 0;
-    }
-    if (func_001361E0(3, 2, mm, 0x80000000)) {
-        unk15C->func_00031610(2, 1);
-        unk158 = unk154;
-        unk1e4 = 1;
-        if (++unk154 < 8) goto tail;
-        unk154 = 0;
-        func_00157BF0(mm, a);
-        return 0;
-    }
-    goto keys456;
-
-keys23:
-    if (func_001361E0(2, 2, mm, 0x80000000)) {
-        unk15C->func_00031610(2, 1);
-        unk158 = unk154;
-        if (--unk154 < 0) unk154 = 7;
-        unk1e4 = 1;
-        if (unk154 >= 0) goto tail;
-        func_00157BF0(mm, a);
-        return 0;
-    }
-    if (func_001361E0(3, 2, mm, 0x80000000)) {
-        unk15C->func_00031610(2, 1);
-        unk158 = unk154;
-        unk1e4 = 1;
-        if (++unk154 < 8) goto tail;
-        unk154 = 0;
-        func_00157BF0(mm, a);
-        return 0;
-    }
-    goto keys456;
-
-keys456:
-    if (func_001361E0(4, 2, mm, 0x80000000)) goto set18;
-    if (func_001361E0(0x17, 2, mm, 0x80000000)) goto set18;
-    if (func_001361E0(5, 2, mm, 0x80000000)) goto set17;
-    if (func_001361E0(0x18, 2, mm, 0x80000000)) goto set17;
-    if (func_001361E0(6, 2, mm, 0x80000000)) {
-        if (unk1d8 != 1) goto tail;
-        if (unk1bc != 0) goto tail;
-        unk15C->func_00031610(4, 1);
-        unk1bc = 1;
-        unk160 = 0;
-        func_00157BF0(mm, a);
-        return 0;
-    }
-    goto tail;
-
-set18:
-    if (unk1b8 != 0) return 0;
-    unk15C->func_00031610(4, 1);
-    unk160 = 0;
-    unk1b8 = 1;
-    return 0;
-
-set17:
-    if (unk1b4 != 0) return 0;
-    unk15C->func_00031610(4, 1);
-    unk1b4 = 1;
-    unk160 = 0;
-    return 0;
-
-tail:
-    func_00157BF0(mm, a);
-    return 0;
+    return func_00157BF0(mm,a);
 }
 
 C_0006C380 *C_0006C380::func_0006C380(int a0)

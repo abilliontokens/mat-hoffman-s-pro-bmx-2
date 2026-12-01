@@ -52,7 +52,10 @@ struct C_00136370 {
     int func_00136370();
 };
 extern int D_00284768;
-struct S_Vec3_001358A0 { float x, y, z; };
+struct S_Vec3_001358A0 { float x, y, z;
+    void Add(const S_Vec3_001358A0 &s) { x+=s.x; y+=s.y; z+=s.z; }
+    void Sub(const S_Vec3_001358A0 &s) { x-=s.x; y-=s.y; z-=s.z; }
+};
 struct S_Body_001358A0 { char pad[0x1c]; S_Vec3_001358A0 pos; };
 struct C_001358A0 {
     void *vtbl;
@@ -64,6 +67,21 @@ struct C_001358A0 {
     void func_001358A0();
 };
 struct V4_001358A0 { float x, y, z, w; };
+static __forceinline V4_001358A0 Scale_001358A0(const V4_001358A0 &a, double k)
+{
+    V4_001358A0 r;
+    r.x=a.x*k; r.y=a.y*k; r.z=a.z*k; r.w=1.0f;
+    return r;
+}
+static inline V4_001358A0 Sub_001358A0(const S_Vec3_001358A0 &a, const S_Vec3_001358A0 &b)
+{
+    V4_001358A0 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.w = 1.0f;
+    r.z = a.z - b.z;
+    return r;
+}
 static __forceinline float Sqrt_001358A0(const float &x) { float r; _mm_store_ss(&r, _mm_sqrt_ss(_mm_load_ss(&x))); return r; }
 extern float D_00275544, D_00275460, D_002755E8;
 struct C_00135EE0_Ent {
@@ -257,32 +275,39 @@ struct C_00135E00 {
 
 void C_001358A0::func_001358A0()
 {
- C_001358A0 * volatile self=this;
- V4_001358A0 d;
- volatile float one=1.0f;
- S_Vec3_001358A0 *c=fC;
- if(c) { V4_001358A0 t; S_Vec3_001358A0 *a=&f14->pos;
- t.x=a->x-c->x;t.y=a->y-c->y;t.z=a->z-c->z;t.w=one;d=t;
- } else { V4_001358A0 t; S_Vec3_001358A0 *b=&f10->pos,*a=&f14->pos;
- t.x=a->x-b->x;t.y=a->y-b->y;t.z=a->z-b->z;t.w=one;d=t; }
- float l2=d.y*d.y+d.z*d.z+d.x*d.x;
- if(!(l2<=D_00275544)) {
- float len=AsmSqrtF(l2);
- float inv=D_00275460/len;
- V4_001358A0 n;
- n.x=d.x*inv;n.y=d.y*inv;n.z=d.z*inv;
- C_001358A0 *p=self;
- if(p->fC==0 && p->f4==0) {
- float k=(p->f8-len)*D_002755E8;
- S_Vec3_001358A0 t; S_Vec3_001358A0 *b=&p->f10->pos;
- t.x=k*n.x;t.y=k*n.y;t.z=k*n.z;
- b->x-=t.x;b->y-=t.y;b->z-=t.z;
- S_Vec3_001358A0 *a=&self->f14->pos;
- a->x+=t.x;a->y+=t.y;a->z+=t.z;
- } else {float k=p->f8-len; S_Vec3_001358A0 t; S_Vec3_001358A0 *a=&p->f14->pos;
- t.x=k*n.x;t.y=k*n.y;t.z=k*n.z;
- a->x+=t.x;a->y+=t.y;a->z+=t.z;}
- }
+    V4_001358A0 d;
+    S_Vec3_001358A0 *c = fC;
+    if (c) {
+        const V4_001358A0 &t = Sub_001358A0(f14->pos, *c); memcpy(&d, &t, sizeof(d));
+    } else {
+        const V4_001358A0 &t = Sub_001358A0(f14->pos, f10->pos); memcpy(&d, &t, sizeof(d));
+    }
+    float l2 = d.y*d.y; l2 += d.z*d.z; l2 += d.x*d.x;
+    if (l2 != 0.0f) {
+        float len = AsmSqrtF(l2);
+        V4_001358A0 n = Scale_001358A0(d, 1.0f / len);
+        if (fC == 0 && f4 == 0) {
+            float k = (f8 - len) * 0.5f;
+            S_Vec3_001358A0 s;
+            S_Vec3_001358A0 *b = &f10->pos;
+            s.x = n.x * k;
+            s.y = n.y * k;
+            s.z = n.z * k;
+            b->x -= s.x;
+            b->y -= s.y;
+            b->z -= s.z;
+            S_Body_001358A0 *a = f14;
+            a->pos.Add(s);
+        } else {
+            float k = f8 - len;
+            S_Vec3_001358A0 s;
+            S_Body_001358A0 *a = f14;
+            s.x = n.x * k;
+            s.y = n.y * k;
+            s.z = n.z * k;
+            a->pos.Add(s);
+        }
+    }
 }
 
 undefined4 C_00135A60::func_00135A60(byte param_1)
@@ -509,28 +534,26 @@ void C_00135EE0::func_00135EE0(void) {
 
 int C_00135E00::func_00135FF0(int a0, int kind, int a2, int idx)
 {
-    S_00136110_Dev *dev;
-    switch (kind) {
-    case 2:
-        dev = f14[idx];
-        if (dev != 0 && dev->v3(a0, a2, 0) != 0) {
-            return 1;
-        }
-        break;
-    case 1:
-        dev = f34;
-        if (dev != 0 && dev->v5(a0, a2, 0) != 0) {
-            return 1;
-        }
-        break;
-    case 0:
-        dev = f38;
-        if (dev != 0 && dev->v5(a0, a2, 0) != 0) {
-            return 1;
-        }
-        break;
-    }
-    return 0;
+ S_00136110_Dev *dev;
+ int r;
+ switch (kind) {
+ case 2:
+  dev = f14[idx];
+  if (!dev) return 0;
+  r = dev->v3(a0, a2, 0);
+  goto check;
+ case 1:
+  dev = f34;
+  goto call;
+ case 0:
+  dev = f38;
+ call:
+  if (!dev) return 0;
+  r = dev->v5(a0, a2, 0);
+ check:
+  if (r != 0) return 1;
+ }
+ return 0;
 }
 
 int C_00135E00::func_001360B0(int a0, int a1)
@@ -553,14 +576,9 @@ int C_00135E00::func_001360B0(int a0, int a1)
 
 int C_00135E00::func_00136110(int a, int idx)
 {
-    S_00136110_Dev *dev = f14[idx];
-
-    if (dev != 0) {
-        if (dev->v3(a, 0x3f, 0) != 0) {
-            return 1;
-        }
-    }
-    return 0;
+ S_00136110_Dev *dev = f14[idx];
+ if (dev != 0 && dev->v3(a, 0x3f, 0) != 0) return 1;
+ return 0;
 }
 
 int C_00135E00::func_00136170(int idx, int type, int row)
@@ -676,7 +694,7 @@ int C_00136370::func_00136370()
         p = 0;
     fCC0 = p;
     unkC = 1;
-    return 1;
+    return true;
 }
 
 int func_00136460(int param_1, int param_2, int param_3)

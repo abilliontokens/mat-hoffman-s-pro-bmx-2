@@ -511,27 +511,24 @@ RenderableObject *RenderableObject::func_001817F0(char *name, int a, int b)
     int h;
     int v18;
     int v1c;
+    int version;
     char buf[0x104];
     char buf2[0x104];
     int arr[256];
-    int i;
+    char *p;
 
     func_001D3F50();
     other = &self;
     v18 = 0;
     if (D_002A5EA0[0] != 0) {
         strcpy(buf, D_002A5EA0);
-        if (D_002A5E9F[strlen(D_002A5EA0)] != '\\') {
-            char *e = buf;
-            while (*e != 0)
-                e++;
-            *(unsigned short *)e = D_00284644;
-        }
+        if (D_002A5E9F[strlen(D_002A5EA0)] != '\\')
+            strcat(buf, "\\");
         strcat(buf, name);
     } else {
         strcpy(buf, name);
     }
-    for (char *p = buf; *p != 0; p++)
+    for (p = buf; *p != 0; p++)
         *p = (char)func_001E8D25(*p);
     func_00030F30(buf, D_00289328);
     strcpy((char *)&self + 0x28, buf);
@@ -541,32 +538,35 @@ RenderableObject *RenderableObject::func_001817F0(char *name, int a, int b)
         self.f181 |= 2;
         void *m = func_001E8A44(0x1a0);
         other = m ? ((RObj17 *)m)->func_00197820(1) : 0;
+        self.func_0019ADF0(other);
     }
-    self.func_0019ADF0(other);
     if (D_002BEAAC->func_0013D310(buf, &D_00275FB4, &h, &v1c, 0) == 0) {
         self.s2();
         return 0;
     }
     if (v1c != 0) {
         RObj17 *src;
+        int i;
         self.f1A4 = (Res17 *)v1c;
         self.f1A4->s1();
         src = self.f1A4->f14;
         if (a != 0) {
-            if (src->f181 & 2)
+            if (src->f181 & 2) {
+                int saved = *(int *)((char *)other + 0x170);
                 other->s33(src->f174);
-            else
-                self.s33(src);
+                *(int *)((char *)other + 0x170) = saved;
+            } else
+                other->s33(src);
         } else {
             if (src->f181 & 2)
                 self.s33(src->f174);
-            else if (src->f174 != 0)
-                self.s33(src);
-            else {
+            else if (src->f174 == 0) {
                 self.m130 = src->m130;
                 self.m140 = src->m140;
                 self.f184 = src->f184;
                 self.f180 |= 0x24;
+            } else {
+                self.s33(src);
             }
         }
         v18 = 1;
@@ -581,17 +581,20 @@ RenderableObject *RenderableObject::func_001817F0(char *name, int a, int b)
         self.s37(src);
     } else {
         int vC;
-        D_002BEAAC->func_0013C8A0(h, &vC, 1, 4);
-        D_002BEAAC->func_0013C8A0(h, buf, 4, 1);
-        if (func_001EA426((char *)&vC, D_00289324) != 0 && func_001EA426((char *)&vC, D_00289320) != 0 && func_001EA426((char *)&vC, D_0028931C) == 0)
+        D_002BEAAC->func_0013C8A0(h, &vC, 4, 1);
+        D_002BEAAC->func_0013C8A0(h, &version, 4, 1);
+        if (func_001EA426((char *)&vC, D_00289324) == 0 || func_001EA426((char *)&vC, D_00289320) == 0 || func_001EA426((char *)&vC, D_0028931C) == 0)
             self.f1A3 |= 4;
         if (func_001EA426((char *)&vC, D_00289318) != 0 && func_001EA426((char *)&vC, D_00289314) != 0)
             func_001EA426((char *)&vC, D_00289310);
+        int loaded;
         if (a != 0) {
-            self.f190 = other->func_0019B1A0(h, arr);
+            loaded = other->func_0019B1A0(h, arr);
+            self.f190 = loaded;
         } else {
-            v18 = self.func_0019B1A0(h, arr);
+            loaded = self.func_0019B1A0(h, arr);
         }
+        v18 = loaded;
         int esiNew = 0;
         if (self.f1A3 & 4) {
             func_0014FF00(buf, 0, 0, buf2, 0);
@@ -604,10 +607,11 @@ RenderableObject *RenderableObject::func_001817F0(char *name, int a, int b)
         Res17 *res = m ? ((Res17 *)m)->func_00143520() : 0;
         self.f1A4 = res;
         res->s4(h, esiNew);
-        res->f14 = &self;
-        D_002BEAAC->func_0013B1F0(h, res);
+        self.f1A4->f14 = &self;
+        D_002BEAAC->func_0013B1F0(h, self.f1A4);
         D_002BEAAC->func_0013C110(h);
-        if (self.f1A8 == 0) {
+    }
+    if (self.f1A8 == 0) {
             int cnt = self.f1A4->f10->count;
             self.f1A8 = func_001E8A44(cnt << 8);
             int i2;
@@ -619,7 +623,6 @@ RenderableObject *RenderableObject::func_001817F0(char *name, int a, int b)
                 }
             }
         }
-    }
     self.f1AC = func_001E8A44(v18 * 4);
     memcpy(self.f1AC, arr, v18 * 4);
     self.f1A3 &= 0xef;

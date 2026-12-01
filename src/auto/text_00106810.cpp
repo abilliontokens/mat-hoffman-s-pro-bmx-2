@@ -1,5 +1,6 @@
 /* 4 functions from 0x00106810 to 0x00107380, found by Ghidra. */
 #include "common.h"
+#include "asm_helpers.h"
 int func_001E8833(void);
 extern float D_00278C58;
 
@@ -213,93 +214,73 @@ void C_00106810::func_00106810(S_106810_Arg *arg, int mode)
     f7e0->func_0009EDB0(0);
 }
 
-void __fastcall func_00106B20(C_00106B20 * volatile self) {
-    C_00106B20 *q;
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+void C_00106B20::func_00106B20() {
     int active;
     float amount;
-    float ratio;
-    int bits;
-    float strength;
     float rate;
     if (D_002A8490->f2a4->f1c8 == 0) {
-        q = self;
-        q->flags &= ~2;
-        q = self;
-        q->flags &= ~4;
-        q = self;
-        q->flags &= ~8;
+        this->flags &= ~2;
+        this->flags &= ~4;
+        this->flags &= ~8;
     }
-    q = self;
-    q->f1234->func_001B4970();
-    q = self;
+    this->f1234->func_001B4970();
     active = 0;
     amount = 0;
-    if (q->f9a0 > D_00275544 || (*(int *)(q->f20c + 0x30) == 1 && *(char **)(q->f1e8 + 0x1d8) && (*(unsigned char *)(*(char **)(q->f1e8 + 0x1d8) + 0xa7) & 8))) {
+    if ((this->f9a0 > D_00275544 || *(int *)(this->f20c + 0x30) == 1) && *(char **)(this->f1e8 + 0x1d8) && (*(unsigned char *)(*(char **)(this->f1e8 + 0x1d8) + 0xa7) & 8)) {
         active = 1;
-        amount = q->f9a0;
+        amount = this->f9a0;
     }
     if (D_002A8490->f2a4->f1c8) {
-        if (q->flags & 4) {
+        if (this->flags & 4) {
             amount = 1;
             active = 1;
         } else {
             active = 0;
         }
     }
-    q->f7d8->func_0011CA60(*(Vec_106B20 *)(q->f1e8 + 0x130));
-    q = self;
-    if (*(int *)(q->f1e8 + 0x54) == 1 && active) {
-        ratio = q->f744 / *(float *)(q->f1ec + 0x3c);
-        bits = *(int *)&ratio & 0x7fffffff;
-        strength = *(float *)&bits * amount;
+    this->f7d8->func_0011CA60(*(Vec_106B20 *)(this->f1e8 + 0x130));
+    if (*(int *)(this->f1e8 + 0x54) == 1 && active) {
+        float strength = AsmAbsF(this->f744 / *(float *)(this->f1ec + 0x3c)) * amount;
         rate = .1f;
-        q = self;
-        if (q->f1598 || *(int *)(*(char **)((char *)D_002A8490 + 0x2e0) + 0x190 + q->fa28 * 4) == 12) {
+        if (this->f1598 || *(int *)(*(char **)((char *)D_002A8490 + 0x2e0) + 0x190 + this->fa28 * 4) == 12) {
             rate = .3f;
         }
-        q->f1230->func_001B3E70(q->f1e8 + 0x130, q->f1e8 + 0x190, rate, 1.0f, strength);
+        this->f1230->func_001B3E70(this->f1e8 + 0x130, this->f1e8 + 0x190, rate, 1.0f, strength);
         if (D_002A8490->f2a4->f1c8 == 0) {
-            q = self;
-            q->flags |= 4;
+                this->flags |= 4;
         }
         int valid = 0;
-        q = self;
-        if (q->f7d8 && *(int *)(q->f20c + 0x30) == 1) {
+        if (this->f7d8 && *(int *)(this->f20c + 0x30) == 1) {
             valid = 1;
         }
         if (D_002A8490->f2a4->f1c8) {
-            if (!(q->flags & 8)) {
-                return;
-            }
-        } else if (!valid) {
+            if (this->flags & 8) goto apply_effect;
             return;
         }
-        q->f7d8->func_0009DF90(strength);
-        q = self;
-        if (q->f1598) {
-            q->f1598->func_0011CA60(*(Vec_106B20 *)(q->f1e8 + 0x130));
-            q = self;
-            q->f1598->flags |= 2;
+        if (!valid) goto finished;
+apply_effect:;
+        this->f7d8->func_0009DF90(strength);
+        if (this->f1598) {
+            this->f1598->func_0011CA60(*(Vec_106B20 *)(this->f1e8 + 0x130));
+                this->f1598->flags |= 2;
         }
-        q = self;
         if (D_002A8490->f2a4->f1c8 == 0) {
-            q->flags |= 8;
+            this->flags |= 8;
         }
     } else {
-        q->f1230->func_001B4970();
-        q = self;
-        if (q->f7d8) {
-            q->f7d8->flags &= ~2;
+        this->f1230->func_001B4970();
+        if (this->f7d8) {
+            this->f7d8->flags &= ~2;
         }
-        q = self;
-        if (q->f1598) {
-            q->f1598->func_0011CA60(*(Vec_106B20 *)(q->f1e8 + 0x130));
-            q = self;
-            q->f1598->flags &= ~2;
+        if (this->f1598) {
+            this->f1598->func_0011CA60(*(Vec_106B20 *)(this->f1e8 + 0x130));
+                this->f1598->flags &= ~2;
         }
     }
+finished:;
 }
-
 void C_00106E30::func_00106E30(void)
 {
     float x, y, z;
@@ -339,26 +320,18 @@ void C_00106E30::func_00106E30(void)
 void C_00107070::func_00107070(float dt)
 {
     struct { S_107070_Vec b; S_107070_Vec a; } l;
-    int r;
-    int on;
-    int on2;
-    float t;
-    int w;
-
+    int r, on, on2;
+    float t, v;
     l.b.z = 0.0f; l.b.y = 0.0f; l.b.x = 0.0f; l.b.w = 1.0f;
     l.a.z = 0.0f; l.a.y = 0.0f; l.a.x = 0.0f; l.a.w = 1.0f;
     fa04->f4->func_001994C0(0, &l.b, &l.a);
     on = 0;
     on2 = 0;
     if (f1178) {
-        if (f99c > D_00275544) {
-            on = 1;
-        } else {
+        if (f99c > D_00275544) on = 1;
+        else {
             if (f1640 > D_00275544) {
-                if (f1640 < D_00276288) {
-                    on = 1;
-                    on2 = on;
-                }
+                if (f1640 < D_00276288) { on = 1; on2 = on; }
                 f1640 -= dt;
             } else {
                 r = func_00011260(0x1e, 0x46);
@@ -370,6 +343,7 @@ void C_00107070::func_00107070(float dt)
         if (f1fa0 < D_00275460) f1fa0 += dt;
         if (f1fa0 > D_00275460) f1fa0 = 1.0f;
         if (*(float *)&f1648 == D_00275544 && !on2) f1648 = 0x3f666666;
+        goto update_phase;
     } else {
         if (f1fa0 > D_00275544) {
             if (f1178) f1fa0 -= dt;
@@ -379,11 +353,15 @@ void C_00107070::func_00107070(float dt)
         if (f1648 == 0x3f666666) f1648 = 0;
     }
     if (f1fa0 > D_00275544) {
-        if (*(volatile float *)&l.b.y * f74c + l.b.x * f748 + l.b.z * f750 > D_00275544) {
-            t = *(volatile float *)&f744 * f1654 * dt;
+update_phase:
+        float dot = l.b.y * f74c;
+        dot += l.b.x * f748;
+        dot += l.b.z * f750;
+        if (dot > D_00275544) {
+            t = f744; t *= f1654; t *= dt;
             if (t > D_00282A70) t = D_00282A70;
             f163c += t * f1fa0;
-            if (f163c > D_00275460) f163c -= D_00275460;
+            if (f163c > 1.0f) f163c -= 1.0f;
         }
     }
     if (f1644 > *(float *)&f1648) {
@@ -393,9 +371,8 @@ void C_00107070::func_00107070(float dt)
         if (f1648 == 0x3f666666) f1644 += dt * 4.0f;
         else f1644 += dt * 0.5f;
         if (f1644 > *(float *)&f1648) {
-            w = *(volatile int *)&f1648;
-            *(int *)&f1644 = w;
-            if (w == 0x3f666666) f1648 = 0;
+            f1644 = *(float *)&f1648;
+            if (*(int *)&f1644 == 0x3f666666) f1648 = 0;
         }
     }
 }

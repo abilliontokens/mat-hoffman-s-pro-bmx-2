@@ -17,6 +17,9 @@ struct Vec4 {
     f32 z;
     f32 w;
     Vec4() {}
+    Vec4& operator=(const Vec4& v) { x=v.x;y=v.y;z=v.z;w=v.w;return *this; }
+    void Set(float a,float b,float c,float d) { x=a;y=b;z=c;w=d; }
+    Vec4(f32 a,f32 b,f32 c) { x=a;y=b;z=c;w=1.0f; }
     Vec4(f32 x_, f32 y_, f32 z_, f32 w_) {
         x = x_;
         y = y_;
@@ -25,6 +28,7 @@ struct Vec4 {
     }
 };
 
+struct VecBits11 { float x,y,z,w; };
 struct BmxWallPlantConstraint {
     char pad0[0x28];
     void *f28;
@@ -64,22 +68,6 @@ extern float D_00275F58;
 extern const float D_00275460;
 extern const float D_00278C48;
 
-struct V4_0011A590 {
-    float x, y, z, w;
-};
-
-struct Vecs_0011A590 {
-    float d[4];
-    float t;
-    float a[4];
-    float b[4];
-    float c[4];
-    float e[4];
-    float local[4];
-    float scaled[4];
-    float n[4];
-};
-
 struct C_0011A590_f28 {
     void func_00197F70(void *a, void *b);
     void func_00199900(void *a);
@@ -88,101 +76,89 @@ struct C_0011A590_f28 {
     void func_00199CF0(Vec4 v, float a);
 };
 float *func_0001E9E0(float *out, float *v);
+Vec4 func_0001E9E0(const Vec4*);
+struct InitVec11 : Vec4 { InitVec11() { z=0;y=0;x=0;w=1; } };
 Vec4 func_0001C610(float *a, float *b);
+float* func_0001C610(float*out,float*a,float*b);
+static __forceinline Vec4 Normalize11A590(const Vec4 &v) { return func_0001E9E0(&v); }
+static __forceinline Vec4 Scale11A590(const Vec4 &v,float k) { return Vec4(v.x*k,v.y*k,v.z*k); }
+static __forceinline float DotPlain11A590(const Vec4 &a,const Vec4 &b) { return a.x*b.x+a.y*b.y+a.z*b.z; }
+static __forceinline float Dot11A590(const Vec4 &a,const Vec4 &b) { float z=a.z*b.z; return a.x*b.x+a.y*b.y+z; }
+static __forceinline void SubTo11A590(Vec4 &r,const Vec4 &a,const Vec4 &b) { r.x=a.x-b.x;r.w=1;r.y=a.y-b.y;r.z=a.z-b.z; }
+static __forceinline float Length11A590(const Vec4& v) { float x=v.x,y=v.y,z=v.z; return AsmSqrtF(z*z+y*y+x*x); }
+static __forceinline Vec4 Sub11A590(const Vec4 &a,const Vec4 &b) { return Vec4(a.x-b.x,a.y-b.y,a.z-b.z); }
 
-float *func_0001C610(float *out, float *a, float *b);
 int BmxWallPlantConstraint::func_0011A590(float dt)
 {
-    float len;
-    float ang;
-    float absang;
-    Vec4 d;
-    Vec4 a;
-    Vec4 b;
-    Vec4 c;
-    Vec4 e;
     Vec4 local;
-    Vec4 scaled;
-    Vec4 n;
-
-    ((C_0011A590_f28 *)f28)->func_00197F70(&local, pad2c);
-    d.x = f3c - local.x;
-    d.y = f40 - local.y;
-    d.z = f44 - local.z;
-    d.w = 1.0f;
-    e.x = 0.0f;
-    e.y = 1.0f;
-    e.z = 0.0f;
-    e.w = 1.0f;
-    a.x = 0.0f;
-    a.y = 0.0f;
-    a.z = 0.0f;
-    a.w = 1.0f;
-    b.x = 0.0f;
-    b.y = 0.0f;
-    b.z = 0.0f;
-    b.w = 1.0f;
-    len = AsmSqrtF(d.z * d.z + d.y * d.y + d.x * d.x);
-    if (len > f64) {
-        len = len < f5c ? len : AsmMinF(len, dt * f6c);
-        func_0001E9E0((float *)&n, (float *)&d);
-        scaled.x = n.x * len;
-        scaled.y = n.y * len;
-        scaled.z = n.z * len;
-        scaled.w = 1.0f;
-        ((C_0011A590_f28 *)f28)->func_00199900(&scaled);
+    ((C_0011A590_f28*)f28)->func_00197F70(&local,pad2c);
+    Vec4 d;
+    double dx=f3c;
+    dx-=local.x;
+    d.w=1.0f;
+    VecBits11 upBits={0,1,0,1};
+    Vec4 &up=*(Vec4*)&upBits;
+    d.x=dx; d.y=f40-local.y; d.z=f44-local.z;
+    InitVec11 a,b;
+    double dz = d.z;
+    dz *= d.z;
+    float dy = d.y;
+    dy *= d.y;
+    float lenSq = dz + dy;
+    lenSq += d.x*d.x;
+    float len=AsmSqrtF(lenSq);
+    if(len>f64) {
+        float step;
+        if(len<f5c) step=len;
+        else step=AsmMinF(len,dt*f6c);
+        Vec4 scaled=Scale11A590(func_0001E9E0(&d),step);
+        ((C_0011A590_f28*)f28)->func_00199900(&scaled);
     }
-    ((C_0011A590_f28 *)f28)->func_00197B40(&a, &b);
-    d.x = f4c[0];
-    d.y = f4c[1];
-    d.z = f4c[2];
-    d.w = f4c[3];
-    if ((d.x * a.x + d.y * a.y + d.z * a.z) < D_00275544) {
-        d.x = d.x * D_00275F58;
-        d.y = d.y * D_00275F58;
-        d.z = d.z * D_00275F58;
+    ((C_0011A590_f28*)f28)->func_00197B40(&a,&b);
+    *(VecBits11*)&d=*(VecBits11*)f4c;
+    float dotY = d.y;
+    dotY *= a.y;
+    double dotX = d.x;
+    dotX *= a.x;
+    float dot = dotY + dotX;
+    float dotZ = d.z;
+    dotZ *= a.z;
+    dot += dotZ;
+    if(dot<D_00275544) {
+        d.x*=-1.0f;d.y*=-1.0f;d.z*=-1.0f;
     }
-    func_0001E9E0((float *)&n, (float *)&a);
-    a = n;
-    func_0001E9E0((float *)&scaled, (float *)&d);
-    d = scaled;
-    func_0001E9E0((float *)&c, func_0001C610((float *)&n, (float *)&a, (float *)&d));
-    ang = len = func_0014F7E0(d.x * a.x + d.y * a.y + d.z * a.z);
-    *(int *)&absang = *(int *)&ang & 0x7fffffff;
-    if (absang > f68) {
-        if (absang < f60) {
-            ang = ang;
-        }
+    (Vec4&)a=func_0001E9E0(&a);
+    d=func_0001E9E0(&d);
+    Vec4 axis=func_0001E9E0(&func_0001C610(&a.x,&d.x));
+    float angle=func_0014F7E0(Dot11A590(a,d));
+    if(AsmAbsF(angle)>f68) {
+        float step;
+        if(AsmAbsF(angle)<f60) step=angle;
         else {
-            float sgn = ang < D_00275544 ? -1.0f : 1.0f;
-            *(int *)&len = *(int *)&ang & 0x7fffffff;
-            len = AsmMinF(len, dt * f70);
-            ang = len * sgn;
+            float sign=angle<0.0f?-1.0f:1.0f;
+            float amount=AsmMinF(AsmAbsF(angle),dt*f70);
+            double direction=sign;
+            step=direction*amount;
         }
-        ((C_0011A590_f28 *)f28)->func_00198040(&d, &c);
-        ((C_0011A590_f28 *)f28)->func_00199CF0(d, ang);
+        ((C_0011A590_f28*)f28)->func_00198040(&d,&axis);
+        ((C_0011A590_f28*)f28)->func_00199CF0(d,step);
     }
-    ((C_0011A590_f28 *)f28)->func_00197B40(&a, &b);
-    func_0001E9E0((float *)&n, (float *)&b);
-    b = n;
-    func_0001E9E0((float *)&scaled, (float *)&e);
-    e = scaled;
-    func_0001E9E0((float *)&d, func_0001C610((float *)&n, (float *)&b, (float *)&e));
-    c = d;
-    ang = len = func_0014F7E0(e.x * b.x + e.y * b.y + e.z * b.z);
-    *(int *)&absang = *(int *)&ang & 0x7fffffff;
-    if (absang > f68) {
-        if (absang < f60) {
-            ang = ang;
-        }
+    ((C_0011A590_f28*)f28)->func_00197B40(&a,&b);
+    (Vec4&)b=func_0001E9E0(&b);
+    up=func_0001E9E0(&up);
+    axis=func_0001E9E0(&func_0001C610(&b.x,&up.x));
+    angle=func_0014F7E0(Dot11A590(b,up));
+    if(AsmAbsF(angle)>f68) {
+        float step;
+        if(AsmAbsF(angle)<f60) step=angle;
         else {
-            float sgn = ang < D_00275544 ? -1.0f : 1.0f;
-            *(int *)&len = *(int *)&ang & 0x7fffffff;
-            len = AsmMinF(len, dt * f70);
-            ang = len * sgn;
+            float sign=angle<0.0f?-1.0f:1.0f;
+            float amount=AsmMinF(AsmAbsF(angle),dt*f70);
+            double direction=sign;
+            step=direction*amount;
         }
-        ((C_0011A590_f28 *)f28)->func_00198040(&e, &c);
-        ((C_0011A590_f28 *)f28)->func_00199CF0(e, ang);
+        ((C_0011A590_f28*)f28)->func_00198040(&up,&axis);
+        ((C_0011A590_f28*)f28)->func_00199CF0(up,step);
     }
     return 1;
 }
@@ -211,39 +187,7 @@ void func_0011ABC0(float *out, float *in) {
 
 void func_0011AC30(float *out, float *in)
 {
-    __m128 r0 = _mm_load_ps(in);
-    __m128 r1 = _mm_load_ps(in + 4);
-    __m128 r2 = _mm_load_ps(in + 8);
-    __m128 r3 = _mm_load_ps(in + 12);
-    __m128 a, b, c, t;
-    a = _mm_movehl_ps(a, r0);
-    b = _mm_movehl_ps(b, r1);
-    c = _mm_movehl_ps(c, r2);
-    a = _mm_shuffle_ps(a, a, 0x55);
-    b = _mm_shuffle_ps(b, b, 0x55);
-    c = _mm_shuffle_ps(c, c, 0x55);
-    t = _mm_setzero_ps();
-    a = _mm_mul_ps(a, r0);
-    b = _mm_mul_ps(b, r1);
-    c = _mm_mul_ps(c, r2);
-    t = _mm_sub_ps(t, a);
-    b = _mm_add_ps(b, c);
-    t = _mm_sub_ps(t, b);
-    a = _mm_movehl_ps(a, r0);
-    b = _mm_movehl_ps(b, r1);
-    c = _mm_movehl_ps(c, r2);
-    r0 = _mm_unpacklo_ps(r0, r1);
-    _mm_store_ss(out + 3, t);
-    _mm_storel_pi((__m64 *)(out + 6), t);
-    _mm_storeh_pi((__m64 *)(out + 11), t);
-    ((int *)out)[2] = ((int *)in)[8];
-    ((int *)out)[6] = ((int *)in)[9];
-    _mm_storel_pi((__m64 *)out, r0);
-    _mm_storeh_pi((__m64 *)(out + 4), r0);
-    _mm_store_ss(out + 8, a);
-    _mm_store_ss(out + 9, b);
-    _mm_store_ss(out + 10, c);
-    _mm_store_ps(out + 12, r3);
+    AsmInvertRigidMatrix(out, in);
 }
 
 void func_0011ACC0(void *a, void *b, float *m)
@@ -277,47 +221,29 @@ void func_0011ADA0(void *a, void *b, float *m)
     func_0011ACC0(a, b, inv);
 }
 
-Vec4 *func_0011ADD0(Vec4 *out, float *m)
+Vec4 func_0011ADD0(float *m)
 {
-    Vec4 q;
-    float t0, t1, t2, t3;
-    float s, inv;
-
-    t0 = (m[5] + m[0] + m[10] + 1.0f) * 0.25f;
-    t1 = (((m[0] + 1.0f) - m[5]) - m[10]) * 0.25f;
-    t2 = (((1.0f - m[0]) + m[5]) - m[10]) * 0.25f;
-    t3 = (((1.0f - m[0]) - m[5]) + m[10]) * 0.25f;
-    if (t0 > t1 && t0 > t2 && t0 > t3) {
-        s = AsmSqrtF(t0);
-        inv = 0.25f / s;
-        q.x = s;
-        q.y = (m[9] - m[6]) * inv;
-        q.z = (m[2] - m[8]) * inv;
-        q.w = (m[4] - m[1]) * inv;
-    } else if (t1 > t2 && t1 > t3) {
-        s = AsmSqrtF(t1);
-        inv = 0.25f / s;
-        q.y = s;
-        q.x = (m[9] - m[6]) * inv;
-        q.z = (m[4] + m[1]) * inv;
-        q.w = (m[8] + m[2]) * inv;
-    } else if (t2 > t3) {
-        s = AsmSqrtF(t2);
-        inv = 0.25f / s;
-        q.z = s;
-        q.x = (m[2] - m[8]) * inv;
-        q.y = (m[4] + m[1]) * inv;
-        q.w = (m[9] + m[6]) * inv;
-    } else {
-        s = AsmSqrtF(t3);
-        inv = 0.25f / s;
-        q.w = s;
-        q.x = (m[4] - m[1]) * inv;
-        q.y = (m[8] + m[2]) * inv;
-        q.z = (m[9] + m[6]) * inv;
-    }
-    *out = q;
-    return out;
+ Vec4 q;
+ float t0,t1,t2,t3;
+ float s,inv;
+ t0=(m[5]+m[0]+m[10]+1.0f)*0.25f;
+ t1=(m[0]+1.0f-m[5]-m[10])*0.25f;
+ t2=(1.0f-m[0]+m[5]-m[10])*0.25f;
+ t3=(1.0f-m[0]-m[5]+m[10])*0.25f;
+ if(t0>t1 && t0>t2 && t0>t3) {
+ s=AsmSqrtF(t0); inv=0.25f/s; q.x=s;
+ q.y=(m[9]-m[6])*inv; q.z=(m[2]-m[8])*inv; q.w=(m[4]-m[1])*inv;
+ } else if(t1>t2 && t1>t3) {
+ s=AsmSqrtF(t1); inv=0.25f/s; q.y=s;
+ q.x=(m[9]-m[6])*inv; q.z=(m[4]+m[1])*inv; q.w=(m[8]+m[2])*inv;
+ } else if(t2>t3) {
+ s=AsmSqrtF(t2); inv=0.25f/s; q.z=s;
+ q.x=(m[2]-m[8])*inv; q.y=(m[4]+m[1])*inv; q.w=(m[9]+m[6])*inv;
+ } else {
+ s=AsmSqrtF(t3); inv=0.25f/s; q.w=s;
+ q.x=(m[4]-m[1])*inv; q.y=(m[8]+m[2])*inv; q.z=(m[9]+m[6])*inv;
+ }
+ return q;
 }
 
 struct BoundsSource {
@@ -354,9 +280,9 @@ int func_0011AFF0(BoundsOwner *self)
     BoundsAccum *acc = self->f60;
     for (int i = 0; i < src->f80; i++) {
         float *p = src->f70 + i * 8;
-        Vec4 d(p[0] - p[4], p[1] - p[5], p[2] - p[6], 1.0f);
+        Vec4 d(p[0] - p[4], p[1] - p[5], p[2] - p[6], 0.0f);
         float w = src->f8c[i];
-        w = D_00275460 - w;
+        w = (float)(D_00275460 - w);
         Vec4 r(d.x * w, d.y * w, d.z * w, 1.0f);
         if (r.x > acc->f178) acc->f178 = r.x;
         if (r.y > acc->f17c) acc->f17c = r.y;
@@ -368,7 +294,9 @@ int func_0011AFF0(BoundsOwner *self)
     *(volatile float *)&acc->f154 = acc->f154 + src->f40;
     *(volatile float *)&acc->f158 = acc->f158 + src->f44;
     *(volatile float *)&acc->f15c = acc->f15c + src->f48;
-    return ++*(volatile int *)&acc->f164;
+    int count = *(volatile int *)&acc->f164 + 1;
+    *(volatile int *)&acc->f164 = count;
+    return count;
 }
 
 float func_0011B180(float a, float b)

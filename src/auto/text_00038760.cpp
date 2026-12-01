@@ -86,9 +86,13 @@ extern char D_00276EA0[];
 struct C_00038760 {
     char pad0[0x64];
     C_00038760 *f64;         /* 0x64 */
-    char pad68[0x450 - 0x68];
+    char pad68[0x428 - 0x68];
+    int f428, f42C, f430;
+    char pad434[0x44C - 0x434];
+    int f44C;
     int f450;                /* 0x450 */
-    char pad454[0x45C - 0x454];
+    int f454;
+    char pad458[4];
     int f45C;                /* 0x45C */
     int f460;                /* 0x460 */
     char pad464[0x490 - 0x464];
@@ -135,18 +139,19 @@ int C_00038760::func_00038760(float x, float y, float z, int unused, int *out)
                     if (e2->type == 2) {
                         if (e2->owner->fE8 == e->data) {
                             *out = j;
-                            break;
+                            goto done;
                         }
                         if (e2->owner->fEC == e->data) {
                             *out = j;
-                            break;
+                            goto done;
                         }
                     }
                 }
-                break;
+                goto done;
             }
         }
     }
+done:
     return ret;
 }
 
@@ -154,27 +159,23 @@ extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 C_00038850_Item *C_00038760::func_00038850(void *owner, float x, float y, float z, int unused, int allow)
 {
-    int ix, iy, iz;
-    float v[4];
+    S_00038760_Arr *a = &arr3;
 
-    v[2] = 0.0f;
-    v[1] = 0.0f;
-    v[0] = 0.0f;
-    v[3] = 1.0f;
-    _ReadWriteBarrier();
-    for (int i = 0; i < arr3.count; i++) {
-        C_00038850_Item *e = (C_00038850_Item *)arr3.at(i);
-        e->func_0019C320(v);
-        Round_00038850(&ix, v[0]);
+    int ix, iy, iz;
+    S_000392B0_Vec4 v;
+    for (int i = 0; i < a->count; i++, a = &arr3) {
+        C_00038850_Item *e = (C_00038850_Item *)a->atv(i);
+        e->func_0019C320(&v.x);
+        Round_00038850(&ix, v.x);
         _ReadWriteBarrier();
-        Round_00038850(&iy, v[1]);
+        Round_00038850(&iy, v.y);
         _ReadWriteBarrier();
-        Round_00038850(&iz, v[2]);
+        Round_00038850(&iz, v.z);
         _ReadWriteBarrier();
-        v[0] = (float)ix;
-        v[1] = (float)iy;
-        v[2] = (float)iz;
-        if (x == v[0] && y == v[1] && z == v[2]) {
+        v.x = (float)ix;
+        v.y = (float)iy;
+        v.z = (float)iz;
+        if (x == v.x && y == v.y && z == v.z) {
             if (owner != 0 && func_001E8AF0((char *)owner + 0x28, D_00276E90) != 0) {
                 if (e->owner == 0)
                     return e;
@@ -221,6 +222,110 @@ int C_00038760::func_00038A70(void *param_1, void **param_2)
         }
     }
     return -1;
+}
+
+int C_00038760::func_00038B10(void *obj, S_000392B0_Vec4 va, S_000392B0_Vec4 vb, int *ox, int *oy, int *oz, int flag)
+{
+    S_000392B0_Block *blk=0;
+    if (func_00038A70(obj,(void **)&blk)==-1) return 0;
+    S_000392B0_Vec4 q;
+    int h=blk->h;
+    q=va;
+    int w=blk->w;
+    if(blk->f36C) {
+        if(w==h) {
+            q.x=va.x-D_00275548;
+            q.z-=D_00275548;
+            if(h>2) {
+                q.x-=(h/2-1)*D_00275AEC;
+                q.z-=(h/2-1)*D_00275AEC;
+            }
+        } else {
+            if(vb.x>D_00276E9C || vb.x<D_00276E98) {
+                q.x=va.x-D_00275548;
+                if(h>2) q.x-=(h/2-1)*D_00275AEC;
+            } else if(vb.z>D_00276E9C || vb.z<D_00276E98) {
+                q.z=va.z-D_00275548;
+                if(h>2) q.z-=(h/2-1)*D_00275AEC;
+            }
+            if(vb.x>D_00276E9C) {
+                q.z-=D_00275548;
+                if(w>2) {
+                    if(w%2) q.z-=((w-1)/2)*D_00275AEC;
+                    else q.z-=(w/2-1)*D_00275AEC;
+                }
+            } else if(vb.x<D_00276E98) {
+                q.z-=D_00275548;
+                if(w>3) {
+                    if(w%2) q.z-=((w-1)/2-1)*D_00275AEC;
+                    else q.z-=(w/2-1)*D_00275AEC;
+                }
+            } else if(vb.z>D_00276E9C) {
+                q.x-=D_00275548;
+                if(w>3) {
+                    if(w%2) q.x-=((w-1)/2-1)*D_00275AEC;
+                    else q.x-=(w/2-1)*D_00275AEC;
+                }
+            }
+            if(vb.z<D_00276E98) {
+                q.x-=D_00275548;
+                if(w>2) {
+                    if(w%2) q.x-=((w-1)/2)*D_00275AEC;
+                    else q.x-=(w/2-1)*D_00275AEC;
+                }
+            }
+        }
+    } else {
+        if(w==h) {
+            float center=((h-1)/2)*D_00275AEC;
+            q.x=va.x-center;
+            q.z-=center;
+        } else {
+            if(vb.x>D_00276E9C) {
+                if(h%2==0) q.x=va.x-(h/2)*D_00275AEC;
+                else q.x=va.x-((h-1)/2)*D_00275AEC;
+            } else if(vb.x<D_00276E98) {
+                if(h%2==0) q.x=va.x-((h/2)*D_00275AEC-D_00275460);
+                else q.x=va.x-((h-1)/2)*D_00275AEC;
+            } else if(vb.z>D_00276E9C) {
+                if(h%2==0) q.z=va.z-((h/2)*D_00275AEC-D_00275460);
+                else q.z=va.z-((h-1)/2)*D_00275AEC;
+            } else if(vb.z<D_00276E98) {
+                if(h%2==0) q.z=va.z-(h/2)*D_00275AEC;
+                else q.z=va.z-((h-1)/2)*D_00275AEC;
+            }
+            if(vb.x>D_00276E9C) {
+                if(w%2==0) q.z-=(w/2)*D_00275AEC;
+                else q.z-=((w-1)/2)*D_00275AEC;
+            } else if(vb.x<D_00276E98) {
+                if(w%2==0) q.z-=(w/2-1)*D_00275AEC;
+                else q.z-=((w-1)/2)*D_00275AEC;
+            } else if(vb.z>D_00276E9C) {
+                if(w%2==0) q.x-=(w/2-1)*D_00275AEC;
+                else q.x-=((w-1)/2)*D_00275AEC;
+            } else if(vb.z<D_00276E98) {
+                if(w%2==0) q.x-=(w/2)*D_00275AEC;
+                else q.x-=((w-1)/2)*D_00275AEC;
+            }
+        }
+    }
+    long ix, iy, iz;
+    if(flag) {
+        q.x-=f428; q.y-=f42C; q.z-=f430;
+        Round_00038850((int *)&ix,q.x);
+        if(ix<0) { --ix; ix/=10; }
+        Round_00038850((int *)&iy,q.y);
+        if(iy<0) { --iy; iy/=5; }
+        Round_00038850((int *)&iz,q.z);
+        if(iz<0) { --iz; iz/=10; }
+        ix+=f44C; iy+=f450; iz+=f454;
+    } else {
+        Round_00038850((int *)&ix,q.x);
+        Round_00038850((int *)&iy,q.y);
+        Round_00038850((int *)&iz,q.z);
+    }
+    *ox=ix; *oy=iy; *oz=iz;
+    return 1;
 }
 
 int C_00038760::func_000392B0()

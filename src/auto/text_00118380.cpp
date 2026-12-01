@@ -21,12 +21,6 @@ extern int D_00283D1C;
 
 int func_00135C70(int a, int b, int c, int d);
 
-static __forceinline float Dot3_118380(float *a, float *b)
-{
-    float d2 = a[2] * b[2];
-    return *(volatile float *)&a[0] * b[0] + a[1] * b[1] + d2;
-}
-
 struct C_00157BF0 {
     int func_00157BF0(int a, int b);
 };
@@ -113,7 +107,19 @@ struct C_000B5950 {
 
 struct V4_118380 {
     float x, y, z, w;
+    V4_118380() {}
+    V4_118380(float x_, float y_, float z_) : x(x_), y(y_), z(z_), w(1.0f) {}
 };
+struct Work_1184E0 { V4_118380 a,b,tmp; };
+static __forceinline float Dot_1184E0(const V4_118380 &a, const V4_118380 &b)
+{
+    double z = a.z;
+    float zp = z*b.z;
+    double yp = a.y;
+    yp *= b.y;
+    float xy = b.x*a.x+yp;
+    return xy+zp;
+}
 
 int C_00118380::func_00118380(int a, int b)
 {
@@ -149,76 +155,47 @@ void C_00118380::func_00118410(int a, int b, int c)
 
 void C_00118380::func_001184E0(float dt)
 {
+    Work_1184E0 work;
+    V4_118380 &a = work.a, &b = work.b, &tmp = work.tmp;
     char *m = (char *)this;
     C_0010E2A0 *self = (C_0010E2A0 *)this;
-    struct { float x[4], w[4], v[4]; } s;
-
-    *(float *)(m + 0x894) = 0.0f;
+    *(int *)(m + 0x894) = 0;
     if (f5C8 == 0) {
-        if (*(int *)(m + 0x1178) != 0 && *(int *)(m + 0x117c) == 0 && *(int *)(m + 0x11e0) == 0) {
-            *(float *)(m + 0x894) = func_00011170(func_00011110(s.v, (float *)(m + 0x748), (float *)(m + 0x884)));
-            float *b = (float *)(m + 0x10c);
-            {
-                float *p = (float *)(*(int *)(m + 0x1e8) + 0x1a0);
-                float d2 = p[2] * b[2];
-                func_00011110(s.w, b, func_0001C5E0(s.v, *(volatile float *)&p[0] * b[0] + p[1] * b[1] + d2, p));
-            }
-            func_00104A90(s.w, s.w);
-            float *c = (float *)(m + 0x884);
-            {
-                float *p = (float *)(*(int *)(m + 0x1e8) + 0x1a0);
-                float d2 = p[2] * c[2];
-                func_00011110(s.x, c, func_0001C5E0(s.v, *(volatile float *)&c[0] * p[0] + p[1] * c[1] + d2, p));
-            }
-            func_00104A90(s.x, s.x);
-            float *xv = s.x;
-            float *wv = s.w;
-            float d2 = xv[2] * wv[2];
-            float ang = func_0014F7E0(xv[0] * wv[0] + xv[1] * wv[1] + d2);
-            if (ang > D_002756D4) {
-                ang = D_002756D0 - ang;
-            }
-            if (*(float *)(m + 0x744) > *(float *)(m + 0x8a4) && ang > *(float *)(m + 0x8a0)) {
-                self->func_0010E2A0();
-            }
+        if (*(int *)(m + 0x1178) && !*(int *)(m + 0x117c) && !*(int *)(m + 0x11e0)) {
+            *(float *)(m+0x894)=func_00011170(func_00011110((float*)&tmp,(float*)(m+0x748),(float*)(m+0x884)));
+            float *p=(float*)(*(char**)(m+0x1e8)+0x1a0);
+            float *v=(float*)(m+0x10c);
+            func_00011110((float*)&b,v,func_0001C5E0((float*)&tmp,Dot_1184E0(*(V4_118380*)p,*(V4_118380*)v),p));
+            func_00104A90((float*)&b,(float*)&b);
+            p=(float*)(*(char**)(m+0x1e8)+0x1a0);
+            v=(float*)(m+0x884);
+            func_00011110((float*)&a,v,func_0001C5E0((float*)&tmp,Dot_1184E0(*(V4_118380*)p,*(V4_118380*)v),p));
+            func_00104A90((float*)&a,(float*)&a);
+            float ang=func_0014F7E0(Dot_1184E0(a,b));
+            if(ang>D_002756D4) ang=D_002756D0-ang;
+            if(*(float*)(m+0x744)>*(float*)(m+0x8a4) && ang>*(float*)(m+0x8a0)) self->func_0010E2A0();
         }
-        if (*(int *)(m + 0x1fc0) != 0) {
-            self->func_0010E2A0();
-            *(int *)(m + 0x1fc0) = 0;
+        if(*(int*)(m+0x1fc0)) { self->func_0010E2A0(); *(int*)(m+0x1fc0)=0; }
+        if(*(int*)(m+0x468) && *(int*)(*(char**)(m+0x1f0)+0x30) && *(int*)(*(char**)(m+0x1f4)+0x2c)==*(int*)(m+0x11b4)) self->func_0010E2A0();
+        if(*(int*)(*(char**)(m+0x1f0)+0x34) && *(float*)(m+0x120)<D_00276080 && *(int*)(m+0x1134)==-1 && !*(int*)(m+0x468)) self->func_0010E2A0();
+        if(*(int*)(m+0x470)) {
+            C_000B5950 *o;
+            if(!*(int*)(m+0x480)) o=*(C_000B5950**)(m+0x218); else o=*(C_000B5950**)(m+0x214);
+            if(o->func_000B5950()) self->func_0010E2A0();
         }
-        if (*(int *)(m + 0x468) != 0 && *(int *)(*(int *)(m + 0x1f0) + 0x30) != 0 &&
-            *(int *)(*(int *)(m + 0x1f4) + 0x2c) == *(int *)(m + 0x11b4)) {
-            self->func_0010E2A0();
-        }
-        if (*(int *)(*(int *)(m + 0x1f0) + 0x34) != 0 && *(float *)(m + 0x120) < D_00276080 &&
-            *(int *)(m + 0x1134) == -1 && *(int *)(m + 0x468) == 0) {
-            self->func_0010E2A0();
-        }
-        if (*(int *)(m + 0x470) != 0) {
-            C_000B5950 *o = (C_000B5950 *)(*(int *)(m + 0x480) == 0 ? *(int *)(m + 0x218) : *(int *)(m + 0x214));
-            if (o->func_000B5950() != 0) {
-                self->func_0010E2A0();
-            }
-        }
-        if (*(int *)(m + 0x78c) != 0) {
-            self->func_0010E2A0();
-            *(int *)(m + 0x78c) = 0;
-        }
-        if (*(int *)(*(int *)(m + 0x1f0) + 0x30) != 0) {
-            D_002B920C = D_002B920C + dt;
-            if (D_002B920C >= D_002A3AAC) {
-                self->func_0010E2A0();
-                D_002B920C = 0.0f;
-            }
-        }
-        if (*(int *)(*(int *)(m + 0x1e8) + 0x50) != 0 && *(int *)(*(int *)(m + 0x1e8) + 0x54) != 0 &&
-            ((C_001091D0 *)this)->func_001091D0() != 0 && f5C8 == 0 && *(int *)(m + 0x11f4) == 0) {
-            *(V4_118380 *)(m + 0x7f4) = *(V4_118380 *)(m + 0x834);
-            *(V4_118380 *)(m + 0x804) = *(V4_118380 *)(m + 0x854);
-            *(V4_118380 *)(m + 0x814) = *(V4_118380 *)(m + 0x874);
-            *(V4_118380 *)(m + 0x884) = *(V4_118380 *)(m + 0x748);
+        if(*(int*)(m+0x78c)) {self->func_0010E2A0(); *(int*)(m+0x78c)=0;}
+        if(*(int*)(*(char**)(m+0x1f0)+0x30)) {
+            D_002B920C+=dt;
+            if(D_002B920C>=D_002A3AAC) { self->func_0010E2A0(); D_002B920C=0; }
+        } else D_002B920C=0;
+        char *p=*(char**)(m+0x1e8);
+        if(*(int*)(p+0x50) && *(int*)(p+0x54) && ((C_001091D0*)this)->func_001091D0() && !f5C8 && !f11F4) {
+            *(V4_118380*)(m+0x7f4)=*(V4_118380*)(m+0x834);
+            *(V4_118380*)(m+0x804)=*(V4_118380*)(m+0x854);
+            *(V4_118380*)(m+0x814)=*(V4_118380*)(m+0x874);
         }
     }
+    *(V4_118380*)(m+0x884)=*(V4_118380*)(m+0x748);
 }
 
 void C_00118380::func_00118840(int a)

@@ -1,6 +1,7 @@
 /* 1 function from 0x00042840 to 0x00043F00, found by Ghidra. */
 #include "common.h"
 #include <string.h>
+#include "asm_helpers.h"
 
 struct V4 {
     float x, y, z, w;
@@ -262,7 +263,10 @@ struct BmxEventEditor {
     S_Text *f558;
     char pad55c[0x564 - 0x55c];
     S_Entry *f564;
-    char pad568[0x598 - 0x568];
+    int pad568;
+    int f56c;
+    int f570;
+    char pad574[0x598 - 0x574];
     MgrD *f598;
     MgrD *f59c;
     int cnt5a0;
@@ -278,7 +282,8 @@ struct BmxEventEditor {
 int BmxEventEditor::func_00042840()
 {
     V4 position, direction, up, raw;
-    int x0=f428,z0=f430,x1=f434,z1=f43c;
+    int z1,z0,x1,x0;
+    x0=f428; x1=f434; z0=f430; z1=f43c;
     D_002EFDB8->vf7(1);
     D_002EFDB8->vf8();
     if(f47c==18) {
@@ -306,23 +311,24 @@ int BmxEventEditor::func_00042840()
         f53c->func_001A4100(1,1,0); return 0;
     }
     f44->f5C->func_00194F10(&raw);
-    raw.x=(int)raw.x/10*D_00275AEC;
-    raw.z=(int)raw.z/10*D_00275AEC;
-    if(f4a0==0) { raw.x+=D_00275548; raw.z+=D_00275548; }
+    raw.x=(int)raw.x/10*10.0f;
+    raw.z=(int)raw.z/10*10.0f;
+    if(f4a0==0) { raw.x+=5.0f; raw.z+=5.0f; }
     raw.y=f440;
     if(raw.x==D_002A14D4 && raw.y==D_002A14D8 && raw.z==D_002A14DC) {
         position.x=(float)f444; position.y=f440; position.z=(float)f448;
     } else position=raw;
     direction.x=1; direction.y=0; direction.z=0;
-    if(f51c.x==D_002A14D4 && f51c.y==D_002A14D8 && f51c.z==D_002A14DC) f51c=direction;
-    else direction=f51c;
+    V4 &savedDirection=f51c;
+    if(savedDirection.x==D_002A14D4 && savedDirection.y==D_002A14D8 && savedDirection.z==D_002A14DC) savedDirection=direction;
+    else direction=savedDirection;
     up.x=0; up.y=1; up.z=0;
     S_Entry *entry=new S_Entry;
     int k=f64->f5A4[f47c].f44+f480;
     S_Item *item=f64->GetItem(k);
     if(f4a0) {
-        if(!item->f36c) { position.x-=D_00275548; position.z-=D_00275548; f4a0=0; }
-    } else if(item->f36c) { position.x-=D_00275548; position.z-=D_00275548; f4a0=1; }
+        if(!item->f36c) { position.x-=5.0f; position.z-=5.0f; f4a0=0; }
+    } else if(item->f36c) { position.x-=5.0f; position.z-=5.0f; f4a0=1; }
     if(f564) {
         if(f48c>-1) {
             if(f564->type==0) f564->obj->func_001983A0();
@@ -333,58 +339,58 @@ int BmxEventEditor::func_00042840()
             f48c=-1; f564=0;
         } else func_0003D910(0);
     }
-    if(strncmp((const char *)&f64->f5A4[f47c],D_00276F2C,5)!=0) {
+    S_Owner *owner=f64;
+    int category=f47c;
+    S_Slot *slots=owner->f5A4;
+    if(memcmp(&slots[category],D_00276F2C,5)!=0) {
         f2cc=0;
         func_001ADCC0(D_002A5EA0,260,D_00276BB4,D_002A5870);
         func_001ADCC0(D_002A60B0,260,D_00276F58,D_002A5870);
         func_001ADCC0(D_002A4C10,260,D_00276BB4,D_002A5870);
 
-        int width=item->f358,depth=item->f35c;
+        int depth=item->f35c,width=item->f358;
+        int half;
         if(item->f36c) {
-            x0=(int)(x0+D_00275548); z0=(int)(z0+D_00275548);
-            x1=(int)(x1-D_00275548); z1=(int)(z1-D_00275548);
+            x0=(int)(x0+5.0f); z0=(int)(z0+5.0f);
+            x1=(int)(x1-5.0f); z1=(int)(z1-5.0f);
             if(width==depth) {
-                if(width>2) { float m=(width/2-1)*D_00275AEC; x0=(int)(x0+m);z0=(int)(z0+m);x1=(int)(x1-m);z1=(int)(z1-m); }
+                if(width>2) { float m=(width/2-1)*10.0f; x0=(int)(x0+m);z0=(int)(z0+m);x1=(int)(x1-m);z1=(int)(z1-m); }
             } else if(direction.x>0.9f) { if(width>2) {
-    if(width%2) { int half=(width-1)/2; z0=(int)(z0+(half)*D_00275AEC); z1=(int)(z1-(half-1)*D_00275AEC); }
-    else { float margin=(width/2-1)*D_00275AEC; z0=(int)(z0+margin); z1=(int)(z1-(width/2-1)*D_00275AEC); }
-} if(depth>2) { float m=(depth/2-1)*D_00275AEC;x0=(int)(x0+m);x1=(int)(x1-m); } }
+    if(width%2) { half=(width-1)/2; z0=(int)(z0+(half)*10.0f); z1=(int)(z1-(half-1)*10.0f); }
+    else { float margin=(width/2-1)*10.0f; z0=(int)(z0+margin); z1=(int)(z1-(width/2-1)*10.0f); }
+} if(depth>2) { float m=(depth/2-1)*10.0f;x0=(int)(x0+m);x1=(int)(x1-m); } }
             else if(direction.x<-0.9f) { if(width>2) {
-    if(width%2) { int half=(width-1)/2; z0=(int)(z0+(half-1)*D_00275AEC); z1=(int)(z1-(half)*D_00275AEC); }
-    else { float margin=(width/2-1)*D_00275AEC; z0=(int)(z0+margin); z1=(int)(z1-(width/2-1)*D_00275AEC); }
-} if(depth>2) {float m=(depth/2-1)*D_00275AEC;x0=(int)(x0+m);x1=(int)(x1-m);} }
+    if(width%2) { half=(width-1)/2; z0=(int)(z0+(half-1)*10.0f); z1=(int)(z1-(half)*10.0f); }
+    else { float margin=(width/2-1)*10.0f; z0=(int)(z0+margin); z1=(int)(z1-(width/2-1)*10.0f); }
+} if(depth>2) {float m=(depth/2-1)*10.0f;x0=(int)(x0+m);x1=(int)(x1-m);} }
             else if(direction.z>0.9f) { if(width>2) {
-    if(width%2) { int half=(width-1)/2; x0=(int)(x0+(half-1)*D_00275AEC); x1=(int)(x1-(half)*D_00275AEC); }
-    else { float margin=(width/2-1)*D_00275AEC; x0=(int)(x0+margin); x1=(int)(x1-(width/2-1)*D_00275AEC); }
-} if(depth>2) {float m=(depth/2-1)*D_00275AEC;z0=(int)(z0+m);z1=(int)(z1-m);} }
+    if(width%2) { half=(width-1)/2; x0=(int)(x0+(half-1)*10.0f); x1=(int)(x1-(half)*10.0f); }
+    else { float margin=(width/2-1)*10.0f; x0=(int)(x0+margin); x1=(int)(x1-(width/2-1)*10.0f); }
+} if(depth>2) {float m=(depth/2-1)*10.0f;z0=(int)(z0+m);z1=(int)(z1-m);} }
             else if(direction.z<-0.9f) { if(width>2) {
-    if(width%2) { int half=(width-1)/2; x0=(int)(x0+(half)*D_00275AEC); x1=(int)(x1-(half-1)*D_00275AEC); }
-    else { float margin=(width/2-1)*D_00275AEC; x0=(int)(x0+margin); x1=(int)(x1-(width/2-1)*D_00275AEC); }
-} if(depth>2) {float m=(depth/2-1)*D_00275AEC;z0=(int)(z0+m);z1=(int)(z1-m);} }
+    if(width%2) { half=(width-1)/2; x0=(int)(x0+(half)*10.0f); x1=(int)(x1-(half-1)*10.0f); }
+    else { float margin=(width/2-1)*10.0f; x0=(int)(x0+margin); x1=(int)(x1-(width/2-1)*10.0f); }
+} if(depth>2) {float m=(depth/2-1)*10.0f;z0=(int)(z0+m);z1=(int)(z1-m);} }
         } else {
-            if(width==depth) { if(width>2) {float m=((width-1)/2)*D_00275AEC;x0=(int)(x0+m);x1=(int)(x1-m);z0=(int)(z0+m);z1=(int)(z1-m);} }
-            else if(direction.x>0.9f) {  if(width%2) {float m=((width-1)/2)*D_00275AEC; z0=(int)(z0+m);z1=(int)(z1-m);}
-else { int half=width/2; z0=(int)(z0+(half-0)*D_00275AEC); z1=(int)(z1-(half-1)*D_00275AEC); }  if(depth>2) { if(depth%2) {float m=((depth-1)/2)*D_00275AEC; x0=(int)(x0+m);x1=(int)(x1-m);}
-else { int half=depth/2; x0=(int)(x0+(half-0)*D_00275AEC); x1=(int)(x1-(half-1)*D_00275AEC); } } }
-            else if(direction.x<-0.9f) {  if(width%2) {float m=((width-1)/2)*D_00275AEC; z0=(int)(z0+m);z1=(int)(z1+m);}
-else { int half=width/2; z0=(int)(z0+(half-1)*D_00275AEC); z1=(int)(z1-(half-0)*D_00275AEC); }  if(depth>2) { if(depth%2) {float m=((depth-1)/2)*D_00275AEC; x0=(int)(x0+m);x1=(int)(x1-m);}
-else { int half=depth/2; x0=(int)(x0+(half-1)*D_00275AEC); x1=(int)(x1-(half-0)*D_00275AEC); } } }
-            else if(direction.z>0.9f) {  if(width%2) {float m=((width-1)/2)*D_00275AEC; x0=(int)(x0+m);x1=(int)(x1-m);}
-else { int half=width/2; x0=(int)(x0+(half-1)*D_00275AEC); x1=(int)(x1-(half-0)*D_00275AEC); }  if(depth>2) { if(depth%2) {float m=((depth-1)/2)*D_00275AEC; z0=(int)(z0+m);z1=(int)(z1-m);}
-else { int half=depth/2; z0=(int)(z0+(half-0)*D_00275AEC); z1=(int)(z1-(half-1)*D_00275AEC); } } }
-            else if(direction.z<-0.9f) {  if(width%2) {float m=((width-1)/2)*D_00275AEC; x0=(int)(x0+m);x1=(int)(x1-m);}
-else { int half=width/2; x0=(int)(x0+(half-0)*D_00275AEC); x1=(int)(x1-(half-1)*D_00275AEC); }  if(depth>2) { if(depth%2) {float m=((depth-1)/2)*D_00275AEC; z0=(int)(z0+m);z1=(int)(z1-m);}
-else { int half=depth/2; z0=(int)(z0+(half-1)*D_00275AEC); z1=(int)(z1-(half-0)*D_00275AEC); } } }
+            if(width==depth) { if(width>2) {float m=((width-1)/2)*10.0f;x0=(int)(x0+m);x1=(int)(x1-m);z0=(int)(z0+m);z1=(int)(z1-m);} }
+            else if(direction.x>0.9f) {  if(width%2) {float m=((width-1)/2)*10.0f; z0=(int)(z0+m);z1=(int)(z1-m);}
+else { half=width/2; z0=(int)(z0+(half-0)*10.0f); z1=(int)(z1-(half-1)*10.0f); }  if(depth>2) { if(depth%2==0) { half=depth/2; x0=(int)(x0+(half-0)*10.0f); x1=(int)(x1-(half-1)*10.0f); } else {float m=((depth-1)/2)*10.0f; x0=(int)(x0+m);x1=(int)(x1-m);} } }
+            else if(direction.x<-0.9f) {  if(width%2) {float m=((width-1)/2)*10.0f; z0=(int)(z0+m);z1=(int)(z1+m);}
+else { half=width/2; z0=(int)(z0+(half-1)*10.0f); z1=(int)(z1-(half-0)*10.0f); }  if(depth>2) { if(depth%2==0) { half=depth/2; x0=(int)(x0+(half-1)*10.0f); x1=(int)(x1-(half-0)*10.0f); } else {float m=((depth-1)/2)*10.0f; x0=(int)(x0+m);x1=(int)(x1-m);} } }
+            else if(direction.z>0.9f) {  if(width%2) {float m=((width-1)/2)*10.0f; x0=(int)(x0+m);x1=(int)(x1-m);}
+else { half=width/2; x0=(int)(x0+(half-1)*10.0f); x1=(int)(x1-(half-0)*10.0f); }  if(depth>2) { if(depth%2==0) { half=depth/2; z0=(int)(z0+(half-0)*10.0f); z1=(int)(z1-(half-1)*10.0f); } else {float m=((depth-1)/2)*10.0f; z0=(int)(z0+m);z1=(int)(z1-m);} } }
+            else if(direction.z<-0.9f) {  if(width%2) {float m=((width-1)/2)*10.0f; x0=(int)(x0+m);x1=(int)(x1-m);}
+else { half=width/2; x0=(int)(x0+(half-0)*10.0f); x1=(int)(x1-(half-1)*10.0f); }  if(depth>2) { if(depth%2==0) { half=depth/2; z0=(int)(z0+(half-1)*10.0f); z1=(int)(z1-(half-0)*10.0f); } else {float m=((depth-1)/2)*10.0f; z0=(int)(z0+m);z1=(int)(z1-m);} } }
         }
         if(position.x<x0)position.x=(float)x0;
         if(position.x>x1)position.x=(float)x1;
         if(position.z<z0)position.z=(float)z0;
         if(position.z>z1)position.z=(float)z1;
         S_Obj *object=(S_Obj *)func_001E8A44(0x1e0);
-        if(object) object=object->func_00143580(1);
-        if(!object->v35((const char *)item,0,1)) { object->v0(1); func_001E891B(entry); f564=0; return 0; }
-        int n=(int)strlen((const char *)item); if(n>127)n=127;
-        func_001E8920((char *)object+0x28,(const char *)item,n); ((char *)object)[0x28+n]=0;
+        object=object ? object->func_00143580(1) : 0;
+        if(object->v35((const char *)item,0,1)) {
+        { int n=(int)strlen((const char *)item); int limit=127; n=AsmMinI(limit,n);
+        func_001E8920((char *)object+0x28,(const char *)item,n); ((char *)object)[0x28+n]=0; }
         object->func_00199600(position);
         object->func_00198F50(&direction,&up,1,0,0);
         object->func_0019ABA0(**(int **)((char *)f64+0x4a8),2);
@@ -392,19 +398,19 @@ else { int half=depth/2; z0=(int)(z0+(half-1)*D_00275AEC); z1=(int)(z1-(half-0)*
         entry->type=0; entry->obj=object; entry->pad10=0;entry->objC=0;entry->pad4=0;entry->pad14=0;entry->pad18=0;
         f564=entry;
         int height=func_0003A990(position,direction);
-        if(height>=0) {position.y=height*D_00275548+f440;entry->obj->func_00199600(position);}
+        if(height>=0) {position.y=height*5.0f+f440;entry->obj->func_00199600(position);}
         f564=0;
         const char *child=(const char *)item+0xff;
         if(strlen(child)) {
-            V4 childPos=position;
-            childPos.x+=*(float *)((char *)item+0x300);
-            childPos.y+=*(float *)((char *)item+0x304);
-            childPos.z+=*(float *)((char *)item+0x308);
+            V4 childPos;
+            childPos.x=position.x+*(float *)((char *)item+0x300);
+            childPos.y=position.y+*(float *)((char *)item+0x304);
+            childPos.z=position.z+*(float *)((char *)item+0x308);
             S_Obj *childObject=(S_Obj *)func_001E8A44(0x1e0);
-        if(childObject) childObject=childObject->func_00143580(1);
-        if(!childObject->v35(child,0,1)) { childObject->v0(1); func_001E891B(entry); f564=0; return 0; }
-        int n=(int)strlen(child); if(n>127)n=127;
-        func_001E8920((char *)childObject+0x28,child,n); ((char *)childObject)[0x28+n]=0;
+        childObject=childObject ? childObject->func_00143580(1) : 0;
+        if(childObject->v35(child,0,1)) {
+        { int n=(int)strlen(child); int limit=127; n=AsmMinI(limit,n);
+        func_001E8920((char *)childObject+0x28,child,n); ((char *)childObject)[0x28+n]=0; }
         childObject->func_00199600(childPos);
         childObject->func_00198F50(&direction,&up,1,0,0);
         childObject->func_0019ABA0(**(int **)((char *)f64+0x4a8),2);
@@ -412,6 +418,7 @@ else { int half=depth/2; z0=(int)(z0+(half-1)*D_00275AEC); z1=(int)(z1-(half-0)*
             entry->type=3;entry->objC=childObject;
             childObject->func_0019AC50();
             func_00035C10(childObject,1,child,&childPos,&direction,&up,1,0);
+        } else { childObject->v0(1); object->v0(1); func_001E891B(entry); f564=0; return (int)f564; }
         }
         const char *third=(const char *)item+0x1fe;
         if(strlen(third)) {
@@ -429,14 +436,15 @@ else { int half=depth/2; z0=(int)(z0+(half-1)*D_00275AEC); z1=(int)(z1-(half-0)*
             func_001ADCC0(description,260,D_00276F0C,D_002A5EA0,name);
             func_00035E80(object,description,entry);
         }
+        } else { object->v0(1); func_001E891B(entry); f564=0; return (int)f564; }
     } else {
         f2cc=1;
         S_Obj *object=(S_Obj *)func_001E8A44(0x1e0);
-        if(object) object=object->func_00143580(1);
+        object=object ? object->func_00143580(1) : 0;
         S_Obj *trigger=0;
-        if(!object->v35((const char *)item,0,1)) { object->v0(1);func_001E891B(entry);f564=0;return 0; }
-        int n=(int)strlen((const char *)item);if(n>127)n=127;
-        func_001E8920((char *)object+0x28,item,n); ((char *)object)[0x28+n]=0;
+        if(object->v35((const char *)item,0,1)) {
+        { int n=(int)strlen((const char *)item); int limit=127; n=AsmMinI(limit,n);
+        func_001E8920((char *)object+0x28,item,n); ((char *)object)[0x28+n]=0; }
         object->func_00199600(position);
         object->func_00198F50(&direction,&up,1,0,0);
         *((unsigned char *)object+0x1a3)&=0xf7;
@@ -444,12 +452,10 @@ else { int half=depth/2; z0=(int)(z0+(half-1)*D_00275AEC); z1=(int)(z1-(half-0)*
         (**(S_List ***)((char *)f64+0x3a8))->func_001577A0(object,0);
         entry->obj=object;
         trigger=(S_Obj *)func_001E8A44(0x2f0);
-        if(trigger) trigger=trigger->func_001BB680(1);
-        position.y+=D_00275548;
+        trigger=trigger ? trigger->func_001BB680(1) : 0;
+        position.y+=5.0f;
         V4 *triggerPosition=(V4 *)((char *)item+0x348);
-        if(!trigger->func_001BC040(position,*triggerPosition,direction,up,0,0,100,0)) {
-            object->v0(1); if(trigger)trigger->v0(1);func_001E891B(entry);f564=0;return 0;
-        }
+        if(trigger->func_001BC040(position,*triggerPosition,direction,up,0,0,100,0)) {
         trigger->func_001BBAE0(**(int **)((char *)f64+0x4ac));
         ((S_List *)f64)->func_001577A0(trigger,-1);
         *(V4 *)((char *)this+0x4bc)=*triggerPosition;
@@ -463,6 +469,8 @@ else { int half=depth/2; z0=(int)(z0+(half-1)*D_00275AEC); z1=(int)(z1-(half-0)*
             (*(S_Text **)((char *)this+0x554))->func_0008A970();
             *(int *)((char *)this+0x474)=7;
         }
+        } else { object->v0(1); if(trigger)trigger->v0(1);func_001E891B(entry);f564=0;return (int)f564; }
+        } else { object->v0(1);func_001E891B(entry);f564=0;return (int)f564; }
     }
     f564=entry;
     if(f564->type==0) f564->obj->func_001824E0(0,0,0x40000000);

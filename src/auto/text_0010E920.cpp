@@ -22,13 +22,19 @@ struct Vec_0010E920 {
     __forceinline void SetOther() { x = D_002A3A5C; y = D_002A3A60; z = D_002A3A64; w = D_002A3A68; }
 };
 
+struct Pair_0010E920 { Vec_0010E920 a, b; int state; __forceinline void Clear() { a.Clear(); b.Clear(); } };
+
 struct BmxVehicle {
-    int f[0x813];
+    int f[0x834];
     BmxVehicle(int param_1);
+    void func_0002B1C0(int param_1);
+    void func_00108F50();
+    void func_00108FF0();
 };
 
 
-#pragma optimize("y", off)
+extern "C" void *memcpy(void *, const void *, unsigned int);
+#pragma optimize("y", on)
 void *C_0010E920::func_0010E920(int param_1)
 {
     extern int D_00282AE4;
@@ -41,7 +47,7 @@ void *C_0010E920::func_0010E920(int param_1)
     extern int D_002A3A64;
     extern int D_002A3A68;
     int func_001E8A44(...);
-    volatile int *p = (int *)this;
+    int *p = (int *)this;
     int *q;
     int *puVar2;
     int *puVar4;
@@ -56,10 +62,7 @@ void *C_0010E920::func_0010E920(int param_1)
     ((Vec_0010E920 *)(p + 0x201))->Clear();
     ((Vec_0010E920 *)(p + 0x205))->Clear();
     ((Vec_0010E920 *)(p + 0x209))->Clear();
-    p[0x20f] = 0;
-    p[0x20e] = 0;
-    p[0x20d] = 0;
-    p[0x210] = 0x3f800000;
+    ((Vec_0010E920 *)(p + 0x20d))->Clear();
     ((Vec_0010E920 *)(p + 0x211))->Clear();
     ((Vec_0010E920 *)(p + 0x215))->Clear();
     q = (int *)p + 0x20d;
@@ -67,21 +70,8 @@ void *C_0010E920::func_0010E920(int param_1)
     ((Vec_0010E920 *)(p + 0x21d))->Clear();
     puVar4 = (int *)p + 0x4ab;
     ((Vec_0010E920 *)(p + 0x221))->Clear();
-    puVar2 = (int *)p + 0x4b0;
-    iVar3 = 0x14;
-    do {
-        puVar2[-3] = 0;
-        puVar2[-4] = 0;
-        *puVar4 = 0;
-        puVar2[-2] = 0x3f800000;
-        puVar2[1] = 0;
-        *puVar2 = 0;
-        puVar2[-1] = 0;
-        puVar2[2] = 0x3f800000;
-        puVar4 = puVar4 + 9;
-        puVar2 = puVar2 + 9;
-        iVar3 = iVar3 - 1;
-    } while (iVar3 != 0);
+    Pair_0010E920 *pair = (Pair_0010E920 *)puVar4;
+    for (int n = 20; n != 0; --n, ++pair) pair->Clear();
     ((Vec_0010E920 *)(p + 0x7eb))->Clear();
     ((Vec_0010E920 *)(p + 0x800))->Clear();
     ((Vec_0010E920 *)(p + 0x80a))->Clear();
@@ -192,13 +182,13 @@ void *C_0010E920::func_0010E920(int param_1)
     p[0x465] = 0;
     p[0x28a] = -1;
     p[0x28b] = -1;
-    ((Vec_0010E920 *)(p + 0x1fd))->Set();
-    ((Vec_0010E920 *)(p + 0x201))->Set();
+    *(Vec_0010E920 *)(p + 0x1fd) = *(const Vec_0010E920 *)&D_002A3A3C;
+    *(Vec_0010E920 *)(p + 0x201) = *(const Vec_0010E920 *)&D_002A3A3C;
     p[0x205] = D_002A3A5C;
     p[0x206] = D_002A3A60;
     p[0x207] = D_002A3A64;
     p[0x208] = D_002A3A68;
-    ((Vec_0010E920 *)q)->Set();
+    *(Vec_0010E920 *)q = *(const Vec_0010E920 *)&D_002A3A3C;
     p[0x12d] = 0;
     p[0x493] = 0;
     p[0x494] = 0;
@@ -246,15 +236,15 @@ void *C_0010E920::func_0010E920(int param_1)
     p[0x489] = 0;
     p[0x48a] = 0;
     p[0x48b] = 0;
-    ((Vec_0010E920 *)q)->Set();
-    ((Vec_0010E920 *)(p + 0x211))->Set();
-    ((Vec_0010E920 *)(p + 0x215))->Set();
-    ((Vec_0010E920 *)(p + 0x219))->Set();
+    *(Vec_0010E920 *)q = *(const Vec_0010E920 *)&D_002A3A3C;
+    *(Vec_0010E920 *)(p + 0x211) = *(const Vec_0010E920 *)&D_002A3A3C;
+    *(Vec_0010E920 *)(p + 0x215) = *(const Vec_0010E920 *)&D_002A3A3C;
+    *(Vec_0010E920 *)(p + 0x219) = *(const Vec_0010E920 *)&D_002A3A3C;
     p[0x21d] = D_002A3A5C;
     p[0x21e] = D_002A3A60;
     p[0x21f] = D_002A3A64;
     p[0x220] = D_002A3A68;
-    ((Vec_0010E920 *)(p + 0x221))->Set();
+    *(Vec_0010E920 *)(p + 0x221) = *(const Vec_0010E920 *)&D_002A3A3C;
     p[0x595] = 0x3f800000;
     p[0x7e2] = 0;
     p[0x813] = 0;
@@ -325,8 +315,8 @@ void *C_0010E920::func_0010E920(int param_1)
     iVar3 = 0x14;
     puVar2 = (int *)p + 0x4af;
     do {
-        ((Vec_0010E920 *)(puVar2 - 4))->Set();
-        ((Vec_0010E920 *)puVar2)->SetOther();
+        *(Vec_0010E920 *)(puVar2 - 4) = *(const Vec_0010E920 *)&D_002A3A3C;
+        *(Vec_0010E920 *)puVar2 = *(const Vec_0010E920 *)&D_002A3A5C;
         puVar2[4] = 0;
         iVar3 = iVar3 - 1;
         puVar2 = puVar2 + 9;

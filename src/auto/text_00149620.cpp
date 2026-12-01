@@ -14,8 +14,17 @@ void *func_001E8AA5(unsigned int size);
 extern int D_002A74D0;
 extern float D_00275460;
 extern int D_0020C6DC;
-extern int D_0020C720;
+extern volatile int D_0020C720[128];
 extern int D_0020C920;
+static __forceinline unsigned int SetTextureStates_149ED0(volatile int *state, int stage)
+{
+    state[-4]=1; state[0]=1; state[5]=0;
+    state[-16]=3; state[-15]=3; state[-9]=0;
+    state[-11]=1; state[-12]=2; state[-13]=2;
+    state[-7]=0; state[-6]=0; state[-5]=0;
+    return (1U << stage) | 0xc00U;
+}
+
 
 struct S_149ED0_Slot6C { void func_0014A650(void *p); };
 struct S_149ED0_Slot70 { void func_00142D00(void *p); };
@@ -31,8 +40,8 @@ struct V_149ED0 {
     int f4;
     int f8;
     int fC;
-    int f10;
-    int f14;
+    float f10;
+    float f14;
 };
 
 struct C_0013B210 {
@@ -265,8 +274,8 @@ int C_0014A3A0::func_00149ED0(int param_1, int param_2)
     V_149ED0 vtx2;
     int i;
     unsigned int *p;
-    float f1;
-    float f2;
+    double f1;
+    double f2;
 
     if (D_002A74D0 != 0) {
         func_001FFB30(&vtx2);
@@ -318,53 +327,45 @@ int C_0014A3A0::func_00149ED0(int param_1, int param_2)
         func_001FEE00(0, (void *)unkDC, 0x20);
     }
 
-    for (i = 0; i < 4; i++) {
-        (&D_0020C720)[i * 0x20 - 0x10] = 3;
-        (&D_0020C720)[i * 0x20 - 0xf] = 3;
-        (&D_0020C720)[i * 0x20 - 0xd] = 2;
-        (&D_0020C720)[i * 0x20 - 0xc] = 2;
-        (&D_0020C720)[i * 0x20 - 0xb] = 1;
-        (&D_0020C720)[i * 0x20 - 9] = 0;
-        (&D_0020C720)[i * 0x20 - 7] = 0;
-        (&D_0020C720)[i * 0x20 - 6] = 0;
-        (&D_0020C720)[i * 0x20 - 5] = 0;
-        (&D_0020C720)[i * 0x20 - 4] = 1;
-        (&D_0020C720)[i * 0x20] = 1;
-        (&D_0020C720)[i * 0x20 + 5] = 0;
-        D_0020C6DC |= (1 << i) | 0xc00;
+    unsigned int dirty = D_0020C6DC;
+    {
+        volatile int *state=D_0020C720;
+        for(i=0;(int)state<(int)(D_0020C720+128);i++,state+=32) {
+            dirty |= SetTextureStates_149ED0(state,i);
+        }
     }
+    D_0020C6DC=dirty;
 
     if (param_1 == -1)
         param_1 = unk58;
     if (param_1 > unk58)
         param_1 = unk58;
 
-    {
+    i=0;
+    if(param_1>0) do {
         V_149ED0 vtx;
-        for (i = 0; i < param_1; i++) {
-            vtx.f0 = 0;
-            vtx.f4 = 0;
-            vtx.f8 = unk9C[i];
-            vtx.fC = unkBC[i];
-            vtx.f10 = 0;
-            vtx.f14 = 0x3f800000;
-            func_001FF940(unk28[i], 0);
-            func_00200230(&vtx);
-            func_001FF4E0(0, 0, 0xf0, 0xfff020f0, 1.0f, 0);
-            if (i == 0) {
-                func_00200390(0, unk48);
-                func_00200390(1, unk48);
-                func_00200390(2, unk48);
-                func_00200390(3, unk48);
-            } else {
-                func_00200390(0, unk8[i - 1]);
-                func_00200390(1, unk8[i - 1]);
-                func_00200390(2, unk8[i - 1]);
-                func_00200390(3, unk8[i - 1]);
-            }
-            func_00200A90(8, 0, 4);
+        vtx.f0 = 0;
+        vtx.f4 = 0;
+        vtx.f8 = unk9C[i];
+        vtx.fC = unkBC[i];
+        vtx.f10 = 0.0f;
+        vtx.f14 = 1.0f;
+        func_001FF940(unk28[i], 0);
+        func_00200230(&vtx);
+        func_001FF4E0(0, 0, 0xf0, 0xfff020f0, 1.0f, 0);
+        if (i == 0) {
+            func_00200390(0, unk48);
+            func_00200390(1, unk48);
+            func_00200390(2, unk48);
+            func_00200390(3, unk48);
+        } else {
+            func_00200390(0, unk8[i - 1]);
+            func_00200390(1, unk8[i - 1]);
+            func_00200390(2, unk8[i - 1]);
+            func_00200390(3, unk8[i - 1]);
         }
-    }
+        func_00200A90(8, 0, 4);
+    } while(++i<param_1);
 
     if (D_002A74D0 != 0) {
         func_001FF940(h1, h2);

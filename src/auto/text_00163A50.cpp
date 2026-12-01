@@ -121,8 +121,8 @@ struct C_00163A50 {
     void *func_00163A50(void *a, void *b);
     void func_00162A80(void *p);
     S_00163DC0_Res *func_00162B20(const char *name, int a);
-    LoadResult func_00163780(const char *path, S_00163DC0_Res *res);
-    LoadResult func_00162FB0(S_00163A50_Arg *a1, const char *path, S_00163DC0_Res *res);
+    void *func_00163780(const char *path, S_00163DC0_Res *res);
+    void *func_00162FB0(S_00163A50_Arg *a1, const char *path, S_00163DC0_Res *res);
     void func_00162B70(const char *path, S_00163DC0_Res *res);
     void *func_00163DC0(C_00163DC0_Parser *parser, const char *section, const char *prefix);
 };
@@ -232,7 +232,6 @@ void *C_00163A50::func_00163A50(void *a, void *b)
     S_00163A50_Arg *a1 = (S_00163A50_Arg *)a;
     const char *section = (const char *)b;
     int val;
-    int z;
     char str[0x40];
     char path[0x104];
     char name[0x104];
@@ -256,9 +255,8 @@ void *C_00163A50::func_00163A50(void *a, void *b)
     path[0] = 0;
     strcat(path, a1->f190);
     strcat(path, file);
-    z = 0;
-    a1->f8->func_00168C20(D_00287DA8, z, &res->f34);
-    a1->f8->func_00168C20(D_00287DA0, z, &val);
+    a1->f8->func_00168C20(D_00287DA8, 0, &res->f34);
+    a1->f8->func_00168C20(D_00287DA0, 0, &val);
     res->f24.b0 = val;
     a1->f8->func_00168C20(D_002764D8, 0xf, &res->f30);
     a1->f8->func_00168C20(D_00287D8C, a1->f20, &val);
@@ -267,11 +265,9 @@ void *C_00163A50::func_00163A50(void *a, void *b)
     res->f24.b2 = val;
     if (a1->f8->func_00168550(D_00287D68, str, -1)) {
         if (func_001EA426(str, D_00287D5C) == 0) {
-            res->f28 = z;
+            res->f28 = 0;
         } else if (func_001EA426(str, D_00287D50) == 0) {
-            z = 1;
             res->f28 = 1;
-            z = 0;
         } else {
             res->f28 = a1->f28;
         }
@@ -280,7 +276,7 @@ void *C_00163A50::func_00163A50(void *a, void *b)
     }
     if (a1->f8->func_00168550(D_00287D40, str, -1)) {
         if (func_001EA426(str, D_00287D38) == 0) {
-            res->f2C = z;
+            res->f2C = 0;
         } else if (func_001EA426(str, D_00287D30) == 0) {
             res->f2C = 1;
         } else {
@@ -290,12 +286,13 @@ void *C_00163A50::func_00163A50(void *a, void *b)
         res->f2C = a1->f2C;
     }
     func_00030F30(path, D_00287D28);
-    if (func_00163780(path, res) != z) goto loaded;
-    func_00030F30(path, D_00287D20);
-    if (func_00162FB0(a1, path, res) == z) goto loaded;
-    func_00030F30(path, D_00287D28);
-    func_00162B70(path, res);
-loaded:
+    if (func_00163780(path, res) == 0) {
+        func_00030F30(path, D_00287D20);
+        if (func_00162FB0(a1, path, res) != 0) {
+            func_00030F30(path, D_00287D28);
+            func_00162B70(path, res);
+        }
+    }
     if (a1->f8->func_00168C50(D_00287D10, 0, &res->f3C) == 0) {
         float t = res->f38;
         t *= D_00278C48;
@@ -608,16 +605,22 @@ void C_00164820::func_00164820(int a0) {
     unk34 = 0;
 }
 
-void C_00164650::func_00164840(S_00164650_Scale *scale, float time, int rescale) {
-float ratio;
-if(rescale != 0) { float r=f34/f18->f38; ratio=r*scale->f38; }
-if(time != D_00275544) {
-f44=time; f3c=time+f34; f38=f34; f40=f34;
-f1c=*(S_00164650_Scale **)&time;
-if(f1c==0 || f30!=0) { f1c=0; func_00164770(); }
-f30=1;
-} else f30=0;
-f10=0; f18=scale; f34=0;
-if(rescale!=0) f34=ratio;
+void C_00164650::func_00164840(S_00164650_Scale *scale, float time, int rescale)
+{
+  float ratio;
+  if (rescale != 0) { ratio = (f34 / f18->f38) * scale->f38; }
+  if (time != 0.0f) {
+    *((volatile float *)&f44) = time;
+    S_00164650_Scale *oldScale = *((S_00164650_Scale * volatile *)&f18);
+    f3c = time + f34;
+    *((volatile float *)&f40) = f34;
+    *((volatile float *)&f38) = f34;
+    f1c = oldScale;
+    if (f1c == 0 || f30 != 0) { f1c = 0; func_00164770(); }
+    f30 = 1;
+  } else { f30 = 0; }
+  if (rescale) { f34 = 0; f18 = scale; f10 = 0; }
+  else { f34 = 0; f18 = scale; f10 = 0; }
+  if (rescale != 0) f34 = ratio;
 }
 

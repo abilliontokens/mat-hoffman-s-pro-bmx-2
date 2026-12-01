@@ -1,6 +1,10 @@
 /* 13 functions from 0x00168F40 to 0x00169E10, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+struct ParseBuffers_169710 {
+    char line[0x400];
+    char clean[0x400];
+};
 extern "C" unsigned int strlen(const char *s);
 #pragma intrinsic(strlen)
 extern "C" char *strcpy(char *dst, const char *src);
@@ -405,121 +409,104 @@ int C_00168F40::func_00169490(int name, int flag)
     return 1;
 }
 
-int C_00168F40::func_00169710(char * volatile name)
+int C_00168F40::func_00169710(char *name)
 {
-    C_00168F40 * volatile self = this;
     C_00168F40 *q;
-    struct {
-        int tmp;
-        volatile int lim;
-        volatile int res;
-        volatile int len;
-    } t;
+    int tmp;
     int idx;
-    int n;
     int count;
     int i;
     int k;
     int r;
     int L;
-    char line[0x400];
-    char clean[0x400];
+    ParseBuffers_169710 buffers;
 
-    if (((volatile C_00168F40 *)this)->f8 == 0) {
+    if (f8 == 0) {
         return 0;
     }
     if (fC != 0) {
         D_002BEAAC->func_0013AF80(f0);
     }
-    q = self;
+    q = this;
     idx = q->func_00168300((int)name);
     if (idx == -1) {
         return 0;
     }
-    q = self;
+    q = this;
     if (q->f4 != 0) {
         int off;
         unsigned size;
 
-        t.len = strlen(name);
-        t.lim = 0x3ff;
-        r = t.lim;
-        L = t.len;
-        if (r > L) {
-            r = L;
-        }
-        t.res = r;
-        n = t.res;
-        func_001E8920(self->pad24, name, n);
-        self->pad24[n] = 0;
-        q = self;
+        int len = strlen(name);
+        int limit = 0x3ff;
+        int n = AsmMinI(limit, len);
+        func_001E8920(this->pad24, name, n);
+        this->pad24[n] = 0;
+        q = this;
         off = q->f4B8[idx].offset;
-        size = q->f4B8[idx].unk4;
+        size = ((S_00168F40_Index *)((char *)q->f4B8 + idx * 8))->unk4;
         if (q->f4C0 != 0) {
             if (q->f4C4 < size) {
                 ((volatile C_00168F40 *)q)->f4C4 = size;
-                q = self;
-                q->f4C0 = func_001E83E8(q->f4C0, q->f4C4);
+                q = this;
+                this->f4C0 = func_001E83E8(q->f4C0, q->f4C4);
             }
         } else {
             ((volatile C_00168F40 *)q)->f4C4 = size;
-            q = self;
-            q->f4C0 = func_001E8AA5(q->f4C4);
+            q = this;
+            this->f4C0 = func_001E8AA5(q->f4C4);
         }
-        q = self;
+        q = this;
         D_002BEAAC->func_0013AFF0(q->f0, off, 0);
-        t.tmp = 0;
-        q = self;
-        D_002BEAAC->func_0013C8A0(q->f0, &t.tmp, 4, 1);
-        self->f1C = t.tmp;
-        q = self;
+        tmp = 0;
+        q = this;
+        D_002BEAAC->func_0013C8A0(q->f0, &tmp, 4, 1);
+        this->f1C = tmp;
+        q = this;
         D_002BEAAC->func_0013C8A0(q->f0, q->f4C0, q->f4C4, 1);
-        return 1;
+        goto done;
     }
+    {
     D_002BEAAC->func_0013AFF0(q->f0, q->f18[idx].offset, 0);
-    q = self;
+    q = this;
     if (q->f20 != 0) {
         q->func_001684B0();
     }
-    q = self;
+    q = this;
     count = q->f18[idx].size;
-    t.len = strlen(name);
-    t.lim = 0x3ff;
-    r = t.lim;
-    L = t.len;
-    if (r > L) {
-        r = L;
-    }
-    t.res = r;
-    n = t.res;
-    func_001E8920(self->pad24, name, n);
-    self->pad24[n] = 0;
-    q = self;
+    int len = strlen(name);
+        int limit = 0x3ff;
+        int n = AsmMinI(limit, len);
+    func_001E8920(this->pad24, name, n);
+    this->pad24[n] = 0;
+    q = this;
     for (i = 0; i < count; i++) {
-        D_002BEAAC->func_0013C6E0(q->f0, line, 0x400);
-        q = self;
-        q->func_001690D0(line, clean);
-        if (clean[0] != 0 && clean[0] != ';') {
+        D_002BEAAC->func_0013C6E0(q->f0, buffers.line, 0x400);
+        q = this;
+        q->func_001690D0(buffers.line, buffers.clean);
+        if (buffers.clean[0] != 0 && buffers.clean[0] != ';') {
             q->f1C++;
-            q = self;
+            q = this;
         }
     }
     D_002BEAAC->func_0013AFF0(q->f0, q->f18[idx].offset, 0);
-    q = self;
+    q = this;
     q->func_001684F0(q->f1C);
-    q = self;
+    q = this;
     k = 0;
     for (i = 0; i < count; i++) {
-        D_002BEAAC->func_0013C6E0(q->f0, line, 0x400);
-        q = self;
-        q->func_001690D0(line, clean);
-        if (clean[0] != 0 && clean[0] != ';') {
-            strcpy((char *)q->f20[k], clean);
+        D_002BEAAC->func_0013C6E0(q->f0, buffers.line, 0x400);
+        q = this;
+        q->func_001690D0(buffers.line, buffers.clean);
+        if (buffers.clean[0] != 0 && buffers.clean[0] != ';') {
+            strcpy((char *)q->f20[k], buffers.clean);
             k++;
-            q = self;
+            q = this;
         }
     }
     q->f424 = 0;
+    }
+done:
     return 1;
 }
 
@@ -634,3 +621,4 @@ void ParticleEmitter::func_00169DE0(void)
     }
     ((C_00157660 *)this)->func_00157660();
 }
+

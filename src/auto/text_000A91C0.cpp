@@ -1,6 +1,8 @@
 /* 6 functions from 0x000A91C0 to 0x000A9ED0, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+#include <string.h>
+#pragma intrinsic(strlen)
 extern int D_0027C51C;
 extern char D_0027C504[], D_0027C4EC[], D_0027C4DC[], D_002764F0[], D_0027C4D0[];
 extern char D_0027C4BC[], D_0027C4AC[], D_0027C49C[], D_0027C494[], D_0027C488[];
@@ -13,6 +15,8 @@ struct S_A91C0_Reader {
     void func_00168C50(const char *key, float def, float *dst);
 };
 struct V4_A91C0 { float x, y, z, w; };
+struct Locals_A91C0 { int nCycles, nColors; float duration; int end, count, i; };
+struct Count_A91C0 { int end, count; };
 extern "C" int func_001ADCC0(char *buf, int size, const char *fmt, ...);
 extern "C" char *func_001E8920(char *dst, const char *src, unsigned int n);
 void *func_001E8A44(int size);
@@ -166,24 +170,15 @@ extern "C" char *func_001E8AC0(char *, int);
 extern "C" void *memset(void *, int, unsigned int);
 void func_0014FF00(const char *, int, int, char *, int);
 extern "C" V4_A91C0 *func_00182980(void *a, void *b);
-void C_000A9820::func_000A91C0(S_A91C0_Reader * volatile stream)
+#pragma optimize("a", on)
+void C_000A9820::func_000A91C0(S_A91C0_Reader *stream)
 {
     V4_A91C0 t;
-    char tmp[0x10];
-    char name[0x104];
-    char sect[0x104];
-    char key[0x104];
-    char val[0x104];
-    int nColors;
-    int nCycles;
+    char name[0x104], sect[0x104], key[0x104], val[0x104];
+    int nColors, nCycles;
     float duration;
-    int end;
-    int count;
-    int i;
-    int start;
-    int k;
-    int len;
-
+    int end, count, i, start, k, len;
+    int limit;
     if (stream->func_00169710(D_0027C504) != 0) {
         stream->func_00168C20(D_0027C4EC, 0, &count);
         if (count > 0) {
@@ -192,26 +187,30 @@ void C_000A9820::func_000A91C0(S_A91C0_Reader * volatile stream)
                 this->num = count + start;
                 end = this->num;
                 this->objs = (CCObj **)func_001E83E8(this->objs, end * 4);
+                limit = end;
             } else {
-                start = 0;
                 this->num = count;
                 end = this->num;
-                this->objs = (CCObj **)func_001E8A44(end * 4);
+                start = 0;
+                CCObj **items = (CCObj **)func_001E8A44(end * 4);
+                limit = *(volatile int *)&end;
+                this->objs = items;
             }
-            for (i = start; i < end; i++) {
+            i = start;
+            if (i < limit) do {
                 func_001ADCC0(sect, 0x104, D_0027C4DC, i - start + 1);
                 if (stream->func_00169710(sect) != 0) {
                     stream->func_00168BE0(D_0027C4D0, D_002764F0, name, -1);
                     stream->func_00168C20(D_0027C4BC, 1, &nColors);
                     this->objs[i] = (CCObj *)func_001E8A44(0x12c);
-                    len = AsmMinI(0x103, a91c0_strlen(name));
+                    int nameLen = (int)strlen(name);
+                    int maxLen = 0x103;
+                    len = AsmMinI(maxLen, nameLen);
                     func_001E8920((char *)this->objs[i], name, len);
                     ((char *)this->objs[i])[len] = 0;
                     this->objs[i]->n = nColors;
                     this->objs[i]->elems = (CCElem **)func_001E8A44(nColors * 4);
-                    for (k = 0; k < nColors; k++) {
-                        this->objs[i]->elems[k] = 0;
-                    }
+                    for (k = 0; k < nColors; k++) this->objs[i]->elems[k] = 0;
                     stream->func_00168C20(D_0027C4AC, 1, &nCycles);
                     this->objs[i]->count = nCycles;
                     this->objs[i]->r = (float *)func_001E8A44(nCycles * 4);
@@ -221,7 +220,7 @@ void C_000A9820::func_000A91C0(S_A91C0_Reader * volatile stream)
                     for (k = 0; k < nCycles; k++) {
                         func_001ADCC0(key, 0x104, D_0027C49C, k + 1);
                         stream->func_00168BE0(key, D_0027C494, val, -1);
-                        t = *func_00182980(tmp, val);
+                        t = func_00182980(val);
                         this->objs[i]->r[k] = t.x;
                         this->objs[i]->g[k] = t.y;
                         this->objs[i]->b[k] = t.z;
@@ -231,11 +230,11 @@ void C_000A9820::func_000A91C0(S_A91C0_Reader * volatile stream)
                     this->objs[i]->dur = duration / ((float)nCycles - 1.0f);
                     this->objs[i]->t = 0;
                 }
-            }
+            } while (++i < *(volatile int *)&end);
         }
     }
 }
-
+#pragma optimize("", on)
 extern "C" unsigned int strlen(const char *);
 void C_A95D0::func_000A95D0(S_A95D0_arg *a)
 {
@@ -248,7 +247,8 @@ void C_A95D0::func_000A95D0(S_A95D0_arg *a)
                 if (e && e->kind == 1 && e->info) {
                     func_0014FF00(e->info->f4 + 0x28, 0, 0, buf, 0);
                     if (func_001EA426(buf, (char *)objs[i]) == 0) {
-                        objs[i]->arr[k] = e->info->f4;
+                        void **dst = objs[i]->arr;
+                        dst[k] = e->info->f4;
                         k++;
                         if (k >= objs[i]->n) break;
                     }
@@ -258,15 +258,16 @@ void C_A95D0::func_000A95D0(S_A95D0_arg *a)
                 for (int m = 0; m < (*a->f3A8)->num; m++) {
                     A9_Item *e = (A9_Item *)(*a->f3A8)->items[m];
                     if (e && e->kind == 1 && e->model) {
-                        int slen = (int)strlen(e->model->name);
-                        int lim = 0x103;
-                        int len = AsmMinI(lim, slen);
+                        int size = strlen(e->model->name);
+                        int limit = 0x103;
+                        int len = AsmMinI(limit, size);
                         func_001E8920(buf, e->model->name, len);
                         buf[len] = 0;
                         char *p = func_001E8AC0(buf, '.');
                         if (p) memset(p, 0, strlen(p));
                         if (func_001EA426(buf, (char *)objs[i]) == 0) {
-                            objs[i]->arr[k] = e->model;
+                            void **dst = objs[i]->arr;
+                            dst[k] = e->model;
                             k++;
                             if (k >= objs[i]->n) break;
                         }

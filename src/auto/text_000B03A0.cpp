@@ -1,6 +1,9 @@
 /* 4 functions from 0x000B03A0 to 0x000B1350, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+#include <string.h>
+extern float D_002A2754[];
+struct C_B03A0_Registry { void func_001577A0(void*,int); void func_001CDE90(void*); };
 
 extern int D_0027CE64;
 
@@ -66,6 +69,8 @@ struct S_Rec_B03A0 {
 };
 
 struct S_Obj_B03A0 {
+    static void *operator new(unsigned int n) { return func_001E8A44(n); }
+    S_Obj_B03A0() { f4=0;f8=0;fC=0;f10=0;f14=0;f18=0;f0=-1; }
     int f0;
     int f4;
     int f8;
@@ -76,8 +81,44 @@ struct S_Obj_B03A0 {
 };
 
 struct Vec_B03A0 { float x,y,z,w; };
+struct LoaderBuffers_B03A0 { char first[260],second[260],firstPath[260],secondPath[260]; };
 struct S_1E0_B03A0 {
-    void *vtbl;
+    virtual ~S_1E0_B03A0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual int v35(char*,int,int);
     char pad4[0x24];
     char name[0x104];   /* +0x28 */
     char pad12C[0x1a3 - 0x12C];
@@ -111,6 +152,7 @@ struct C_000B03A0 {
     char pad560[0x5a8 - 0x560];
     int f5a8;
     void **f5ac;
+    void func_001577A0(void*,int);
     void func_000A3B00(void*);
     void func_000A3780(void*,char*,void*);
     void func_000B0060(void*,int,void*,float*,float*,float*,int,int,int);
@@ -156,121 +198,171 @@ struct C_000B11C0 {
     C_000B11C0 *func_000B11C0(int param_1);
 };
 
+#pragma optimize("",on)
 int C_000B03A0::func_000B03A0(int a1, int a2, int a3) {
  S_Rec_B03A0 *rec=(S_Rec_B03A0*)((S_002A8490_B03A0*)D_002A8490)->f2e0->f2c4;
- int count=0;
- float direction[4]={0,0,0,1};
+ int count=0;int offset=0;int bounds[2];Vec_B03A0 temp;
+ S_Obj_B03A0 *obj=0;
+ Vec_B03A0 dir={0,0,0,1};
+float *direction=&dir.x;
+ S_1E0_B03A0 *firstObject=0,*lastObject=0;
+ char buf0[260],path0[260];
  if (!rec) return 0;
- for(int i=0;i<150 && rec->type;i++,rec++) {
- S_Obj_B03A0 *obj=(S_Obj_B03A0*)func_001E8A44(28);
- if(obj) {obj->f4=0;obj->f8=0;obj->fC=0;obj->f10=0;obj->f14=0;obj->f18=0;obj->f0=-1;}
- for(int j=0;j<7;j++) ((int*)obj)[j]=0;
+ direction[0]=0;direction[1]=1.0f;direction[2]=0;
+ for(int i=0;;i++,rec++) {
+ if(i>=150)break;
+ if(rec->type<=0)break;
+ obj=new S_Obj_B03A0;
+ memset(obj,0,28);
  obj->f0=rec->type-1;
  switch(rec->type-1) {
  case 0: {
- char *name=0;
- if(f5a8>0 && f5ac && rec->idx<f5a8) name=(char*)f5ac[rec->idx];
- if(func_001E8AF0(name,D_0027CE10) && !a2) {
- char *base=(char*)f4dc; int off=0x24,off2=0xa4;
- if(((S_002A8490_B03A0*)D_002A8490)->f2e0->f4==4) {base=(char*)f550;off=0x688;off2=0x708;}
- for(int k=0;k<4;k++) {((float*)(base+off+count*16))[k]=rec->v0[k];((float*)(base+off2+count*16))[k]=rec->v1[k];}
- count++;continue;
+ char *name;int index=rec->idx;
+ if(f5a8>0 && f5ac && index<f5a8) name=(char*)f5ac[index];else name=0;
+ if(func_001E8AF0(name,D_0027CE10) && !a1) {
+ if(((S_002A8490_B03A0*)D_002A8490)->f2e0->f4==4) {
+ *(Vec_B03A0*)((char*)f550+offset+0x688)=*(Vec_B03A0*)rec->v0;
+ *(Vec_B03A0*)((char*)f550+offset+0x708)=*(Vec_B03A0*)rec->v1;
+ }else{
+ *(Vec_B03A0*)((char*)f4dc+offset+0x24)=*(Vec_B03A0*)rec->v0;
+ *(Vec_B03A0*)((char*)f4dc+offset+0xa4)=*(Vec_B03A0*)rec->v1;
+ }
+ count++;offset+=16;continue;
  }
  func_001ADCC0(D_002A5EA0,260,D_00276BB4,D_002A5870);
  func_001ADCC0(D_002A60B0,260,D_00276F58,D_002A5870);
  func_001ADCC0(D_002A4C10,260,D_00276BB4,D_002A5870);
 
  S_1E0_B03A0 *p=(S_1E0_B03A0*)func_001E8A44(0x1e0);
- if(p) p=p->func_00143580(1);
- if(((int (__fastcall *)(S_1E0_B03A0*,int,char*,int,int))(*(void***)p)[35])(p,0,name,0,0)) {
- int n=0;while(name[n])n++;if(n>127)n=127;
+ if(p) p=p->func_00143580(1); else p=0;
+ if(p->v35(name,0,0)) {
+ if(func_001E8AF0(name,D_0027CE10)) {
+ *(Vec_B03A0*)((char*)f4dc+0x24+offset)=*(Vec_B03A0*)rec->v0;
+ *(Vec_B03A0*)((char*)f4dc+0xa4+offset)=*(Vec_B03A0*)rec->v1;
+ count++;offset+=16;
+ }
+ bounds[0]=(int)strlen(name);bounds[1]=127;int n=AsmMinI(bounds[1],bounds[0]);
  func_001E8920(p->name,name,n);p->name[n]=0;
  p->func_00199600(*(Vec_B03A0*)rec->v0);
  p->func_00198F50(rec->v1,direction,1,0,0);
  p->func_0019ABA0(*(int*)f4a8,2);
- func_001577A0(p,0);
+ ((C_B03A0_Registry*)*(void**)f3a8)->func_001577A0(p,0);
  obj->f8=(int)p;obj->f10=0;obj->f4=0;
+ if(a1)((C_B03A0_Registry*)a1)->func_001CDE90(obj);
+ if(*(int*)(name+0x364)) {
+ func_001ADCC0(buf0,260,name);func_0001CB80(buf0);
+ func_001ADCC0(path0,260,D_00276F0C,D_002A5EA0,buf0);func_000A3780(p,path0,obj);
+ }
  if(f544) ((void**)f544)[f55c++]=p;
  p->func_0019AC50();
- } else ((void (__fastcall *)(S_1E0_B03A0*,int,int))(*(void***)p)[0])(p,0,1);
+ func_000B0060(p,*(int*)(name+0x374),name,rec->v0,rec->v1,direction,0,0,a2);
+ continue;
+ } else delete p;
  break;
  }
  case 1: {
  obj->f8=0;
- if(a2) {
+ if(a1) {
  S_1E0_B03A0 *p=(S_1E0_B03A0*)func_001E8A44(0x1e0);
- if(p)p=p->func_00143580(1);
- Vec_B03A0 v=*(Vec_B03A0*)rec->v0;v.y-=rec->f54;
- if(((int (__fastcall *)(S_1E0_B03A0*,int,char*,int,int))(*(void***)p)[35])(p,0,D_0027CE04,0,1)) {
- func_001E8920(p->name,D_0027CE04,11);p->name[11]=0;
- p->func_00199600(v);p->func_00198F50(rec->v1,direction,1,0,0);
- p->f1a3 &= 0xf7;p->func_0019ABA0(*(int*)f4a8,2);func_001577A0(p,0);obj->f8=(int)p;
+ if(p)p=p->func_00143580(1);else p=0;
+ temp=*(Vec_B03A0*)rec->v0;temp.y-=rec->f54;
+ if(p->v35(D_0027CE04,0,1)) {
+ int limit=127;int n=AsmMinI(limit,11);func_001E8920(p->name,D_0027CE04,n);p->name[n]=0;
+ p->func_00199600(temp);p->func_00198F50(rec->v1,direction,1,0,0);
+ p->f1a3 &= 0xf7;p->func_0019ABA0(*(int*)f4a8,2);((C_B03A0_Registry*)*(void**)f3a8)->func_001577A0(p,0);obj->f8=(int)p;
  }
- float x=(rec->f50-(rec->f50>1.0f?5.0f:1.0f))*0.2f+1.0f;
- float y=(rec->f54-5.0f)*0.2f+1.0f;
- float z=(rec->f58-(rec->f58>1.0f?5.0f:1.0f))*0.2f+1.0f;
- ((S_1E0_B03A0*)obj->f8)->func_0019A0A0(x,y,z);
+ 
+ if(rec->f50>1.0f)temp.x=rec->f50-5.0f;else temp.x=rec->f50-1.0f;temp.x=temp.x*0.2f+1.0f;
+ temp.y=(rec->f54-5.0f)*0.2f+1.0f;
+ if(rec->f58>1.0f)temp.z=rec->f58-5.0f;else temp.z=rec->f58-1.0f;temp.z=temp.z*0.2f+1.0f;
+ ((S_1E0_B03A0*)obj->f8)->func_0019A0A0(temp.x,temp.y,temp.z);
  }
  S_1E0_B03A0 *p=(S_1E0_B03A0*)func_001E8A44(0x2f0);
- if(p)p=p->func_001BB680(1);
+ if(p)p=p->func_001BB680(1);else p=0;
+ if(!firstObject)firstObject=p;else lastObject=p;
  Vec_B03A0 scale=*(Vec_B03A0*)&rec->f50;
  if(p->func_001BC040(*(Vec_B03A0*)rec->v0,scale,*(Vec_B03A0*)rec->v1,*(Vec_B03A0*)direction,0,0,100,0)) {
- p->func_001BBAE0(*(int*)((char*)this+0x4ac));func_001577A0(p,-1);obj->f10=(int)p;obj->f4=0;
- }else if(p)((void (__fastcall *)(S_1E0_B03A0*,int,int))(*(void***)p)[0])(p,0,1);
+ p->func_001BBAE0(**(int**)((char*)this+0x4ac));func_001577A0(p,-1);obj->f10=(int)p;obj->f4=0;
+ if(a1)((C_B03A0_Registry*)a1)->func_001CDE90(obj);
+ continue;
+ }else if(p)delete p;
  break;
  }
  case 2: {
  S_1E0_B03A0 *p=(S_1E0_B03A0*)func_001E8A44(0x118);
- if(p)p=p->func_001BB470(1);
- p->func_001BB620(0,i,(void*)a3,0);
+ if(p)p=p->func_001BB470(1);else p=0;
+ if(a3)p->func_001BB620((int)firstObject,(int)lastObject,(void*)a3,0);
+ else p->func_001BB620((int)firstObject,(int)lastObject,(void*)&D_000A7E30,0);
  func_001ADCC0((char*)p+0x24,0x3c,"%s",(char*)rec+6);
  func_001ADCC0((char*)p+0x60,0x78,"%s",(char*)rec+0x1a);
  *(int*)((char*)p+0xdc)=*(short*)((char*)rec+0x60);
  *(int*)((char*)p+0xd8)=*(int*)((char*)this+0x568);
  *(int*)((char*)p+0xe4)=0;
  func_000A3B00(p);obj->f4=(int)p;obj->f8=0;obj->f10=0;
- break;
+ if(a1)((C_B03A0_Registry*)a1)->func_001CDE90(obj);
+ firstObject=lastObject=0;
+ continue;
  }
  case 3: case 4: case 5: {
- char *name=0;if(f5a8>0 && f5ac && rec->idx<f5a8)name=(char*)f5ac[rec->idx];
+ char *name;int index=rec->idx;if(f5a8>0 && f5ac && index<f5a8)name=(char*)f5ac[index];else name=0;
  func_001ADCC0(D_002A5EA0,260,D_00276BB4,D_002A5870);
  func_001ADCC0(D_002A60B0,260,D_00276F58,D_002A5870);
  func_001ADCC0(D_002A4C10,260,D_00276BB4,D_002A5870);
  obj->f10=0;obj->f4=0;
  S_1E0_B03A0 *p=(S_1E0_B03A0*)func_001E8A44(0x1e0);
- if(p)p=p->func_00143580(1);
- if(((int (__fastcall *)(S_1E0_B03A0*,int,char*,int,int))(*(void***)p)[35])(p,0,name,0,0)) {
- int n=0;while(name[n])n++;if(n>127)n=127;
+ if(p)p=p->func_00143580(1);else p=0;
+ if(p->v35(name,0,0)) {
+ bounds[0]=(int)strlen(name);bounds[1]=127;int n=AsmMinI(bounds[1],bounds[0]);
  func_001E8920(p->name,name,n);p->name[n]=0;
  p->func_00199600(*(Vec_B03A0*)rec->v0);p->func_00198F50(rec->v1,direction,1,0,0);
- p->func_0019ABA0(*(int*)f4a8,2);func_001577A0(p,0);obj->f8=(int)p;
+ p->func_0019ABA0(*(int*)f4a8,2);((C_B03A0_Registry*)*(void**)f3a8)->func_001577A0(p,0);obj->f8=(int)p;
  if(rec->type==4 || rec->type==6) {
- S_1E0_B03A0 *q=(S_1E0_B03A0*)func_001E8A44(0x1e0);if(q)q=q->func_00143580(1);
+ S_1E0_B03A0 *q=(S_1E0_B03A0*)func_001E8A44(0x1e0);if(q)q=q->func_00143580(1);else q=0;
  char *name2=name+255;
- if(((int (__fastcall *)(S_1E0_B03A0*,int,char*,int,int))(*(void***)q)[35])(q,0,name2,0,0)) {
- int n=0;while(name2[n])n++;if(n>127)n=127;
+ if(q->v35(name2,0,0)) {
+ bounds[0]=(int)strlen(name2);bounds[1]=127;int n=AsmMinI(bounds[1],bounds[0]);
  func_001E8920(q->name,name2,n);q->name[n]=0;
  q->func_00199600(*(Vec_B03A0*)rec->v0);q->func_00198F50(rec->v1,direction,1,0,0);
- q->func_0019ABA0(*(int*)f4a8,2);func_001577A0(q,0);obj->fC=(int)q;
+ q->func_0019ABA0(*(int*)f4a8,2);((C_B03A0_Registry*)*(void**)f3a8)->func_001577A0(q,0);obj->fC=(int)q;
  if(f544)((void**)f544)[f55c++]=q;
  func_000B0060(q,*(int*)(name+0x374),name2,rec->v0,rec->v1,direction,0,0,a2);
- }else {((void (__fastcall *)(S_1E0_B03A0*,int,int))(*(void***)q)[0])(q,0,1);}
+ }else {delete q;delete p;goto cleanup;}
  }
  if(rec->type==5 || rec->type==6)func_000B0060(0,0,name+510,rec->v0,rec->v1,direction,0,1,a2);
+ if(a1)((C_B03A0_Registry*)a1)->func_001CDE90(obj);
  p->func_0019AC50();if(f544)((void**)f544)[f55c++]=p;
  if(*(int*)(name+0x364)) {
  char buf[260],path[260];func_001ADCC0(buf,260,name);func_0001CB80(buf);
  func_001ADCC0(path,260,D_00276F0C,D_002A5EA0,buf);func_000A3780(p,path,obj);
  }
  func_000B0060(p,*(int*)(name+0x374),name,rec->v0,rec->v1,direction,0,0,a2);
- }else ((void (__fastcall *)(S_1E0_B03A0*,int,int))(*(void***)p)[0])(p,0,1);
+ continue;
+ }else delete p;
  break;
  }
  }
+ cleanup:
+ func_001E891B(obj);
  }
+ if(((S_002A8490_B03A0*)D_002A8490)->f2e0->f4==4) *(int*)((char*)f550+0x684)=count;
+ if(count==1) {
+ *(Vec_B03A0*)((char*)f4dc+0x34)=*(Vec_B03A0*)((char*)f4dc+0x24);
+ *(Vec_B03A0*)((char*)f4dc+0xb4)=*(Vec_B03A0*)((char*)f4dc+0xa4);
+ Vec_B03A0 cross={0,0,0,1};
+ AsmVec3Cross(&cross.x,(float*)((char*)f4dc+0xa4),D_002A2754);
+ func_000A0980(&cross.x,&cross.x);
+ float x=cross.x*2.5f,y=cross.y*2.5f,z=cross.z*2.5f;
+ Vec_B03A0 *first=(Vec_B03A0*)((char*)f4dc+0x24);
+ first->x+=x;first->y+=y;first->z+=z;
+ Vec_B03A0 *second=(Vec_B03A0*)((char*)f4dc+0x34);
+ second->x-=x;second->y-=y;second->z-=z;
+ }
+ D_002A829C->func_00161680();
+ D_002AA6C0->func_001B2640();
+ func_001E891B(((S_002A8490_B03A0*)D_002A8490)->f2e0->f2c4);
+ ((S_002A8490_B03A0*)D_002A8490)->f2e0->f2c4=0;
  return 1;
 }
-
 C_000B11C0 *C_000B11C0::func_000B11C0(int param_1) {
     func_00157600(param_1);
     unk44 = 0;

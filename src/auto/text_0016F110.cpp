@@ -13,6 +13,7 @@ struct Rdr6F110 {
     void func_00168A10(void *a, void *b);
     void func_00168B90(void *a, void *b);
 };
+struct Quad6F110 { float u0, v0, u1, v1, u2, v2, u3, v3; };
 struct C_0016F110 {
     char pad0[0x104];
     void *f104;
@@ -68,7 +69,14 @@ struct C_0016FBC0 {
     void func_0016FBC0();
 };
 
-struct O_0016F800 { char pad[0xa8]; int f; };
+struct V4_16F800 {
+ float x,y,z,w;
+ V4_16F800() {}
+ V4_16F800(float a,float b,float c,float d) {x=a;y=b;z=c;w=d;}
+};
+static __forceinline V4_16F800 Scale_16F800(const float *a, float s) { return V4_16F800(a[0]*s,a[1]*s,a[2]*s,1.0f); }
+static __forceinline V4_16F800 Add_16F800(const V4_16F800 &a, const float *b) { return V4_16F800(a.x+b[0],a.y+b[1],a.z+b[2],1.0f); }
+struct O_0016F800 { char pad[0xa8]; int f; void func_001D7D00(); };
 struct S_16F800_Part { float x, y, z; char padc[0x14]; S_16F800_Part *next; float f24; };
 struct S_16F800_Bucket { unsigned int id; S_16F800_Part *node; };
 struct S_16F800_Range {
@@ -109,7 +117,7 @@ struct C_0016F800 {
     int func_0016F800(void);
 };
 extern "C" void __fastcall func_001D7D00(void);
-extern const int D_002A88B8;
+extern int D_002A88B8;
 extern float D_00288A7C, D_00275994, D_00275460;
 extern int *D_002F0630;
 extern S_16F800_Creator *D_002A829C;
@@ -132,21 +140,13 @@ struct C_0016F7B0 {
 };
 
 extern char D_00288A3C[], D_00288A34[], D_00288A28[], D_00288A1C[], D_00288A14[], D_00288A0C[], D_00288A04[], D_002889FC[], D_002889F0[];
-extern float D_00278C48;
-extern float D_0027AA20;
-extern float D_00279B54;
-extern float D_0027A098;
-extern float D_002755E8;
 int C_0016F110::func_0016F110(char *name)
 {
-    int i;
-    volatile float a;
-    float b;
     char sbuf[0x40];
     char buf[0x104];
     Rdr6F110 rdr;
-    char buf2[0xfc];
-
+    char buf2[0x104];
+    int i;
     rdr.func_00168280();
     strcpy(buf, D_002A5558);
     strcat(buf, name);
@@ -158,29 +158,26 @@ int C_0016F110::func_0016F110(char *name)
         rdr.func_00168C20(D_00288A50, 0, &f138);
         rdr.func_00168C50(D_00288A44, 255.0f, &f140);
         if (f138 > 0) {
-            f134 = (int *)func_001E8A44(f138 * 12);
+            f134 = func_001E8A44(f138 * 12);
             for (i = 0; i < f138; i++) {
                 func_001ADCC0(sbuf, 0x40, D_00288A3C, i);
                 rdr.func_00169710(sbuf);
-                rdr.func_00168A10(D_00288A34, &((int *)f134)[i * 3 + 0]);
+                rdr.func_00168A10(D_00288A34, &((int *)f134)[i * 3]);
                 rdr.func_00168A10(D_00288A28, &((int *)f134)[i * 3 + 1]);
                 rdr.func_00168A10(D_00288A1C, &((int *)f134)[i * 3 + 2]);
             }
         }
         if (f14c > 0) {
-            f104 = (float *)func_001E8A44(f14c * 32);
+            f104 = func_001E8A44(f14c * 32);
             for (i = 0; i < f14c; i++) {
-                float fb = 0;
-                float fc = 0;
-                float fd = 0;
-                float fa = 0;
+                float fa = 0.0f, fb = 0.0f, fc = 0.0f, fd = 0.0f;
                 func_001ADCC0(sbuf, 0x40, D_00288A14, i);
                 rdr.func_00169710(sbuf);
                 rdr.func_00168B90(D_00288A0C, &fa);
                 rdr.func_00168B90(D_00288A04, &fb);
                 rdr.func_00168B90(D_002889FC, &fc);
                 rdr.func_00168B90(D_002889F0, &fd);
-                ((float *)f104)[i * 8 + 0] = fa;
+                ((float *)f104)[i * 8] = fa;
                 ((float *)f104)[i * 8 + 1] = fc;
                 ((float *)f104)[i * 8 + 2] = fb;
                 ((float *)f104)[i * 8 + 3] = fc;
@@ -195,54 +192,54 @@ int C_0016F110::func_0016F110(char *name)
         return 1;
     }
     f14c = 0x3d;
-    f104 = (float *)func_001E8A44(0x7a0);
+    f104 = func_001E8A44(0x7a0);
     for (i = 0; i < 14; i++) {
-        a = (float)(i / 4) * D_00278C48;
-        b = (float)(i - (i / 4) * 4) * D_00278C48;
-        ((float *)f104)[i * 8 + 0] = b;
-        ((float *)f104)[i * 8 + 1] = a;
-        ((float *)f104)[i * 8 + 2] = b + D_00278C48;
-        ((float *)f104)[i * 8 + 3] = a;
-        ((float *)f104)[i * 8 + 4] = b + D_00278C48;
-        ((float *)f104)[i * 8 + 5] = a + D_00278C48;
-        ((float *)f104)[i * 8 + 6] = b;
-        ((float *)f104)[i * 8 + 7] = a + D_00278C48;
+        float y = (float)((i - 0) / 4) * 0.25f;
+        float x = (float)(i - ((i - 0) / 4) * 4 - 0) * 0.25f;
+        ((Quad6F110 *)f104)[i].u0 = x;
+        ((Quad6F110 *)f104)[i].v0 = y;
+        ((Quad6F110 *)f104)[i].u1 = x + 0.25f;
+        ((Quad6F110 *)f104)[i].v1 = y;
+        ((Quad6F110 *)f104)[i].u2 = x + 0.25f;
+        ((Quad6F110 *)f104)[i].v2 = y + 0.25f;
+        ((Quad6F110 *)f104)[i].u3 = x;
+        ((Quad6F110 *)f104)[i].v3 = y + 0.25f;
     }
-    for (i = 0xe; i < 0x12; i++) {
-        a = (float)((i - 0xe) / 2) * D_0027AA20 + D_00279B54;
-        b = (float)(i - ((i - 0xe) / 2) * 2 - 0xe) * D_0027AA20 + D_00278C48;
-        ((float *)f104)[i * 8 + 0] = b;
-        ((float *)f104)[i * 8 + 1] = a;
-        ((float *)f104)[i * 8 + 2] = b + D_0027AA20;
-        ((float *)f104)[i * 8 + 3] = a;
-        ((float *)f104)[i * 8 + 4] = b + D_0027AA20;
-        ((float *)f104)[i * 8 + 5] = a + D_0027AA20;
-        ((float *)f104)[i * 8 + 6] = b;
-        ((float *)f104)[i * 8 + 7] = a + D_0027AA20;
+    for (i = 14; i < 18; i++) {
+        float y = (float)((i - 14) / 2) * 0.125f + 0.75f;
+        float x = (float)(i - ((i - 14) / 2) * 2 - 14) * 0.125f + 0.25f;
+        ((Quad6F110 *)f104)[i].u0 = x;
+        ((Quad6F110 *)f104)[i].v0 = y;
+        ((Quad6F110 *)f104)[i].u1 = x + 0.125f;
+        ((Quad6F110 *)f104)[i].v1 = y;
+        ((Quad6F110 *)f104)[i].u2 = x + 0.125f;
+        ((Quad6F110 *)f104)[i].v2 = y + 0.125f;
+        ((Quad6F110 *)f104)[i].u3 = x;
+        ((Quad6F110 *)f104)[i].v3 = y + 0.125f;
     }
-    for (i = 0x1d; i < 0x2d; i++) {
-        a = (float)((i - 0x1d) / 4) * D_0027A098 + D_00279B54;
-        b = (float)(i - ((i - 0x1d) / 4) * 4 - 0x1d) * D_0027A098 + D_002755E8;
-        ((float *)f104)[i * 8 + 0] = b;
-        ((float *)f104)[i * 8 + 1] = a;
-        ((float *)f104)[i * 8 + 2] = b + D_0027A098;
-        ((float *)f104)[i * 8 + 3] = a;
-        ((float *)f104)[i * 8 + 4] = b + D_0027A098;
-        ((float *)f104)[i * 8 + 5] = a + D_0027A098;
-        ((float *)f104)[i * 8 + 6] = b;
-        ((float *)f104)[i * 8 + 7] = a + D_0027A098;
+    for (i = 29; i < 45; i++) {
+        float y = (float)((i - 29) / 4) * 0.0625f + 0.75f;
+        float x = (float)(i - ((i - 29) / 4) * 4 - 29) * 0.0625f + 0.5f;
+        ((Quad6F110 *)f104)[i].u0 = x;
+        ((Quad6F110 *)f104)[i].v0 = y;
+        ((Quad6F110 *)f104)[i].u1 = x + 0.0625f;
+        ((Quad6F110 *)f104)[i].v1 = y;
+        ((Quad6F110 *)f104)[i].u2 = x + 0.0625f;
+        ((Quad6F110 *)f104)[i].v2 = y + 0.0625f;
+        ((Quad6F110 *)f104)[i].u3 = x;
+        ((Quad6F110 *)f104)[i].v3 = y + 0.0625f;
     }
-    for (i = 0x2d; i < 0x3d; i++) {
-        a = (float)((i - 0x2d) / 4) * D_0027A098 + D_00279B54;
-        b = (float)(i - ((i - 0x2d) / 4) * 4 - 0x2d) * D_0027A098 + D_00279B54;
-        ((float *)f104)[i * 8 + 0] = b;
-        ((float *)f104)[i * 8 + 1] = a;
-        ((float *)f104)[i * 8 + 2] = b + D_0027A098;
-        ((float *)f104)[i * 8 + 3] = a;
-        ((float *)f104)[i * 8 + 4] = b + D_0027A098;
-        ((float *)f104)[i * 8 + 5] = a + D_0027A098;
-        ((float *)f104)[i * 8 + 6] = b;
-        ((float *)f104)[i * 8 + 7] = a + D_0027A098;
+    for (i = 45; i < 61; i++) {
+        float y = (float)((i - 45) / 4) * 0.0625f + 0.75f;
+        float x = (float)(i - ((i - 45) / 4) * 4 - 45) * 0.0625f + 0.75f;
+        ((Quad6F110 *)f104)[i].u0 = x;
+        ((Quad6F110 *)f104)[i].v0 = y;
+        ((Quad6F110 *)f104)[i].u1 = x + 0.0625f;
+        ((Quad6F110 *)f104)[i].v1 = y;
+        ((Quad6F110 *)f104)[i].u2 = x + 0.0625f;
+        ((Quad6F110 *)f104)[i].v2 = y + 0.0625f;
+        ((Quad6F110 *)f104)[i].u3 = x;
+        ((Quad6F110 *)f104)[i].v3 = y + 0.0625f;
     }
     f150 = 1;
     rdr.func_001691E0();
@@ -271,86 +268,85 @@ void C_0016F7B0::func_0016F7B0(void)
 
 int C_0016F800::func_0016F800(void)
 {
-    S_16F800_Obj *o;
     S_16F800_Range *r;
+    S_16F800_Obj *o;
     S_16F800_Part *node;
     S_16F800_Bucket *e;
-    float *pw, *pz, *px, *py;
     float scale, f, inv, d;
-    float v1[4];
-    float v2[4];
+    float *volatile px, *volatile py, *volatile pz, *volatile pw;
+
     __declspec(align(16)) float m[16];
-    int i = 0, b, q, n;
+    int bucketCount;
+    int i, b, q;
 
     this->f144 = 0;
-    if (this->obj170->f) func_001D7D00();
-    if (this->count <= 0) return 1;
+    if (this->obj170->f) this->obj170->func_001D7D00();
+    if (this->count > 0) {
 
     o = (S_16F800_Obj *)D_002A829C->f14[this->f148->index].obj;
     o->func_001B07A0();
     this->f144 = D_002F0630[o->fD4 + 4];
 
     r = (S_16F800_Range *)D_002EFDB8->obj;
-    scale = D_00275460 / (r->f200 - r->f1fc);
+    scale = 1.0f / (r->f200 - r->f1fc);
     this->used = 0;
     this->minb = 0x7fffffff;
     this->maxb = 0;
     this->frame++;
     f = (float)D_002A88B8 * D_00288A7C;
-    inv = D_00275460 / f;
-    pw = &r->f27c;
-    pz = &r->f278;
-    px = &r->f270;
-    py = &r->f274;
-    n = D_002A88B8;
+    inv = 1.0f / f;
 
-    for (; i < this->count; i++) {
+    i=0;
+    if (i < this->count) {
+    bucketCount = D_002A88B8;
+    pz=&r->f278; py=&r->f274; px=&r->f270; pw=&r->f27c;
+    do {
         node = this->nodes[i];
         d = node->y * *py + node->z * *pz + node->x * *px + *pw;
-        r = (S_16F800_Range *)D_002EFDB8->obj;
-        if (d > r->f200 || d < r->f1fc) continue;
+        S_16F800_Range *bounds = (S_16F800_Range *)D_002EFDB8->obj;
+        if (!(d <= bounds->f200)) goto next;
+        if (!(d >= bounds->f1fc)) goto next;
         AsmFloatToInt(d * f, &q);
         node->f24 = (float)q * inv;
-        b = (int)((float)(n - 1) * d * scale);
-        if (b >= n) continue;
-        e = &this->buckets[b];
-        if (e->id < this->frame) {
-            e->node = node;
-            e->id = this->frame;
+        b = (int)((float)(bucketCount - 1) * d * scale);
+        if (b >= bucketCount) goto next;
+        if (this->buckets[b].id < this->frame) {
+            this->buckets[b].node = node;
+            this->buckets[b].id = this->frame;
             node->next = 0;
         } else {
-            node->next = e->node;
-            e->node = node;
+            node->next = this->buckets[b].node;
+            this->buckets[b].node = node;
         }
         this->used++;
-        this->minb = AsmMinI(this->minb, b);
-        this->maxb = AsmMaxI(this->maxb, b);
+        this->minb = AsmMinI(b, this->minb);
+        this->maxb = AsmMaxI(b, this->maxb);
+        bucketCount = D_002A88B8;
+next:
+        ++i;
+    } while(this->count>i);
     }
-    if (this->used == 0) return 1;
+    if (this->used != 0) {
 
     r = (S_16F800_Range *)D_002EFDB8->obj;
-    v1[0] = r->f170 + r->f180 * D_00275994;
-    v1[1] = r->f174 + r->f184 * D_00275994;
-    v1[2] = r->f178 + r->f188 * D_00275994;
-    v1[3] = 1.0f;
-    v2[0] = -r->f180;
-    v2[1] = -r->f184;
-    v2[2] = -r->f188;
-    v2[3] = 1.0f;
-    func_000265C0(m, v1, v2, (char *)r + 0x190, 1, 1);
+    V4_16F800 v1;
+    v1 = Add_16F800(Scale_16F800(&r->f180, 100.0f), &r->f170);
+    func_000265C0(m, &v1, &V4_16F800(-r->f180,-r->f184,-r->f188,1.0f), (char *)r + 0x190, 1, 1);
     D_002E2930->func_0015DD80(m, 4, (char *)this + 0x44, (char *)this + 0x84, 0x10);
     this->f97 = 0;
     this->fB7 = 0;
     this->fD7 = 0;
     this->fF7 = 0;
+    }
+    }
     return 1;
 }
 
 void C_0016FBC0::func_0016FBC0()
 {
     float * volatile second;
-    float *out;
     float *first = (float *)func_001FF410(size1,16);
+    float *out;
     if(size2) { out=(float *)func_001FF410(size2,16); second=out; }
     else out=second;
     count2=0;
@@ -361,9 +357,11 @@ void C_0016FBC0::func_0016FBC0()
     do {
         S_0016FBC0_Node *p;
         int *b=(int *)entries;
-        if(b[index*2] == id && (p=(S_0016FBC0_Node *)b[index*2+1]) != 0)
+        int entryId = b[index*2];
+        b += index*2;
+        if(entryId == id && (p=(S_0016FBC0_Node *)b[1]) != 0)
         do {
-            float alpha=D_00275460;
+            float alpha=1.0f;
             if(p->flags & 0x2000) { alpha=f140; ++count1; }
             else if(p->flags & 1) ++count1;
             else { int n=count2+1; out=first; count2=n; }
@@ -375,11 +373,11 @@ void C_0016FBC0::func_0016FBC0()
                 float y=p->y-obj[1];
                 float z=p->z-obj[2];
                 float dist=z*z+y*y+x*x;
-                float fade=D_00275460-p->f34*p->f2c;
+                float fade=1.0f-p->f34*p->f2c;
                 if(dist < *(float *)(p->owner+0x218))
                     alpha *= fade * *(float *)(p->owner+0x21c) * dist;
                 else alpha *= fade;
-            } else if(flags&2) alpha *= D_00275460-p->f34*p->f2c;
+            } else if(flags&2) alpha *= 1.0f-p->f34*p->f2c;
             else if(flags&0x1000) {
                 float a=p->f3c, b=p->f38;
                 float na=a*a, nb=b*b;
@@ -414,12 +412,10 @@ positions:
             out[8]=p->x;out[9]=p->y;out[10]=p->z;out[14]=size;out[15]=alpha;out[13]=1.0f;
             out[16]=p->x;out[17]=p->y;out[18]=p->z;out[22]=size;out[23]=alpha;out[21]=2.0f;
             out[24]=p->x;out[25]=p->y;out[26]=p->z;out[30]=size;out[31]=alpha;out[29]=3.0f;
-            {
-                float *cur = second;
-                if(out==cur) { cur+=32; second=cur; } else first+=32;
-            }
-            p=p->next;
+            float *nextSecond=second;
+            if(out==nextSecond) second=nextSecond+32; else first+=32;
             out=second;
+            p=p->next;
         } while(p);
         index=i-1;
         i=index;

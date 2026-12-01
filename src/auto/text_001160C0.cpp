@@ -1,8 +1,8 @@
 /* 1 function from 0x001160C0 to 0x00117160, found by Ghidra. */
 #include "common.h"
 #include <string.h>
-struct C_000AD5C0 { int func_000AD5C0(int,int *,int); int func_000A7570(int,int,int); void func_000A7560(); };
-struct C_001C3D30 { void func_001C3D30(int); };
+struct C_000AD5C0 { int func_000AD5C0(int,int *,float); int func_000A7570(int,float,int); void func_000A7560(); };
+struct C_001C3D30 { void func_001C3D30(float); };
 struct Queue_10DED0 { int count; int ids[5]; int modes[5]; int f2C; int f30; int f34; int f38[100]; int f1C8[100]; void func_00109340(int,int); };
 struct Obj831549 { int func_000831C0(); };
 extern float D_002755E4, D_002755E8, D_00276098, D_002756DC, D_00275460, D_00283C80, D_00278C58;
@@ -161,20 +161,20 @@ struct C_001160C0 {
  void func_001160C0(float dt);
 };
 
-static __forceinline float axis_f24(const S_001160C0_Axis *p) { return p->f24; }
-
 void C_001160C0::func_001160C0(float dt)
 {
  float value[6];
- if (!(f958 > D_00275544) && f95C == 0) {
- f964 = ((volatile S_001160C0_Axis *)f9E8)->f24;
- f968 = ((volatile S_001160C0_Axis *)f9EC)->f24;
+ if (!(f958 > 0.0f) && f95C == 0) {
+ float x = f9E8->f24;
+ f964 = x;
+ float y = f9EC->f24;
+ f968 = y;
  for (int i=0; i<32; ++i) {
  if (D_002A8490->f8->items[f970]->v3(i,63,value)) {
- if (value[1] >= D_00275544) input[i]=1;
+ if (value[1] >= 0.0f) input[i]=1;
  } else {
  input[i]=0;
- if (prev[i] && value[1] > D_00275544) input[i]=1;
+ if (prev[i] && value[1] > 0.0f) input[i]=1;
  }
  }
  if (input[D_002A8490->f8->func_00136170(0,2,0)]) f964=-1.0f;
@@ -184,36 +184,38 @@ void C_001160C0::func_001160C0(float dt)
 
  if (input[D_002A8490->f8->func_00136170(14,2,0)]) {
  if(D_002A8490->f8->items[f970]->v3(D_002A8490->f8->func_00136170(14,2,0),63,value)) {
- if (value[1]>=D_002755E8) f9A8=1.0f; else f9A8=0.0f;
+ if (value[1]>=0.5f) f9A8=1.0f; else f9A8=0.0f;
  }
  } else f9A8=0.0f;
  if (input[D_002A8490->f8->func_00136170(15,2,0)]) {
  if(D_002A8490->f8->items[f970]->v3(D_002A8490->f8->func_00136170(15,2,0),63,value)) {
- if (value[1]>=D_002755E8) f9AC=1.0f; else f9AC=0.0f;
+ if (value[1]>=0.5f) f9AC=1.0f; else f9AC=0.0f;
  }
  } else f9AC=0.0f;
+ {
  int state=func_00107FB0();
- f1154=func_001DC974()*D_00276098;
+ float ticks=(float)func_001DC974();
+ f1154=ticks*0.001f;
  int enabled;
  if(f11DC && !f470) enabled=input[D_002A8490->f8->func_00136170(13,2,0)]!=0; else enabled=1;
- ((C_000AD5C0*)f954)->func_000A7570(state,*(int*)&f1154,enabled);
+ ((C_000AD5C0*)f954)->func_000A7570(state,f1154,enabled);
  if(f1178 && !input[D_002A8490->f8->func_00136170(19,2,0)] && state==4) {
  f9E4+=dt;
- if(f9E4>D_002756DC){ f9E0=1; ((C_000AD5C0*)f954)->func_000A7560(); }
+ if(f9E4>0.1f){ f9E0=1; ((C_000AD5C0*)f954)->func_000A7560(); }
  }else {f9E4=0;f9E0=0;}
  if(f11DC) {
- if(f470) ((C_001C3D30*)f5F4)->func_001C3D30(*(int*)&f968);
- else ((C_001C3D30*)f5EC)->func_001C3D30(*(int*)&f964);
+ if(f470) ((C_001C3D30*)f5F4)->func_001C3D30(f968);
+ else ((C_001C3D30*)f5EC)->func_001C3D30(f964);
  }else if(f454 && !input[D_002A8490->f8->func_00136170(19,2,0)])
- ((C_001C3D30*)f5F0)->func_001C3D30(*(int*)&f968);
+ ((C_001C3D30*)f5F0)->func_001C3D30(f968);
 
  int action;
  if(f454 && !fA30) {
- if(f1138>=D_00275460 && f1134==-1) {
- if(input[D_002A8490->f8->func_00136170(18,2,0)] && f980 && f114C<=D_00275544) f114C=0.08f;
- else if(input[D_002A8490->f8->func_00136170(17,2,0)] && f984 && f1150<=D_00275544) f1150=0.08f;
+ if(f1138>=1.0f && f1134==-1) {
+ if(input[D_002A8490->f8->func_00136170(18,2,0)] && f980 && f114C<=0.0f) f114C=0.08f;
+ else if(input[D_002A8490->f8->func_00136170(17,2,0)] && f984 && f1150<=0.0f) f1150=0.08f;
  else if(input[D_002A8490->f8->func_00136170(19,2,0)]) {
- action=((C_000AD5C0*)f954)->func_000AD5C0(-1,0,0);
+ action=((C_000AD5C0*)f954)->func_000AD5C0(-1,0,0.0f);
  if(action==3) {
  Obj831549 *obj=((Obj831549 **)((char*)D_002A8490->f2A4+0x170))[fA2C];
  if(!obj || !obj->func_000831C0()) action=0;
@@ -234,12 +236,12 @@ void C_001160C0::func_001160C0(float dt)
  }
  }
  } else {
- if(input[D_002A8490->f8->func_00136170(18,2,0)] && f980 && !f1168 && !f704 && !f70C && f1144<=D_00275544) f1144=0.08f;
- else if(input[D_002A8490->f8->func_00136170(17,2,0)] && f984 && !f1168 && !f704 && !f70C && f1148<=D_00275544) f1148=0.08f;
+ if(input[D_002A8490->f8->func_00136170(18,2,0)] && f980 && !f1168 && !f704 && !f70C && f1144<=0.0f) f1144=0.08f;
+ else if(input[D_002A8490->f8->func_00136170(17,2,0)] && f984 && !f1168 && !f704 && !f70C && f1148<=0.0f) f1148=0.08f;
  else if((!f11DC || (f470 && (f47C==3 || f47C==4))) && !f110C && !f704 && !f70C && !f69C && !f454) {
- if(f1178 && !(f1070>D_00275544) && !input[D_002A8490->f8->func_00136170(19,2,0)] && (!f470 || (f47C!=3 && f47C!=4))) goto after_actions;
+ if(f1178 && !(f1070>0.0f) && !input[D_002A8490->f8->func_00136170(19,2,0)] && (!f470 || (f47C!=3 && f47C!=4))) goto after_actions;
  if(f680 && ((Queue_10DED0*)f1084)->f2C!=-1) goto after_actions;
- action=((C_000AD5C0*)f954)->func_000AD5C0(-1,0,0);
+ action=((C_000AD5C0*)f954)->func_000AD5C0(-1,0,0.0f);
  if(action==3) {
  Obj831549 *obj=((Obj831549 **)((char*)D_002A8490->f2A4+0x170))[fA2C];
  if(!obj || !obj->func_000831C0()) action=0;
@@ -255,47 +257,45 @@ void C_001160C0::func_001160C0(float dt)
  }
  after_actions:
  int selected;
- if(f1144>D_00275544) {
+ if(f1144>0.0f) {
  f1144-=dt;
- if(f1144<=D_00275544) {
+ if(f1144<=0.0f) {
  f1144=0;
- if(((C_000AD5C0*)f954)->func_000AD5C0(0,&selected,*(int*)&f1154)==9) {
+ if(((C_000AD5C0*)f954)->func_000AD5C0(0,&selected,f1154)==9) {
  func_0010DCB0(); func_0010DED0(selected,0); f980=0;
  }
  }
  }
- if(f1148>D_00275544) {
+ if(f1148>0.0f) {
  f1148-=dt;
- if(f1148<=D_00275544) {
+ if(f1148<=0.0f) {
  f1148=0;
- if(((C_000AD5C0*)f954)->func_000AD5C0(1,&selected,*(int*)&f1154)==9) {
+ if(((C_000AD5C0*)f954)->func_000AD5C0(1,&selected,f1154)==9) {
  func_0010DCB0(); func_0010DED0(selected,1); f984=0;
  }
  }
  }
- if(f114C>D_00275544) {
+ if(f114C>0.0f) {
  f114C-=dt;
- if(f114C<=D_00275544) {
+ if(f114C<=0.0f) {
  f114C=0;
- if(((C_000AD5C0*)f954)->func_000AD5C0(0,&selected,*(int*)&f1154)==9 && func_0010E030(selected,0)) f980=0;
+ if(((C_000AD5C0*)f954)->func_000AD5C0(0,&selected,f1154)==9 && func_0010E030(selected,0)) f980=0;
  }
  }
- if(f1150>D_00275544) {
+ if(f1150>0.0f) {
  f1150-=dt;
- if(f1150<=D_00275544) {
+ if(f1150<=0.0f) {
  f1150=0;
- if(((C_000AD5C0*)f954)->func_000AD5C0(1,&selected,*(int*)&f1154)==9 && func_0010E030(selected,1)) f984=0;
+ if(((C_000AD5C0*)f954)->func_000AD5C0(1,&selected,f1154)==9 && func_0010E030(selected,1)) f984=0;
  }
  }
 
- if(state==4 && input[D_002A8490->f8->func_00136170(13,2,0)]) {
- if(f15D8==9 && !f454)goto do_action6;
+ if(state==4 && input[D_002A8490->f8->func_00136170(13,2,0)] && (f15D8!=9 || f454)) {
  f9C0=1.0f;
  f9C4=0;
  }else {
- do_action6:
  f9C0=0;
- if(state==6 && input[D_002A8490->f8->func_00136170(13,2,0)] && f15D8==9 && f454) f9C4=1.0f;
+ if(state==6 && input[D_002A8490->f8->func_00136170(13,2,0)] && (f15D8!=9 || f454)) f9C4=1.0f;
  else f9C4=0;
  }
  if(!input[D_002A8490->f8->func_00136170(13,2,0)]) f988=1;
@@ -312,43 +312,38 @@ void C_001160C0::func_001160C0(float dt)
  }else f9BC=0;
  if(!input[D_002A8490->f8->func_00136170(19,2,0)]) {
  if(input[D_002A8490->f8->func_00136170(10,2,0)]) f99C=1.0f;
- else if(f968<D_00283C80 && !f454) f99C=1.0f; else f99C=0;
- if(f968>D_00278C58 && !f454 && func_001091D0()) f9A0=f968;
+ else if(f968<-0.3f && !f454) f99C=1.0f; else f99C=0;
+ if(f968>0.3f && !f454 && func_001091D0()) f9A0=f968;
  else f9A0=0;
  }
- if(f9A4>D_00275544){f9A0=1.0f;f9A4-=dt;}
- int grounded=f454;
+ if(f9A4>0.0f){f9A0=1.0f;f9A4-=dt;}
  f9D4=0;
- if(!grounded && f9A0>=D_002755E8 && !f20AC && !f9D0) {
- if(f9A8!=D_00275544) {
+ if(!f454 && f9A0>=0.5f && !f20AC && !f9D0) {
+ if(f9A8!=0.0f) {
  if(f744>f201C){f964=-1.0f;f9D4=1;}
  f9A0=1.0f;f99C=0;
- }else if(f9AC!=D_00275544) {
+ }else if(f9AC!=0.0f) {
  if(f744>f201C){f964=1.0f;f9D4=1;}
  f9A0=1.0f;f99C=0;
  }
  }
- int special=f20AC;
- if(special) {
- if(!f9D0) {
- if(!grounded && !f468 && state==4 && f9B0==D_00275544 && !f4F8 && !f4F4 && f1178) f9D0=1;
- }
+ if(f20AC) {
+ if(!f9D0 && !f454 && !f468 && state==4 && f9B0==0.0f && !f4F8 && !f4F4 && f1178) f9D0=1;
  if(f9D0)f99C=0;
- if(special && !grounded && !f468 && !f4F8 && !f4F4 && f1178)goto keep_d0;
  }
- f9D0=0;
- keep_d0:
+ if(!f20AC || f454 || f468 || f4F8 || f4F4 || !f1178) f9D0=0;
  f9B8=0;f9B0=0;
  if(!input[D_002A8490->f8->func_00136170(11,2,0)] &&
  prev[D_002A8490->f8->func_00136170(11,2,0)] && !f9D0 &&
  !input[D_002A8490->f8->func_00136170(19,2,0)]) {
  f9B0=1.0f;
-if(((C_000AD5C0*)f954)->func_000AD5C0(4,&selected,0)==6)f9B8=1.0f;
+ if(((C_000AD5C0*)f954)->func_000AD5C0(4,&selected,0.0f)==6)f9B8=1.0f;
  }else f9B0=0;
  if(state==-1)f990=1;
+ }
  if(!input[D_002A8490->f8->func_00136170(18,2,0)])f980=1;
  if(!input[D_002A8490->f8->func_00136170(17,2,0)])f984=1;
- if(f98C>D_00275544){f98C-=dt;if(f98C<D_00275544)f98C=0;}
+ if(f98C>0.0f){f98C-=dt;if(f98C<0.0f)f98C=0;}
  f9D8=-1;f110C=0;
  if(f11F4==1) {
  if(!f111C)f110C=input[D_002A8490->f8->func_00136170(18,2,0)];
@@ -357,32 +352,30 @@ if(((C_000AD5C0*)f954)->func_000AD5C0(4,&selected,0)==6)f9B8=1.0f;
  f1114=0;
  if(input[D_002A8490->f8->func_00136170(21,2,0)] ||
  input[D_002A8490->f8->func_00136170(22,2,0)] ||
- input[D_002A8490->f8->func_00136170(20,2,0)]) {
- if(!f454) {
+ (input[D_002A8490->f8->func_00136170(20,2,0)] && !f454)) {
  f1114=1;
  int current=((Queue_10DED0*)f1084)->f2C;
- if((f11DC && f1078) || (*(volatile int*)&f454 && !fA30) || (current<1000 && current!=-1)) {
- if(!f1118 && fA44==-1) {
+ if((f11DC && f1078) || (f454 && !fA30) || (current<1000 && current!=-1 && !f1118)) {
+ if(fA44==-1) {
  int selected2;
- if(((C_000AD5C0*)f954)->func_000AD5C0(3,&selected2,0)==7) {
+ if(((C_000AD5C0*)f954)->func_000AD5C0(3,&selected2,0.0f)==7) {
  f9D8=selected2; f1630=0; f1628=0;
  }
  }
  }
  }
- }
  if(fA44!=-1 && f110C)f1114=1;
- if(f960>D_00275544) {
- if(f960>D_00275544) f960-=dt;
+ if(f960>0.0f) {
+ if(f960>0.0f) f960-=dt;
  f964=0; f968=0;
- ((C_001C3D30*)f5F0)->func_001C3D30(0);
- ((C_001C3D30*)f5EC)->func_001C3D30(0);
- ((C_001C3D30*)f5F4)->func_001C3D30(0);
+ ((C_001C3D30*)f5F0)->func_001C3D30(0.0f);
+ ((C_001C3D30*)f5EC)->func_001C3D30(0.0f);
+ ((C_001C3D30*)f5F4)->func_001C3D30(0.0f);
  }
  memcpy(prev,input,sizeof(input));
  if(++f998>=10)f998=0;
  }else {
- if(f958>D_00275544)f958-=dt;
+ if(f958>0.0f)f958-=dt;
  for(int j=0;j<32;++j)input[j]=0;
  f9A0=1.0f;
  }

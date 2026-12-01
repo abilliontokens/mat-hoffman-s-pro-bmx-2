@@ -1,6 +1,22 @@
 /* 8 functions from 0x001747F0 to 0x001755A0, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+struct Rgb3 { u8 b, g, r; };
+struct S_00176250_Pal { int func_00135410(void); int func_00135400(void); };
+extern unsigned int D_0000F800;
+extern int D_002EFD18;
+extern int *D_002EFD1C[2];
+int func_001B2910(int);
+extern "C" void *func_001E8AA5(int size);
+extern "C" void func_001E8390(void *p);
+extern "C" int abs(int);
+static __declspec(noinline) void __fastcall func_001751A0(const unsigned char *src, int count, int *dst);
+void __fastcall func_001751D0(u16 *src, int count, int *dst);
+void __fastcall func_00175210(u16 *src, int count, int *dst);
+static __forceinline int Upper_00176630(int v) { return v >= 0x1000000 ? 0xffffff : v; }
+static __forceinline int Lower_00176630(int v) { return v < 0 ? 0 : v; }
+static __forceinline int Divide16_00176630(int v) { return v / 16; }
+
 
 extern int D_00288DC4;
 void func_001E891B(void *);
@@ -10,38 +26,54 @@ struct Vec4_001747F0 {
     float x, y, z, w;
     Vec4_001747F0() {}
     Vec4_001747F0(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    Vec4_001747F0(float a, float b, float c) { x = a; y = b; z = c; }
+    Vec4_001747F0 operator-(const Vec4_001747F0 &o) const { return Vec4_001747F0(x - o.x, y - o.y, z - o.z); }
+    void operator+=(const Vec4_001747F0 &o) { x += o.x; y += o.y; z += o.z; }
+    void operator*=(float s) { x *= s; y *= s; z *= s; }
+    bool operator!=(const Vec4_001747F0 &o) const { return x != o.x || y != o.y || z != o.z; }
+    float LengthSq() const { return x * x + y * y + z * z; }
 };
+static __forceinline float Dot_001747F0(const Vec4_001747F0 &a, const Vec4_001747F0 &b)
+{
+    return a.z * b.z + (a.x * b.x + a.y * b.y);
+}
 struct Vec3_001747F0 {
     float x, y, z;
 };
 
 struct Vec4_001747F0_POD {
     float x, y, z, w;
+    void operator*=(float s) { x *= s; y *= s; z *= s; }
 };
 
 struct __declspec(align(16)) Mat4_001747F0 {
     Vec4_001747F0 r0, r1, r2, r3;
+    __forceinline void Assign(const Mat4_001747F0 &src) { AsmCopyMatrix(this, &src); }
 };
 extern float D_00275544, D_00275460;
 extern Vec4_001747F0 D_002A8C18;
 struct Body_001747F0 {
     Vec4_001747F0 *func_00197F70(Vec4_001747F0 *out, Vec4_001747F0 *in);
     void func_0019AD60(int a, Mat4_001747F0 *m);
-    Vec4_001747F0 *func_00197EC0(Vec4_001747F0 *out, Vec4_001747F0 *in);
-    void func_00199CF0(float *d, Vec4_001747F0 v);
+    Vec4_001747F0_POD func_00197EC0(Vec4_001747F0 *in);
+    void func_00199CF0(Vec4_001747F0 v, float d);
+    void func_00199CF0(Vec4_001747F0_POD v, float d);
     void func_00199960(int a, Vec4_001747F0 *v);
     void func_0019AC50();
 };
-Vec4_001747F0 *func_0011ADD0(Vec4_001747F0 *out, void *in);
-void func_0001C680(Vec4_001747F0 *out, Vec4_001747F0 m, void *p);
-Vec4_001747F0 *func_001742F0(Vec4_001747F0 *out, Vec4_001747F0 *a, Vec4_001747F0 *b);
-Vec4_001747F0 *func_00174110(Vec4_001747F0 *out, Vec4_001747F0 *in);
-Mat4_001747F0 *func_001741C0(Mat4_001747F0 *out, Vec4_001747F0 *in);
-float func_00011170(Vec4_001747F0 *v);
-struct Emit_001747F0 {
-    char pad0[0x234];
-    void (*fn)(int, int, Vec4_001747F0 *, Vec4_001747F0 *);
+Vec4_001747F0_POD func_0011ADD0(void *in);
+Vec4_001747F0_POD *func_0011ADD0(Vec4_001747F0_POD *out, void *in);
+Vec4_001747F0_POD *func_001742F0(Vec4_001747F0_POD *out, void *a, void *b);
+Vec4_001747F0_POD *func_00174110(void *out, void *in);
+struct Body2_001747F0 {
+    Vec4_001747F0_POD *func_00197EC0(Vec4_001747F0_POD *out, Vec4_001747F0 *in);
 };
+void func_0001C680(Vec4_001747F0 *out, Vec4_001747F0 m, void *p);
+Vec4_001747F0_POD func_001742F0(void *a, void *b);
+Vec4_001747F0_POD func_00174110(void *in);
+Mat4_001747F0 func_001741C0(void *in);
+Mat4_001747F0 *func_001741C0(Mat4_001747F0 *out, void *in);
+float func_00011170(const void *v);
 
 struct R_001747F0 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -70,7 +102,7 @@ struct R_001747F0 {
     Vec4_001747F0 v170;
     Vec4_001747F0 v180;
     Vec4_001747F0 v190;
-    Vec4_001747F0 v1A0;
+    Vec4_001747F0_POD v1A0;
     char pad1B0[0x1b4 - 0x1b0];
     int i1B4;
     char pad1B8[0x210 - 0x1b8];
@@ -78,7 +110,7 @@ struct R_001747F0 {
     char pad228[0x22c - 0x228];
     Body_001747F0 *p22C;
     char pad230[0x234 - 0x230];
-    char pad234[4];
+    void (*fn234)(int, int, void *, void *);
     Vec4_001747F0 v238;
     Vec4_001747F0 v248;
     Vec4_001747F0 v258;
@@ -89,7 +121,7 @@ struct R_001747F0 {
     Vec3_001747F0 v2A4;
     Vec3_001747F0 v2B0;
     Vec3_001747F0 v2BC;
-    Vec4_001747F0 v2C8;
+    Vec4_001747F0_POD v2C8;
     Vec4_001747F0 v2D8;
     Vec3_001747F0 v2E8;
     Vec3_001747F0 v2F4;
@@ -118,107 +150,89 @@ struct C_00175110 {
     void *func_00175110(int a);
 };
 
+#pragma optimize("a", on)
 int R_001747F0::func_001747F0(int a)
 {
-    Vec4_001747F0 t1;
-    Vec4_001747F0 t2;
     Mat4_001747F0 m;
-    Mat4_001747F0 mSrc;
     float len2;
-    float s;
-    float k;
-    float dx, dy, dz;
 
-    if (p22C == 0 || i1B4 == 0) return 0;
-    v5C = v238;
-    v4C = *p22C->func_00197F70(&t1, &v190);
-    v1A0 = *func_0011ADD0(&t2, (char *)p22C + 0xf0);
-    if (f210 > D_00275544) {
-        k = f214;
-        v6C = Vec4_001747F0(k * v130.x, k * v130.y, k * v130.z, 1.0f);
-        if (i280 == 0) { v238.x = 0; v6C.x = 0; v2BC.x = 0; }
-        if (i284 == 0) { v238.y = 0; v6C.y = 0; v2BC.y = 0; }
-        if (i288 == 0) { v238.z = 0; v6C.z = 0; v2BC.z = 0; }
-        len2 = v6C.x * v6C.x + v6C.y * v6C.y + v6C.z * v6C.z;
-        if (len2 > f218) {
-            s = AsmSqrtF(f218 / len2);
-            v6C.x *= s;
-            v6C.y *= s;
-            v6C.z *= s;
+    if (p22C != 0 && i1B4 != 0) {
+        v5C = v238;
+        { Vec4_001747F0 t; v4C = *p22C->func_00197F70(&t, &v190);
+        v1A0 = func_0011ADD0((char *)p22C + 0xf0); }
+        if (f210 > D_00275544) {
+            float k = f214;
+            v6C = Vec4_001747F0(k * v130.x, k * v130.y, k * v130.z, 1.0f);
+            if (i280 == 0) { v238.x = 0; v6C.x = 0; v2BC.x = 0; }
+            if (i284 == 0) { v238.y = 0; v6C.y = 0; v2BC.y = 0; }
+            if (i288 == 0) { v238.z = 0; v6C.z = 0; v2BC.z = 0; }
+            len2 = (float)Dot_001747F0(v6C, v6C);
+            if (len2 > f218) {
+                v6C *= AsmSqrtF(f218 / len2);
+            }
+            v2B0.x = v6C.x;
+            v2B0.y = v6C.y;
+            v2B0.z = v6C.z;
+        } else {
+            v6C = D_002A8C18;
+            v2B0.x = 0;
+            v2B0.y = 0;
+            v2B0.z = 0;
         }
-        v2B0.x = v6C.x;
-        v2B0.y = v6C.y;
-        v2B0.z = v6C.z;
-    } else {
-        v6C = D_002A8C18;
-        v2B0.x = 0;
-        v2B0.y = 0;
-        v2B0.z = 0;
-    }
-    ((Emit_001747F0 *)this)->fn(a, 3, &v238, (Vec4_001747F0 *)&v2B0);
+        fn234(a, 3, &v238, &v2B0);
 
-    len2 = v238.x * v238.x + v238.y * v238.y + v238.z * v238.z;
-    if (len2 > f220) {
-        s = AsmSqrtF(f220 / len2);
-        v238.x *= s;
-        v238.y *= s;
-        v238.z *= s;
-    }
-    v298.x = v238.x;
-    v298.y = v238.y;
-    v298.z = v238.z;
-    ((Emit_001747F0 *)this)->fn(a, 3, &v4C, (Vec4_001747F0 *)&v298);
-
-    func_0001C680(&v7C, v140, (char *)p22C + 0xf0);
-
-    if (i28C == 0) { v268.x = 0; v7C.x = 0; v2F4.x = v7C.x; }
-    if (i290 == 0) { v268.y = 0; v7C.y = 0; v2F4.y = v7C.y; }
-    if (i294 == 0) { v268.z = 0; v7C.z = 0; v2F4.z = v7C.z; }
-
-    len2 = v7C.x * v7C.x + v7C.y * v7C.y + v7C.z * v7C.z;
-    if (len2 > f21C) {
-        s = AsmSqrtF(f21C / len2);
-        v7C.x *= s;
-        v7C.y *= s;
-        v7C.z *= s;
-    }
-    v2E8.x = v7C.x;
-    v2E8.y = v7C.y;
-    v2E8.z = v7C.z;
-    ((Emit_001747F0 *)this)->fn(a, 3, &v268, (Vec4_001747F0 *)&v2E8);
-
-    len2 = v268.x * v268.x + v268.y * v268.y + v268.z * v268.z;
-    if (len2 > f224) {
-        s = AsmSqrtF(f224 / len2);
-        v268.x *= s;
-        v268.y *= s;
-        v268.z *= s;
-    }
-    v2C8 = *func_001742F0(&t2, &v1A0, &v268);
-    ((Emit_001747F0 *)this)->fn(a, 4, &v1A0, &v2C8);
-
-    v1A0 = *func_00174110(&t1, &v1A0);
-    AsmCopyMatrix(&m, func_001741C0(&mSrc, &v1A0));
-    p22C->func_0019AD60(0, &m);
-    if (v160.x != 0.0f || v160.y != 0.0f || v160.z != 0.0f) {
-        t1 = *p22C->func_00197EC0(&t2, &v160);
-        float d = func_00011170(&t1);
-        if (d != 0.0f) {
-            float inv = 1.0f / d;
-            p22C->func_00199CF0(&d, Vec4_001747F0(t1.x * inv, t1.y * inv, t1.z * inv, t1.w));
+        len2 = Dot_001747F0(v238, v238);
+        if (len2 > f220) {
+            v238 *= AsmSqrtF(f220 / len2);
         }
+        v298.x = v238.x;
+        v298.y = v238.y;
+        v298.z = v238.z;
+        fn234(a, 3, &v4C, &v298);
+
+        func_0001C680(&v7C, v140, (char *)this + 0xf0);
+        if (i28C == 0) { v268.x = 0; v7C.x = 0; v2F4.x = v7C.x; }
+        if (i290 == 0) { v268.y = 0; v7C.y = 0; v2F4.y = v7C.y; }
+        if (i294 == 0) { v268.z = 0; v7C.z = 0; v2F4.z = v7C.z; }
+        len2 = Dot_001747F0(v7C, v7C);
+        if (len2 > f21C) {
+            v7C *= AsmSqrtF(f21C / len2);
+        }
+        v2E8.x = v7C.x;
+        v2E8.y = v7C.y;
+        v2E8.z = v7C.z;
+        fn234(a, 3, &v268, &v2E8);
+
+        R_001747F0 *self = this;
+        len2 = Dot_001747F0(self->v268, self->v268);
+        if (len2 > f224) {
+            v268 *= AsmSqrtF(f224 / len2);
+        }
+        self = this;
+        self->v2C8 = func_001742F0(&self->v1A0, &self->v268);
+        fn234(a, 4, &v1A0, &v2C8);
+
+        v1A0 = func_00174110(&v1A0);
+        { Mat4_001747F0 rotation = func_001741C0(&v1A0);
+        m.Assign(rotation); }
+        p22C->func_0019AD60(0, &m);
+        if (v160 != D_002A8C18) {
+            Vec4_001747F0_POD dir = p22C->func_00197EC0(&v160);
+            Vec4_001747F0_POD measure = dir;
+            float d = func_00011170(&measure);
+            if (d != D_00275544) {
+                dir *= 1.0f / d;
+                p22C->func_00199CF0(dir, d);
+            }
+        }
+        Vec4_001747F0 cur;
+        p22C->func_00197F70(&cur, &v190);
+        v4C += v150 - cur;
+        p22C->func_00199960(0, &v4C);
+        p22C->func_0019AC50();
+        { Vec4_001747F0 t; v248 = *v41(&t); }
+        { Vec4_001747F0 t; v258 = *v44(&t); }
     }
-    t1 = *p22C->func_00197F70(&t1, &v190);
-    dx = v150.x - t1.x;
-    dy = v150.y - t1.y;
-    dz = v150.z - t1.z;
-    v4C.x = v4C.x + dx;
-    v4C.y = v4C.y + dy;
-    v4C.z = v4C.z + dz;
-    p22C->func_00199960(0, &v4C);
-    p22C->func_0019AC50();
-    v248 = *v41(&t2);
-    v258 = *v44(&t2);
     v130 = D_002A8C18;
     v140 = D_002A8C18;
     v170 = D_002A8C18;
@@ -228,7 +242,7 @@ int R_001747F0::func_001747F0(int a)
     v37();
     return 1;
 }
-
+#pragma optimize("a", off)
 void *C_00175110::func_00175110(int a) {
     func_00171340(a);
     unk0 = (int)&D_00288DC4;
@@ -253,29 +267,38 @@ void *C_00175170::func_00175170(int flags) {
     return this;
 }
 
-void __fastcall func_001751A0(unsigned char *src, int count, int *dst)
+#pragma optimize("a", on)
+static __declspec(noinline) void __fastcall func_001751A0(const unsigned char *src, int count, int *dst)
 {
-    do {
-        dst[2] = (unsigned int)src[2] << 16;
-        dst[1] = (unsigned int)src[1] << 16;
-        dst[0] = (unsigned int)src[0] << 16;
-        dst += 3;
-        src += 3;
-        count--;
-    } while (count != 0);
+ do {
+ dst[2]=(unsigned int)src[2]<<16;
+ dst[1]=(unsigned int)src[1]<<16;
+ dst[0]=(unsigned int)src[0]<<16;
+ dst+=3; src+=3;
+ } while(--count);
 }
 
-void __fastcall func_00175210(u16 *src, int count) {
-    int *dst;
-    while (1) {
+#pragma optimize("a", off)
+static __declspec(noinline) void __fastcall func_001751D0(u16 *src, int count, int *dst)
+{
+ do {
+ dst[2] = (*src & 0xf800) << 8;
+ dst[1] = (*src & 0x7e0) << 13;
+ dst[0] = ((u8)*src & 0x1f) << 19;
+ dst += 3;
+ ++src;
+ } while (--count);
+}
+#pragma optimize("", on)
+static __declspec(noinline) void __fastcall func_00175210(u16 *src, int count, int *dst)
+{
+    do {
         dst[2] = (*src & 0x7c00) << 9;
         dst[1] = (*src & 0x3e0) << 14;
         dst[0] = ((u8)*src & 0x1f) << 19;
         dst += 3;
-        src++;
-        if (--count == 0)
-            break;
-    }
+        ++src;
+    } while (--count);
 }
 
 u32 func_00175250(u8 *dst, u8 *src, int width, int height, int dstPitch, int srcPitch)
@@ -353,4 +376,156 @@ int func_00175340(u8 *dst, u8 *src, int width, int height, int dstPitch, int src
     }
     return 1;
 }
+u32 _func_00176630(u8 *src, int fmt, int width, int height, int srcWidth, int dstWidth,
+                  u8 *out888, u16 *out565, u16 *out555, u8 *outPal, S_00176250_Pal *pal)
+{
+    int bpp;
+    u8 *tbl;
+    Rgb3 *colors;
+    int pitch;
+    u8 *srcRow;
+    int rowBytes;
+    u16 *p555;
+    int off565;
+    u8 *rgbRow;
+    u8 *palRow;
+    int *cur;
+    int *nxt;
+    u8 *p888;
+    u8 *p8;
+    u16 *p565;
+    u16 *p555w;
+    int x;
+    int y;
+    int qR, qG, qB;
+    int eR, eG, eB;
+    int idx;
+    int cR, cG, cB;
+    int iR, iG, iB;
+    int t7;
 
+    bpp = func_001B2910(fmt);
+    if (pal != 0) {
+        tbl = (u8 *)pal->func_00135410();
+        colors = (Rgb3 *)pal->func_00135400();
+    }
+    if (D_002EFD18 < width) {
+        if (D_002EFD1C[0] != 0)
+            func_001E8390(D_002EFD1C[0]);
+        D_002EFD18 = 0;
+        D_002EFD1C[0] = (int *)func_001E8AA5(width * 24);
+        if (D_002EFD1C[0] == 0)
+            return (u32)D_002EFD1C[0];
+        D_002EFD1C[1] = D_002EFD1C[0] + width * 3;
+        D_002EFD18 = width;
+    }
+    if (fmt == 0x22b)
+        func_00175210((u16 *)src, width, D_002EFD1C[0]);
+    else if (fmt == 0x235)
+        func_001751D0((u16 *)src, width, D_002EFD1C[0]);
+    else
+        func_001751A0(src, width, D_002EFD1C[0]);
+    y = 0;
+    if (height > 0) {
+    pitch = bpp * srcWidth >> 3;
+    palRow = outPal;
+    rgbRow = out888;
+    rowBytes = dstWidth * 3;
+    p555 = out555;
+    srcRow = src + pitch;
+    off565 = (int)((u8 *)out565 - (u8 *)p555);
+    do {
+        int currentRow = y % 2;
+        unsigned int nextRow = 1u - currentRow;
+        cur = D_002EFD1C[currentRow];
+        nxt = D_002EFD1C[nextRow];
+        p888 = rgbRow;
+        p8 = palRow;
+        p565 = (u16 *)((u8 *)p555 + off565);
+        p555w = p555;
+        if (y != height - 1) {
+            if (fmt == 0x22b)
+                func_00175210((u16 *)srcRow, width, nxt);
+            else if (fmt == 0x235)
+                func_001751D0((u16 *)srcRow, width, nxt);
+            else
+                func_001751A0(srcRow, width, nxt);
+        }
+        for (x = 0; x < width; x++) {
+            eR = cur[2];
+            if (eR < 0) qR = 0;
+            else if (eR >= 0x1000000) qR = 0xffffff;
+            else { qR = eR / 0x80000 * 0x80000; if (eR - qR > 0x40000) qR += 0x80000; }
+            eG = cur[1];
+            if (eG < 0) qG = 0;
+            else if (eG >= 0x1000000) qG = 0xffffff;
+            else { qG = eG / 0x80000 * 0x80000; if (eG - qG > 0x40000) qG += 0x80000; }
+            eB = cur[0];
+            if (eB < 0) qB = 0;
+            else if (eB >= 0x1000000) qB = 0xffffff;
+            else { qB = eB / 0x80000 * 0x80000; if (eB - qB > 0x40000) qB += 0x80000; }
+            if (pal != 0) {
+                iR = Upper_00176630(qR);
+                iG = Upper_00176630(qG);
+                iB = Upper_00176630(qB);
+                idx = tbl[(((iR >> 9) & 0xfffffc1f | iG >> 14) & 0x0000FFE0) | (u16)(iB >> 19)];
+                cR = colors[idx].r << 16;
+                cG = colors[idx].g << 16;
+                cB = colors[idx].b << 16;
+                if (abs(eR - cR) <= 0 && abs(eG - cG) <= 0 && abs(eB - cB) <= 0) {
+                    qR = cR;
+                    qG = cG;
+                    qB = cB;
+                }
+            }
+            eR -= qR;
+            eG -= qG;
+            eB -= qB;
+            cur[2] = Upper_00176630(qR);
+            cur[1] = Upper_00176630(qG);
+            cur[0] = Upper_00176630(qB);
+            cur[2] = Lower_00176630(cur[2]);
+            cur[1] = Lower_00176630(cur[1]);
+            cur[0] = Lower_00176630(cur[0]);
+            if (out888 != 0) {
+                p888[2] = cur[2] >> 16;
+                p888[1] = cur[1] >> 16;
+                p888[0] = cur[0] >> 16;
+                p888 += 3;
+            }
+            if (out565 != 0)
+                *p565++ = ((cur[2] >> 8) & 0x0000F81F | cur[1] >> 13) & 0x0000FFE0 | cur[0] >> 19;
+            if (out555 != 0)
+                *p555w++ = ((cur[2] >> 9) & 0x0000FC1F | cur[1] >> 14) & 0x0000FFE0 | (u16)(cur[0] >> 19);
+            if (outPal != 0)
+                *p8++ = idx;
+            if (x < width - 1) {
+                t7 = eR * 7 / 16;
+                cur[5] += t7;
+                nxt[5] += Divide16_00176630(eR * -3) - 5 * eR / 16 - t7 + eR;
+                t7 = eG * 7 / 16;
+                cur[4] += t7;
+                nxt[4] += Divide16_00176630(eG * -3) - 5 * eG / 16 - t7 + eG;
+                t7 = eB * 7 / 16;
+                cur[3] += t7;
+                nxt[3] += Divide16_00176630(eB * -3) - 5 * eB / 16 - t7 + eB;
+                nxt[2] += 5 * eR / 16;
+                nxt[1] += 5 * eG / 16;
+                nxt[0] += 5 * eB / 16;
+                if (x > 0) {
+                    nxt[-1] += 3 * eR / 16;
+                    nxt[-2] += 3 * eG / 16;
+                    nxt[-3] += 3 * eB / 16;
+                }
+            }
+            cur += 3;
+            nxt += 3;
+        }
+        srcRow += pitch;
+        rgbRow += rowBytes;
+        p555 += dstWidth;
+        palRow += dstWidth;
+    } while (++y < height);
+    }
+    return 1;
+}

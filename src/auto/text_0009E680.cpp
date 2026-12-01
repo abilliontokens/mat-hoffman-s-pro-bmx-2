@@ -12,7 +12,16 @@ extern int D_0027AC8C;
 extern float D_00277F40, D_002A24DC, D_002756DC, D_002754B0, D_002755E8, D_00275460;
 struct Root9E { char pad0[0x124]; int f124; };
 extern Root9E *D_002A8490;
-struct Vec4f { float x, y, z, w; };
+struct Vec4f {
+    float x, y, z, w;
+    Vec4f() { z=0; y=0; x=0; w=1.0f; }
+    explicit Vec4f(int) {}
+    Vec4f(float a, float b, float c) { x=a; y=b; z=c; w=1.0f; }
+    Vec4f& operator+=(const Vec4f& b) { x+=b.x; y+=b.y; z+=b.z; return *this; }
+};
+static __forceinline Vec4f Sub9E(const Vec4f&a,const Vec4f&b) { return Vec4f(a.x-b.x,a.y-b.y,a.z-b.z); }
+static __forceinline Vec4f Add9E(const Vec4f&a,const Vec4f&b) { return Vec4f(a.x+b.x,a.y+b.y,a.z+b.z); }
+static __forceinline Vec4f Scale9E(const Vec4f&a,float s) { return Vec4f(a.x*s,a.y*s,a.z*s); }
 struct Pool9E {
     char pad0[0x11C];
     int count11C;
@@ -22,14 +31,15 @@ struct Pool9E {
     int **arr12C;
 };
 struct Particle9E {
-    char pad0[0x10];
+    Vec4f v0;
     Vec4f v10;
-    float pad20[2];
+    char pad20[8];
     int f28;
     float f2C;
     float f30;
     float f34;
     float f38;
+    int pad3c;
     int f40;
     int f44;
     int f48;
@@ -41,6 +51,7 @@ void func_0001EAB0(float *a, float *b, float *c);
 int func_001E8833();
 Vec4f *func_0009DA50(float *a, float *b, float c);
 void func_00158390(Vec4f a, Vec4f b, float c, void *d);
+void func_00158390(float angle, Vec4f axis, Vec4f v, void *dst);
 void func_001ADCC0(void *dst, int n, void *src, void *x);
 
 struct C_0009EDF0 {
@@ -67,6 +78,7 @@ struct C_0009EDF0 {
     f32 f1fc, f200, f204, f208;
     float f20c, f210, f214, f218;
     C_0009EDF0 *func_0009EDF0(int a);
+    int func_0009E680(C_0009EDF0 *arg);
     int func_0009E680(float dt);
     float func_00011170(float *v);
     void func_00169C50(int a);
@@ -124,143 +136,73 @@ struct C_0009EDB0 {
 
 int C_0009EDF0::func_0009E680(float dt)
 {
-    float diff[4];
-    float norm[4];
-    float up[4];
-    float side[4];
-    float fwd[4];
-    float len;
-    float dot;
-    float t;
-    int count;
-    int i;
-    float dx;
-    float dy;
-    float dz;
-
-    if (D_002A8490->f124 != 0)
-        return 0;
-    if ((f1cc & 2) == 0)
-        return 0;
+    if (D_002A8490->f124 != 0 || !(f1cc & 2)) return 1;
     if (f1cc & 1) {
         f1cc &= 0xfe;
-        this->v34 = this->v24;
+        v34 = v24;
         return 1;
     }
-
-    dz = v34.z - v24.z;
-    dy = v34.y - v24.y;
-    dx = v34.x - v24.x;
-    diff[3] = 1.0f;
-    diff[0] = dx;
-    diff[1] = dy;
-    diff[2] = dz;
-    len = func_00011170(diff);
-    norm[0] = diff[0];
-    norm[1] = diff[1];
-    norm[2] = diff[2];
-    norm[3] = len;
-    func_0009DA90(norm, diff);
-    dot = norm[0] * this->f1fc + norm[1] * this->f200 + len * this->f204;
-    dot = func_0014F7E0(dot);
-    if (dot < D_00277F40)
-        return 0;
-
-    up[0] = 0.0f;
-    up[1] = 0.0f;
-    up[2] = 0.0f;
-    up[3] = 1.0f;
-    func_0001EAB0(up, (float *)&this->f1fc, up);
-    func_0009DA90(up, up);
-    t = D_002A24DC * up[1];
-    func_00158390(*(Vec4f *)&this->f1fc, *(Vec4f *)up, t, (void *)&this->f1fc);
-    func_0009DA90((float *)&this->f1fc, (float *)&this->f1fc);
-
-    side[0] = 0.0f;
-    side[1] = 0.0f;
-    side[2] = 0.0f;
-    side[3] = 1.0f;
-    fwd[0] = 0.0f;
-    fwd[1] = 0.0f;
-    fwd[2] = 0.0f;
-    fwd[3] = 1.0f;
-    AsmVec3Cross(side, (const float *)&D_002A2528, norm);
-    func_0009DA90(side, side);
-    AsmVec3Cross(fwd, up, side);
-    AsmVec3Cross(up, (const float *)&this->f1fc, side);
-    func_0009DA90(up, side);
-
-    t = len / dt;
-    if (t < D_002756DC)
-        return 0;
-
-    this->f1f0 = t * this->f17c;
-    AsmFloatToInt(dt * this->f1f0, &count);
-    if (count < 1)
-        return 0;
-
-    {
-        Vec4f *base = func_0009DA50((float *)&this->f64, norm, (float)count / len);
-        Vec4f start = *base;
-        float step = (float)count / len;
-        for (i = 0; i < count; i++) {
-            Pool9E *pool = this->f64;
-            Particle9E *p;
-            float r1, r2;
-            float s1[3];
-            float s2[3];
-            float s3[3];
-            float pos[3];
-            float vel[3];
-            float fi;
-            if (pool->count11C >= pool->cap124)
-                continue;
-            fi = (float)i;
-            r1 = (float)func_001E8833() * D_002754B0;
-            p = (Particle9E *)pool->arr12C[pool->count11C];
-            r1 = r1 * this->f218 + this->f20c;
-            s1[0] = side[0] * r1;
-            s1[1] = side[1] * r1;
-            s1[2] = side[2] * r1;
-            pos[0] = s1[0];
-            pos[1] = s1[1];
-            pos[2] = s1[2];
-            r2 = (float)func_001E8833() * D_002754B0;
-            r2 = this->f210 * D_002755E8 - r2 * this->f210;
-            s2[0] = up[0] * r2;
-            s2[1] = up[1] * r2;
-            s2[2] = up[2] * r2;
-            pos[0] += s2[0];
-            pos[1] += s2[1];
-            pos[2] += s2[2];
-            s3[0] = norm[0] * -(t * this->f214);
-            s3[1] = norm[1] * -(t * this->f214);
-            s3[2] = norm[2] * -(t * this->f214);
-            pos[0] += s3[0];
-            pos[1] += s3[1];
-            pos[2] += s3[2];
-            vel[0] = (pos[0] * step + start.x) * fi;
-            vel[1] = (pos[1] * step + start.y) * fi;
-            vel[2] = (pos[2] * step + start.z) * fi;
-            p->f2C = this->f170 * D_002755E8 * (float)func_001E8833() * D_002754B0;
-            p->v10.x = vel[0] + this->v34.x;
-            p->v10.y = vel[1] + this->v34.y;
-            p->v10.z = vel[2] + this->v34.z;
-            p->v10.w = 1.0f;
-            p->f28 = this->f188;
-            p->f38 = ((float)func_001E8833() * D_002754B0 + D_00275460) * this->f178;
-            p->f40 = this->f174;
-            p->f48 = (int)this;
-            p->f30 = this->f170;
-            p->f34 = D_00275460 / this->f170;
-            p->f44 = this->f190;
-            pool->count11C++;
-            this->f188++;
-            if (this->f188 >= this->f1ac)
-                this->f188 = this->f1a8;
+    Vec4f diff = Sub9E(v34,v24);
+    float len = ::func_00011170((float*)&diff);
+    Vec4f delta = diff;
+    func_0009DA90((float*)&diff,(float*)&diff);
+    float z = diff.z*f204;
+    float angle = func_0014F7E0((diff.x*f1fc + diff.y*f200) + z);
+    if (angle > 0.04f) {
+        Vec4f axis;
+        func_0001EAB0((float*)&axis,&f1fc,(float*)&diff);
+        func_0009DA90((float*)&axis,(float*)&axis);
+        func_00158390(D_002A24DC * angle,axis,*(Vec4f*)&f1fc,&f1fc);
+        func_0009DA90(&f1fc,&f1fc);
+    }
+    Vec4f side, fwd;
+    AsmVec3Cross((float*)&side,&D_002A2528,(float*)&diff);
+    func_0009DA90((float*)&side,(float*)&side);
+    AsmVec3Cross((float*)&fwd,(float*)&diff,(float*)&side);
+    AsmVec3Cross((float*)&side,&f1fc,(float*)&fwd);
+    func_0009DA90((float*)&side,(float*)&side);
+    float speed = len / dt;
+    if (speed < 0.1f) return 1;
+    f1f0 = speed*f17c;
+    int count;
+    AsmFloatToInt(dt*f1f0,&count);
+    if(count<1) return 1;
+    float step=dt/(float)count;
+    Vec4f start(0);
+    { Vec4f temp(0);
+      start=*func_0009DA50((float*)&temp,(float*)&delta,(float)count);
+    }
+    for(int i=0;i<count;i++) {
+        if(f64->count11C < f64->cap124) {
+            float n=(float)i;
+            Vec4f vel(0,0,0);
+            float r=(float)func_001E8833()*0.000030517578125f;
+            vel=Scale9E(fwd,r*f218+f20c);
+            r=(float)func_001E8833()*0.000030517578125f;
+            vel+=Scale9E(side,r*f210-f210*0.5f);
+            vel+=Scale9E(diff,-(speed*f214));
+            Particle9E *p=(Particle9E*)f64->arr12C[f64->count11C];
+            Vec4f displacement(0); displacement.x=vel.x*step; { double y=vel.y; displacement.y=y*step; } { double z=vel.z; displacement.z=z*step; } displacement.w=1.0f;
+            Vec4f position=Add9E(displacement,start);
+            delta.x=position.x*n;delta.y=position.y*n;delta.z=position.z*n;
+            r=(float)func_001E8833()*0.000030517578125f;
+            p->f2C=r*(f170*0.5f);
+            p->v0=Add9E(delta,v34);
+            p->f28=f188;
+            p->f38=((float)func_001E8833()*0.000030517578125f+1.0f)*f178;
+            *(float*)&p->f40=f174;
+            p->f48=(int)this;
+            float lifetime=f170;
+            p->f30=lifetime;
+            p->f34=1.0f/lifetime;
+            p->v10=vel;
+            p->f44=f190;
+            f64->count11C++;
+            f188++;
+            if(f188>=f1ac) f188=f1a8;
         }
     }
-    this->f1f8 = (int)t;
+    *(float*)&f1f8=speed;
     return 1;
 }
 
@@ -307,7 +249,6 @@ C_0009EDF0 *C_0009EDF0::func_0009EF00(int a, int b, int c)
 {
     char *p;
     char *q;
-
     func_0016A1D0(a, b, c);
     p = *(char **)((char *)f64 + 0x134);
     q = p ? p + 0x24 : 0;

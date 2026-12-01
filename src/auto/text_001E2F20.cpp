@@ -28,13 +28,12 @@ void __stdcall func_001E2F20(int a, unsigned int b)
     unsigned int idx = D_002F47DC;
     if (cnt == idx) {
         int *n = (int *)func_0025BBC0(cnt << 4);
-        int size;
         cnt = D_002AE4F8;
-        size = cnt * 4;
-        memcpy(n, D_002AE4F0, size);
+        memcpy(n, D_002AE4F0, cnt * 4);
         int *m = n + cnt * 2;
+        unsigned int bytes = cnt * 4;
         cnt += cnt;
-        memcpy(m, D_002AE4F4, size);
+        memcpy(m, D_002AE4F4, bytes);
         D_002AE4F8 = cnt;
         if (cnt != 0x40)
             func_0025BC30(D_002AE4F0);
@@ -44,8 +43,10 @@ void __stdcall func_001E2F20(int a, unsigned int b)
     }
     unsigned int s = (b + 0x1f) & 0xffffffe0;
     unsigned int p = D_002F47D8;
-    unsigned int t = (p >> 5) - (s >> 5) + 1;
-    t &= 0x1f;
+    register unsigned int t = p >> 5;
+    unsigned int u = s >> 5;
+    t -= u;
+    t = (t + 1) & 0x1f;
     s += t << 5;
     D_002F47D8 = p + s;
     D_002AE4F4[idx] = s;
@@ -57,31 +58,39 @@ int func_001E3000(void) {
     return D_002F47D8;
 }
 
-void __stdcall func_001E3010(int size)
+int __stdcall func_001E3010(int size)
 {
-    int aligned = (size + 31) & ~31;
-    int base = func_0025BBC0(D_002F47D8 + aligned);
-
-    D_002F47D8 = 0;
-    if (base != 0) {
-        int addr = base + aligned;
-        unsigned count = D_002F47DC;
-        if (count > 0) {
-            int *sizes = D_002AE4F4;
-            int **dsts = (int **)D_002AE4F0;
-            unsigned i = 0;
-
-            do {
-                *dsts[i] = addr;
-                addr += sizes[i];
-                i++;
-            } while (--count);
-        }
-    }
-    D_002F47DC = 0;
+ int aligned = (size + 31) & ~31;
+ unsigned long diff;
+ int base = func_0025BBC0(D_002F47D8 + aligned);
+ D_002F47D8 = 0;
+ if (base) {
+ unsigned count = D_002F47DC;
+ size = base + aligned;
+ if (count > 0) {
+ int *sizes = D_002AE4F4;
+ aligned = (char*)D_002AE4F0 - (char*)sizes;
+ diff = aligned;
+ do {
+ int *dst = *(int**)(diff + (char*)sizes);
+ *dst = size;
+ size += *sizes++;
+ } while (--count);
+ }
+ }
+ D_002F47DC = 0;
+ return base;
 }
 
-void func_001E30E0(int n, int *hdr, float *tab)
+extern int D_002AE520;
+extern int D_002FAFE4;
+void __cdecl func_001E3070(unsigned int flags) {
+ if (D_002AE520 < 0) D_002AE520 = 0;
+ if (D_002AE520 && !(flags & 0x40000)) D_002FAFE4 = 1;
+ else D_002FAFE4 = 0;
+}
+
+static __declspec(noinline) void func_001E30E0(int n, int *hdr, float *tab)
 {
     int m;
     int off;
@@ -91,8 +100,6 @@ void func_001E30E0(int n, int *hdr, float *tab)
     float step;
     float c;
     float x;
-    float t4;
-    float t6;
 
     hdr[0] = n;
     hdr[1] = 1;
@@ -121,15 +128,19 @@ void func_001E30E0(int n, int *hdr, float *tab)
             tab[off2 + 1] = c;
             tab[off2] = 1.0f;
             if (m >= 4) {
-                t6 = tab[off + 6];
-                t4 = tab[off + 4];
-                tab[off2 + 2] = D_002755E8 / t4;
-                tab[off2 + 3] = D_002755E8 / t6;
+                float c4 = tab[off + 4];
+                float c6 = tab[off + 6];
+                tab[off2 + 2] = 0.5f / c4;
+                tab[off2 + 3] = 0.5f / c6;
                 for (k = 4; k < m; k += 4) {
-                    tab[off2 + k] = tab[off + 2 * k];
-                    tab[off2 + k + 1] = tab[off + 2 * k + 1];
-                    tab[off2 + k + 2] = tab[off + 2 * k + 2];
-                    tab[off2 + k + 3] = tab[off + 2 * k + 3];
+                    float a = tab[off + 2 * k];
+                    float b = tab[off + 2 * k + 1];
+                    float d = tab[off + 2 * k + 2];
+                    x = tab[off + 2 * k + 3];
+                    tab[off2 + k] = a;
+                    tab[off2 + k + 1] = b;
+                    tab[off2 + k + 2] = d;
+                    tab[off2 + k + 3] = x;
                 }
             }
             off = off2;
@@ -137,281 +148,190 @@ void func_001E30E0(int n, int *hdr, float *tab)
     }
 }
 
-void __fastcall func_001E32D0(int n, float *a, int *ip)
+static __declspec(noinline) void func_001E3240(int n, int *ip, float *c)
+{
+    ip[1] = n;
+    if (n > 1) {
+        int half = n >> 1;
+        float delta = (float)(atan(D_002766B8) / half);
+        c[0] = (float)cos(half * delta);
+        c[half] = c[0] * D_002755E8;
+        for (int j = 1; j < half; j++) {
+            float x = j * delta;
+            c[j] = (float)(D_0027F710 * cos(x));
+            c[n-j] = (float)(D_0027F710 * sin(x));
+        }
+    }
+}
+
+#pragma optimize("e", off)
+static __declspec(noinline) void func_001E32D0(int n, int *ip, float *a)
 {
     int j, j1, k, k1, l, m, m2;
-    float xr, xi;
+    double xr, xi;
+    float yr, yi;
     ip[0] = 0;
     l = n;
     m = 1;
     while ((m << 3) < l) {
         l >>= 1;
-        for (j = 0; j < m; j++) {
+        for (j = 0; j < m; j++)
             ip[m + j] = ip[j] + l;
-        }
         m <<= 1;
     }
-    m2 = m << 1;
+    m2 = 2 * m;
     if ((m << 3) == l) {
-        for (j = 1; j < m; j++) {
-            for (k = 0; k + 4 <= j; k += 4) {
-                j1 = (j << 1) + ip[k];
-                k1 = (k << 1) + ip[j];
+        for (k = 0; k < m; k++) {
+            for (j = 0; j < k; j++) {
+                j1 = ip[k];
+                j1 += j << 1;
+                k1 = ip[j];
+                k1 += k << 1;
                 xr = a[j1];
                 xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
+                yr = a[k1];
+                yi = a[k1 + 1];
+                a[j1] = yr;
+                a[j1 + 1] = yi;
                 a[k1] = xr;
                 a[k1 + 1] = xi;
                 j1 += m2;
-                k1 += m2;
+                k1 += 2 * m2;
                 xr = a[j1];
                 xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
+                yr = a[k1];
+                yi = a[k1 + 1];
+                a[j1] = yr;
+                a[j1 + 1] = yi;
                 a[k1] = xr;
                 a[k1 + 1] = xi;
                 j1 += m2;
-                k1 += m2;
+                k1 -= m2;
                 xr = a[j1];
                 xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
+                yr = a[k1];
+                yi = a[k1 + 1];
+                a[j1] = yr;
+                a[j1 + 1] = yi;
                 a[k1] = xr;
                 a[k1 + 1] = xi;
                 j1 += m2;
-                k1 += m2;
+                k1 += 2 * m2;
                 xr = a[j1];
                 xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-
-                j1 = (j << 1) + ip[k + 1];
-                k1 = ((k + 1) << 1) + ip[j];
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-
-                j1 = (j << 1) + ip[k + 2];
-                k1 = ((k + 2) << 1) + ip[j];
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-
-                j1 = (j << 1) + ip[k + 3];
-                k1 = ((k + 3) << 1) + ip[j];
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
+                yr = a[k1];
+                yi = a[k1 + 1];
+                a[j1] = yr;
+                a[j1 + 1] = yi;
                 a[k1] = xr;
                 a[k1 + 1] = xi;
             }
-            for (; k < j; k++) {
-                j1 = (j << 1) + ip[k];
-                k1 = (k << 1) + ip[j];
+            j1 = 2 * k + m2 + ip[k];
+            k1 = j1 + m2;
                 xr = a[j1];
                 xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
+                yr = a[k1];
+                yi = a[k1 + 1];
+                a[j1] = yr;
+                a[j1 + 1] = yi;
                 a[k1] = xr;
                 a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-            }
         }
     } else {
-        for (j = 1; j < m; j++) {
-            for (k = 0; k + 4 <= j; k += 4) {
-                j1 = (j << 1) + ip[k];
-                k1 = (k << 1) + ip[j];
+        for (k = 1; k < m; k++) {
+            for (j = 0; j < k; j++) {
+                j1 = ip[k];
+                j1 += j << 1;
+                k1 = ip[j];
+                k1 += k << 1;
                 xr = a[j1];
                 xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
+                yr = a[k1];
+                yi = a[k1 + 1];
+                a[j1] = yr;
+                a[j1 + 1] = yi;
                 a[k1] = xr;
                 a[k1 + 1] = xi;
                 j1 += m2;
                 k1 += m2;
                 xr = a[j1];
                 xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-
-                j1 = (j << 1) + ip[k + 1];
-                k1 = ((k + 1) << 1) + ip[j];
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-
-                j1 = (j << 1) + ip[k + 2];
-                k1 = ((k + 2) << 1) + ip[j];
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-
-                j1 = (j << 1) + ip[k + 3];
-                k1 = ((k + 3) << 1) + ip[j];
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-            }
-            for (; k < j; k++) {
-                j1 = (j << 1) + ip[k];
-                k1 = (k << 1) + ip[j];
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
-                k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                a[j1] = a[k1];
-                a[j1 + 1] = a[k1 + 1];
+                yr = a[k1];
+                yi = a[k1 + 1];
+                a[j1] = yr;
+                a[j1 + 1] = yi;
                 a[k1] = xr;
                 a[k1 + 1] = xi;
             }
         }
     }
 }
-
+#pragma optimize("", on)
+void func_001E70B0(float *,float *,int,int);
+void func_001E7170(float *,float *,int,int);
+void func_001E3240(int, int *, float *);
+void func_001E4500(int, float *, float *);
+void func_001E7D20(int, float *, int, float *);
+void func_001E7DC0(int, float *, int, float *);
+void func_001E7480(int, float *, int, float *);
+void func_001E7410(int, float *, float *, int);
+void func_001E5F20(float *, float *);
+void func_001E4220(float *);
+void func_001E6B50(float *, float *);
+void func_001E6F70(float *);
+extern "C" void D_001E4430(void);
+void func_001E7E60(float *input, float *w, int n, int *ip, int nw)
+{
+ float *a=input; float x0,x1;
+ if(n>32) {
+ int m=n>>2; func_001E4500(n,a,w+nw-m);
+ if(n>512) {
+ func_001E7D20(m,a,nw,w);func_001E7DC0(m,a+m,nw,w);
+ func_001E7D20(m,a+2*m,nw,w);func_001E7D20(m,a+3*m,nw,w);
+ }else if(m>32) func_001E7480(n,a,nw,w);
+ else func_001E7410(n,a,w,nw);
+ func_001E32D0(n,ip,a); return;
+ }
+ if(n>8) {
+ if(n==32) {func_001E5F20(a,w+nw-8);func_001E4220(a);}
+ else {func_001E6B50(a,w);D_001E4430();}
+ return;
+ }
+ if(n==8) {func_001E6F70(a);return;}
+ if(n==4) {x0=a[0]-a[2];x1=a[1]-a[3];a[0]=a[0]+a[2];a[1]=a[3]+a[1];a[2]=x0;a[3]=x1;}
+}
+void func_001E7F90(float *, float *, int, int *, int);
+void __stdcall func_001E80C0(int n, int sign, float *a, int *ip, float *w)
+{
+    int nw = ip[0];
+    if (n > nw * 4) {
+        nw = n >> 2;
+        func_001E30E0(nw, ip, w);
+    }
+    int nc = ip[1];
+    if (n > nc * 4) {
+        nc = n >> 2;
+        func_001E3240(nc, ip, w + nw);
+    }
+    if (sign >= 0) {
+        if (n > 4) {
+            func_001E7E60(a, w, n, ip + 2, nw);
+            func_001E70B0(w + nw, a, n, nc);
+        } else if (n == 4) {
+            func_001E7E60(a, w, 4, ip + 2, nw);
+        }
+        float t = a[0] - a[1];
+        a[0] = a[0] + a[1];
+        a[1] = t;
+    } else {
+        float t = (a[0] - a[1]) * D_002755E8;
+        a[1] = t;
+        a[0] = a[0] - t;
+        if (n > 4) {
+            func_001E7170(w + nw, a, n, nc);
+            func_001E7F90(a, w, n, ip + 2, nw);
+        } else if (n == 4) {
+            func_001E7F90(a, w, 4, ip + 2, nw);
+        }
+    }
+}

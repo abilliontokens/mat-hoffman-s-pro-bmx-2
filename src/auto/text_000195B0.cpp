@@ -7,13 +7,31 @@ extern "C" float __cdecl sqrtf(float);
 #pragma intrinsic(sqrtf)
 struct S_1A400_Vec4 { float x, y, z, w; };
 struct S_1A400_Pos {
-    char pad[0x24];
+    virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0C();
+    virtual void v10(); virtual void v14(); virtual void v18(); virtual void v1C();
+    virtual void v20(); virtual void v24(); virtual void v28(); virtual void v2C();
+    virtual void v30(); virtual void v34(); virtual void v38(); virtual void v3C();
+    virtual void v40(); virtual void v44(); virtual void v48(); virtual void v4C();
+    virtual void v50(); virtual void v54(); virtual void v58(); virtual void v5C();
+    virtual void v60(); virtual void v64(); virtual void v68(); virtual void v6C();
+    virtual void v70(); virtual void v74(); virtual void v78(); virtual void v7C();
+    virtual void v80();
+    char pad4[0x20];
     float x, y, z;
     float w;
     void func_0011CA60(S_1A400_Vec4 v);
 };
-struct S_1A400_Arg { S_1A400_Pos *p; char pad[4]; float f8; int fC; int f10, f14; float f18, f1C, f20; };
-struct C_1A400 { void func_0001A400(S_1A400_Arg *a, float t); void func_00017D20(int); void func_0001A060(float*,int); };
+struct S_1A400_Arg { S_1A400_Pos *p; S_1A400_Pos *f4; float f8; int fC; int f10; unsigned int f14; float f18, f1C, f20; };
+struct S_1A060_Fx;
+struct C_1A400 {
+    char pad0[0x4c0];
+    S_1A060_Fx *f4C0;
+    char pad4c4[0x508 - 0x4c4];
+    float f508, f50C, f510;
+    void func_0001A400(S_1A400_Arg *a, float t);
+    void func_00017D20(int);
+    void func_0001A060(float *, int);
+};
 struct S_1A400_Cam { void func_00199B00(S_1A400_Vec4*,int); };
 struct S_1A400_Link { char pad[4]; S_1A400_Cam *p; };
 struct S_1A400_Entity { char pad[0x1a4]; S_1A400_Link *p; };
@@ -90,7 +108,7 @@ struct C_00019830 {
     void func_001C75A0(void);
 };
 
-struct S_195B0_Vec { float x, y, z; };
+struct S_195B0_Vec { float x, y, z, w; };
 struct S_195B0_Range { float f0; char pad[0x10]; };
 struct S_195B0_F398 { S_195B0_Vec func_00016E40(void); S_195B0_Vec *func_00016E40(S_195B0_Vec *out); };
 struct S_195B0_F4 { float func_00182530(float v); };
@@ -168,12 +186,23 @@ static __forceinline int Body_195B0(TikiEvadeState *&self, float dt)
     return 1;
 }
 
-struct S_1A060_Vec { float x, y, z, w; };
+struct S_1A060_Vec {
+ float x, y, z, w;
+ void Set(float a, float b, float c) { x=a; y=b; z=c; w=1; }
+};
 struct S_1A060_Fx {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void func_14(int a); virtual void v6(); virtual int func_1C(void);
 };
 struct S_1A060_Node { char pad0[0x13c]; float f13c; char pad140[0xc]; float f14c; char pad150[0xc]; float f15c; char pad160[0x60]; char *f1c0; };
+#include "asm_helpers.h"
+static __forceinline S_195B0_Vec Position_1A060(S_1A060_Node *n) {
+ S_195B0_Vec p={n->f13c,n->f14c,n->f15c}; return p;
+}
+static __forceinline float Distance_1A060(const float *pos, S_195B0_Vec p) {
+ float dx=pos[0]-p.x,dy=pos[1]-p.y,dz=pos[2]-p.z;
+ return AsmSqrtF(dz*dz+dy*dy+dx*dx);
+}
 struct S_1A060_List { char pad0[0x190]; int f190; int *f194; char pad198[8]; S_1A060_Node **f1a0; };
 struct S_1A060_Cam { void func_00197B40(S_1A060_Vec *a, S_1A060_Vec *b); };
 struct S_1A060_F3C { char pad0[4]; S_1A060_Cam *f4; };
@@ -235,6 +264,8 @@ static __forceinline void Dist_1A060(float * volatile d, const float *a, const f
 /* ---- func_000198E0: Tiki state set-up (config stream, sub-objects, animation slots) ---- */
 #include <string.h>
 #include "asm_helpers.h"
+static __forceinline int MinRef_198E0(const int &a, const int &b) { return AsmMinI(a,b); }
+struct Bound_198E0 { int limit, length; int Min() const { return AsmMinI(limit,length); } };
 void *func_001E8A44(unsigned int size);
 int func_001ADCC0(char *dst, int size, const char *fmt, ...);
 extern "C" char *func_001E8920(char *dst, const char *src, unsigned int n);
@@ -339,13 +370,8 @@ template <class T> inline T min_198E0(T a, T b)
     }
 #define CopyPathV_198E0(dst, src, len, lim, res) \
     { \
-        int ma, mb, n; \
-        len = strlen(src); \
-        lim = 0x103; \
-        ma = lim; \
-        mb = len; \
-        res = ma > mb ? mb : ma; \
-        n = res; \
+        int capacity = 0x104; \
+        int n = AsmMinI(capacity - 1, strlen(src)); \
         func_001E8920(dst, src, n); \
         (dst)[n] = 0; \
     }
@@ -378,34 +404,37 @@ static __forceinline void Touch_198E0(void *) {}
 
 int TikiEvadeState::func_000195B0(float dt)
 {
-    TikiEvadeState *volatile self = this;
-    TikiEvadeState *p = self;
+    TikiEvadeState *self = this;
+    TikiEvadeState *p = this;
     S_195B0_Owner *o;
     if (p->f10 != p->f14) {
         if (p->f10 < p->f14) {
             p->f10 += dt;
-            p = self;
+            p = this;
             if (p->f10 > p->f14) {
                 p->f10 = p->f14;
-                self->f8->func_00017700();
-                p = self;
+                p = this;
+                p->f8->func_00017700();
+                p = this;
                 o = p->f8;
                 if (o->f4d4 <= 0) o->func_00017D00();
             }
         } else if (p->f10 > p->f14) {
             p->f10 -= dt;
-            p = self;
+            p = this;
             if (p->f10 < p->f14) p->f10 = p->f14;
         }
-        p = self;
+        p = this;
         p->f8->f3c->f4->func_00182530(p->f10);
     }
-    p = self;
-    if ((unsigned int)D_002A8490->f238 > p->fC) {
-        p->fC = D_002A8490->f238 + 2000;
-        p = self;
+    p = this;
+    unsigned int time = D_002A8490->f238;
+    if (time > p->fC) {
+        time += 2000;
+        p->fC = time;
+        p = this;
         p->f8->func_00017910();
-        p = self;
+        p = this;
         o = p->f8;
         S_195B0_Vec buf;
         S_195B0_Vec *v = o->f398->func_00016E40(&buf);
@@ -414,19 +443,21 @@ int TikiEvadeState::func_000195B0(float dt)
         float dz = v->z - o->f510;
         float square = dz*dz + dy*dy + dx*dx;
         float dist = AsmSqrtF(square);
-        p = self;
+        p = this;
         if ((dist < D_00275804 || dist <= p->f8->f49c[p->f8->f4dc].f0) && p->f8->f4d4 > 0) {
             int r = p->f8->func_000192D0(1,1);
-            p = self;
+            p = this;
             p->f8->f4dc = r;
-            p = self;
+            p = this;
             p->f8->func_00017910();
-            p = self;
+            p = this;
             p->fC = D_002A8490->f238;
-        } else p->f8->func_00017760();
-        p = self;
-        p->f14 = 1.0f;
-        p = self;
+        } else {
+            p->f8->func_00017760();
+            p = this;
+            p->f14 = 1.0f;
+        }
+        p = this;
         p->f8->f4f4 = 0;
     }
     return 1;
@@ -480,12 +511,13 @@ void C_00019830::func_00019830(void)
     func_001C75A0();
 }
 
-C_198E0 *C_198E0::func_000198E0(S_198E0_Stream * volatile stream, S_198E0_Cam *cam)
+#pragma pack(push,1)
+C_198E0 *C_198E0::func_000198E0(S_198E0_Stream *stream, S_198E0_Cam *cam)
 {
-    int len, lim, res;
     struct { char save3[0x104]; char save1[0x104]; char save2[0x104]; char bufA[0x104]; char bufB[0x104]; } L;
     S_198E0_Vec4 v;
     void *mem;
+    C_198E0 *p;
 
     stream->func_00168BE0(D_00275AE4, D_00275630, L.bufA, 0x104);
     stream->func_00168BE0(D_00275AE0, D_00275630, L.bufB, 0x104);
@@ -493,27 +525,9 @@ C_198E0 *C_198E0::func_000198E0(S_198E0_Stream * volatile stream, S_198E0_Cam *c
     stream->func_00168CB0(D_00275AC8, &D_002A0748, &v);
     this->func_00018D40(stream);
     this->f398 = cam;
-    {
-        len = strlen(D_002A5EA0);
-        lim = 0x103;
-        res = AsmMinI(lim, len);
-        func_001E8920(L.save1, D_002A5EA0, res);
-        L.save1[res] = 0;
-    }
-    {
-        int len = strlen(D_002A4C10);
-        int lim = 0x103;
-        int n = AsmMinI(lim, len);
-        func_001E8920(L.save2, D_002A4C10, n);
-        L.save2[n] = 0;
-    }
-    {
-        int len = strlen(D_002A60B0);
-        int lim = 0x103;
-        int n = AsmMinI(lim, len);
-        func_001E8920(L.save3, D_002A60B0, n);
-        L.save3[n] = 0;
-    }
+    { struct {int limit,length;} bound; bound.length=strlen(D_002A5EA0); bound.limit=0x103; int n=AsmMinI(bound.limit,bound.length); func_001E8920(L.save1,D_002A5EA0,n); L.save1[n]=0; }
+    { struct {int limit,length;} bound; bound.length=strlen(D_002A4C10); bound.limit=0x103; int n=AsmMinI(bound.limit,bound.length); func_001E8920(L.save2,D_002A4C10,n); L.save2[n]=0; }
+    { struct {int limit,length;} bound; bound.length=strlen(D_002A60B0); bound.limit=0x103; int n=AsmMinI(bound.limit,bound.length); func_001E8920(L.save3,D_002A60B0,n); L.save3[n]=0; }
     func_001ADCC0(D_002A5EA0, 0x104, D_00275678, D_002A5870, D_002A45E0);
     func_001ADCC0(D_002A4C10, 0x104, D_00275678, D_002A5870, D_002A45E0);
     func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
@@ -524,23 +538,30 @@ C_198E0 *C_198E0::func_000198E0(S_198E0_Stream * volatile stream, S_198E0_Cam *c
     this->f4A0->func_00129920(5);
     this->f4A0->f68 = D_002BA148;
     this->f4A0->func_0019F9B0(this->f3C->f4, L.bufB);
-    this->f4A0->f60 = this;
-    this->f4A0->f64 = this;
+    p = this;
+    p->f4A0->f60 = p;
+    p = this;
+    p->f4A0->f64 = p;
     mem = func_001E8A44(0x6c);
     this->f384 = mem ? ((S_198E0_Machine *)mem)->func_001AC080() : 0;
     mem = func_001E8A44(0x10);
     this->f388 = mem ? InitA_198E0(mem) : 0;
-    this->f388->owner = this;
+    p = this;
+    p->f388->owner = p;
     mem = func_001E8A44(0x1c);
     this->f38C = mem ? InitB_198E0(mem) : 0;
-    this->f38C->owner = this;
+    p = this;
+    p->f38C->owner = p;
     mem = func_001E8A44(0x18);
     this->f390 = mem ? InitC_198E0(mem) : 0;
-    this->f390->owner = this;
+    p = this;
+    p->f390->owner = p;
     mem = func_001E8A44(0x10);
     this->f394 = mem ? InitD_198E0(mem) : 0;
-    this->f394->owner = this;
-    this->f384->func_001AC0A0(this->f388, D_00275AC0);
+    p = this;
+    p->f394->owner = p;
+    p = this;
+    p->f384->func_001AC0A0(p->f388, D_00275AC0);
     this->f730 = this->func_001C6E30(D_00275AB4);
     this->fC0[0].f54 = 0;
     this->f74C = this->func_001C6E30(D_00275AA8);
@@ -571,30 +592,12 @@ C_198E0 *C_198E0::func_000198E0(S_198E0_Stream * volatile stream, S_198E0_Cam *c
     this->fC0[13].f54 = 1;
     this->f768 = this->func_001C6E30(D_002759A0);
     this->fC0[14].f54 = 1;
-    {
-        int len = strlen(L.save1);
-        int lim = 0x103;
-        int n = AsmMinI(lim, len);
-        func_001E8920(D_002A5EA0, L.save1, n);
-        D_002A5EA0[n] = 0;
-    }
-    {
-        int len = strlen(L.save2);
-        int lim = 0x103;
-        int n = AsmMinI(lim, len);
-        func_001E8920(D_002A4C10, L.save2, n);
-        D_002A4C10[n] = 0;
-    }
-    {
-        int len = strlen(L.save3);
-        int lim = 0x103;
-        int n = AsmMinI(lim, len);
-        func_001E8920(D_002A60B0, L.save3, n);
-        D_002A60B0[n] = 0;
-    }
+    { struct {int limit,length;} bound; bound.length=strlen(L.save1); bound.limit=0x103; int n=AsmMinI(bound.limit,bound.length); func_001E8920(D_002A5EA0,L.save1,n); D_002A5EA0[n]=0; }
+    { struct {int limit,length;} bound; bound.length=strlen(L.save2); bound.limit=0x103; int n=AsmMinI(bound.limit,bound.length); func_001E8920(D_002A4C10,L.save2,n); D_002A4C10[n]=0; }
+    { struct {int limit,length;} bound; bound.length=strlen(L.save3); bound.limit=0x103; int n=AsmMinI(bound.limit,bound.length); func_001E8920(D_002A60B0,L.save3,n); D_002A60B0[n]=0; }
     return this;
 }
-
+#pragma optimize("a", on)
 void S_1A060_Owner::func_0001A060(float *pos, int damage)
 {
     if (f4f4 == 1 || fc4 == f73c) {
@@ -606,11 +609,7 @@ void S_1A060_Owner::func_0001A060(float *pos, int damage)
     for (int i = 0; i < list->f190; i++) {
         if (list->f194[i] != 0) {
             S_1A060_Node *n = list->f1a0[i];
-            float dx = pos[0] - n->f13c;
-            float dy = pos[1] - n->f14c;
-            float dz = pos[2] - n->f15c;
-            float sq = dz * dz + dy * dy + dx * dx;
-            float d = AsmSqrtF(sq);
+            float d=Distance_1A060(pos, Position_1A060(n));
             if (d < bestDist) {
                 bestDist = d;
                 best = i;
@@ -627,14 +626,11 @@ void S_1A060_Owner::func_0001A060(float *pos, int damage)
         return;
     }
     if (fc4 != f73c && fc4 != f734 && fc4 != f738) {
-        S_1A060_Vec dir;
-        S_1A060_Vec fwd = { 0.0f, 0.0f, 0.0f, 1.0f };
-        S_1A060_Vec up = { 0.0f, 0.0f, 0.0f, 1.0f };
-        S_1A060_Vec side = { 0.0f, 0.0f, 0.0f, 1.0f };
-        dir.z = pos[2] - f510;
-        dir.y = pos[1] - f50c;
-        dir.x = pos[0] - f508;
-        dir.w = 1.0f;
+        S_1A060_Vec dir, up, fwd, side;
+        up.z=0; up.y=0; up.x=0; up.w=1;
+        fwd.z=0; fwd.y=0; fwd.x=0; fwd.w=1;
+        side.z=0; side.y=0; side.x=0; side.w=1;
+        dir.Set(pos[0]-f508, pos[1]-f50c, pos[2]-f510);
         func_00011170(&dir);
         f3c->f4->func_00197B40(&up, &fwd);
         func_00016DD0(&dir, &dir);
@@ -653,7 +649,7 @@ void S_1A060_Owner::func_0001A060(float *pos, int damage)
     }
     f4a8[k]->func_14(4);
 }
-
+#pragma optimize("", on)
 undefined4 C_0001A3E0::func_0001A3E0(byte param_1)
 {
   int func_00019830(...);
@@ -668,6 +664,17 @@ undefined4 C_0001A3E0::func_0001A3E0(byte param_1)
 }
 
 extern float D_002A071C, D_002A0720, D_002A0724;
+struct S_1A400_Vec3 { float x, y, z; };
+static __forceinline void PlayerPos_1A400(S_1A400_Vec4 *out)
+{
+    if (D_002B9120->p->p == 0) {
+        out->x = *(float *)&D_002A0718;
+        out->y = D_002A071C;
+        out->z = D_002A0720;
+        out->w = D_002A0724;
+    } else
+        D_002B9120->p->p->p->p->func_00199B00(out, 0);
+}
 void C_1A400::func_0001A400(S_1A400_Arg *a, float t)
 {
  S_1A400_Arg *volatile *pa = (S_1A400_Arg *volatile *)&a;
@@ -690,13 +697,13 @@ void C_1A400::func_0001A400(S_1A400_Arg *a, float t)
  else e->p->p->func_00199B00(&p, 0);
  q = *pa;
  pos = &q->p->x;
- float dx = pos[0] - p.x, dy = pos[1] - p.y, dz = pos[2] - p.z;
- float square = dz*dz + dy*dy + dx*dx;
- float range = AsmSqrtF(square);
- if (range < D_002756C4) {
-  range = D_0027599C - range;
-  D_002B9120->p->func_00153D30((int)(range*D_00275AEC));
-  D_002B9120->p->score += (int)(range*D_00275AEC);
+ float x = pos[0] - p.x, y = pos[1] - p.y, z = pos[2] - p.z;
+ float square = z*z + y*y + x*x;
+ float dist = AsmSqrtF(square);
+ if (dist < D_002756C4) {
+  dist = D_0027599C - dist;
+  D_002B9120->p->func_00153D30((int)(dist*D_00275AEC));
+  D_002B9120->p->score += (int)(dist*D_00275AEC);
   self->func_00017D20(50);
   hit = 1;
  }

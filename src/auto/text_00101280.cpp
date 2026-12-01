@@ -72,7 +72,7 @@ struct C_00101280 {
     char pad460[0x4B8 - 0x460];
     E_00101280 *f4B8;
     char pad4BC[0x4D0 - 0x4BC];
-    E_00101280 *f4D0[16];
+    int f4D0[16];
     void func_000EDF70();
     void func_000EE060();
     int func_001BED00(float dt);
@@ -219,33 +219,36 @@ struct C_00101CD0 {
 
 int C_00101280::func_00101280(float dt)
 {
-    char buf[0x104];
-    char buf2[0x38];
+    Alloc_00101280 *allocation;
+    char title[0x37];
+    char path[0x104];
     D_002B91CC += dt;
-    if (f450) {
-        D_002B91CC = 0;
-        if (f45C && D_002B91CC >= D_002755E8) f45C = 0;
-    }
-    if (f418 != (int)f4B8->b3B) {
+    if (f450)
+        D_002B91CC = 0.0f;
+    if (f45C && D_002B91CC >= D_002755E8)
+        f45C = 0;
+    if (f418 != f4B8->b3B) {
         if (f424 >= f428) {
             f420 = f418;
         } else {
-            f420 = f41C + (int)((f418 - f41C) * (f424 / f428));
+            float delta = (float)(f418 - f41C);
+            f420 = f41C + (int)(delta * (f424 / f428));
             f424 += dt;
         }
     }
-    if (f42C != (int)f288->b3B) {
+    if (f42C != f288->b3B) {
         if (f438 >= f43C) {
             f434 = f42C;
         } else {
-            f434 = f430 + (int)((f42C - f430) * (f438 / f43C));
+            float delta = (float)(f42C - f430);
+            f434 = f430 + (int)(delta * (f438 / f43C));
             f438 += dt;
         }
     }
     f3B4 += dt;
-    if (f3B4 >= D_00275460 && f2A4 == 0) {
+    if (f3B4 >= D_00275460 && !f2A4) {
         f3B8->func_00092A10();
-        f3B4 = 0;
+        f3B4 = 0.0f;
     }
     f3DC += dt;
     if (f3BC) {
@@ -260,109 +263,109 @@ int C_00101280::func_00101280(float dt)
             }
         }
     }
-    if (f2A0 != 0 || f2A4 != 0) {
+    if (f2A0 || f2A4) {
         f2A8 += dt;
         if (f2A8 >= D_0027DE74) {
-            if (f2A0 == 0) goto L507;
-            f3C8 = 1;
-            {
-                void *pa = func_001E8A44(0x41a0);
-                D_002A8490->f2E0->f2C4 = pa ? ((Alloc_00101280 *)pa)->func_0007E050() : 0;
-            }
-            memset(D_002A8490->f2E0->f2C4, 0, 0x41a0);
-            if (f280 < 3) {
-                switch (f280) {
-                case 0: func_001ADCC0(buf, 0x104, D_00275678, D_002A5348, D_00282678); break;
-                case 1: func_001ADCC0(buf, 0x104, D_00275678, D_002A5348, D_00282688); break;
-                case 2: func_001ADCC0(buf, 0x104, D_00275678, D_002A5348, D_00282698); break;
-                }
-                {
-                    int h = D_002BEAAC->func_0013C9F0(buf, &D_00276274);
-                    if (h == -1) return 0;
-                    D_002BEAAC->func_0013C960(h, D_002A8490->f2E0->f2C4, 0x41a0);
-                    D_002BEAAC->func_0013C110(h);
-                }
-                if (f280 == 0) {
-                    D_002A8490->f2E0->f48 = 8;
-                    D_002A8490->f2E0->func_0005B3F0();
-                    f124->f138 = 8;
-                    f2A0 = 0;
-                } else if (f280 == 1) {
-                    D_002A8490->f2E0->f48 = 9;
-                    D_002A8490->f2E0->func_0005B3F0();
-                    f124->f138 = 8;
-                    f2A0 = 0;
+            if (f2A0) {
+                f3C8 = 1;
+                allocation = (Alloc_00101280 *)func_001E8A44(0x41a0);
+                D_002A8490->f2E0->f2C4 = allocation ? allocation->func_0007E050() : 0;
+                memset(D_002A8490->f2E0->f2C4, 0, 0x41a0);
+                if (f280 < 3) {
+                    switch (f280) {
+                    case 0: func_001ADCC0(path, 0x104, D_00275678, D_002A5348, D_00282678); break;
+                    case 1: func_001ADCC0(path, 0x104, D_00275678, D_002A5348, D_00282688); break;
+                    case 2: func_001ADCC0(path, 0x104, D_00275678, D_002A5348, D_00282698); break;
+                    }
+                    int handle = D_002BEAAC->func_0013C9F0(path, &D_00276274);
+                    if (handle == -1)
+                        return 0;
+                    D_002BEAAC->func_0013C960(handle, D_002A8490->f2E0->f2C4, 0x41a0);
+                    D_002BEAAC->func_0013C110(handle);
+                    if (f280 == 0) {
+                        D_002A8490->f2E0->f48 = 8;
+                        D_002A8490->f2E0->func_0005B3F0();
+                        f124->f138 = 8;
+                        f2A0 = 0;
+                    } else if (f280 == 1) {
+                        D_002A8490->f2E0->f48 = 9;
+                        D_002A8490->f2E0->func_0005B3F0();
+                        f124->f138 = 8;
+                        f2A0 = 0;
+                    } else {
+                        D_002A8490->f2E0->f48 = 10;
+                        D_002A8490->f2E0->func_0005B3F0();
+                        f124->f138 = 8;
+                        f2A0 = 0;
+                    }
+                    goto loaded;
                 } else {
-                    D_002A8490->f2E0->f48 = 10;
-                    D_002A8490->f2E0->func_0005B3F0();
-                    f124->f138 = 8;
-                    f2A0 = 0;
-                }
-                goto L53d;
-            } else {
-                if (f3B8->func_00092C70()) {
-                    func_001ADCC0(buf2, 0x37, D_002790F4, (char *)f4D0[f280] + 1);
-                    D_002A8490->f2E0->f2CC->func_001D4590(f3B8->func_000928E0(), buf2, (int)D_002A8490->f2E0->f2C4, 0x41a0);
-                    switch ((u8)((char *)f4D0[f280] + (int)D_002A8490->f2E0->f2C8)[8]) {
+                    if (f3B8->func_00092C70()) {
+                        func_001ADCC0(title, 0x37, D_002790F4, f4D0[f280] + 1);
+                        D_002A8490->f2E0->f2CC->func_001D4590(f3B8->func_000928E0(), title, (int)D_002A8490->f2E0->f2C4, 0x41a0);
+                    }
+                    switch (((unsigned char *)D_002A8490->f2E0->f2C8)[f4D0[f280] + 8]) {
+                    case 0:
+                        D_002A8490->f2E0->f48 = 8;
+                        D_002A8490->f2E0->func_0005B3F0();
+                        f124->f138 = 8;
+finishLoad:
+                        f2A0 = 0;
+                        goto loaded;
+                    case 1:
+                        D_002A8490->f2E0->f48 = 9;
+                        D_002A8490->f2E0->func_0005B3F0();
+                        f124->f138 = 8;
+                        f2A0 = 0;
+                        goto loaded;
                     case 2:
                         D_002A8490->f2E0->f48 = 10;
                         D_002A8490->f2E0->func_0005B3F0();
                         f124->f138 = 8;
                         f2A0 = 0;
-                        break;
-                    case 1:
-                        D_002A8490->f2E0->f48 = 9;
-                        goto Lset8;
-                    case 0:
-                        D_002A8490->f2E0->f48 = 8;
-                    Lset8:
-                        D_002A8490->f2E0->func_0005B3F0();
-                        f124->f138 = 8;
-                        f2A0 = 0;
-                        break;
+                        goto loaded;
                     }
                 }
-                goto L507;
             }
+            goto finishLoad;
+        }
+        if (f2A4) {
+            f124->f138 = 7;
+            f124->f134 = 2;
+            f2A4 = 0;
         }
     }
-    goto L53d;
-L507:
-    if (f2A4) {
-        f124->f138 = 7;
-        f124->f134 = 2;
-        f2A4 = 0;
-    }
-L53d:
-    if (f414 && f3D0 == 0) {
+loaded:
+    if (f414 && !f3D0) {
         f410 += dt;
         if (f410 >= D_00278C48) {
             f3D0 = 1;
             f414 = 0;
         }
     }
-    D_002B91C8 = D_002B91C8 + dt;
-    if (f3C4 && f28C == 0 && D_002B91C8 >= D_00275460) {
+    int ready = f3C4;
+    D_002B91C8 += dt;
+    if (ready && !f28C && D_002B91C8 >= D_00275460) {
         f414 = 1;
-        f410 = 0;
+        f410 = 0.0f;
         f3B8->func_00093120();
         func_000EDF70();
-        f418 = 0xff;
+        f418 = 255;
         f41C = 0;
         f420 = 0;
-        f424 = 0;
+        f424 = 0.0f;
         f428 = 0.25f;
         f3C4 = 0;
-        if (f3C8) {
-            func_000EE060();
-            f418 = 0;
-            f41C = 0xff;
-            f420 = 0xff;
-            f424 = 0;
-            f428 = 0.25f;
-            f3C8 = 0;
-        }
-        D_002B91C8 = 0;
+    }
+    if (f3C8) {
+        func_000EE060();
+        f418 = 0;
+        f41C = 255;
+        f420 = 255;
+        f424 = 0.0f;
+        f428 = 0.25f;
+        f3C8 = 0;
+        D_002B91C8 = 0.0f;
     }
     D_002B91C8 += D_00275460;
     return func_001BED00(dt);

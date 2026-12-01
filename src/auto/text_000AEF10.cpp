@@ -140,6 +140,9 @@ extern int D_0027CA70;
 
 struct Vec4_000AF0D0 {
     float x, y, z, w;
+    enum InitMode { NoInit };
+    Vec4_000AF0D0(InitMode) {}
+    void Reset() { x = y = z = 0; w = 1; }
     Vec4_000AF0D0() { x = y = z = 0; w = 1; }
     Vec4_000AF0D0(float ax, float ay, float az, float aw) { x = ax; y = ay; z = az; w = aw; }
 };
@@ -199,9 +202,9 @@ inline T AF0D0_Min(const T &a, const T &b)
 
 static __forceinline void AF0D0_Copy(char *dst, const char *src, int max)
 {
-    volatile int len = strlen(src);
-    volatile int lim = max;
-    volatile int res = AF0D0_Min((int)lim, (int)len);
+    int len = strlen(src);
+    int lim = max;
+    int res = AsmMinI(lim, len);
     int n = res;
     func_001E8920(dst, src, n);
     dst[n] = 0;
@@ -345,18 +348,20 @@ int C_000AF0D0::func_000AF0D0(void)
 {
     S_000AF0D0_Stream *stream;
     void *mem;
+    Vec4_000AF0D0 pos1(Vec4_000AF0D0::NoInit);
+    Vec4_000AF0D0 pos0(Vec4_000AF0D0::NoInit);
     char buf[0x104];
     char parentNodeName[0x28];
     char parentName[0x28];
     char name[0x20];
-    char key2[0x20];
     char key1[0x20];
+    char key2[0x20];
     char secName[0x14];
-    int count;
     int subCount;
+    int count;
     int total;
     int i, j;
-    int limit, cnt, n, len;
+    int limit, cnt, len, n;
 
     if (f530 != 0) {
         return 0;
@@ -393,8 +398,8 @@ int C_000AF0D0::func_000AF0D0(void)
     f530 = mem != 0 ? ((S_000AF0D0_Mgr *)mem)->func_00159560(1) : 0;
     f530->func_001595A0(total, this);
     {
-        Vec4_000AF0D0 pos0;
-        Vec4_000AF0D0 pos1;
+        pos0.Reset();
+        pos1.Reset();
         for (i = 0; i < count; i++) {
             func_001ADCC0(secName, 0x14, D_00276DB0, i + 1);
             stream->func_00169710(secName);
@@ -413,12 +418,7 @@ int C_000AF0D0::func_000AF0D0(void)
             func_001E891B(stream);
         }
 
-        len = strlen(D_002A5870);
-        limit = 0x103;
-        cnt = AsmMinI(limit, len);
-        n = cnt;
-        func_001E8920(buf, D_002A5870, n);
-        buf[n] = 0;
+        AF0D0_Copy(buf, D_002A5870, 0x103);
         strcat(buf, f134);
         strcat(buf, ".dgr");
         mem = func_001E8A44(0x4CC);

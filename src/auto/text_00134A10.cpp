@@ -1,5 +1,7 @@
 /* 15 functions from 0x00134A10 to 0x001358A0, found by Ghidra. */
 #include "common.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern int D_0028472C;
 extern int D_00284774;
@@ -15,6 +17,8 @@ struct C_0013B210 {
 };
 
 extern char D_00010000[];
+union ReadSize_00135150 { int value; unsigned int bits : 32; };
+struct UnsignedReader_00135150 { int func_0013C8A0(int f, void *dst, unsigned int size, int count); };
 extern char D_00017F2F;
 
 void *func_001E8AA5(unsigned int n);
@@ -260,6 +264,12 @@ V4_00134DE0 *func_00011110(V4_00134DE0 *, void *, void *);
 V4_00134DE0 *func_00011140(V4_00134DE0 *, V4_00134DE0 *, float);
 V4_00134DE0 *func_000110E0(V4_00134DE0 *, V4_00134DE0 *, void *);
 void func_0001C680(void *, V4_00134DE0, void *);
+/* the node's collision tree, as func_001294E0 takes it: nodes and leaves */
+struct S_TreePair_00134A10 {
+    void *nodes;
+    void *leaves;
+    void Set(void *n, void *l) { nodes = n; leaves = l; }
+};
 
 struct C_00135400 {
     char pad0[0x10];
@@ -269,58 +279,57 @@ struct C_00135400 {
 
 
 int func_00134A10(V4_00134DE0 *seg, void *obj, V4_00134DE0 *out, void *hit) {
-    char *o = (char *)obj;
-    if (!(*(unsigned char *)(o+0x21)&1)) return 0;
+    if (!(*(unsigned char *)((char *)obj+0x21)&1)) return 0;
     V4_00134DE0 *end = seg+1;
-    if (!(func_0011FDF0(o+0x28, seg, end) < *(float *)(o+0x48))) return 0;
+    if (!(func_0011FDF0((char *)obj+0x28, seg, end) < *(float *)((char *)obj+0x48))) return 0;
     CollisionResult result;
     result.func_00134980();
-    V4_00134DE0 t;
-    ((int *)&t)[0] = *(int *)&D_002A4340;
-    ((int *)&t)[1] = D_002A4344;
-    ((int *)&t)[2] = D_002A4348;
-    ((int *)&t)[3] = D_002A434C;
-    result.a = t;
-    result.b = t;
-    V4_00134DE0 zero = {0.0f,0.0f,0.0f,1.0f};
-    result.normal = zero;
+    result.a = D_002A4340;
+    result.b = D_002A4340;
+    {
+        V4_00134DE0 zero = {0.0f,0.0f,0.0f,1.0f};
+        result.normal = zero;
+    }
     result.fraction=1.0f;
     result.f80=0; result.f90=0; result.f70=0; result.f8C=0;
     result.f74=0; result.f84=0; result.f88=0; result.f78=0;
     CollisionMatrix matrix;
-    V4_00134DE0 a,b,c,d,e,f;
-    int bounds[2];
-    switch (*(int *)(o+0x50)) {
+    V4_00134DE0 c,b,a,d,e,f;
+    switch (*(int *)((char *)obj+0x50)) {
     case 0: {
-        void *transform=o+0xb0;
+        char *mesh = (char *)obj;
+        S_TreePair_00134A10 tree;
         D_002B92EC=&result;
-        matrix.func_000264C0(transform);
+        matrix.func_000264C0(mesh+0xb0);
         func_0011AC30(&matrix,&matrix);
-        bounds[0]=*(int *)(o+0x1c4); bounds[1]=*(int *)(o+0x1c8);
-        int found=func_001294E0(seg,0,bounds,&matrix,o+0x1b0);
+        tree.Set(*(void **)(mesh+0x1c4),*(void **)(mesh+0x1c8));
+        int found=func_001294E0(seg,0,&tree,&matrix,mesh+0x1b0);
         if (found) {
             *out=*func_000110E0(&c,func_00011140(&b,func_00011110(&a,end,seg),result.fraction),seg);
-            func_0001C680(hit,result.normal,transform);
+            func_0001C680(hit,result.normal,mesh+0xb0);
         }
         return found;
     }
-    case 1:
+    case 1: {
+        char *group = (char *)obj;
         D_002B92EC=&result;
-        matrix.func_000264C0(o+0x130);
+        matrix.func_000264C0(group+0x130);
         func_0011AC30(&matrix,&matrix);
-        if (!func_00122090(o+0xa8,o+0xb8,seg,0,&matrix)) break;
-        for(int i=0;i<*(int *)(o+0x190);++i) {
-            char *child=(*(char ***)(o+0x1a0))[i];
+        if (!func_00122090(group+0xa8,group+0xb8,seg,(int)end,&matrix)) break;
+        for(int i=0;i<*(int *)(group+0x190);++i) {
+            char *child=(*(char ***)(group+0x1a0))[i];
+            S_TreePair_00134A10 tree;
             matrix.func_000264C0(child+0xb0);
             func_0011AC30(&matrix,&matrix);
-            bounds[1]=*(int *)(child+0x1c8); bounds[0]=*(int *)(child+0x1c4);
-            if (func_001294E0(seg,0,bounds,&matrix,child+0x1b0)) {
+            tree.Set(*(void **)(child+0x1c4),*(void **)(child+0x1c8));
+            if (func_001294E0(seg,0,&tree,&matrix,child+0x1b0)) {
                 *out=*func_000110E0(&f,func_00011140(&e,func_00011110(&d,end,seg),result.fraction),seg);
                 func_0001C680(hit,result.normal,child+0xb0);
                 return 1;
             }
         }
         break;
+    }
     case 2: case 3: return 0;
     }
     return 0;
@@ -389,29 +398,25 @@ int func_00134DE0(V4_00134DE0 *seg, V4_00134DE0 *out, void *hit, int noSub, int 
 
 void C_00135020::func_00135020(void)
 {
-    int i;
-
-    for (i = 0; i < 256; i += 4) {
-        unsigned short t;
-        unsigned short d;
-
-        t = ((pal[i][2] & 0xFFF8) << 5) | pal[i][1];
-        d = pal[i][0] >> 3;
-        tab555[i] = ((t & 0xFFF8) << 2) | d;
-        tab565[i] = ((t & 0xFFFC) << 3) | d;
-        t = ((pal[i + 1][2] & 0xFFF8) << 5) | pal[i + 1][1];
-        d = pal[i + 1][0] >> 3;
-        tab555[i + 1] = ((t & 0xFFF8) << 2) | d;
-        tab565[i + 1] = ((t & 0xFFFC) << 3) | d;
-        t = ((pal[i + 2][2] & 0xFFF8) << 5) | pal[i + 2][1];
-        d = pal[i + 2][0] >> 3;
-        tab555[i + 2] = ((t & 0xFFF8) << 2) | d;
-        tab565[i + 2] = ((t & 0xFFFC) << 3) | d;
-        t = ((pal[i + 3][2] & 0xFFF8) << 5) | pal[i + 3][1];
-        d = pal[i + 3][0] >> 3;
-        tab555[i + 3] = ((t & 0xFFF8) << 2) | d;
-        tab565[i + 3] = ((t & 0xFFFC) << 3) | d;
-    }
+ for(int i=0;i<256;i+=4) {
+ unsigned short t,d;
+t = ((pal[i][2] & 0xFFF8) << 5) | pal[i][1];
+d = pal[i][0] >> 3;
+tab555[i] = ((t << 2) & 0xffe0) | d;
+tab565[i] = ((t << 3) & 0xffe0) | d;
+t = ((pal[i + 1][2] & 0xFFF8) << 5) | pal[i + 1][1];
+d = pal[i + 1][0] >> 3;
+tab555[i + 1] = ((t << 2) & 0xffe0) | d;
+tab565[i + 1] = ((t << 3) & 0xffe0) | d;
+t = ((pal[i + 2][2] & 0xFFF8) << 5) | pal[i + 2][1];
+d = pal[i + 2][0] >> 3;
+tab555[i + 2] = ((t << 2) & 0xffe0) | d;
+tab565[i + 2] = ((t << 3) & 0xffe0) | d;
+t = ((pal[i + 3][2] & 0xFFF8) << 5) | pal[i + 3][1];
+d = pal[i + 3][0] >> 3;
+tab555[i + 3] = ((t << 2) & 0xffe0) | d;
+tab565[i + 3] = ((t << 3) & 0xffe0) | d;
+ }
 }
 
 ColorMapper *ColorMapper::func_00135150(int f)

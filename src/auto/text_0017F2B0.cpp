@@ -16,6 +16,8 @@ struct Vec4_0017F2B0 {
     f32 y;
     f32 z;
     f32 w;
+    Vec4_0017F2B0() {}
+    Vec4_0017F2B0(const float &a, const float &b, const float &c) { x = a; y = b; z = c; w = 1.0f; }
 };
 
 #include <xmmintrin.h>
@@ -25,6 +27,8 @@ struct Vec4_0017F2B0 {
 struct S_0017F550_Pair {
     int nodes;
     int leaves;
+    S_0017F550_Pair() {}
+    S_0017F550_Pair(int n, int l) { leaves = l; nodes = n; }
 };
 
 /* shape tested by C_0017F2B0::func_0017F550 */
@@ -131,6 +135,11 @@ struct V4C_0017F550 {
     V4C_0017F550(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
 };
 
+static __forceinline V4C_0017F550 Sum_0017F550(const Vec4_0017F2B0 &a, const Vec4_0017F2B0 &b)
+{
+    return V4C_0017F550(a.x + b.x, a.y + b.y, a.z + b.z, 1.0f);
+}
+
 struct S_0017FDB0_Node {
     char pad0[8];
     u16 f8;
@@ -209,84 +218,79 @@ struct RayCollisionObject {
 
 int C_0017F2B0::func_0017F2B0(char *a)
 {
-    struct TS { Vec4_0017F2B0 tmp; Vec4_0017F2B0 s; } ts;
+    Vec4_0017F2B0 sum;
     char *t = (char *)this;
     char *m;
+    char *matrix;
     Vec4_0017F2B0 d;
     Vec4_0017F2B0 c;
     Vec4_0017F2B0 b;
     Vec4_0017F2B0 p;
     f32 *o = *(f32 **)(t + 0xfc);
     Aabb_0017F2B0 *q;
-
     p.z = 0.0f; p.y = 0.0f; p.x = 0.0f; p.w = 1.0f;
     c.z = 0.0f; c.y = 0.0f; c.x = 0.0f; c.w = 1.0f;
     b.z = 0.0f; b.y = 0.0f; b.x = 0.0f; b.w = 1.0f;
     d.z = 0.0f; d.y = 0.0f; d.x = 0.0f; d.w = 1.0f;
     if (o) {
-        ts.tmp.x = o[3]; ts.tmp.y = o[4]; ts.tmp.z = o[5]; ts.tmp.w = 1.0f;
-        p = ts.tmp;
-        ts.tmp.x = o[6]; ts.tmp.y = o[7]; ts.tmp.z = o[8]; ts.tmp.w = 1.0f;
-        b = ts.tmp;
+        p = Vec4_0017F2B0(o[3], o[4], o[5]);
+        b = Vec4_0017F2B0(o[6], o[7], o[8]);
     } else {
-        const Vec4_0017F2B0 *hi;
-        const Vec4_0017F2B0 *lo;
-
         q = *(Aabb_0017F2B0 **)(t + 0x100);
-        hi = &q->mx;
-        lo = &q->mn;
-        Add_0017F2B0(&ts.s, hi, lo);
-        Half_0017F2B0(&ts.tmp, &ts.s);
-        p = ts.tmp;
-        Sub_0017F2B0(&ts.s, hi, lo);
-        Half_0017F2B0(&ts.tmp, &ts.s);
-        b = ts.tmp;
+        sum.x = *(volatile float *)&q->mx.x + q->mn.x;
+        sum.y = q->mx.y + q->mn.y;
+        sum.z = q->mx.z + q->mn.z;
+        p = Vec4_0017F2B0(sum.x * D_002755E8, sum.y * D_002755E8, sum.z * D_002755E8);
+        Sub_0017F2B0(&sum, &q->mx, &q->mn);
+        b = Vec4_0017F2B0(sum.x * D_002755E8, sum.y * D_002755E8, sum.z * D_002755E8);
     }
     m = t + 0xb0;
     switch (*(int *)(a + 0x50)) {
+    case 1:
+        c = *(Vec4_0017F2B0 *)(a + 0xa8);
+        d = *(Vec4_0017F2B0 *)(a + 0xb8);
+        matrix = a + 0x130;
+        break;
     case 0: {
         f32 *r = *(f32 **)(a + 0x1c4);
         c.x = r[3]; c.y = r[4]; c.z = r[5]; c.w = 1.0f;
         d.x = r[6]; d.y = r[7]; d.z = r[8]; d.w = 1.0f;
+        matrix = a + 0x130;
         break;
     }
-    case 1:
-        c = *(Vec4_0017F2B0 *)(a + 0xa8);
-        d = *(Vec4_0017F2B0 *)(a + 0xb8);
-        break;
     default:
         return 0;
     }
-    return func_00123770(&p, &b, m, &c, &d, a + 0x130);
+    return func_00123770(&p, &b, m, &c, &d, matrix);
 }
 
 int C_0017F2B0::func_0017F550(S_0017F550_Shape *a)
 {
-    S_0017F550_Pair s;
-    S_0017F550_Pair t;
     Vec4_0017F2B0 tmp;
     int i;
 
     switch (a->f50) {
     case 0: {
+        S_0017F550_Pair t;
+        S_0017F550_Pair s;
         S_002B92EC_Result *g;
-        s = tree;
-        t.nodes = a->f1C4;
-        t.leaves = a->f1C8;
-        if (func_00129350(fF0, a->f1BC, &s, &t, mB0, a->mB0, 1, a->f1B0)) {
+        float *m = a->mB0;
+        s = S_0017F550_Pair(tree.nodes, tree.leaves);
+        t = S_0017F550_Pair(a->f1C4, a->f1C8);
+        if (func_00129350(fF0, a->f1BC, &s, &t, mB0, m, 1, a->f1B0)) {
             g = D_002B92EC;
             if (!(g->f98 & 1)) {
-                func_0001C680(&g->f20, g->f20, a->mB0);
-                func_0001C680(&g->f50, g->f50, a->mB0);
-                func_0001C680(&g->f60, g->f60, a->mB0);
-                func_00030AC0(&g->f30.x, &g->f30.x, a->mB0);
+                func_0001C680(&g->f20, g->f20, m);
+                func_0001C680(&g->f50, g->f50, m);
+                func_0001C680(&g->f60, g->f60, m);
+                func_00030AC0(&g->f30.x, &g->f30.x, m);
                 g->f98 |= 1;
             }
             g->f40 = *func_000110E0(&tmp, &g->f50, &g->f60);
             for (i = 0; i < g->f80; i++) {
                 if (g->f84[i] == 0) {
-                    func_0001C680(&g->f74[i], g->f74[i], a->mB0);
-                    func_00030AC0(&g->f78[i].x, &g->f78[i].x, a->mB0);
+                    func_0001C680(&g->f74[i], g->f74[i], m);
+                    func_00030AC0(&g->f78[i].x, &g->f78[i].x, m);
                     g->f84[i] = 1;
                 }
             }
@@ -295,26 +299,34 @@ int C_0017F2B0::func_0017F550(S_0017F550_Shape *a)
         break;
     }
     case 1: {
-        Vec4_0017F2B0 mx = D_002A8EE8;
-        Vec4_0017F2B0 mn = D_002A8EE8;
         int ret = 0;
+        Vec4_0017F2B0 mn = D_002A8EE8;
+        Vec4_0017F2B0 mx = D_002A8EE8;
         if (func_0017F2B0((char *)a)) {
-            for (i = 0; i < a->f190; i++) {
-                S_0017F550_Shape *e = a->f1A0[i];
+            i = 0;
+            int &count = a->f190;
+            if (count > 0) {
+            S_0017F550_Shape **&shapes = a->f1A0;
+            int *&flags = a->f194;
+            do {
+                S_0017F550_Pair s;
+                S_0017F550_Pair t;
+                S_0017F550_Shape *e = shapes[i];
                 S_002B92EC_Result *g;
-                s = tree;
-                t.nodes = e->f1C4;
-                t.leaves = e->f1C8;
-                if (a->f194[i] != 0) {
-                    if (func_00129350(fF0, e->f1BC, &s, &t, mB0, e->mB0, 1, e->f1B0)) {
+                float *m;
+                s = S_0017F550_Pair(tree.nodes, tree.leaves);
+                t = S_0017F550_Pair(e->f1C4, e->f1C8);
+                if (flags[i] != 0) {
+                    m = e->mB0;
+                    if (func_00129350(fF0, e->f1BC, &s, &t, mB0, m, 1, e->f1B0)) {
                         int j;
                         g = D_002B92EC;
                         ret = 1;
                         if (!(g->f98 & 1)) {
-                            func_0001C680(&g->f20, g->f20, e->mB0);
-                            func_0001C680(&g->f50, g->f50, e->mB0);
-                            func_0001C680(&g->f60, g->f60, e->mB0);
-                            func_00030AC0(&g->f30.x, &g->f30.x, e->mB0);
+                            func_0001C680(&g->f20, g->f20, m);
+                            func_0001C680(&g->f50, g->f50, m);
+                            func_0001C680(&g->f60, g->f60, m);
+                            func_00030AC0(&g->f30.x, &g->f30.x, m);
                             g->f98 |= 1;
                         }
                         mn.x = AsmMinF(mn.x, g->f50.x);
@@ -325,29 +337,31 @@ int C_0017F2B0::func_0017F550(S_0017F550_Shape *a)
                         mx.z = AsmMaxF(mx.z, g->f50.z);
                         g->f50 = D_002A8EE8;
                         g->f50 = D_002A8EE8;
-                        g->f40.x = mx.x + mn.x;
-                        g->f40.y = mx.y + mn.y;
-                        g->f40.z = mx.z + mn.z;
-                        g->f40.w = 1.0f;
+                        g->f40 = *(Vec4_0017F2B0 *)&Sum_0017F550(mx, mn);
                         for (j = 0; j < g->f80; j++) {
                             if (g->f84[j] == 0) {
-                                func_0001C680(&g->f74[j], g->f74[j], e->mB0);
-                                func_00030AC0(&g->f78[j].x, &g->f78[j].x, e->mB0);
+                                func_0001C680(&g->f74[j], g->f74[j], m);
+                                func_00030AC0(&g->f78[j].x, &g->f78[j].x, m);
                                 g->f84[j] = 1;
                             }
                         }
                     }
                 }
+            } while (++i < count);
             }
         }
         return ret;
     }
-    case 5:
-        s = tree;
+    case 5: {
+        S_0017F550_Pair s;
+        s = S_0017F550_Pair(tree.nodes, tree.leaves);
         return func_00123980(a->fA8, a->f100, a->f104, fF0, &s, mB0, 0);
-    case 6:
-        s = tree;
+    }
+    case 6: {
+        S_0017F550_Pair s;
+        s = S_0017F550_Pair(tree.nodes, tree.leaves);
         return func_00123C80(a->fF0, &a->f100, a->mB0, fF0, &s, mB0);
+    }
     }
     return 0;
 }

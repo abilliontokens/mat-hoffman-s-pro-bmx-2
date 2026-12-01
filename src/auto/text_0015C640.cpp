@@ -2,6 +2,15 @@
 #include "common.h"
 #include "ghidra.h"
 #include "asm_helpers.h"
+/* the 4-byte block at +0x24 (id, type, flag bits) that searchable objects share */
+struct SearchKey_0015CE00 {
+    unsigned short id;
+    unsigned char type;
+    unsigned char a : 1;
+    unsigned char b : 1;
+    unsigned char c : 1;
+    void Init() { id = 0; type = 0xff; a = 0; b = 0; c = 0; }
+};
 struct C_0015CE00 {
  void *vtbl; char pad4[0x20]; unsigned short f24; unsigned char f26, f27; int u[42];
    void func_00157600(int a0);
@@ -506,7 +515,7 @@ void func_0015CD90(float *out, float *in) {
 C_0015CE00 *C_0015CE00::func_0015CE00(int a0)
 {
  func_00157600(a0);
- unsigned char *q=&f26; *q=255; f24=0; f27 &= 0xf8;
+ ((SearchKey_0015CE00 *)&f24)->Init();
  int value=D_002E293C;
  vtbl=&D_002878B4;
  int *p=&u[27]; p[2]=0; p[1]=0; p[0]=0; p[3]=0x3f800000;

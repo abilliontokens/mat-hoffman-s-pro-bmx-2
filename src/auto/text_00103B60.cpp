@@ -149,18 +149,6 @@ struct V4_00104A00 {
     float w;
 };
 
-static float fabs_00104A00(float x)
-{
-    volatile int tmp;
-    tmp = *(volatile int *)&x & 0x7fffffff;
-    return *(volatile float *)&tmp;
-}
-
-static void fabsd_00104A00(volatile int *dst, float x)
-{
-    *dst = *(volatile int *)&x & 0x7fffffff;
-}
-
 
 extern "C" int memcmp(const void *, const void *, unsigned int);
 C_00103B60 *C_00103B60::func_00103B60(int a, C_00103B60 *p) {
@@ -409,16 +397,17 @@ int C_00104900::func_001049A0(int param_1)
     return ret;
 }
 
+#pragma optimize("a", on)
 V4_00104A00 func_00104A00(V3_00104A00 *src)
 {
- struct { volatile int t; V4_00104A00 r; } s; V3_00104A00 *p=src;
- *(volatile float *)&s.r.w=1.0f;
- *(volatile int *)&src=*(int *)&src->x; s.t=*(volatile int *)&src & 0x7fffffff; *(volatile int *)&s.r.x=s.t;
- *(volatile int *)&src=*(int *)&p->y; s.t=*(volatile int *)&src & 0x7fffffff; *(volatile int *)&s.r.y=s.t;
- *(volatile int *)&src=*(int *)&p->z; s.t=*(volatile int *)&src & 0x7fffffff; *(volatile int *)&s.r.z=s.t;
- return s.r;
+    V4_00104A00 r;
+    r.w = 1.0f;
+    r.x = AsmAbsF(src->x);
+    r.y = AsmAbsF(src->y);
+    r.z = AsmAbsF(src->z);
+    return r;
 }
-
+#pragma optimize("", on)
 void func_00104A90(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }

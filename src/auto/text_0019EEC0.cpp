@@ -2,6 +2,9 @@
 #include "common.h"
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+static __forceinline unsigned ReadStamp_0019FC40(unsigned *hi) { unsigned lo; AsmRdtsc(&lo,hi); return lo; }
+
+
 
 extern int D_0028B25C;
 
@@ -54,6 +57,21 @@ struct C_0019F9B0 {
 };
 
 void *func_001E8A44(int size);
+struct V16_EEC0 {
+    short x,y,z;
+    V16_EEC0() { z=0; y=0; x=0; }
+    void *operator new[](unsigned size) { return func_001E8A44(size); }
+};
+struct V32_EEC0 {
+    int x,y,z;
+    V32_EEC0() { z=0; y=0; x=0; }
+    void *operator new[](unsigned size) { return func_001E8A44(size); }
+};
+struct Rec_EEC0 {
+    int header[3];
+    V32_EEC0 a,b;
+    void *operator new[](unsigned size) { return func_001E8A44(size); }
+};
 void func_00133D80(void *p);
 extern int D_002B92E0;
 extern int D_002B92F0;
@@ -65,7 +83,10 @@ extern float D_0028B320;
 
 /* one 0x50-byte timer record */
 struct S_0019FC80_Timer {
-    unsigned __int64 start;
+    union {
+        unsigned __int64 start;
+        struct { unsigned int startLo, startHi; };
+    };
     float f8;
     float fC;
     float f10;
@@ -82,6 +103,7 @@ struct C_0019FC80 {
     char pad2C[0x38 - 0x2C];
     S_0019FC80_Timer timers[8];
     void func_0019FC80(int i);
+    void func_0019FC40(int i);
 };
 
 /* (0, 0, 0, 1) vector */
@@ -209,7 +231,8 @@ char **__fastcall func_0019EEC0(char *self, int, int *out)
     i = 0;
     if (*(int *)(self + 0x190) <= 0) return arr;
 
-    for (; i < *(int *)(self + 0x190); i++) {
+    int so = 0;
+    do {
         char *o = (char *)func_001E8A44(0x1e0);
         int n, m, k;
 
@@ -219,47 +242,30 @@ char **__fastcall func_0019EEC0(char *self, int, int *out)
         ((S_00129920 *)arr[i])->func_00129920(flags);
         (*(void (__fastcall **)(char *))(*(int *)arr[i] + 0x6c))(arr[i]);
         *(int *)(arr[i] + 0x50) = 0;
-        ((M_F780 *)(arr[i] + 0xb0))->func_000264C0(((char **)*(void **)(self + 0x1a0))[i] + 0xb0);
-        ((M_F780 *)(arr[i] + 0xf0))->func_000264C0(((char **)*(void **)(self + 0x1a0))[i] + 0xf0);
-        ((M_F780 *)(arr[i] + 0x130))->func_000264C0(((char **)*(void **)(self + 0x1a0))[i] + 0x130);
-        ((M_F780 *)(arr[i] + 0x170))->func_000264C0(((char **)*(void **)(self + 0x1a0))[i] + 0x170);
-        *(unsigned short *)(arr[i] + 0x1bc) = *(unsigned short *)(((char **)*(void **)(self + 0x1a0))[i] + 0x1bc);
-        *(int *)(arr[i] + 0x1c0) = *(int *)(((char **)*(void **)(self + 0x1a0))[i] + 0x1c0);
+        ((M_F780 *)(arr[i] + 0xb0))->func_000264C0((*(char **)(*(char **)(self + 0x1a0) + so)) + 0xb0);
+        ((M_F780 *)(arr[i] + 0xf0))->func_000264C0((*(char **)(*(char **)(self + 0x1a0) + so)) + 0xf0);
+        ((M_F780 *)(arr[i] + 0x130))->func_000264C0((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x130);
+        ((M_F780 *)(arr[i] + 0x170))->func_000264C0((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x170);
+        *(unsigned short *)(arr[i] + 0x1bc) = *(unsigned short *)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1bc);
+        *(int *)(arr[i] + 0x1c0) = *(int *)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1c0);
         *(int *)(arr[i] + 0x1c4) = 0;
         *(int *)(arr[i] + 0x1c8) = 0;
-        *(unsigned short *)(arr[i] + 0x1cc) = *(unsigned short *)(((char **)*(void **)(self + 0x1a0))[i] + 0x1cc);
-        *(unsigned short *)(arr[i] + 0x1ce) = *(unsigned short *)(((char **)*(void **)(self + 0x1a0))[i] + 0x1ce);
+        *(unsigned short *)(arr[i] + 0x1cc) = *(unsigned short *)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1cc);
+        *(unsigned short *)(arr[i] + 0x1ce) = *(unsigned short *)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1ce);
         *(char **)(arr[i] + 0x1d4) = (char *)func_001E8A44(0x80);
-        *(int *)(arr[i] + 0x1b8) = *(int *)(((char **)*(void **)(self + 0x1a0))[i] + 0x1b8);
+        *(int *)(arr[i] + 0x1b8) = *(int *)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1b8);
 
         if (*(int *)(arr[i] + 0x1b8) != 0) {
             unsigned short *p;
             n = *(unsigned short *)(arr[i] + 0x1cc);
-            p = (unsigned short *)func_001E8A44(n * 6);
-            if (p) {
-                for (k = 0; k < n; k++) {
-                    p[2] = 0;
-                    p[1] = 0;
-                    p[0] = 0;
-                    p += 3;
-                }
-            } else {
-                p = 0;
-            }
-            *(void **)(arr[i] + 0x1b0) = p;
+            *(void **)(arr[i] + 0x1b0) = new V16_EEC0[n];
             for (k = 0; k < *(unsigned short *)(arr[i] + 0x1cc); k++) {
-                char *d = (char *)(*(char **)(arr[i] + 0x1b0)) + k * 6;
-                char *q = (char *)(*(char **)(((char **)*(void **)(self + 0x1a0))[i] + 0x1b0)) + k * 6;
-                *(int *)d = *(int *)q;
-                *(unsigned short *)(d + 4) = *(unsigned short *)(q + 4);
+                *(V16_EEC0 *)((char *)(*(char **)(arr[i] + 0x1b0)) + k * 6) = *(V16_EEC0 *)((char *)(*(char **)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1b0)) + k * 6);
             }
-            if (*(int *)(((char **)*(void **)(self + 0x1a0))[i] + 0x1b4) != 0) {
+            if (*(int *)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1b4) != 0) {
                 *(void **)(arr[i] + 0x1b4) = func_001E8A44(*(unsigned short *)(arr[i] + 0x1cc) * 6);
                 for (k = 0; k < *(unsigned short *)(arr[i] + 0x1cc); k++) {
-                    char *d = (char *)(*(char **)(arr[i] + 0x1b4)) + k * 6;
-                    char *q = (char *)(*(char **)(((char **)*(void **)(self + 0x1a0))[i] + 0x1b4)) + k * 6;
-                    *(int *)d = *(int *)q;
-                    *(unsigned short *)(d + 4) = *(unsigned short *)(q + 4);
+                    *(V16_EEC0 *)((char *)(*(char **)(arr[i] + 0x1b4)) + k * 6) = *(V16_EEC0 *)((char *)(*(char **)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1b4)) + k * 6);
                 }
             } else {
                 *(int *)(arr[i] + 0x1b4) = 0;
@@ -267,79 +273,36 @@ char **__fastcall func_0019EEC0(char *self, int, int *out)
         } else {
             int *p;
             n = *(unsigned short *)(arr[i] + 0x1cc);
-            p = (int *)func_001E8A44(n * 12);
-            if (p) {
-                for (k = 0; k < n; k++) {
-                    p[2] = 0;
-                    p[1] = 0;
-                    p[0] = 0;
-                    p += 3;
-                }
-            } else {
-                p = 0;
-            }
-            *(void **)(arr[i] + 0x1b0) = p;
+            *(void **)(arr[i] + 0x1b0) = new V32_EEC0[n];
             for (k = 0; k < *(unsigned short *)(arr[i] + 0x1cc); k++) {
-                char *d = (char *)(*(char **)(arr[i] + 0x1b0)) + k * 12;
-                char *q = (char *)(*(char **)(((char **)*(void **)(self + 0x1a0))[i] + 0x1b0)) + k * 12;
-                *(int *)d = *(int *)q;
-                *(int *)(d + 4) = *(int *)(q + 4);
-                *(int *)(d + 8) = *(int *)(q + 8);
+                *(V32_EEC0 *)((char *)(*(char **)(arr[i] + 0x1b0)) + k * 12) = *(V32_EEC0 *)((char *)(*(char **)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1b0)) + k * 12);
             }
-            if (*(int *)(((char **)*(void **)(self + 0x1a0))[i] + 0x1b4) != 0) {
+            if (*(int *)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1b4) != 0) {
                 int *p2;
                 n = *(unsigned short *)(arr[i] + 0x1cc);
-                p2 = (int *)func_001E8A44(n * 12);
-                if (p2) {
-                    for (k = 0; k < n; k++) {
-                        p2[2] = 0;
-                        p2[1] = 0;
-                        p2[0] = 0;
-                        p2 += 3;
-                    }
-                } else {
-                    p2 = 0;
-                }
-                *(void **)(arr[i] + 0x1b4) = p2;
+                *(void **)(arr[i] + 0x1b4) = new V32_EEC0[n];
                 for (k = 0; k < *(unsigned short *)(arr[i] + 0x1cc); k++) {
-                    char *d = (char *)(*(char **)(arr[i] + 0x1b4)) + k * 12;
-                    char *q = (char *)(*(char **)(((char **)*(void **)(self + 0x1a0))[i] + 0x1b4)) + k * 12;
-                    *(int *)d = *(int *)q;
-                    *(int *)(d + 4) = *(int *)(q + 4);
-                    *(int *)(d + 8) = *(int *)(q + 8);
+                    *(V32_EEC0 *)((char *)(*(char **)(arr[i] + 0x1b4)) + k * 12) = *(V32_EEC0 *)((char *)(*(char **)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1b4)) + k * 12);
                 }
             } else {
                 *(int *)(arr[i] + 0x1b4) = 0;
             }
         }
 
-        m = *(unsigned short *)(((char **)*(void **)(self + 0x1a0))[i] + 0x1ce);
-        *(int *)(arr[i] + 0x1d0) = *(int *)(((char **)*(void **)(self + 0x1a0))[i] + 0x1d0);
+        m = *(unsigned short *)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1ce);
+        *(int *)(arr[i] + 0x1d0) = *(int *)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1d0);
         {
-            char *p = (char *)func_001E8A44(m * 0x24);
-            if (p) {
-                for (k = 0; k < m; k++) {
-                    *(int *)(p + 0x14) = 0;
-                    *(int *)(p + 0x10) = 0;
-                    *(int *)(p + 0xc) = 0;
-                    *(int *)(p + 0x20) = 0;
-                    *(int *)(p + 0x1c) = 0;
-                    *(int *)(p + 0x18) = 0;
-                    p += 0x24;
-                }
-            } else {
-                p = 0;
-            }
-            *(void **)(arr[i] + 0x1c4) = p;
+            *(void **)(arr[i] + 0x1c4) = new Rec_EEC0[m];
+            char *p;
             p = (char *)func_001E8A44((m * 5 + 5) * 4);
             *(void **)(arr[i] + 0x1c8) = p;
             for (k = 0; k < m - 1; k++) {
                 memcpy((char *)(*(char **)(arr[i] + 0x1c4)) + k * 0x24,
-                       (char *)(*(char **)(((char **)*(void **)(self + 0x1a0))[i] + 0x1c4)) + k * 0x24, 0x24);
+                       (char *)(*(char **)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1c4)) + k * 0x24, 0x24);
             }
             for (k = 0; k < m; k++) {
                 memcpy((char *)(*(char **)(arr[i] + 0x1c8)) + k * 0x14,
-                       (char *)(*(char **)(((char **)*(void **)(self + 0x1a0))[i] + 0x1c8)) + k * 0x14, 0x14);
+                       (char *)(*(char **)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1c8)) + k * 0x14, 0x14);
             }
         }
 
@@ -352,9 +315,11 @@ char **__fastcall func_0019EEC0(char *self, int, int *out)
         *(int *)(*(char **)(arr[i] + 0x1d4) + 0x70) = 1;
         *(F3_F780 *)(*(char **)(arr[i] + 0x1d4) + 0x14) = *(F3_F780 *)(arr[i] + 0x1b0);
 
-        *(int *)(arr[i] + 0x1d0) = *(int *)(((char **)*(void **)(self + 0x1a0))[i] + 0x1d0);
+        *(int *)(arr[i] + 0x1d0) = *(int *)((*(char **)(*(char **)(self + 0x1a0) + so)) + 0x1d0);
         (*(void (__fastcall **)(char *))(*(int *)arr[i] + 0x80))(arr[i]);
-    }
+        ++i;
+        so += 4;
+    } while (i < *(int *)(self + 0x190));
     return arr;
 }
 void SoultreeHierarchyCollisionObject::func_0019F500(void)
@@ -480,30 +445,26 @@ void func_0019FBD0(float *out, float *in) {
 }
 
 unsigned __int64 __rdtsc(void);
-#pragma intrinsic(__rdtsc)
-void __fastcall func_0019FC40(char *self, void *, int i) {
- unsigned __int64 t = __rdtsc();
- *(unsigned __int64 *)(self + 0x38 + i * 0x50) = t;
+void C_0019FC80::func_0019FC40(int i) {
+ unsigned int hi, lo;
+ AsmRdtsc(&lo, &hi);
+ unsigned int *p = (unsigned int *)&timers[i];
+ p[0] = lo;
+ p[1] = hi;
 }
-
 void C_0019FC80::func_0019FC80(int i)
 {
-    S_0019FC80_Timer *e = &timers[i];
-    unsigned __int64 now = __rdtsc();
-    float elapsed;
-
-    now -= e->start;
-    elapsed = (float)(__int64)now * f28;
-    e->f8 = e->f8 + 1.0f;
-    e->fC = elapsed + e->fC;
-    e->f10 = e->f10 + 1.0f;
-    e->f14 = elapsed + e->f14;
-    e->f20 = elapsed;
-    if (elapsed > e->f24 || e->f24 > D_0028B320) {
-        e->f24 = elapsed;
-    }
+ __int64 now=__rdtsc();
+ S_0019FC80_Timer *e=&timers[i];
+ now-=e->start;
+ float elapsed=(float)now*f28;
+ e->f8=e->f8+1.0f;
+ e->fC=elapsed+e->fC;
+ e->f10=e->f10+1.0f;
+ e->f14=elapsed+e->f14;
+ e->f20=elapsed;
+ if(elapsed>e->f24 || e->f24>D_0028B320) e->f24=elapsed;
 }
-
 struct C_0019EEC0 {
     char pad0[0x190];
     int f190;

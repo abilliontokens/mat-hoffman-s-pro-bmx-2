@@ -51,11 +51,12 @@ struct Txt_73 {
     void func_001D5FA0(int font, char *name, int size, int z);
     void func_001D6190(int font, int text, char *name);
     void func_0005E840(int str);
+    void setPos(float nx, float ny) { if (*(float *)&x != nx || *(float *)&y != ny) { *(float *)&y = ny; *(float *)&x = nx; flags |= 6; } }
 };
 struct Obj_73 {
     Obj_73 *func_001B12C0(int a);
     void func_001B1580(int a, int b, int c, int d);
-    void func_001B1A30(int a, float b, int c);
+    void func_001B1A30(float a, float b, int c);
     void func_001B2270(int a);
     void func_001B19A0(int a);
 };
@@ -102,8 +103,7 @@ struct C_00073EF0 {
 extern Root_73 *D_002A8490;
 extern char D_002786A0[], D_00278690[], D_00278678[], D_00278658[], D_00278648[], D_00278638[], D_00278624[], D_00278608[], D_00278600[], D_002786B0[];
 extern char D_002A60B0[], D_002A5FA8[], D_002A5870[], D_00275678[];
-extern char D_00278664[], D_00278668[], D_0027866C[], D_00278670[], D_00278674;
-extern char D_002A60B4[], D_002A60B8[], D_002A60BC[], D_002A60C0[];
+extern char D_00278664[];
 extern int D_0028F5E0, D_0028F5DC;
 extern float D_00278650, D_002757F0, D_00278870, D_0027886C, D_00276DD4, D_002756C8, D_00278DC4, D_00278DC0;
 extern const float D_00278654, D_0027653C, D_00275544;
@@ -119,9 +119,11 @@ static __forceinline void uv73(Img_73 *p) { float a = p->w * D_00278654; p->flag
 static __forceinline void width73(Img_73 *p, int v) { if (p->width != v) { p->width = v; p->flags |= 1; } }
 static __forceinline void height73(Img_73 *p, int v) { if (p->height != v) { p->height = v; p->flags |= 1; } }
 
-static __forceinline void posy73(Txt_73 *p, int x, float y);
-static __forceinline void posf73(Txt_73 *p, float x, float y);
 extern char D_00278DC8[];
+extern int D_00278668, D_0027866C, D_00278670;
+extern char D_00278674;
+extern int D_002A60B4, D_002A60B8, D_002A60BC;
+extern char D_002A60C0;
 C_00073EF0 *C_00073EF0::func_00073EF0(void *a0)
 {
     Font_73 *fontA, *fontB, *fontC;
@@ -139,30 +141,35 @@ C_00073EF0 *C_00073EF0::func_00073EF0(void *a0)
     r = D_002A8490->f2EC->func_0018C160((int)D_00278678);
     fontC = r ? *r : 0;
 
-    memcpy(D_002A60B0, D_00278664, 17);
+    *(int *)D_002A60B0 = *(int *)D_00278664;
+    D_002A60B4 = D_00278668;
+    D_002A60B8 = D_0027866C;
+    D_002A60BC = D_00278670;
+    D_002A60C0 = D_00278674;
 
     o = (Img_73 *)func_001E8A44(0x64);
     fAC = o ? o->func_001D5760() : 0;
     fAC->func_001D5810(D_00278658, 0, 0, 0);
     width73(fAC, 0x44200000);
     height73(fAC, 0x42480000);
-    { Img_73 *p = fAC; float a = p->w * 127.0f; p->flags |= 4; p->a = a; p->b = p->w * 0.0f; p->c = p->h * 15.0f; p->d = p->h * 0.0f; }
+    { Img_73 *p = fAC; p->a = p->w * 127.0f; p->b = p->w * 0.0f; p->c = p->h * 15.0f; p->d = p->h * 0.0f; p->flags |= 4; }
 
     o = (Img_73 *)func_001E8A44(0x64);
     fB0 = o ? o->func_001D5760() : 0;
     fB0->func_001D5810(D_00278658, 0, 398.0f, 0);
     width73(fB0, 0x44200000);
     height73(fB0, 0x42480000);
-    { Img_73 *p = fB0; float a = p->w * 127.0f; p->flags |= 4; p->a = a; p->b = p->w * 0.0f; p->c = p->h * 15.0f; p->d = p->h * 0.0f; }
+    { Img_73 *p = fB0; p->a = p->w * 127.0f; p->b = p->w * 0.0f; p->c = p->h * 15.0f; p->d = p->h * 0.0f; p->flags |= 4; }
 
     for (i = 0; i < 5; i++) {
-        float x;
-        o = (Img_73 *)func_001E8A44(0x64);
-        fB4[i] = o ? o->func_001D5760() : 0;
-        x = i * D_00278650;
-        fB4[i]->func_001D5810(D_00278658, x, 50.0f, 0);
-        o = (Img_73 *)func_001E8A44(0x64);
-        fC8[i] = o ? o->func_001D5760() : 0;
+        Img_73 *s1 = (Img_73 *)func_001E8A44(0x64);
+        s1 = s1 ? s1->func_001D5760() : 0;
+        float x = i * D_00278650;
+        fB4[i] = s1;
+        s1->func_001D5810(D_00278658, x, 50.0f, 0);
+        Img_73 *s2 = (Img_73 *)func_001E8A44(0x64);
+        s2 = s2 ? s2->func_001D5760() : 0;
+        fC8[i] = s2;
         fC8[i]->func_001D5810(D_00278658, x, 366.0f, 0);
         o = fC8[i];
         o->a = 0;
@@ -172,17 +179,23 @@ C_00073EF0 *C_00073EF0::func_00073EF0(void *a0)
         o->flags |= 4;
     }
 
-    for (i = 0; i < 6; i++) {
-        o = (Img_73 *)func_001E8A44(0x64);
-        fDC[i] = o ? o->func_001D5760() : 0;
-        if (i % 2 == 0)
-            fDC[i]->func_001D5810(D_002786B0, 100.0f, (i / 2) * D_002757F0 + D_00278870, 0);
-        else
-            fDC[i]->func_001D5810(D_002786B0, 321.0f, (i / 2) * D_002757F0 + D_00278870, 0);
-        o = fDC[i];
-        { unsigned char fl = o->flags; o->b = 0; o->c = 0; fl |= 4; o->a = 1.0f; o->d = 1.0f; o->flags = fl; }
-        width73(fDC[i], 0x435d0000);
-        { Img_73 *p = fDC[i]; p->color = (p->color & 0xffbfa35a) | 0xbfa35a; p->flags |= 2; }
+    for (int k = 0; k < 6; k++) {
+        Img_73 *s3 = (Img_73 *)func_001E8A44(0x64);
+        s3 = s3 ? s3->func_001D5760() : 0;
+        fDC[k] = s3;
+        if (k % 2 == 0)
+            s3->func_001D5810(D_002786B0, 100.0f, (k / 2) * D_002757F0 + D_00278870, 0);
+        else {
+            s3->func_001D5810(D_002786B0, 321.0f, (k / 2) * D_002757F0 + D_00278870, 0);
+            o = fDC[k];
+            o->a = 1.0f;
+            o->b = 0;
+            o->c = 0;
+            o->d = 1.0f;
+            o->flags |= 4;
+        }
+        width73(fDC[k], 0x435d0000);
+        { Img_73 *p = fDC[k]; p->color = (p->color & 0xffbfa35a) | 0xbfa35a; p->flags |= 2; }
     }
 
     o = (Img_73 *)func_001E8A44(0x64);
@@ -225,7 +238,7 @@ C_00073EF0 *C_00073EF0::func_00073EF0(void *a0)
     f100 = t ? t->func_001D5E90() : 0;
     f100->func_001D5FA0((int)fontC, D_00278678, 0x14, 0);
     color73(f100, 0xaaaaaaaa);
-    pos73(f100, 0x43a00000, 0x42200000);
+    f100->setPos(320.0f, 40.0f);
     align73(f100, D_0028F5E0);
     f100->func_0005E840(D_002A8490->f2E8->f4->fFD8);
 
@@ -233,16 +246,21 @@ C_00073EF0 *C_00073EF0::func_00073EF0(void *a0)
     f104 = t ? t->func_001D5E90() : 0;
     f104->func_001D5FA0((int)fontB, D_00278690, 0x28, 0);
     color73(f104, 0xaaaaaaaa);
-    posy73(f104, 0x42f00000, fontA->func_0018C210() * 2.0f + 117.0f);
+    {
+        float h = fontA->func_0018C210();
+        f104->setPos(120.0f, h * 2.0f + 117.0f);
+    }
     align73(f104, D_0028F5DC);
     f104->func_0005E840(D_002A8490->f2E8->f4->f1158);
-
 
     t = (Txt_73 *)func_001E8A44(0x60);
     f108 = t ? t->func_001D5E90() : 0;
     f108->func_001D5FA0((int)fontB, D_00278690, 0x28, 0);
     color73(f108, 0xaaaaaaaa);
-    posy73(f108, 0x42f00000, fontA->func_0018C210() * 4.0f + 117.0f);
+    {
+        float h = fontA->func_0018C210();
+        f108->setPos(120.0f, h * 4.0f + 117.0f);
+    }
     align73(f108, D_0028F5DC);
     f108->func_0005E840(*(int *)((char *)D_002A8490->f2E8->f4 + 0x1000));
 
@@ -250,7 +268,10 @@ C_00073EF0 *C_00073EF0::func_00073EF0(void *a0)
     f10C = t ? t->func_001D5E90() : 0;
     f10C->func_001D5FA0((int)fontB, D_00278690, 0x28, 0);
     color73(f10C, 0xaaaaaaaa);
-    posy73(f10C, 0x42f00000, fontA->func_0018C210() * 6.0f + 117.0f);
+    {
+        float h = fontA->func_0018C210();
+        f10C->setPos(120.0f, h * 6.0f + 117.0f);
+    }
     align73(f10C, D_0028F5DC);
     f10C->func_0005E840(*(int *)((char *)D_002A8490->f2E8->f4 + 0x1008));
 
@@ -258,7 +279,7 @@ C_00073EF0 *C_00073EF0::func_00073EF0(void *a0)
     f110 = t ? t->func_001D5E90() : 0;
     f110->func_001D5FA0((int)fontB, D_00278690, 0x28, 0);
     color73(f110, 0xaaaaaaaa);
-    pos73(f110, 0x43820000, 0x429a0000);
+    f110->setPos(260.0f, 77.0f);
     align73(f110, D_0028F5DC);
     f110->func_0005E840(*(int *)((char *)D_002A8490->f2E8->f4 + 0xA10));
 
@@ -266,14 +287,17 @@ C_00073EF0 *C_00073EF0::func_00073EF0(void *a0)
     f114 = t ? t->func_001D5E90() : 0;
     f114->func_001D5FA0((int)fontB, D_00278690, 0x28, 0);
     color73(f114, 0xaaaaaaaa);
-    pos73(f114, 0x43a00000, 0x429a0000);
+    {
+        Txt_73 *p = f114;
+        if (*(float *)&p->x != 320.0f || *(float *)&p->y != 77.0f) { *(float *)&p->x = 320.0f; *(float *)&p->y = 77.0f; p->flags |= 6; }
+    }
     align73(f114, D_0028F5DC);
     f114->func_0005E840((int)D_00278DC8);
 
     t = (Txt_73 *)func_001E8A44(0x60);
     f118 = t ? t->func_001D5E90() : 0;
     f118->func_001D6190((int)fontB, D_002A8490->f2E8->f4->fAC8, D_00278690);
-    pos73(f118, 0, 0x42ea0000);
+    f118->setPos(320.0f, 117.0f);
     color73(f118, 0xffcccccc);
     align73(f118, D_0028F5E0);
 
@@ -282,7 +306,7 @@ C_00073EF0 *C_00073EF0::func_00073EF0(void *a0)
     { Obj_73 *p = (Obj_73 *)func_001E8A44(0x184); f94 = p ? p->func_001B12C0(1) : 0; }
     f94->func_001B1580((int)D_00278690, (int)D_00278690, D_002A8490->f2E8->f4->f7D8, 0);
     fA0 = 0x43910000;
-    f94->func_001B1A30(0, 290.0f, 0);
+    f94->func_001B1A30(320.0f, 290.0f, 0);
     f94->func_001B2270(0xffcccccc);
     f94->func_001B19A0(D_0028F5E0);
     func_001577A0(f94, -1);
@@ -290,7 +314,7 @@ C_00073EF0 *C_00073EF0::func_00073EF0(void *a0)
     { Obj_73 *p = (Obj_73 *)func_001E8A44(0x184); f9C = p ? p->func_001B12C0(1) : 0; }
     f9C->func_001B1580((int)D_00278690, (int)D_00278690, D_002A8490->f2E8->f4->fF20, 0);
     fA8 = 0x43a40000;
-    f9C->func_001B1A30(0, 328.0f, 0);
+    f9C->func_001B1A30(320.0f, 328.0f, 0);
     f9C->func_001B2270(0xffcccccc);
     f9C->func_001B19A0(D_0028F5E0);
     func_001577A0(f9C, -1);
@@ -298,7 +322,7 @@ C_00073EF0 *C_00073EF0::func_00073EF0(void *a0)
     { Obj_73 *p = (Obj_73 *)func_001E8A44(0x184); f98 = p ? p->func_001B12C0(1) : 0; }
     f98->func_001B1580((int)D_00278690, (int)D_00278690, D_002A8490->f2E8->f4->f7E8, 0);
     fA4 = 0x43a50000;
-    f98->func_001B1A30(0, 330.0f, 0);
+    f98->func_001B1A30(320.0f, 330.0f, 0);
     f98->func_001B2270(0xffcccccc);
     f98->func_001B19A0(D_0028F5E0);
     func_001577A0(f98, -1);
@@ -306,40 +330,45 @@ C_00073EF0 *C_00073EF0::func_00073EF0(void *a0)
     t = (Txt_73 *)func_001E8A44(0x60);
     fFC = t ? t->func_001D5E90() : 0;
     fFC->func_001D6190((int)fontB, D_002A8490->f2E8->f4->f7C8, D_00278690);
-    pos73(fFC, 0x44048000, 0x43c48000);
+    fFC->setPos(530.0f, 393.0f);
     color73(fFC, 0xffcccccc);
 
     t = (Txt_73 *)func_001E8A44(0x60);
     f1BC = t ? t->func_001D5E90() : 0;
     f1BC->func_001D6190((int)fontB, D_002A8490->f2E8->f4->f7C0, D_00278690);
-    pos73(f1BC, 0x43d08000, 0x43c48000);
+    f1BC->setPos(417.0f, 393.0f);
     color73(f1BC, 0xffcccccc);
 
     for (i = 0, j = 0; j < 420; i++, j += 210) {
-        float x;
-        float yv;
+        float px, h;
         t = (Txt_73 *)func_001E8A44(0x60);
         f64[i] = t ? t->func_001D5E90() : 0;
         f64[i]->func_001D5FA0((int)fontB, D_00278690, 0x28, 0);
-        posf73(f64[i], i * 210.0f + 285.0f, 117.0f);
+        f64[i]->setPos(i * 210.0f + 285.0f, 117.0f);
         t = (Txt_73 *)func_001E8A44(0x60);
         f70[i] = t ? t->func_001D5E90() : 0;
         f70[i]->func_001D5FA0((int)fontB, D_00278690, 0x28, 0);
-        posf73(f70[i], x = j + 285.0f, fontA->func_0018C210() * 2.0f + 117.0f);
+        px = j + 285.0f;
+        h = fontA->func_0018C210();
+        f70[i]->setPos(px, h * 2.0f + 117.0f);
         t = (Txt_73 *)func_001E8A44(0x60);
         f7C[i] = t ? t->func_001D5E90() : 0;
         f7C[i]->func_001D5FA0((int)fontB, D_00278690, 0x28, 0);
-        posf73(f7C[i], x, fontA->func_0018C210() * 4.0f + 117.0f);
+        px = j + 285.0f;
+        h = fontA->func_0018C210();
+        f7C[i]->setPos(px, h * 4.0f + 117.0f);
         t = (Txt_73 *)func_001E8A44(0x60);
         f88[i] = t ? t->func_001D5E90() : 0;
         f88[i]->func_001D5FA0((int)fontB, D_00278690, 0x28, 0);
-        posf73(f88[i], x, fontA->func_0018C210() * 6.0f + 117.0f);
+        px = j + 285.0f;
+        h = fontA->func_0018C210();
+        f88[i]->setPos(px, h * 6.0f + 117.0f);
     }
 
     t = (Txt_73 *)func_001E8A44(0x60);
     fF8 = t ? t->func_001D5E90() : 0;
     fF8->func_001D5FA0((int)fontB, D_00278690, 0x28, 0);
-    pos73(fF8, 0x43a00000, 0x43660000);
+    fF8->setPos(320.0f, 230.0f);
 
     return this;
 }

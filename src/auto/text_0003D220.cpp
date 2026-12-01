@@ -80,15 +80,18 @@ struct C_3D7B0 {
     char pad1[0x44c - 0x434]; int f44c; int f450; int f454;
     char pad2[0x45c - 0x458]; int f45c; int f460;
     char pad3[0x49c - 0x464]; int *f49c;
-          char pad4[0x564 - 0x4a0]; void *f564;
-      int *func_000389C0(int cell);
+    char pad4[0x564 - 0x4a0]; int f564;
+    char pad568[0x5a0 - 0x568];
+    int count;
+    int **items;
+    __declspec(noinline) int func_000389C0(int cell);
     int func_0003D7B0(S_3D7B0_Vec4 v);
 };
 
 int Obj3D::func_0003D220()
 {
-    ((volatile Obj3D *)this)->flag2cc = 1;
-    int idx = this->f64->f5a4[this->f47c].f44 + this->f480;
+    flag2cc = 1;
+    int idx = f64->f5a4[f47c].f44 + f480;
     Node_3D220 *node;
     Node_3D220 *m = (Node_3D220 *)func_001E8A44(0x1c);
     if (m) {
@@ -105,60 +108,67 @@ int Obj3D::func_0003D220()
     }
     Obj_3D220 *om = (Obj_3D220 *)func_001E8A44(0x1e0);
     Obj_3D220 *obj = om ? om->func_00143580(1) : 0;
-    Vec4_3D220 v = *(Vec4_3D220 *)(this->f564->f10 + 0x24);
-    switch (this->f4a8) {
-    case 0: v.x -= D_00275AEC; break;
-    case 1: v.x = *(volatile float *)&v.x + D_00275AEC; break;
-    case 2: v.z -= D_00275AEC; break;
-    case 3: v.z = *(volatile float *)&v.z + D_00275AEC; break;
-    case 4: v.x -= D_00275AEC; v.z -= D_00275AEC; break;
-    case 5: v.x -= D_00275AEC; v.z = *(volatile float *)&v.z + D_00275AEC; break;
-    case 6: v.x = *(volatile float *)&v.x + D_00275AEC; v.z -= D_00275AEC; break;
-    case 7: v.x = *(volatile float *)&v.x + D_00275AEC; v.z = *(volatile float *)&v.z + D_00275AEC; break;
+    Vec4_3D220 v = *(Vec4_3D220 *)(f564->f10 + 0x24);
+    switch (f4a8) {
+    case 0: v.x -= 10.0f; break;
+    case 1: v.x += 10.0f; break;
+    case 2: v.z -= 10.0f; break;
+    case 3: v.z += 10.0f; break;
+    case 4: v.x -= 10.0f; v.z -= 10.0f; break;
+    case 5: v.x -= 10.0f; v.z += 10.0f; break;
+    case 6: v.x += 10.0f; v.z -= 10.0f; break;
+    case 7: v.x += 10.0f; v.z += 10.0f; break;
     }
-    if (obj->v8c(this->f64->names.get(idx), 0, 1)) {
-        float a = ((this->f4bc.x > D_00275460) ? this->f4bc.x - D_00275548 : this->f4bc.x - D_00275460) * D_00275F64 + D_00275460;
-        float b = (this->f4bc.y - D_00275548) * D_00275F64 + D_00275460;
-        float c = ((this->f4bc.z > D_00275460) ? this->f4bc.z - D_00275548 : this->f4bc.z - D_00275460) * D_00275F64 + D_00275460;
-        int slen = strlen(this->f64->names.get(idx));
+    if (obj->v8c(f64->names.get(idx), 0, 1)) {
+        float a, b, c;
+        if (f4bc.x > 1.0f)
+            a = (f4bc.x - 5.0f) * 0.2f + 1.0f;
+        else
+            a = (f4bc.x - 1.0f) * 0.2f + 1.0f;
+        b = (f4bc.y - 5.0f) * 0.2f + 1.0f;
+        if (f4bc.z > 1.0f)
+            c = (f4bc.z - 5.0f) * 0.2f + 1.0f;
+        else
+            c = (f4bc.z - 1.0f) * 0.2f + 1.0f;
+        int len = strlen(f64->names.get(idx));
         int lim = 0x7f;
-        int n = AsmMinI(lim, slen);
-        func_001E8920(obj->name, this->f64->names.get(idx), n);
+        int n = AsmMinI(lim, len);
+        func_001E8920(obj->name, f64->names.get(idx), n);
         obj->name[n] = 0;
-        obj->func_00198F50(&this->f4cc, &this->f4dc, 1, 0, 0);
+        obj->func_00198F50(&f4cc, &f4dc, 1, 0, 0);
         obj->f1a3 &= ~8;
-        obj->func_0019ABA0(*this->f64->f4a8, 2);
-        (*this->f64->f3a8)->func_001577A0(obj, 0);
+        obj->func_0019ABA0(*f64->f4a8, 2);
+        (*f64->f3a8)->func_001577A0(obj, 0);
         obj->func_0019A0A0(a, b, c);
         Vec4_3D220 w = v;
-        w.y = v.y - this->f4bc.y;
+        w.y = v.y - f4bc.y;
         obj->func_00199600(w);
         obj->func_0019AC50();
+        node->f8 = obj;
     }
-    node->f8 = obj;
     Obj2_3D220 *om2 = (Obj2_3D220 *)func_001E8A44(0x2f0);
     Obj2_3D220 *obj2 = om2 ? om2->func_001BB680(1) : 0;
-    v = *(Vec4_3D220 *)(this->f564->f10 + 0x24);
-    switch (this->f4a8) {
-    case 0: v.x -= D_00275AEC; break;
-    case 1: v.x = *(volatile float *)&v.x + D_00275AEC; break;
-    case 2: v.z -= D_00275AEC; break;
-    case 3: v.z = *(volatile float *)&v.z + D_00275AEC; break;
-    case 4: v.x -= D_00275AEC; v.z -= D_00275AEC; break;
-    case 5: v.x -= D_00275AEC; v.z = *(volatile float *)&v.z + D_00275AEC; break;
-    case 6: v.x = *(volatile float *)&v.x + D_00275AEC; v.z -= D_00275AEC; break;
-    case 7: v.x = *(volatile float *)&v.x + D_00275AEC; v.z = *(volatile float *)&v.z + D_00275AEC; break;
+    v = *(Vec4_3D220 *)(f564->f10 + 0x24);
+    switch (f4a8) {
+    case 0: v.x -= 10.0f; break;
+    case 1: v.x += 10.0f; break;
+    case 2: v.z -= 10.0f; break;
+    case 3: v.z += 10.0f; break;
+    case 4: v.x -= 10.0f; v.z -= 10.0f; break;
+    case 5: v.x -= 10.0f; v.z += 10.0f; break;
+    case 6: v.x += 10.0f; v.z -= 10.0f; break;
+    case 7: v.x += 10.0f; v.z += 10.0f; break;
     }
-    if (obj2->func_001BC040(v, this->f4bc, this->f4cc, this->f4dc, 0, 0, 0x64, 0)) {
-        obj2->func_001BBAE0(*this->f64->f4ac);
-        ((Mgr_3D220 *)this->f64)->func_001577A0(obj2, -1);
+    if (obj2->func_001BC040(v, f4bc, f4cc, f4dc, 0, 0, 0x64, 0)) {
+        obj2->func_001BBAE0(*f64->f4ac);
+        ((Mgr_3D220 *)f64)->func_001577A0(obj2, -1);
         node->f0 = 1;
         node->f10 = obj2;
-        this->f554->func_0008A970();
-        this->f474 = 7;
-        this->f564 = (Sub_3D220 *)node;
-        this->func_000399A0(0);
-        this->func_0003AD50();
+        f554->func_0008A970();
+        f474 = 7;
+        f564 = (Sub_3D220 *)node;
+        func_000399A0(0);
+        func_0003AD50();
         return 1;
     }
     delete obj2;
@@ -166,12 +176,22 @@ int Obj3D::func_0003D220()
     return 0;
 }
 
+__declspec(noinline) int C_3D7B0::func_000389C0(int cell)
+{
+    for (int i = 0; i < count; i++) {
+        int *e = (count > 0 && items != 0 && i < count) ? items[i] : 0;
+        if ((e[0] == 0 || e[0] >= 3) && e[2] == cell)
+            return (int)e;
+    }
+    return 0;
+}
+
 int C_3D7B0::func_0003D7B0(S_3D7B0_Vec4 v)
 {
-    S_3D7B0_Vec4 d = v;
-    int iz;
-    int iy;
     int ix;
+    int iy;
+    int iz;
+    S_3D7B0_Vec4 d = v;
 
     d.x -= (float)f428;
     d.y -= (float)f42c;
@@ -179,9 +199,9 @@ int C_3D7B0::func_0003D7B0(S_3D7B0_Vec4 v)
     AsmFloatToIntRound(d.x, &ix);
     AsmFloatToIntRound(d.y, &iy);
     AsmFloatToIntRound(d.z, &iz);
-    ix = ix / 10;
-    iy = iy / 5;
-    iz = iz / 10;
+    ix /= 10;
+    iy /= 5;
+    iz /= 10;
     ix += f44c;
     iy += f450;
     iz += f454;
@@ -189,5 +209,5 @@ int C_3D7B0::func_0003D7B0(S_3D7B0_Vec4 v)
     if (cell == 0)
         return 0;
     f564 = func_000389C0(cell);
-    return (unsigned short)f564 != 0;
+    return f564 != 0;
 }

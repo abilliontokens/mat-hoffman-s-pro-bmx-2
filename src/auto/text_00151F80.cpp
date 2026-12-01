@@ -42,6 +42,7 @@ struct S_152BA0_Slot { int f0; int f4; int f8; int fC; char pad10[0x50]; };
 struct S_151F80_Root { char pad0[0x528]; S_152BA0_Hnd *f528; };
 struct S_1528D0_Vec { float x, y, z, w; };
 struct __declspec(align(16)) S_151F80_Mat { float m[16]; };
+
 struct S_151F80_Xf {
     S_151F80_Vec func_00197F70(float *vin);
     S_1528D0_Vec *func_00199B00(S_1528D0_Vec *out, int a);
@@ -67,6 +68,7 @@ extern S_151F80_Vec D_002A789C;
 extern float D_002A78A0;
 extern float D_002A78A4;
 extern float D_002A78A8;
+
 extern float D_00286CA8;
 extern float D_00286CAC;
 extern float D_00275544;
@@ -171,104 +173,79 @@ void C1521::func_001521D0(Vec1521* pos, Vec1521* out)
 }
 
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int n);
+#pragma optimize("a", on)
 void C_00151F80::func_00152300(float dt)
 {
     S_1528D0_Vec v;
-
     if (f2c == 0) {
         v.x = D_002A789C.x; v.y = D_002A78A0; v.z = D_002A78A4; v.w = D_002A78A8;
     } else {
         f2c->f1a4->f4->func_00199B00(&v, 0);
     }
     if (f78 != 0) {
-        float gx = D_002A789C.x;
-        S_151F80_Vec *p84;
-        {
-            S_151F80_Vec *p = &f94;
-            p->x = gx; p->y = D_002A78A0; p->z = D_002A78A4; p->w = D_002A78A8;
-        }
-        p84 = &f84;
-        p84->x = D_002A789C.x; p84->y = D_002A78A0; p84->z = D_002A78A4; p84->w = D_002A78A8;
+        f94 = D_002A789C;
+        f84 = D_002A789C;
         fc4 = 0;
-        p84->x = D_002A789C.x; p84->y = D_002A78A0; p84->z = D_002A78A4; p84->w = D_002A78A8;
-        {
-            S_151F80_Vec *p = &f94;
-            p->x = D_002A789C.x; p->y = D_002A78A0; p->z = D_002A78A4; p->w = D_002A78A8;
-        }
-        {
-            S_151F80_Vec line[2];
-            line[0] = f120;
-            line[1] = func_00016E40();
-            fc8 = line[0];
-            f78->func_0014AC30(line, 0);
-            f78->func_00133ED0();
-            f78->func_00133F10(0);
-        }
-        if (fc4 != 0) {
-            S_151F80_Mat mat2;
-            v = *(S_1528D0_Vec *)&f84;
-            if (f60 != 0) {
-                S_151F80_Mat mat;
-                v.y = (D_00276288 - f34) + v.y;
-                AsmIdentityMatrix(mat.m);
-                mat2 = mat;
-                mat2.m[3] = v.x;
-                mat2.m[7] = v.y;
-                mat2.m[11] = v.z;
-                {
-                    S_151F80_Vec *p = &f68;
-                    p->x = D_002A789C.x; p->y = D_002A78A0; p->z = D_002A78A4; p->w = D_002A78A8;
-                }
-                f60->v31(mat2.m);
-                f60->func_00133F10(0);
+        f84 = D_002A789C;
+        f94 = D_002A789C;
+        S_151F80_Vec line[2];
+        line[0] = f120;
+        line[1] = func_00016E40();
+        fc8 = line[0];
+        f78->func_0014AC30(line, 0);
+        f78->func_00133ED0();
+        f78->func_00133F10(0);
+        if (fc4 != 0) v = *(S_1528D0_Vec *)&f84;
+    }
+    if (f60 != 0) {
+        S_151F80_Mat mat;
+        v.y = (D_00276288 - f34) + v.y;
+        AsmIdentityMatrix(mat.m);
+        S_151F80_Mat mat2 = mat;
+        mat2.m[3] = v.x;
+        mat2.m[7] = v.y;
+        mat2.m[11] = v.z;
+        f68 = D_002A789C;
+        f60->v31(mat2.m);
+        f60->func_00133F10(0);
+        S_151F80_Vec t, out, dst;
+        if (f60->fa7 & 0x20) {
+            t = f68;
+            if (AsmSqrtF(fe8.x * fe8.x + fe8.y * fe8.y + fe8.z * fe8.z) > D_002756DC
+                && func_00011170(&t) > D_002756DC) {
+                func_00150890(&out, &t);
+                S_151F80_Vec *velocity = &fe8;
+                func_00021330(&dst, velocity, &out);
+                *velocity = dst;
             }
-            {
-                S_151F80_Vec t, out;
-                if (f60->fa7 & 0x20) {
-                    S_151F80_Vec dst;
-                    t = f68;
-                    if (AsmSqrtF(fe8.x * fe8.x + fe8.y * fe8.y + fe8.z * fe8.z) > D_002756DC
-                        && func_00011170(&t) > D_002756DC) {
-                        S_151F80_Vec *fe8p;
-                        func_00150890(&out, &t);
-                        fe8p = &fe8;
-                        func_00021330(&dst, fe8p, &out);
-                        *fe8p = dst;
-                        v.x -= t.x;
-                        v.y -= t.y;
-                        v.z -= t.z;
-                        mat2.m[3] = v.x;
-                        mat2.m[7] = v.y;
-                        mat2.m[11] = v.z;
-                        {
-                            S_151F80_Vec *p = &f68;
-                            p->x = D_002A789C.x; p->y = D_002A78A0; p->z = D_002A78A4; p->w = D_002A78A8;
-                        }
-                        f60->v31(mat2.m);
-                        f60->func_00133F10(0);
-                    }
-                    if (f60->fa7 & 0x20) {
-                        t = f68;
-                        if (func_00011170(&fe8) > D_002756DC && func_00011170(&t) > D_002756DC) {
-                            S_151F80_Vec *fe8p;
-                            func_00150890(&out, &t);
-                            fe8p = &fe8;
-                            func_00021330(&dst, fe8p, &out);
-                            *fe8p = dst;
-                            v.x -= t.x;
-                            v.y -= t.y;
-                            v.z -= t.z;
-                            v.y = v.y - (D_00276288 - f34);
-                            f2c->f1a4->f4->func_00199600(v);
-                            f2c->f1a4->func_00132D20();
-                        }
-                    }
+            v.x -= t.x;
+            v.y -= t.y;
+            v.z -= t.z;
+            mat2.m[3] = v.x;
+            mat2.m[7] = v.y;
+            mat2.m[11] = v.z;
+            f68 = D_002A789C;
+            f60->v31(mat2.m);
+            f60->func_00133F10(0);
+            if (f60->fa7 & 0x20) {
+                t = f68;
+                if (func_00011170(&fe8) > D_002756DC && func_00011170(&t) > D_002756DC) {
+                    func_00150890(&out, &t);
+                    S_151F80_Vec *velocity = &fe8;
+                    func_00021330(&dst, velocity, &out);
+                    *velocity = dst;
                 }
+                v.x -= t.x;
+                v.y -= t.y;
+                v.z -= t.z;
             }
         }
+        v.y = v.y - (D_00276288 - f34);
+        f2c->f1a4->f4->func_00199600(v);
+        f2c->f1a4->func_00132D20();
     }
 }
-
+#pragma optimize("", on)
 void C_00151F80::func_001528D0(float dt)
 {
     ffc -= D_00286CAC;
@@ -283,7 +260,8 @@ void C_00151F80::func_001528D0(float dt)
     float sq = v.x * v.x + v.z * v.z;
     float len = AsmSqrtF(sq);
     if (len > D_002A7870) {
-        func_00150890(&v, &v);
+        S_151F80_Vec *pv = &v;
+        func_00150890(pv, pv);
         v = v * D_002A7870;
         fe8.x = v.x;
         fe8.z = v.z;
@@ -300,8 +278,8 @@ void C_00151F80::func_001528D0(float dt)
     } else {
         f2c->f1a4->f4->func_00199B00(&q, 0);
     }
-    S_151F80_Vec d = fe8 * dt;
     S_1528D0_Vec p = q;
+    S_151F80_Vec d = fe8 * dt;
     p.x += d.x;
     p.y += d.y;
     p.z += d.z;

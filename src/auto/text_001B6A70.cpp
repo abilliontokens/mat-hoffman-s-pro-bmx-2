@@ -330,6 +330,7 @@ struct C_001B6E70 {
     void func_001577A0(void *p, int v);
 };
 
+#pragma optimize("", on)
 int C_6A70::func_001B6A70(C_6A70_Cfg *cfg, int a1, int a2, C_6A70_Src *a3, int a4)
 {
     int r = 0;
@@ -387,7 +388,7 @@ int C_6A70::func_001B6A70(C_6A70_Cfg *cfg, int a1, int a2, C_6A70_Src *a3, int a
     }
     return 1;
 }
-
+#pragma optimize("", on)
 C_001B6E70 *C_001B6E70::func_001B6E70(void *param) {
     ((C_00157600 *)this)->func_00157600(param);
     f24 = 0;
@@ -488,15 +489,14 @@ void C_001B6E70::func_001B70D0(S_001B70D0_Arg *arg) {
                             S_001B70D0_Mgr *mgr = e->f1A4;
                             int id = mgr->f4->func_00198330(
                                 ((S_001B70D0_Obj *)((C_001B7370_item * volatile *)f28)[i]->f4)->f1D8);
-                            int k = 0;
-                            while (k < mgr->f284) {
+                            int k;
+                            for (k = 0; !found && k < mgr->f284; k++) {
                                 if (mgr->f280[k]->f1C0 == id) {
                                     ((S_001B70D0_Obj *)((C_001B7370_item * volatile *)f28)[i]->f4)->f2DC =
                                         mgr->f280[k]->f64->f22C;
                                     found = 1;
                                     break;
                                 }
-                                k++;
                             }
                         }
                     } else {

@@ -269,27 +269,23 @@ struct C_001576C0 {
     void func_001576C0(void);
 };
 
+#pragma optimize("a", on)
 C_00157600 *C_00157600::func_00157600(unsigned char flags)
 {
     int func_0001DFE0(...);
     extern int D_0028715C;
-
     func_0001DFE0();
-    vtbl = (void *)&D_0028715C;
-    D_002DF94C++;
+    vtbl = &D_0028715C;
     f20 = 0xff;
-    f8 = 0;
-    fC = 0;
-    f10 = 0;
-    f14 = 0;
+    f8 = 0; fC = 0; f10 = 0; f14 = 0;
     f21.b0 = flags;
     f21.b1 = flags;
     f21.b23 = 0;
-    f18 = 0;
-    f1C = 0;
+    D_002DF94C++;
+    f18 = 0; f1C = 0;
     return this;
 }
-
+#pragma optimize("", on)
 void C_00157660::func_00157660(void)
 {
     extern int D_0028715C;
@@ -302,11 +298,8 @@ void C_00157660::func_00157660(void)
 void GameObject::func_00157680(void)
 {
     GameObject *c;
-
     for (c = f10; c != 0; c = c->fC) {
-        if (!(c->f21 & 8)) {
-            c->v8();
-        }
+        if (!(c->f21 & 8)) c->v8();
     }
 }
 
@@ -334,12 +327,13 @@ void C_001576D0::func_001576D0(void)
 
 void GameObject::func_001576E0(void)
 {
-    GameObject *c;
-
     f21 &= 0xfc;
-    for (c = f10; c != 0; c = c->fC) {
-        if ((c->f21 & 8) == 0)
-            c->v5();
+    GameObject *child = f10;
+    while (child) {
+        if ((child->f21 & 8) == 0) {
+            child->v5();
+        }
+        child = child->fC;
     }
 }
 

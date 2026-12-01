@@ -23,7 +23,7 @@ struct FileSys {
     void func_0013C110(int h);
 };
 struct CubeSub { CubeSub *func_00136AD0(); void *func_001365B0(int h, int a); };
-struct CubeSub2 { void func_0014A520(void *p); void func_0014A560(void *p, int a); };
+struct CubeSub2 { CubeSub2 *func_0014A520(void *p); void func_0014A560(void *p, int a); };
 struct CubeSub3 { CubeSub3 *func_00142C70(); void func_00142C80(void *p, int a); };
 struct CubeSub4 { void *func_00135150(int h); };
 void func_001D3F50(void);
@@ -129,6 +129,7 @@ struct S_137F90_V4 {
 struct S_137F90_Quad {
     char b[0x90];
 };
+struct S_137F90_Vertex { float data[6]; };
 
 struct S_137F90_RS {
     int f0;
@@ -175,6 +176,7 @@ extern S_137F90_Quad D_002BA728[];
 struct S_137810_V3 { float x, y, z; };
 struct S_137810_V4 { float x, y, z, w; };
 struct S_137810_Clamp { char pad0[0x10]; float f10, f14; };
+struct S_137810_Cam { char pad0[0xd0]; S_137810_V3 fd0; };
 struct S_137810_Proj { void func_001C5C50(char *a, float *m, float *v, int z, int *out); };
 extern S_137810_Proj *D_002AB66C;
 extern S_137F90_Mat D_002BEA50;
@@ -185,7 +187,7 @@ extern float D_00275AEC, D_0028491C, D_002757FC;
     if (D_002757FC < (o)->f14 || (o)->f14 > (o)->f10) (o)->f14 = 8.0f; }
 #define CELL2(n) \
     idx = (j + (n)) / 4 + j + (n); \
-    if (!((vf[idx] & (vf[idx + 1] & (vf[idx + 5] & vf[idx + 6]))) & 0xffffffef)) { \
+    if (!((vf[idx] & (vf[idx + 1] & (vf[idx + 6] & vf[idx + 5]))) & 0xffffffef)) { \
         *(unsigned short *)((char *)this->f28 + k * 0xfc + 0x12c) |= (unsigned short)(1 << (j + (n))); \
         o = ((S_137810_Clamp **)this->f28)[0x13 + k * 0x3f + j + (n)]; \
         if (o) CLAMP8_137810(o) \
@@ -251,6 +253,7 @@ struct DrawableCube {
 };
 
 
+extern float D_002BE9A0[][4];
 void DrawableCube::func_00137810()
 {
     S_137F90_Mat *pm;
@@ -261,10 +264,14 @@ void DrawableCube::func_00137810()
     int k;
     int idx;
     S_137810_Clamp *o;
+    S_137810_Cam *cam;
+    S_137810_V3 *pv;
 
-    v.x = *(float *)(D_002EFDB8->f4 + 0xd0);
-    v.y = *(float *)(D_002EFDB8->f4 + 0xd4);
-    v.z = *(float *)(D_002EFDB8->f4 + 0xd8);
+    cam = (S_137810_Cam *)D_002EFDB8->f4;
+    pv = (S_137810_V3 *)&v;
+    pv->x = cam->fd0.x;
+    pv->y = cam->fd0.y;
+    pv->z = cam->fd0.z;
     pm = &D_002BEA50;
     AsmIdentityMatrix(&D_002BEA50);
     pm->m[0] = 1.0f;
@@ -275,12 +282,10 @@ void DrawableCube::func_00137810()
     ((int *)D_002BEA50.m)[11] = this->f28->f10;
     func_000263B0(D_002BEA10, D_002BEA50.m, (float *)(D_002EFDB8->f4 + 0xf0));
     for (k = 0; k < 6; k++) {
-        float *ph = &D_002BE9A8[k * 4];
-        float *pq = &D_002BE9A8[k * 4 - 2];
         float *vp;
         int *op;
         *(unsigned short *)((char *)this->f28 + k * 0xfc + 0x12c) = 0;
-        if (!(v.y * pq[1] + v.x * pq[0] + v.z * ph[0]
+        if (!(v.x * D_002BE9A0[k][0] + v.z * D_002BE9A0[k][2] + v.y * D_002BE9A0[k][1]
               > (*(float *)(D_002EFDB8->f4 + 0x1d0) - D_00275AEC) * D_0028491C)) {
             vp = &D_002BE040[k * 100];
             op = vf;
@@ -352,3 +357,304 @@ void DrawableCube::func_00137E50(float dt)
     func_00157A00(dt);
 }
 
+int DrawableCube::func_00137F90()
+{
+  S_137F90_Mat mat;
+  S_137F90_Mat mat2;
+  S_137F90_V4 v;
+  unsigned short idx[4];
+  char *g4;
+  float depth;
+  int i;
+  int j;
+  int k;
+  if (D_002A67D8 != 0)
+  {
+    D_002EFDB8->f6c->func_0014A650(f7d0);
+    D_002EFDB8->f70->func_00142D00(this->f7d4);
+    g4 = D_002EFDB8->f4;
+    AsmIdentityMatrix(mat.m);
+    {
+      DrawableCube *t = this;
+      ((int *) mat.m)[3] = t->f28->f8;
+      ((int *) mat.m)[7] = t->f28->fC;
+      ((int *) mat.m)[11] = t->f28->f10;
+    }
+    func_000263B0(mat2.m, mat.m, (float *) (g4 + 0x250));
+    func_001FEC30(0x18, mat2.m);
+    v = *((S_137F90_V4 *) (g4 + 0x170));
+    func_001FEBD0(2, &v);
+    func_001FD020(&D_00040304, 0);
+    func_001FD020(&D_00040300, 0);
+    func_001FD020(&D_0004035C, 0);
+    func_001FE490(1);
+    func_001FD020(&D_00040354, 0x203);
+    D_0020C710 = 2;
+    D_0020C718 = 2;
+    D_0020CA50 = 0;
+    D_0020C6DC = D_0020C6DC | 0x2800;
+    D_0020C720 = 1;
+    for (i = 0; i < 4; i++)
+    {
+      func_00200390(i, 0);
+      ((volatile int *)D_0020C6E4)[(i * 0x20) - 1] = 3;
+      ((volatile int *)D_0020C6E4)[i * 0x20] = 3;
+      D_0020C6DC |= 1 << i;
+      ((volatile int *)D_0020C6E4)[(i * 0x20) + 1] = 3;
+
+    }
+
+    idx[0] = 0;
+    idx[1] = 1;
+    idx[2] = 2;
+    idx[3] = 3;
+    for (k = 0; k < 6; k++)
+    {
+      for (j = 0; j < 16; j++)
+      {
+        char *c = (char *) this->f28;
+        int bit = 1 << j;
+        if (((bit & (*((unsigned short *) ((c + (k * 0xfc)) + 0x12c)))) != 0) && ((bit & (*((unsigned short *) ((c + (k * 0xfc)) + 0x48)))) != 0))
+        {
+          int vertex = ((k * 16) + j) * 6;
+          if (((S_137F90_Obj **) c)[(0x13 + (k * 0x3f)) + j]->v11() != 0)
+          {
+            S_137F90_Obj *obj;
+            int slot = ((0x13 + k * 0x3f) + j) * 4;
+            S_137F90_Src *base = this->f28;
+            obj = *(S_137F90_Obj **)(slot + (unsigned int)base);
+            obj->v21(0);
+            if (D_002BEA90 != 0)
+            {
+              void *buffer = this->f7d8;
+            void *p = func_001FF410(buffer, 0);
+              memcpy(p, ((S_137F90_Vertex *) D_002BA728) + vertex, 0x60);
+              func_001FEE00(0, this->f7d8, 0x18);
+              func_00200B30((void *) 7, 4, idx);
+            }
+            else
+            {
+              func_00200950(7, 4, idx, ((S_137F90_Vertex *) D_002BA728) + vertex, 0x18);
+            }
+          }
+        }
+      }
+
+    }
+
+    func_001FD020(&D_0004035C, 1);
+    func_001FE490(1);
+    depth = D_002EFDB8->f28;
+    func_001FF4E0(0, 0, 3, 0, depth, 0);
+  }
+  return 1;
+}
+
+int DrawableCube::func_001382B0(void)
+{
+    if (!D_002A67D8)
+        goto done;
+    if (!D_002BDE8C)
+        goto update;
+    func_00136FE0();
+update:
+    func_00137810();
+done:
+    return 1;
+}
+
+DrawableCube *DrawableCube::func_00138330(int a)
+{
+    func_00192370(a);
+    f27 |= 3;
+    f28 = 0;
+    f2c = 0;
+    f30 = 0;
+    f34 = 0;
+    f3c = 0;
+    f38 = 0;
+    f7c8 = 0;
+    f7c0 = 0;
+    f7c4 = 0;
+    f7d0 = 0;
+    f7d4 = 0;
+    f7d8 = 0;
+    vtbl = (void *)&D_00284924;
+    return this;
+}
+
+void DrawableCube::func_00138390(void)
+{
+    int i;
+    C_0014A540 *p0;
+    C_00012140 *p1;
+    C_00193500 *p2;
+    DrawableCubeVirt *v;
+
+    vtbl = (void *)&D_00284924;
+    p0 = f7d0;
+    if (p0) {
+        p0->func_0014A540();
+        func_001E891B(p0);
+    }
+    p1 = f7d4;
+    if (p1) {
+        p1->func_00012140();
+        func_001E891B(p1);
+    }
+    if (f7d8) {
+        func_00201100(f7d8);
+    }
+    if (D_002BDE9C) {
+        func_001E8390(D_002BDE9C);
+    }
+    v = f7c0;
+    D_002BDE9C = 0;
+    D_002BDEA0 = 0;
+    if (v) {
+        v->v2();
+    }
+    for (i = 0; i < f7c8; i++) {
+        if (f2c[i]) {
+            f2c[i]->v2();
+        }
+    }
+    p2 = f7c4;
+    if (p2) {
+        p2->func_00193500();
+        func_001E891B(p2);
+    }
+    if (f2c) {
+        func_001E891B(f2c);
+    }
+    if (f3c) {
+        func_001E891B(f3c);
+    }
+    func_00157660();
+}
+
+#pragma intrinsic(memset)
+DrawableCube *DrawableCube::func_00138480(int a)
+{
+    int n;
+    int i;
+    int j;
+    int v;
+    int x;
+    int h;
+    int zero = 0;
+    CubeSub *p;
+    CubeSub2 *q;
+    CubeSub3 *r;
+
+    func_001D3F50();
+    h = D_002BEAAC->func_0013C9F0(a, D_00275FB4);
+    if (h == -1) {
+        ((DrawableCubeVirt *)this)->v2();
+        return 0;
+    }
+    if (D_002BEAAC->func_0013C8A0(h, &n, 4, 1) != 1) {
+        goto done;
+    }
+    if (D_002BEAAC->func_0013C8A0(h, &f7c8, 4, 1) != 1) {
+        goto done;
+    }
+    i = zero;
+    if (n > zero) do {
+        if (D_002BEAAC->func_0013C8A0(h, &v, 4, 1) != 1) {
+            goto done;
+        }
+        x = D_002BEAAC->func_0013AFD0(h);
+        if (D_002BEAAC->func_0013AFF0(h, v, zero) != 0) {
+            goto done;
+        }
+        if (f7c0 != (DrawableCubeVirt *)zero) {
+            f7c0->v2();
+        }
+        p = (CubeSub *)func_001E8A44((int)D_00018B10);
+        f7c0 = (DrawableCubeVirt *)(p != (CubeSub *)zero ? ((CubeSub4 *)p)->func_00135150(h) : 0);
+        if (D_002BEAAC->func_0013AFF0(h, x, zero) != 0) {
+            goto done;
+        }
+    } while (++i < n);
+    f30 = zero;
+    f2c = (DrawableCubeVirt **)func_001E8A44(f7c8 * 4);
+    j = 0;
+    if (f7c8 > zero) do {
+        if (D_002BEAAC->func_0013C8A0(h, &v, 4, 1) != 1) {
+            goto done;
+        }
+        x = D_002BEAAC->func_0013AFD0(h);
+        if (D_002BEAAC->func_0013AFF0(h, v, 0) != 0) {
+            goto done;
+        }
+        p = (CubeSub *)func_001E8A44(0x630);
+        p = p ? p->func_00136AD0() : 0;
+        f2c[j] = (DrawableCubeVirt *)p->func_001365B0(h, 0);
+        if (f2c[j] == 0) {
+            goto done;
+        }
+        if (D_002BEAAC->func_0013AFF0(h, x, 0) != 0) {
+            goto done;
+        }
+    } while (++j < f7c8);
+    for (j = 0; j < f7c8; j++) {
+        func_001376B0(f2c[j]);
+    }
+    f30 = 0;
+    f28 = (S_137F90_Src *)f2c[0];
+    func_0014A7B0(D_002BDD28, D_002A67B4);
+    q = (CubeSub2 *)func_001E8A44(0xc);
+    f7d0 = (C_0014A540 *)(q ? q->func_0014A520(D_002BDD28) : 0);
+    ((CubeSub2 *)f7d0)->func_0014A560(D_0028499C, 0);
+    r = (CubeSub3 *)func_001E8A44(0xf0);
+    f7d4 = r ? (C_00012140 *)r->func_00142C70() : 0;
+    ((CubeSub3 *)f7d4)->func_00142C80(D_00284990, 0);
+    f7d8 = func_001FF3C0(0x3600);
+    func_00136FE0();
+    ((DrawableCubeVirt *)f7c0)->v2();
+    f7c0 = 0;
+    D_002BEAAC->func_0013C110(h);
+    func_00136BE0(a);
+    return this;
+done:
+    ((DrawableCubeVirt *)this)->v2();
+    return 0;
+}
+undefined4 C_00138790::func_00138790(byte param_1)
+{
+  int func_00138390(...);
+  int func_001E891B(...);
+  undefined4 in_ECX = (undefined4)this;
+  
+  func_00138390();
+  if ((param_1 & 1) != 0) {
+    func_001E891B(in_ECX);
+  }
+  return in_ECX;
+}
+
+void *CubeTextureMap::func_001387B0(int a)
+{
+    func_001D6AD0(a);
+    vtbl = (void *)&D_002849BC;
+    return this;
+}
+
+C_001387D0* C_001387D0::func_001387D0(int a0) {
+    return this;
+}
+
+undefined4 C_001387E0::func_001387E0(byte param_1)
+{
+  int func_001D6B00(...);
+  int func_001E891B(...);
+  undefined4 in_ECX = (undefined4)this;
+  
+  func_001D6B00();
+  if ((param_1 & 1) != 0) {
+    func_001E891B(in_ECX);
+  }
+  return in_ECX;
+}
+extern int D_0020C8E4;

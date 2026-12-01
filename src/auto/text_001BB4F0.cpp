@@ -1,5 +1,6 @@
 /* 16 functions from 0x001BB4F0 to 0x001BC310, found by Ghidra. */
 #include "common.h"
+#include <string.h>
 #include "ghidra.h"
 #include <xmmintrin.h>
 #include "asm_helpers.h"
@@ -231,10 +232,10 @@ __declspec(align(16)) struct S_001BB680_Mat {
         ((__m128 *)m)[2] = z;
         ((__m128 *)m)[3] = z;
         _ReadWriteBarrier();
-        *(int *)&m[0] = one;
-        *(int *)&m[5] = one;
-        *(int *)&m[10] = one;
-        *(int *)&m[15] = one;
+        *(volatile int *)&m[0] = one;
+        *(volatile int *)&m[5] = one;
+        *(volatile int *)&m[10] = one;
+        *(volatile int *)&m[15] = one;
     }
 };
 
@@ -345,9 +346,30 @@ __declspec(align(16)) struct S_001BBAE0_Mat {
     __m128 r1;
     __m128 r2;
     __m128 r3;
+
+    __forceinline void Copy(const S_001BBAE0_Mat *src) { AsmCopyMatrix(this, src); }
+    __forceinline void Assign(const S_001BBAE0_Mat &src) { AsmCopyMatrix(this, &src); }
+    __forceinline void Set(const S_001BBAE0_Mat &src)
+    {
+        S_001BBAE0_Mat tmp = src;
+        AsmCopyMatrix(this, &tmp);
+    }
 };
 
+static __forceinline void CopyMatFrom_001BBAE0(const S_001BBAE0_Mat *src, S_001BBAE0_Mat *dst)
+{
+    AsmCopyMatrix(dst, src);
+}
+
 S_001BBAE0_Mat func_000263B0(void *a, void *b);
+S_001BBAE0_Mat *func_000263B0(S_001BBAE0_Mat *out, void *a, void *b);
+
+static __forceinline S_001BBAE0_Mat MatMul_001BBAE0(void *a, void *b)
+{
+    S_001BBAE0_Mat r;
+    func_000263B0(&r, a, b);
+    return r;
+}
 
 static __inline void CopyMat_001BBAE0(S_001BBAE0_Mat *src, S_001BBAE0_Mat *dst)
 {
@@ -469,48 +491,34 @@ void func_001BB4F0(S_1BB4F0_Arg1 *a1, int a2, S_1BB4F0_Arg3 *a3, int enable)
     S_1BB4F0_List *list;
     S_1BB4F0_Obj *obj;
     S_1BB4F0_Obj **pp;
-    int found;
+    bool found;
     int idx;
     int i;
     int key;
     int n;
-
-    if (enable == 0) {
-        return;
-    }
-    if (D_002A8490->f2E0->f4 == 10) {
-        return;
-    }
+    if (enable == 0) return;
+    if (D_002A8490->f2E0->f4 == 10) return;
     key = a1->f64;
     list = D_002A8490->f2A4->f64->f4E0;
     n = list->f24;
-    found = 0;
-    pp = list->f1A8;
-    for (i = 0; i < n; i++, pp++) {
-        if (found) {
-            break;
-        }
-        obj = *pp;
-        if (obj->f1E0 == key) {
-            found = 1;
-            idx = i;
-        }
+    found = false;
+    i = 0;
+    if (n > 0) {
+        pp = list->f1A8;
+        do {
+            if (found) break;
+            obj = *pp;
+            if (obj->f1E0 == key) { found = true; idx = i; }
+            i++; pp++;
+        } while (i < n);
     }
-    if (!found) {
-        return;
-    }
+    if (!found) return;
     if (a3->fE4 == 2) {
-        if (obj->f680 == 0) {
-            return;
-        }
+        if (obj->f680 == 0) return;
     } else if (a3->fE4 == 3) {
-        if (obj->f69C == 0) {
-            return;
-        }
+        if (obj->f69C == 0) return;
     } else if (a3->fE4 == 0) {
-        if (obj->f1178 != 0) {
-            return;
-        }
+        if (obj->f1178 != 0) return;
     }
     if (a3->fF0[idx] != 0) {
         if (a3->fF0[idx] != a2) {
@@ -545,52 +553,25 @@ void C_001BB620::func_001BB620(void *a1, void *a2, int a3, int a4)
 
 C_001BBAA0 *C_001BBAA0::func_001BB680(int a)
 {
-    C_001BBAA0 * volatile self = this;
     S_001BB680_Mat m;
     S_001BB680_Mat copy;
-    S_001BB680_Mat * volatile p;
     int i;
-
     ((C_00157600 *)this)->func_00157600(a);
-    self->vtbl = &D_0028D2BC;
-    self->f24.Init();
-    self->f34.Init();
-    self->unk2EC |= 1;
-    self->unk2EC |= 2;
-    self->unk2EC |= 4;
-    *(volatile int *)&self->unkB4 = 0;
-    *(volatile int *)&self->unkB8 = 0;
-    *(volatile int *)&self->unk2DC = 0;
-    *(volatile int *)&self->unkBC = 0;
-    *(volatile int *)&self->unkC0 = 0;
-    *(volatile int *)&self->unkC4 = 0;
-    *(volatile int *)&self->unkC8 = 0;
-    self->unk2EC &= 0xf7;
-    self->unk2EC &= 0xef;
-    self->unk2EC &= 0xdf;
-    self->unk2EC &= 0xbf;
-    self->unk90 = 100;
-    {
-        volatile int *q = (volatile int *)&self->f24;
-        q[0] = *(int *)&D_002AAE04;
-        q[1] = *(int *)&D_002AAE08;
-        q[2] = *(int *)&D_002AAE0C;
-        q[3] = *(int *)&D_002AAE10;
-    }
-    *(volatile int *)&self->unk2E0 = 0;
-    p = &m;
-    p->identity();
+    vtbl = &D_0028D2BC;
+    f24.Init();
+    f34.Init();
+    unk2EC |= 1; unk2EC |= 2; unk2EC |= 4;
+    unkB4 = 0; unkB8 = 0; unk2DC = 0; unkBC = 0; unkC0 = 0; unkC4 = 0; unkC8 = 0;
+    unk2EC &= 0xf7; unk2EC &= 0xef; unk2EC &= 0xdf; unk2EC &= 0xbf;
+    unk90 = 100;
+    f24 = *(const V4_001BB680 *)&D_002AAE04;
+    unk2E0 = 0;
+    AsmIdentityMatrix(&m);
     copy = m;
-    ((C_000264C0 *)((char *)self + 0x50))->func_000264C0(&copy);
-    *(volatile int *)&self->unk94 = 0;
-    *(volatile int *)&self->unk98 = 0;
-    *(volatile int *)&self->unk2E8 = 0;
-    *(volatile int *)&self->unk9C = 0;
-    *(volatile int *)&self->unkD0 = 0;
-    for (i = 0xa0; i < 0xb4; i += 4) {
-        *(int *)((char *)self + i) = 0xbf800000;
-    }
-    return self;
+    ((C_000264C0 *)((char *)this + 0x50))->func_000264C0(&copy);
+    unk94 = 0; unk98 = 0; unk2E8 = 0; unk9C = 0; unkD0 = 0;
+    for (i = 0xa0; i < 0xb4; i += 4) *(int *)((char *)this + i) = 0xbf800000;
+    return this;
 }
 
 void C_001BB860::func_001BB860()
@@ -672,14 +653,11 @@ void func_000263B0(void *out, void *a, void *b);
 void C_001BBAE0::func_001BBAE0(int a)
 {
     if (unk2DC != 0) {
-        S_001BBAE0_Mat m[3];
+        S_001BBAE0_Mat m;
 
-        unk2DC->func_00197EA0(&m[0]);
-        func_000263B0(&m[2], (char *)this + 0x50, &m[0]);
-        m[1] = m[2];
-        S_001BBAE0_Mat *st = &m[1];
-        AsmCopyMatrix(&m[0], st);
-        unk2E4->v31(&m[0]);
+        unk2DC->func_00197EA0(&m);
+        m.Assign(MatMul_001BBAE0((char *)this + 0x50, &m));
+        unk2E4->v31(&m);
         unk2E4->func_00133140(a, 2);
     } else {
         unk2E4->v31((S_001BBAE0_Mat *)((char *)this + 0x50));
@@ -761,7 +739,7 @@ void C_001BBAA0::func_001BBE20(int a)
             } else if (x == unkD0 || ((p0 = *(int * volatile *)&unkC0)[i] != -1 && unkD0 > p0[i])) {
                 if (unkC4[i] > D_00275544) {
                     unkCC[i] = a;
-                    ((int *)unkC8)[i] = ((volatile int *)unkC4)[i];
+                    ((int *)unkC8)[i] = ((int *)unkC4)[i];
                 } else {
                     ((void (*)(int, void *, void *, int))unkB8[i])(a, this, unkB4[i], 1);
                 }

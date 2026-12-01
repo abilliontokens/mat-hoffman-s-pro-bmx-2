@@ -71,9 +71,8 @@ struct Label_5F3 {
     float d48;
     char pad4C[0xC];
     u8 flags;
-    void SetY(float y) { if (f28 != y) { flags |= 1; f28 = y; } }
-    void SetW() { SetY(221.0f); }
     void SetQuad() { a3C = 1.0f; d48 = 1.0f; int f = flags; f |= 4; b40 = 0.0f; c44 = 0.0f; flags = (u8)f; }
+    void SetY(float y) { if (f28 != y) { flags |= 1; f28 = y; } }
     Label_5F3 *func_001D5760(void);
     void func_001D5810(char *font, float x, float y, int a);
     void func_001D5810(const char *font, float x, float y, int a);
@@ -102,10 +101,6 @@ struct Text_5F3 {
 };
 void *func_001E8A44(unsigned int size);
 extern char D_002A60B0[];
-extern int D_002A60B4;
-extern int D_002A60B8;
-extern int D_002A60BC;
-extern char D_002A60C0;
 extern char D_002A5FA8[];
 extern char D_002A5870[];
 extern char D_00275678[];
@@ -275,8 +270,20 @@ void BmxInGameMenu::func_0005F3C0(void)
         } else {
             ((Label_5F3 *)unk64[i])->func_001D5810((const char *)D_002786B0, 321.0f, (i - 1) * D_002757F0 * D_002755E8 + D_002786B8, 0);
         }
-        ((Label_5F3 *)unk64[i])->SetQuad();
-        ((Label_5F3 *)unk64[i])->SetY(221.0f);
+        Label_5F3 *l = (Label_5F3 *)unk64[i];
+        l->a3C = 1.0f;
+        l->d48 = 1.0f;
+        int f = l->flags | 4;
+        l->b40 = 0.0f;
+        l->c44 = 0.0f;
+        l->flags = f;
+        Label_5F3 *y = (Label_5F3 *)unk64[i];
+        int old = *(int *)&y->f28;
+        int value = 0x435d0000;
+        if (old != value) {
+            y->flags |= 1;
+            *(int *)&y->f28 = value;
+        }
     }
     func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
 
@@ -439,12 +446,10 @@ int BmxInGameMenu::func_0005FC30(void)
             int v;
             if (AT(int, 0x120)) {
                 AT(Obj_5FC *, 0x124)->func_001D6600();
+                int *q;
                 int c = D_002A8490->f2E0->f4;
-                int *q = D_002A8490->f2E8->f4;
-                if (c == 0)
-                    v = *(int *)((char *)q + 0xfb8);
-                else
-                    v = *(int *)((char *)q + 0xec0);
+                q = D_002A8490->f2E8->f4;
+                v = c == 0 ? *(int *)((char *)q + 0xfb8) : *(int *)((char *)q + 0xec0);
             } else {
                 char *q = *(char **)(*(char **)((char *)D_002A8490 + 0x2e8) + 4);
                 v = *(int *)(q + 0xe98);
@@ -460,9 +465,9 @@ int BmxInGameMenu::func_0005FC30(void)
             if (*(int *)(*(char **)((char *)D_002A8490 + 0x2e0) + 4) != 0) {
                 Obj_5FC **e = &AT(Obj_5FC *, 0x84);
                 for (i = 4; i; i--, e++) (*e)->func_001B1980();
-                vf29();
             }
         }
+        vf29();
         if (unk120) {
             char *q = *(char **)(*(char **)((char *)D_002A8490 + 0x2e8) + 4);
             Obj_5FC **e = &AT(Obj_5FC *, 0xe4);
@@ -555,10 +560,15 @@ void BmxInGameMenu::func_00060220(void)
     unk104->unk158->func_001C4D50(0x1f4);
 }
 
+extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memcpy(void *, const void *, unsigned int);
+#pragma intrinsic(memcpy)
 void BmxInGameMenu::func_000602B0(void)
 {
-    if (unk130 != 0) {
-        int dead = *(volatile int *)&D_002A8490->f2E0->f4;
+    switch (unk130) {
+    case 0: break;
+    default:
+        D_002A8490->f2E0->f4;
         unk100 = 0;
         unk110 = 1;
         unk130 = 0;
@@ -567,15 +577,15 @@ void BmxInGameMenu::func_000602B0(void)
         unk104->v35();
         unk104->unk1F4 = 1;
         unk108 = 1;
-        vf18(dead & 0);
+        vf18(0);
         unk104->unk21 &= 0xfb;
         unkFC = 1;
         unk128 = 1;
+        break;
     }
     unk118 = 0;
     unk114 = -1;
 }
-
 void C_00060350::func_00060350(int a0) {
     unk11C = a0;
     unk128 = 1;

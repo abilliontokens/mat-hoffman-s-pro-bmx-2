@@ -11,9 +11,11 @@ struct Objectives_6D {
  Objective_6D **func_00097C20();
 };
 struct Text_6D {
- char pad[0x34]; int scale; char pad38[0x10]; unsigned int color; char pad4c[2]; unsigned char flags;
+ char pad[0x34]; union { int scale; float fscale; }; char pad38[0x10]; unsigned int color; char pad4c[2]; unsigned char flags;
  void func_001D6600();
  void func_0005E840(const char *);
+ void setColour(unsigned int c) { if (color != c) { flags |= 8; color = (color & (c | 0xff000000)) | (c & 0xffffff); } }
+
 };
 extern char D_00278AEC[];
 int func_001ADCC0(char *, unsigned int, const char *, ...);
@@ -204,40 +206,36 @@ void C_0006D590::func_0006DFC0() {
  ((Text_6D*)unkF4)->func_0005E840((char*)D_002A8490->p2E8[1][id*2]);
  ((Text_6D*)unkF4)->func_001D6600();
  if(unkE8->p1C0) {
- int one=0x3f800000;
- int count=unkE8->p1C0->func_00097C60();
- Objective_6D **list=unkE8->p1C0->func_00097C20();
- if(count==0) {
- Text_6D *p=(Text_6D*)unk68[0];
- p->func_0005E840((char*)D_002A8490->p2E8[1][0x1ba]);
- p=(Text_6D*)unk68[0];
- if(p->color!=0xff5eff5e) { p->flags|=8; p->color=(p->color&0xff5eff5e)|0x5eff5e; }
- p=(Text_6D*)unk68[0];
- if(p->scale!=one) {unsigned char f=(*(volatile unsigned char*)&p->flags)|6;p->scale=one;(*(volatile unsigned char*)&p->flags)=f;}
- ((Text_6D*)unk68[0])->func_001D6600();
- return;
+  int one=0x3f800000;
+  int count=unkE8->p1C0->func_00097C60();
+  Objective_6D **list=unkE8->p1C0->func_00097C20();
+  if(count==0) {
+   Text_6D *p;
+   ((Text_6D*)unk68[0])->func_0005E840((char*)D_002A8490->p2E8[1][0x1ba]);
+   ((Text_6D*)unk68[0])->setColour(0xff5eff5e);
+   p=(Text_6D*)unk68[0];
+   if(p->scale!=one) {unsigned char f=(*(volatile unsigned char*)&p->flags)|6;p->scale=one;(*(volatile unsigned char*)&p->flags)=f;}
+   ((Text_6D*)unk68[0])->func_001D6600();
+   return;
+  }
+  int n=0;
+  for(int i=0;i<count;i++) {
+   if(!list[i]->f1a8) {
+    func_001ADCC0(buf,0x104,D_00278AEC,list[i]);
+    ((Text_6D*)unk68[n])->func_0005E840(buf);
+    if(list[i]->func_00096740()) {
+     Text_6D *p=(Text_6D*)unk68[n];
+     if(p->color!=0xff5eff5e) {unsigned char f=(*(volatile unsigned char*)&p->flags)|8;p->color=(p->color&0xff5eff5e)|0x5eff5e;(*(volatile unsigned char*)&p->flags)=f;}
+    } else {
+     Text_6D *p=(Text_6D*)unk68[n];
+     if(p->color!=0xffcccccc) {unsigned char f=(*(volatile unsigned char*)&p->flags)|8;p->color=(p->color&0xffcccccc)|0xcccccc;(*(volatile unsigned char*)&p->flags)=f;}
+    }
+    Text_6D *p=(Text_6D*)unk68[n];
+    if(p->scale!=one) {p->flags|=6;p->scale=one;}
+    ((Text_6D*)unk68[n])->func_001D6600();
+    n++;
+   }
+  }
  }
- int i=0;
- if(count>0) {
- u32 *out=unk68;
- do {
- if(!list[i]->f1a8) {
- func_001ADCC0(buf,0x104,D_00278AEC,list[i]);
- ((Text_6D*)*out)->func_0005E840(buf);
- if(list[i]->func_00096740()) {
- Text_6D *p=(Text_6D*)*out;
- if(p->color!=0xff5eff5e) {unsigned char f=(*(volatile unsigned char*)&p->flags)|8;p->color=(p->color&0xff5eff5e)|0x5eff5e;(*(volatile unsigned char*)&p->flags)=f;}
- } else {
- Text_6D *p=(Text_6D*)*out;
- if(p->color!=0xffcccccc) {unsigned char f=(*(volatile unsigned char*)&p->flags)|8;p->color=(p->color&0xffcccccc)|0xcccccc;(*(volatile unsigned char*)&p->flags)=f;}
- }
- Text_6D *p=(Text_6D*)*out;
- if(p->scale!=one) {p->flags|=6;p->scale=one;}
- ((Text_6D*)*out)->func_001D6600();
- ++out;
- }
- } while(++i<*(volatile int*)&count);
- }
- }
- }
+}
 

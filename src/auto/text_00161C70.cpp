@@ -272,10 +272,12 @@ void func_00162020(float *out, float *m, int transpose)
  t[5]=VF_00162020(m[0])*m[10]-VF_00162020(m[8])*m[2];
  t[9]=-(VF_00162020(m[6])*m[0]-VF_00162020(m[4])*m[2]);
  _ReadWriteBarrier();
- t[3]=0; t[7]=0; t[11]=0;
- float eA = VF_00162020(m[11])*m[4];
- _ReadWriteBarrier();
- float e = eA - VF_00162020(m[7])*m[8];
+ VF_00162020(t[3])=0;
+ float e = VF_00162020(m[11]);
+ VF_00162020(t[7])=0;
+ e *= m[4];
+ VF_00162020(t[11])=0;
+ e -= VF_00162020(m[7])*m[8];
  t[13]=b*m[0]-e*m[2]+d*m[3];
  float f = VF_00162020(m[9])*m[4]-VF_00162020(m[8])*m[5];
  t[2]=f;
@@ -283,33 +285,17 @@ void func_00162020(float *out, float *m, int transpose)
  t[10]=VF_00162020(m[0])*m[5]-VF_00162020(m[4])*m[1];
  t[14]=-(c*m[0]-e*m[1]+f*m[3]);
  t[15]=a*m[0]-d*m[1]+f*m[2];
- if (transpose) {
-     float *p = t;
-     AsmTransposeMatrix(out, p);
- } else {
-     float *p = t;
-     AsmCopyMatrix(out, p);
- }
+ if (transpose) AsmTransposeMatrix(out,t);
+ else AsmCopyMatrix(out,t);
 }
-int func_00162210(float *out, float *m)
+int func_00162210(float *volatile out, float *m)
 {
-    float det;
-    float s;
-    __m128 v;
-    __m128 *p;
-    det = (m[10] * m[5] - m[9] * m[6]) * m[0] - (m[4] * m[10] - m[8] * m[6]) * m[1] + (m[9] * m[4] - m[8] * m[5]) * m[2];
-    if (det == D_00275544) {
-        return 0;
-    }
-    func_00162020(out, m, 1);
-    s = D_00275460 / det;
-    v = _mm_set1_ps(s);
-    p = (__m128 *)out;
-    p[0] = _mm_mul_ps(p[0], v);
-    p[1] = _mm_mul_ps(p[1], v);
-    p[2] = _mm_mul_ps(p[2], v);
-    p[3] = _mm_mul_ps(p[3], v);
-    return 1;
+ float det = (VF_00162020(m[10])*m[5]-m[9]*m[6])*m[0]-(VF_00162020(m[4])*m[10]-VF_00162020(m[8])*m[6])*m[1]+(m[9]*m[4]-VF_00162020(m[8])*m[5])*m[2];
+ if(det == 0.0f) return 0;
+ func_00162020(out,m,1);
+ float s=1.0f/det;
+ for (int i=16; i>0; --i) *out++ *=s;
+ return 1;
 }
 
 void func_001622C0(float *m, void *arg)

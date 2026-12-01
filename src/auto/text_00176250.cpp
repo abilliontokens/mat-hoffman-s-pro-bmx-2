@@ -8,6 +8,8 @@ struct Rgb3 {
   u8 r;
 };
 
+struct RgbFixed_00176630 { int b, g, r; };
+
 /* 4-byte destination pixel (BGRA) */
 struct Rgba4 {
   u8 b;
@@ -38,10 +40,53 @@ extern int D_0000FC1F;
 int func_001B2910(int);
 extern "C" void *func_001E8AA5(int size);
 extern "C" void func_001E8390(void *p);
-extern "C" void __fastcall func_001751A0(u8 *src, int count);
-extern "C" void __fastcall func_001751D0(u16 *src, int count);
-extern "C" void __fastcall func_00175210(u16 *src, int count);
+static __declspec(noinline) void __fastcall func_001751A0(u8 *src, int count, int *dst = D_002EFD1C[0])
+{
+    do {
+        dst[2] = (unsigned int)src[2] << 16;
+        dst[1] = (unsigned int)src[1] << 16;
+        dst[0] = (unsigned int)src[0] << 16;
+        dst += 3; src += 3;
+    } while (--count);
+}
+static __declspec(noinline) void __fastcall func_001751D0(u16 *src, int count, int *dst = D_002EFD1C[0])
+{
+    do {
+        dst[2] = (*src & 0xf800) << 8;
+        dst[1] = (*src & 0x7e0) << 13;
+        dst[0] = ((u8)*src & 0x1f) << 19;
+        dst += 3; ++src;
+    } while (--count);
+}
+static __declspec(noinline) void __fastcall func_00175210(u16 *src, int count, int *dst = D_002EFD1C[0])
+{
+    do {
+        dst[2] = (*src & 0x7c00) << 9;
+        dst[1] = (*src & 0x3e0) << 14;
+        dst[0] = ((u8)*src & 0x1f) << 19;
+        dst += 3; ++src;
+    } while (--count);
+}
 extern "C" int abs(int);
+static __forceinline int Quantize_00176630(const int &v)
+{
+    if (v < 0) return 0;
+    if (v >= 0x1000000) return 0xffffff;
+    int q = v / 0x80000 * 0x80000;
+    if (v - q > 0x40000) q += 0x80000;
+    return q;
+}
+static __forceinline int Upper_00176630(int v)
+{
+    return v >= 0x1000000 ? 0xffffff : v;
+}
+static __forceinline int Lower_00176630(int v)
+{
+    return v < 0 ? 0 : v;
+}
+static __forceinline int Divide16_00176630(int v) { return v / 16; }
+
+
 
 u32 func_00176250(u8 *dst, u8 *src, int width, int height, int dstPitch, int srcPitch, S_00176250_Pal *pal)
 {
@@ -159,48 +204,44 @@ u32 func_00176250(u8 *dst, u8 *src, int width, int height, int dstPitch, int src
 u32 _func_00176630(u8 *src, int fmt, int width, int height, int srcWidth, int dstWidth,
                   u8 *out888, u16 *out565, u16 *out555, u8 *outPal, S_00176250_Pal *pal)
 {
-    int rowBytes;
-    int pitch;
-    u8 idx;
-    Rgb3 *colors;
-    u8 *tbl;
-    int off565;
-    u16 *p555;
-    u8 *rgbRow;
-    int y;
-    u8 *p8;
-    u16 *p555w;
-    u16 *p565;
-    u8 *p888;
-    u8 *palRow;
-    int eR;
-    int eG;
-    int eB;
-    int x;
-    u8 *srcRow;
-    int qB;
-    int qG;
-    int qR;
     int bpp;
-    int *buf;
+    u8 *tbl;
+    Rgb3 *colors;
+    int pitch;
+    u8 *srcRow;
+    int rowBytes;
+    u16 *p555;
+    int off565;
+    u8 *rgbRow;
+    u8 *palRow;
     int *cur;
     int *nxt;
+    u8 *p888;
+    u8 *p8;
+    u16 *p565;
+    u16 *p555w;
+    int x;
+    int y;
+    int qR, qG, qB;
+    int eR, eG, eB;
+    int idx;
+    int cR, cG, cB;
+    int iR, iG, iB;
     int t7;
 
     bpp = func_001B2910(fmt);
-    if (pal == 0)
-        return bpp;
-    tbl = (u8 *)pal->func_00135410();
-    colors = (Rgb3 *)pal->func_00135400();
+    if (pal != 0) {
+        tbl = (u8 *)pal->func_00135410();
+        colors = (Rgb3 *)pal->func_00135400();
+    }
     if (D_002EFD18 < width) {
         if (D_002EFD1C[0] != 0)
             func_001E8390(D_002EFD1C[0]);
         D_002EFD18 = 0;
-        buf = (int *)func_001E8AA5(width * 24);
-        D_002EFD1C[0] = buf;
-        if (buf == 0)
-            return 0;
-        D_002EFD20 = buf + width * 3;
+        D_002EFD1C[0] = (int *)func_001E8AA5(width * 24);
+        if (D_002EFD1C[0] == 0)
+            return (u32)D_002EFD1C[0];
+        D_002EFD1C[1] = D_002EFD1C[0] + width * 3;
         D_002EFD18 = width;
     }
     if (fmt == 0x22b)
@@ -209,114 +250,90 @@ u32 _func_00176630(u8 *src, int fmt, int width, int height, int srcWidth, int ds
         func_001751D0((u16 *)src, width);
     else
         func_001751A0(src, width);
+    y = 0;
+    if (height > 0) {
     pitch = bpp * srcWidth >> 3;
-    srcRow = src + pitch;
+    palRow = outPal;
+    rgbRow = out888;
     rowBytes = dstWidth * 3;
     p555 = out555;
-    off565 = (int)((u8 *)out565 - (u8 *)out555);
-    rgbRow = out888;
-    palRow = outPal;
-    for (y = 0; y < height; y++) {
-        cur = D_002EFD1C[y % 2];
-        nxt = D_002EFD1C[1 - y % 2];
-        if (y != height - 1) {
-            if (fmt == 0x22b)
-                func_00175210((u16 *)srcRow, height);
-            else if (fmt == 0x235)
-                func_001751D0((u16 *)srcRow, height);
-            else
-                func_001751A0(srcRow, height);
-        }
+    srcRow = src + pitch;
+    off565 = (int)((u8 *)out565 - (u8 *)p555);
+    do {
+        int currentRow = y % 2;
+        unsigned int nextRow = 1u - currentRow;
+        cur = D_002EFD1C[currentRow];
+        nxt = D_002EFD1C[nextRow];
         p888 = rgbRow;
         p8 = palRow;
         p565 = (u16 *)((u8 *)p555 + off565);
         p555w = p555;
-        for (x = 0; x < height; x++) {
+        if (y != height - 1) {
+            if (fmt == 0x22b)
+                func_00175210((u16 *)srcRow, width, nxt);
+            else if (fmt == 0x235)
+                func_001751D0((u16 *)srcRow, width, nxt);
+            else
+                func_001751A0(srcRow, width, nxt);
+        }
+        for (x = 0; x < width; x++) {
             eR = cur[2];
-            if (eR < 0)
-                qR = 0;
-            else if (eR >= 0x1000000)
-                qR = 0xffffff;
-            else {
-                qR = (eR + (eR >> 31 & D_0007FFFF)) / 0x80000 * 0x80000;
-                if (eR - qR > D_00040000)
-                    qR += D_00080000;
-            }
+            if (eR < 0) qR = 0;
+            else if (eR >= 0x1000000) qR = 0xffffff;
+            else { qR = eR / 0x80000 * 0x80000; if (eR - qR > 0x40000) qR += 0x80000; }
             eG = cur[1];
-            if (eG < 0)
-                qG = 0;
-            else if (eG >= 0x1000000)
-                qG = 0xffffff;
-            else {
-                qG = (eG + (eG >> 31 & D_0007FFFF)) / 0x80000 * 0x80000;
-                if (eG - qG > D_00040000)
-                    qG += D_00080000;
-            }
+            if (eG < 0) qG = 0;
+            else if (eG >= 0x1000000) qG = 0xffffff;
+            else { qG = eG / 0x80000 * 0x80000; if (eG - qG > 0x40000) qG += 0x80000; }
             eB = cur[0];
-            if (eB < 0)
-                qB = 0;
-            else if (eB >= 0x1000000)
-                qB = 0xffffff;
-            else {
-                qB = (eB + (eB >> 31 & D_0007FFFF)) / 0x80000 * 0x80000;
-                if (eB - qB > D_00040000)
-                    qB += D_00080000;
-            }
+            if (eB < 0) qB = 0;
+            else if (eB >= 0x1000000) qB = 0xffffff;
+            else { qB = eB / 0x80000 * 0x80000; if (eB - qB > 0x40000) qB += 0x80000; }
             if (pal != 0) {
-                idx = tbl[((((qR >= 0x1000000 ? 0xffffff : qR) >> 9) & 0xfffffc1f
-                            | (qG >= 0x1000000 ? 0xffffff : qG) >> 14) & D_0000FFE0)
-                          | (u16)((qB >= 0x1000000 ? 0xffffff : qB) >> 19)];
-                if (abs(eR - (colors[idx].r << 16)) <= 0
-                    && abs(eG - (colors[idx].g << 16)) <= 0
-                    && abs(eB - (colors[idx].b << 16)) <= 0) {
-                    qR = colors[idx].r << 16;
-                    qG = colors[idx].g << 16;
-                    qB = colors[idx].b << 16;
+                iR = Upper_00176630(qR);
+                iG = Upper_00176630(qG);
+                iB = Upper_00176630(qB);
+                idx = tbl[(((iR >> 9) & 0xfffffc1f | iG >> 14) & 0x0000FFE0) | (u16)(iB >> 19)];
+                cR = colors[idx].r << 16;
+                cG = colors[idx].g << 16;
+                cB = colors[idx].b << 16;
+                if (abs(eR - cR) <= 0 && abs(eG - cG) <= 0 && abs(eB - cB) <= 0) {
+                    qR = cR;
+                    qG = cG;
+                    qB = cB;
                 }
             }
             eR -= qR;
             eG -= qG;
             eB -= qB;
-            if (qR >= 0x1000000) {
-                cur[2] = 0xffffff;
-                qR = 0xffffff;
-            }
-            if (qG >= 0x1000000) {
-                cur[1] = 0xffffff;
-                qG = 0xffffff;
-            }
-            if (qB >= 0x1000000) {
-                cur[0] = 0xffffff;
-                qB = 0xffffff;
-            }
-            qR = qR < 0 ? 0 : qR;
-            qG = qG < 0 ? 0 : qG;
-            qB = qB < 0 ? 0 : qB;
-            cur[2] = qR;
-            cur[1] = qG;
-            cur[0] = qB;
+            cur[2] = Upper_00176630(qR);
+            cur[1] = Upper_00176630(qG);
+            cur[0] = Upper_00176630(qB);
+            cur[2] = Lower_00176630(cur[2]);
+            cur[1] = Lower_00176630(cur[1]);
+            cur[0] = Lower_00176630(cur[0]);
             if (out888 != 0) {
-                p888[2] = qR >> 16;
+                p888[2] = cur[2] >> 16;
                 p888[1] = cur[1] >> 16;
                 p888[0] = cur[0] >> 16;
                 p888 += 3;
             }
             if (out565 != 0)
-                *p565++ = ((cur[2] >> 8) & D_0000F81F | cur[1] >> 13) & D_0000FFE0 | cur[0] >> 19;
+                *p565++ = ((cur[2] >> 8) & 0x0000F81F | cur[1] >> 13) & 0x0000FFE0 | cur[0] >> 19;
             if (out555 != 0)
-                *p555w++ = ((cur[2] >> 9) & D_0000FC1F | cur[1] >> 14) & D_0000FFE0 | (u16)(cur[0] >> 19);
+                *p555w++ = ((cur[2] >> 9) & 0x0000FC1F | cur[1] >> 14) & 0x0000FFE0 | (u16)(cur[0] >> 19);
             if (outPal != 0)
                 *p8++ = idx;
-            if (x < height - 1) {
+            if (x < width - 1) {
                 t7 = eR * 7 / 16;
                 cur[5] += t7;
-                nxt[5] += eR * -3 / 16 - 5 * eR / 16 - t7 + eR;
+                nxt[5] += Divide16_00176630(eR * -3) - 5 * eR / 16 - t7 + eR;
                 t7 = eG * 7 / 16;
                 cur[4] += t7;
-                nxt[4] += eG * -3 / 16 - 5 * eG / 16 - t7 + eG;
+                nxt[4] += Divide16_00176630(eG * -3) - 5 * eG / 16 - t7 + eG;
                 t7 = eB * 7 / 16;
                 cur[3] += t7;
-                nxt[3] += eB * -3 / 16 - 5 * eB / 16 - t7 + eB;
+                nxt[3] += Divide16_00176630(eB * -3) - 5 * eB / 16 - t7 + eB;
                 nxt[2] += 5 * eR / 16;
                 nxt[1] += 5 * eG / 16;
                 nxt[0] += 5 * eB / 16;
@@ -331,8 +348,9 @@ u32 _func_00176630(u8 *src, int fmt, int width, int height, int srcWidth, int ds
         }
         srcRow += pitch;
         rgbRow += rowBytes;
-        palRow += dstWidth * 2;
+        p555 += dstWidth;
         palRow += dstWidth;
+    } while (++y < height);
     }
     return 1;
 }

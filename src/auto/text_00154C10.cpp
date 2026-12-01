@@ -15,12 +15,17 @@ extern char D_002A5EA0[], D_002A60B0[], D_002A45E0[], D_002A5870[], D_00275678[]
 extern char D_002A5FA8[], D_002A47F0[], D_002A48F8[], D_002A5348[];
 extern char D_002758F0[], D_002758E4[], D_002758D8[], D_002758CC[];
 
-/* the path buffers are saved and restored with a length-clamped copy (AsmMinI) */
-static __forceinline void CopyPathV_001554D0(char *dst, const char *src)
+/* the path buffers are saved and restored with a length-clamped copy; the original
+   keeps the clamp's operands and result in three stack slots (len/limit/result) */
+static __forceinline void CopyPathV_001554D0(char *dst, const char *src, volatile int &len, volatile int &lim, volatile int &res)
 {
-    int slen = strlen(src);
-    int lim = 0x103;
-    int n = AsmMinI(lim, slen);
+    int ma, mb, n;
+    len = strlen(src);
+    lim = 0x103;
+    ma = lim;
+    mb = len;
+    res = ma > mb ? mb : ma;
+    n = res;
     func_001E8920(dst, src, n);
     dst[n] = 0;
 }
@@ -81,6 +86,8 @@ struct V4_154C10 {
     float x, y, z, w;
 };
 
+
+
 struct S_154C10_Tbl {
     char pad0[0x24];
     V4_154C10 pts[1];
@@ -113,6 +120,7 @@ struct V4c_154C10 : V4_154C10 {
 
 struct S_154C10_Pos {
     V4_154C10 func_00016E40(void);
+    V4_154C10 *func_00016E40(V4_154C10 *out);
 };
 
 struct S_154C10_Line {
@@ -220,6 +228,7 @@ struct C_00154C10 {
     int f6ec;
     int f6f0;
     V4_154C10 func_00016E40(void);
+    V4_154C10 *func_00016E40(V4_154C10 *out);
     void func_00151F80(float dt);
     void func_001521D0(V4_154C10 *pos, V4_154C10 *out);
     void func_00152300(float dt);
@@ -229,6 +238,7 @@ struct C_00154C10 {
     void func_00157A00(float dt);
     int func_00154C10(float dt);
 };
+
 
 struct C_001554D0 {
     char pad0[0x3c];
@@ -256,129 +266,124 @@ struct C_00155450 {
     C_00155450 *func_00155450(void *param);
 };
 
+#pragma optimize("a", on)
 int C_00154C10::func_00154C10(float dt)
 {
-    float t0, t1;
     V4_154C10 v;
-    V4_154C10 p[2];
-    V4_154C10 pos;
-    float ny;
-
     if (D_002A8490->f124 != 0) {
         return 1;
     }
-    if (f120.x == D_002A789C && f120.y == D_002A78A0 && f120.z == D_002A78A4) {
-        f120 = func_00016E40();
+    if (this->f120.x == D_002A789C && this->f120.y == D_002A78A0 && this->f120.z == D_002A78A4) {
+        this->f120 = this->func_00016E40();
     }
-    func_00151F80(dt);
-    f54 += dt;
-    f58 += dt;
-    if (fe4 > 0) {
-        if (func_001DC974() - fe4 > 0x6e) {
-            fe4 = 0;
-            fe0->v31();
-            fe0->v32();
-            fe0->v4();
+    this->func_00151F80(dt);
+    this->f54 += dt;
+    this->f58 += dt;
+    if (this->fe4 > 0) {
+        if (func_001DC974() - this->fe4 > 0x6e) {
+            this->fe4 = 0;
+            this->fe0->v31();
+            this->fe0->v32();
+            this->fe0->v4();
         } else {
             v.x = 1.5f;
             v.y = -2.0f;
             v.z = 6.0f;
             v.w = 1.0f;
-            v = f2c->f1a4->f4->func_00197F70(&v.x);
-            fe0->func_0011CA60(v);
+            v = this->f2c->f1a4->f4->func_00197F70(&v.x);
+            this->fe0->func_0011CA60(v);
         }
     }
-    func_00153350(dt);
-    func_001528D0(dt);
-    func_00152300(dt);
-    p[0].z = p[0].y = p[0].x = 0.0f;
-    p[0].w = 1.0f;
-    pos = func_00016E40();
-    ny = pos.y - f34;
+    this->func_00153350(dt);
+    this->func_001528D0(dt);
+    this->func_00152300(dt);
+    {
+    V4_154C10 pos;
+    V4_154C10 normal;
+    normal.x = normal.y = normal.z = 0.0f;
+    normal.w = 1.0f;
+    pos = *this->func_00016E40(&v);
+    pos.y -= this->f34;
     v = pos;
-    v.y = ny;
-    func_001521D0(&v, &p[0]);
-    fb4 = v;
-    f108 = 0;
-    if (ny <= v.y) {
-        f2c->f1a4->f4->func_00199600(V4k_154C10(pos.x, v.y + f34, pos.z, pos.w));
-        f2c->f1a4->func_00132D20();
-        fec = 0;
-        f108 = 1;
+    this->func_001521D0(&v, &normal);
+    this->f108 = 0;
+    this->fb4 = v;
+    if (pos.y <= v.y) {
+        pos.y = v.y + this->f34;
+        this->f2c->f1a4->f4->func_00199600(pos);
+        this->f2c->f1a4->func_00132D20();
+        this->fec = 0;
+        this->f108 = 1;
     }
-    if (f108 != 0) {
-        fa4 = p[0];
+    if (this->f108 != 0) {
+        this->fa4 = normal;
     }
     if (D_002A8490->f18 != 0) {
-        if (f6c8 < 0) {
-            f6c8 = D_002A8490->f18->f1934++;
+        if (this->f6c8 < 0) {
+            int id = D_002A8490->f18->f1934;
+            D_002A8490->f18->f1934 = id + 1;
+            this->f6c8 = id;
         }
-        func_0013E260(D_002A8490->f18, f6c8, D_00286D8C);
-        func_0013E1F0(D_002A8490->f18, f6c8, D_00286D7C, f108);
-        func_0013E1F0(D_002A8490->f18, f6c8, D_00286D68, (double)v.y);
-        func_0013E1F0(D_002A8490->f18, f6c8, D_00286D58, (double)(ny - v.y));
+        func_0013E260(D_002A8490->f18, this->f6c8, D_00286D8C);
+        func_0013E1F0(D_002A8490->f18, this->f6c8, D_00286D7C, this->f108);
+        func_0013E1F0(D_002A8490->f18, this->f6c8, D_00286D68, v.y);
+        func_0013E1F0(D_002A8490->f18, this->f6c8, D_00286D58, pos.y - v.y);
     }
-    func_00153DF0(dt);
-    if (f108 != 0 && (t0 = fe8 * fe8 + fec * fec + ff0 * ff0, t1 = AsmSqrtF(t0)) > D_0027F710) {
-        f10c += dt;
-        if (f10c > D_00275600) {
-            f10c -= D_00275600;
+    }
+    this->func_00153DF0(dt);
+    if (this->f108 != 0 && AsmSqrtF(this->fe8 * this->fe8 + this->fec * this->fec + this->ff0 * this->ff0) > D_0027F710) {
+        this->f10c += dt;
+        if (this->f10c > D_00275600) {
+            this->f10c -= D_00275600;
         }
     } else {
-        f10c = 0;
+        this->f10c = 0;
     }
-    if (func_00016E40().y <= D_002756C8) {
-        f2c->f1a4->f4->func_00199600(D_002B9120->f4DC->pts[f24]);
+    if (this->func_00016E40().y <= D_002756C8) {
+        this->f2c->f1a4->f4->func_00199600(D_002B9120->f4DC->pts[this->f24]);
     }
-    f4c = f6ec;
-    f48 = f6f0;
-    f2c->f1a4->f4->func_0019AC50();
-    if (f2c->f1a4->f10 != 0 && f574 <= 0 && f578 > 0) {
-        f578--;
-        f574 = 10;
+    this->f4c = this->f6ec;
+    this->f48 = this->f6f0;
+    this->f2c->f1a4->f4->func_0019AC50();
+    if (this->f2c->f1a4->f10 != 0 && this->f574 <= 0 && this->f578 > 0) {
+        this->f578--;
+        this->f574 = 10;
     }
-    D_002B9120->f484->func_0001BE90(f2c, 0, 1, 1);
-    f2c->f1a4->func_00166C50(D_00286D50);
-    if (f57c != 0 && dt + f2c->f1a4->f34 >= f580) {
-        f57c = 0;
+    D_002B9120->f484->func_0001BE90(this->f2c, 0, 1, 1);
+    this->f2c->f1a4->func_00166C50(D_00286D50);
+    if (this->f57c != 0 && dt + this->f2c->f1a4->f34 >= this->f580) {
+        this->f57c = 0;
     }
-    f2c->f1a4->f10 = 1;
+    this->f2c->f1a4->f10 = 1;
     if (*D_002A8490->f2E0 > 1) {
-        fc4 = 0;
-        V4_154C10 *d = &f94;
-        d->x = D_002A789C;
-        d->y = D_002A78A0;
-        d->z = D_002A78A4;
-        d->w = D_002A78A8;
-        d = &f84;
-        d->x = D_002A789C;
-        d->y = D_002A78A0;
-        d->z = D_002A78A4;
-        d->w = D_002A78A8;
+        V4_154C10 p[2];
+        this->fc4 = 0;
+        this->f94 = *(const V4_154C10 *)&D_002A789C;
+        this->f84 = *(const V4_154C10 *)&D_002A789C;
         func_00011FF0(p, 0x10, 2, (void *)func_00011060);
-        p[0] = func_00016E40();
-        p[1] = ((S_154C10_Pos **)D_002B9120)[0x13a - f24]->func_00016E40();
-        fc8 = p[0];
-        f78->func_0014AC30(p, 0);
-        f78->func_00133ED0();
-        f78->func_00133F10(0);
-        f5c = fc4;
+        p[0] = this->func_00016E40();
+        p[1] = ((S_154C10_Pos **)D_002B9120)[0x13a - this->f24]->func_00016E40();
+        this->fc8 = p[0];
+        this->f78->func_0014AC30(p, 0);
+        this->f78->func_00133ED0();
+        this->f78->func_00133F10(0);
+        this->f5c = this->fc4;
     }
-    if (f588 != 0) {
-        f58c += dt;
-        if (f58c > D_00275600) {
-            D_002A8490->f2A4->func_0004AB90(f24);
-            f588 = 0;
-            f58c = 0;
+    if (this->f588 != 0) {
+        this->f58c += dt;
+        if (this->f58c > D_00275600) {
+            D_002A8490->f2A4->func_0004AB90(this->f24);
+            this->f588 = 0;
+            this->f58c = 0;
         }
     }
     if (*D_002A8490->f2E0 == 1) {
         D_002A8490->f2A4->f158->func_001C4D50(0x1f4);
-        f120 = func_00016E40();
-        func_00157A00(dt);
+        this->f120 = this->func_00016E40();
+        this->func_00157A00(dt);
     }
 }
-
+#pragma optimize("", on)
 void func_001553E0(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }
@@ -415,19 +420,47 @@ void C_001554D0::func_001554D0(int a0)
     int k;
 
     f3C->f4->func_0019ABA0(D_002B9120->f4A8[D_002B9120->f348], 2);
-    CopyPathV_001554D0(buf1, D_002A5EA0);
-    CopyPathV_001554D0(buf2, D_002A60B0);
+    {
+        int len, lim, n;
+        len = strlen(D_002A5EA0);
+        lim = 0x103;
+        n = AsmMinI(lim, len);
+        func_001E8920(buf1, D_002A5EA0, n);
+        buf1[n] = 0;
+    }
+    {
+        int n, lim, len;
+        len = strlen(D_002A60B0);
+        lim = 0x103;
+        n = AsmMinI(lim, len);
+        func_001E8920(buf2, D_002A60B0, n);
+        buf2[n] = 0;
+    }
     func_001ADCC0(D_002A5EA0, 0x104, D_00275678, D_002A5870, D_002A45E0);
     func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
-    CopyPathV_001554D0(D_002A5EA0, buf1);
-    CopyPathV_001554D0(D_002A60B0, buf2);
+    {
+        int n, lim, len;
+        len = strlen(buf1);
+        lim = 0x103;
+        n = AsmMinI(lim, len);
+        func_001E8920(D_002A5EA0, buf1, n);
+        D_002A5EA0[n] = 0;
+    }
+    {
+        int n, lim, len;
+        len = strlen(buf2);
+        lim = 0x103;
+        n = AsmMinI(lim, len);
+        func_001E8920(D_002A60B0, buf2, n);
+        D_002A60B0[n] = 0;
+    }
     func_001ADCC0(D_002A48F8, 0x104, D_00275678, D_002A5870, D_002A47F0);
     mem = func_001E8A44(0x20c);
-    f3B4 = mem ? ((S_001554D0_Obj *)mem)->func_001CF740(D_002A8490->f4->fB4, D_002B9120->f4C0, 1) : 0;
-    f3B4->v4(D_002758F0, 1, 1, 0, 0);
+    this->f3B4 = mem ? ((S_001554D0_Obj *)mem)->func_001CF740(D_002A8490->f4->fB4, D_002B9120->f4C0, 1) : 0;
+    this->f3B4->v4(D_002758F0, 1, 1, 0, 0);
     mem = func_001E8A44(0x20c);
-    f3B8 = mem ? ((S_001554D0_Obj *)mem)->func_001CF740(D_002A8490->f4->fB4, D_002B9120->f4C0, 1) : 0;
-    f3B8->v4(D_002758E4, 1, 1, 0, 0);
+    this->f3B8 = mem ? ((S_001554D0_Obj *)mem)->func_001CF740(D_002A8490->f4->fB4, D_002B9120->f4C0, 1) : 0;
+    this->f3B8->v4(D_002758E4, 1, 1, 0, 0);
     k = 0;
     off = 0x3a0;
     do {
@@ -450,3 +483,4 @@ void C_001554D0::func_001554D0(int a0)
     } while (off < 0x3b0);
     func_001ADCC0(D_002A48F8, 0x104, D_00275678, D_002A5348, D_002A47F0);
 }
+

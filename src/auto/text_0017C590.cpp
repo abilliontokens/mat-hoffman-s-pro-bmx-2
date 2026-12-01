@@ -302,22 +302,7 @@ void C_0017D190::func_0017D190(void)
     fac = 0;
 }
 
-void QuadTree::func_0017D1B0(void)
-{
-    if (flagsE & 1) {
-        u32 z = 0;
-        f94->func_0001E860();
-        flagsE &= (u8)(0xfe & ~z);
-        f9C = z;
-        fA0 = 0;
-        fA4 = z;
-        fAC = z;
-        f8A0 = 0x80000000;
-        f8A4 = 0x80000000;
-        f8A8 = 0x80000000;
-        f8AC = 0x80000000;
-    }
-}
+void QuadTree::func_0017D1B0(void) { if(flagsE & 1) { f94->func_0001E860(); flagsE ^= 1; f9C=0; fA0=0; fA4=0; fAC=0; f8A0=0x80000000; f8A4=0x80000000; f8A8=0x80000000; f8AC=0x80000000; } }
 
 S_QuadTreeListNode **QuadTreeNode::func_0017D210(int x, int y, S_QuadTreeListNode **r, int cx, int cy, int size)
 {

@@ -102,8 +102,8 @@ struct S_0013E9B0_Obj {
     char pad1D4[0x200 - 0x1D4];
     C_00149310 *f200;
     int f204;
-    float func_0014C860(int a);
-    float func_0014C830(int a);
+    float func_0014C860(unsigned char a);
+    float func_0014C830(unsigned char a);
 };
 struct S_0013E9B0_Glob {
     char pad00[0x54];
@@ -202,8 +202,49 @@ static __forceinline float MinF_0013ED30(float a, float b)
 {
     return AsmMinF(a, b);
 }
-struct V4_0013ED30 { float x, y, z, w; };
+struct V4_0013ED30 {
+    float x, y, z, w;
+    V4_0013ED30() { x = y = z = 0.0f; w = 1.0f; }
+};
 void func_0013E920(V4_0013ED30 *out, V4_0013ED30 *in);
+/* 0x00RRGGBB from 0..1 floats */
+static inline unsigned int PackRGB_0013ED30(float r, float g, float b)
+{
+    return ((((unsigned char)(int)(r * 255.0f)) << 8 | (unsigned char)(int)(g * 255.0f)) << 8)
+        | ((int)(b * 255.0f) & 0xff);
+}
+static inline void SubXZ_0013ED30(V4_0013ED30 &v, const float &x, float z)
+{
+    v.x -= x;
+    v.z -= z;
+}
+static __forceinline V4_0013ED30 ScaleXZ_0013ED30(const V4_0013ED30 &v, float scale)
+{
+ V4_0013ED30 r;
+ r.x = v.x * scale;
+ r.z = v.z * scale;
+ return r;
+}
+static __forceinline void SubXZ_0013ED30(V4_0013ED30 &v, const V4_0013ED30 &d)
+{
+ v.x -= d.x;
+ v.z -= d.z;
+}
+/* light colour for a face with normal n: base when facing away, else min(d * light + ambient, 1) */
+static __forceinline unsigned int Shade_0013ED30(const V4_0013ED30 &v, const V4_0013ED30 &n, const V4_0013ED30 &L,
+    const V4_0013ED30 &col, unsigned int base)
+{
+    float d = v.y * n.y;
+    d += v.x * n.x;
+    d += v.z * n.z;
+    d = -d;
+    if (d < 0.0f)
+        return base;
+    float r = MinF_0013ED30(d * L.x + col.x, 1.0f);
+    float g = MinF_0013ED30(d * L.y + col.y, 1.0f);
+    float b = MinF_0013ED30(d * L.z + col.z, 1.0f);
+    return PackRGB_0013ED30(r, g, b);
+}
 
 struct C_0013ED30 {
     char pad00[0x21EC];
@@ -217,9 +258,7 @@ int C_0013E6F0::func_0013E6F0(char *name, int b, int c)
     char buf[0x104];
     fAC = c;
     char *p = func_001E8AC0(name, 0x2e);
-    if (p) {
-        memset(p, 0, strlen(p));
-    }
+    if (p) memset(p, 0, strlen(p));
     int t;
     {
         int w, h;
@@ -228,10 +267,7 @@ int C_0013E6F0::func_0013E6F0(char *name, int b, int c)
             func_001ADCC0(buf, 0x104, D_002772CC, name, i);
             f114[i] = (Surf *)func_001D6E20(buf, b, c);
             if (!f114[i]) return 0;
-            if (i == 0) {
-                h = f114[i]->f8;
-                w = f114[i]->fA4;
-            }
+            if (i == 0) { h = f114[i]->f8; w = f114[i]->fA4; }
         }
         fA4 = (void *)w;
         t = func_001FCF20(h, h, 1, 1, 1, w, 5);
@@ -245,7 +281,9 @@ int C_0013E6F0::func_0013E6F0(char *name, int b, int c)
         int desc[7];
         for (i = 0; i < 6; i++) {
             f12C[i] = func_001FCED0(f110, i, 0);
-            func_00201210(f12C[i], (int)lock, 0, 0);
+            int surface = *(volatile int *)&f12C[i];
+            _ReadWriteBarrier();
+            func_00201210(surface, (int)lock, 0, 0);
             func_001FCEA0((int)f114[i]->fB8, 0, (int)lr, 0, 0);
             func_001FCE40((int)f114[i]->fB8, 0, (int)desc);
             void *src = (void *)lr[1];
@@ -331,7 +369,7 @@ int C_0013E9B0::func_0013E9B0(S_0013E9B0_Arg *arg)
     AsmTransformPoint(a->fD0, (float *)(base + 0x170), mat.m);
     D_002E2930->func_0015E420(a->f50, a->f90, 0);
     AsmTransformPoint(a->f50, a->f50, mat.m);
-    a->fCC = s * D_00284ECC;
+    a->fCC = s * 0.015625f;
     obj->f200->func_00149310(obj->f204, (int)a, 0, 0);
     return 1;
 }
@@ -355,93 +393,53 @@ void C_0013ECF0::func_0013ECF0(int a1, int a2, C_0013ECF0_Arg *a3, int a4, int a
 
 void C_0013ED30::func_0013ED30(void)
 {
-    float *o = (float *)D_002EFDB8->f4;
-    func_0001E960(o[0x188 / 4] * o[0x188 / 4] + o[0x180 / 4] * o[0x180 / 4]);
-    float b[4], a[4], c[4];
-    a[0] = 0.0f; a[1] = 0.0f; a[2] = 0.0f;
-    b[0] = 0.0f; b[1] = 0.0f; b[2] = 0.0f;
-    c[0] = 0.0f; c[1] = 0.0f; c[2] = 0.0f;
-    a[3] = 1.0f; b[3] = 1.0f; c[3] = 1.0f;
-    a[0] = -o[0x188 / 4];
-    a[1] = 0.0f;
-    a[2] = o[0x180 / 4];
-    b[0] = o[0x188 / 4];
-    b[1] = 0.0f;
-    b[2] = -o[0x180 / 4];
+    char *o = D_002EFDB8->f4;
+    float z = *(float *)(o + 0x188);
+    float x = *(float *)(o + 0x180);
+    func_0001E960(x * x + z * z);
+    V4_0013ED30 aStorage[1], bStorage[1], c;
+    V4_0013ED30 &a=aStorage[0], &b=bStorage[0];
+    a.x = -*(float *)(o + 0x188);
+    a.y = 0.0f;
+    a.z = *(float *)(o + 0x180);
+    b.x = *(float *)(o + 0x188);
+    b.y = 0.0f;
+    b.z = -*(float *)(o + 0x180);
+    c.x = -*(float *)(o + 0x180);
+    c.y = 0.0f;
+    c.z = -*(float *)(o + 0x188);
+    a.y = 0.0f;
+    b.y = 0.0f;
+    V4_0013ED30 vStorage[1];
+    V4_0013ED30 &v=vStorage[0];
+    SubXZ_0013ED30(a, ScaleXZ_0013ED30(c, 0.1f));
+    SubXZ_0013ED30(b, ScaleXZ_0013ED30(c, 0.1f));
     char *g = (char *)D_002E2930;
-    c[0] = -o[0x180 / 4];
-    c[1] = 0.0f;
-    c[2] = -o[0x188 / 4];
-    a[1] = 0.0f;
-    b[1] = 0.0f;
-    float v[4];
-    v[2] = 0.0f; v[1] = 0.0f; v[0] = 0.0f; v[3] = 1.0f;
-    float fx = c[0] * D_002756DC;
-    float fz = c[2] * D_002756DC;
-    a[0] -= fx;
-    a[2] -= fz;
-    b[0] -= fx;
-    b[2] -= fz;
-    v[0] = (*(float **)(g + 0x34))[0x6c / 4];
-    v[1] = 0.0f;
-    v[2] = (*(float **)(g + 0x34))[0x74 / 4];
-    func_0013E920((V4_0013ED30 *)v, (V4_0013ED30 *)v);
-    func_0013E920((V4_0013ED30 *)a, (V4_0013ED30 *)a);
-    func_0013E920((V4_0013ED30 *)b, (V4_0013ED30 *)b);
-    func_0013E920((V4_0013ED30 *)c, (V4_0013ED30 *)c);
-    char *g2 = (char *)D_002E2930;
-    float col[4];
-    col[0] = ((float *)(g2 + 0x40))[0];
-    col[1] = ((float *)(g2 + 0x40))[1];
-    col[2] = ((float *)(g2 + 0x40))[2];
-    col[3] = ((float *)(g2 + 0x40))[3];
-    unsigned int base = (((unsigned char)func_001E8858(col[0] * D_0027A060) << 8)
-        | (unsigned char)func_001E8858(col[1] * D_0027A060)) << 8;
-    base |= func_001E8858(col[2] * D_0027A060) & 0xff;
-    float *l = *(float **)(g2 + 0x34);
-    float L[3];
-    L[0] = l[0x30 / 4];
-    L[1] = l[0x34 / 4];
-    L[2] = l[0x38 / 4];
-    unsigned int ca, cb, cc;
-    float d, r, gg, bb;
-    d = -(v[1] * a[1] + v[0] * a[0] + v[2] * a[2]);
-    if (d > D_00275544) {
-        r = MinF_0013ED30(d * L[0] + col[0], 1.0f);
-        gg = MinF_0013ED30(d * L[1] + col[1], 1.0f);
-        bb = MinF_0013ED30(d * L[2] + col[2], 1.0f);
-        ca = (((unsigned char)func_001E8858(r * D_0027A060) << 8)
-            | (unsigned char)func_001E8858(gg * D_0027A060)) << 8;
-        ca |= func_001E8858(bb * D_0027A060) & 0xff;
-    } else {
-        ca = base;
-    }
-    d = -(v[1] * c[1] + v[0] * c[0] + v[2] * c[2]);
-    if (d > D_00275544) {
-        r = MinF_0013ED30(d * L[0] + col[0], 1.0f);
-        gg = MinF_0013ED30(d * L[1] + col[1], 1.0f);
-        bb = MinF_0013ED30(d * L[2] + col[2], 1.0f);
-        cc = (((unsigned char)func_001E8858(r * D_0027A060) << 8)
-            | (unsigned char)func_001E8858(gg * D_0027A060)) << 8;
-        cc |= func_001E8858(bb * D_0027A060) & 0xff;
-    } else {
-        cc = base;
-    }
-    d = -(v[1] * b[1] + v[0] * b[0] + v[2] * b[2]);
-    if (d > D_00275544) {
-        r = MinF_0013ED30(d * L[0] + col[0], 1.0f);
-        gg = MinF_0013ED30(d * L[1] + col[1], 1.0f);
-        bb = MinF_0013ED30(d * L[2] + col[2], 1.0f);
-        cb = (((unsigned char)func_001E8858(r * D_0027A060) << 8)
-            | (unsigned char)func_001E8858(gg * D_0027A060)) << 8;
-        cb |= func_001E8858(bb * D_0027A060) & 0xff;
-    } else {
-        cb = base;
-    }
+    _ReadWriteBarrier();
+    v.x = *(float *)(*(char **)(g + 0x34) + 0x6c);
+    v.y = 0.0f;
+    v.z = *(float *)(*(char **)(g + 0x34) + 0x74);
+    func_0013E920(&v, &v);
+    func_0013E920(&a, &a);
+    func_0013E920((float*)&b,(float*)&b);
+    func_0013E920(&c, &c);
+    g = (char *)D_002E2930;
+    V4_0013ED30 col = *(V4_0013ED30 *)(g + 0x40);
+    unsigned int cb = PackRGB_0013ED30(col.x, col.y, col.z);
+    V4_0013ED30 L;
+    char *l = *(char **)(g + 0x34);
+    L.x = *(float *)(l + 0x30);
+    L.y = *(float *)(l + 0x34);
+    L.z = *(float *)(l + 0x38);
+    unsigned int ca = Shade_0013ED30(v, a, L, col, cb);
+    unsigned int cc = Shade_0013ED30(v, c, L, col, cb);
+    cb = Shade_0013ED30(v, b, L, col, cb);
     f21F8++;
     if (f21F8 >= 3)
         f21F8 = 0;
-    int *p = func_001FF410(f21EC[f21F8], 0);
+    int index=f21F8;
+    int handle=f21EC[index];
+    int *p = func_001FF410(handle, 0);
     p[5] = cc;
     p[0] = cc;
     p[4] = cb;
@@ -452,7 +450,8 @@ void C_0013ED30::func_0013ED30(void)
 
 void __stdcall func_001FEE00(int a, int b, int c);
 void __stdcall func_001FEE00(int, int, int);
-void func_0013F2F0(void)
+#pragma optimize("y",off)
+void __stdcall func_0013F2F0(void)
 {
     char *p = D_002EFDB8->f4;
     func_001FEC30(0x18, p + 0x250);
@@ -461,7 +460,7 @@ void func_0013F2F0(void)
     func_001FEE00(0x1, *(int *)((char *)D_002BF250 + 0x21e8), 0xc);
     func_001FEE00(0x2, *(int *)((char *)D_002BF250 + 0x21ec + *(int *)((char *)D_002BF250 + 0x21f8) * 4), 0x4);
 }
-
+#pragma optimize("",on)
 C_0013F650 *func_0013F650(void)
 {
     C_0013F650 *p = (C_0013F650 *)func_001E8A44(0xf0);

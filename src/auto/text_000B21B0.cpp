@@ -355,6 +355,7 @@ struct S_000B2630_Vec {
 
 struct S_000B2630_Pos {
     S_000B2630_Vec *func_00199B00(S_000B2630_Vec *out, int a);
+    S_000B2630_Vec func_00199B00(int a);
 };
 
 struct S_000B2630_Sub {
@@ -562,16 +563,28 @@ void C_000B25D0::func_000B25D0(void)
     }
 }
 
+#pragma optimize("a", on)
 void C_000B2630::func_000B2630(void)
 {
     float best = 10000.0f;
     S_000B2630_Vec d;
     S_000B2630_Vec dir;
-    int i;
-    for (i = 0; i < D_002B9120->f4E0->f24; i++) {
+    int i, offset;
+    i=0;
+    if (D_002B9120->f4E0->f24 <= 0) goto fallback;
+    do {
+        offset = 0x1a8 + i * 4;
         float dx, dy, dz, sum, dist;
-        d = *(*(S_000B2630_Bike **)((char *)D_002B9120->f4E0 + 0x1a8 + i * 4))->fA00->f4->func_00199B00(&dir, 0);
+        const int *bits = (const int *)(*(S_000B2630_Bike **)(offset + (char *)D_002B9120->f4E0))->fA00->f4->func_00199B00(&dir, 0);
+        int b, a;
+        a=bits[0]; b=bits[1];
+        ((int *)&d)[0]=a;
+        int c=bits[2];
+        int e=bits[3];
+        ((int *)&d)[3]=e;
         dx = d.x - this->f7C;
+        ((int *)&d)[1]=b;
+        ((int *)&d)[2]=c;
         dy = d.y - this->f80;
         dz = d.z - this->f84;
         sum = dx * dx + dy * dy + dz * dz;
@@ -579,7 +592,7 @@ void C_000B2630::func_000B2630(void)
         if (dist > D_00275544 && dist < best) {
             best = dist;
         }
-    }
+    } while (++i < D_002B9120->f4E0->f24);
     if (best < D_00275800) {
         float *pin;
         float *pout;
@@ -587,15 +600,16 @@ void C_000B2630::func_000B2630(void)
         dir.y = 0.0f;
         dir.x = 0.0f;
         dir.w = 1.0f;
-        d.z = d.z - this->f84;
-        d.y = d.y - this->f80;
-        d.x = d.x - this->f7C;
+        float z = d.z - this->f84;
+        float y = d.y - this->f80;
+        float x = d.x - this->f7C;
         d.w = 1.0f;
+        d.x=x; d.y=y; d.z=z;
         pin = &d.x;
         pout = &dir.x;
         AsmVec3Normalize(pout, pin);
         d = *(S_000B2630_Vec *)(this->f3C + 0x458);
-        if (d.y * dir.y + d.x * dir.x + d.z * dir.z >= D_002756D8) {
+        if (((volatile float *)&d)[2] * dir.z + (((volatile float *)&d)[0] * dir.x + ((volatile float *)&d)[1] * dir.y) >= D_002756D8) {
             if (this->f2AA != 1 && this->f68 == 0x3F800000) {
                 if (func_00011260(0, 100) < 20 && this->f78) {
                     this->f44->f28->f8->func_001A2B40(4);
@@ -610,6 +624,7 @@ void C_000B2630::func_000B2630(void)
             return;
         }
     }
+fallback:
     if (this->f2AA == 1 && this->f78) {
         this->f44->f28->f8->func_001A2B40(3);
         this->f2AA = 0;
@@ -620,4 +635,4 @@ void C_000B2630::func_000B2630(void)
         this->f58 = 0;
     }
 }
-
+#pragma optimize("", on)

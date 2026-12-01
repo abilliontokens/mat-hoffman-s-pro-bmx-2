@@ -50,9 +50,8 @@ struct S_0006D750_Obj {
     float a, b, c, d;
     float w, h;
     char pad54[4];
-          unsigned char flags;
-      void Scale6D();
-      S_0006D750_Obj *func_001D5760();
+    unsigned char flags;
+    S_0006D750_Obj *func_001D5760();
     void func_001D5810(char *name, float x, float y, int z);
 };
 
@@ -73,7 +72,7 @@ extern S_002A60B0 D_002A60B0, D_00278664;
 extern int D_00278668, D_0027866C, D_00278670;
 extern char D_00278674;
 extern int D_002A60B4, D_002A60B8, D_002A60BC;
-extern char D_002A60C0;
+extern unsigned char D_002A60C0;
 void *func_001E8A44(int size);
 extern float D_00275544, D_00278650, D_00278654, D_0027653C, D_00275800, D_00278AE8;
 extern char D_00278658[], D_00278638[], D_00278608[], D_00278600[];
@@ -83,14 +82,7 @@ extern int D_0028F5EC, D_0028F5E0;
 static __forceinline void pos6D(S_0006D750_Txt *p, int x, int y) { if (p->x != x || p->y != y) { p->y = y; p->x = x; p->flags |= 6; } }
 static __forceinline void align6D(S_0006D750_Txt *p, int a) { if (p->align != a) { p->align = a; p->flags |= 6; } }
 static __forceinline void color6D(S_0006D750_Txt *p, unsigned int c) { if (p->color != c) { p->flags |= 8; p->color = (p->color & (c | 0xff000000)) | (c & 0xffffff); } }
-__forceinline void S_0006D750_Obj::Scale6D() {
-    float t = *(volatile float *)&w * D_00278654;
-    a = t;
-    flags |= 4;
-    b = *(volatile float *)&w * D_00275544;
-    c = *(volatile float *)&h * D_0027653C;
-    d = *(volatile float *)&h * D_00275544;
-}
+static __forceinline void uv6D(S_0006D750_Obj *p) { p->a = p->w * 127.0f; p->flags |= 4; p->b = p->w * 0.0f; p->c = p->h * 15.0f; p->d = p->h * 0.0f; }
 static __forceinline void width6D(S_0006D750_Obj *p, int v) { if (p->width != v) { p->width = v; p->flags |= 1; } }
 static __forceinline void height6D(S_0006D750_Obj *p, int v) { if (p->height != v) { p->height = v; p->flags |= 1; } }
 struct C_001D5AD0 {
@@ -322,10 +314,10 @@ C_0006D590 *C_0006D590::func_0006D750(C_0006E250_E8 *arg)
 {
     int ids[3];
     int *r;
+    int font1, font2;
     int i;
     S_0006D750_Obj *o;
     S_0006D750_Txt *t;
-    int font1, font2;
 
     unkE8 = arg;
     ids[0] = (int)&D_00278690;
@@ -348,14 +340,14 @@ C_0006D590 *C_0006D590::func_0006D750(C_0006E250_E8 *arg)
     ((S_0006D750_Obj *)unkA4)->func_001D5810(D_00278658, 0, 0, 0);
     width6D((S_0006D750_Obj *)unkA4, 0x44200000);
     height6D((S_0006D750_Obj *)unkA4, 0x42480000);
-    ((S_0006D750_Obj *)unkA4)->Scale6D();
+    uv6D((S_0006D750_Obj *)unkA4);
 
     o = (S_0006D750_Obj *)func_001E8A44(0x64);
     unkA8 = (C_001D5AD0 *)(o ? o->func_001D5760() : 0);
     ((S_0006D750_Obj *)unkA8)->func_001D5810(D_00278658, 0, 398.0f, 0);
     width6D((S_0006D750_Obj *)unkA8, 0x44200000);
     height6D((S_0006D750_Obj *)unkA8, 0x42480000);
-    ((S_0006D750_Obj *)unkA8)->Scale6D();
+    uv6D((S_0006D750_Obj *)unkA8);
 
     for (i = 0; i < 5; i++) {
         float x;
@@ -370,9 +362,9 @@ C_0006D590 *C_0006D590::func_0006D750(C_0006E250_E8 *arg)
         ((S_0006D750_Obj *)unkC4[i])->func_001D5810(D_00278658, x, 366.0f, 0);
         o = (S_0006D750_Obj *)unkC4[i];
         o->a = 0;
+        o->d = 0;
         o->b = 1.0f;
         o->c = 0.99f;
-        o->d = 0;
         o->flags |= 4;
     }
 
@@ -406,14 +398,16 @@ C_0006D590 *C_0006D590::func_0006D750(C_0006E250_E8 *arg)
 
     t = (S_0006D750_Txt *)func_001E8A44(0x60);
     unkE0 = (int)(t ? t->func_001D5E90() : 0);
-    ((S_0006D750_Txt *)unkE0)->func_001D6190(font1, D_002A8490->p2E8[1][0x838 / 4], (int)&D_00278690);
+    t = (S_0006D750_Txt *)unkE0;
+    t->func_001D6190(font1, D_002A8490->p2E8[1][0x838 / 4], (int)&D_00278690);
     pos6D((S_0006D750_Txt *)unkE0, 0x43ea0000, 0x43c48000);
     color6D((S_0006D750_Txt *)unkE0, 0xffcccccc);
     align6D((S_0006D750_Txt *)unkE0, D_0028F5EC);
 
     t = (S_0006D750_Txt *)func_001E8A44(0x60);
     unkF4 = (int)(t ? t->func_001D5E90() : 0);
-    ((S_0006D750_Txt *)unkF4)->func_001D5FA0(font2, (char *)&D_00278678, 0x28, 0);
+    t = (S_0006D750_Txt *)unkF4;
+    t->func_001D5FA0(font2, (char *)&D_00278678, 0x28, 0);
     pos6D((S_0006D750_Txt *)unkF4, 0x43a00000, 0x42200000);
     color6D((S_0006D750_Txt *)unkF4, 0xffcccccc);
     align6D((S_0006D750_Txt *)unkF4, D_0028F5E0);
@@ -424,14 +418,15 @@ C_0006D590 *C_0006D590::func_0006D750(C_0006E250_E8 *arg)
         t = t ? t->func_001D5E90() : 0;
         unk68[i] = (u32)t;
         t->func_001D5FA0(font1, (char *)&D_00278690, 0x2d, 0);
-        y = i * D_00275800 + D_00278AE8;
         t = (S_0006D750_Txt *)unk68[i];
+        y = i * D_00275800 + D_00278AE8;
         if (t->x != 0x43a00000 || *(float *)&t->y != y) {
             *(float *)&t->y = y;
             t->x = 0x43a00000;
             t->flags |= 6;
         }
-        align6D((S_0006D750_Txt *)unk68[i], D_0028F5E0);
+        t = (S_0006D750_Txt *)unk68[i];
+        align6D(t, D_0028F5E0);
     }
     return this;
 }

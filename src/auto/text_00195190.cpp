@@ -93,6 +93,8 @@ struct V4f_001956F0 {
     V4f_001956F0 operator+(const V4f_001956F0 &o) const { return V4f_001956F0(x + o.x, y + o.y, z + o.z, 1.0f); }
     V4f_001956F0 operator-(const V4f_001956F0 &o) const { return V4f_001956F0(x - o.x, y - o.y, z - o.z, 1.0f); }
     V4f_001956F0 operator*(float s) const { return V4f_001956F0(x * s, y * s, z * s, w); }
+    void Scale(float s) { x*=s; y*=s; z*=s; }
+    V4f_001956F0 operator/(float d) const { float inv = 1.0f / d; return V4f_001956F0(x * inv, y * inv, z * inv, w); }
 };
 struct Target_195190 { void func_00199A70(int, V4f_001956F0 *); };
 struct SimpleTVCamera {
@@ -183,30 +185,36 @@ static __forceinline void Normalize_001959E0(float *volatile outArg, const float
 
 void SimpleTVCamera::func_00195190(float dt, int *ok, V4f_001956F0 *out, V4f_001956F0 *pout, float *fv, V4f_001956F0 *a, V4f_001956F0 *b, int unused)
 {
- V4f_001956F0 p;
- if(target) { (*(Target_195190 **)(target+0x22c))->func_00199A70(0,&current); velocity=*(V4f_001956F0 *)(target+0x238); }
- else {
-  fallback->func_00199A70(0,&current);
-  if(previous.x==D_002A9B44.x && previous.y==D_002A9B48 && previous.z==D_002A9B4C) {
-   V4f_001956F0 *vel = &velocity;
-   vel->x=0.0f; vel->y=0.0f; vel->z=0.0f; vel->w=1.0f;
-  } else {
-   float dx=current.x-previous.x;
-   float dy=current.y-previous.y;
-   float dz=current.z-previous.z;
-   float scale;
-   *(volatile float *)&scale=D_00275460/dt;
-   velocity=V4f_001956F0(dx*scale,dy*scale,dz*scale,1.0f);
-  }
-  previous=current;
- }
- p=position(current);
- pos=direction(dt,current,velocity);
- f4=value(p);
- if(out) *out=pos;
- if(fv) *fv=f4;
- if(f6c) { if(a) *a=*(V4f_001956F0 *)&items[index].b; if(b) *b=*(V4f_001956F0 *)&items[index].c; *ok=0; }
- else { if(pout) *pout=p; *ok=1; }
+    V4f_001956F0 p;
+    if (target) {
+        (*(Target_195190 **)(target + 0x22c))->func_00199A70(0, &current);
+        velocity = *(V4f_001956F0 *)(target + 0x238);
+    } else {
+        fallback->func_00199A70(0, &current);
+        if (previous.x == D_002A9B44.x && previous.y == D_002A9B48 && previous.z == D_002A9B4C) {
+            V4f_001956F0 &v = velocity;
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = 0.0f;
+            v.w = 1.0f;
+        } else {
+            velocity = (current - previous) / dt;
+        }
+        previous = current;
+    }
+    p = position(current);
+    pos = direction(dt, current, velocity);
+    f4 = value(p);
+    if (out) *out = pos;
+    if (fv) *fv = f4;
+    if (f6c) {
+        if (a) *a = *(V4f_001956F0 *)&items[index].b;
+        if (b) *b = *(V4f_001956F0 *)&items[index].c;
+        *ok = 0;
+    } else {
+        if (pout) *pout = p;
+        *ok = 1;
+    }
 }
 
 int C_001955D0::func_001955D0(int a0, int a1) {
@@ -299,9 +307,7 @@ int STV_1959E0::func_001959E0(float dt, float *pos, Vec4_195D40 *out)
             d = *(V4f_001956F0 *)pos - *(V4f_001956F0 *)&items[i];
             AsmVec3Normalize(&n.x, &d.x);
             len = AsmSqrtF(d.x * d.x + d.z * d.z + d.y * d.y);
-            n.x = n.x * len;
-            n.y = n.y * len;
-            n.z = n.z * len;
+            n.Scale(len);
             seg[0] = *(V4f_001956F0 *)&items[i];
             seg[1] = seg[0] + n;
             if (func_00134DE0(seg, &hitPos, &hitNormal, 1, 0, 0, -1, 0, 1)) {
@@ -325,10 +331,14 @@ int STV_1959E0::func_001959E0(float dt, float *pos, Vec4_195D40 *out)
             f74 = dt + f74;
         }
     }
-    *(V4f_001956F0 *)out = *(V4f_001956F0 *)&items[cur];
+    int offset = cur * sizeof(Item_001955F0);
+    Vec4_195D40 position = *(Vec4_195D40 *)((char *)items + offset);
+    *out = position;
     if (cur != prev) {
         prev = cur;
-        if (Rand01_001959E0() * D_00275994 < items[cur].f30) {
+        float random = Rand01_001959E0() * D_00275994;
+        int offset = cur * sizeof(Item_001955F0);
+        if (random < ((Item_001955F0 *)((char *)items + offset))->f30) {
             f6c = 1;
         } else {
             f6c = 0;

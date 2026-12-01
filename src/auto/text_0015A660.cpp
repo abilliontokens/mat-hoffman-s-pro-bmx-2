@@ -9,6 +9,13 @@ struct C_0015A660 {
     float f28;
     void *func_0015A660();
 };
+#pragma pack(push,4)
+struct S_0015A660_Locals { C_0015A660 *volatile self; unsigned __int64 prev, freq, cur; volatile unsigned __int64 t1; unsigned __int64 t0; };
+#pragma pack(pop)
+#pragma pack(push,4)
+struct S_0015A660_Counters { unsigned __int64 prev, freq, cur; };
+union S_0015A660_Stamp { struct { unsigned int lo, hi; }; __int64 value; };
+#pragma pack(pop)
 void func_001D3F50(void);
 int __stdcall func_001DD128(unsigned __int64 *p);
 int __stdcall func_001DD117(unsigned __int64 *p);
@@ -402,24 +409,23 @@ struct JoystickDevice {
 
 void *C_0015A660::func_0015A660()
 {
- C_0015A660 *volatile self=this;
- unsigned __int64 freq, prev, cur;
- volatile unsigned __int64 t0, t1;
- __int64 total;
+ S_0015A660_Counters b;
  func_001D3F50();
- if (func_001DD128(&freq)) {
- total=0;
- func_001DD117(&prev);
- t0=__rdtsc();
- while (total < (__int64)freq) {
- func_001DD117(&cur);
- total += cur-prev;
- prev=cur;
+ if (func_001DD128(&b.freq)) {
+ __int64 total=0;
+ unsigned int begin[2], end[2];
+ if (0) { func_001DD117((unsigned __int64 *)begin); func_001DD117((unsigned __int64 *)end); }
+ func_001DD117(&b.prev);
+ AsmRdtsc(&begin[0], &begin[1]);
+ while (total < (__int64)b.freq) {
+ func_001DD117(&b.cur);
+ total += b.cur-b.prev;
+ b.prev=b.cur;
  }
- t1=__rdtsc();
- t1-=t0;
- self->f28=D_00276278/(__int64)t1;
- return self;
+ AsmRdtsc(&end[0], &end[1]);
+ __int64 ticks=*(unsigned __int64 *)end-*(unsigned __int64 *)begin;
+ f28=D_00276278/ticks;
+ return this;
  }
  return 0;
 }
@@ -583,17 +589,16 @@ int C_0015A9B0::func_0015A9B0(int a0, int a1, int a2)
     return v3(a0, a1, a2);
 }
 
+#pragma optimize("", on)
 int C_0015AB70::func_0015AB70(unsigned int idx)
 {
-    if (idx >= f8) {
-        return 0;
-    }
-    if (f18 == 0) {
-        return 0;
-    }
-    return f18[idx * 0xc] & 2;
+    unsigned char *p;
+    if (idx >= f8) return 0;
+    p = f18;
+    if (p == 0) return (int)p;
+    unsigned int byteOffset = idx * 12;
+    return *(p + byteOffset) & 2;
 }
-
 undefined4 C_0015ABF0::func_0015ABF0(int param_1)
 {
   int in_ECX = (int)this;
@@ -714,11 +719,8 @@ int JoystickDevice::func_0015AE60(int idx, unsigned int flags, S_0015AE60_Out *o
 {
     extern S_0015AC20_Game *D_002A8490;
     C_0015AC20 *input = D_002A8490->f8->f38;
-
     if (input != 0) {
-        if (input->func_0015AC20(flags) == 0) {
-            return 0;
-        }
+        if (input->func_0015AC20(flags) == 0) return 0;
     } else if (flags != 0 && flags != 0x80000000 && flags != 0x3f) {
         return 0;
     }

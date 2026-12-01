@@ -600,7 +600,6 @@ void *C_00100CD0::func_00100CD0(unsigned int flags) {
 extern "C" void *memset(void *, int, unsigned int);
 void C_00100CF0::func_00100CF0(float dt) {
  O_101010 *p = owner;
- VP_101010 *q = (VP_101010 *)this;
  if (f29c || f2a0) { for(int i=0;i<8;i++) clear148[i]=0; }
  if (f2bc != f2d0->b3B) {
   if (f2c8 >= f2cc) f2c4 = f2bc;
@@ -609,8 +608,10 @@ void C_00100CF0::func_00100CF0(float dt) {
  if (f290 || f2a0 || f29c) {
   f28c += dt;
   if (f28c >= D_0027DE74) {
-   if (f290 && p->f2A4) { f290=0; f2a8=0; }
-   else { f298=1; q->v70(f288, f284); f28c=0; }
+   if (f290) {
+    if (p->f2A4) { f290=0; f2a8=0; }
+    else { f298=1; ((VP_101010*)this)->v70(f288, f284); f28c=0; }
+   } else { f298=1; ((VP_101010*)this)->v70(f288, f284); f28c=0; }
   }
  }
  if (f2b8 && !f2b0) {
@@ -623,21 +624,21 @@ void C_00100CF0::func_00100CF0(float dt) {
  if (f2a4 && !p->p25C->p74->func_000301D0()) {
   f2b8=1; f2b4=0;
   p->func_000BA9B0(35)->func_00103260(0);
-p->func_000BA9B0(36)->func_00103260(0);
-p->func_000BA9B0(37)->func_00103260(0);
-p->func_000BA9B0(38)->func_00103260(0);
-p->func_000BA9B0(39)->func_00103260(0);
-p->func_000BA9B0(40)->func_00103260(0);
+  p->func_000BA9B0(36)->func_00103260(0);
+  p->func_000BA9B0(37)->func_00103260(0);
+  p->func_000BA9B0(38)->func_00103260(0);
+  p->func_000BA9B0(39)->func_00103260(0);
+  p->func_000BA9B0(40)->func_00103260(0);
   func_001BEE50(1,f2ac,0);
   f2bc=255; f2c0=0; f2c4=0; f2c8=0; f2cc=.25f; f2a4=0;
  }
  if(f2a8) {
   p->func_000BA9B0(35)->func_00103350();
-p->func_000BA9B0(36)->func_00103350();
-p->func_000BA9B0(37)->func_00103350();
-p->func_000BA9B0(38)->func_00103350();
-p->func_000BA9B0(39)->func_00103350();
-p->func_000BA9B0(40)->func_00103350();
+  p->func_000BA9B0(36)->func_00103350();
+  p->func_000BA9B0(37)->func_00103350();
+  p->func_000BA9B0(38)->func_00103350();
+  p->func_000BA9B0(39)->func_00103350();
+  p->func_000BA9B0(40)->func_00103350();
   f2bc=0; f2c0=255; f2c4=255; f2c8=0; f2cc=.25f; f2a8=0;
  }
  func_001BED00(dt);

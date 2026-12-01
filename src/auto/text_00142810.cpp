@@ -372,6 +372,7 @@ void C_00142AF0::func_00142810(void)
     float t;
     float maxv;
     int off;
+    int so;
 
     pos = 0;
     i = 0;
@@ -392,14 +393,15 @@ void C_00142AF0::func_00142810(void)
                     chunk = remaining;
                 slot = f28[f48];
                 flag = 0;
-                if (f14[slot].f24 != f48)
+                so = slot * sizeof(S_00142810_Rec);
+                if (((S_00142810_Rec *)((char *)f14 + so))->f24 != f48)
                     flag = 1;
-                f14[slot].f24 = f48;
-                f14[slot].f4 = f64;
-                f14[slot].f10 = f70;
-                f14[slot].f1C = f7C;
-                f14[slot].f20 = f80;
-                f14[slot].f30 = fEC;
+                ((S_00142810_Rec *)((char *)f14 + so))->f24 = f48;
+                ((S_00142810_Rec *)((char *)f14 + so))->f4 = f64;
+                ((S_00142810_Rec *)((char *)f14 + so))->f10 = f70;
+                ((S_00142810_Rec *)((char *)f14 + so))->f1C = f7C;
+                ((S_00142810_Rec *)((char *)f14 + so))->f20 = f80;
+                ((S_00142810_Rec *)((char *)f14 + so))->f30 = fEC;
                 func_00142180(slot, f38[f48], pos, chunk, flag);
                 maxv = D_00275544;
                 n = 0;
@@ -425,8 +427,8 @@ void C_00142AF0::func_00142810(void)
                     if (maxv < t)
                         maxv = t;
                 }
-                if (f14[slot].f0 < maxv + f58)
-                    f14[slot].f0 = maxv + f58;
+                if (((S_00142810_Rec *)((char *)f14 + so))->f0 < maxv + f58)
+                    ((S_00142810_Rec *)((char *)f14 + so))->f0 = maxv + f58;
                 f38[f48] += chunk;
                 if (f38[f48] >= f24) {
                     f38[f48] = 0;

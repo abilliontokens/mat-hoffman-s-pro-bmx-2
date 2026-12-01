@@ -361,6 +361,8 @@ undefined4 C_000F7670::func_000F7670(byte param_1)
   return in_ECX;
 }
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 int BmxUIPageMemCard::func_000F7690(float dt)
 {
     int msg[0x300];
@@ -412,11 +414,13 @@ int BmxUIPageMemCard::func_000F7690(float dt)
         unk2f8->func_00092A50(&unk370);
         if (!unk2f8->func_00092AC0())
             unk36c += 4;
-        for (i = 0; i < 10; unk36c++, i++) {
+        for (i = 0; i < 10; i++) {
             if (*((S_F7690_Root *)D_002A8490)->f2e0->f2c0->func_0005C020(i))
-                break;
+                continue;
             if (unk2f8->func_00092B40(i))
-                break;
+                continue;
+            unk36c++;
+            _ReadWriteBarrier();
         }
         if (unk36c <= unk370) {
             int r = unk2f8->func_00093300(100.0f);
@@ -432,15 +436,17 @@ int BmxUIPageMemCard::func_000F7690(float dt)
             unk2e8 = 1;
             unk2d0 = 0;
             unk2d8 = 0;
+            _ReadWriteBarrier();
         } else {
             unk2f8->func_00093120();
             unk2f4 = 9;
-            unk2b8 = 0;
-            unk2d0 = 0;
-            unk2d8 = 0;
         }
+        unk2b8 = 0;
+        unk2d0 = 0;
+        unk2d8 = 0;
         unk2ec = 0;
         unk35c = 0;
+        unk2fc = 0;
     } else if (unk2f0 && unk2f4 == 4) {
         if (unk384 >= D_00275460) {
             if (unk2f8->func_00092EF0() == 1) {
@@ -475,7 +481,6 @@ int BmxUIPageMemCard::func_000F7690(float dt)
                 unk2f8->func_00093120();
                 unk354 = 0;
                 unk2d0 = 0;
-                unk2d4 = 0;
                 unk2d8 = 0;
                 unk124->f138 = 7;
                 unk124->f134 = 4;
@@ -506,9 +511,13 @@ int BmxUIPageMemCard::func_000F7690(float dt)
                 unk300 = 0;
                 unk2f4 = 1;
                 unk314 = 0;
-                if (!unk2f8->func_00092A50(0))
-                    goto fail;
-                if (unk2bc == 1) {
+                if (!unk2f8->func_00092A50(0)) {
+                    unk2d0 = 0;
+                    _ReadWriteBarrier();
+                    unk2f4 = 2;
+                    unk300 = 1;
+                    unk2d8 = 0;
+                } else if (unk2bc == 1) {
                     unk2f4 = 4;
                     unk2ec = 1;
                 }
@@ -518,25 +527,27 @@ int BmxUIPageMemCard::func_000F7690(float dt)
                 unk2f4 = 1;
                 unk314 = 0;
                 if (!unk2f8->func_00092A50(0)) {
-                fail:
                     unk2d0 = 0;
+                    _ReadWriteBarrier();
                     unk2f4 = 2;
                     unk300 = 1;
                     unk2d8 = 0;
-                    unk2d0 = 0;
                 } else if (unk2bc == 1) {
                     unk2f4 = 4;
-                    if (!unk2f8->func_00092A50(0))
-                        goto fail;
-                    unk2ec = 1;
-                    unk2d0 = 0;
-                } else {
-                    unk2d0 = 0;
+                    if (!unk2f8->func_00092A50(0)) {
+                        unk2d0 = 0;
+                        _ReadWriteBarrier();
+                        unk2f4 = 2;
+                        unk300 = 1;
+                        unk2d8 = 0;
+                    } else {
+                        unk2ec = 1;
+                    }
                 }
+                unk2d0 = 0;
             } else if (unk374) {
                 unk374 = 0;
                 unk2d0 = 0;
-                unk2d4 = 0;
                 unk2d8 = 0;
                 unk124->f138 = 7;
                 unk124->f134 = 4;
@@ -545,20 +556,22 @@ int BmxUIPageMemCard::func_000F7690(float dt)
                 unk2f8->func_00092A50(&unk370);
                 if (!unk2f8->func_00092AC0())
                     unk36c += 4;
-                for (i = 0; i < 10; unk36c++, i++) {
+                for (i = 0; i < 10; i++) {
                     if (*((S_F7690_Root *)D_002A8490)->f2e0->f2c0->func_0005C020(i))
-                        break;
+                        continue;
                     if (unk2f8->func_00092B40(i))
-                        break;
+                        continue;
+                    unk36c++;
+            _ReadWriteBarrier();
                 }
                 if (!unk2f8->func_00092A50(0)) {
-                    unk2d8 = 0;
                     unk2d0 = 0;
+                    unk2d8 = 0;
                     unk2f4 = 2;
                     unk300 = 1;
                 } else {
-                    unk2d8 = 0;
                     unk2d0 = 0;
+                    unk2d8 = 0;
                     if (unk36c <= unk370) {
                         unk38c = 1;
                         unk2f4 = 5;
@@ -614,7 +627,6 @@ int BmxUIPageMemCard::func_000F7690(float dt)
     unk384 += dt;
     return func_001BED00(dt);
 }
-
 void BmxUIPageGameOptions::func_000F7F80(void) {
     unk2f8->func_00093120();
     unk298->func_001B17D0(D_002A8490->p2e8->p4->f938);
@@ -651,9 +663,10 @@ void C_000F8010::func_000F8010(void) {
         for (; i < 4; i++, pp++) {
             if (i == f2BC * 2 || i == f2BC * 2 + 1) {
                 S_F8010_O *p = *pp;
-                unsigned char b = *(volatile unsigned char *)&p->f58 | 2;
-                p->f38 = (p->f38 & 0xFFBFA35A) | 0xBFA35A;
-                *(unsigned char *)&p->f58 = b;
+                unsigned int v = (*pp)->f38 & 0xFFBFA35A;
+                unsigned char b = p->f58 | 2;
+                (*pp)->f38 = v | 0xBFA35A;
+                p->f58 = b;
             } else {
                 S_F8010_O *p = *pp;
                 p->f38 = (p->f38 & 0xFFCCCCCC) | 0xCCCCCC;

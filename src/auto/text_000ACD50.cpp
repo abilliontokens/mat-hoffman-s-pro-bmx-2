@@ -164,6 +164,8 @@ struct C_000ACF30_Obj {
     C_000ACF30_Obj *func_0010E920(int a);
     void func_0010F320(C_000ACF30_Game *game, int a, int b, C_000ACE60_s4 c, int d, C_000ACE60_s4 e,
                        C_000ACE60_s4 f, C_000ACE60_s4 g, int h, int i);
+    void func_0010F320(C_000ACF30_Game *game, int a, int b, int c0, int c1, int c2, int c3, int d, C_000ACE60_s4 e,
+                       C_000ACE60_s4 f, C_000ACE60_s4 g, int h, int i);
     void func_0010DA70(void *p);
     void func_00108370(void);
     void func_001083E0(void);
@@ -331,15 +333,18 @@ void *C_000ACF00::func_000ACF00(int flags) {
     return this;
 }
 
+extern "C" unsigned int __cdecl strlen(const char *);
 int C_000ACE60::func_000ACF30(C_000ACF30_Game * volatile game, int count, int volatile flag3, int volatile flag4)
 {
     void *func_001E8A44(...);
+    C_000ACE60 *me;
     C_000ACE60_s4 *p;
     C_000ACF30_Stage *stage;
     C_000ACF30_Obj *obj;
     void *f;
     int i;
     int n;
+    int limit;
     int cnt;
     int idx;
     char buf[0x104];
@@ -351,26 +356,26 @@ int C_000ACE60::func_000ACF30(C_000ACF30_Game * volatile game, int count, int vo
     stage = (C_000ACF30_Stage *)func_001E8A44(0x7a90);
     game->f52C = stage ? stage->func_000A4570() : 0;
     game->f52C->func_000A4D30();
-    cnt = unk24;
-    for (i = 0; i < cnt; i++, cnt = unk24) {
+    me = this;
+    cnt = me->unk24;
+    for (i = 0; i < cnt; i++, cnt = (me = this)->unk24) {
         func_001ADCC0(name, 0x104, D_002772CC, D_002A8490->f2E0->names150[i], D_002A8490->f2E0->f1B0[i] + 1);
         func_001ADCC0(buf, 0x104, D_00276C34, D_002A5348, name);
         D_002BEAAC->func_0013D780(buf, 1, 0, 0, 0, 0, 0, 0);
-        arr2[i].func_000A4150(name);
+        this->arr2[i].func_000A4150(name);
         D_002A829C->func_00161680();
         D_002AA6C0->func_001B2640();
         D_002BEAAC->func_0013DFF0(buf, 1);
     }
-    cnt = unk24;
-    for (i = 0; i < cnt; i++, cnt = unk24) {
-        int lim = 0x103;
-        int len = C_000ACF30_strlen(D_002A8490->f2E0->names1F4[i]);
-        n = AsmMinI(lim, len);
+    cnt = me->unk24;
+    for (i = 0; i < cnt; i++, cnt = (me = this)->unk24) {
+        limit = 0x103;
+        n = AsmMinI(limit, strlen(D_002A8490->f2E0->names1F4[i]));
         func_001E8920(name, D_002A8490->f2E0->names1F4[i], n);
         name[n] = 0;
         func_001ADCC0(buf, 0x104, D_00276C34, D_002A5348, name);
         D_002BEAAC->func_0013D780(buf, 1, 0, 0, 0, 0, 0, 0);
-        arr1[i].func_000A4400(name);
+        this->arr1[i].func_000A4400(name);
         D_002A829C->func_00161680();
         D_002AA6C0->func_001B2640();
         D_002BEAAC->func_0013DFF0(buf, 1);
@@ -378,48 +383,55 @@ int C_000ACE60::func_000ACF30(C_000ACF30_Game * volatile game, int count, int vo
     func_001ADCC0(buf, 0x104, D_0027CAC4, D_002A5348);
     D_002BEAAC->func_0013D780(buf, 1, 0, 0, 0, 0, 0, 0);
     D_002BEAAC->func_0013B260(0);
-    cnt = unk24;
-    for (i = 0; i < cnt; i++, cnt = unk24) {
+    me = this;
+    cnt = me->unk24;
+    for (i = 0; i < cnt; i++, cnt = (me = this)->unk24) {
         if (flag3) {
             if (i == 0) {
-                arr3[0].func_000A4250();
-                p = &arr3[0];
-                func_001577A0((void *)p->a, 2);
-                func_001577A0((void *)p->b, 2);
-                func_001577A0((void *)p->c, 2);
-                func_001577A0((void *)p->d, 2);
+                me->arr3[0].func_000A4250();
+                C_000ACE60_s4 *q = &this->arr3[0];
+                this->func_001577A0((void *)q->a, 2);
+                this->func_001577A0((void *)q->b, 2);
+                this->func_001577A0((void *)q->c, 2);
+                this->func_001577A0((void *)q->d, 2);
+                p = &this->arr3[0];
             }
         } else {
-            arr3[i].func_000A4250();
-            p = &arr3[i];
-            func_001577A0((void *)p->a, 2);
-            func_001577A0((void *)p->b, 2);
-            func_001577A0((void *)p->c, 2);
-            func_001577A0((void *)p->d, 2);
+            me->arr3[i].func_000A4250();
+            C_000ACE60_s4 *q = &this->arr3[i];
+            this->func_001577A0((void *)q->a, 2);
+            this->func_001577A0((void *)q->b, 2);
+            this->func_001577A0((void *)q->c, 2);
+            this->func_001577A0((void *)q->d, 2);
+            p = &this->arr3[i];
         }
         obj = (C_000ACF30_Obj *)func_001E8A44(0x20d0);
-        arr4[i] = obj ? obj->func_0010E920(1) : 0;
+        this->arr4[i] = obj ? obj->func_0010E920(1) : 0;
         idx = i;
         if (flag3) idx = 0;
         {
             C_000ACF30_Game *g = game;
-            arr4[i]->func_0010F320(g, arr1[i].a, arr2[i].a, *p, g->f488,
-                                   g->f4DC->a[idx], g->f4DC->b[idx], D_002A2754, g->f3E4, i);
+            C_000ACE60 *s = this;
+            this->arr4[i]->func_0010F320(g, s->arr1[i].a, s->arr2[i].a, p->a, p->b, p->c, p->d, g->f488,
+                                         g->f4DC->a[idx], g->f4DC->b[idx], D_002A2754, g->f3E4, i);
         }
         if (D_002A8490->f2E4) {
             game->f4E0->arr4[i]->func_0010DA70(&D_002A8490->f2E0->f398[i]);
         }
         func_001ADCC0(D_002A48F8, 0x104, D_00275678, D_002A5870, D_002A47F0);
-        arr4[i]->f1244 = D_002A8490->f4->func_0001CD90(game->f4C0);
-        f = arr4[i]->f1244;
+        this->arr4[i]->f1244 = D_002A8490->f4->func_0001CD90(game->f4C0);
+        f = this->arr4[i]->f1244;
         if (f) {
             game->v89(f);
-            game->v91(arr4[i]->f1244);
+            game->v91(this->arr4[i]->f1244);
         }
-        func_001577A0(arr4[i], 0x40e);
+        {
+            C_000ACE60 *s = this;
+            s->func_001577A0(s->arr4[i], 0x40e);
+        }
         if (D_002A8490->f2E0->f190[i] == 3 || D_002A8490->f2E0->f45C) {
-            arr4[i]->func_00108370();
-            arr4[i]->func_001083E0();
+            this->arr4[i]->func_00108370();
+            this->arr4[i]->func_001083E0();
         }
     }
     if (flag4) {
@@ -427,7 +439,7 @@ int C_000ACE60::func_000ACF30(C_000ACF30_Game * volatile game, int count, int vo
         if (flag3) {
             game->v82(1);
         } else {
-            game->v82(unk24);
+            game->v82(this->unk24);
         }
         func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
     }

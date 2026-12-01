@@ -1,6 +1,8 @@
 /* 2 functions from 0x00112A80 to 0x001138E0, found by Ghidra. */
 #include "common.h"
+#include "asm_helpers.h"
 #include <math.h>
+#include <string.h>
 
 #define AT(T, p, o) (*(T *)((char *)(p) + (o)))
 
@@ -9,8 +11,11 @@ extern float D_002756DC;
 extern float D_00275F64;
 extern char *D_002A8490;
 float func_00161F80(int a);
-float func_0001C870(float a, int b, int c, float d, float e, int f);
-int __stdcall func_000839F0(char *a, float b, int c);
+
+struct Event_00113290 {
+    char pad0[0x400];
+    float f400, f404;
+};
 
 struct Obj_A8520 {
     int func_000A8520(char *name);
@@ -18,6 +23,11 @@ struct Obj_A8520 {
 struct Obj_5C5B0 {
     void func_0005C5B0(int a, int b);
 };
+/* sound/event player at D_002A8490->f2a4->f170[i] (C_000831E0) */
+struct Obj_839F0 {
+    int func_000839F0(char *name, float a, int id);
+};
+float func_0001C870(float a, float b, float c, float d, float e);
 struct Obj_VF {
     virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0C();
     virtual void v10(); virtual void v14(); virtual void v18(); virtual void v1C();
@@ -27,9 +37,50 @@ struct Obj_VF {
 };
 
 struct Obj {
-    char pad0[0x11dc];
+    char pad0[0x24];
+    char * f24;
+    char pad28[0x1e8];
+    char * f210;
+    char pad214[0x254];
+    int f468;
+    char pad46c[0x4];
+    int f470;
+    char pad474[0xc];
+    int f480;
+    float f484;
+    float f488;
+    char pad48c[0x28c];
+    int f718;
+    char pad71c[0x28];
+    int f744;
+    char pad748[0x228];
+    int f970;
+    char pad974[0xb8];
+    int fa2c;
+    char pada30[0x8];
+    int fa38;
+    char pada3c[0x624];
+    int f1060;
+    char pad1064[0x4];
+    int f1068;
+    char pad106c[0x4];
+    int f1070;
+    char pad1074[0x4];
+    int f1078;
+    int f107c;
+    char pad1080[0x88];
+    int f1108;
+    char pad110c[0x30];
+    int f113c;
+    char pad1140[0x9c];
     int f11dc;
     int f11e0;
+    char pad11e4[0xe2c];
+    int f2010;
+    char pad2014[0x10];
+    int f2024;
+    char pad2028[0x88];
+    float f20b0;
     void func_00112A80(float dt);
     void func_00113290(float dt);
     void func_001059E0(void);
@@ -37,6 +88,13 @@ struct Obj {
     float func_00108CB0(int a, float b);
     void func_0010DD90(float a, float b, char *c, int d, int e, int f);
 };
+
+__declspec(noinline) float Obj::func_00108CE0(int a)
+{
+    if (a > 2) return 0.0f;
+    if (a > 1) return 0.5f;
+    return 1.0f;
+}
 
 extern char *D_gSelfSink;
 extern float D_00275460;
@@ -56,10 +114,15 @@ extern int D_002A3A40;
 extern int D_002A3A44;
 extern int D_002A3A48;
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 static __forceinline float Abs_00112A80(float x)
 {
-    int i = *(int *)&x & 0x7fffffff;
-    return *(float *)&i;
+    volatile float result;
+    _ReadWriteBarrier();
+    *(unsigned int *)&result = *(unsigned int *)&x & 0x7fffffff;
+    _ReadWriteBarrier();
+    return result;
 }
 
 static __forceinline float AbsBits_00112A80(int x)
@@ -68,10 +131,26 @@ static __forceinline float AbsBits_00112A80(int x)
     return *(float *)&i;
 }
 
-struct Vec4_00108370 { float x, y, z, w; };
+struct Vec4_00108370 {
+    float x, y, z, w;
+    Vec4_00108370() {}
+    Vec4_00108370(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; }
+};
 struct V3_00104A00 { float x, y, z; };
 struct V4_00104A00 { float x, y, z, w; };
-struct S_0001C610_V4 { float x, y, z, w; };
+struct S_0001C610_V4 {
+    float x, y, z, w;
+    S_0001C610_V4() {}
+    S_0001C610_V4(const S_0001C610_V4 &a) { x=a.x; y=a.y; z=a.z; w=a.w; }
+};
+struct UpdateState_00112A80 {
+    V4_00104A00 angles;
+    Vec4_00108370 velocity;
+    Vec4_00108370 scaled;
+    S_0001C610_V4 direction;
+    float normalized[4];
+};
+
 struct C_00109180 { Vec4_00108370 *func_00109180(Vec4_00108370 *out); };
 struct C_00108F50 { void func_00108F50(void); };
 struct C_0010E260 { void func_0010E260(void); };
@@ -88,361 +167,361 @@ void func_00104A00(V4_00104A00 *out, V3_00104A00 *src);
 float *func_0001E9E0(float *out, float *v);
 void func_0001EAB0(float *out, float *a, float *b);
 S_0001C610_V4 func_0001C610(float *a, float *b);
+S_0001C610_V4 *func_0001C610(S_0001C610_V4 *out, float *a, float *b);
 
+#pragma optimize("a", on)
 void Obj::func_00112A80(float dt)
 {
-    struct Home { Obj *self; char pad[0x1c]; Vec4_00108370 v; } h;
-    h.self = this;
-    Obj *&self = h.self;
-    float fv;
+    float sign;
+    UpdateState_00112A80 state;
+
     int el;
-    if (AT(int, self, 0x5c8) == 0) {
-        if (AT(int, self, 0x1fbc) == 0) {
-            AT(int, self, 0x1fbc) = 1;
-            AT(int, self, 0x2010) = 0;
+    if (AT(int, this, 0x5c8) == 0) {
+        if (AT(int, this, 0x1fbc) == 0) {
+            AT(int, this, 0x1fbc) = 1;
+            AT(int, this, 0x2010) = 0;
+            AT(int, this, 0x11fc) = 1;
         }
     }
-    AT(int, self, 0x11fc) = 1;
-    if (AT(int, self, 0x5c8) == 1) {
-        if (AT(int, self, 0x1fbc) != 0) {
-            AT(int, self, 0x1fbc) = 0;
-            AT(int, self, 0x2010) = 1;
+    if (AT(int, this, 0x5c8) == 1) {
+        if (AT(int, this, 0x1fbc) != 0) {
+            AT(int, this, 0x1fbc) = 0;
+            AT(int, this, 0x2010) = 1;
         }
     }
-    if (AT(int, self, 0x1178) == 0 && AT(int, self, 0x117c) != 0)
-        AT(int, self, 0x11fc) = 1;
-    AT(int, self, 0x11f8) = AT(int, self, 0x11f4);
-    int st = AT(int, self, 0x11f4);
-    if (st == 3)
-        goto do_calls;
-    if (st != 2)
+    if (AT(int, this, 0x1178) == 0 && AT(int, this, 0x117c) != 0)
+        AT(int, this, 0x11fc) = 1;
+    AT(int, this, 0x11f8) = AT(int, this, 0x11f4);
+    int st = AT(int, this, 0x11f4);
+    if (st != 3 && st != 2)
         goto no_calls;
-    AT(int, self, 0x1068) = 0;
-    AT(int, self, 0x1214) = 0;
-    AT(int, self, 0x1210) = 0;
-    AT(int, self, 0x120c) = 0;
-    AT(int, self, 0x1128) = 0;
-    AT(int, self, 0x11f4) = 0;
+    AT(int, this, 0x1068) = 0;
+    AT(int, this, 0x1214) = 0;
+    AT(int, this, 0x1210) = 0;
+    AT(int, this, 0x120c) = 0;
+    AT(int, this, 0x1128) = 0;
+    AT(int, this, 0x11f4) = 0;
 do_calls:
-    ((C_0010E260 *)self)->func_0010E260();
-    ((C_00108F50 *)self)->func_00108F50();
+    ((C_0010E260 *)this)->func_0010E260();
+    ((C_00108F50 *)this)->func_00108F50();
 no_calls:
-    if (AT(int, self, 0x11fc) == 0 && AT(int, self, 0x11dc) != 0) {
-        AT(int, self, 0x11fc) = 0;
-        AT(int, self, 0x1fac) = D_002A3A3C;
-        AT(int, self, 0x1fb0) = D_002A3A40;
-        AT(int, self, 0x1fb4) = D_002A3A44;
-        AT(int, self, 0x1fb8) = D_002A3A48;
-        AT(int, self, 0x1200) = 0;
+    if (AT(int, this, 0x11fc) != 0 || AT(int, this, 0x11dc) != 0) {
+        AT(int, this, 0x11fc) = 0;
+        AT(Vec4_00108370, this, 0x1fac) = *(Vec4_00108370 *)&D_002A3A3C;
+        AT(int, this, 0x1200) = 0;
+        D_002B9200 = 0.0f;
     }
-    D_002B9200 = 0.0f;
-    if (AT(int, self, 0x1178) != 0) {
-        if (AT(float, self, 0x760) >= D_00275F58 &&
-            AT(int, AT(void *, self, 0x20c), 0x30) == 0)
-            AT(int, self, 0x20ac) = 1;
+    if (AT(int, this, 0x1178) != 0) {
+        if (AT(float, this, 0x760) < D_00275F58 &&
+            AT(int, AT(void *, this, 0x20c), 0x30) == 0)
+            AT(int, this, 0x20ac) = 1;
         else
-            AT(int, self, 0x20ac) = 0;
+            AT(int, this, 0x20ac) = 0;
     }
-    {
-        int edx = 1;
-        if (AT(int, self, 0x454) == 0 && AT(int, self, 0x458) != 0 &&
-            AT(int, self, 0x11dc) == 0 && AT(int, self, 0x5c8) != 0 &&
-            AT(int, self, 0x1178) != 0 && AT(int, self, 0x1184) != 0) {
-            int *tbl = (int *)AT(void *, self, 0x1084);
-            int idx = AT(int, tbl, 0x2c);
-            if (idx != -1 && AT(int, tbl, 0) == 0) {
-                float th = AT(float, AT(void *, AT(void *, self, 0x24), 0x52c), idx * 4 + 0x1ebc);
-                if (D_00275460 - AT(float, self, 0x15f4) >= th)
-                    AT(int, self, 0x112c) = 1;
+    if (AT(int, this, 0x454) == 0 &&
+        (AT(int, this, 0x458) == 0 || AT(int, this, 0x11dc) != 0 || AT(int, this, 0x5c8) != 0) &&
+        AT(int, this, 0x1178) != 0 && AT(int, this, 0x1184) != 0 &&
+        AT(int, this, 0x5c8) == 0) {
+        int *tbl = (int *)AT(void *, this, 0x1084);
+        int idx = AT(int, tbl, 0x2c);
+        if (idx != -1) {
+            int edx = 1;
+            if (AT(int, tbl, 0) == 0) {
+                double threshold = D_00275460;
+                threshold -= AT(float, this, 0x15f4);
+                float th = AT(float, AT(void *, AT(void *, this, 0x24), 0x52c), idx * 4 + 0x1ebc);
+                if (threshold <= th) {
+                    AT(int, this, 0x112c) = 1;
+                    edx = 0;
+                }
             }
-            edx = 0;
-        }
-        if (AT(int, self, 0x11dc) == 0 && AT(int, self, 0x11e0) != 0)
-            edx = 0;
-        if (AT(int, self, 0x11e8) != 0)
-            edx = 0;
-        if (edx != 0) {
-            ((BmxVehicle_10DA70 *)self)->func_0010E2A0();
-            return;
+            if (AT(int, this, 0x11dc) != 0 || AT(int, this, 0x11e0) != 0) edx = 0;
+            if (AT(int, this, 0x11e8) != 0 || edx) {
+                ((BmxVehicle_10DA70 *)this)->func_0010E2A0();
+                return;
+            }
         }
     }
-    if (AT(float, self, 0x106c) > D_00275544)
-        AT(float, self, 0x106c) = AT(float, self, 0x106c) - dt;
-    if (AT(float, self, 0x106c) <= D_00275544)
-        AT(int, self, 0x106c) = 0;
-    if (AT(float, self, 0x1070) > D_00275544)
-        AT(float, self, 0x1070) = AT(float, self, 0x1070) - dt;
-    if (AT(float, self, 0x1070) <= D_00275544)
-        AT(int, self, 0x1070) = 0;
-    if (AT(int, self, 0x2010) != 0 || AT(int, self, 0xa38) == 0 ||
-        AT(int, self, 0x1178) != 0 || AT(int, self, 0x5c8) != 0)
+    if (AT(float, this, 0x106c) > D_00275544) {
+        AT(float, this, 0x106c) = AT(float, this, 0x106c) - dt;
+        if (AT(float, this, 0x106c) <= D_00275544)
+            AT(int, this, 0x106c) = 0;
+    }
+    if (AT(float, this, 0x1070) > D_00275544) {
+        AT(float, this, 0x1070) = AT(float, this, 0x1070) - dt;
+        if (AT(float, this, 0x1070) <= D_00275544)
+            AT(int, this, 0x1070) = 0;
+    }
+    if (AT(int, this, 0x2010) != 0 || AT(int, this, 0xa38) == 0 ||
+        AT(int, this, 0x1178) != 0 || AT(int, this, 0x5c8) != 0)
         goto final_check;
     {
-        ((C_00109180 *)self)->func_00109180(&h.v);
-        float *p = (float *)((char *)self + 0x1fac);
-        float t0 = h.v.x * dt;
-        float t1 = h.v.y * dt;
-        float t2 = h.v.z * dt;
-        p[0] += t0;
-        p[1] += t1;
-        p[2] += t2;
-        V4_00104A00 q;
-        func_00104A00(&q, (V3_00104A00 *)p);
-        if (AT(int, self, 0x680) != 0) {
-            S_0001C610_V4 dir = func_0001C610((float *)&h.v.z, (float *)((char *)self + 0x748));
-            float rbuf[4];
-            float *r = func_0001E9E0(rbuf, (float *)&dir);
-            float s = 1.0f;
-            if (r[1] <= D_00275544)
-                s = -1.0f;
-            float g = Abs_00112A80(h.v.y) * s * dt + D_002B9200;
+        Vec4_00108370 &v=state.velocity;
+        ((C_00109180 *)this)->func_00109180(&v);
+        float *p = (float *)((char *)this + 0x1fac);
+        float x = v.x*dt, y=v.y*dt;
+        state.scaled.z = v.z*dt;
+        p[0] += x;
+        p[1] += y;
+        p[2] += state.scaled.z;
+        V4_00104A00 &q=state.angles;
+        func_00104A00(&q, (V3_00104A00 *)((char *)this+0x1fac));
+        if (AT(int, this, 0x680) != 0) {
+            float *r = func_0001E9E0(state.normalized, (float *)func_0001C610(&state.direction,(float *)&v.x, (float *)((char *)this + 0x748)));
+            state.scaled = *(Vec4_00108370 *)r;
+            sign = state.scaled.y > D_00275544 ? 1.0f : -1.0f;
+            float g = AsmAbsF(v.y) * sign * dt + D_002B9200;
             D_002B9200 = g;
-            if (g > D_00275544)
-                q.y = q.y - AT(float, AT(void *, self, 0x208), 0x134);
-            else
-                q.y = q.y + AT(float, AT(void *, self, 0x208), 0x134);
-            float ax = Abs_00112A80(q.x);
-            float ay = Abs_00112A80(q.y);
-            fv = (float)(int)(ay / D_002A3AA4 + D_002755E8) * D_002A3AA4 + D_002A3AA0;
-            float az = Abs_00112A80(q.z);
-            if (fv <= D_00283D08 && AT(int, self, 0x1200) < 0x384) {
-                AT(int, self, 0x1200) = 0x384;
-                el = AT(int, AT(void *, D_002A8490, 0x2a4), AT(int, self, 0xa2c) * 4 + 0x170);
+            if (g > D_00275544) {
+                double qy = q.y;
+                q.y = qy - AT(float, AT(void *, this, 0x208), 0x134);
+            } else {
+                double qy = q.y;
+                q.y = qy + AT(float, AT(void *, this, 0x208), 0x134);
+            }
+        }
+        {
+            AsmAbsF(q.x);
+            float ay = AsmAbsF(q.y);
+            int turns = (int)(ay / D_002A3AA4 + D_002755E8);
+            state.velocity.y = (float)turns * D_002A3AA4 + D_002A3AA0;
+            AsmAbsF(q.z);
+            if (state.velocity.y >= D_00283D08 && AT(int, this, 0x1200) < 0x384) {
+                AT(int, this, 0x1200) = 0x384;
+                el = AT(int, AT(void *, D_002A8490, 0x2a4), AT(int, this, 0xa2c) * 4 + 0x170);
                 if (el != 0)
                     ((C_000831E0 *)el)->func_00083750(0x384);
-                ((C_00109520 *)AT(void *, self, 0xa64))->func_00109550(5);
-                AT(int, self, 0x1204) = 0;
-                goto cf4_check;
+                ((C_00109520 *)AT(void *, this, 0xa64))->func_00109550(5);
+                AT(int, this, 0x1204) = 0;
+                goto final_check;
             }
-            if (fv <= D_00283D04 && AT(int, self, 0x1200) < 0x2d0) {
-                AT(int, self, 0x1200) = 0x2d0;
-                el = AT(int, AT(void *, D_002A8490, 0x2a4), AT(int, self, 0xa2c) * 4 + 0x170);
+            if (state.velocity.y >= D_00283D04 && AT(int, this, 0x1200) < 0x2d0) {
+                AT(int, this, 0x1200) = 0x2d0;
+                el = AT(int, AT(void *, D_002A8490, 0x2a4), AT(int, this, 0xa2c) * 4 + 0x170);
                 if (el != 0)
                     ((C_000831E0 *)el)->func_00083750(0x2d0);
-                ((C_00109520 *)AT(void *, self, 0xa64))->func_00109550(4);
-                AT(int, self, 0x1204) = 0;
-                goto cf4_check;
+                ((C_00109520 *)AT(void *, this, 0xa64))->func_00109550(4);
+                AT(int, this, 0x1204) = 0;
+                goto final_check;
             }
-            if (fv <= D_00283D00 && AT(int, self, 0x1200) < 0x21c) {
-                AT(int, self, 0x1200) = 0x21c;
-                el = AT(int, AT(void *, D_002A8490, 0x2a4), AT(int, self, 0xa2c) * 4 + 0x170);
+            if (state.velocity.y >= D_00283D00 && AT(int, this, 0x1200) < 0x21c) {
+                AT(int, this, 0x1200) = 0x21c;
+                el = AT(int, AT(void *, D_002A8490, 0x2a4), AT(int, this, 0xa2c) * 4 + 0x170);
                 if (el != 0)
                     ((C_000831E0 *)el)->func_00083750(0x21c);
-                ((C_00109520 *)AT(void *, self, 0xa64))->func_00109550(3);
-                AT(int, self, 0x1204) = 0;
-                goto cf4_check;
+                ((C_00109520 *)AT(void *, this, 0xa64))->func_00109550(3);
+                AT(int, this, 0x1204) = 0;
+                goto final_check;
             }
-            if (fv <= D_00283CFC && AT(int, self, 0x1200) < 0x168) {
-                AT(int, self, 0x1200) = 0x168;
-                el = AT(int, AT(void *, D_002A8490, 0x2a4), AT(int, self, 0xa2c) * 4 + 0x170);
+            if (state.velocity.y >= D_00283CFC && AT(int, this, 0x1200) < 0x168) {
+                AT(int, this, 0x1200) = 0x168;
+                el = AT(int, AT(void *, D_002A8490, 0x2a4), AT(int, this, 0xa2c) * 4 + 0x170);
                 if (el != 0) {
-                    if (AT(int, self, 0x20ac) == 0)
+                    if (AT(int, this, 0x20ac) != 0)
                         ((C_000831E0 *)el)->func_000838B0(0);
                     else
                         ((C_000831E0 *)el)->func_00083750(0x168);
                 }
-                ((C_00109520 *)AT(void *, self, 0xa64))->func_00109550(2);
-                AT(int, self, 0x1204) = 0;
-                goto cf4_check;
+                ((C_00109520 *)AT(void *, this, 0xa64))->func_00109550(2);
+                AT(int, this, 0x1204) = 0;
+                goto final_check;
             }
-            if (fv >= D_00283CF8 && AT(int, self, 0x1200) < 0xb4 &&
-                ((C_0001EF40 *)AT(void *, self, 0x208))->func_0001EF40() == 0) {
-                AT(int, self, 0x1200) = 0xb4;
-                el = AT(int, AT(void *, D_002A8490, 0x2a4), AT(int, self, 0xa2c) * 4 + 0x170);
+            if (state.velocity.y >= D_00283CF8 && AT(int, this, 0x1200) < 0xb4 &&
+                ((C_0001EF40 *)AT(void *, this, 0x208))->func_0001EF40() == 0) {
+                AT(int, this, 0x1200) = 0xb4;
+                el = AT(int, AT(void *, D_002A8490, 0x2a4), AT(int, this, 0xa2c) * 4 + 0x170);
                 if (el != 0) {
-                    if (AT(int, self, 0x20ac) != 0)
+                    if (AT(int, this, 0x20ac) != 0)
                         ((C_000831E0 *)el)->func_000838B0(1);
                     else
                         ((C_000831E0 *)el)->func_00083750(0xb4);
                 }
-                ((C_00109520 *)AT(void *, self, 0xa64))->func_00109550(1);
-                AT(int, self, 0x1204) = 0;
-                if (AT(int, self, 0x97c) != 0 && AT(int, self, 0x11f4) == 0) {
-                    AT(int, self, 0x11f4) = 1;
-                    int f52c = AT(int, AT(void *, self, 0x24), 0x52c);
-                    ((C_0010DD90 *)self)->func_0010DD90((float)AT(int, f52c, 0x64e8), 0x3f800000,
+                ((C_00109520 *)AT(void *, this, 0xa64))->func_00109550(1);
+                AT(int, this, 0x1204) = 0;
+                if (AT(int, this, 0x97c) != 0 && AT(int, this, 0x11f4) == 0) {
+                    AT(int, this, 0x11f4) = 1;
+                    int f52c = AT(int, AT(void *, this, 0x24), 0x52c);
+                    ((C_0010DD90 *)this)->func_0010DD90((float)AT(int, f52c, 0x64e8), 0x3f800000,
                                                         (int)((char *)f52c + 0x64b6), -1, 0xb, 0);
                 }
-                if (AT(int, self, 0x680) != 0 && AT(int, AT(void *, self, 0x208), 0xe8) != 0) {
-                    float m[4];
-                    m[0] = 0.0f; m[1] = 0.0f; m[2] = 0.0f; m[3] = 1.0f;
-                    func_0001EAB0(m, (float *)((char *)AT(void *, self, 0x1e0) + 0x258),
-                                  (float *)((char *)self + 0x748));
-                    if (m[0] > D_00275544) {
-                        AT(int, self, 0x11f4) = 1;
-                        el = AT(int, AT(void *, D_002A8490, 0x2a4), AT(int, self, 0xa2c) * 4 + 0x170);
+                if (AT(int, this, 0x680) != 0 && AT(int, AT(void *, this, 0x208), 0xe8) != 0) {
+                    float *m=&state.velocity.x;
+                    m[2] = 0.0f; m[1] = 0.0f; m[0] = 0.0f; m[3] = 1.0f;
+                    func_0001EAB0(m, (float *)((char *)AT(void *, this, 0x1e0) + 0x258),
+                                  (float *)((char *)this + 0x748));
+                    if (m[1] > D_00275544) {
+                        AT(int, this, 0x11f4) = 1;
+                        el = AT(int, AT(void *, D_002A8490, 0x2a4), AT(int, this, 0xa2c) * 4 + 0x170);
                         if (el != 0)
                             ((C_000831E0 *)el)->func_00083880();
-                        ((C_00109520 *)AT(void *, self, 0xa64))->func_00109550(6);
-                        AT(int, self, 0x1204) = 1;
+                        ((C_00109520 *)AT(void *, this, 0xa64))->func_00109550(6);
+                        AT(int, this, 0x1204) = 1;
                     }
-                    goto cf4_check;
+                    goto final_check;
                 }
                 goto final_check;
             }
         }
     }
 cf4_check:
-    if (fv <= D_00283CF4 && AT(int, self, 0x1200) < 0x5a)
-        AT(int, self, 0x1200) = 0x5a;
+    if (state.velocity.y >= D_00283CF4 && AT(int, this, 0x1200) < 0x5a)
+        AT(int, this, 0x1200) = 0x5a;
 final_check:
-    if (AT(int, self, 0x9dc) != 0) {
-        if (AT(float, self, 0x538) <= D_00275544) {
-            AT(int, self, 0x11f4) = 3;
-            AT(int, self, 0x9dc) = 0;
+    if (AT(int, this, 0x9dc) != 0) {
+        if (AT(float, this, 0x538) == D_00275544) {
+            AT(int, this, 0x11f4) = 3;
+            AT(int, this, 0x9dc) = 0;
+            AT(int, this, 0x11ec) = 1;
         }
     }
-    AT(int, self, 0x11ec) = 1;
 }
-
+#pragma optimize("", on)
 void Obj::func_00113290(float dt)
 {
-    Obj *self = this;
-    D_gSelfSink = (char *)&self;
-    self->f11e0 = self->f11dc;
-    if (self->f11e0 != 0) {
-        if (AT(int, self, 0x468) != 0) {
-            char *s = AT(char *, AT(char *, AT(char *, self, 0x210), 0x30), 0x14);
-            char *d = (char *)self + 0x1090;
+    this->f11e0 = this->f11dc;
+    if (this->f11e0 != 0) {
+        if (AT(int, this, 0x468) != 0) {
+            char *s = AT(char *, AT(char *, AT(char *, this, 0x210), 0x30), 0x14);
+            char *d = (char *)this + 0x1090;
             char c;
             do {
                 c = *s++;
                 *d++ = c;
             } while (c != 0);
-            AT(int, self, 0x1108) = AT(int, self, 0x484);
-            if (AT(int, self, 0x470) == 0) {
-                if (AT(float, self, 0x20b0) > D_00275544) {
-                    AT(float, self, 0x20b0) -= dt;
-                    if (AT(float, self, 0x20b0) <= D_00275544) {
-                        AT(float, self, 0x20b0) = 0.25f;
-                        float a = AbsBits_00112A80(AT(int, self, 0x744));
-                        float t = func_00161F80(AT(int, self, 0x113c)) * D_002756DC;
-                        Obj_VF *o = AT(Obj_VF *, AT(char *, D_002A8490, 0x8), 0x14 + AT(int, self, 0x970) * 4);
-                        o->v3C(1, func_0001C870(a, 0, 0, 30.0f, 0.26f, 200) + t, 200);
+            AT(int, this, 0x1108) = AT(int, this, 0x484);
+            if (AT(int, this, 0x470) == 0) {
+                if (AT(float, this, 0x20b0) > 0.0f) {
+                    AT(float, this, 0x20b0) -= dt;
+                    if (AT(float, this, 0x20b0) <= 0.0f) {
+                        AT(float, this, 0x20b0) = 0.25f;
+                        int bits = AT(int, this, 0x744);
+                        float a = AsmAbsF(*(float *)&bits);
+                        float t = func_00161F80(AT(int, this, 0x113c)) * 0.1f;
+                        Obj_VF *o = AT(Obj_VF *, AT(char *, D_002A8490, 0x8), 0x14 + AT(int, this, 0x970) * 4);
+                        o->v3C(1, func_0001C870(a, 0.0f, 0.0f, 30.0f, 0.26f) + t, 200);
                     }
                 }
-            } else if (AT(int, self, 0x480) == 0) {
-                AT(int, self, 0x1070) = AT(int, AT(char *, AT(char *, self, 0x24), 0x52c), 0xc);
+            } else if (AT(int, this, 0x480) == 0) {
+                AT(int, this, 0x1070) = AT(int, AT(char *, AT(char *, this, 0x24), 0x52c), 0xc);
             }
         } else {
-            AT(int, self, 0x113c) = 0;
-            AT(char, self, 0x1090) = 0;
-            AT(int, self, 0x1108) = 0;
-            self->f11dc = 0;
+            AT(int, this, 0x113c) = 0;
+            AT(char, this, 0x1090) = 0;
+            AT(int, this, 0x1108) = 0;
+            this->f11dc = 0;
             struct V { int a, b, c, d; };
-            AT(V, self, 0x2028) = AT(V, self, 0x834);
-            AT(int, self, 0x2024) = 1;
+            AT(V, this, 0x2028) = AT(V, this, 0x834);
+            AT(int, this, 0x2024) = 1;
         }
     } else {
-        if (AT(int, self, 0x468) != 0
-            && (AT(int, AT(char *, self, 0x210), 0x24) == 0 || AT(int, self, 0x470) != 0))
-            self->f11dc = 1;
-        if (self->f11dc != 0) {
-            self->func_001059E0();
-            AT(int, self, 0x1060) = 1;
+        if (AT(int, this, 0x468) != 0
+            && (AT(int, AT(char *, this, 0x210), 0x24) == 0 || AT(int, this, 0x470) != 0))
+            this->f11dc = 1;
+        if (this->f11dc != 0) {
+            this->func_001059E0();
+            AT(int, this, 0x1060) = 1;
         }
     }
-    if (self->f11dc != 0) {
-        AT(int, self, 0x1068) = 0;
-        if (self->f11e0 == 0) {
-            AT(int, self, 0x1078) = 0;
-            AT(int, self, 0x107c) = 0;
+    if (this->f11dc != 0) {
+        AT(int, this, 0x1068) = 0;
+        if (this->f11e0 == 0) {
+            AT(int, this, 0x1078) = 0;
+            AT(int, this, 0x107c) = 0;
             return;
         }
-        if (AT(int, self, 0x2010) == 0 && AT(int, self, 0xa38) != 0 && AT(int, self, 0x1078) != 0
-            && AT(int, AT(char *, D_002A8490, 0x2a4), 0x170 + AT(int, self, 0xa2c) * 4) != 0) {
-            char *tbl = AT(char *, AT(char *, self, 0x24), 0x52c);
-            float m;
-            if (AT(int, self, 0x470) != 0) {
-                if (AT(int, self, 0x480) == 0)
-                    m = AT(float, tbl, 0x7928 + AT(int, self, 0x718) * 4);
+        if (AT(int, this, 0x2010) == 0 && AT(int, this, 0xa38) != 0 && AT(int, this, 0x1078) != 0
+            && AT(int, AT(char *, D_002A8490, 0x2a4), 0x170 + AT(int, this, 0xa2c) * 4) != 0) {
+            double amount = dt;
+            char *tbl = AT(char *, AT(char *, this, 0x24), 0x52c);
+            if (AT(int, this, 0x470) != 0) {
+                if (AT(int, this, 0x480) == 0)
+                    this->func_0010DD90(amount * AT(float, tbl, 0x7928 + AT(int, this, 0x718) * 4), 0, 0, -1, -1, 0);
                 else
-                    m = AT(float, tbl, 0x77c8 + AT(int, self, 0x718) * 4);
+                    this->func_0010DD90(amount * AT(float, tbl, 0x77c8 + AT(int, this, 0x718) * 4), 0, 0, -1, -1, 0);
             } else {
-                m = AT(float, tbl, 0x6a08 + AT(int, self, 0x718) * 4);
+                this->func_0010DD90(amount * AT(float, tbl, 0x6a08 + AT(int, this, 0x718) * 4), 0, 0, -1, -1, 0);
             }
-            self->func_0010DD90(dt * m, 0, 0, -1, -1, 0);
         }
-        if (AT(float, self, 0x484) <= D_00275F64 && AT(int, self, 0x470) == 0)
+        if (!(this->f484 > 0.2f) && AT(int, this, 0x470) == 0)
             return;
-        if (AT(int, self, 0x1078) == 0) {
-            if (AT(int, AT(char *, D_002A8490, 0x2a4), 0x170 + AT(int, self, 0xa2c) * 4) != 0) {
+        if (AT(int, this, 0x1078) == 0) {
+            if (AT(int, AT(char *, D_002A8490, 0x2a4), 0x170 + AT(int, this, 0xa2c) * 4) != 0) {
                 int n, i;
                 char *tbl;
                 Obj *p;
-                if (AT(int, self, 0x470) != 0) {
-                    if (AT(int, self, 0x480) == 0) {
-                        AT(int, self, 0x1030 + AT(int, self, 0x718) * 4)++;
-                        p = self;
+                if (AT(int, this, 0x470) != 0) {
+                    if (AT(int, this, 0x480) == 0) {
+                        AT(int, this, 0x1030 + AT(int, this, 0x718) * 4)++;
+                        p = this;
                         i = AT(int, p, 0x718);
                         AT(int, p, 0x1010 + i * 4)++;
                         n = AT(int, p, 0x1030 + i * 4);
-                        p = self;
+                        p = this;
                         i = AT(int, p, 0x718);
                         tbl = AT(char *, AT(char *, p, 0x24), 0x52c);
                         p->func_0010DD90(p->func_00108CB0(n, (float)AT(int, tbl, 0x7908 + i * 4)),
                             p->func_00108CE0(AT(int, p, 0x1010 + i * 4)), tbl + i * 0x32 + 0x7168, i, 8, 0);
                     } else {
-                        AT(int, self, 0xff0 + AT(int, self, 0x718) * 4)++;
-                        p = self;
+                        AT(int, this, 0xff0 + AT(int, this, 0x718) * 4)++;
+                        p = this;
                         i = AT(int, p, 0x718);
                         AT(int, p, 0xfd0 + i * 4)++;
                         n = AT(int, p, 0xff0 + i * 4);
-                        p = self;
+                        p = this;
                         i = AT(int, p, 0x718);
                         tbl = AT(char *, AT(char *, p, 0x24), 0x52c);
                         p->func_0010DD90(p->func_00108CB0(n, (float)AT(int, tbl, 0x77a8 + i * 4)),
                             p->func_00108CE0(AT(int, p, 0xfd0 + i * 4)), tbl + i * 0x32 + 0x6b28, i, 9, 0);
                     }
                 } else {
-                    AT(int, self, 0xfb0 + AT(int, self, 0x718) * 4)++;
-                    p = self;
+                    AT(int, this, 0xfb0 + AT(int, this, 0x718) * 4)++;
+                    p = this;
                     i = AT(int, p, 0x718);
                     AT(int, p, 0xf90 + i * 4)++;
                     n = AT(int, p, 0xfb0 + i * 4);
-                    p = self;
+                    p = this;
                     i = AT(int, p, 0x718);
                     tbl = AT(char *, AT(char *, p, 0x24), 0x52c);
                     p->func_0010DD90(p->func_00108CB0(n, (float)AT(int, tbl, 0x69e8 + i * 4)),
                         p->func_00108CE0(AT(int, p, 0xf90 + i * 4)), tbl + i * 0x32 + 0x66c8, i, 10, 0);
                 }
             }
-            AT(int, self, 0x1078) = 1;
+            AT(int, this, 0x1078) = 1;
         }
-        if (AT(int, self, 0x107c) != 0)
+        if (AT(int, this, 0x107c) != 0)
             return;
-        int idx = AT(Obj_A8520 *, AT(char *, self, 0x24), 0x534)->func_000A8520(
-            AT(char *, AT(char *, AT(char *, self, 0x210), 0x30), 0x14));
+        int idx = AT(Obj_A8520 *, AT(char *, this, 0x24), 0x534)->func_000A8520(
+            AT(char *, AT(char *, AT(char *, this, 0x210), 0x30), 0x14));
         if (idx == -1)
             return;
-        Obj *q = self;
+        Obj *q = this;
         char *e = AT(char **, AT(char *, AT(char *, q, 0x24), 0x534), 0x28)[idx];
         int ge0 = 0;
-        if (!(AT(float, q, 0x484) < AT(float, e, 0x400)))
+        if ((float)q->f484 >= (float)((Event_00113290 *)e)->f400)
             ge0 = 1;
         int ge1 = 0;
-        if (!(AT(float, q, 0x488) < AT(float, e, 0x404)))
+        if ((float)q->f488 >= (float)((Event_00113290 *)e)->f404)
             ge1 = 1;
         if (ge0 == 0 || ge1 == 0)
             return;
-        int c2 = AT(int, AT(char *, D_002A8490, 0x2a4), 0x170 + AT(int, q, 0xa2c) * 4);
-        if (c2 != 0 && e[0x24] != 0) {
-            if (func_000839F0(e + 0x24, (float)AT(int, e, 0x3f8), idx)) {
+        Obj_839F0 *snd = AT(Obj_839F0 *, AT(char *, D_002A8490, 0x2a4), 0x170 + AT(int, q, 0xa2c) * 4);
+        if (snd != 0 && e[0x24] != 0) {
+            if (snd->func_000839F0(e + 0x24, (float)AT(int, e, 0x3f8), idx)) {
                 char *g = AT(char *, D_002A8490, 0x2a4);
                 if (AT(int, g, 0x1f8) != 0)
                     AT(Obj_5C5B0 *, g, 0x68)->func_0005C5B0(AT(int, AT(char *, D_002A8490, 0x2e0), 0x2d8), idx);
             }
         }
-        q = self;
-        q->func_0010DD90((float)AT(int, AT(char **, AT(char *, AT(char *, q, 0x24), 0x534), 0x28)[idx], 0x3f8),
+        this->func_0010DD90((float)AT(int, AT(char **, AT(char *, AT(char *, this, 0x24), 0x534), 0x28)[idx], 0x3f8),
             0, 0, -1, -1, 0);
-        AT(int, self, 0x107c) = 1;
+        q = this;
+        AT(int, q, 0x107c) = 1;
         return;
     }
-    if (self->f11e0 != 0 && AT(int, self, 0x1078) == 0) {
-        char *t = AT(char *, AT(char *, self, 0x24), 0x52c);
-        self->func_0010DD90((float)AT(int, t, 0x66c4), 1.0f, t + 0x63ee, -1, 13, 0);
-        AT(int, self, 0x1078) = 1;
+    if (this->f11e0 != 0 && AT(int, this, 0x1078) == 0) {
+        char *t = AT(char *, AT(char *, this, 0x24), 0x52c);
+        this->func_0010DD90((float)AT(int, t, 0x66c4), 1.0f, t + 0x63ee, -1, 13, 0);
+        AT(int, this, 0x1078) = 1;
     }
 }
 

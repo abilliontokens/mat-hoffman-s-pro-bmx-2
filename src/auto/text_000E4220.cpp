@@ -3,6 +3,7 @@
 #include "string.h"
 
 extern int D_0027FC74;
+void func_0005B3F0();
 void func_001E891B(void *p);
 
 /* anything the page owns and frees through its virtual destructor */
@@ -48,6 +49,7 @@ struct C_0005C020 {
 };
 
 struct C_000E5150_Mgr {
+    void func_0005B3F0();
     char pad0[4];
     int f4;
     char pad8[0x190 - 8];
@@ -260,7 +262,6 @@ struct C_000E4220 {
 };
 
 extern int D_002A3398, D_002A339C, D_002A33A0, D_002A33A4;
-void func_0005B3F0();
 int C_000E4220::func_000E4220(int a, int b)
 {
     S_000E4220_Mgr *mgr = f124;
@@ -324,22 +325,19 @@ confirm:
         f29C = a;
         return 0;
     }
-    for (i = 0; i < f280; i++)
+    for (i = 0; i < f280; ++i)
         ((int *)D_002A8490->f2E0)[0xC0 + i] = a420[i];
-    {
-        C_000E5150_Mgr *m = D_002A8490->f2E0;
-        if (m->f4 == 10) {
-            func_0005B3F0();
-            f124->f138 = 8;
-            return 1;
-        }
-        f124->f138 = 7;
-        f124->f134 = 3;
-        S_000E4220_Obj *o = mgr->func_000BA9D0(3);
-        o->f59C = 1;
-        o->f5A0 = 0;
-        mgr->func_000BB7C0(m->a190[0x0]);
+    if (D_002A8490->f2E0->f4 == 10) {
+        D_002A8490->f2E0->func_0005B3F0();
+        f124->f138 = 8;
+        return 1;
     }
+    f124->f138 = 7;
+    f124->f134 = 3;
+    S_000E4220_Obj *o = mgr->func_000BA9D0(3);
+    o->f59C = 1;
+    o->f5A0 = 0;
+    mgr->func_000BB7C0(D_002A8490->f2E0->a190[0]);
 done:
     return 1;
 }

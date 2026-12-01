@@ -2,6 +2,14 @@
 #include "common.h"
 #include "ghidra.h"
 #include <xmmintrin.h>
+#include "asm_helpers.h"
+static __forceinline unsigned char RoundByte_001D8500(float f)
+{
+    int tmp;
+    AsmFloatToIntRound(f, &tmp);
+    return (unsigned char)tmp;
+}
+#include "asm_helpers.h"
 
 extern int D_002F0BB8;
 extern int D_0028F7FC;
@@ -206,34 +214,25 @@ void C_001D8340::func_001D8500(int amount)
 {
     unsigned char ramp[0x300];
     C_001D8340 * volatile self = this;
-    int tmp;
-    int acc = 0;
-    volatile float k;
     float scale = (float)amount * D_00284758;
+    int acc = 0;
     if (amount == 0) {
         func_001FF960(2, &r[0]);
     } else {
         unsigned int t0 = func_001DC974();
-        int * volatile pr = &tmp;
-        int * volatile pg = &tmp;
-        int * volatile pb = &tmp;
         do {
             unsigned int t1 = func_001DC974();
             float d = (float)(t1 - t0);
             if (d > scale) {
-                d /= scale;
-                acc += (int)d;
+                acc += (int)(d / scale);
                 t0 = t1;
-                acc = Min_001D8340(acc, 0xff);
+                acc = AsmMinI(acc, 0xff);
             }
-            k = (float)acc * D_00284758;
+            float k = (float)acc * D_00284758;
             for (int i = 0; i < 0x100; i++) {
-                *pr = (int)((float)self->r[i] * k);
-                ramp[i] = (unsigned char)tmp;
-                *pg = (int)((float)self->g[i] * k);
-                ramp[0x100 + i] = (unsigned char)tmp;
-                *pb = (int)((float)self->b[i] * k);
-                ramp[0x200 + i] = (unsigned char)tmp;
+                ramp[i] = RoundByte_001D8500((float)self->r[i] * k);
+                ramp[0x100 + i] = RoundByte_001D8500((float)self->g[i] * k);
+                ramp[0x200 + i] = RoundByte_001D8500((float)self->b[i] * k);
             }
             func_001FF960(2, ramp);
         } while (acc < 0xff);

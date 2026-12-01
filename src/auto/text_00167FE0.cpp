@@ -109,46 +109,32 @@ struct C_00168280 {
 
 void func_00161910(float a, float *s, float *c);
 void func_00161910(float a, float *c, float *s);
-static __forceinline void rot_00167FE0(float *v, int i, int j, float s, float c)
-{
-    float t = c * v[i] - s * v[j];
-    v[j] = s * v[i] + c * v[j];
-    v[i] = t;
-}
-
 int func_00167FE0(float *f, float *u, float rx, float ry, float rz)
 {
-    float s, c, t;
-
-    if (u == 0 || f == 0)
-        return 0;
-    u[0] = 0.0f;
-    u[1] = 1.0f;
-    u[2] = 0.0f;
-    f[2] = 1.0f;
-    f[0] = 0.0f;
-    f[1] = 0.0f;
-
-    func_00161910(rz, &c, &s);
-    t = c * u[1] - s * u[0];
-    u[0] = s * u[1] + c * u[0];
-    u[1] = t;
-
-    func_00161910(ry, &c, &s);
-    t = c * u[1] + s * u[2];
-    u[2] = c * u[2] - s * u[1];
-    u[1] = t;
-    t = s * f[2] + c * f[1];
-    f[2] = c * f[2] - s * f[1];
-    f[1] = t;
-
-    func_00161910(rx, &c, &s);
-    t = c * u[2] - s * u[0];
-    u[0] = c * u[0] + s * u[2];
-    u[2] = t;
-    t = c * f[2] - s * f[0];
-    f[0] = c * f[0] + s * f[2];
-    f[2] = t;
+    float t;
+    float c;
+    if (u == 0 || f == 0) return 0;
+    u[0]=0.0f; u[1]=1.0f; u[2]=0.0f;
+    f[2]=1.0f; f[0]=0.0f; f[1]=0.0f;
+    {
+        float s;
+        func_00161910(rz,&s,&c);
+        t=c*u[1]-s*u[0];
+        u[0]=s*u[1]+c*u[0]; u[1]=t;
+        func_00161910(ry,&s,&c);
+        t=c*u[1]+s*u[2];
+        u[2]=c*u[2]-s*u[1]; u[1]=t;
+        t=s*f[2]+c*f[1];
+        f[2]=c*f[2]-s*f[1]; f[1]=t;
+    }
+    {
+        float s;
+        func_00161910(rx,&s,&c);
+        t=c*u[2]-s*u[0];
+        u[0]=c*u[0]+s*u[2]; u[2]=t;
+        t=c*f[2]-s*f[0];
+        f[0]=(double)(c*f[0])+s*f[2]; f[2]=t;
+    }
     return 1;
 }
 

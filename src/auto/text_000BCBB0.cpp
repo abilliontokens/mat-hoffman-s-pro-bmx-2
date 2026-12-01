@@ -51,7 +51,11 @@ void func_00168B90(const char*,float*);
 void func_00168550(const char*,char*,int);
 void func_00168C50(const char*,int,void*);
 };
-struct Entry_BCBB0 { char name[0x104]; char pad104[8]; int f10c,f110; char **f114; int *f118; int f11c; int *f120; int f124,f128; int *f12c; float f130[3][5]; float f16c[3][5]; };
+struct Entry_BCBB0 { char name[0x104]; char pad104[8]; int f10c,f110; char **f114; int *f118; int f11c; int *f120; int f124,f128; int *f12c; float f130[3][5]; float f16c[3][5];
+Entry_BCBB0() { f114=0; f118=0; f120=0; f12c=0; }
+~Entry_BCBB0() {}
+static void *operator new[](unsigned n) { return func_001E8A44(n); }
+};
 static inline Entry_BCBB0 *allocate_entries_BCBB0(int n) {
 int *raw=(int*)func_001E8A44(n*0x1a8+4);
 if(!raw) return 0;
@@ -95,53 +99,45 @@ p->func_00168B90(D_0027DD4C,&f280[i].f11c);
 if(!D_002A8490->f2e0->f324) {
 p->func_00169710(D_0027DD44);
 p->func_00168A10(D_0027DD34,&f290);
-int n=f290; int *raw=(int*)func_001E8A44(n*0x1a8+4);
-Entry_BCBB0 *entries;
-if(raw) { *raw=n; entries=(Entry_BCBB0*)(raw+1);
-Entry_BCBB0 *entry=entries; for(i=n-1;i>=0;i--,entry++) { entry->f114=0; entry->f118=0; entry->f120=0; entry->f12c=0; }
-} else entries=0;
-f27c=entries;
+f27c=new Entry_BCBB0[f290];
 for(i=0;i<f290;i++) {
-#define E ((Entry_BCBB0 *)((char *)f27c + i*0x1a8))
 func_001ADCC0(buf,260,D_0027DD2C,i+1); p->func_00169710(buf);
-p->func_00168550(D_00276980,E->name,-1);
-p->func_00168550(D_0027DD80,E->pad104,-1);
-p->func_00168A10(D_0027DD20,&E->f10c);
-p->func_00168A10(D_0027DD10,&E->f110);
-E->f114=(char**)func_001E8A44(E->f110*4);
-E->f118=(int*)func_001E8A44(E->f110*4);
-for(j=0;j<E->f110;j++) {
-E->f114[j]=(char*)func_001E8A44(260);
+p->func_00168550(D_00276980,f27c[i].name,-1);
+p->func_00168550(D_0027DD80,f27c[i].pad104,-1);
+p->func_00168A10(D_0027DD20,&f27c[i].f10c);
+p->func_00168A10(D_0027DD10,&f27c[i].f110);
+f27c[i].f114=(char**)func_001E8A44(f27c[i].f110*4);
+f27c[i].f118=(int*)func_001E8A44(f27c[i].f110*4);
+for(j=0;j<f27c[i].f110;j++) {
+f27c[i].f114[j]=(char*)func_001E8A44(260);
 func_001ADCC0(buf,260,D_0027DD04,j+1);
-p->func_00168550(buf,E->f114[j],-1);
+p->func_00168550(buf,f27c[i].f114[j],-1);
 func_001ADCC0(buf,260,D_0027DCF4,j+1);
-p->func_00168A10(buf,&E->f118[j]);
+p->func_00168A10(buf,&f27c[i].f118[j]);
 }
-p->func_00168A10(D_0027DD94,&E->f11c);
-E->f120=(int*)func_001E8A44(E->f11c*4);
-E->f12c=(int*)func_001E8A44(E->f11c*4);
-for(j=0;j<E->f11c;j++) {
+p->func_00168A10(D_0027DD94,&f27c[i].f11c);
+f27c[i].f120=(int*)func_001E8A44(f27c[i].f11c*4);
+f27c[i].f12c=(int*)func_001E8A44(f27c[i].f11c*4);
+for(j=0;j<f27c[i].f11c;j++) {
 func_001ADCC0(buf,260,D_0027DCE8,j+1); p->func_00168550(buf,name,-1);
-for(k=0;k<f294;k++) if(!func_001EA426(name,f280[k].name)) { E->f120[j]=k; break; }
-func_001ADCC0(buf,260,D_0027DCD8,j+1); p->func_00168A10(buf,&E->f12c[j]);
-func_001ADCC0(buf,260,D_0027DCCC,j+1); p->func_00168C50(buf,0,&E->f130[j][0]);
-func_001ADCC0(buf,260,D_0027DCBC,j+1); p->func_00168C50(buf,0,&E->f16c[j][0]);
-func_001ADCC0(buf,260,D_0027DCAC,j+1); p->func_00168C50(buf,0,&E->f130[j][1]);
-func_001ADCC0(buf,260,D_0027DC9C,j+1); p->func_00168C50(buf,0,&E->f16c[j][1]);
-func_001ADCC0(buf,260,D_0027DC8C,j+1); p->func_00168C50(buf,0,&E->f130[j][2]);
-func_001ADCC0(buf,260,D_0027DC78,j+1); p->func_00168C50(buf,0,&E->f16c[j][2]);
-func_001ADCC0(buf,260,D_0027DC60,j+1); p->func_00168C50(buf,0,&E->f130[j][3]);
-func_001ADCC0(buf,260,D_0027DC48,j+1); p->func_00168C50(buf,0,&E->f16c[j][3]);
-func_001ADCC0(buf,260,D_0027DC30,j+1); p->func_00168C50(buf,0,&E->f130[j][4]);
-func_001ADCC0(buf,260,D_0027DC18,j+1); p->func_00168C50(buf,0,&E->f16c[j][4]);
-}E->f128=E->f120[0]; E->f124=0;
-#undef E
+for(k=0;k<f294;k++) if(!func_001EA426(name,f280[k].name)) { f27c[i].f120[j]=k; break; }
+func_001ADCC0(buf,260,D_0027DCD8,j+1); p->func_00168A10(buf,&f27c[i].f12c[j]);
+func_001ADCC0(buf,260,D_0027DCCC,j+1); p->func_00168C50(buf,0,&f27c[i].f130[j][0]);
+func_001ADCC0(buf,260,D_0027DCBC,j+1); p->func_00168C50(buf,0,&f27c[i].f16c[j][0]);
+func_001ADCC0(buf,260,D_0027DCAC,j+1); p->func_00168C50(buf,0,&f27c[i].f130[j][1]);
+func_001ADCC0(buf,260,D_0027DC9C,j+1); p->func_00168C50(buf,0,&f27c[i].f16c[j][1]);
+func_001ADCC0(buf,260,D_0027DC8C,j+1); p->func_00168C50(buf,0,&f27c[i].f130[j][2]);
+func_001ADCC0(buf,260,D_0027DC78,j+1); p->func_00168C50(buf,0,&f27c[i].f16c[j][2]);
+func_001ADCC0(buf,260,D_0027DC60,j+1); p->func_00168C50(buf,0,&f27c[i].f130[j][3]);
+func_001ADCC0(buf,260,D_0027DC48,j+1); p->func_00168C50(buf,0,&f27c[i].f16c[j][3]);
+func_001ADCC0(buf,260,D_0027DC30,j+1); p->func_00168C50(buf,0,&f27c[i].f130[j][4]);
+func_001ADCC0(buf,260,D_0027DC18,j+1); p->func_00168C50(buf,0,&f27c[i].f16c[j][4]);
+}f27c[i].f128=f27c[i].f120[0]; f27c[i].f124=0;
 }
 } else {
 char *selected=D_002A8490->f2e0->f2c0->func_0005C020(D_002A8490->f2e0->f2d8);
 p->func_00169710(D_0027DD44); p->func_00168A10(D_0027DD34,&f290);
-int *raw=(int*)func_001E8A44(0x1ac);
-if(raw) { *raw=1; f27c=(Entry_BCBB0*)(raw+1); f27c[0].f114=0; f27c[0].f118=0; f27c[0].f120=0; f27c[0].f12c=0; } else f27c=0;
+f27c=new Entry_BCBB0[1];
 for(i=0;i<f290;i++) {
 func_001ADCC0(buf,260,D_0027DD2C,i+1); p->func_00169710(buf);
 p->func_00168550(D_00276980,f27c[0].name,-1);
@@ -176,30 +172,27 @@ func_001ADCC0(buf,260,D_0027DC60,j+1); p->func_00168B90(buf,&f27c[0].f130[j][3])
 func_001ADCC0(buf,260,D_0027DC48,j+1); p->func_00168B90(buf,&f27c[0].f16c[j][3]);
 func_001ADCC0(buf,260,D_0027DC30,j+1); p->func_00168B90(buf,&f27c[0].f130[j][4]);
 func_001ADCC0(buf,260,D_0027DC18,j+1); p->func_00168B90(buf,&f27c[0].f16c[j][4]);
-}break;
+}f284=i; break;
 }
-f284=i;
 f28c=*(int*)(selected+0x5e4);
-Entry_BCBB0 *e=D_002A8490->f2e0->f324==1 ? f27c : &f27c[f284];
-e->f124=f28c; e=D_002A8490->f2e0->f324==1 ? f27c : &f27c[f284]; e->f128=e->f120[f288]; f290=1;
+if(D_002A8490->f2e0->f324==1) f27c->f124=f28c; else f27c[f284].f124=f28c;
+Entry_BCBB0 *e=D_002A8490->f2e0->f324==1 ? f27c : &f27c[f284]; e->f128 = f288[e->f120]; f290=1;
 }
 if(p) {p->func_001691E0();func_001E891B(p);}
 int count=0;
 for(i=0;i<f290;i++) if(!D_002A8490->f2e0->f2c0->func_0005C1D0(i)) count++;
 if(count==16) for(i=0;i<f290;i++) if(!f27c[i].f10c) D_002A8490->f2e0->f2c0->func_0005C1E0(i);
-for(i=0;i<f290;i++) { int slot; int zeros=0; switch(i) {case 0: slot=0; break; case 2: slot=1; break; case 4: slot=2; break; case 5: slot=3; break; case 7: slot=4; break; case 9: slot=5; break; case 10: slot=6; break; case 11: slot=7; break; case 13: slot=8; break; case 14: slot=9; break; default: continue;}
-for(j=0;j<f27c[i].f11c;j++) if(!*(int*)(D_002A8490->f2e0->f2c0->func_0005C020(slot)+0x62c+j*4)) zeros++;
+for(i=0;i<f290;i++) { int zeros=0; switch(i) {case 0: k=0; break; case 2: k=1; break; case 4: k=2; break; case 5: k=3; break; case 7: k=4; break; case 9: k=5; break; case 10: k=6; break; case 11: k=7; break; case 13: k=8; break; case 14: k=9; break; default: continue;}
+for(j=0;j<f27c[i].f11c;j++) if(!*(int*)(D_002A8490->f2e0->f2c0->func_0005C020(k)+0x62c+j*4)) zeros++;
 if(zeros==f27c[i].f11c) for(j=0;j<f27c[i].f11c;j++) {
-int flag=0; if(!f27c[i].f12c[j]) flag=1;
-*(int*)(D_002A8490->f2e0->f2c0->func_0005C020(slot)+0x62c+j*4)=flag;
+*(int*)(D_002A8490->f2e0->f2c0->func_0005C020(k)+0x62c+j*4)=!f27c[i].f12c[j];
 if(!f27c[i].f12c[j]) D_002A8490->f2e0->f2c0->func_0005C170(i,j);
 }
 }
-for(i=0;i<f290;i++) { int slot; int zeros=0; switch(i) {case 0: slot=0; break; case 2: slot=1; break; case 4: slot=2; break; case 5: slot=3; break; case 7: slot=4; break; case 9: slot=5; break; case 10: slot=6; break; case 11: slot=7; break; case 13: slot=8; break; case 14: slot=9; break; default: continue;}
-for(j=0;j<f27c[i].f110;j++) if(!*(int*)(D_002A8490->f2e0->f2c0->func_0005C020(slot)+0x638+j*4)) zeros++;
+for(i=0;i<f290;i++) { int zeros=0; switch(i) {case 0: k=0; break; case 2: k=1; break; case 4: k=2; break; case 5: k=3; break; case 7: k=4; break; case 9: k=5; break; case 10: k=6; break; case 11: k=7; break; case 13: k=8; break; case 14: k=9; break; default: continue;}
+for(j=0;j<f27c[i].f110;j++) if(!*(int*)(D_002A8490->f2e0->f2c0->func_0005C020(k)+0x638+j*4)) zeros++;
 if(zeros==f27c[i].f110) for(j=0;j<f27c[i].f110;j++) {
-int flag=0; if(!f27c[i].f118[j]) flag=1;
-*(int*)(D_002A8490->f2e0->f2c0->func_0005C020(slot)+0x638+j*4)=flag;
+*(int*)(D_002A8490->f2e0->f2c0->func_0005C020(k)+0x638+j*4)=!f27c[i].f118[j];
 if(!f27c[i].f118[j]) D_002A8490->f2e0->f2c0->func_0005C1B0(i,j);
 }
 }

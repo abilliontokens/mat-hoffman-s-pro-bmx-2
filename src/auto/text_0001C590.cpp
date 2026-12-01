@@ -8,6 +8,7 @@ struct S_0001C590_F {
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
+#include "asm_helpers.h"
 static __forceinline float clamp_ordered_1C870(float r, float c, float e)
 {
     if (e > c) {
@@ -440,7 +441,6 @@ struct C_0001C4C0 {
 };
 
 float func_0001C590(float x) {
-    int i = *(int *)&x & 0x7fffffff;
-    return *(float *)&i;
+ return AsmAbsF(x);
 }
 

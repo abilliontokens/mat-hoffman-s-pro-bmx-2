@@ -170,11 +170,11 @@ struct C_00086240_Item {
     C_00086240_Item *func_001D5E90();
     void func_001D5FA0(int parent, const char *name, int size, int flags);
     void SetPos(float a, float b) {
-        if (x != a || y != b) { x = a; y = b; flags |= 6; }
-    }
+          if (x != a || y != b) { x = a; y = b; flags |= 6; }
+      }
     void SetFont(int a) { if (font != a) { font = a; flags |= 6; } }
     void SetZ(float a) { if (z != a) { z = a; flags |= 4; } }
-    void SetAlpha(unsigned short a) { if (*(unsigned short *)pad4C != a) { flags |= 8; *(unsigned short *)pad4C = a; ((char *)&argb)[3] = (char)a; } }
+    void SetAlpha(unsigned short a) { if (*(unsigned short *)pad4C != a) { flags |= 8; *(unsigned short *)pad4C = a; ((char *)&argb)[3] = pad4C[0]; } }
     void SetArgb(unsigned int c) {
         if (argb != c) {
             flags |= 8;
@@ -225,33 +225,35 @@ struct C_00085BD0 {
 };
 
 C_00086240 *C_00086240::func_00085630(int a, int b) {
+ unsigned short i = 0;
+ {
  const char *name = D_00278690;
  C_00085630_Manager *manager = *(C_00085630_Manager **)((char *)D_002A8490 + 0x2ec);
  manager->func_0018C780(1, &name, 0);
+ }
  int *entry = (*(C_00085630_Manager **)((char *)D_002A8490 + 0x2ec))->func_0018C160(D_00278690);
  int parent = entry ? *entry : 0;
- int i = 0;
  *(int *)padC8 = a; fD0 = b;
  char buf[40];
- for (int y = 54; y < 406; y += 44) {
+ for (int k = 0, y = 54; y < 406; y += 44, ++k) {
   C_00086240_Item *p = (C_00086240_Item *)func_001E8A44(0x60);
-  a24[i] = p ? p->func_001D5E90() : 0;
-  a24[i]->func_001D5FA0(parent, D_00278690, 25, 0);
-  a24[i]->SetPos(30.0f, (float)(y-24));
-  a24[i]->SetFont(D_0028F5DC); a24[i]->SetZ(5.0f);
+  a24[k] = p ? p->func_001D5E90() : 0;
+  a24[k]->func_001D5FA0(parent, D_00278690, 25, 0);
+  a24[k]->SetPos(30.0f, (float)(y-24));
+  a24[k]->SetFont(D_0028F5DC); a24[k]->SetZ(5.0f);
   func_001ADCC0(buf,40,D_002796B0,*(int *)((char *)D_002A8490->f2E8->f4+0x1018),++i);
-  a24[i-1]->func_0005E840(buf); a24[i-1]->SetArgb(0xff8974f6);
+  a24[k]->func_0005E840(buf); a24[k]->SetArgb(0xff8974f6);
   p=(C_00086240_Item *)func_001E8A44(0x60);
-  a44[i-1]=p?p->func_001D5E90():0;
-  a44[i-1]->func_001D5FA0(parent,D_00278690,25,0);
-  a44[i-1]->SetPos(40.0f,(float)y); a44[i-1]->SetFont(D_0028F5DC);
-  a44[i-1]->SetZ(5.0f); a44[i-1]->SetArgb(0xff5eff5e);
+  a44[k]=p?p->func_001D5E90():0;
+  a44[k]->func_001D5FA0(parent,D_00278690,25,0);
+  a44[k]->SetPos(40.0f,(float)y); a44[k]->SetFont(D_0028F5DC);
+  a44[k]->SetZ(5.0f); a44[k]->SetArgb(0xff5eff5e);
   p=(C_00086240_Item *)func_001E8A44(0x60);
-  a64[i-1]=p?p->func_001D5E90():0;
-  a64[i-1]->func_001D5FA0(parent,D_00278690,25,0);
-  a64[i-1]->SetPos(40.0f,(float)y); a64[i-1]->SetFont(D_0028F5DC);
-  a64[i-1]->SetZ(6.0f); a64[i-1]->SetArgb(0xff606060); a64[i-1]->SetAlpha(128);
-  a64[i-1]->func_0005E840((char *)D_002A8490->f2E0+0x254);
+  a64[k]=p?p->func_001D5E90():0;
+  a64[k]->func_001D5FA0(parent,D_00278690,25,0);
+  a64[k]->SetPos(40.0f,(float)y); a64[k]->SetFont(D_0028F5DC);
+  a64[k]->SetZ(6.0f); a64[k]->SetArgb(0xff606060); a64[k]->SetAlpha(128);
+  a64[k]->func_0005E840((char *)D_002A8490->f2E0+0x254);
  }
  C_00086240_Item *p=(C_00086240_Item *)func_001E8A44(0x60);
  f94=p?p->func_001D5E90():0;

@@ -1,6 +1,7 @@
 /* 13 functions from 0x000590F0 to 0x0005A0E0, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+#include "string.h"
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -32,6 +33,10 @@ struct S_00059290_Item {
     S_00059290_Item2 *f58;
     char pad5c[0x1a4 - 0x5c];
     S_00059290_Item3 *f1a4;
+    __forceinline int GetTarget() const {
+        if (f4 == 2) return f58->f22c;
+        return f1a4->f288;
+    }
 };
 struct S_00059290_List { char pad0[0x24]; int count; S_00059290_Item **items; };
 struct S_00059290_Mgr { char pad0[0x2c]; S_00059290_List *f2c; };
@@ -56,6 +61,11 @@ struct C_00059290 {
     float f184, f188, f18c, f190, f194;
     char pad198[0x1dc - 0x198];
     int f1dc, f1e0;
+    __forceinline void SetTarget(S_00059290_Item *it) {
+        if (it->f4 == 2) f10 = it->f58->f22c;
+        else f10 = it->f1a4->f288;
+    }
+    int func_000590F0(int a);
     void func_00059290(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, float a8, float a9, float a10);
 };
 
@@ -440,134 +450,155 @@ int Screen_000597B0::func_000590F0(int a)
 
 void C_00059290::func_00059290(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, float a8, float a9, float a10)
 {
-    C_00059290 * volatile self = this;
-    volatile float scratch[2];
-    int bits;
-    register C_00059290 *p;
-    float old, t;
-
-    if (*(volatile int *)&f58 <= 0) {
-        if (D_002A8490->f8->v5(0x2e, 0, 0xc, 0) == 0) goto setup;
-        p = self;
-        func_000590F0(p->f50);
-        p = self;
-        if (p->f58 > 0) goto dec;
-        if (D_002A8490->f8->v5(0x1e, 0, 0xc, 0) == 0) goto dec;
-setup:
-        p = self;
-        *(volatile int *)&p->f58 = 0x14;
+  float old;
+  float t;
+  if (f58 <= 0 && D_002A8490->f8->v5(0x2e, 0, 0xc, 0) != 0)
+    func_000590F0(f50);
+  if (f58 <= 0 && D_002A8490->f8->v5(0x1e, 0, 0xc, 0) != 0)
+  {
+    f58 = 0x14;
+    {
+      S_00059290_List *list = D_002B9120->f484->f2c;
+      if (f54 < list->count)
+      {
+        S_00059290_Item *it = list->items[f54];
+        if (it->f4 == 2)
         {
-            S_00059290_List *list = D_002B9120->f484->f2c;
-            p = self;
-            if (p->f54 < list->count) {
-                S_00059290_Item *it = list->items[p->f54];
-                if (it->f4 == 2)
-                    p->f10 = it->f58->f22c;
-                else
-                    p->f10 = it->f1a4->f288;
-                p = self;
-                p->f0c = 0;
-                p = self;
-                *(volatile float *)&p->f64 = 102.66619873046875f;
-                p = self;
-                *(volatile float *)&p->f68 = 3.0f;
-                p = self;
-                p->f54++;
-            } else {
-                p = self;
-                p->f54 = 0;
-                t = *(volatile float *)&p->f4->f1ec->f3c * D_00277D04;
-                p->f0c = p->f4->f1e0;
-                p = self;
-                p->f10 = 0;
-                p = self;
-                p->f64 = t;
-                p = self;
-                p->f68 = 3.0f;
-            }
+          memcpy(&f10, &it->f58->f22c, sizeof(f10));
         }
-        goto after;
-    }
-dec:
-    p = self;
-    p->f58--;
-after:
-    p = self;
-    if (D_002A8490->f8->v4(0x22, 2, 0x3f, p->f4->f1218 - 1) != 0) {
-        p = self;
-        if (p->f1e0 != 0) {
-            p->f1dc = (p->f1dc == 0);
-            p = self;
-            p->f1e0 = 0;
-        } else {
-            p->f1e0 = 1;
+        else
+        {
+          memcpy(&f10, &it->f1a4->f288, sizeof(f10));
         }
+          f0c = 0;
+          f64 = 102.66619873046875f;
+          f68 = 3.0f;
+          f54++;
+      }
+      else
+      {
+        f54 = 0;
+          t = f4->f1ec->f3c * 1.46666002f;
+        f0c = f4->f1e0;
+          f10 = 0;
+          f64 = t;
+          f68 = 3.0f;
+      }
     }
-    p = self;
-    old = p->f184;
-    p->f184 = p->f4->f964 * p->f15c;
-    p = self;
-    p->f184 = (p->f184 - old) * p->f188 + p->f184;
-    scratch[0] = a8; bits = *(volatile int *)&scratch[0]; bits &= 0x7fffffff; *(volatile int *)&scratch[1] = bits;
-    if (scratch[1] > D_002755E8) {
-        p = self;
-        *(volatile float *)&p->f18c = p->f18c - a8 * p->f194 * a10;
-        p = self;
-        if (p->f18c > D_002756D0)
-            p->f18c = p->f18c - D_002756B8;
-        else if (p->f18c < D_002756E8)
-            p->f18c = *(volatile float *)&p->f18c + D_002756B8;
+  }
+  else
+    f58--;
+
+
+  if (D_002A8490->f8->v4(0x22, 2, 0x3f, f4->f1218 - 1) != 0) {
+    if (f1e0 != 0) {
+      f1dc = f1dc == 0;
+      f1e0 = 0;
     }
-    p = self;
-    if (p->f1dc == 0 && a8 < D_002755E8 && a8 > D_00277FBC) {
-        if (p->f18c > D_00275544) {
-            if (p->f18c <= D_002756D0) {
-                p->f18c = p->f18c - a10 * p->f194 * 2.0f;
-                p = self;
-                if (p->f18c < D_00275544)
-                    p->f18c = 0.0f;
-            } else {
-                if (p->f18c < D_002756B8)
-                    p->f18c = p->f18c - D_002756B8;
-                else
-                    p->f18c = 0.0f;
-            }
-        } else if (p->f18c < D_00275544) {
-            if (p->f18c >= D_002756E8) {
-                p->f18c = p->f18c + a10 * p->f194 * 2.0f;
-                p = self;
-                if (p->f18c > D_00275544) p->f18c = 0.0f;
-            } else if (p->f18c > D_00277FB4) {
-                p->f18c = *(volatile float *)&p->f18c + D_002756B8;
-            } else p->f18c = 0.0f;
+  } else {
+    f1e0 = 1;
+  }
+  old = f184;
+  f184 = f4->f964 * f15c;
+  f184 += (f184 - old) * f188;
+  if (AsmAbsF(a8) > D_002755E8)
+  {
+    f18c = f18c - ((a8 * f194) * a10);
+    if (f18c > D_002756D0)
+    {
+      f18c = f18c - 6.28318548f;
+    }
+    else
+      if (f18c < D_002756E8)
+    {
+      f18c = f18c + 6.28318548f;
+    }
+  }
+  if (((f1dc == 0) && (a8 < D_002755E8)) && (a8 > D_00277FBC))
+  {
+    if (f18c > D_00275544)
+    {
+      if (f18c <= D_002756D0)
+      {
+        f18c = f18c - ((a10 * f194) * 2.0f);
+          if (f18c < D_00275544)
+        {
+          f18c = 0.0f;
         }
+      }
+      else
+        if (f18c < 6.28318548f)
+      {
+        f18c = f18c - 6.28318548f;
+      }
+      else
+      {
+        f18c = 0.0f;
+      }
     }
-    scratch[1] = a9; bits = *(volatile int *)&scratch[1]; bits &= 0x7fffffff; *(volatile int *)&scratch[0] = bits;
-    if (scratch[0] > D_002755E8) {
-        p = self;
-        *(volatile float *)&p->f190 = a9 * p->f194 * a10 + p->f190;
-        p = self;
-        t = p->f190 + p->f14c + D_002756DC;
-        if (t > D_00277FB8) t = D_00277FB8;
-        else if (!(t < D_00277FB0)) goto pitch_done;
-        else t = D_00277FB0;
-        p->f190 = t - p->f14c - D_002756DC;
-    }
-pitch_done:
-    p = self;
-    if (p->f1dc == 0 && a9 < D_002755E8 && a9 > D_00277FBC) {
-        if (p->f190 > D_00275544) {
-            p->f190 = p->f190 - a10 * p->f194 * 2.0f;
-            p = self;
-            if (p->f190 < D_00275544)
-                p->f190 = 0.0f;
-        } else if (p->f190 < D_00275544) {
-            p->f190 = p->f190 + a10 * p->f194 * 2.0f;
-            p = self;
-            if (p->f190 > D_00275544)
-                p->f190 = 0.0f;
+    else
+      if (f18c < D_00275544)
+    {
+      if (f18c >= D_002756E8)
+      {
+        f18c = f18c + ((a10 * f194) * 2.0f);
+          if (f18c > D_00275544)
+        {
+          f18c = 0.0f;
         }
+      }
+      else
+        if (f18c > D_00277FB4)
+      {
+        f18c = f18c + 6.28318548f;
+      }
+      else
+      {
+        f18c = 0.0f;
+      }
     }
+  }
+  if (AsmAbsF(a9) > D_002755E8)
+  {
+    f190 = ((a9 * f194) * a10) + f190;
+    t = (f190 + f14c) + D_002756DC;
+    if (t > D_00277FB8)
+    {
+      t = D_00277FB8;
+    }
+    else
+      if (!(t < D_00277FB0))
+    {
+      goto pitch_done;
+    }
+    else
+    {
+      t = D_00277FB0;
+    }
+    f190 = (t - f14c) - D_002756DC;
+  }
+  pitch_done:
+
+  if (((f1dc == 0) && (a9 < D_002755E8)) && (a9 > D_00277FBC))
+  {
+    if (f190 > D_00275544)
+    {
+      f190 = f190 - ((a10 * f194) * 2.0f);
+      if (f190 < D_00275544)
+      {
+        f190 = 0.0f;
+      }
+    }
+    else
+      if (f190 < D_00275544)
+    {
+      f190 = f190 + ((a10 * f194) * 2.0f);
+      if (f190 > D_00275544)
+      {
+        f190 = 0.0f;
+      }
+    }
+  }
 }
 
 void __stdcall func_000597A0(int a0, int a1) {
@@ -820,9 +851,9 @@ void BmxGame::func_0005A020(void)
         r.w = 640;
         r.h = 448;
         D_002EFDB8->v12(&r);
+        func_00059CC0();
+        D_002A8490->f14->func_001577A0(D_002A8490->f2F0, -1);
     }
-    func_00059CC0();
-    D_002A8490->f14->func_001577A0(D_002A8490->f2F0, -1);
     func_00157420();
 }
 

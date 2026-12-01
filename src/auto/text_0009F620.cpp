@@ -1,6 +1,7 @@
 /* 12 functions from 0x0009F620 to 0x000A0260, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+#include <string.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
 static __forceinline float Max(float a, float b) {
@@ -185,9 +186,11 @@ struct V4_0009FB00 {
     V4_0009FB00 operator+(const V4_0009FB00 &o) const { return V4_0009FB00(x + o.x, y + o.y, z + o.z); }
     V4_0009FB00 operator-(const V4_0009FB00 &o) const { return V4_0009FB00(x - o.x, y - o.y, z - o.z); }
     V4_0009FB00 operator*(float s) const { return V4_0009FB00(x * s, y * s, z * s); }
-    __forceinline float Length() const { return _mm_sqrt_ss(_mm_set_ss(x * x + y * y + z * z)).m128_f32[0]; }
+    __forceinline float Length() const { return AsmSqrtF(x * x + y * y + z * z); }
 };
-void func_0009F5B0(V4_0009FB00 *, V4_0009FB00 *);
+/* out = in / |in|. A static inline holding __asm: the compiler doesn't inline it, so this file has its own
+ * out-of-line copy (0x0009F5B0, just before func_0009F620), and calls to it bind both arguments first. */
+static inline void func_0009F5B0(V4_0009FB00 *out, V4_0009FB00 *in) { AsmVec3Normalize((float *)out, (const float *)in); }
 struct Obj_0009FB00 {
     void func_001A4AE0(V4_0009FB00 *a0, int a1);
     void func_0014AC30(V4_0009FB00 *a0, int a1);
@@ -322,37 +325,24 @@ void C_0009FAD0::func_0009FAD0(int a0, int a1, float a2)
 
 int C_0009FB00::func_0009FB00(V4_0009FB00 a0, V4_0009FB00 a1, V4_0009FB00 a2, V4_0009FB00 a3, int a4)
 {
-    C_0009FB00 * volatile self = this;
-    C_0009FB00 *p;
     V4_0009FB00 v[2];
     V4_0009FB00 d;
     v[0] = a1;
-    p = self;
-    v[1] = p->v58;
-    p->unkB8 = 0;
-    p = self;
-    p->unk10->func_001A4AE0(&p->v58, 0);
-    p = self;
-    p->unk10->func_00133ED0();
-    p = self;
-    p->unk14->func_0014AC30(v, 0);
-    p = self;
-    p->unk14->func_00133ED0();
-    p = self;
-    p->unk14->func_00133F10(0);
-    p = self;
-    if (p->unkB8 == 0)
-        p->unk10->func_00133F10(0);
-    p = self;
-    if (p->unkB8 != 0) {
-        p->v58 = p->vBC + p->vCC * p->unkB4;
-        p = self;
-        d = a1 - p->v58;
-        float len = d.Length();
-        func_0009F5B0(&d, &d);
-        p = self;
-        p->v58 = a1 - p->v68 * len;
-    }
+    v[1] = v58;
+    unkB8 = 0;
+    unk10->func_001A4AE0(&v58, 0);
+    unk10->func_00133ED0();
+    unk14->func_0014AC30(v, 0);
+    unk14->func_00133ED0();
+    unk14->func_00133F10(0);
+    if (unkB8 == 0)
+        unk10->func_00133F10(0);
+    if (unkB8 != 0)
+        v58 = vBC + vCC * unkB4;
+    d = a1 - v58;
+    float len = d.Length();
+    func_0009F5B0(&d, &d);
+    v58 = a1 - v68 * len;
     return 1;
 }
 

@@ -85,8 +85,8 @@ struct C_0012B330 {
 
 extern float D_00275544;
 extern int *D_002EFDB8;
-extern float D_00284038;
-extern float D_0028403C;
+extern const float D_00284038;
+extern const float D_0028403C;
 
 void func_0012A380(void *dst, int param);
 extern int *D_002EFDB8;
@@ -117,7 +117,10 @@ struct C_0012AB70R {
     S_0012AB70Vec *f190p(void) { return &f190; }
 };
 
-void func_0012A380(S_0012AB70Vec *dst, const S_0012AB70Vec *src);
+static inline void func_0012A380(S_0012AB70Vec *dst, const S_0012AB70Vec *src)
+{
+    AsmVec3Normalize((float *)dst, (const float *)src);
+}
 static inline void Vec_AssignFrom(S_0012AB70Vec *src, S_0012AB70Vec *dst)
 {
     func_0012A380(dst, src);
@@ -458,15 +461,16 @@ void C_0012AAB0::func_0012AAB0(float param)
     f210 = D_002EFDB8[4] + 1;
 }
 
-static __forceinline float GetLoBound_0012AAE0() { return D_0028403C; }
-
+#pragma optimize("a", on)
 void C_0012AAE0::func_0012AAE0(float param1, float param2)
 {
-    f1fc = AsmMaxF(D_00284038, param1);
-    f200 = AsmMinF(D_0028403C, param2);
+    float maximum = AsmMaxF(D_00284038, param1);
+    int minimum = *(const int *)&D_0028403C;
+    f1fc = maximum;
+    f200 = AsmMinF(*(float *)&minimum, param2);
     ((C_0012AAE0_VCall *)this)->v29(f1fc, f200);
 }
-
+#pragma optimize("", on)
 void func_0012A380(S_0012AB70Vec *dst, const S_0012AB70Vec *src);
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
@@ -476,10 +480,10 @@ void C_0012AB70R::func_0012AB70(S_0012AB70Vec *param1, S_0012AB70Vec *param2, S_
         f170 = *param1;
     }
     if (param2 != 0) {
-        func_0012A380(f180p(), param2);
+        func_0012A380(&f180, param2);
     }
     if (param3 != 0) {
-        func_0012A380(f190p(), param3);
+        func_0012A380(&f190, param3);
     }
     if (param4 != 0) {
         f1d4 = *param4;

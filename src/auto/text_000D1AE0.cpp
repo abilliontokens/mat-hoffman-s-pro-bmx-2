@@ -289,79 +289,60 @@ inline int C_000D2300::Value(int i)
 
 void C_000D2080::func_000D1AE0(void)
 {
-    C_000D2080 * volatile self = this;
     char buf[0x104];
-    S_000D2080_Mgr *mgr = this->f124;
-    int off1;
-    int poff1;
-    int off2;
-    int poff2;
+    S_000D2080_Mgr *mgr = f124;
+    int i;
     int j;
-    volatile int tmp[3];
 
-    *(S_000D1AE0_Str12 *)this->extraNames[0] = D_0027EE00;
-    *(S_000D1AE0_Str11 *)self->extraNames[1] = D_0027EDF4;
-    *(S_000D1AE0_Str14 *)self->extraNames[2] = D_0027EDE4;
-    *(S_000D1AE0_Str12 *)self->extraNames[3] = D_0027EDD8;
-    *(S_000D1AE0_Str14 *)self->extraNames[4] = D_0027EDC8;
-    *(S_000D1AE0_Str12 *)self->extraNames[5] = D_0027EDBC;
-    *(S_000D1AE0_Str10 *)self->extraNames[6] = D_0027EDB0;
-    *(S_000D1AE0_Str10 *)self->extraNames[7] = D_0027EDA4;
-    poff1 = 0x2070;
-    for (off1 = 0xe9c; off1 < 0x16bc; off1 += 0x104) {
+    strcpy(extraNames[0], "ui_oklahoma");
+    strcpy(extraNames[1], "ui_chicago");
+    strcpy(extraNames[2], "ui_losangeles");
+    strcpy(extraNames[3], "ui_lasvegas");
+    strcpy(extraNames[4], "ui_neworleans");
+    strcpy(extraNames[5], "ui_portland");
+    strcpy(extraNames[6], "ui_boston");
+    strcpy(extraNames[7], "ui_hawaii");
+    for (i = 0; i < 8; i++) {
         for (j = 0; j < (*mgr->f150->f3A8)->count; j++) {
             S_000D2080_Entry *e = (*mgr->f150->f3A8)->items[j];
             if (e != 0 && e->f4 == 1 && e->f8 != 0) {
-                tmp[0] = strlen(e->f8->name);
-                tmp[2] = 0x103;
-                int a = tmp[2];
-                int b = tmp[0];
-                tmp[1] = a > b ? b : a;
-                int n = tmp[1];
-                func_001E8920(buf, (*(S_000D2080_Item * volatile *)&e->f8)->name, n);
+                int len = strlen(e->f8->name);
+                int n;
+                int lim = 0x103;
+                n = AsmMinI(lim, len);
+                func_001E8920(buf, e->f8->name, n);
                 buf[n] = 0;
                 char *dot = func_001E8AC0(buf, '.');
-                if (dot != 0) {
-                    memset(dot, 0, strlen(dot));
-                }
-                if (func_001EA426(buf, off1 + (char *)self) == 0) {
-                    *(S_000D2080_Item **)(poff1 + (char *)self) = e->f8;
-                }
+                if (dot != 0) memset(dot, 0, strlen(dot));
+                if (func_001EA426(buf, extraNames[i]) == 0)
+                    extraPtrs[i] = e->f8;
             }
         }
-        poff1 += 4;
     }
-    *(S_000D1AE0_Str17 *)self->extraNames[8] = D_0027ED90;
-    *(S_000D1AE0_Str16 *)self->extraNames[9] = D_0027ED80;
-    *(S_000D1AE0_Str19 *)self->extraNames[10] = D_0027ED6C;
-    *(S_000D1AE0_Str17 *)self->extraNames[11] = D_0027ED58;
-    *(S_000D1AE0_Str19 *)self->extraNames[12] = D_0027ED44;
-    *(S_000D1AE0_Str17 *)self->extraNames[13] = D_0027ED30;
-    *(S_000D1AE0_Str15 *)self->extraNames[14] = D_0027ED20;
-    *(S_000D1AE0_Str15 *)self->extraNames[15] = D_0027ED10;
-    poff2 = 0x2090;
-    for (off2 = 0x16bc; off2 < 0x1edc; off2 += 0x104) {
+    strcpy(extraNames[8], "ui_oklahoma_glow");
+    strcpy(extraNames[9], "ui_chicago_glow");
+    strcpy(extraNames[10], "ui_losangeles_glow");
+    strcpy(extraNames[11], "ui_lasvegas_glow");
+    strcpy(extraNames[12], "ui_neworleans_glow");
+    strcpy(extraNames[13], "ui_portland_glow");
+    strcpy(extraNames[14], "ui_boston_glow");
+    strcpy(extraNames[15], "ui_hawaii_glow");
+    for (i = 8; i < 16; i++) {
         for (j = 0; j < (*mgr->f150->f3A8)->count; j++) {
             S_000D2080_Entry *e = (*mgr->f150->f3A8)->items[j];
             if (e != 0 && e->f4 == 1 && e->f8 != 0) {
-                tmp[0] = strlen(e->f8->name);
-                tmp[2] = 0x103;
-                int a = tmp[2];
-                int b = tmp[0];
-                tmp[1] = a > b ? b : a;
-                int n = tmp[1];
-                func_001E8920(buf, (*(S_000D2080_Item * volatile *)&e->f8)->name, n);
+                int len = strlen(e->f8->name);
+                int n;
+                int lim = 0x103;
+                n = AsmMinI(lim, len);
+                func_001E8920(buf, e->f8->name, n);
                 buf[n] = 0;
                 char *dot = func_001E8AC0(buf, '.');
-                if (dot != 0) {
-                    memset(dot, 0, strlen(dot));
-                }
-                if (func_001EA426(buf, off2 + (char *)self) == 0) {
-                    *(S_000D2080_Item **)(poff2 + (char *)self) = e->f8;
-                }
+                if (dot != 0) memset(dot, 0, strlen(dot));
+                if (func_001EA426(buf, extraNames[i]) == 0)
+                    extraPtrs[i] = e->f8;
             }
         }
-        poff2 += 4;
     }
 }
 

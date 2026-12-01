@@ -5,6 +5,8 @@
 extern float D_002755E8, D_002B9034, D_00278C58, D_00278C48, D_00278500, D_002782A8;
 extern double D_00278C50;
 
+struct KeyboardModeState { int f0; int mode; char pad8[0x324-8]; int reset; };
+
 struct KB_Obj {
     char *func_001B17F0();
     void func_001B17D0(char *s);
@@ -187,6 +189,14 @@ struct BmxMusicMenu {
 extern int D_0027850C;
 extern int D_00278C64;
 extern char* D_002A8490;
+static __forceinline char *KeyboardResetMode()
+{
+    ((KB_Obj *)*(int *)(*(char **)(D_002A8490 + 0x2E0) + 0x2FC))->func_00094960(0);
+    ((KB_VT *)*(int *)(*(int *)(*(char **)(D_002A8490 + 0x2A4) + 0x64) + 0x4C0))->v31(0, 1);
+    ((KB_VT *)*(int *)(*(char **)(D_002A8490 + 0x2E0) + 0x2FC))->v18(0);
+    *(int *)(*(char **)(D_002A8490 + 0x2A4) + 0x154) = 1;
+    return *(char **)(D_002A8490 + 0x2E0);
+}
 
 int C_000707D0::func_000707D0(float dt)
 {
@@ -198,9 +208,11 @@ int C_000707D0::func_000707D0(float dt)
         f68 = 0.0f;
         f6C = (f6C == 0);
     }
-    D_002B9034 += dt;
+    float repeatTime = D_002B9034 + dt;
+    int repeating = f11C;
+    D_002B9034 = repeatTime;
     f110 += dt;
-    if(f11C || f118) {
+    if(repeating || f118) {
         KB_VT *o=(KB_VT *)*(char **)(D_002A8490+8);
         if(o->v4(2,2,0x3F,0)) {
             if(f114>=D_00278C58 && D_002B9034>=D_00278C50) {
@@ -236,14 +248,10 @@ after118:
     if (f104 != 0) {
         f104 = 0;
         fC0 = 0;
-        ((KB_Obj *)*(int *)(*(char **)(D_002A8490 + 0x2E0) + 0x2FC))->func_00094960(0);
-        ((KB_VT *)*(int *)(*(int *)(*(char **)(D_002A8490 + 0x2A4) + 0x64) + 0x4C0))->v31(0, 1);
-        ((KB_VT *)*(int *)(*(char **)(D_002A8490 + 0x2E0) + 0x2FC))->v18(0);
-        *(int *)(*(char **)(D_002A8490 + 0x2A4) + 0x154) = 1;
-        g2e0 = *(char **)(D_002A8490 + 0x2E0);
+        g2e0 = KeyboardResetMode();
         *(int *)(g2e0 + 0x324) = (*(int *)(g2e0 + 4) == 0);
         ((KB_Obj *)*(int *)(D_002A8490 + 0x2F0))->func_0001EDC0(4);
-        return func_0005EA10(dt);
+        goto tail;
     }
     {
         char *s = fD0->func_001B17F0();
@@ -298,7 +306,7 @@ after118:
             *(int *)(*(char **)(D_002A8490 + 0x2A4) + 0x154) = 1;
             g2e0 = *(char **)(D_002A8490 + 0x2E0);
             *(int *)(g2e0 + 0x324) = (*(int *)(g2e0 + 4) == 0);
-            ((KB_Obj *)*(int *)(*(char **)(D_002A8490 + 0x2F0)))->func_0001EDC0(4);
+            ((KB_Obj *)*(int *)(D_002A8490 + 0x2F0))->func_0001EDC0(4);
             return 1;
         }
         break;
@@ -311,7 +319,7 @@ after118:
             *(int *)(*(char **)(D_002A8490 + 0x2A4) + 0x154) = 1;
             g2e0 = *(char **)(D_002A8490 + 0x2E0);
             *(int *)(g2e0 + 0x324) = (*(int *)(g2e0 + 4) == 0);
-            ((KB_Obj *)*(int *)(*(char **)(D_002A8490 + 0x2F0)))->func_0001EDC0(4);
+            ((KB_Obj *)*(int *)(D_002A8490 + 0x2F0))->func_0001EDC0(4);
             return 1;
         }
         if (fFC != 3) {

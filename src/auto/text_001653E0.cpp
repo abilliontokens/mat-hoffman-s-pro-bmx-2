@@ -12,6 +12,7 @@ void func_001641B0(void *a, void *b);
 
 struct Vec4_165EF0 {
     f32 x, y, z, w;
+    __forceinline void Init() { z=0.0f; y=0.0f; x=0.0f; w=1.0f; }
     __forceinline Vec4_165EF0 operator-(const Vec4_165EF0 &b) const { Vec4_165EF0 r; r.x=x-b.x; r.y=y-b.y; r.z=z-b.z; r.w=1.0f; return r; }
     Vec4_165EF0 operator*(float s) const { Vec4_165EF0 r; r.x=x*s; r.y=y*s; r.z=z*s; r.w=1.0f; return r; }
     Vec4_165EF0 operator+(const Vec4_165EF0 &b) const { Vec4_165EF0 r; r.x=x+b.x; r.y=y+b.y; r.z=z+b.z; r.w=1.0f; return r; }
@@ -207,18 +208,19 @@ static __forceinline int min_165F70_volatile(const volatile int &a, const volati
 /* axis mirror used by func_00165A20: flip one of y/z/w by mode, then negate all three */
 static __forceinline void mirror_165A20(Vec4_165EF0 *v, int mode)
 {
-    float z = v->z;
-    float w = v->w;
-    float t = v->y;
+    Vec4_165EF0 temp;
+    temp.x = v->y;
+    double z = v->z;
+    double w = v->w;
 
     if (mode == 0) {
-        t = -t;
+        temp.x = -temp.x;
     } else if (mode == 1) {
         z = -z;
     } else if (mode == 2) {
         w = -w;
     }
-    v->y = -t;
+    v->y = -temp.x;
     v->z = -z;
     v->w = -w;
 }
@@ -258,60 +260,62 @@ struct C_00165980 {
     void func_00165980(int **out, int value);
 };
 
+#pragma optimize("a", on)
 void C1653::func_001653E0(Set1653 *a, Set1653 *b, Set1653 *c, Set1653 *d, float s, float blend1, float blend2, int flag, float t2)
 {
     float t;
     int i;
     int idx;
+    Vec4_165EF0 p;
     f18 = 0;
     t = s * a->f38;
     for (i = 0; i < a->f20; i++) {
-        Vec4_165EF0 v[4];
-        a->f18[i]->get(t, (float *)&v[0]);
-        b->f18[i]->get(t, (float *)&v[1]);
-        func_0015C7D0((float *)&v[1], (float *)&v[0], (float *)&v[1], blend1);
-        c->f18[i]->get(t, (float *)&v[2]);
-        d->f18[i]->get(t, (float *)&v[3]);
-        func_0015C7D0((float *)&v[3], (float *)&v[2], (float *)&v[3], blend2);
-        func_0015C7D0((float *)&v[3], (float *)&v[1], (float *)&v[1], blend1);
+        Vec4_165EF0 q, v, ab, cd;
+        a->f18[i]->get(t, (float *)&p);
+        b->f18[i]->get(t, (float *)&q);
+        func_0015C7D0((float *)&q, (float *)&p, (float *)&ab, blend1);
+        c->f18[i]->get(t, (float *)&p);
+        d->f18[i]->get(t, (float *)&q);
+        func_0015C7D0((float *)&q, (float *)&p, (float *)&cd, blend1);
+        func_0015C7D0((float *)&cd, (float *)&ab, (float *)&v, blend2);
         if (flag) {
-            mirror_165A20(&v[1], fc);
-            idx = f1F0[a->f18[i]->f4];
+            mirror_165A20(&v, fc);
+            idx = f1F0[a->f14[i]->f4];
         } else {
             idx = a->f18[i]->f4;
         }
         if (t2 > D_00275544 && f200) {
-            v[0] = ((Vec4_165EF0 *)f200)[idx];
-            func_0015C7D0((float *)&v[1], (float *)&v[0], (float *)&v[1], t2);
+            p = ((Vec4_165EF0 *)f200)[idx];
+            func_0015C7D0((float *)&v, (float *)&p, (float *)&v, t2);
         }
-        f1EC[idx].f34->func_00199300((void *)&v[1]);
+        f1EC[idx].f34->func_00199300((void *)&v);
     }
     for (i = 0; i < a->f1c; i++) {
-        Vec4_165EF0 v[3];
-        v[0].x = v[0].y = v[0].z = 0.0f; v[0].w = 1.0f;
-        v[1].x = v[1].y = v[1].z = 0.0f; v[1].w = 1.0f;
-        v[2].x = v[2].y = v[2].z = 0.0f; v[2].w = 1.0f;
-        a->f14[i]->get2(t, (float *)&v[0]);
-        b->f14[i]->get2(t, (float *)&v[1]);
-        v[0] = v[1] - (v[1] - v[0]) * blend1;
-        c->f14[i]->get2(t, (float *)&v[2]);
-        v[0] = v[2] - (v[2] - v[0]) * blend2;
-        d->f14[i]->get2(t, (float *)&v[2]);
-        v[0] = v[2] - (v[2] - v[0]) * blend1;
+        Vec4_165EF0 q, v;
+        p.x = p.y = p.z = 0.0f; p.w = 1.0f;
+        q.x = q.y = q.z = 0.0f; q.w = 1.0f;
+        v.x = v.y = v.z = 0.0f; v.w = 1.0f;
+        a->f14[i]->get2(t, (float *)&q);
+        b->f14[i]->get2(t, (float *)&v);
+        Vec4_165EF0 ab = v - (v - q) * blend1;
+        c->f14[i]->get2(t, (float *)&q);
+        d->f14[i]->get2(t, (float *)&v);
+        Vec4_165EF0 cd = v - (v - q) * blend1;
+        p = cd - (cd - ab) * blend2;
         if (flag) {
-            func_001640D0(f4, f1EC[f1F0[a->f14[i]->f4]].f34->f170, (void *)fc, &v[0]);
+            func_001640D0(f4, f1EC[f1F0[a->f14[i]->f4]].f34->f170, (void *)fc, &p);
             idx = f1F0[a->f14[i]->f4];
         } else {
             idx = a->f14[i]->f4;
         }
         if (t2 > D_00275544 && f204) {
-            v[1] = ((Vec4_165EF0 *)f204)[idx];
-            v[0] = v[0] + (v[1] - v[0]) * t2;
+            v = ((Vec4_165EF0 *)f204)[idx];
+            p = p + (v - p) * t2;
         }
-        f1EC[idx].f34->func_00199650((void *)&v[0]);
+        f1EC[idx].f34->func_00199650((void *)&p);
     }
 }
-
+#pragma optimize("", on)
 void C_00165980::func_00165980(int **out, int value)
 {
     int i;
@@ -453,42 +457,37 @@ void C_00165F70::func_00165F70(void)
     int idx;
     char *p;
     char *tok;
-
-    if (this->f1FC == 0) {
-        int l = strlen(this->f190);
-        int m = 0xff;
-        int n = AsmMinI(m, l);
+    int n;
+    if (*(volatile int *)&this->f1FC == 0) {
+        int len = strlen(this->f190);
+        int maxLen = 0xff;
+        n = AsmMinI(maxLen, len);
         func_001E8920(buf, this->f190, n);
         buf[n] = 0;
         strcat(buf, this->f98);
         id = D_002BEAAC->func_0013C9F0(buf, &D_00276274);
         if (id == -1) return;
-        {
-            while (D_002BEAAC->func_0013C6E0(id, buf, 0xFF)) {
-                func_001EA1EE(buf);
-                idx = func_00164650(func_001E95A4(buf, D_00287E50));
-                if (idx != 0xff) {
-                    tok = func_001E95A4(0, D_00287E48);
-                    int l2 = strlen(tok);
-                    int m2 = 0x31;
-                    int n2 = AsmMinI(m2, l2);
-                    func_001E8920(this->f1EC[idx].name, tok, n2);
-                    C_00165F70_Elem *entry = &this->f1EC[idx];
-                    entry->name[n2] = 0;
-                    entry = &this->f1EC[idx];
-                    entry->f38 = 0;
-                    entry = &this->f1EC[idx];
-                    entry->f3C = 1;
-                    p = func_001E95A4(0, D_00287E40);
-                    if (p) {
-                        func_001EA1EE(p);
-                        if (*p == 'T')
-                            this->f1EC[idx].f38 = 1;
-                    }
+        while (D_002BEAAC->func_0013C6E0(id, buf, 0xff)) {
+            func_001EA1EE(buf);
+            idx = this->func_00164650(func_001E95A4(buf, D_00287E50));
+            if (idx != 0xff) {
+                tok = func_001E95A4(0, D_00287E48);
+                int len2 = strlen(tok);
+                int maxLen2 = 0x31;
+                n = AsmMinI(maxLen2, len2);
+                func_001E8920(this->f1EC[idx].name, tok, n);
+                this->f1EC[idx].name[n] = 0;
+                this->f1EC[idx].f38 = 0;
+                this->f1EC[idx].f3C = 1;
+                p = func_001E95A4(0, D_00287E40);
+                if (p) {
+                    func_001EA1EE(p);
+                    if (*p == 'T')
+                        this->f1EC[idx].f38 = 1;
                 }
             }
-            D_002BEAAC->func_0013C110(id);
         }
+        D_002BEAAC->func_0013C110(id);
         this->f1FC = 1;
     }
 }

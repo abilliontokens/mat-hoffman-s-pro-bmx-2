@@ -154,6 +154,7 @@ struct C_001CA1C0 {
 };
 
 struct V16_001C9B10 { int a, b, c, d; };
+
 struct C_001C9B10_Tex {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
@@ -329,8 +330,8 @@ C_001C9920 *C_001C9920::func_001C9B10(int a, int b, int c, int d, int e, int f, 
     char save[0x104];
     float va[4];
     float vb[4];
-    *(int *)(self + 0x214) = f;
-    *(int *)(self + 0x218) = f;
+    *(float *)(self + 0x214) = *(float *)&f;
+    *(float *)(self + 0x218) = *(float *)&f;
     *(int *)(self + 0x38) = c;
     size = c * 0x48;
     arr = (char *)func_001E8A44(size);
@@ -348,7 +349,8 @@ C_001C9920 *C_001C9920::func_001C9B10(int a, int b, int c, int d, int e, int f, 
     vt->func_001D3F50();
     if (!vt->func_001C8960(a))
         return 0;
-    *(float *)(self + 0xc0) = (float)d * D_002755E8;
+    float step = (float)d;
+    *(float *)(self + 0xc0) = step * D_002755E8;
     *(int *)(self + 0xbc) = d;
     if (*(char **)(self + 0x2c) == 0)
         return 0;
@@ -395,13 +397,16 @@ C_001C9920 *C_001C9920::func_001C9B10(int a, int b, int c, int d, int e, int f, 
     D_002A829C->func_00161680();
     D_002AA6C0->func_001B2640();
     strcpy(D_002A60B0, save);
-    vb[2] = 0; vb[1] = 0; vb[0] = 0; vb[3] = 1.0f;
-    va[2] = 0; va[1] = 0; va[0] = 0; va[3] = 1.0f;
+    vb[2] = 0; vb[1] = 0; vb[0] = 0;
+    va[2] = 0; va[1] = 0; va[0] = 0;
     D_002F08BC = (S_002F08BC *)this;
-    float x = D_002F07E8->unk40 * D_002755E8;
+    vb[3] = 1.0f; va[3] = 1.0f;
+    float x = D_002F07E8->unk40;
+    x *= D_002755E8;
     vb[1] = 0;
     vb[0] = x;
-    float y = D_002F07E8->unk44 * D_002755E8;
+    float y = D_002F07E8->unk44;
+    y *= D_002755E8;
     va[1] = 1000.0f;
     vb[2] = y;
     va[0] = x;

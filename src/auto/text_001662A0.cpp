@@ -121,7 +121,24 @@ struct C_00166C80 {
     void func_00166C80(S_00166C80_Arg *param_1, int param_2);
 };
 
-struct Vec4_166830 { float x, y, z, w; };
+struct Vec4_166830 { float x, y, z, w; Vec4_166830() {} Vec4_166830(float a,float b,float c) { x=a; y=b; z=c; w=1.0f; } };
+static __forceinline Vec4_166830 CopyQuat_1668(Vec4_166830 value) { Vec4_166830 result; result.z=0.0f; result.y=0.0f; result.x=0.0f; result.w=1.0f; result=value; return result; }
+static inline Vec4_166830 Mirror_1664(Vec4_166830 const &a, int axis) {
+ Vec4_166830 r = a;
+ if (axis == 0) r.y = -r.y;
+ else if (axis == 1) r.z = -r.z;
+ else if (axis == 2) r.w = -r.w;
+ return r;
+}
+static inline Vec4_166830 Sub_1664(Vec4_166830 const &a, Vec4_166830 const &b) {
+ Vec4_166830 r; r.x=a.x-b.x; r.y=a.y-b.y; r.z=a.z-b.z; r.w=1.0f; return r;
+}
+static inline Vec4_166830 Scale_1664(Vec4_166830 const &a, const float &f) {
+ Vec4_166830 r; r.x=a.x*f; r.y=a.y*f; r.z=a.z*f; r.w=1.0f; return r;
+}
+static inline Vec4_166830 Add_1664(Vec4_166830 const &a, Vec4_166830 const &b) {
+ return Vec4_166830(a.x+b.x,a.y+b.y,a.z+b.z);
+}
 struct C_166830_Item {
  virtual void v0(); virtual void v1();
  virtual void v2(int, Vec4_166830 *);
@@ -225,16 +242,14 @@ void C_00166CA0::func_001662A0(int param_1)
 void C_166830::func_001664C0(float t, int *b, int flag)
 {
     int i;
+    Vec4_166830 v1, v2;
+    C_166830_Item *item;
+    int *p;
     float f;
-    Vec4_166830 v1, v2, res, d;
 
     if (f208) {
         for (i = 0; i < f20C; i++) {
-            int *p = (int *)((char *)f214 + i * 16);
-            p[0] = D_002A8450;
-            p[1] = D_002A8454;
-            p[2] = D_002A8458;
-            p[3] = D_002A845C;
+            f214[i] = *(Vec4_166830 *)&D_002A8450;
         }
         func_00165A20(f18, f34, t, b, flag);
         func_00165A20(f1C, f38, D_00275460 - t, b, flag);
@@ -246,12 +261,18 @@ void C_166830::func_001664C0(float t, int *b, int flag)
         f1C->f18[i]->v2(f38, &v2);
         func_0015C7D0(&v2, &v1, &v1, t);
         if (flag) {
-            v1.y = fC == 0 ? v1.y : -v1.y;
-            v1.z = -v1.z;
-            v1.w = -v1.w;
-            (*(C_166830_Node **)((char *)f1F0 + f18->f18[i]->f4 * 4))->func_00199300(&v1);
+            int axis = fC;
+            Vec4_166830 q;
+            q.x = v1.y; double z = v1.z, w = v1.w;
+            if (axis == 0) q.x = -q.x;
+            else if (axis == 1) z = -z;
+            else if (axis == 2) w = -w;
+            v1.y = -q.x; v1.z = -z; v1.w = -w;
+            item = f18->f18[i];
+            f1EC[f1F0[item->f4]].f34->func_00199300(&v1);
         } else {
-            (*(C_166830_Node **)((char *)f1EC + (f18->f18[i]->f4 << 6) + 0x34))->func_00199300(&v1);
+            item = f18->f18[i];
+            (*(C_166830_Node **)((char *)f1EC + (item->f4 << 6) + 0x34))->func_00199300(&v1);
         }
     }
     for (i = 0; i < f18->f1C; i++) {
@@ -261,95 +282,85 @@ void C_166830::func_001664C0(float t, int *b, int flag)
         f18->f14[i]->v3(f34, &v1);
         v2.z = 0; v2.y = 0; v2.x = 0; v2.w = 1.0f;
         f1C->f14[i]->v3(f38, &v2);
-        d.x = v2.x - v1.x;
-        d.y = v2.y - v1.y;
-        d.z = v2.z - v1.z;
-        f = D_00275460 - t;
-        res.x = v1.x + d.x * f;
-        res.y = v1.y + d.y * f;
-        res.z = v1.z + d.z * f;
-        res.w = 1.0f;
-        v1 = res;
+        Vec4_166830 delta = Sub_1664(v2, v1);
+        float scale = 1.0f - t;
+        v1 = Add_1664(Scale_1664(delta, scale), v1);
         if (flag) {
-            func_001640D0(f4, (*(C_166830_Node **)((char *)f1EC + *(int *)((char *)f1F0 + f18->f14[i]->f4 * 4) * 64 + 0x34))->f170, fC, &v1);
+            item = f18->f14[i];
+            func_001640D0(f4, f1EC[f1F0[item->f4]].f34->f170, fC, &v1);
+            f1EC[f1F0[f18->f14[i]->f4]].f34->func_00199650(&v1);
         } else {
-            (*(C_166830_Node **)((char *)f1EC + (f18->f14[i]->f4 << 6) + 0x34))->func_00199650(&v1);
+            item = f18->f14[i];
+            (*(C_166830_Node **)((char *)f1EC + (item->f4 << 6) + 0x34))->func_00199650(&v1);
         }
     }
 }
 
-static void Mirror_166830(Vec4_166830 *v, int axis)
+#pragma optimize("a", on)
+void C_166830::func_00166830(float t, int *b, int flag)
 {
-    if (axis == 0) v->x = -v->x;
-    else if (axis == 1) v->y = -v->y;
-    else if (axis == 2) v->z = -v->z;
-}
+    int i;
+    Vec4_166830 v1, v2;
+    C_166830_Item *item;
+    int *p;
+    float f;
 
-void C_166830::func_00166830(float t, int *mask, int flag)
-{
-    int i, idx;
     if (f208) {
         for (i = 0; i < f20C; i++) {
-            Vec4_166830 *v = &f214[i];
-            *(int *)&v->x = D_002A8450;
-            *(int *)&v->y = D_002A8454;
-            *(int *)&v->z = D_002A8458;
-            *(int *)&v->w = D_002A845C;
+            f214[i] = *(Vec4_166830 *)&D_002A8450;
         }
+        func_00165A20(f18, f34, t, b, flag);
+        func_00165D00(D_00275460 - t);
     }
-    func_00165A20(f18, f34, t, mask, flag);
-    func_00165D00(D_00275460 - t);
     for (i = 0; i < f18->f20; i++) {
-        Vec4_166830 p, q, r;
-        if (mask && mask[f18->f18[i]->f4]) continue;
-        f18->f18[i]->v2(f34, &r);
-        p = f200[f18->f18[i]->f4];
+        if (b != 0 && b[f18->f18[i]->f4] != 0)
+            continue;
+        f18->f18[i]->v2(f34, &v2);
+        v1=f200[f18->f18[i]->f4];
         if (flag) {
-            float x = p.x, y = p.y, z = p.z;
-            if (fC == 0) x = -x; else if (fC == 1) y = -y; else if (fC == 2) z = -z;
-            p.x = x; p.y = y; p.z = z;
+            int axis=fC; Vec4_166830 q;
+            q.x=v1.y; double z=v1.z,w=v1.w;
+            if(axis==0)q.x=-q.x; else if(axis==1)z=-z; else if(axis==2)w=-w;
+            v1.y=-q.x; v1.z=-z; v1.w=-w;
         }
-        func_0015C7D0(&q, &r, &p, t);
+        func_0015C7D0(&v1, &v2, &v2, t);
         if (flag) {
-            float x = q.x, y = q.y, z = q.z;
-            if (fC == 0) x = -x; else if (fC == 1) y = -y; else if (fC == 2) z = -z;
-            q.x = x; q.y = y; q.z = z;
-            idx = f1F0[f18->f18[i]->f4];
+            int axis = fC;
+            Vec4_166830 q;
+            q.x = v2.y; double z = v2.z, w = v2.w;
+            if (axis == 0) q.x = -q.x;
+            else if (axis == 1) z = -z;
+            else if (axis == 2) w = -w;
+            v2.y = -q.x; v2.z = -z; v2.w = -w;
+            item = f18->f18[i];
+            f1EC[f1F0[item->f4]].f34->func_00199300(&v2);
         } else {
-            idx = f18->f18[i]->f4;
+            item = f18->f18[i];
+            (*(C_166830_Node **)((char *)f1EC + (item->f4 << 6) + 0x34))->func_00199300(&v2);
         }
-        f1EC[idx].f34->func_00199300(&r);
     }
     for (i = 0; i < f18->f1C; i++) {
-        Vec4_166830 p, q;
-        volatile float k, dx, dy, dz;
-        if (mask && mask[f18->f14[i]->f4]) continue;
-        p.x = p.y = p.z = 0.0f;
-        p.w = 1.0f;
-        f18->f14[i]->v3(f34, &p);
-        q = f204[f18->f14[i]->f4];
+        if (b != 0 && b[f18->f14[i]->f4] != 0)
+            continue;
+        v1.z = 0; v1.y = 0; v1.x = 0; v1.w = 1.0f;
+        f18->f14[i]->v3(f34, &v1);
+        v2.z = 0; v2.y = 0; v2.x = 0; v2.w = 1.0f;
+        v2=f204[f18->f14[i]->f4];
+        if(flag) func_001640D0(f4,f1EC[f1F0[f18->f14[i]->f4]].f34->f170,fC,&v2);
+        Vec4_166830 delta = Sub_1664(v2, v1);
+        float scale = 1.0f - t;
+        v1 = Add_1664(Scale_1664(delta, scale), v1);
         if (flag) {
-            func_001640D0(f4, f1EC[f1F0[f18->f14[i]->f4]].f34->f170, fC, &q);
-            idx = f1F0[f18->f14[i]->f4];
+            item = f18->f14[i];
+            func_001640D0(f4, f1EC[f1F0[item->f4]].f34->f170, fC, &v1);
+            f1EC[f1F0[f18->f14[i]->f4]].f34->func_00199650(&v1);
         } else {
-            idx = f18->f14[i]->f4;
-        }
-        k = D_00275460 - t;
-        dx = q.x - p.x;
-        dy = q.y - p.y;
-        dz = q.z - p.z;
-        p.x = p.x + dx * k;
-        p.y = p.y + dy * k;
-        p.z = p.z + dz * k;
-        p.w = 1.0f;
-        if (flag) {
-            func_001640D0(f4, f1EC[idx].f34->f170, fC, &p);
-        } else {
-            f1EC[idx].f34->func_00199650(&p);
+            item = f18->f14[i];
+            (*(C_166830_Node **)((char *)f1EC + (item->f4 << 6) + 0x34))->func_00199650(&v1);
         }
     }
 }
-
+#pragma optimize("", on)
 void C_00166C50::func_00166C50(int param_1)
 {
     int r = D_002EF7D0->func_00162B20(param_1, 1);
@@ -364,20 +375,17 @@ void C_00166C80::func_00166C80(S_00166C80_Arg *param_1, int param_2)
     func_00164840(param_1, param_1->f3c, param_2);
 }
 
-void C_00166CA0::func_00166CA0(C_00166CA0 *volatile src, int arg) {
+void C_00166CA0::func_00166CA0(C_00166CA0 *src, int arg) {
  int len=strlen(src->f138);
  int lim=79;
  int count=AsmMinI(lim,len);
  func_001E8920(this->f138,src->f138,count);
  this->f138[count]=0;
  this->f10=src->f10; this->f14=src->f14; this->f18=src->f18; this->f38=src->f38; this->f30=src->f30;
- { const char *s0=src->f48; char *d0=this->f48; char c0; do { c0=*s0++; *d0++=c0; } while(c0); }
- {
-  const char *s; char *d; char c;
-  s=src->f98; d=this->f98; do { c=*s++; *d++=c; } while(c);
-  s=src->fE8; d=this->fE8; do { c=*s++; *d++=c; } while(c);
-  s=src->f190; d=this->f190; do { c=*s++; *d++=c; } while(c);
- }
+ strcpy(this->f48,src->f48);
+ strcpy(this->f98,src->f98);
+ strcpy(this->fE8,src->fE8);
+ strcpy(this->f190,src->f190);
  this->func_001662A0(arg);
  if(!this->f1F8) this->f1F8=(S_00166CA0_Item *)func_001E8AA5(this->f1E8*64);
  for(int i=0;i<this->f1E8;i++) this->f1F8[i].func_000264C0(&src->f1F8[i]);
@@ -397,32 +405,47 @@ void *C_00166E70::func_00166E70(int flags)
 
 void C_00166CA0::func_00166EB0(int param_1)
 {
- char buf[64];
- char buf2[64];
- register unsigned int len;
- f8->func_00169710(D_00287E90);
- f8->func_00168BE0(D_00277274,D_00275630,f190,-1);
- len = strlen(f190);
- if (!len) strcpy(f190,D_002A46E8);
- f8->func_00168BE0(D_00287E84,D_00284644,f98,-1);
- f1F4 = f8->func_00168BE0(D_00287E78,D_00284644,fE8,-1) != 0;
- f8->func_00168C20(D_00277288,0,&f14);
- f8->func_00168C20(D_00287D8C,1,&f20);
- f8->func_00168C20(D_00287D78,1,&f24);
- if(f8->func_00168550(D_00287D68,buf,-1) && func_001EA426(buf,D_00287D5C))
- f28 = func_001EA426(buf,D_00287D50)==0;
- else f28=0;
- if(f8->func_00168550(D_00287D40,buf,-1)) {
- if(!func_001EA426(buf,D_00287D38)) f2C=0;
- else { func_001EA426(buf,D_00287D30); f2C=1; }
- }
- if(f8->func_00168550(D_00287E6C,buf2,-1) && func_001EA426(buf,D_00287E64)) {
- if(!func_001EA426(buf,D_00287E5C)) fC=1;
- else if(!func_001EA426(buf,D_00287E54)) fC=2;
- } else fC=0;
- func_001662A0(param_1);
- func_00164700();
- func_001643A0();
- func_001646B0();
+    char buf[64];
+    char buf2[64];
+    unsigned int len;
+    f8->func_00169710(D_00287E90);
+    f8->func_00168BE0(D_00277274, D_00275630, f190, -1);
+    len = strlen(f190);
+    if (!len)
+        strcpy(f190, D_002A46E8);
+    f8->func_00168BE0(D_00287E84, D_00284644, f98, -1);
+    f1F4 = f8->func_00168BE0(D_00287E78, D_00284644, fE8, -1) != 0;
+    f8->func_00168C20(D_00277288, 0, &f14);
+    f8->func_00168C20(D_00287D8C, 1, &f20);
+    f8->func_00168C20(D_00287D78, 1, &f24);
+    if (f8->func_00168550(D_00287D68, buf, -1)) {
+        if (func_001EA426(buf, D_00287D5C))
+            f28 = func_001EA426(buf, D_00287D50) == 0;
+        else
+            f28 = 0;
+    } else
+        f28 = 0;
+    if (f8->func_00168550(D_00287D40, buf, -1)) {
+        if (!func_001EA426(buf, D_00287D38))
+            f2C = 0;
+        else {
+            func_001EA426(buf, D_00287D30);
+            f2C = 1;
+        }
+    }
+    if (f8->func_00168550(D_00287E6C, buf2, -1)) {
+        if (func_001EA426(buf, D_00287E64)) {
+            if (!func_001EA426(buf, D_00287E5C))
+                fC = 1;
+            else if (!func_001EA426(buf, D_00287E54))
+                fC = 2;
+        } else
+            fC = 0;
+    } else
+        fC = 0;
+    func_001662A0(param_1);
+    func_00164700();
+    func_001643A0();
+    func_001646B0();
 }
 

@@ -1,5 +1,6 @@
 /* 13 functions from 0x001324B0 to 0x00132DB8, found by Ghidra. */
 #include "common.h"
+#include "asm_helpers.h"
 
 struct CinematographerCam {
     void *vtbl;
@@ -226,45 +227,30 @@ float *__fastcall func_00132540(float *f)
     return f;
 }
 
-int func_001325D0(float *param_1)
+int func_001325D0(float *p)
 {
-    float fVar1;
-    float fVar2;
-    int tmp;
-    int bVar3;
-    tmp = *(int *)&param_1[3];
-    tmp = tmp & 0x7fffffff;
-    fVar2 = *(float *)&tmp;
-    bVar3 = 0;
-    if (*param_1 > fVar2) {
-        bVar3 = 1;
-    }
-    fVar1 = -fVar2;
-    if (fVar1 > *param_1) {
-        bVar3 = bVar3 | 2;
-    }
-    if (param_1[1] > fVar2) {
-        bVar3 = bVar3 | 4;
-    }
-    if (fVar1 > param_1[1]) {
-        bVar3 = bVar3 | 8;
-    }
-    if (param_1[2] > fVar2) {
-        bVar3 = bVar3 | 0x10;
-    }
-    if (fVar1 > param_1[2]) {
-        bVar3 = bVar3 | 0x20;
-    }
-    return bVar3;
+    int r=0;
+    float m=AsmAbsF(p[3]);
+    if(p[0]>m) r=1;
+    float n=-m;
+    if(n>p[0]) r|=2;
+    if(p[1]>m) r|=4;
+    if(n>p[1]) r|=8;
+    if(p[2]>m) r|=16;
+    if(n>p[2]) r|=32;
+    return r;
 }
+
+struct ClipVertex_132650 { float x,y,z,w; };
 
 extern float D_002B9E20[32][4];
 extern float D_00275460;
 extern unsigned int D_002BA020;
 int func_001325D0(float *v);
+#pragma optimize("a", on)
 int func_00132650(float *out, float *in, int n)
 {
-    int i, plane, cnt, bit, axis, neg, ca, cb;
+    int i, plane, cnt, ca, cb;
     float *src, *dst, *prev, *cur, *s, *d;
     float da, db, t, k;
 
@@ -281,21 +267,19 @@ int func_00132650(float *out, float *in, int n)
         return 0;
     }
     s = in;
-    d = (float *)D_002B9E20;
-    for (i = 0; i < n; i++, d += 4, s += 4) {
-        d[0] = s[0];
-        d[1] = s[1];
-        d[2] = s[2];
-        d[3] = s[3];
+    for (i = 0; i < n; s += 4, ++i) {
+        d = D_002B9E20[i];
+        d[0]=in[i*4]; d[1]=s[1]; d[2]=s[2]; d[3]=s[3];
     }
     for (plane = 5; plane >= 0; plane--) {
-        neg = plane & 1;
-        axis = plane >> 1;
-        bit = 1 << plane;
-        src = (float *)((char *)D_002B9E20 + (neg ^ 1) * 0x100);
+        int neg = plane & 1;
+        int srcIndex = neg ^ 1;
+        src = (float *)((char *)D_002B9E20 + srcIndex * 0x100);
         dst = (float *)((char *)D_002B9E20 + neg * 0x100);
-        cnt = 0;
+        int axis = plane >> 1;
+        int bit = 1 << plane;
         prev = src + n * 4 - 4;
+        cnt = 0;
         cur = src;
         for (i = 0; i < n; i++) {
             ca = func_001325D0(prev) & bit;
@@ -306,35 +290,36 @@ int func_00132650(float *out, float *in, int n)
                 dst[2] = prev[2];
                 dst[3] = prev[3];
                 cnt++;
+                dst += 4;
             } else if (!(ca & cb)) {
-                da = neg ? prev[axis] - prev[3] : prev[axis] + prev[3];
-                db = neg ? cur[axis] - cur[3] : cur[axis] + cur[3];
+                if (neg) { da = prev[axis] + prev[3]; db = cur[axis] + cur[3]; }
+                else { da = prev[axis] - prev[3]; db = cur[axis] - cur[3]; }
                 t = D_00275460 / (da - db);
                 if (ca) {
-                    k = -db * t;
+                    cnt++;
+                    k = -(t * db);
                     dst[0] = cur[0] + (prev[0] - cur[0]) * k;
                     dst[1] = cur[1] + (prev[1] - cur[1]) * k;
                     dst[2] = cur[2] + (prev[2] - cur[2]) * k;
                     dst[3] = cur[3] + (prev[3] - cur[3]) * k;
-                    cnt++;
                 } else {
+                    k = da * t;
                     dst[0] = prev[0];
                     dst[1] = prev[1];
                     dst[2] = prev[2];
                     dst[3] = prev[3];
                     cnt++;
                     dst += 4;
-                    k = da * t;
+                    cnt++;
                     dst[0] = prev[0] + (cur[0] - prev[0]) * k;
                     dst[1] = prev[1] + (cur[1] - prev[1]) * k;
                     dst[2] = prev[2] + (cur[2] - prev[2]) * k;
                     dst[3] = prev[3] + (cur[3] - prev[3]) * k;
-                    cnt++;
                 }
+                dst += 4;
             }
             prev = cur;
             cur += 4;
-            dst += 4;
         }
         n = cnt;
         if (n == 0) {
@@ -342,18 +327,14 @@ int func_00132650(float *out, float *in, int n)
         }
     }
     s = (float *)D_002B9E20;
-    d = out;
-    for (i = 0; i < n; i++) {
-        d[0] = s[0];
-        d[1] = s[1];
-        d[2] = s[2];
-        d[3] = s[3];
-        d += 4;
-        s += 4;
+    for (i=0;i<n;s+=4,i++) {
+        d=out+i*4;
+        d[0]=s[0]; d[1]=s[1];
+        d[2]=((float *)D_002B9E20)[i*4+2]; d[3]=((float *)D_002B9E20)[i*4+3];
     }
     return n;
 }
-
+#pragma optimize("", on)
 Class_002845AC *Class_002845AC::func_001328F0(int a, int mostDerived)
 {
     volatile int local = 0;

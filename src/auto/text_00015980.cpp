@@ -2,6 +2,9 @@
 #include "common.h"
 
 typedef struct { float x, y, z, w; } Vec4_15980;
+struct Vec4_15980_Init : Vec4_15980 {
+    Vec4_15980_Init() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+};
 
 struct S_15980_Sub {
     char pad0[0xbc];
@@ -56,6 +59,7 @@ void func_000111B0(Vec4_15980 *dst, Vec4_15980 *src);
 struct S_15980_Obj {
     void func_00011BE0(int *i, float *f);
     void *func_00199B00(int a, Vec4_15980 *out);
+    Vec4_15980 func_00199B00(int a);
     void func_00197B40(void *a, void *b);
     void func_0008AB90(void *a);
     void func_000149A0(int a, float b);
@@ -88,32 +92,33 @@ struct C_00015980 {
 };
 
 int C_00015980::func_00015980() {
-float distance; int index; float value; Vec4_15980 pos, delta, a, b, temp;
+float distance; int index; float value; Vec4_15980 pos, delta, temp;
 func_00011BE0(&index,&distance);
 if(index != -1 && distance < D_002756C0) {
 S_15980_Elem *e = *(S_15980_Elem **)((char*)(*(S_15980_Elem ** volatile *)((char*)D_002B9120+0x4e0))+index*4+0x1a8);
 value=*(float*)&e->f1194;
 if(e->f950->fbc) {
-e=*(S_15980_Elem **)((char*)(*(S_15980_Elem ** volatile *)((char*)D_002B9120+0x4e0))+index*4+0x1a8);
-pos=*(Vec4_15980*)((S_15980_Obj*)e->fa00->f4)->func_00199B00((int)&temp,0);
+pos=((S_15980_Obj*)(*(S_15980_Elem **)((char*)(*(S_15980_Elem ** volatile *)((char*)D_002B9120+0x4e0))+index*4+0x1a8))->fa00->f4)->func_00199B00(0);
 } else pos=e->v834;
 delta.x=f3e4-pos.x; delta.y=f3e8-pos.y; delta.z=f3ec-pos.z; delta.w=1;
 func_000111B0(&delta,&delta);
-a.x=0; a.y=0; a.z=0; a.w=1; b.x=0; b.y=0; b.z=0; b.w=1;
-e=*(S_15980_Elem **)((char*)(*(S_15980_Elem ** volatile *)((char*)D_002B9120+0x4e0))+index*4+0x1a8);
-((S_15980_Obj*)e->f230)->func_00197B40(&a,&b);
-float dot=a.y*delta.y+delta.x*a.x+a.z*delta.z;
+Vec4_15980_Init a, b;
+((S_15980_Obj*)(*(S_15980_Elem **)((char*)(*(S_15980_Elem ** volatile *)((char*)D_002B9120+0x4e0))+index*4+0x1a8))->f230)->func_00197B40(&a,&b);
+double dy = a.y; dy *= delta.y;
+float dot;
+{ double dx = delta.x; dot = dy + dx * a.x; }
+{ double dz = a.z; dot += dz * delta.z; }
 if(distance<=D_002756C4) {
-if(!D_002A8490->f2a4 || !D_002A8490->f2a4->f1c8) f3bc=3;
+if(D_002A8490->f2a4 && !D_002A8490->f2a4->f1c8) f3bc=3;
 ((S_15980_Obj*)f384)->func_0008AB90((void*)f39c);
-} else if(value<=D_00275460 && dot<D_002755F8) {
-if(!D_002A8490->f2a4 || !D_002A8490->f2a4->f1c8) f3bc=2;
+} else if(!(value<=D_00275460) && !(dot<D_002755F8)) {
+if(D_002A8490->f2a4 && !D_002A8490->f2a4->f1c8) f3bc=2;
 ((S_15980_Obj*)f384)->func_0008AB90((void*)f398);
 }
 if(f3e2!=2) {
 if(distance<D_002756BC && !(*(S_15980_Elem **)((char*)(*(S_15980_Elem ** volatile *)((char*)D_002B9120+0x4e0))+index*4+0x1a8))->f950->fbc) {
 func_000149A0(index,-13.0f);
-if(!D_002A8490->f2a4 || !D_002A8490->f2a4->f1c8) f3bc=6;
+if(D_002A8490->f2a4 && !D_002A8490->f2a4->f1c8) f3bc=6;
 ((S_15980_Obj*)f384)->func_0008AB90((void*)f390);
 }
 f3d8-=D_002755E0; if(f3d8<D_00275544) f3d8=0;

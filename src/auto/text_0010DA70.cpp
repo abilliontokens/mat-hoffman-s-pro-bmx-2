@@ -15,7 +15,6 @@ struct Vec4 {
 };
 
 extern Vec4 D_002A3A3C;
-extern float D_002A3A40, D_002A3A44, D_002A3A48;
 
 struct C_Device {
     virtual void v0();  virtual void v1();  virtual void v2();  virtual void v3();
@@ -65,6 +64,39 @@ struct Owner_10DA70_4DC {
     Owner_10DA70_Info *f4DC;
 };
 
+struct V_10E2A0 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29(void *);
+};
+
 struct Obj_10DA70_1E0 {
     char pad0[0x22C];
     C_00198330 *f22C;
@@ -73,6 +105,11 @@ struct Obj_10DA70_1E0 {
 struct Obj_10DA70_1F0 {
     char pad0[0x68];
     int f68;
+    char pad6C[0xBC-0x6C];
+    int fBC, fC0, fC4;
+    void SetBC(int v) { *(int *)((char *)this + 0xBC) = v; }
+    void SetC0(int v) { *(int *)((char *)this + 0xC0) = v; }
+    void SetC4(int v) { *(int *)((char *)this + 0xC4) = v; }
 };
 
 struct Spring_10DA70 {
@@ -139,32 +176,36 @@ struct BmxVehicle_10DA70 {
     void func_00028070(void);
 };
 
+static __forceinline void ResetValues_10E2A0(int value, BmxVehicle_10DA70 *vehicle)
+{
+    vehicle->f1F0->SetBC(value);
+    vehicle->f1F0->SetC0(value);
+    vehicle->f1F0->SetC4(value);
+}
+static __forceinline void __fastcall ResetValuesFast_10E2A0(BmxVehicle_10DA70 *vehicle, int value)
+{
+    vehicle->f1F0->SetBC(value);
+    vehicle->f1F0->SetC0(value);
+    vehicle->f1F0->SetC4(value);
+}
 /* declarations for BmxVehicle_10DA70::func_0010E2A0 (vehicle reset) */
 #define MEMBER_10E2A0(T, off) (*(T *)((char *)self + (off)))
 extern float D_00275460, D_00275544;
-extern int D_002A3A9C, D_002A3A98, D_002B91FC;
+extern int D_002A3A9C, D_002A3A98;
+extern int D_002B91FC;
 
 __declspec(align(16)) struct Mat44_10E2A0 {
     float m[16];
     void identity(void)
     {
-        _mm_store_ps(&m[0], _mm_setzero_ps());
-        _mm_store_ps(&m[4], _mm_setzero_ps());
-        _mm_store_ps(&m[8], _mm_setzero_ps());
-        _mm_store_ps(&m[12], _mm_setzero_ps());
-        m[0] = 1.0f;
-        m[5] = 1.0f;
-        m[10] = 1.0f;
-        m[15] = 1.0f;
+        AsmIdentityMatrix(this);
     }
 };
 
 static __forceinline float length_10E2A0(Vec4 *v)
 {
     float square = v->x * v->x + v->y * v->y + v->z * v->z;
-    float r;
-    _mm_store_ss(&r, _mm_sqrt_ss(*(__m128 *)&square));
-    return r;
+    return AsmSqrtF(square);
 }
 
 static __forceinline void identity_ref_10E2A0(Mat44_10E2A0 * volatile &p)
@@ -180,7 +221,6 @@ static __forceinline void identity_ref_10E2A0(Mat44_10E2A0 * volatile &p)
     q->m[15] = 1.0f;
 }
 
-struct BmxVehicle_10DA70_F4 { void func_00108510(int *name, float x, float y, float z, float w); };
 struct C_10E2A0_Mat { void func_00199BE0(void *m); void func_00199BE0(const Mat44_10E2A0 &m); };
 struct C_10E2A0_230 { char pad0[0x174]; C_10E2A0_Mat *f174; };
 struct C_10E2A0_950 {
@@ -464,21 +504,19 @@ int C_0010DED0::func_0010E030(int a, int b)
 {
     char buffer[260];
     float scale;
-    int cur;
     int i;
     int mode;
     int flag;
 
     f24->f52C->func_000A4AF0(a, buffer);
-    cur = f1158;
-    if (cur != -1) {
+    if (f1158 != -1) {
         for (i = 0; i < 16; i++) {
             if (f1134 != -1) break;
-            if (f24->f52C->Match(cur, i, a, b)) {
-                int *p = &cntE20[(cur << 4) + i];
+            if (f24->f52C->ids2[f1158][i] == a && f24->f52C->keys2[f1158][i] == b) {
+                int *p = &cntE20[f1158 * 16 + i];
                 f1134 = i;
-                f111C = b;
                 f1128 = 0;
+                f111C = b;
                 f960 = 0.25f;
                 ++*p;
                 cntCE0[f1158 * 16 + f1134] = cntCE0[f1158 * 16 + f1134] + 1;
@@ -535,48 +573,45 @@ void C_0010E260::func_0010E260(void)
   return;
 }
 
+#pragma optimize("a", on)
 void BmxVehicle_10DA70::func_0010E2A0(void)
 {
-    BmxVehicle_10DA70 * volatile self = this;
-    Mat44_10E2A0 m2;
-    Mat44_10E2A0 m1;
-    Mat44_10E2A0 * volatile pm;
+    Mat44_10E2A0 matrices[2];
+    Mat44_10E2A0 *pm;
     Vec4 a;
     Vec4 b;
-    Vec4 c;
-    float lenSq;
     float len;
+    float lenSq;
     C_0010E810Slot *slot;
     Vec4 *v;
     int t;
     int r;
 
     *(int *)((char *)this + 0x2084) = 0;
-    MEMBER_10E2A0(int, 0x2088) = -1;
-    if (MEMBER_10E2A0(float, 0x11A4) <= D_00275460) {
-        ((BmxVehicle_10DA70_F4 *)self)->func_00108510(0, D_002A3A3C.x, D_002A3A40, D_002A3A44, D_002A3A48);
+    (*(int *)((char *)this + (0x2088))) = -1;
+    if ((*(float *)((char *)this + (0x11A4))) <= D_00275460) {
+        func_00108510(0, D_002A3A3C);
     }
-    if (MEMBER_10E2A0(int, 0x11F4) == 1) {
-        MEMBER_10E2A0(int, 0x11F4) = 2;
+    if ((*(int *)((char *)this + (0x11F4))) == 1) {
+        (*(int *)((char *)this + (0x11F4))) = 2;
     }
-    MEMBER_10E2A0(int, 0x964) = 0;
-    MEMBER_10E2A0(int, 0x968) = 0;
-    MEMBER_10E2A0(int, 0x96C) = 0;
-    MEMBER_10E2A0(int, 0x99C) = 0;
-    MEMBER_10E2A0(int, 0x9A0) = 0;
-    MEMBER_10E2A0(int, 0x9BC) = 0;
-    slot = D_002A8490->f2A4->f170[MEMBER_10E2A0(int, 0xA2C)];
+    (*(int *)((char *)this + (0x964))) = 0;
+    (*(int *)((char *)this + (0x968))) = 0;
+    (*(int *)((char *)this + (0x96C))) = 0;
+    (*(int *)((char *)this + (0x99C))) = 0;
+    (*(int *)((char *)this + (0x9A0))) = 0;
+    (*(int *)((char *)this + (0x9BC))) = 0;
+    slot = D_002A8490->f2A4->f170[(*(int *)((char *)this + (0xA2C)))];
     if (slot != 0) {
         slot->func_000848F0();
     }
-    self->func_0002D270();
-    pm = &m1;
-    AsmIdentityMatrix(pm);
-    m2 = m1;
-    MEMBER_10E2A0(C_10E2A0_230 *, 0x230)->f174->func_00199BE0(&m2);
-    self->func_00028070();
-    MEMBER_10E2A0(int, 0x5C8) = 1;
-    MEMBER_10E2A0(int, 0x8AC) = 0;
+    this->func_0002D270();
+    matrices[1].identity();
+    matrices[0] = matrices[1];
+    (*(C_10E2A0_230 * *)((char *)this + (0x230)))->f174->func_00199BE0(&matrices[0]);
+    this->func_00028070();
+    (*(int *)((char *)this + (0x5C8))) = 1;
+    (*(int *)((char *)this + (0x8AC))) = 0;
     a.z = 0.0f;
     a.y = 0.0f;
     a.x = 0.0f;
@@ -585,45 +620,50 @@ void BmxVehicle_10DA70::func_0010E2A0(void)
     b.y = 0.0f;
     b.x = 0.0f;
     b.w = 1.0f;
-    MEMBER_10E2A0(Obj_10DA70_1E0 *, 0x1E0)->f22C->func_00199A70(0, &b);
-    MEMBER_10E2A0(C_10E2A0_950 *, 0x950)->f88->func_00199A70(0, &a);
-    MEMBER_10E2A0(C_10E2A0_950 *, 0x950)->func_0011CA60(a);
-    func_0001E9E0(&c, (Vec4 *)((char *)MEMBER_10E2A0(char *, 0x1E0) + 0x258));
-    v = (Vec4 *)((char *)MEMBER_10E2A0(char *, 0x1E0) + 0x258);
+    (*(Obj_10DA70_1E0 * *)((char *)this + (0x1E0)))->f22C->func_00199A70(0, &b);
+    (*(C_10E2A0_950 * *)((char *)this + (0x950)))->f88->func_00199A70(0, &a);
+    (*(C_10E2A0_950 * *)((char *)this + (0x950)))->func_0011CA60(a);
+    {
+    Vec4 c;
+    func_0001E9E0(&c, (Vec4 *)((char *)(*(char * *)((char *)this + (0x1E0))) + 0x258));
+    v = (Vec4 *)((char *)(*(char * *)((char *)this + (0x1E0))) + 0x258);
     lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     len = AsmSqrtF(lenSq);
     {
-        BmxVehicle_10DA70 *p = self;
+        BmxVehicle_10DA70 *p = this;
         ((C_10E2A0_950 *)*(char **)((char *)p + 0x950))->func_0011C900(b, *(Vec4 *)(*(char **)((char *)p + 0x1E0) + 0x238), c, len);
     }
     {
-        BmxVehicle_10DA70 *p = self;
-        ((void (__stdcall *)(void *))(*(void ***)*(char **)((char *)p + 0x1E0))[0x74 / 4])((char *)p + 0x8D0);
+        BmxVehicle_10DA70 *p = this;
+        ((V_10E2A0 *)p->f1E0)->v29((char *)p + 0x8D0);
     }
-    *(int *)(MEMBER_10E2A0(char *, 0x1F0) + 0xC8) = D_002A3A9C;
-    *(int *)(MEMBER_10E2A0(char *, 0x1F0) + 0xB4) = D_002A3A98;
+    }
+    *(int *)((*(char * *)((char *)this + (0x1F0))) + 0xC8) = D_002A3A9C;
+    *(int *)((*(char * *)((char *)this + (0x1F0))) + 0xB4) = D_002A3A98;
     t = D_002B91FC;
-    *(int *)(MEMBER_10E2A0(char *, 0x1F0) + 0xBC) = t;
-    *(int *)(MEMBER_10E2A0(char *, 0x1F0) + 0xC0) = t;
-    *(int *)(MEMBER_10E2A0(char *, 0x1F0) + 0xC4) = t;
-    *(int *)(MEMBER_10E2A0(char *, 0x1F0) + 0xD0) = 0x3be56042;
+    f1F0->SetBC(t);
+    f1F0->SetC0(t);
+    f1F0->SetC4(t);
+    *(int *)((*(char * *)((char *)this + (0x1F0))) + 0xD0) = 0x3be56042;
     {
-        BmxVehicle_10DA70 *p = self;
+        BmxVehicle_10DA70 *p = this;
         *(Vec4 *)(*(char **)((char *)p + 0x1E0) + 0x190) = *(Vec4 *)((char *)p + 0xFC);
     }
-    MEMBER_10E2A0(int, 0x11CC) = MEMBER_10E2A0(float, 0x878) < D_00275544;
+    (*(int *)((char *)this + (0x11CC))) = (*(float *)((char *)this + (0x878))) < D_00275544;
     {
-        BmxVehicle_10DA70 *p = self;
+        BmxVehicle_10DA70 *p = this;
         ((C_10E2A0_A04 *)*(char **)((char *)p + 0xA04))->func_001648E0(*(int *)((char *)p + 0x1800), 1.0f, 0, 0, 0);
     }
     {
-        BmxVehicle_10DA70 *p = self;
+        BmxVehicle_10DA70 *p = this;
         ((C_10E2A0_A04 *)*(char **)((char *)p + 0xA04))->func_00164820(*(int *)((char *)p + 0x1800));
     }
-    r = func_00011260(1, MEMBER_10E2A0(C_10E2A0_15A8 *, 0x15A8)->f1C4);
-    MEMBER_10E2A0(C_10E2A0_15A8 *, 0x15A8)->func_001A4100(r, 0, 0);
+    r = (*(C_10E2A0_15A8 * *)((char *)this + (0x15A8)))->f1C4;
+    r = func_00011260(1, r);
+    C_10E2A0_15A8 *last = (*(C_10E2A0_15A8 * *)((char *)this + (0x15A8)));
+    last->func_001A4100(r, 0, 0);
 }
-
+#pragma optimize("", on)
 void C_10E6D0::func_0010E6D0(void)
 {
     char *t = (char *)this;

@@ -33,6 +33,7 @@ extern float D_00275600;
 
 struct V4_00032E50 {
     float x, y, z, w;
+    void SetBits(int a, int b, int c, int d) { ((int *)this)[0]=a; ((int *)this)[1]=b; ((int *)this)[2]=c; ((int *)this)[3]=d; }
     void Set(float a, float b, float c, float d) {
         x = a;
         y = b;
@@ -130,6 +131,7 @@ struct BmxEvent {
     V4_00032E50 f25C[2];
     float f27C[2];
     void func_00033090(const char *name, float x, float y, float z, float w, int flag);
+    void func_00033090(const char *name, V4_00032E50 v, int flag);
     void func_00032E90();
     void func_00032F50();
     void func_00157920();
@@ -270,14 +272,14 @@ void C_00032A20::func_00032A40(void)
     D_002A8490->f124 = 0;
 }
 
+#pragma optimize("p", on)
 void BmxEvent::func_00032A60(void)
 {
 #define GLOB ((char *)D_002A8490)
 #define MGR (*(char **)(GLOB + 0x2e0))
     char *self = (char *)this;
     volatile int n = *(int *)(self + 0x90);
-    int i = 0;
-    const float half = 0.5f;
+    int i;
 
     if (*(int *)(self + 0x11c) != 0) {
         char *obj = *(char **)(*(char **)(GLOB + 0x8) + 0x14 + *(int *)(MGR + 0x300 + *(int *)(self + 0x120) * 4) * 4);
@@ -292,7 +294,7 @@ void BmxEvent::func_00032A60(void)
                         int k;
                         for (k = 0; k < *(int *)(self + 0x90); k++) {
                             char *a = *(char **)(*(char **)(self + 0x64) + 0x4e0);
-                            *(float *)(*(char **)(a + 0x1a8 + k * 4) + 0x958) = half;
+                            *(float *)(*(char **)(a + 0x1a8 + k * 4) + 0x958) = 0.5f;
                         }
                     }
                     ((O_33320 *)*(char **)(self + 0x15c))->func_000602B0();
@@ -300,8 +302,9 @@ void BmxEvent::func_00032A60(void)
                 }
             }
         }
+        n = 0;
     }
-    for (; i < n; i++) {
+    for (i = 0; i < n; i++) {
         char *arr = *(char **)(GLOB + 0x8);
         int id = *(int *)(MGR + 0x300 + i * 4);
         char *obj = *(char **)(arr + 0x14 + id * 4);
@@ -311,11 +314,8 @@ void BmxEvent::func_00032A60(void)
         }
         mode = *(int *)(MGR + 0x4);
         if (mode == 10) {
-            if (*(int *)(self + 0x90) == 1) {
+            if (*(int *)(self + 0x90) == 1 && *(char **)(self + 0x1ac)) {
                 char *o = *(char **)(self + 0x1ac);
-                if (o == 0) {
-                    continue;
-                }
                 if (*(int *)(*(char **)(self + 0x15c) + 0xfc) != 0) {
                     continue;
                 }
@@ -361,7 +361,7 @@ void BmxEvent::func_00032A60(void)
                 int k;
                 for (k = 0; k < *(int *)(self + 0x90); k++) {
                     char *a = *(char **)(*(char **)(self + 0x64) + 0x4e0);
-                    *(float *)(*(char **)(a + 0x1a8 + k * 4) + 0x958) = half;
+                    *(float *)(*(char **)(a + 0x1a8 + k * 4) + 0x958) = 0.5f;
                 }
             }
             ((O_33320 *)*(char **)(self + 0x15c))->func_000602B0();
@@ -379,7 +379,7 @@ void BmxEvent::func_00032A60(void)
                 int k;
                 for (k = 0; k < *(int *)(self + 0x90); k++) {
                     char *a = *(char **)(*(char **)(self + 0x64) + 0x4e0);
-                    *(float *)(*(char **)(a + 0x1a8 + k * 4) + 0x958) = half;
+                    *(float *)(*(char **)(a + 0x1a8 + k * 4) + 0x958) = 0.5f;
                 }
             }
             ((O_33320 *)*(char **)(self + 0x160))->func_000602B0();
@@ -389,7 +389,7 @@ void BmxEvent::func_00032A60(void)
 #undef GLOB
 #undef MGR
 }
-
+#pragma optimize("", on)
 void C_00032E50::func_00032E50(V4_00032E50 v)
 {
     if (D_002F08BC != 0) {
@@ -413,7 +413,6 @@ void BmxEvent::func_00032F50()
     float t;
     O_Obj32F50 *o;
     int i;
-
     for (i = 0; i < 2; i++) {
         o = f234[i];
         if (o) {
@@ -421,9 +420,9 @@ void BmxEvent::func_00032F50()
                 t = D_002A8490->f244 + f27C[i];
                 f27C[i] = t;
                 o->f8->func_001824E0(
-                    func_0001C870(t, 0, f25C[i].x, 2.0f, f23C[i].x),
-                    func_0001C870(t, 0, f25C[i].y, 2.0f, f23C[i].y),
-                    func_0001C870(t, 0, f25C[i].z, 2.0f, f23C[i].z));
+                    (0, func_0001C870(t, 0, f25C[i].x, 2.0f, f23C[i].x)),
+                    (0, func_0001C870(t, 0, f25C[i].y, 2.0f, f23C[i].y)),
+                    (0, func_0001C870(t, 0, f25C[i].z, 2.0f, f23C[i].z)));
             } else {
                 o->f8->func_001824E0(f23C[i].x, f23C[i].y, f23C[i].z);
                 f234[i] = 0;
@@ -435,11 +434,11 @@ void BmxEvent::func_00032F50()
     }
 }
 
-void BmxEvent::func_00033090(const char *name, float x, float y, float z, float w, int flag)
+void BmxEvent::func_00033090(const char *name, V4_00032E50 v, int flag)
 {
     char buf[0x104];
     int i;
-    bool found;
+    int found;
     int j;
     O_Obj32F50 *obj;
     char *dot;
@@ -463,16 +462,17 @@ void BmxEvent::func_00033090(const char *name, float x, float y, float z, float 
             if (!func_001EA426(buf, name)) {
                 found = false;
                 if (flag) {
-                    obj->f8->func_001824E0(x, y, z);
+                    obj->f8->func_001824E0(v.x, v.y, v.z);
                 } else {
-                    for (j = 0; j < 2; j++) {
+                    int offset = 0;
+                    for (j = 0; j < 2; j++, offset += 16) {
                         if (found) break;
                         if (f234[j] == 0) {
-                            f23C[j].Set(x, y, z, w);
+                            *(V4_00032E50 *)((char *)f25C + offset - 32) = v;
                             f234[j] = obj;
-                            f25C[j].x = obj->f8->f1c0;
-                            f25C[j].y = obj->f8->f1c4;
-                            f25C[j].z = obj->f8->f1c8;
+                            ((V4_00032E50 *)((char *)f25C + offset))->x = obj->f8->f1c0;
+                            ((V4_00032E50 *)((char *)f25C + offset))->y = obj->f8->f1c4;
+                            ((V4_00032E50 *)((char *)f25C + offset))->z = obj->f8->f1c8;
                             found = true;
                             f27C[j] = 0.0f;
                         }
@@ -521,35 +521,35 @@ int BmxEvent::func_00033300(void)
 
 int BmxEvent::func_00033320(void *a, int b)
 {
+ int one = 1;
  if(*(int*)((char*)this+0x1f4)) return func_00157BF0(a,b);
  if(func_001361E0(0x17,2,a,0x80000000)) {
- if((*(int**)((char*)D_002A8490+0x2e0))[1] && (*(int*)((char*)this+0x90)!=1 || *(int*)((char*)a+8)==(*(int**)((char*)D_002A8490+0x2e0))[0xc0])) {
+ if((*(int**)((char*)D_002A8490+0x2e0))[1] && (*(int*)((char*)this+0x90)!=one || *(int*)((char*)a+8)==(*(int**)((char*)D_002A8490+0x2e0))[0xc0])) {
  if(*(int*)(*(int*)((char*)this+0x15c)+0xfc) || (*(int*)((char*)this+0x190) && *(int*)(*(int*)((char*)this+0x190)+0x168)) || (*(int*)((char*)this+0x1a8) && *(int*)(*(int*)((char*)this+0x1a8)+0x1c0)) || (*(int*)((char*)this+0x1ac) && *(int*)(*(int*)((char*)this+0x1ac)+0x1c0)) || (*(int*)((char*)this+0x164) && *(int*)(*(int*)((char*)this+0x164)+0x19c))) goto reject;
  ((C_00032A20*)this)->func_00032A20();
- (*(V_33320**)((char*)f64+0x4c0))->v31(1,1);
- (*(V_33320**)(*(int**)((char*)D_002A8490+0x2e0)+0xbf))->v18(1);
+ (*(V_33320**)((char*)f64+0x4c0))->v31(one,one);
+ (*(V_33320**)(*(int**)((char*)D_002A8490+0x2e0)+0xbf))->v18(one);
  if((*(int**)((char*)D_002A8490+0x2e0))[1]!=10) {
  for(int i=0;i<*(int*)((char*)this+0x90);i++) *(float*)(*(int*)(*(int*)((char*)f64+0x4e0)+0x1a8+i*4)+0x958)=0.5f;
 }
  (*(O_33320**)((char*)this+0x15c))->func_000602B0();
  (*(O_33320**)((char*)this+0x15c))->func_00060350(*(int*)((char*)a+8));
- return 1;
+ return one;
  } else {
  if(*(int*)((char*)a+8)!=(*(int**)((char*)D_002A8490+0x2e0))[0xc0] || (*(int*)((char*)this+0x16c) && *(int*)(*(int*)((char*)this+0x16c)+0x1c8)) || (*(int*)((char*)this+0x190) && *(int*)(*(int*)((char*)this+0x190)+0x168))) goto reject;
  ((C_00032A20*)this)->func_00032A20();
  if(*(int*)((char*)f64+0x594)) {
- if(((O_33320*)(*(V_33320**)(*(int**)((char*)D_002A8490+0x2e0)+0xbf)))->func_00094EE0() && !*(int*)((char*)(*(V_33320**)(*(int**)((char*)D_002A8490+0x2e0)+0xbf))+0x24)) *(int*)((char*)this+0x118)=1;
- else { *(int*)((char*)this+0x118)=0; (*(V_33320**)(*(int**)((char*)D_002A8490+0x2e0)+0xbf))->v18(1); }
- } else (*(V_33320**)(*(int**)((char*)D_002A8490+0x2e0)+0xbf))->v18(1);
- (*(V_33320**)((char*)f64+0x4c0))->v31(1,1);
+ if(((O_33320*)(*(V_33320**)(*(int**)((char*)D_002A8490+0x2e0)+0xbf)))->func_00094EE0() && !*(int*)((char*)(*(V_33320**)(*(int**)((char*)D_002A8490+0x2e0)+0xbf))+0x24)) *(int*)((char*)this+0x118)=one;
+ else { *(int*)((char*)this+0x118)=0; (*(V_33320**)(*(int**)((char*)D_002A8490+0x2e0)+0xbf))->v18(one); }
+ } else (*(V_33320**)(*(int**)((char*)D_002A8490+0x2e0)+0xbf))->v18(one);
+ (*(V_33320**)((char*)f64+0x4c0))->v31(one,one);
  if((*(int**)((char*)D_002A8490+0x2e0))[1]!=10) {
  for(int i=0;i<*(int*)((char*)this+0x90);i++) *(float*)(*(int*)(*(int*)((char*)f64+0x4e0)+0x1a8+i*4)+0x958)=0.5f;
 }
  (*(O_33320**)((char*)this+0x160))->func_000602B0();
- (*(O_33320**)((char*)this+0x160))->func_00060350(*(int*)((char*)a+8));
- return 1;
+ (*(O_33320**)((char*)this+0x160))->func_00060350(*(int*)((char*)a+8)); reject:
+ return one;
  }
-reject:;
  }
  if(func_00135C70(0x16,0,a,0x30)) {
  if(*(int*)((char*)this+0x198)) (*(O_33320**)((char*)this+0x198))->func_00087D20();

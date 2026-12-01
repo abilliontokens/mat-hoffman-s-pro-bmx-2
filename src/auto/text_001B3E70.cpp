@@ -218,7 +218,7 @@ void TireTrack::func_001B3E70(V4_3E70 *a0, V4_3E70 *a1, float a2, int a3, float 
     v60 = *a0;
     v70 = *a1;
     acc = fa4;
-    acc += (float)func_001E8833() * D_002754B0 * D_002755E0;
+    acc += (float)func_001E8833() * D_002755E0 * D_002754B0;
     {
         float sq;
         float r;
@@ -227,9 +227,10 @@ void TireTrack::func_001B3E70(V4_3E70 *a0, V4_3E70 *a1, float a2, int a3, float 
         float dz = v40.z - v60.z;
         sq = dz * dz + dy * dy + dx * dx;
         r = AsmSqrtF(sq);
-        dist = r / a2;
+        dist = r;
     }
     off = 0.0f;
+    dist /= a2;
     if (f30 > 0) {
         off = dist + fa0;
     }
@@ -366,23 +367,15 @@ C_001B4A40Ret *C_001B4A40Ret::Tokenizer_SetString(const char *str)
     return this;
 }
 char *C_001B4A70::func_001B4A70(char *delims) {
- char *p = f4;
- char c;
- if (!p) return 0;
+ char *p=f4;
+ if(!p) return 0;
  f0=p;
  p=func_001EA3D0(p,delims);
  f4=p;
  if(p) {
- *p=0;
- f4++;
- c=*f4;
- if(c==0) {f4=0;return f0;}
- if(func_001E9260(delims,c)) {
- int d;
- do {
- d=*(f4=f4+1);
- } while(func_001E9260(delims,d));
- }
+ *p=0; f4++;
+ if(*f4==0) {f4=0;return f0;}
+ while(func_001E9260(delims,*f4)) { f4++; }
  }
  return f0;
 }

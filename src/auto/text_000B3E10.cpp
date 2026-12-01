@@ -289,6 +289,7 @@ struct C_000B4300 {
     void func_000B25D0(void);
     C_000B4300 *func_000B4300(S_B4300_Stream *a, S_B4300_Stream *b);
     void func_000B3E10(void);
+    S_B3E10_Obj *func_001577A0(S_B3E10_Obj *child, unsigned int flags);
     void func_000B1B80(void);
     void func_000B3330(void);
     void func_000B1E50(void);
@@ -302,19 +303,34 @@ struct C_000B4300 {
     }
 };
 
-extern "C" void __stdcall func_001577A0(S_B3E10_Obj *o, int a);
+
 
 void C_000B4300::func_000B3E10(void)
 {
     char path[0x104];
     char path2[0x104];
+    S_B3E10_Info *info;
     S_B3E10_Obj *o;
+    int limit;
 
     if (func_001EA426(this->f3c->f3c, D_002764F0) == 0)
         return;
-    func_001ADCC0(this->f3c->f140, 0x104, D_0027C588, this->f3c->f3c);
-    B3E10_Copy(path, D_002A5EA0, 0x103);
-    B3E10_Copy(path2, D_002A60B0, 0x103);
+    info = this->f3c;
+    func_001ADCC0(info->f140, 0x104, D_0027C588, info->f3c);
+    {
+        int length1 = strlen(D_002A5EA0);
+        limit = 0x103;
+        int n1 = AsmMinI(limit, length1);
+        func_001E8920(path, D_002A5EA0, n1);
+        path[n1] = 0;
+    }
+    {
+        int length2 = strlen(D_002A60B0);
+        limit = 0x103;
+        int n2 = AsmMinI(limit, length2);
+        func_001E8920(path2, D_002A60B0, n2);
+        path2[n2] = 0;
+    }
     if (this->f3c->f8 != 0) {
         func_001ADCC0(D_002A5EA0, 0x104, D_00275678, D_002A5348, D_002A45E0);
         func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5348, D_002A5FA8);
@@ -324,9 +340,11 @@ void C_000B4300::func_000B3E10(void)
     }
     o = (S_B3E10_Obj *)func_001E8A44(0x1e0);
     this->f40->f8 = o ? o->func_00143580(1) : 0;
-    if (this->f40->f8->Load(this->f3c->f140, 0, this->f3c->f4)) {
+    o = this->f40->f8;
+    info = this->f3c;
+    if (o->Load(info->f140, 0, info->f4)) {
         int length = strlen(this->f3c->f140);
-        int limit = 0x7f;
+        limit = 0x7f;
         int n = AsmMinI(limit, length);
         int id1, id2;
         func_001E8920(this->f40->f8->f28, this->f3c->f140, n);
@@ -343,31 +361,44 @@ void C_000B4300::func_000B3E10(void)
         this->f40->f8 = 0;
     }
     this->func_000B1B80();
-    B3E10_Copy(D_002A5EA0, path, 0x103);
-    B3E10_Copy(D_002A60B0, path2, 0x103);
+    {
+        int length3 = strlen(path);
+        limit = 0x103;
+        int n3 = AsmMinI(limit, length3);
+        func_001E8920(D_002A5EA0, path, n3);
+        D_002A5EA0[n3] = 0;
+    }
+    {
+        int length4 = strlen(path2);
+        limit = 0x103;
+        int n4 = AsmMinI(limit, length4);
+        func_001E8920(D_002A60B0, path2, n4);
+        D_002A60B0[n4] = 0;
+    }
     if (D_002EFE08->func_0018E740(this, D_0027D1E0) == 0) {
-        B4300_Cb volatile cb = &C_000B4300::func_000B3330;
-        this->B4300_Reg(cb, D_0027D1BC, D_0027D1D0, D_0027D1D8);
+        B4300_Cb volatile cb;
+        cb = &C_000B4300::func_000B3330;
+        B4300_Reg(cb, D_0027D1BC, D_0027D1D0, D_0027D1D8);
         cb = B4300_CbOf(D_000B1E50);
-        this->B4300_Reg(cb, D_0027D1AC, D_0027D1D0, D_0027D1D8);
+        B4300_Reg(cb, D_0027D1AC, D_0027D1D0, D_0027D1D8);
         cb = B4300_CbOf(D_000B1E60);
-        this->B4300_Reg(cb, D_0027D194, D_0027D1A4, D_0027D1D8);
+        B4300_Reg(cb, D_0027D194, D_0027D1A4, D_0027D1D8);
         cb = B4300_CbOf(D_000B1E70);
-        this->B4300_Reg(cb, D_0027D178, D_0027D18C, D_0027D1D8);
-        D_002EFE08->func_00191270(this, D_0027D1E0, (S_B4300_Stream *)this->f3c->f348, this->f3c->f384);
+        B4300_Reg(cb, D_0027D178, D_0027D18C, D_0027D1D8);
+        info = this->f3c;
+        D_002EFE08->func_00191270(this, D_0027D1E0, (S_B4300_Stream *)info->f348, info->f384);
     }
     this->v70();
-    if (this->f3c != 0) {
-        func_001E891B(this->f3c);
-        this->f3c = 0;
+    info = this->f3c;
+    if (info != 0) {
+        func_001E891B(info);
     }
+    this->f3c = 0;
 }
 C_000B4300 *C_000B4300::func_000B4300(S_B4300_Stream * volatile a, S_B4300_Stream * volatile b)
 {
     char name[0x104];
     char buf[0x104];
-    B4300_Cb volatile cb1 = &C_000B4300::func_000B2530;
-    B4300_Cb volatile cb2 = &C_000B4300::func_000B25D0;
     C_000B4300 * volatile self = this;
 
     func_00167750();
@@ -395,9 +426,19 @@ C_000B4300 *C_000B4300::func_000B4300(S_B4300_Stream * volatile a, S_B4300_Strea
     } else {
         self->f1a0 = 1;
     }
-    if (D_002EFE08->func_0018E740(self, D_0027D244) == 0) {
-        D_002EFE08->func_0018CF40(self->f38, cb1, D_0027D230, D_0027D1A4, D_0027D240, 1);
-        D_002EFE08->func_0018CF40(self->f38, cb2, D_0027D224, D_0027D1A4, D_0027D1D8, 1);
+    int registered = D_002EFE08->func_0018E740(self, D_0027D244);
+    if (registered == 0) {
+        B4300_Cb volatile cb[2];
+        cb[1] = &C_000B4300::func_000B2530;
+        registered = *(volatile int *)&cb[1];
+        *(volatile int *)&cb[0] = registered;
+        _ReadWriteBarrier();
+        D_002EFE08->func_0018CF40(self->f38, cb[0], D_0027D230, D_0027D1A4, D_0027D240, 1);
+        cb[0] = &C_000B4300::func_000B25D0;
+        registered = *(volatile int *)&cb[0];
+        *(volatile int *)&cb[1] = registered;
+        _ReadWriteBarrier();
+        D_002EFE08->func_0018CF40(self->f38, cb[1], D_0027D224, D_0027D1A4, D_0027D1D8, 1);
         D_002EFE08->func_0018D330(self->f38, 0x68, D_0027D210, D_0027D21C);
         D_002EFE08->func_0018D330(self->f38, 0x60, D_0027D204, D_0027D240);
         D_002EFE08->func_0018D330(self->f38, 0x74, D_0027D1EC, D_0027D1FC);
@@ -409,28 +450,30 @@ C_000B4300 *C_000B4300::func_000B4300(S_B4300_Stream * volatile a, S_B4300_Strea
 int C_000B4300::func_000B4530(float dt)
 {
     float tmp[4];
+    int zero;
+    memset(&zero,0,sizeof zero);
 
-    if (f1a0 == 0) {
+    if (f1a0 == (char)zero) {
         int id = D_002A829C->func_001617F0(f9c, 1);
         f3c->f400->func_00181DB0(id);
         f3c->f400->func_001820B0((void *)func_00192300, this, id);
         f1a0 = 1;
     }
-    if (D_002A8490->f124 == 0) {
-        if (D_002A8490->f2a4->f1c8 == 0) {
-            if (f1a2 == 0) {
-                f3c->f400->func_00199A70(0, f7c);
-                if (f2a8 == 0) {
-                    if (f2a9 == 0) {
-                        if (f2ab == 0)
+    if (D_002A8490->f124 == zero) {
+        if (D_002A8490->f2a4->f1c8 == zero) {
+            if (f1a2 == (char)zero) {
+                f3c->f400->func_00199A70(zero, f7c);
+                if (f2a8 == (char)zero) {
+                    if (f2a9 == (char)zero) {
+                        if (f2ab == (char)zero)
                             func_000B2630();
-                        if (f74 == 0)
+                        if (f74 == zero)
                             func_000B2930();
                     }
                     func_000B3C30();
-                    if (f70 == 1 && f2a9 == 0)
+                    if (f70 == 1 && f2a9 == (char)zero)
                         func_000B3B40();
-                } else if (f74 == 0) {
+                } else if (f74 == zero) {
                     func_000B2510(0x5a);
                     func_000B2450(f64);
                     float d = func_00011170(func_00011110(tmp, f8c, f7c));
@@ -439,7 +482,7 @@ int C_000B4300::func_000B4530(float dt)
                     } else if (f64 != D_00275544) {
                         f64 = 0.0f;
                         f68 = 0.0f;
-                        if (f78 != 0)
+                        if (f78 != zero)
                             f44->f28->f8->func_001A2AA0(2);
                     }
                 }
@@ -457,32 +500,46 @@ int C_000B4300::func_000B4530(float dt)
                 func_000B2450(f64);
             }
             if (f1a1 == 1) {
+                int target = f58;
                 int v = f5c;
-                if (f58 < v) {
+                if (target < v) {
                     f5c = (int)((float)v - dt * 600.0f);
-                } else if (f58 > v) {
+                } else if (target > v) {
                     f5c = (int)(dt * 600.0f + v);
                 }
                 if (f5c >= 0x5a) {
                     f5c = 0x5a;
-                    f1a1 = 0;
-                } else if (f5c <= 0) {
-                    f5c = 0;
-                    f1a1 = 0;
+                    f1a1 = (char)zero;
+                } else if (f5c <= zero) {
+                    f5c = zero;
+                    f1a1 = (char)zero;
                 }
             }
-            if (f3c->func_0012FE50(dt * f64, 0) == 0) {
-                int k = f3c->f4b8 - 1;
+            if (f3c->func_0012FE50(dt * f64, zero) == 0) {
+                S_B3E10_Info *owner=f3c;
+                int k = owner->f4b8 - 1;
                 S_B4530_List *l = D_002B9134;
                 int n = l->f40;
-                S_B3E10_Info *volatile info = f3c;
+                S_B3E10_Info *volatile info = owner;
                 int i;
+                i=0;
+                if (n > zero) {
                 u32 key = f50;
-                for (i = 0; i < n; i++) {
-                    if (l->f50[i]->f0 == key && l->f50[i]->f4 == k && info->f518->f14 == 0) {
-                        func_000B2C20(l->f50[i]->fC, l->f50[i]->f10);
-                        break;
-                    }
+                S_B4530_Ent **rows=l->f50;
+                S_B4530_Ent **scan=rows;
+                do {
+                    if ((*scan)->f0 != key) goto next;
+                    if ((*scan)->f4 != k) goto next;
+                    if (info->f518->f14 == 0) goto found;
+next:
+                    ++i;
+                    ++scan;
+                } while (i<n);
+                goto done;
+found:
+                func_000B2C20(rows[i]->fC, rows[i]->f10);
+done:
+                ;
                 }
             }
         } else {
@@ -494,4 +551,3 @@ int C_000B4300::func_000B4530(float dt)
     }
     return 1;
 }
-

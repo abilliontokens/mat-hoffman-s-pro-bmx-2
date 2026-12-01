@@ -3,11 +3,16 @@
 #include <stdarg.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
-static __forceinline float Min_001AB670(float a, float b) { float r; _mm_store_ss(&r, _mm_min_ss(_mm_load_ss(&a), _mm_load_ss(&b))); return r; }
+static __forceinline float Min_001AB670(float a, float b) { return AsmMinF(a, b); }
 static inline float Dot_001AB670(const float *a, const float *b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 static __forceinline float Dot2_001AB670(const float *a, const float *b) { return (a[1] * b[1] + b[0] * a[0]) + a[2] * b[2]; }
-struct V4_001AB670 { float x, y, z, w; V4_001AB670() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; } V4_001AB670(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; } };
+struct V4_001AB670 { float x, y, z, w; V4_001AB670() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; } V4_001AB670(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+V4_001AB670 operator-(const V4_001AB670 &v) const { V4_001AB670 r; r.x=x-v.x; r.y=y-v.y; r.z=z-v.z; return r; }
+float Dot(const V4_001AB670 &v) const { return (v.y*y + x*v.x) + v.z*z; }
+V4_001AB670 operator*(float s) const { return V4_001AB670(x*s, y*s, z*s, 1.0f); }
+V4_001AB670 operator+(const V4_001AB670 &v) const { return V4_001AB670(x+v.x, y+v.y, z+v.z, 1.0f); } };
 struct V4P_001AB670 { float x, y, z, w; };
+static __forceinline V4_001AB670 Scale_001AB670(const float *v, float s) { V4_001AB670 r; r.x = v[0]*s; r.y = v[1]*s; r.z = v[2]*s; return r; }
 struct Body_001AB670 {
     char pad_00[0x130];
     float vel[3];
@@ -217,24 +222,25 @@ extern "C" char *strcpy(char *, const char *);
 void C_001AB670::func_001AB670(float *v, int a, int b)
 {
     float zero = 0.0f;
-    register float zero2 = 0.0f;
+    float zero2 = 0.0f;
     float dot;
     float t;
     float *fv;
-    register V4P_001AB670 p;
+    V4P_001AB670 p;
 
     dot = Dot2_001AB670(field_24->n, v);
     t = -AsmMinF(dot, zero);
     p.x = t * v[0];
     p.y = t * v[1];
     p.z = t * v[2];
-    field_24->func_00030B20(*(V4_001AB670 *)&p);
     p.w = 1.0f;
-    dot = Dot2_001AB670(field_24->vel, v);
-    t = -AsmMinF(dot, zero2);
-    p.x = t * v[0];
-    p.y = t * v[1];
-    p.z = t * v[2];
+    field_24->func_00030B20(*(V4_001AB670 *)&p);
+    fv = field_24->vel;
+    dot = ((V4_001AB670 *)v)->Dot(*(V4_001AB670 *)fv);
+    float t2 = -AsmMinF(dot, zero2);
+    p.x = t2 * v[0];
+    p.y = t2 * v[1];
+    p.z = t2 * v[2];
     fv = field_24->vel;
     fv[0] += p.x;
     fv[1] += p.y;
@@ -258,7 +264,7 @@ int SpringCollisionModel::func_001AB800(int arg)
     Elem_001AB800 *e;
     float dot;
 
-    if (f3c == 0 && f88 > 0) {
+    if (f3c != 0 || f88 > 0) {
         if (f6c != 0) {
             func_00030AC0(f114, f104, (float *)(field_24->f22c + 0xf0));
         } else {
@@ -268,19 +274,15 @@ int SpringCollisionModel::func_001AB800(int arg)
     if (f3c != 0) {
         for (e = field_84, i = 0; i < f80; e++, i++) {
             AsmTransformPoint(&loc.x, e->in, (float *)((char *)e->mat + 0xf0));
-            dot = (e->p[0] - loc.x) * e->n[0];
-            dot += (e->p[1] - loc.y) * e->n[1];
-            dot += (e->p[2] - loc.z) * e->n[2];
+            V4_001AB670 delta = *(V4_001AB670 *)e->p - loc;
+            dot = delta.Dot(*(V4_001AB670 *)e->n);
             dot += e->f4c;
             if (dot > D_00275544) {
                 f30 = 1;
                 f74 = 1;
                 e->flags |= 2;
                 f144 = *(V4_001AB670 *)e->n;
-                f134.x = dot * e->n[0] + loc.x;
-                f134.y = dot * e->n[1] + loc.y;
-                f134.z = dot * e->n[2] + loc.z;
-                f134.w = 1.0f;
+                f134 = loc + *(V4_001AB670 *)e->n * dot;
                 func_001A9990(f134, 0);
                 if (f4c != 0) {
                     func_001AA270(dot, *(V4_001AB670 *)e->n, f134, 0, 0);
@@ -308,9 +310,8 @@ int SpringCollisionModel::func_001AB800(int arg)
         } else {
             AsmTransformPoint(&loc.x, e->in, (float *)(field_24->f22c + 0xf0));
         }
-        dot = (e->p[0] - loc.x) * e->n[0];
-        dot += (e->p[1] - loc.y) * e->n[1];
-        dot += (e->p[2] - loc.z) * e->n[2];
+        V4_001AB670 delta = *(V4_001AB670 *)e->p - loc;
+        dot = delta.Dot(*(V4_001AB670 *)e->n);
         if (dot > D_00275544) {
             f30 = 1;
             f78 = 1;
@@ -322,10 +323,7 @@ int SpringCollisionModel::func_001AB800(int arg)
                 }
             }
             f144 = *(V4_001AB670 *)e->n;
-            f134.x = dot * e->n[0] + loc.x;
-            f134.y = dot * e->n[1] + loc.y;
-            f134.z = dot * e->n[2] + loc.z;
-            f134.w = 1.0f;
+            f134 = loc + *(V4_001AB670 *)e->n * dot;
             e->flags |= 2;
             func_001A9990(f134, e->f48);
             if (e->f48 != 0 && f50 != 0) {

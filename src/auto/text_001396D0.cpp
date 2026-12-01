@@ -116,8 +116,9 @@ int CutScene::func_001396D0(float dt)
                         v = &f40[f24].values[i];
                         if (v->time < D_00275544) {
                             id = v->id;
-                            if (id >= 0 && f80[id] != 0 && !f80[id]->v7()) {
-                                f80[id]->v5(0);
+                            if (id >= 0 && f80[id] != 0) {
+                                int result = f80[id]->v7();
+                                if (result <= 0) f80[id]->v5(result);
                             }
                             f40[f24].values[i].time = 0;
                         }

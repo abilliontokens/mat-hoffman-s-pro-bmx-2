@@ -1,6 +1,7 @@
 /* 11 functions from 0x0004BAF0 to 0x0004C7A0, found by Ghidra. */
 #include "common.h"
 
+
 extern int D_002773EC;
 void func_001E891B(void *);
 
@@ -149,7 +150,8 @@ struct S_0004C320_PartRaw {
 };
 
 struct S_0004C320_Obj {
-    char pad0[0x1a4];
+    char pad0[0xa0];
+    char name[0x104];
     S_0004C320_Part *f1a4;
 };
 
@@ -223,7 +225,8 @@ void C_0004BAF0::func_0004BAF0() {
     f190 = p ? p->func_00066C90(1) : 0;
     f190->func_00066FA0(this);
     f190->v4();
-    for (i = 0; i < f90; ++i) {
+    i=0;
+    while (i < f90) {
         p = (C_0004BF00_Object *)func_001E8A44(0xda4);
         f170[i] = p ? p->func_00082450(1) : 0;
         f170[i]->func_0008DB70(f64, f64->f4E0->f1A8[i], D_002A8490->f2e0->f8, i, 1, 1, 0);
@@ -232,6 +235,7 @@ void C_0004BAF0::func_0004BAF0() {
         f284[i] = p ? p->func_00086DC0(1) : 0;
         f284[i]->func_00086E60(f64->f4E0->f1A8[i], D_002A8490->f2e0->f8, i);
         f284[i]->v6();
+        ++i;
     }
 }
 
@@ -284,18 +288,20 @@ extern char D_002774C0[], D_002774B0[], D_002774A0[];
 int func_001ADCC0(char *, int, const char *, ...);
 int func_001EA426(const char *, const char *);
 extern "C" void *memset(void *, int, unsigned int);
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 void C_0004C560::func_0004C130(void)
 {
     int cnt[8];
     char buf[0x104];
     char buf2[0x104];
-    char *name;
     int i, j, n = 0, m;
-
     memset(cnt, 0, sizeof(cnt));
     for (i = 0; i < *(int *)((char *)f64->f3ac + 0x24); i++) {
-        name = (char *)f64->f3ac->f28[i] + 0xa0;
-        for (j = 0; j < 8; j++) {
+        char *name = (char *)f64->f3ac->f28[i];
+        j = 0;
+        name += 0xa0;
+        for (; j < 8; j++) {
             func_001ADCC0(buf, 0x104, D_002774C0, j + 1, cnt[j] + 1);
             if (!func_001EA426(buf, name)) {
                 f284[j + 1][cnt[j]] = i;
@@ -308,8 +314,14 @@ void C_0004C560::func_0004C130(void)
             n++;
         }
     }
-    for (i = 0; i < f90; i++) {
-        f1250 = i;
+    { int limit = f90;
+      int k = 0;
+      if (k < limit) {
+again:
+        _ReadWriteBarrier();
+        ++k;
+        if (k < limit) goto again;
+      }
     }
     f1250 = n;
     m = 0;
@@ -322,7 +334,6 @@ void C_0004C560::func_0004C130(void)
         }
     }
 }
-
 void C_0004C560::func_0004C320(void)
 {
     int i;

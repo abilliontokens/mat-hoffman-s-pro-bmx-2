@@ -361,6 +361,7 @@ void CutScene::func_00138950()
     int i;
     int k;
     Found138 *found;
+    Obj138 *obj;
 
     index = 0;
     if (((Cont138 *)f60)->count > 0) {
@@ -379,6 +380,7 @@ void CutScene::func_00138950()
                                 void *m = func_001E8A44(0x250);
                                 a0[i] = (int)(m ? ((C0_138 *)m)->func_0016ABE0(1) : 0);
                             }
+                            obj=e->obj8;
                             e->arr4 = a0;
                             break;
                         case 1:
@@ -387,6 +389,7 @@ void CutScene::func_00138950()
                                 void *m = func_001E8A44(0x1f8);
                                 a1[i] = (int)(m ? ((C1_138 *)m)->func_0016B770(1) : 0);
                             }
+                            obj=e->obj8;
                             e->arr4 = a1;
                             break;
                         case 2:
@@ -395,6 +398,7 @@ void CutScene::func_00138950()
                                 void *m = func_001E8A44(0x214);
                                 a2[i] = (int)(m ? ((C2_138 *)m)->func_0016BE40(1) : 0);
                             }
+                            obj=e->obj8;
                             e->arr4 = a2;
                             break;
                         case 8:
@@ -403,6 +407,7 @@ void CutScene::func_00138950()
                                 void *m = func_001E8A44(0x21c);
                                 a3[i] = (int)(m ? ((C3_138 *)m)->func_0016C5B0(1) : 0);
                             }
+                            obj=e->obj8;
                             e->arr4 = a3;
                             break;
                         case 9:
@@ -411,6 +416,7 @@ void CutScene::func_00138950()
                                 void *m = func_001E8A44(0x218);
                                 a4[i] = (int)(m ? ((C4_138 *)m)->func_0016CE80(1) : 0);
                             }
+                            obj=e->obj8;
                             e->arr4 = a4;
                             break;
                         case 11:
@@ -419,6 +425,7 @@ void CutScene::func_00138950()
                                 void *m = func_001E8A44(0x230);
                                 a5[i] = (int)(m ? ((C5_138 *)m)->func_0016D620(1) : 0);
                             }
+                            obj=e->obj8;
                             e->arr4 = a5;
                             break;
                         case 12:
@@ -427,15 +434,16 @@ void CutScene::func_00138950()
                                 void *m = func_001E8A44(0x238);
                                 a6[i] = (int)(m ? ((C6_138 *)m)->func_0016DA40(1) : 0);
                             }
+                            obj=e->obj8;
                             e->arr4 = a6;
                             break;
                         default:
+                            obj=e->obj8;
                             break;
                         }
-                        Obj138 *o = e->obj8;
-                        vec = o->vec318;
+                        vec = obj->vec318;
                         found = 0;
-                        if (func_001EA426((char *)o + 0xc, (char *)&D_00284A98) != 0) {
+                        if (func_001EA426((char *)e->obj8 + 0xc, (char *)&D_00284A98) != 0) {
                             for (k = 0; k < f54; k++) {
                                 if (func_001EA426((char *)e->obj8 + 0xc, (char *)((int *)f58)[k] + 0x138) == 0) {
                                     found = ((Elem138 *)((int *)f58)[k])->f4;

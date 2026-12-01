@@ -387,10 +387,16 @@ struct BmxEventEditor {
     int func_00038B10(void *obj, S_41F00_V4 va, S_41F00_V4 vb, int *ox, int *oy, int *oz, int flag);
     void func_00038A70(void *p, void **out);
     int func_0003D7B0(S_41F00_V4 v);
-    __forceinline void FindBlock(void **out, void *p)
+    __forceinline void FindBlock(void *p, void **out)
     {
         *out = 0;
         func_00038A70(p, out);
+    }
+    __forceinline void *FindBlock(void *p)
+    {
+        void *result = 0;
+        func_00038A70(p, &result);
+        return result;
     }
 };
 
@@ -422,9 +428,8 @@ int BmxEventEditor::func_00041560()
     flag = 1;
     if (func_00038B10(&f564->obj->f28, a, b, &px, &py, &pz, 1) == 0)
         return -1;
-    FindBlock(&blk, &f564->obj->f28);
-    if (blk == 0)
-        return -1;
+    blk = FindBlock(&f564->obj->f28);
+    if (blk != 0) {
     w = ((S_41560_Block *)blk)->w;
     h = ((S_41560_Block *)blk)->h;
     save48C = f48c;
@@ -445,8 +450,8 @@ int BmxEventEditor::func_00041560()
     for (i = 0; i < h; i++) {
         for (j = 0; j < w; j++) {
             if (b.x > D_00276E9C || b.x < D_00276E98) {
-                idx = ((f45C * (px + i) + py) * f460 + j) + pz;
-                pos.x = (float)(px + i) * D_00275AEC + (float)f428;
+                idx = ((f45C * (i + px) + py) * f460 + j) + pz;
+                pos.x = (float)(i + px) * D_00275AEC + (float)f428;
                 pos.y = (float)py * D_00275548 + (float)f42C;
                 pos.z = (float)(pz + j) * D_00275AEC + (float)f430;
             } else {
@@ -546,6 +551,8 @@ int BmxEventEditor::func_00041560()
         f570 = blk;
     f48c = -1;
     return flag == 0;
+    }
+    return -1;
 }
 
 void BmxEventEditor::func_00041CF0()

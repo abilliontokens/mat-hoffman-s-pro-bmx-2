@@ -18,6 +18,7 @@ struct C_0013AFD0 {
 
 static inline int Min_0013B530(int a, int b) { return a < b ? a : b; }
 template <class T> inline const T &MinRef_0013B530(const T &a, const T &b) { return b < a ? b : a; }
+static __forceinline int MinI_0013B530(const int &a, const int &b) { return AsmMinI(a, b); }
 template <class T> inline const T &Max_0013AC40(const T &a, const T &b) { return a < b ? b : a; }
 
 extern "C" int func_0014FF00(const char *path, char *drive, char *dir, char *fname, char *ext);
@@ -551,20 +552,19 @@ void __stdcall func_0013B480(S_BufSet *set)
     }
 }
 
-int __stdcall func_0013B4C0(S_BufSet * volatile set, volatile int n, volatile int x)
+int __stdcall func_0013B4C0(S_BufSet *volatile set, int n, volatile int x)
 {
     int total = 0;
-    int off;
-    volatile int sz;
-    volatile int cnt;
-
-    for (off = 0; off < 0x20; off += 4) {
-        if (*(int *)((char *)set + off) != 0) {
-            sz = *(int *)((char *)set + off + 0x20);
-            cnt = n > sz ? sz : n;
+    for (int i = 0; i < 8; ++i) {
+        S_BufSet *p = set;
+        if ((int)p->bufs[i] != 0) {
+            int sz = p->sizes[i];
+            int cnt = AsmMinI(n, sz);
             n -= sz;
             if (cnt > 0) {
-                total += func_0014FE60(*(int *)((char *)set + off), cnt, x);
+                int arg=x;
+                p=set;
+                total += func_0014FE60((int)p->bufs[i], cnt, arg);
             }
         }
     }
@@ -572,76 +572,52 @@ int __stdcall func_0013B4C0(S_BufSet * volatile set, volatile int n, volatile in
 }
 
 extern "C" int func_001DC8A0(void *, void *, int);
-/* func_0013B530's four __stdcall stack arguments as one 16-byte aggregate */
-struct S_0013B530_Args {
-    int *s;
-    char *dst;
-    int size;
-    unsigned int off;
-};
-int __stdcall func_0013B530(int *s, char *dst, int size, unsigned int off)
+#pragma optimize("a", off)
+int __stdcall func_0013B530(S_BufSet *set, char *dst, int size, unsigned int off)
 {
     char buf[0x6000];
-    int idx = off / (unsigned)s[8];
+    int idx = off / set->sizes[0];
     int i;
     for (i = 0; i < idx; i++)
-        off -= s[8 + i];
-    if (size + off > (unsigned)s[8 + idx]) {
-        char *p = buf;
+        off -= set->sizes[i];
+    if (size + off > (unsigned int)set->sizes[idx]) {
+        int copied = 0;
         for (i = idx; size > 0; i++) {
-            int a = s[8 + i] - off;
-            int n = AsmMinI(a, size);
-            memcpy(p, (char *)s[i] + off, n);
+            int n = AsmMinI(set->sizes[i] - off, size);
+            memcpy(buf + copied, (char *)set->bufs[i] + off, n);
             size -= n;
-            p += n;
+            copied += n;
             off = 0;
         }
         return func_001DC8A0(dst, buf, 0x6000);
     }
-    return func_001DC8A0(dst, (char *)s[idx] + off, 0x6000);
+    return func_001DC8A0(dst, (char *)set->bufs[idx] + off, 0x6000);
 }
-
-void __stdcall func_0013B660(S_BufSet *set, void *dst, unsigned int off)
+#pragma optimize("", on)
+void __stdcall func_0013B660(S_BufSet *set, void *dst, volatile unsigned int off)
 {
-    volatile int tmp[3];
     char buf[0x6000];
-    char *out;
-    char *src;
-    int idx;
-    int i;
-    int o;
-    int n;
-    int r;
-
-    idx = off / set->sizes[0];
-    for (i = 0; i < idx; i++) {
-        off -= set->sizes[i];
-    }
-    if (off + 0x6000 > (unsigned int)set->sizes[idx]) {
-        out = buf;
-        tmp[0] = 0x6000;
-        o = idx * 4;
-        do {
-            tmp[1] = *(int *)((char *)set + o + 0x20) - off;
-            n = tmp[1];
-            r = tmp[0];
-            if (n > r) {
-                n = r;
-            }
-            tmp[2] = n;
-            n = tmp[2];
-            memcpy(out, *(char **)((char *)set + o) + off, n);
-            r = tmp[0] - n;
-            tmp[0] = r;
-            out += n;
-            off = 0;
-            o += 4;
-        } while (r > 0);
-        src = buf;
+    unsigned int position=off;
+    int idx=position/set->sizes[0];
+    for(int i=0;i<idx;++i) {position-=set->sizes[i];off=position;}
+    if(position+0x6000>(unsigned int)set->sizes[idx]) {
+        int byteIndex=idx*4;
+        int left=0x6000;
+        char *out=buf;
+        for(;;) {
+            int n=AsmMinI(*(int*)((char*)(*(S_BufSet*volatile*)&set)+byteIndex+0x20)-position,left);
+            memcpy(out,*(char**)((char*)(*(S_BufSet*volatile*)&set)+byteIndex)+off,n);
+            out+=n;
+            left-=n;
+            position=0;
+            off=position;
+            byteIndex+=4;
+            if(left<=0)break;
+        }
+        memcpy(dst,buf,0x6000);
     } else {
-        src = (char *)set->bufs[idx] + off;
+        memcpy(dst,(char*)set->bufs[idx]+position,0x6000);
     }
-    memcpy(dst, src, 0x6000);
 }
 
 int C_0013AEC0::func_0013B760(S_0013AF80_Row *row, int v)

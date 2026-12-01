@@ -1,6 +1,7 @@
 /* 9 functions from 0x000B8AD0 to 0x000B9AD0, found by Ghidra. */
 #include "common.h"
 #include <math.h>
+#include <new>
 #include "asm_helpers.h"
 struct C_000B8C80 {
     char pad0[0x9C];
@@ -34,13 +35,33 @@ struct C_000B9A80 {
 };
 struct TireVec {
     float x,y,z,w;
-    TireVec() {}
+    TireVec() { z=0.0f; y=0.0f; x=0.0f; w=1.0f; }
     TireVec(float a,float b,float c,float d=1.0f):x(a),y(b),z(c),w(d) {}
-    TireVec operator+(const TireVec &b) const { return TireVec(x+b.x,y+b.y,z+b.z); }
+    TireVec operator+(const TireVec &b) const { return TireVec(b.x+x,b.y+y,b.z+z); }
     TireVec operator-(const TireVec &b) const { return TireVec(x-b.x,y-b.y,z-b.z); }
-    TireVec operator*(float s) const { return TireVec(x*s,y*s,z*s); }
-    float dot(const TireVec &b) const { return x*b.x+y*b.y+z*b.z; }
+    TireVec operator*(const float &s) const { return TireVec(s*x,s*y,s*z); }
+    float dot(const TireVec &b) const { float d=x*b.x+y*b.y; d+=z*b.z; return d; }
+    float Length() const { return AsmSqrtF(x*x+y*y+z*z); }
+    TireVec &operator-=(const TireVec &b) { x-=b.x; y-=b.y; z-=b.z; return *this; }
+    TireVec &operator+=(const TireVec &b) { x+=b.x; y+=b.y; z+=b.z; return *this; }
 };
+static __forceinline float TireProjectedLength(const TireVec &v, float s)
+{
+    float x = s*v.x, y=s*v.y, z=s*v.z;
+    return AsmSqrtF(x*x+y*y+z*z);
+}
+
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+static __forceinline float TireAbs(float x)
+{
+    volatile float result;
+    _ReadWriteBarrier();
+    *(unsigned int *)&result = *(unsigned int *)&x & 0x7fffffff;
+    _ReadWriteBarrier();
+    return result;
+}
+
 struct TireTransform {
     TireVec *func_00197F70(TireVec *,const TireVec *);
     TireVec *func_00198040(TireVec *,const TireVec *);
@@ -91,9 +112,11 @@ struct TireBody {
     virtual void v39();
     virtual void v40();
     virtual void v41();
-    virtual void GetVelocity(TireVec *);
+    virtual TireVec ReadVelocity();
     virtual void v43();
-    virtual void GetAngularVelocity(TireVec *);
+    virtual TireVec ReadAngularVelocity();
+    void GetVelocity(TireVec *);
+    void GetAngularVelocity(TireVec *);
     char pad4[0x24]; float f28;
     char pad2C[0x104]; TireVec f130;
     char pad140[0x50]; TireVec f190;
@@ -129,7 +152,7 @@ struct C_000B8C90 {
     unsigned char *f9C;
     unsigned char *fA0;
     float fA4, fA8, fAC, fB0, fB4;
-    void func_000B8C90(float dt);
+    int func_000B8C90(float dt);
 };
 
 extern int D_0027D5FC;
@@ -156,7 +179,7 @@ void C_000B8AD0::func_000B8AD0(int a0, int a1)
     func_000B67C0();
 }
 
-void func_000B8AF0(float *out, float *in) {
+static inline void func_000B8AF0(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }
 
@@ -185,28 +208,28 @@ void C_000B8C80::func_000B8C80(int a0) {
     unk9C = a0;
 }
 
-void C_000B8C90::func_000B8C90(float dt)
+#pragma optimize("a", on)
+int C_000B8C90::func_000B8C90(float dt)
 {
     if (f28) {
+        float sx=-45.0f,sy=-45.0f;
         TireBody *body=(TireBody *)f9C;
         TireVec velocity=body->f248;
         TireVec p=*(TireVec *)f74+body->f190;
         TireVec q=*(TireVec *)f84+((TireBody *)f9C)->f190;
-        float sx=-45.0f,sy=-45.0f;
-        TireVec cross,v,w,angular;
-        cross.z=cross.y=cross.x=0; cross.w=1;
+        TireVec cross,v,w;
         AsmVec3Cross(&cross.x,(float *)(f9C+0x268),f74);
-        v.x=velocity.x+cross.x; v.y=velocity.y+cross.y; v.z=velocity.z+cross.z;
+        v.x=cross.x+velocity.x; v.y=cross.y+velocity.y; v.z=cross.z+velocity.z;
         AsmVec3Cross(&cross.x,(float *)(f9C+0x268),f84);
-        w.x=velocity.x+cross.x; w.y=velocity.y+cross.y; w.z=velocity.z+cross.z;
+        w.x=cross.x+velocity.x; w.y=cross.y+velocity.y; w.z=cross.z+velocity.z;
         if(fA0) {
             TireVec transformed=((TireBody *)f9C)->f22C->func_00197F70(p);
             TireVec otherPos=((TireBody *)fA0)->f22C->func_00197F70(((TireBody *)fA0)->f190);
             TireVec relative(transformed.x-otherPos.x,transformed.y-otherPos.y,transformed.z-otherPos.z);
-            ((TireBody *)fA0)->GetAngularVelocity(&angular);
-            ((TireBody *)fA0)->GetVelocity(&velocity);
+            TireVec angular = ((TireBody *)fA0)->ReadAngularVelocity();
+            TireVec velocity = ((TireBody *)fA0)->ReadVelocity();
             AsmVec3Cross(&cross.x,&angular.x,&relative.x);
-            TireVec point(velocity.x+cross.x,velocity.y+cross.y,velocity.z+cross.z);
+            TireVec point(cross.x+velocity.x,cross.y+velocity.y,cross.z+velocity.z);
             TireVec otherVelocity=((TireBody *)f9C)->f22C->func_00198040(point);
             v=v-otherVelocity;
             transformed=((TireBody *)f9C)->f22C->func_00197F70(q);
@@ -218,64 +241,76 @@ void C_000B8C90::func_000B8C90(float dt)
         }
         if(f30 && f2C) {
             float scale=func_0001C870(*(float *)(f9C+0x28),0,1,10,f40);
-            sy=scale*D_00275BF4;
-            sx=scale*f44*D_00275BF4;
+            sy=scale*-45.0f;
+            sx=scale*f44*-45.0f;
         }
         TireVec side,forward;
-        side.z=side.y=side.x=0; side.w=1;
-        forward.z=forward.y=forward.x=0; forward.w=1;
         AsmVec3Cross(&side.x,f64,(float *)&D_002A3084);
         func_000B8AF0(&side.x,&side.x);
         AsmVec3Cross(&forward.x,(float *)&D_002A3084,&side.x);
         float dot=side.dot(((TireBody *)f9C)->f238);
-        float lx=side.x*dot,ly=side.y*dot,lz=side.z*dot;
-        float length=AsmSqrtF(lx*lx+ly*ly+lz*lz);
+        TireVec projected = side * dot;
+        float length = AsmSqrtF(projected.x*projected.x+projected.z*projected.z+projected.y*projected.y);
         float angle;
-        if(*(float *)(f9C+0x28)<=D_00275AEC) {
-            angular.z=angular.y=angular.x=0; angular.w=1;
+        if(*(float *)(f9C+0x28)<10.0f) {
+            TireVec angular;
             ((TireBody *)f9C)->f22C->func_001994C0(0,0,&angular);
-            angle=func_0014F7E0(angular.x);
+            angle=func_0014F7E0(angular.y);
         } else {
-            angle=(float)fabs(func_0014FB30(length/ *(float *)(f9C+0x23C)));
+            angle=AsmAbsF(func_0014FB30(length/ *(float *)(f9C+0x23C)));
         }
         float camber=func_0014F7E0(f64[1]);
         if(camber>fA8 && angle>fA4 && f34) {
-            ((TireBody *)f9C)->func_0001C710(TireVec(0,func_0001C870(camber,fA8,0,fAC,fB4)* *(float *)(f9C+0x210)*D_0027D5E0,0));
+            ((TireBody *)f9C)->func_0001C710(TireVec(0,func_0001C870(camber,fA8,0,fAC,fB4)* *(float *)(f9C+0x210)*-32.2f,0));
             sy*=fB0; sx*=fB0;
             ((TireBody *)f9C)->func_0001E0A0(TireVec(0,*(float *)(f9C+0x248)* *(float *)((char *)this+0xB8),0));
         } else {
-            float mass=*(float *)(f9C+0x210)*D_00275BF8;
-            float gx=*(float *)&D_002A3084*mass,gy=*(float *)&D_002A3088*mass,gz=*(float *)&D_002A308C*mass;
-            float projection=gx*f64[0]+gy*f64[1]+gz*f64[2];
-            TireVec gravity(gx-f64[0]*projection,gy-f64[1]*projection,gz-f64[2]*projection);
-            TireVec point(0,0,0);
+            float mass=*(float *)(f9C+0x210)*32.2f;
+            TireVec gravity = *(TireVec *)&D_002A3084 * mass;
+            float projection = gravity.dot(*(TireVec *)f64);
+            gravity = gravity - *(TireVec *)f64 * projection;
+            TireVec point;
             ((TireBody *)f9C)->f22C->func_001994C0(0,&point,0);
             float projection2=point.dot(*(TireVec *)f64);
-            float ax=f64[0]*projection2,ay=f64[1]*projection2,az=f64[2]*projection2;
-            point.x-=ax; point.y-=ay; point.z-=az;
+            point -= *(TireVec *)f64 * projection2;
             func_000B8AF0(&point.x,&point.x);
+            TireVec transformed=*(TireVec *)&D_002A3064;
             TireVec otherPos=point*gravity.dot(point);
-            TireVec relative=gravity-otherPos;
+            TireVec relative(gravity.x-otherPos.x,gravity.y-otherPos.y,gravity.z-otherPos.z);
             float scale=func_0001C870(*(float *)(f9C+0x250),0,1,20,0);
-            TireVec transformed=*(TireVec *)&D_002A3064+relative*scale;
-            if((float)fabs(*(float *)(f9C+0x250))<= *(float *)((char *)this+0x58) && *(float *)((char *)this+0x60)!=D_00275544)
-            {
-                transformed.x+=otherPos.x; transformed.y+=otherPos.y; transformed.z+=otherPos.z;
+            TireVec scaled=relative*scale;
+            transformed.x= *(float *)&D_002A3064 + scaled.x;
+            transformed.y+=scaled.y;
+            transformed.z+=scaled.z;
+            float tx, ty;
+            if(AsmAbsF(*(float *)(f9C+0x250))< *(float *)((char *)this+0x58) && *(float *)((char *)this+0x60)!=0.0f) {
+                tx=transformed.x+otherPos.x;
+                ty=transformed.y+otherPos.y;
+                transformed.z+=otherPos.z;
+            } else {
+                tx=transformed.x; ty=transformed.y;
             }
-            TireVec &accum=((TireBody *)f9C)->f130;
-            accum.x+=transformed.x; accum.y+=transformed.y; accum.z+=transformed.z;
+            TireVec *accum=&((TireBody *)f9C)->f130;
+            accum->x=tx+accum->x;
+            accum->y=ty+accum->y;
+            accum->z+=transformed.z;
         }
-        float sn,cs,tmp;
-        func_0014F760(*(int *)((char *)this+0x5C),&sn,&cs,&tmp);
-        float mass=f3C*f38;
-        float force=(v.x*sn-v.z*cs)*mass;
-        float second=w.x*mass;
-        second*=sx;
-        ((TireBody *)f9C)->func_0001C750(TireVec(force*sy,0,0),p);
-        ((TireBody *)f9C)->func_0001C750(TireVec(second,0,0),q);
+        float trig[4];
+        func_0014F760(*(int *)((char *)this+0x5C),&trig[0],&trig[1],&trig[2]);
+        double mass[2];
+        mass[0]=f3C;
+        mass[1]=f38;
+        mass[0]*=mass[1];
+        float force[2];
+        force[0] = (v.x*trig[1]-v.z*trig[0])*mass[0];
+        force[1] = w.x*mass[0];
+        force[1] *= sx;
+        ((TireBody *)f9C)->func_0001C750(TireVec(force[0]*sy,0,0),p);
+        ((TireBody *)f9C)->func_0001C750(TireVec(force[1],0,0),q);
     }
+    return 1;
 }
-
+#pragma optimize("", on)
 void *C_000B9A30::func_000B9A30(int flags) {
     extern int D_0027D574;
     void func_00157660();

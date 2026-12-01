@@ -150,7 +150,8 @@ struct V4_00030E70 {
     float z;
     float w;
     V4_00030E70() {}
-    V4_00030E70(float x_, float y_, float z_, float w_) {
+    V4_00030E70 operator+(const V4_00030E70 &b) const { return V4_00030E70(b.x+x, b.y+y, b.z+z, 1.0f); }
+    V4_00030E70(const float &x_, const float &y_, const float &z_, const float &w_) {
         x = x_;
         y = y_;
         z = z_;
@@ -159,6 +160,7 @@ struct V4_00030E70 {
 };
 
 struct S_00030E70_Target {
+    void func_0001C750(V4_00030E70 a, V4_00030E70 b);
     char pad0[0x190];
     float f190;
     float f194;
@@ -346,6 +348,10 @@ struct Root_000317B0 {
 extern Root_000317B0 *D_002A8490;
 
 /* BmxEvent */
+struct Q4_00030F90 {
+    int x, y, z, w;
+    __forceinline void Init() { z=0; y=0; x=0; w=0x3f800000; }
+};
 struct C_00030F90 {
     void *vtbl;
     C_00030F90 *func_00030F90(int a0);
@@ -539,9 +545,7 @@ int C_00030CE0::func_00030CE0(float dt)
 
 int C_00030E70::func_00030E70(int a0)
 {
-    S_00030E70_Target *t = f78;
-    float *p = &f58.x;
-    func_0001C750(*(V4_00030E70 *)p, V4_00030E70(t->f190 + p[4], t->f194 + p[5], t->f198 + p[6], 1.0f));
+    f78->func_0001C750(f58, V4_00030E70(f78->f190 + f68, f78->f194 + f6c, f78->f198 + f70, 1.0f));
     return 1;
 }
 
@@ -579,14 +583,8 @@ C_00030F90 *C_00030F90::func_00030F90(int a0)
 
     ((C_00030C00 *)this)->func_00157600(a0);
     u[0] = (int)&D_00276AB4;
-    u[0x218 / 4] = 0;
-    u[0x214 / 4] = 0;
-    u[0x210 / 4] = 0;
-    u[0x21c / 4] = 0x3f800000;
-    u[0x228 / 4] = 0;
-    u[0x224 / 4] = 0;
-    u[0x220 / 4] = 0;
-    u[0x22c / 4] = 0x3f800000;
+    ((Q4_00030F90 *)&u[0x210 / 4])->Init();
+    ((Q4_00030F90 *)&u[0x220 / 4])->Init();
     p = &u[0x23c / 4];
     i = 2;
     do {
@@ -676,17 +674,12 @@ C_00030F90 *C_00030F90::func_00030F90(int a0)
     u[0x1c8 / 4] = 0;
     memset(&u[0x1dc / 4], 0, 6 * 4);
     u[0x1f4 / 4] = 0;
-    q = &u[0x25c / 4];
-    z = &u[0x27c / 4];
-    i = 2;
-    do {
-        z[-0x12] = 0;
-        *(Q4 *)(q - 8) = *(Q4 *)&D_002A1460;
-        *(Q4 *)q = *(Q4 *)&D_002A1460;
-        z[0] = 0;
-        z++;
-        q += 4;
-    } while (--i);
+    for (i = 0; i < 2; ++i) {
+        u[0x234 / 4 + i] = 0;
+        ((Q4 *)&u[0x23c / 4])[i] = *(Q4 *)&D_002A1460;
+        ((Q4 *)&u[0x25c / 4])[i] = *(Q4 *)&D_002A1460;
+        u[0x27c / 4 + i] = 0;
+    }
     u[0x1b4 / 4] = 0;
     D_002F07B8->func_001C3D40(0);
     return this;
@@ -721,7 +714,13 @@ int BmxEvent_00030A30::func_00031260(float dt)
         D_002B8F18 = D_002A7CB8->func_00026500((int)&D_00276B68, -1);
     }
     if (D_002A8490->f4 != 0) {
-        v30(!!(D_002A8490->f2e0->f4 - 10));
+        int active;
+        if (D_002A8490->f2e0->f4 != 10) {
+            active = 1;
+        } else {
+            active = 0;
+        }
+        v30(active);
     }
     func_00157A00(dt);
     if (D_002A8490->f124 == 0 && f110 != 0) {

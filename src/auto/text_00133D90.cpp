@@ -97,6 +97,7 @@ struct V4_00134980 {
     float z;
     float w;
     V4_00134980() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+    V4_00134980(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
 };
 
 struct C_00134980 {
@@ -160,13 +161,20 @@ struct Mgr_00134770 {
     virtual void v28();
     virtual int v29(Ent_00134770 *e);
     virtual void v30(float *center, float *half);
-    char pad4[0x94];
+    char pad4[0x24];
+    V4_00134980 pos;
+    V4_00134980 prev;
+    char pad48[4];
+    float f4c;
+    char pad50[0x48];
     int f98;
     EntCb cb9c;
     char pad_a0[4];
     char pad_a4[3];
     unsigned char flags;
     int func_001332E0(Ent_00134770 *e);
+    int Check_00133F10(Ent_00134770 *e) { return func_001332E0(e) && v29(e); }
+    float func_00133F10(int arg);
     int func_00134770(int count, Ent_00134770 **list);
     void func_00134530(int max, int *cnt, Ent_00134770 **list, int type, int noDist, int noSub);
 };
@@ -243,100 +251,173 @@ void Obj_00133ED0::func_00133EF0(int a)
     ((C_00133210 *)this)->func_00133210();
 }
 
-float __fastcall func_00133F10(void *self, int unused, void *arg)
-{
-    if (!(((unsigned char *)self)[0xa7] & 2)) {
-        ((unsigned char *)self)[0xa7] &= 0xdf;
-        return D_00276610;
-    }
-    float dx = ((float *)self)[10] - ((float *)self)[14];
-    float dy = ((float *)self)[11] - ((float *)self)[15];
-    float dz = ((float *)self)[12] - ((float *)self)[16];
-    ((float *)self)[19] -= AsmSqrtF(dy * dy + dz * dz + dx * dx);
-    *(V4_00134980 *)((float *)self + 14) = *(V4_00134980 *)((float *)self + 10);
-    if (arg && ((float *)self)[19] > D_00275544)
-        return ((float *)self)[19];
-    ((float *)self)[19] = 0;
-    V4_00134980 a, b, e, c;
-    S_00134530_Iter iter;
-    iter.func_001A46F0();
-    ((Mgr_00134770 *)self)->v28();
-    ((unsigned char *)self)[0xa7] |= 16;
-    ((Mgr_00134770 *)self)->v30(&a.x, &b.x);
-    iter.func_001A4790(((Mgr_00134770 *)self)->f98, 1, &a.x, &b.x, (int)&e, (int)&c, 1);
-    float m1 = c.x - (a.x + b.x), m2 = c.z - (a.z + b.z), m3 = a.z - b.z - e.z, m4 = a.x - b.x - e.x;
-    float best = AsmMinF(AsmMinF(AsmMinF(m4, m3), m1), m2);
-    Ent_00134770 *node;
-    while ((node = iter.func_001A4840()) != 0) {
-        float distance;
-        if (node->b2 == D_002A4330) {
-            Ent_00134770 *other = (Ent_00134770 *)((char *)node - 0x24);
-            other->flags |= 16;
-            distance = func_00133DF0((Coll_00133D90 *)self, (Coll_00133D90 *)other);
-            if (distance == D_00275544) {
-                best = 0;
-                if (((Mgr_00134770 *)self)->func_001332E0(other) && ((Mgr_00134770 *)self)->v29(other)) {
-                    ((unsigned char *)self)[0xa7] |= 32;
-                    if (((Mgr_00134770 *)self)->cb9c) ((Mgr_00134770 *)self)->cb9c(self, other);
-                    if (other->cbA0) other->cbA0(other, self);
-                }
-            } else if (distance < best) {
-                best = distance;
-                if (arg && distance < ((float *)self)[19]) arg = (void *)((unsigned int)arg * 2);
-            }
-        } else if (!(((unsigned char *)self)[0xa7] & 1) && node->b2 == D_002A4331) {
-            V4_00134980 pos;
-            pos.x = node->w8 * *(float *)(D_002BF250 + 0x578);
-            pos.z = node->wC * *(float *)(D_002BF250 + 0x578);
-            distance = func_00133D90((Coll_00133D90 *)self, &pos.x, node->func_0014CC20());
-            if (distance == D_00275544) {
-                for (int i = 0; i < node->func_0014CA60(); i++) {
-                    Ent_00134770 *other = node->func_0014CA80(i);
-                    if (other) {
-                        other->flags |= 16;
-                        best = 0;
-                        if (((Mgr_00134770 *)self)->v29(other)) {
-                            ((unsigned char *)self)[0xa7] |= 32;
-                            if (((Mgr_00134770 *)self)->cb9c) ((Mgr_00134770 *)self)->cb9c(self, other);
-                            if (other->cbA0) other->cbA0(other, self);
-                        }
-                    }
-                }
-            } else if (arg && distance < best) {
-                best = distance;
-                if (distance < ((float *)self)[19]) arg = (void *)((unsigned int)arg * 2);
-            }
-        }
-    }
-    int active = 0;
-    for (int *p = (int *)((Mgr_00134770 *)self)->f98; p; p = (int *)*p) {
-        int *q = (int *)p[1];
-        if (q[10] != q[11]) active = 1;
-    }
-    if (active) {
-        iter.func_001A4790(((Mgr_00134770 *)self)->f98, 2, &a.x, &b.x, 0, 0, 0);
-        while ((node = iter.func_001A4840()) != 0) {
-            if (node->b2 == D_002A4330) {
-                Ent_00134770 *other = (Ent_00134770 *)((char *)node - 0x24);
-                other->flags |= 16;
-                if (func_00133DF0((Coll_00133D90 *)self, (Coll_00133D90 *)other) == D_00275544 &&
-                    ((Mgr_00134770 *)self)->func_001332E0(other) && ((Mgr_00134770 *)self)->v29(other)) {
-                    ((unsigned char *)self)[0xa7] |= 32;
-                    if (((Mgr_00134770 *)self)->cb9c) ((Mgr_00134770 *)self)->cb9c(self, other);
-                    if (other->cbA0) other->cbA0(other, self);
-                }
-            }
-        }
-    }
-    if (((unsigned char *)self)[0xa7] & 32) {
-        V4_00134980 pos;
-        pos.y = -10000;
-        *(V4_00134980 *)((float *)self + 14) = pos;
-        return ((float *)self)[19] = D_00275544;
-    }
-    return ((float *)self)[19] = best;
-}
+static int Hit_00133F10(Mgr_00134770 *m, Ent_00134770 *e) { return m->func_001332E0(e) && m->v29(e); }
 
+#pragma optimize("a", on)
+float Mgr_00134770::func_00133F10(int arg)
+{
+  if (!(flags & 2))
+  {
+    flags &= 0xdf;
+    return 3.40282347e+38f;
+  }
+  float dx;
+  float dz;
+  float dy;
+  dx = pos.x - prev.x;
+  dy = pos.y - prev.y;
+  dz = pos.z - prev.z;
+  float length2 = dy * dy;
+  length2 += dz * dz;
+  length2 += dx * dx;
+  f4c -= AsmSqrtF(length2);
+  prev = pos;
+  if (arg && (f4c > D_00275544))
+  {
+    return f4c;
+  }
+  f4c = 0;
+  V4_00134980 a;
+  V4_00134980 b;
+  V4_00134980 c;
+  V4_00134980 d;
+  S_00134530_Iter iter;
+  iter.func_001A46F0();
+  v28();
+  flags |= 0x10;
+  v30(&a.x, &b.x);
+  iter.func_001A4790(f98, 1, &a.x, &b.x, (int) (&c), (int) (&d), 1);
+  float m1 = d.x - (a.x + b.x);
+  float m2 = d.z - (a.z + b.z);
+  float m3 = (a.z - b.z) - c.z;
+  float m4 = (a.x - b.x) - c.x;
+  float best = AsmMinF(AsmMinF(AsmMinF(m4, m3), m1), m2);
+  Ent_00134770 *node;
+  while ((node = iter.func_001A4840()) != 0)
+  {
+    float distance;
+    if (node->b2 == D_002A4330)
+    {
+      Ent_00134770 *other = (Ent_00134770 *) (((char *) node) - 0x24);
+      other->flags |= 0x10;
+      distance = func_00133DF0((Coll_00133D90 *) this, (Coll_00133D90 *) other);
+      if (distance == D_00275544)
+      {
+        Mgr_00134770 *self = this;
+        best = 0;
+        if (self->func_001332E0(other) && self->v29(other))
+        {
+          flags |= 0x20;
+          if (cb9c)
+          {
+            cb9c(this, other);
+          }
+          if (other->cbA0)
+          {
+            other->cbA0(other, this);
+          }
+        }
+      }
+      else
+        if (distance < best)
+      {
+        best = distance;
+        if (arg && (distance < f4c))
+        {
+          arg *= 2;
+        }
+      }
+    }
+    else
+      if ((!(flags & 1)) && (node->b2 == D_002A4331))
+    {
+      float v[4];
+      v[1] = 0.0f;
+      v[3] = 1.0f;
+      v[0] = ((float) node->w8) * (*((float *) (D_002BF250 + 0x578)));
+      v[2] = ((float) node->wC) * (*((float *) (D_002BF250 + 0x578)));
+      distance = func_00133D90((Coll_00133D90 *) this, v, node->func_0014CC20());
+      if (distance == D_00275544)
+      {
+        for (int i = 0; i < node->func_0014CA60(); i++)
+        {
+          Ent_00134770 *other = node->func_0014CA80(i);
+          if (other)
+          {
+            other->flags |= 0x10;
+            best = 0;
+            if (v29(other))
+            {
+              flags |= 0x20;
+              if (cb9c)
+              {
+                cb9c(this, other);
+              }
+              if (other->cbA0)
+              {
+                other->cbA0(other, this);
+              }
+            }
+          }
+        }
+
+      }
+      else
+        if (arg && (distance < best))
+      {
+        best = distance;
+        if (distance < f4c)
+        {
+          arg *= 2;
+        }
+      }
+    }
+  }
+
+  int active = 0;
+  for (int *p = (int *) f98; p; p = (int *) (*p))
+  {
+    int *q = (int *) p[1];
+    if (q[10] != q[11])
+    {
+      active = 1;
+    }
+  }
+
+  if (active)
+  {
+    (&iter)->func_001A4790(f98, 2, &a.x, &b.x, 0, 0, 0);
+    while ((node = iter.func_001A4840()) != 0)
+    {
+      if (node->b2 == D_002A4330)
+      {
+        Ent_00134770 *other = (Ent_00134770 *) (((char *) node) - 0x24);
+        other->flags |= 0x10;
+        Mgr_00134770 *self;
+        if ((func_00133DF0((Coll_00133D90 *) this, (Coll_00133D90 *) other) == D_00275544) && ((self = this)->func_001332E0(other) && self->v29(other)))
+        {
+          flags |= 0x20;
+          if (cb9c)
+          {
+            cb9c(this, other);
+          }
+          if (other->cbA0)
+          {
+            other->cbA0(other, this);
+          }
+        }
+      }
+    }
+
+  }
+  if (flags & 0x20)
+  {
+    prev = V4_00134980(0.0f, -10000.0f, 0.0f, 1.0f);
+    best = 0.0f;
+  }
+  return f4c = best;
+}
+#pragma optimize("", on)
 void Mgr_00134770::func_00134530(int max, int *cnt, Ent_00134770 **list, int type, int noDist, int noSub)
 {
     S_00134530_Iter iter;
@@ -399,7 +480,7 @@ int Mgr_00134770::func_00134770(int count, Ent_00134770 **list)
             c->flags |= 0x10;
             if (func_00133DF0((Coll_00133D90 *)this, (Coll_00133D90 *)c) == D_00275544) {
                 if (func_001332E0(c) && v29(c)) {
-                    unsigned char f = flags;
+                    unsigned short f = flags;
                     int d = D_002BA144;
                     f |= 0x20;
                     *(volatile unsigned char *)&flags = f;
@@ -421,7 +502,7 @@ int Mgr_00134770::func_00134770(int count, Ent_00134770 **list)
                     Ent_00134770 *c = e->func_0014CA80(j);
                     c->flags |= 0x10;
                     if (v29(c)) {
-                        unsigned char f = flags;
+                        signed char f = flags;
                         int d = D_002BA144;
                         f |= 0x20;
                         *(volatile unsigned char *)&flags = f;
@@ -433,7 +514,7 @@ int Mgr_00134770::func_00134770(int count, Ent_00134770 **list)
             }
         }
     }
-    return (flags >> 5) & 1;
+    return ((unsigned char)flags >> 5) & 1;
 }
 
 C_00134980::C_00134980()

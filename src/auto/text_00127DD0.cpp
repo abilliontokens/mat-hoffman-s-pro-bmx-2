@@ -135,65 +135,87 @@ static inline void Xform_00128120(float *out, const M44_00128120 *mat, const flo
 }
 
 void func_00126A80(S_00127DD0_Entry *verts, int count, void *center, void *extent, void *volume, void *radius, float *matrix);
-void func_00127980(S_00127DD0_Entry *e, S_00127DD0_V4 *pos, int count, int *mode, float *thr);
+void func_00127980(S_00127DD0_Entry *e, S_00127DD0_V4 *pos, int count, float *thr, int *axis);
 int func_001268E0(S_00127DD0_Entry *src, S_00127DD0_V4 *pos, S_00127DD0_Entry *outA, S_00127DD0_Entry *outB, S_00127DD0_V4 *posA, S_00127DD0_V4 *posB, int count, int *cntA, int *cntB, float thr, int mode);
-void func_00127DD0(S_00127DD0_Node *node0, int *nodes, S_00127DD0_V4 *a2, S_00127DD0_Entry *e0, S_00127DD0_V4 *pos, int count0)
+void func_00127DD0(S_00127DD0_Node *node, int *nodes, S_00127DD0_V4 *a2, S_00127DD0_Entry *e, S_00127DD0_V4 *pos, int count)
 {
-    int mode;
-    float thr;
-    int cntA, cntB;
-    S_00127DD0_Entry *bufA, *bufB;
-    S_00127DD0_V4 *posA, *posB;
-    int i;
-    S_00127DD0_Entry *e = e0;
-    int count = count0;
-    S_00127DD0_Node *node = node0;
-    while (count != 1) {
-        func_00126A80(e, count * 2, (char *)node + 8, (char *)node + 0x18, node, (char *)node + 4, 0);
-        func_00127980(e, pos, count, &mode, &thr);
-        cntA = cntB = 0;
-        bufA = (S_00127DD0_Entry *)func_001E8AA5(count << 5);
-        bufB = (S_00127DD0_Entry *)func_001E8AA5(count << 5);
-        posA = (S_00127DD0_V4 *)func_001E8AA5(count << 4);
-        posB = (S_00127DD0_V4 *)func_001E8AA5(count << 4);
-        func_001268E0(e, a2, bufA, bufB, posA, posB, count, &cntA, &cntB, thr, mode);
-        for (i = 0; i < cntA; i++) {
-            e[i].a = bufA[i].a;
-            e[i].b = bufA[i].b;
-            pos[i] = posA[i];
-        }
-        for (i = 0; i < cntB; i++) {
-            e[cntA + i].a = bufB[i].a;
-            e[cntA + i].b = bufB[i].b;
-            pos[cntA + i] = posB[i];
-        }
-        func_001E8390(bufA);
-        func_001E8390(bufB);
-        func_001E8390(posA);
-        func_001E8390(posB);
-        if (cntB == 0 || cntA == 0) {
-            cntA = count / 2;
-            cntB = count - cntA;
-        }
-        if (cntA == 1)
-            node->left = (S_00127DD0_Node *)func_001E8AA5(0x24);
-        else
-            node->left = (S_00127DD0_Node *)func_001E8AA5(0x30);
-        if (cntB == 1)
-            node->right = (S_00127DD0_Node *)func_001E8AA5(0x24);
-        else
-            node->right = (S_00127DD0_Node *)func_001E8AA5(0x30);
-        (*nodes)++;
-        func_00127DD0(node->left, nodes, a2, e, pos, cntA);
-        pos += cntA;
-        node = node->right;
-        e += cntA;
-        count = cntB;
+  int i;
+  float thr;
+  int axis;
+  int nA;
+  S_00127DD0_Entry *entries=e;
+  int &nB=(int&)e;
+  int cntA;
+  int cntB;
+  S_00127DD0_Entry *bufA;
+  S_00127DD0_Entry *bufB;
+  S_00127DD0_V4 *posA;
+  S_00127DD0_V4 *posB;
+  while (count != 1)
+  {
+    func_00126A80(entries, count * 2, ((char *) node) + 8, ((char *) node) + 0x18, node, ((char *) node) + 4, 0);
+    func_00127980(entries, pos, count, &thr, &axis);
+    nA = 0;
+    nB = 0;
+    bufA = (S_00127DD0_Entry *) func_001E8AA5(count << 5);
+    bufB = (S_00127DD0_Entry *) func_001E8AA5(count << 5);
+    posA = (S_00127DD0_V4 *) func_001E8AA5(count << 4);
+    posB = (S_00127DD0_V4 *) func_001E8AA5(count << 4);
+    func_001268E0(entries, pos, bufA, bufB, posA, posB, count, &nA, &nB, thr, axis);
+    cntA = nA;
+    cntB = nB;
+    for (i = 0; i < cntA; i++)
+    {
+      entries[i].a = bufA[i].a;
+      entries[i].b = bufA[i].b;
+      pos[i] = posA[i];
+    }
+
+    for (i = 0; i < cntB; i++)
+    {
+      entries[cntA + i].a = bufB[i].a;
+      entries[cntA + i].b = bufB[i].b;
+      pos[cntA + i] = posB[i];
+    }
+
+    func_001E8390(bufA);
+    func_001E8390(bufB);
+    nB = cntA;
+    func_001E8390(posA);
+    func_001E8390(posB);
+    if ((cntB == 0) || (nB == 0))
+    {
+      cntA = count / 2;
+      cntB = count - cntA;
+    }
+    if (cntA == 1)
+    {
+      node->left = (S_00127DD0_Node *) func_001E8AA5(0x24);
+    }
+    else
+    {
+      node->left = (S_00127DD0_Node *) func_001E8AA5(0x30);
+    }
+    count = cntB;
+    if (count == 1)
+    {
+      node->right = (S_00127DD0_Node *) func_001E8AA5(0x24);
+    }
+    else
+    {
+      node->right = (S_00127DD0_Node *) func_001E8AA5(0x30);
     }
     (*nodes)++;
-    node->split = -1.0f;
-    node->a = e->a;
-    node->b = e->b;
+    func_00127DD0(node->left, nodes, a2, entries, pos, cntA);
+    pos += cntA;
+    node = node->right;
+    entries += cntA;
+  }
+
+  (*nodes)++;
+  node->split = -1.0f;
+  node->a = entries->a;
+  node->b = entries->b;
 }
 
 void func_00128120(int a0, int a1, int a2, M44_00128120 *mat, S_00127DD0_Entry *e, int count)
@@ -206,17 +228,13 @@ void func_00128120(int a0, int a1, int a2, M44_00128120 *mat, S_00127DD0_Entry *
 
     mid = (V4_00128120 *)func_001E8AA5(count << 4);
     for (i = 0; i < count; i++) {
-        mid[i] = Scale_00128120(AddP_00128120(e[i].a, e[i].b), 0.5f);
+        mid[i] = Scale4_00128120(Add_00128120(e[i].a, e[i].b), 0.5f);
     }
     m = *mat;
     func_0011AC30(&m, &m);
     n = count * 2;
-    if (n > 0) {
-        p = (float *)e;
-        do {
-            AsmTransformPoint(p, p, (const float *)m.m);
-            p += 4;
-        } while (--n != 0);
+    for (int j=0;j<n;++j) {
+        AsmTransformPoint((float *)e+j*4, (float *)e+j*4, (const float *)m.m);
     }
     func_00127DD0(a0, a1, a2, e, mid, count);
     func_001E8390(mid);
@@ -234,8 +252,9 @@ void func_00128440(S_00127DD0_Node *node)
 void func_00128480(S_00128480_Entry *out, S_00127DD0_Node *node, int *count, int *leaves)
 {
     if (node->split >= D_00275544) {
-        S_00128480_Entry *e = out + *count;
-        out[*count].split = node->split;
+        int index = *count;
+        out[index].split = node->split;
+        S_00128480_Entry *e = out + index;
         e->length = node->a.x;
         e->a = *(int *)&node->a.y;
         e->b = *(int *)&node->a.z;
@@ -243,20 +262,14 @@ void func_00128480(S_00128480_Entry *out, S_00127DD0_Node *node, int *count, int
         e->x = node->b.y;
         e->y = node->b.z;
         e->z = node->b.w;
-        float fw = node->b.w;
-        float fz = node->b.z;
-        float fy = node->b.y;
-        e->length = AsmSqrtF(fy * fy + fz * fz + fw * fw);
+        float z = node->b.w, y = node->b.z, x = node->b.y;
+        e->length = AsmSqrtF(x*x + y*y + z*z);
         e->left = ++*count;
         func_00128480(out, node->left, count, leaves);
-        if (node->left->split < D_00275544) {
-            e->left = *leaves | 0x8000;
-        }
+        if (node->left->split < D_00275544) e->left = *leaves | 0x8000;
         e->right = *count;
         func_00128480(out, node->right, count, leaves);
-        if (node->right->split < D_00275544) {
-            e->right = *leaves | 0x8000;
-        }
+        if (node->right->split < D_00275544) e->right = *leaves | 0x8000;
     } else {
         ++*leaves;
     }
@@ -282,20 +295,15 @@ void func_00128630(S_00128480_Entry *nodes,S_00128630_Entry *entries,int count,v
 again:
  S_00128480_Entry *node=nodes+*index;
  int nodeIndex=*index;
- int bz,by,bx;
  S_00127DD0_V4 a,b; a.x=a.y=a.z=0.0f;b.x=b.y=b.z=0.0f;b.w=1.0f;
  func_00126DD0(entries,count,context,&a,&b,&node->split,&node->length,0);
- int az=*(int*)&a.z,ay=*(int*)&a.y,ax=*(int*)&a.x;
- node->a=ax;
- bx=*(int*)&b.x;
- node->b=ay;
- by=*(int*)&b.y;
- node->c=az;
- bz=*(int*)&b.z;
- *(int*)&node->x=bx;*(int*)&node->y=by;*(int*)&node->z=bz;
+ int ax=*(int*)&a.x,ay=*(int*)&a.y,az=*(int*)&a.z;
+ node->c=az;node->a=ax;node->b=ay;
+ int bx=*(int*)&b.x,by=*(int*)&b.y,bz=*(int*)&b.z;
+ *(int*)&node->z=bz;*(int*)&node->x=bx;*(int*)&node->y=by;
  float split;int axis;
  func_001271E0(entries,count,context,&split,&axis);
- int leftCount=0,rightCount=0;
+ register int leftCount=0,rightCount=0;
  int side=0;
  S_00128630_Entry *left=(S_00128630_Entry*)func_001E8AA5(count*52);
  S_00128630_Entry *right=(S_00128630_Entry*)func_001E8AA5(count*52);

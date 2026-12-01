@@ -3,7 +3,7 @@
 #include "asm_helpers.h"
 
 extern int D_0027CF8C;
-extern u32 D_002A2DC4[];
+extern u32 D_002A2DC4;
 extern u32 D_002A2DC8;
 extern u32 D_002A2DCC;
 extern u32 D_002A2DD0;
@@ -71,8 +71,8 @@ extern char D_00275AD4[];
 extern char D_00275AC8[];
 extern char D_0027CEE4[];
 extern char D_0027CED8[];
-extern u32 D_002A2DF4[];
-extern u32 D_002A2DE4[];
+extern u32 D_002A2DF4;
+extern u32 D_002A2DE4;
 int func_001E9040(char *str, char *control);
 char *func_001E8920(char *dst, const char *src, int n);
 
@@ -244,7 +244,9 @@ struct S_000B1B80_Cfg {
 };
 struct S_000B1B80_Slot {
     char pad0[8];
-    S_000B1B80_Obj *f8;
+    S_000B1B80_Obj * volatile f8;
+    S_000B1B80_Obj *Get() { return f8; }
+    void Attach(int flag) { func_001577A0(f8, flag); }
 };
 struct C_000B1B80 {
     char pad0[0x3C];
@@ -331,15 +333,13 @@ struct C_000B1350 {
 
 void C_000B1350::func_000B1350(void)
 {
-    int n;
-    int i;
     int k;
     int idx;
 
-    for (n = 0; n < f3C; n++) {
+    for (int n = 0; n < f3C; n++) {
         {
             int cnt = 0;
-            for (i = 0; i < f38; i++) {
+            for (int i = 0; i < f38; i++) {
                 if (f48[i]->f50 == n) {
                     cnt++;
                 } else if (f48[i]->f54 == n) {
@@ -347,9 +347,9 @@ void C_000B1350::func_000B1350(void)
                 }
             }
             if (cnt > 0) {
-                f4C[n]->fC = (S_000B1350_B **)func_001E8A44(cnt * 4);
+                f4C[n]->fC = new S_000B1350_B *[cnt];
                 idx = 0;
-                for (i = 0; i < f38; i++) {
+                for (int i = 0; i < f38; i++) {
                     if (f48[i]->f50 == n || f48[i]->f54 == n) {
                         f4C[n]->fC[idx] = f48[i];
                         idx++;
@@ -360,7 +360,7 @@ void C_000B1350::func_000B1350(void)
         }
         {
             int cnt = 0;
-            for (i = 0; i < f34; i++) {
+            for (int i = 0; i < f34; i++) {
                 for (k = 0; k < f44[i]->f4C; k++) {
                     if (f44[i]->f48[k]->f0 == n) {
                         cnt++;
@@ -368,9 +368,9 @@ void C_000B1350::func_000B1350(void)
                 }
             }
             if (cnt > 0) {
-                f4C[n]->f8 = (S_000B1350_A **)func_001E8A44(cnt * 4);
+                f4C[n]->f8 = new S_000B1350_A *[cnt];
                 idx = 0;
-                for (i = 0; i < f34; i++) {
+                for (int i = 0; i < f34; i++) {
                     for (k = 0; k < f44[i]->f4C; k++) {
                         if (f44[i]->f48[k]->f0 == n) {
                             f4C[n]->f8[idx] = f44[i];
@@ -382,29 +382,37 @@ void C_000B1350::func_000B1350(void)
             }
         }
     }
-    for (n = 0; n < f3C; n++) {
+    for (int n = 0; n < f3C; n++) {
         if (f4C[n]->f4 > 1) {
-            for (k = 0; k < f4C[n]->f4; k++) {
+            k = 0;
+            if (k < f4C[n]->f4) {
+            int offset = 0;
+            do {
                 idx = k - 1;
                 if (idx < 0) {
-                    idx = f4C[n]->f4 + idx;
+                    idx += f4C[n]->f4;
                 }
-                f4C[n]->fC[k]->f48 = f4C[n]->fC[idx];
+                (*(S_000B1350_B **)((char *)f4C[n]->fC + offset))->f48 = f4C[n]->fC[idx];
+                ++k;
+                offset += 4;
+            } while (k < f4C[n]->f4);
             }
         } else if (f4C[n]->f4 == 1) {
             f4C[n]->fC[0]->f48 = 0;
         }
     }
-    for (i = 0; i < f34; i++) {
+    for (int i = 0; i < f34; i++) {
         for (k = 0; k < f44[i]->f4C; k++) {
             S_000B1350_Sub *s = f44[i]->f48[k];
-            int ni = s->f0;
             int cur = (int)s->f4;
-            S_000B1350_Node *node = f4C[ni];
+            int id = *(volatile int *)&s->f0;
+            S_000B1350_Node **nodes = *(S_000B1350_Node **volatile *)&f4C;
+            S_000B1350_Node *node = nodes[id];
             if (node->f4 > 0) {
                 float t = s->f4 - (float)cur;
-                S_000B1350_Tbl *tbl = node->fC[0]->f3C->f518;
-                unsigned int next = cur + 1;
+                S_000B1350_Tbl *tbl = (*(node->fC))->f3C->f518;
+                unsigned int next = cur;
+                ++next;
                 if (next >= tbl->count) {
                     next = 0;
                 }
@@ -431,123 +439,135 @@ void C_000B1660::func_000B1660(S_000B1660_Arg *a) {
  }
 }
 
-int func_000B1740(VehicleAI *ai, S_000B1740_Panel *panel) {
- if(D_002A8490->f2A4->f1C8==1) {
- volatile int v=ai->f50; volatile int r;
- r=v>2?2:v; v=r; r=0<v?v:0; ai->f50=r;
- }
- if(panel->f0C) panel->f0C->fC=(float)ai->f50;
- if(panel->f10) panel->f10->fC=(float)ai->f50;
- if(panel->f14) panel->f14->fC=(float)ai->f50;
- if(panel->f18) panel->f18->fC=(float)ai->f50;
- return 0;
+int func_000B1740(void *data, S_000B1740_Panel *panel)
+{
+    VehicleAI *ai = (VehicleAI *)data;
+    if (D_002A8490->f2A4->f1C8 == 1) {
+        ai->f50 = AsmMaxI(0, AsmMinI(ai->f50, 2));
+    }
+    if (panel->f0C != 0) panel->f0C->fC = (float)ai->f50;
+    if (panel->f10 != 0) panel->f10->fC = (float)ai->f50;
+    if (panel->f14 != 0) panel->f14->fC = (float)ai->f50;
+    if (panel->f18 != 0) panel->f18->fC = (float)ai->f50;
+    return 0;
 }
 
 C_000B1860 *C_000B1860::func_000B1860(void)
 {
-    u32 *v = this->fC;
-    v[2] = 0; v[1] = 0; v[0] = 0; v[3] = 0x3f800000;
-    v = this->f1C;
-    v[2] = 0; v[1] = 0; v[0] = 0; v[3] = 0x3f800000;
-    v = this->f2C;
-    v[2] = 0; v[1] = 0; v[0] = 0; v[3] = 0x3f800000;
+    u32 *v = fC;
+    v[2] = 0;
+    v[1] = 0;
+    v[0] = 0;
+    v[3] = 0x3f800000;
+    v = f1C;
+    v[2] = 0;
+    v[1] = 0;
+    v[0] = 0;
+    v[3] = 0x3f800000;
+    v = f2C;
+    v[2] = 0;
+    v[1] = 0;
+    v[0] = 0;
+    v[3] = 0x3f800000;
     {
         int limit = sizeof(f3C) - 1;
-        int count = AsmMinI(limit, 4);
-        func_001E8920(this->f3C, D_002764F0, count);
-        this->f3C[count] = 0;
+        int n = AsmMinI(limit, 4);
+        func_001E8920(f3C, D_002764F0, n);
+        f3C[n] = 0;
     }
     {
         int limit = sizeof(f140) - 1;
-        int count = AsmMinI(limit, 4);
-        func_001E8920(this->f140, D_002764F0, count);
-        this->f140[count] = 0;
+        int n = AsmMinI(limit, 4);
+        func_001E8920(f140, D_002764F0, n);
+        f140[n] = 0;
     }
     {
         int limit = sizeof(f244) - 1;
-        int count = AsmMinI(limit, 4);
-        func_001E8920(this->f244, D_002764F0, count);
-        this->f244[count] = 0;
+        int n = AsmMinI(limit, 4);
+        func_001E8920(f244, D_002764F0, n);
+        f244[n] = 0;
     }
     {
         int limit = sizeof(f348) - 1;
-        int count = AsmMinI(limit, 6);
-        func_001E8920(this->f348, D_0027CED0, count);
-        this->f348[count] = 0;
+        int n = AsmMinI(limit, 6);
+        func_001E8920(f348, D_0027CED0, n);
+        f348[n] = 0;
     }
-    *(VehicleV4 *)this->fC = *(VehicleV4 *)&D_002A2DC4;
-    *(VehicleV4 *)this->f1C = *(VehicleV4 *)&D_002A2DF4;
-    *(VehicleV4 *)this->f2C = *(VehicleV4 *)&D_002A2DE4;
-    this->f0 = 1;
-    this->f4 = 0;
-    this->f8 = 0;
+    *(VehicleV4 *)fC = *(VehicleV4 *)&D_002A2DC4;
+    *(VehicleV4 *)f1C = *(VehicleV4 *)&D_002A2DF4;
+    *(VehicleV4 *)f2C = *(VehicleV4 *)&D_002A2DE4;
+    f0 = 1;
+    f4 = 0;
+    f8 = 0;
     return this;
 }
 
 #pragma optimize("g", on)
 void C_000B1A40::func_000B1A40(S_000B1A40_Stream * volatile stream)
 {
- char buf[0x104];
- int a;
- int cnt;
- stream->func_00168BE0(D_00276310,D_002764F0,buf,0x104);
- a=func_001E9040(buf,D_0027CEF0);
- cnt=AsmMinI(a,0x32);
- func_001E8920(this->name,buf,cnt);
- *(volatile char *)((char *)this + 0x3c + cnt)=0;
- stream->func_00168BE0(D_00275AE0,D_002764F0,this->text,0x104);
- stream->func_00168C20(D_00275680,0,&this->f8);
- stream->func_00168CB0(D_00275AD4,&D_002A2DC4,this->fC);
- stream->func_00168CB0(D_00275AC8,&D_002A2DF4,this->f1C);
- stream->func_00168CB0(D_0027CEE4,&D_002A2DE4,this->f2C);
- stream->func_00168C20(D_0027CED8,1,&this->f0);
+    char buf[0x104];
+
+    stream->func_00168BE0(D_00276310, D_002764F0, buf, 0x104);
+    int len = func_001E9040(buf, D_0027CEF0);
+    int count = AsmMinI(len, 0x32);
+    func_001E8920(name, buf, count);
+    name[count] = 0;
+    stream->func_00168BE0(D_00275AE0, D_002764F0, text, 0x104);
+    stream->func_00168C20(D_00275680, 0, &f8);
+    stream->func_00168CB0(D_00275AD4, &D_002A2DC4, fC);
+    stream->func_00168CB0(D_00275AC8, &D_002A2DF4, f1C);
+    stream->func_00168CB0(D_0027CEE4, &D_002A2DE4, f2C);
+    stream->func_00168C20(D_0027CED8, 1, &f0);
 }
 void C_000B1B80::func_000B1B80(void)
 {
-    char buf[0x104];
-    S_000B1B80_Mat mat;
+  char buf[0x104];
+  S_000B1B80_Slot *new_var;
 
-    if (func_001EA426(name, D_002764F0) != 0) {
-        {
-            int len;
-            int cnt;
-            int limit;
-            len = strlen(D_002A4C10);
-            limit = 0x103;
-            cnt = AsmMinI(limit, len);
-            func_001E8920(buf, D_002A4C10, cnt);
-            buf[cnt] = 0;
-        }
-        func_001ADCC0(D_002A4C10, 0x104, D_00275678, (this->f3C->f8 == 0) ? D_002A5870 : D_002A5348, D_002A45E0);
-        {
-            void *mem = func_001E8A44(0x1e0);
-            this->f44->f8 = mem ? ((S_000B1B80_Obj *)mem)->func_0019B700(1) : 0;
-        }
-        if (this->f44->f8->func_00133020(0xd) != 0) {
-            this->f44->f8->f68 = D_002BA160;
-            if (this->f44->f8->func_0019D7B0(0, this->name) == 0) {
-                this->f44->f8->v2();
-                this->f44->f8 = 0;
-            }
-        }
-        if (this->f44->f8 != 0) {
-            func_001577A0(this->f44->f8, 0);
-            func_000265C0(&mat, this->f3C->fC, this->f3C->f1C, this->f3C->f2C, 0, 1);
-            this->f44->f8->v31(&mat);
-            this->f44->f8->v31(&mat);
-            this->f44->f8->func_00133140(D_002B9120->f4AC[D_002B9120->f348], 1);
-        }
-        {
-            int cnt;
-            int len;
-            int limit;
-            cnt = strlen(buf);
-            limit = 0x103;
-            len = AsmMinI(limit, cnt);
-            func_001E8920(D_002A4C10, buf, len);
-            D_002A4C10[len] = 0;
-        }
+  if (func_001EA426(name, D_002764F0) != 0)
+  {
+    {
+      int len = strlen(D_002A4C10);
+      int limit = (sizeof(buf)) - 1;
+      int n = AsmMinI(limit, len);
+      func_001E8920(buf, D_002A4C10, n);
+      buf[n] = 0;
     }
+    if (this->f3C->f8 != 0)
+      func_001ADCC0(D_002A4C10, 0x104, D_00275678, D_002A5348, D_002A45E0);
+    else
+      func_001ADCC0(D_002A4C10, 0x104, D_00275678, D_002A5870, D_002A45E0);
+    {
+      void *mem = func_001E8A44(0x1e0);
+      this->f44->f8 = mem ? ((S_000B1B80_Obj *)mem)->func_0019B700(1) : 0;
+    }
+    if (this->f44->f8->func_00133020(0xd) != 0)
+    {
+      this->f44->f8->f68 = D_002BA160;
+      if (this->f44->Get()->func_0019D7B0(0, this->name) == 0)
+      {
+        this->f44->f8->v2();
+        this->f44->f8 = 0;
+      }
+    }
+    if ((new_var = this->f44)->Get() != 0)
+    {
+      new_var = this->f44;
+      func_001577A0(new_var->Get(), 0);
+      S_000B1B80_Mat mat;
+      func_000265C0(&mat, this->f3C->fC, this->f3C->f1C, this->f3C->f2C, 0, 1);
+      this->f44->f8->v31(&mat);
+      this->f44->f8->v31(&mat);
+      this->f44->f8->func_00133140(D_002B9120->f4AC[D_002B9120->f348], 1);
+    }
+    {
+      int len = strlen(buf);
+      int limit = 0x103;
+      int n = AsmMinI(limit, len);
+      func_001E8920(D_002A4C10, buf, n);
+      D_002A4C10[n] = 0;
+    }
+  }
 }
 
 #pragma optimize("g", on)
@@ -569,6 +589,8 @@ int VehicleAI::func_000B1DA0(int a) {
     }
     return 1;
 }
+
+#pragma optimize("g", on)
 VehicleAI *VehicleAI::func_000B1EE0(int a0) {
     u32 *p;
 
@@ -629,25 +651,28 @@ void func_000B2010(void) {
     func_0018C890((int)&D_0027CF70);
 }
 
-C_000B2020 *C_000B2020::func_000B2020(void) {
-    int count;
-    int limit1;
-    int limit2;
-    int limit3;
+C_000B2020 *C_000B2020::func_000B2020(void)
+{
     ((C_001B4AF0 *)this)->func_001B4AF0();
     vtbl = (void *)&D_0027D004;
-    limit1 = 0x103;
-    count = AsmMinI(limit1, 4);
-    func_001E8920(f250, (const char *)&D_002764F0, count);
-    f250[count] = 0;
-    limit2 = 0x103;
-    count = AsmMinI(limit2, 4);
-    func_001E8920(f14C, (const char *)&D_002764F0, count);
-    f14C[count] = 0;
-    limit3 = 0x103;
-    count = AsmMinI(limit3, 4);
-    func_001E8920(f354, (const char *)&D_002764F0, count);
-    f354[count] = 0;
+    {
+        int limit = sizeof(f250) - 1;
+        int count = AsmMinI(limit, 4);
+        func_001E8920(f250, D_002764F0, count);
+        f250[count] = 0;
+    }
+    {
+        int limit = sizeof(f14C) - 1;
+        int count = AsmMinI(limit, 4);
+        func_001E8920(f14C, D_002764F0, count);
+        f14C[count] = 0;
+    }
+    {
+        int limit = sizeof(f354) - 1;
+        int count = AsmMinI(limit, 4);
+        func_001E8920(f354, D_002764F0, count);
+        f354[count] = 0;
+    }
     f13C = 1;
     f140 = 1;
     f11C = -1;

@@ -57,7 +57,31 @@ struct C_00021600 { char pad0[0x44]; int f44; int func_00021600(const char *name
 
 struct V4_000212A0 {
     float x, y, z, w;
+    V4_000212A0() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+    V4_000212A0(int) {}
+    V4_000212A0(float a, float b, float c) { x=a; y=b; z=c; w=1.0f; }
+    V4_000212A0(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
 };
+
+int func_001E8833();
+int func_00158390(float, V4_000212A0, V4_000212A0, V4_000212A0 *);
+float *func_0001E9E0(V4_000212A0 *, V4_000212A0 *);
+static __forceinline V4_000212A0 Add_21B90(const V4_000212A0 &a,const V4_000212A0 &b) {
+ return V4_000212A0(a.x+b.x,a.y+b.y,a.z+b.z);
+}
+static __forceinline V4_000212A0 Sub_21B90(const V4_000212A0 &a,const V4_000212A0 &b) {
+ return V4_000212A0(a.x-b.x,a.y-b.y,a.z-b.z);
+}
+static __forceinline V4_000212A0 Scale_21B90(const V4_000212A0 &a,float s) {
+ return V4_000212A0(a.x*s,a.y*s,a.z*s);
+}
+static __forceinline float Length_21B90(const V4_000212A0 &a) {
+ return AsmSqrtF(a.x*a.x+a.y*a.y+a.z*a.z);
+}
+
+static __forceinline void AddTo_21B90(V4_000212A0 &a,const V4_000212A0 &b) {a.x+=b.x;a.y+=b.y;a.z+=b.z;}
+static __forceinline void SubFrom_21B90(V4_000212A0 &a,const V4_000212A0 &b) {a.x-=b.x;a.y-=b.y;a.z-=b.z;}
+
 
 /* the config reader passed to the load functions */
 struct S_Stream_000212A0 {
@@ -152,6 +176,11 @@ inline float Dot3_000212A0(V4_000212A0 *p, V4_000212A0 *q)
 }
 
 void func_000212C0(V4_000212A0 *out, V4_000212A0 *in);
+static __forceinline V4_000212A0 Normalize_00021AB0(V4_000212A0 *v) {
+    V4_000212A0 n;
+    func_000212C0(&n, v);
+    return n;
+}
 
 struct W4_000212A0 {
     u32 x, y, z, w;
@@ -251,6 +280,8 @@ struct S_00021A50_Mgr {
 };
 
 extern S_00021A50_Mgr *D_002B7E18;
+
+
 
 struct S_00021B90_50 {
     char pad0[0x1c];
@@ -473,7 +504,7 @@ C_00021720* C_00021720::func_00021720(void) {
     return this;
 }
 
-void C_00021740::func_00021740(S_Stream_000212A0 *stream, int base)
+void C_00021740::func_00021740(S_Stream_000212A0 *stream, volatile int base)
 {
     int a;
     int b;
@@ -483,7 +514,7 @@ void C_00021740::func_00021740(S_Stream_000212A0 *stream, int base)
     stream->func_00168C20(&D_00276174, -1, &a);
     SetClamped_00021740(&fC, a - 1);
     stream->func_00168C20(&D_00276164, 0, &b);
-    SetClamped_00021740(&f0, base + b - 1);
+    SetClamped_00021740(&f0, (int)((unsigned int)b + (unsigned int)base - 1));
     stream->func_00168C20(&D_00276150, 1, &b);
     SetClamped_00021740(&f4, b - 1);
 }
@@ -601,133 +632,72 @@ int C_00021A50::func_00021A50(int idx, int v)
     return 0;
 }
 
-float func_00021AB0(V4_000212A0 *v, float maxLen)
+float func_00021AB0(V4_000212A0 *v, float maxLen, int idx)
 {
-    V4_000212A0 n;
-    V4_000212A0 r;
     float len;
-    float diff;
-
     len = AsmSqrtF(v->x * v->x + v->y * v->y + v->z * v->z);
     if (len > maxLen) {
-        n.z = 0.0f;
-        n.y = 0.0f;
-        n.x = 0.0f;
-        n.w = 1.0f;
-        func_000212C0(&n, v);
-        r.x = n.x * maxLen;
-        r.y = n.y * maxLen;
-        r.z = n.z * maxLen;
-        r.w = 1.0f;
-        diff = len - maxLen;
-        *v = r;
-        return diff;
+        V4_000212A0 n(0);
+        n.z = 0.0f; n.y = 0.0f; n.x = 0.0f; n.w = 1.0f;
+        func_000212C0((float *)&n, (float *)v);
+        *v = V4_000212A0(n.x * maxLen, n.y * maxLen, n.z * maxLen, 1.0f);
+        return len - maxLen;
     }
     return D_00275544;
 }
 
-extern "C" int __cdecl func_001E8833(void);
-void func_00158390(float r, V4_000212A0 a, V4_000212A0 b, V4_000212A0 *out);
-V4_000212A0 *func_0001E9E0(V4_000212A0 *a, V4_000212A0 *b);
+#pragma optimize("", on)
 int C_00021B90::func_00021B90(float dt, V4_000212A0 v, float a6)
 {
-    V4_000212A0 p;
-    V4_000212A0 q;
-    V4_000212A0 d;
-    V4_000212A0 d1;
-    V4_000212A0 d2;
-    float len;
-    float t;
-    int n, m, id, a, b;
-    int idx;
-    void *o;
-    V4_000212A0 *pv;
-
-    f40 += dt;
-    p.x = *(float *)&D_002A0F74;
-    p.y = *(float *)&D_002A0F78;
-    p.z = *(float *)&D_002A0F7C;
-    p.w = *(float *)&D_002A0F80;
-    if (a6 < D_002755EC) {
-        idx = *(int *)((char *)*(void **)((char *)D_002A8490 + 0x2a4) + 0x120);
-        o = *(void **)((char *)*(void **)((char *)*(void **)((char *)D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0x1e0);
-        pv = (V4_000212A0 *)((char *)o + 0x238);
-        len = AsmSqrtF(pv->x * pv->x + pv->y * pv->y + pv->z * pv->z);
-        if (f50->f1c + f50->f1c < len) {
-            func_000212C0(&v, &v);
-            d.x = D_00275AEC * v.x;
-            d.y = D_00275AEC * v.y;
-            d.z = D_00275AEC * v.z;
-            p.x += d.x;
-            p.y += d.y;
-            p.z += d.z;
-            len = AsmSqrtF(D_002B7E18->f84 * D_002B7E18->f84 + D_002B7E18->f88 * D_002B7E18->f88 + D_002B7E18->f8c * D_002B7E18->f8c);
-            if (len == f50->f20) {
-                for (;;) {
-                    q.x = 0;
-                    q.y = 0;
-                    q.z = 0;
-                    q.w = 1.0f;
-                    t = (float)func_001E8833() * D_002754B0;
-                    func_00158390(t * D_0027622C, *(V4_000212A0 *)&D_002A0F94, *(V4_000212A0 *)&D_002B7E18->f84, &q);
-                    t = (float)func_001E8833() * D_002754B0;
-                    d1.x = q.x * D_00276228 * f40;
-                    d1.y = q.y * D_00276228 * f40;
-                    d1.z = q.z * D_00276228 * f40;
-                    d2.x = q.x * t * D_00275800;
-                    d2.y = q.y * t * D_00275800;
-                    d2.z = q.z * t * D_00275800;
-                    p.x += d1.x - d2.x;
-                    p.y += d1.y - d2.y;
-                    p.z += d1.z - d2.z;
-                    p.y = p.y - f40 * D_00276224;
-                    if (f10 != 0) {
-                        q.x = 0;
-                        q.y = 0;
-                        q.z = 0;
-                        q.w = 1.0f;
-                        func_00021330(&q, (V4_000212A0 *)this, &f30);
-                        len = AsmSqrtF(q.y * q.y + q.z * q.z + q.x * q.x);
-                        if (D_00276220 / f50->f1c * f40 == len) {
-                            p.x -= q.x;
-                            p.y -= q.y;
-                            p.z -= q.z;
-                            break;
-                        }
-                        n = D_002B7E18->f4c;
-                        m = D_002B7E18->f50;
-                        id = f48;
-                        a = (n * 3) % m;
-                        b = (n * 3 + 3) % m;
-                        if (b < a)
-                            b += m;
-                        if (id < a)
-                            id += m;
-                        if (id < b)
-                            continue;
-                        return 0;
-                    }
-                    {
-                        V4_000212A0 *e;
-                        float u;
-                        e = func_0001E9E0((V4_000212A0 *)((char *)&p + 0x40), &q);
-                        u = D_00276220 / f50->f1c * f40;
-                        p.x -= u * e->x;
-                        p.y -= u * e->y;
-                        p.z -= u * e->z;
-                        q.w = 1.0f;
-                        f0 = p.x + q.x;
-                        f4 = p.y + q.y;
-                        f8 = p.z + q.z;
-                        fC = 1.0f;
-                        f4 += ((float (__cdecl *)(void *, float, int))func_00021AB0)(this, f50->f24, f48) * D_0027621C;
-                        f40 = 0;
-                        return 1;
-                    }
-                }
-            }
-        }
-    }
-    return 0;
+ f40 += dt;
+ V4_000212A0 delta(0);
+ delta=*(V4_000212A0*)&D_002A0F74;
+ S_00021A50_Mgr *g;
+ bool active=false;
+ if(a6<3.0f) {
+  int idx=*(int*)(*(char**)(D_002A8490+0x2a4)+0x120);
+  char *p=*(char**)(*(char**)(*(char**)((char*)D_002B9120+0x4e0)+0x1a8+idx*4)+0x1e0);
+  float speed=Length_21B90(*(V4_000212A0*)(p+0x238));
+  active = f50->f1c*2.0f<speed;
+ }
+ if(!active) {
+  g=D_002B7E18;
+  int divisor=g->f50;
+  int slot=f48;
+  int begin=(g->f4c*3)%divisor;
+  int end=(g->f4c*3+3)%divisor;
+  if(end<begin) end+=divisor;
+  if(slot<begin) slot+=divisor;
+  if(slot<begin || slot>=end) return 0;
+ }
+move:
+ func_000212C0((float*)&v,(float*)&v);
+ AddTo_21B90(delta,Scale_21B90(v,10.0f));
+ g=D_002B7E18;
+ if(Length_21B90(*(V4_000212A0*)&g->f84)>f50->f20) {
+  V4_000212A0 dir;
+  float angle=(float)func_001E8833()*0.000030517578125f;
+  angle*=0.5235988f;
+  func_00158390(angle,*(V4_000212A0*)&D_002A0F94,*(V4_000212A0*)&D_002B7E18->f84,&dir);
+  float r=(float)func_001E8833()*0.000030517578125f;
+  AddTo_21B90(delta,Sub_21B90(Scale_21B90(Scale_21B90(dir,230.0f),f40),Scale_21B90(Scale_21B90(dir,r),30.0f)));
+ }
+ delta.y-=f40*6.44f;
+ if(f10) {
+  V4_000212A0 n;
+  func_00021330(&n,(V4_000212A0*)this,&f30);
+  float len=AsmSqrtF(n.y*n.y+n.z*n.z+n.x*n.x);
+  if((0.4f/f50->f1c)*f40>len) SubFrom_21B90(delta,n);
+  else {
+   V4_000212A0 normalized(0);
+   V4_000212A0 *p=(V4_000212A0*)func_0001E9E0(&normalized,&n);
+   SubFrom_21B90(delta,Scale_21B90(*p,(0.4f/f50->f1c)*f40));
+  }
+ }
+ *(V4_000212A0*)this=Add_21B90(delta,*(V4_000212A0*)this);
+ float height=func_00021AB0((V4_000212A0*)this,f50->f24,f48)*0.035f;
+ f4=height+f4;
+ f40=0.0f;
+ return 1;
 }
-
+#pragma optimize("", on)

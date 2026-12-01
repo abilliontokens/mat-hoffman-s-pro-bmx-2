@@ -74,6 +74,7 @@ struct Q64_000448D0 {
     Table_448D0 *f5a4;
     int f5a8;
     Elem_448D0 **f5ac;
+    Elem_448D0 *Get(int i) { if(f5a8>0) { if(f5ac) { if(i<f5a8) return f5ac[i]; } } return 0; }
 };
 struct Q2FC_000448D0 {
     void func_00095200(int);
@@ -143,6 +144,7 @@ struct C_000448D0 {
     char pad558[0x5c8-0x558];
     int f5c8;
     Object_448D0 **f5cc;
+    Object_448D0 *GetObject(int i) { if(f5c8>0) { if(f5cc) { if(i<f5c8) return f5cc[i]; } } return 0; }
     void func_000399A0(int);
     void func_00012140(void);
     int func_001D7D00(void);
@@ -151,7 +153,7 @@ struct C_000448D0 {
     void func_00042260(void);
     void func_000321C0(void);
     void func_0003AD50(void);
-    void func_000448D0(void);
+    C_000448D0 *func_000448D0(void);
 };
 extern G8490_000448D0 *D_002A8490;
 extern GFDB8_000448D0 *D_002EFDB8;
@@ -164,7 +166,7 @@ void func_00012140(void);
 void *func_001E8A44(unsigned int size);
 int func_001ADCC0(char *buf, int size, const char *fmt, ...);
 
-void C_000448D0::func_000448D0(void)
+C_000448D0 *C_000448D0::func_000448D0(void)
 {
     D_002A8490->f234 = 1;
     ::func_00012140();
@@ -173,7 +175,7 @@ void C_000448D0::func_000448D0(void)
     f1d4->v0(D_00276C90, 0);
     f1d4->v5();
     func_001D3F50();
-    if (!func_001D7D00()) return;
+    if (!func_001D7D00()) return 0;
     func_00033680();
     func_00042260();
     D_002EFDB8->f30 = 1;
@@ -197,27 +199,31 @@ void C_000448D0::func_000448D0(void)
     func_0003AD50();
 
     Q64_000448D0 *f = f64;
-    int i = f47c;
-    int idx = f->f5a4[i].f44 + f480;
-    Elem_448D0 *a = (Elem_448D0*)Get_448D0((void**)f->f5ac,f->f5a8,idx);
-    Elem_448D0 *b = (Elem_448D0*)Get_448D0((void**)f->f5ac,f->f5a8,idx);
-    Elem_448D0 *c = (Elem_448D0*)Get_448D0((void**)f->f5ac,f->f5a8,idx);
-    Object_448D0 *d = (Object_448D0*)Get_448D0((void**)f5cc,f5c8,idx);
-    int av=a->f35c, bv=b->f358, cv=c->f360;
+    int i = f47c * 9;
+    int idx = f->f5a4[f47c].f44 + f480;
+    Elem_448D0 *a = (Elem_448D0*)f->Get(idx);
+    Elem_448D0 *b = (Elem_448D0*)f->Get(idx);
+    Elem_448D0 *c = (Elem_448D0*)f->Get(idx);
+    Object_448D0 *d = (Object_448D0*)GetObject(idx);
+    int av=a->f35c;
+    int cv=c->f360;
+    int bv=b->f358;
     float fy = f440;
     Sub_448D0 *sub = f540;
     V4_000448D0 v60,v30,v70,v40,v80;
     if (d) {
         D_002EFDB8->v7(1);
         D_002EFDB8->v8();
-        int x=f->f5a4[i].f38,y=f->f5a4[i].f3c,z=f->f5a4[i].f40;
+        int x=((Table_448D0 *)((char *)f->f5a4 + i * 8))[0].f38,y=((Table_448D0 *)((char *)f->f5a4 + i * 8))[0].f3c,z=((Table_448D0 *)((char *)f->f5a4 + i * 8))[0].f40;
         if(sub->f24) {
             sub->f24->func_00198390();
             if(sub->f2c) sub->f2c->func_00198390();
             sub->f24=0;
         } else if(sub->f28) {
             sub->f28->f1a4->f4->func_00198390();
-            sub->f28->f1a4->v4();
+            Base_448D0 *base=sub->f28->f1a4;
+            int adjust=(*(int **)base)[1];
+            ((Base_448D0 *)((char *)base+adjust))->v4();
             sub->f28=0;
         }
         sub->f24=d;
@@ -226,23 +232,33 @@ void C_000448D0::func_000448D0(void)
         if(func_001E8AF0((char*)sub->f24+0x28,D_00276D54)) v40.z-=D_00275AEC;
         sub->f2c=0;
         int m;
-if (cv > bv) { m=av; if (cv>av) m=cv; }
-else {m=bv; if(av>bv) m=av; }
-        int n;
-if (y>z) {if(y>x) n=m>y?m:y; else n=m>x?m:x;}
-else {if(z>x) n=m>z?m:z; else n=m>x?m:x;}
-        float t=(float)n * D_0027653C;
+if (cv>bv) {
+            if(cv>av) m=cv; else m=av;
+        } else {
+            if(bv>av) m=bv;
+            else if(av>cv) m=av;
+            else m=cv;
+        }
+        float n;
+        if(y>z) {
+            if(y>x) { if(m>y) goto use_m; n=(float)y; goto selected; }
+        } else {
+            if(z>x) { if(m>z) goto use_m; n=(float)z; goto selected; }
+        }
+        if(m>x) { use_m: n=(float)m; } else n=(float)x;
+        selected:
+        float t=n * 15.0f;
+        float scaled=t*1.5;
         V4_000448D0 v50;
         v50.x=0.0f;
         v40.y=fy;
         v60.x=v40.x;
-        v60.y=D_00276220*(t*D_002766C8)+fy;
-        v60.z=v40.z-(t*D_002766C8)*D_00276D50;
-        v30.x=v50.x;
-        v30.y=fy-v60.y;
-        v30.z=v40.z-v60.z;
-        v30.w=v50.w;
-        t=v30.z*v30.z+v30.y*v30.y+v50.x*v50.x;
+        v60.y=0.4f*scaled+fy;
+        v60.z=v40.z-scaled*0.666666687f;
+        v50.y=fy-v60.y;
+        v50.z=v40.z-v60.z;
+        t=v50.z*v50.z+v50.y*v50.y+v50.x*v50.x;
+        v30=v50;
         sub->f38=AsmSqrtF(t);
         func_00034820(&v30.x,&v30.x);
         AsmVec3Cross(&v70.x,&v30.x,D_002A14E4);
@@ -255,4 +271,5 @@ else {if(z>x) n=m>z?m:z; else n=m>x?m:x;}
     func_000399A0(0);
     v27();
     f158->func_001C4D10(0,1000);
+    return this;
 }

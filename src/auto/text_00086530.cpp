@@ -387,7 +387,8 @@ void C_00086C80::func_00086C80()
 {
  int *r; C_Clamp_00086C80 *o; C_Lookup_00086C80 *lk;
  lk=D_002A8490->f2EC; r=lk->func_0018C160((int)&D_00278690);
- if(r && *r) { o=((C_Mid_00086C80 *)*r)->func_0018C070(); if (D_00275AEC > o->f10) *(int *)&o->f10 = 0x41200000;
+ if(!r || !*r) { func_001578D0(); return; }
+ { o=((C_Mid_00086C80 *)*r)->func_0018C070(); if (D_00275AEC > o->f10) *(int *)&o->f10 = 0x41200000;
  if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14 = 0x41200000; }
  func_001578D0();
 }
@@ -549,30 +550,39 @@ BestScoreOverlay *BestScoreOverlay::func_00086E60(u32 a, int mode, int c)
 
 extern "C" unsigned int strlen(const char *);
 extern "C" void *memset(void *, int, unsigned int);
-void BestScoreOverlay::func_000873C0(void) {
- char buf[15];
- char out[15];
- memset(buf,0,15);
- memset(out,0,15);
- f3C = *(int *)(f34 + 0xA40);
- if ((int)f3C > (int)f40) f40 = f3C;
- func_001ADCC0(buf, 15, D_00277038, f40);
- int rem = strlen(buf) % 3;
- int i=0;
- if (0 < (int)strlen(buf)) {
- char *p=out;
- do {
-  if (i > rem-1 && i && ((i-rem)==0 || (i-rem)%3==0)) {
-   *p = ',';
-   p++;
-   *p = buf[i];
-  } else *p = buf[i];
-  p++;
-  i++;
- } while (i<(int)strlen(buf));
- }
- f28->func_0005E840(out);
- f28->func_001D6600();
+void BestScoreOverlay::func_000873C0(void)
+{
+    char *p;
+    int rem;
+    int i;
+    char buf[15];
+    char out[15];
+
+    memset(buf, 0, 15);
+    memset(out, 0, 15);
+    f3C = *(int *)(f34 + 0xA40);
+    if ((int)f3C > (int)f40) f40 = f3C;
+    func_001ADCC0(buf, 15, D_00277038, f40);
+    rem = strlen(buf) % 3;
+    i = 0;
+    if ((int)strlen(buf) > 0) {
+        p = out;
+        do {
+            if (i > rem - 1 && i) {
+                if ((i - rem) == 0 || (i - rem) % 3 == 0) {
+                    *p++ = ',';
+                    *p++ = buf[i];
+                } else {
+                    *p++ = buf[i];
+                }
+            } else {
+                *p++ = buf[i];
+            }
+            i++;
+        } while (i < (int)strlen(buf));
+    }
+    f28->func_0005E840(out);
+    f28->func_001D6600();
 }
 
 void C_000874D0::func_000874D0(void) {

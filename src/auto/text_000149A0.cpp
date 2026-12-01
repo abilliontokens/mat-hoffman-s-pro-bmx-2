@@ -1,6 +1,7 @@
 /* 7 functions from 0x000149A0 to 0x00015980, found by Ghidra. */
 #include "common.h"
 #include <xmmintrin.h>
+#include "asm_helpers.h"
 
 struct AIPedestrian {
     void *func_00015960(unsigned int flags);
@@ -13,6 +14,10 @@ struct AIPedestrian {
 
 struct Vec4_149A0 {
     float x, y, z, w;
+};
+
+struct ScaredVec_14B40 : Vec4_149A0 {
+    ScaredVec_14B40() { z=0.0f; y=0.0f; x=0.0f; w=1.0f; }
 };
 
 struct V4C_149A0 {
@@ -88,6 +93,8 @@ struct PedObj_14B40 {
     float f3e4, f3e8, f3ec;
     void func_001C6B30(Vec4_149A0 v, float f);
     int func_00011BE0(float *dist, int *idx);
+    int func_00011BE0(int *idx, float *dist);
+    void func_000149A0(int idx, float scale);
 };
 
 struct AIPedScaredState_14B40 {
@@ -155,31 +162,29 @@ void AIPedestrian::func_000149A0(int idx, float scale)
     }
 }
 
-extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
+#pragma optimize("a", on)
 int AIPedScaredState_14B40::func_00014B40(float dt)
 {
     float dist;
     int idx;
-    int id;
+    float id;
     float dot;
-    Vec4_149A0 a, b, v, t;
+    Vec4_149A0 b, a, v, t;
     Vec4_149A0 *pos;
     float *m;
     float dx, dy, dz;
+    int r = 1;
 
-    if (*(int *)(*(char **)((char *)D_002A8490 + 0x2a4) + 0x1c8) == 1)
-        return 1;
-    owner->func_00011BE0((float *)&idx, (int *)&dist);
+    int mode = *(int *)(*(char **)((char *)D_002A8490 + 0x2a4) + 0x1c8);
+    if (mode == 1) return mode;
+    owner->func_00011BE0(&idx, &dist);
     if (idx == -1)
-        return 1;
-    id = *(int *)((*(char **)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0x1194);
-    if (*(int *)(*(char **)((*(char * volatile *)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0x950) + 0xbc) != 0) {
-        _ReadWriteBarrier();
-        v = *(*(VecSrc_14B40 **)(*(char **)((*(char * volatile *)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0xa00) + 4))->func_00199B00(&t, 0);
-    } else {
-        v = *(Vec4_149A0 *)((*(char **)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0x834);
-    }
+        return r;
+    id = *(float *)(*(char **)(*(char **)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0x1194);
+    if (*(int *)(*(char **)(*(char **)(*(char **)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0x950) + 0xbc) != 0)
+        v = *(*(VecSrc_14B40 **)(*(char **)(*(char **)(*(char * volatile *)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0xa00) + 4))->func_00199B00(&t, 0);
+    else
+        v = *(Vec4_149A0 *)(*(char **)(*(char **)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0x834);
     pos = (Vec4_149A0 *)&owner->f3e4;
     dz = v.z - pos->z;
     dy = v.y - pos->y;
@@ -198,38 +203,27 @@ int AIPedScaredState_14B40::func_00014B40(float dt)
     a.z = dz;
     a.w = 1.0f;
     func_000111B0(&a, &a);
-    dot = a.y * b.y + a.x * b.x + a.z * b.z;
+    dot = a.z * b.z + (a.x * b.x + a.y * b.y);
     if (dist <= D_002756C4) {
-        if (IsLocal_151F0()) {
-            owner->f3bc = 3;
-            owner->f384->func_0008AB90(owner->f39c);
-        }
-    } else if (dist > D_002756C0 && id > D_00275460 && dot <= D_002755F8) {
-        if (IsLocal_151F0()) {
-            owner->f3bc = 1;
-            owner->f384->func_0008AB90(owner->f394);
-        }
+        SetAnimState_14EF0((char *)owner, 3, 0x39c);
+    } else if (dist > D_002756C0 && (id <= D_00275460 || dot < D_002755F8)) {
+        SetAnimState_14EF0((char *)owner, 1, 0x394);
     }
     if (owner->f3e2 != 2) {
         if (dist < D_002756BC &&
-            *(int *)(*(char **)((*(char * volatile *)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0x950) + 0xbc) == 0) {
-            func_000149A0(idx, -13.0f);
-            if (IsLocal_151F0()) {
-                owner->f3bc = 6;
-                owner->f384->func_0008AB90(owner->f390);
-            }
+            *(int *)(*(char **)(*(char **)(*(char **)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0x950) + 0xbc) == 0) {
+            owner->func_000149A0(idx, -13.0f);
+            SetAnimState_14EF0((char *)owner, 6, 0x390);
         }
         owner->f3d8 = dt + owner->f3d8;
         if (owner->f3d8 > D_00275548) {
-            if (IsLocal_151F0()) {
-                owner->f3bc = 8;
-                owner->f384->func_0008AB90(owner->f3a8);
-            }
+            SetAnimState_14EF0((char *)owner, 8, 0x3a8);
         }
     }
-    owner->func_001C6B30(v, dt * D_002756B8);
-    return 1;
+    owner->func_001C6B30(v, dt * 6.28318548f);
+    return r;
 }
+#pragma optimize("", on)
 void AIPedFleeState::func_00014EA0()
 {
     owner->func_001C6DA0(*(int *)((char *)owner + 0x41c), 1);
@@ -242,49 +236,53 @@ void AIPedFleeState::func_00014EA0()
 
 int AIPedFleeState::func_00014EF0(float dt)
 {
-    struct {
-        AIPedFleeState *self;
-        float dist;
-        int idx;
-        volatile float sq;
-        volatile float len;
-    } L;
-
-    L.self = this;
+    float dist;
+    int idx;
+    float sq, len;
     if (*(int *)(*(int *)((char *)D_002A8490 + 0x2a4) + 0x1c8) == 1)
         return 1;
-    *(int *)((char *)L.self->owner + 0x3b0) = L.self->owner->func_000119D0((char *)L.self->owner + 0x3e4);
-    L.self->owner->func_00011BE0(&L.idx, &L.dist);
-    if (L.idx == -1)
-        return 1;
-    if (L.dist < D_002756C8 &&
-        *(float *)(*(char **)(*(char **)(D_002B9120 + 0x4e0) + L.idx * 4 + 0x1a8) + 0x1194) > D_00275460) {
-        if (*(int *)(*(int *)(*(char **)(*(char **)(D_002B9120 + 0x4e0) + L.idx * 4 + 0x1a8) + 0x950) + 0xbc) == 0)
-            L.self->func_00012B00(1);
+    *(int *)((char *)owner + 0x3b0) = owner->func_000119D0((char *)owner + 0x3e4);
+    owner->func_00011BE0(&idx, &dist);
+    if (idx == -1) return 1;
+    if (dist < D_002756C8 &&
+        *(float *)(*(char **)(*(char **)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0x1194) > D_00275460) {
+        if (*(int *)(*(int *)(*(char **)(*(char **)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0x950) + 0xbc) == 0)
+            func_00012B00(1);
     } else {
-        float *q = (float *)((char *)L.self->owner + 0x3e4);
-        float dx = *(float *)((char *)L.self + 0xc) - q[0];
-        float dy = *(float *)((char *)L.self + 0x10) - q[1];
-        float dz = *(float *)((char *)L.self + 0x14) - q[2];
-        L.sq = dz * dz + dy * dy + dx * dx;
-        L.len = sqrtf(L.sq);
-        if (L.len < D_00275600) {
-            if (*(unsigned int *)((char *)D_002A8490 + 0x238) <= *(unsigned int *)((char *)L.self + 0x1c))
+        float *q = (float *)((char *)owner + 0x3e4);
+        float dx = *(float *)((char *)this + 0xc) - q[0];
+        float dy = *(float *)((char *)this + 0x10) - q[1];
+        float dz = *(float *)((char *)this + 0x14) - q[2];
+        sq = dz * dz + dy * dy + dx * dx;
+        len = AsmSqrtF(sq);
+        if (len < D_00275600) {
+            if (*(unsigned int *)((char *)D_002A8490 + 0x238) <= *(unsigned int *)((char *)this + 0x1c))
                 return 1;
-            L.self->func_00012B00(0);
+            func_00012B00(0);
         }
     }
-    if (L.dist > D_002756C4)
-        SetAnimState_14EF0((char *)L.self->owner, 4, 0x3a0);
-    if (*(char *)((char *)L.self->owner + 0x3e2) == 2)
-        return 1;
-    if (L.dist < D_002756BC &&
-        *(int *)(*(int *)(*(char **)(*(char **)(D_002B9120 + 0x4e0) + L.idx * 4 + 0x1a8) + 0x950) + 0xbc) == 0)
-        func_000149A0(L.idx, -13.0f);
-    SetAnimState_14EF0((char *)L.self->owner, 6, 0x390);
-    *(float *)((char *)L.self->owner + 0x3d8) = dt + *(float *)((char *)L.self->owner + 0x3d8);
-    if (*(float *)((char *)L.self->owner + 0x3d8) > D_00275548)
-        SetAnimState_14EF0((char *)L.self->owner, 8, 0x3a8);
+    if (dist > D_002756C4) {
+        char *o = (char *)owner;
+        char *p = *(char **)((char *)D_002A8490 + 0x2a4);
+        if (p && *(int *)(p + 0x1c8) == 0) *(int *)(o + 0x3bc) = 4;
+        (*(PedAnim **)(o + 0x384))->func_0008AB90(*(int *)(o + 0x3a0));
+    }
+    if (*(char *)((char *)owner + 0x3e2) == 2) return 1;
+    if (dist < D_002756BC &&
+        *(int *)(*(int *)(*(char **)(*(char **)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0x950) + 0xbc) == 0) {
+        owner->func_000149A0(idx, -13.0f);
+        char *o = (char *)owner;
+        char *p = *(char **)((char *)D_002A8490 + 0x2a4);
+        if (p && *(int *)(p + 0x1c8) == 0) *(int *)(o + 0x3bc) = 6;
+        (*(PedAnim **)(o + 0x384))->func_0008AB90(*(int *)(o + 0x390));
+    }
+    *(float *)((char *)owner + 0x3d8) = dt + *(float *)((char *)owner + 0x3d8);
+    if (*(float *)((char *)owner + 0x3d8) > D_00275548) {
+        char *o = (char *)owner;
+        char *p = *(char **)((char *)D_002A8490 + 0x2a4);
+        if (p && *(int *)(p + 0x1c8) == 0) *(int *)(o + 0x3bc) = 8;
+        (*(PedAnim **)(o + 0x384))->func_0008AB90(*(int *)(o + 0x3a8));
+    }
     return 1;
 }
 
@@ -304,12 +302,12 @@ int AIPedCurseState::func_000151F0(float dt)
     if (*(int *)(*(char **)((char *)D_002A8490 + 0x2a4) + 0x1c8) != 1) {
         float dist;
         int idx;
+        Vec4_149A0 v;
         ((Ped_151F0 *)owner)->func_00011BE0(&idx, &dist);
         if (idx != -1) {
-            Vec4_149A0 v;
             ((Ped_151F0 *)owner)->func_001C6B30(
                 *(*(Vec4Src_151F0 **)(*(char **)(*(char **)(*(char **)(D_002B9120 + 0x4e0) + idx * 4 + 0x1a8) + 0xa00) + 4))->func_00199B00(&v, 0),
-                dt * D_002756B8);
+                dt * 6.28318548f);
             if (dist <= D_002756C4) {
                 SetAnimState_14EF0((char *)owner, 3, 0x39c);
             } else if (*(int *)(*(char **)((char *)owner + 0x3c) + 0x10) == 1) {
@@ -320,11 +318,12 @@ int AIPedCurseState::func_000151F0(float dt)
                     ((Ped_151F0 *)owner)->func_000149A0(idx, -13.0f);
                     SetAnimState_14EF0((char *)owner, 6, 0x390);
                 }
+                float *timer = (float *)((char *)owner + 0x3d8);
+                *timer = dt + *timer;
             }
         }
     }
-    *(float *)((char *)owner + 0x3d8) += dt;
-    return 1;
+    return true;
 }
 
 void *AIPedestrian::func_00015960(unsigned int flags)

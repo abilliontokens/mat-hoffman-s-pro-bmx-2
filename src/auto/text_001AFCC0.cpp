@@ -2,6 +2,7 @@
 #include "common.h"
 #include <xmmintrin.h>
 #include "ghidra.h"
+#include "asm_helpers.h"
 extern int D_0028C624;
 extern int D_0028C610;
 struct C_001AF360 {
@@ -235,10 +236,10 @@ struct S_001AFF80_list {
     S_001AFF80_entry entries[1];
 };
 
-static __forceinline void FloatToInt(int *out, float f)
+#include "asm_helpers.h"
+static __forceinline void FloatToInt(int *out, double f)
 {
-    int * volatile p = out;
-    *p = (int)f;
+    AsmFloatToInt((float)f, out);
 }
 
 struct C_001AFF80 {
@@ -344,25 +345,16 @@ struct C_001B08B0 {
 
 int C_001AFEC0::func_001AFEC0()
 {
-    int i;
-    if (D_002A8490->unk238 == unk8) {
-        return 1;
-    }
-    if (D_002A8490->unk124 != 0 && unk24 == 0) {
-        return 1;
-    }
-    if (cb == 0 || cb(user, this) != 0) {
-        for (i = 0; i < 4; i++) {
-            if (items[i] != 0) {
-                items[i]->func_001AF530(i);
-            }
+    if (D_002A8490->unk238 == unk8) return 1;
+    if (D_002A8490->unk124 && !unk24) return 1;
+    if (!cb || cb(user, this)) {
+        for (int i = 0; ; ++i) {
+            if (i >= 4) break;
+            C_001AF530 *item = Item(i);
+            if (item) item->func_001AF530(i);
         }
-        if (unk1C != 0) {
-            unk1C->vf2();
-        }
-        if (unk20 != 0) {
-            unk20->vf2();
-        }
+        if (unk1C) unk1C->vf2();
+        if (unk20) unk20->vf2();
     }
     unk8 = D_002A8490->unk238;
     return 1;
@@ -380,24 +372,30 @@ C_001AFF50 *C_001AFF50::func_001AFF50()
     return this;
 }
 
+#pragma optimize("a", on)
 int C_001AFF80::func_001AFF80(int idx)
 {
-    int r;
-    int i;
     if (unk10) {
-        for (i = 0; i < unk10->count; i++) {
-            if (unk10->entries[i].set && unk10->entries[i].set->vals[idx]) {
-                FloatToInt(&r, unk10->entries[i].set->vals[idx]->value);
-                return r;
-            }
+        int i = 0;
+        S_001AFF80_list *list = unk10;
+        while (i < list->count) {
+            if (list->entries[i].set && list->entries[i].set->vals[idx])
+                goto found;
+            ++i;
         }
+        return 0;
+found:
+        int r;
+        FloatToInt(&r, list->entries[i].set->vals[idx]->value);
+        return r;
     } else if (unkC && unkC->vals[idx]) {
+        int r;
         FloatToInt(&r, unkC->vals[idx]->value);
         return r;
     }
     return 0;
 }
-
+#pragma optimize("", on)
 int C_001B0040::func_001B0040(unsigned int key)
 {
     S_001B0040_list *l = unk10;
@@ -806,7 +804,7 @@ void *C_001B09C0::func_001B09C0(unsigned int flags)
 {
     extern int D_0028C5E0;
     vtbl = (void *)&D_0028C5E0;
-    if (flags & 1) {
+    if ((flags & 1) != 0) {
         func_001E891B(this);
     }
     return this;

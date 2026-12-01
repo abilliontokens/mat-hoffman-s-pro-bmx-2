@@ -14,12 +14,25 @@ struct C_001D54F0 {
 struct C_00157960 {
     int func_00157960(void);
 };
+struct S_001AED80_Pt {
+    int x;
+    int y;
+};
+struct S_001AED80_Vec2 {
+    float x;
+    float y;
+};
 struct S_001AED80_Sub {
     char pad0[4];
     C_001446B0 *f4;
     char pad8[0x24];
-    int f2C;
-    int f30;
+    union {
+        struct {
+            int f2C;
+            int f30;
+        };
+        S_001AED80_Pt pos;
+    };
     int f34;
     int f38;
     float f3C;
@@ -30,6 +43,7 @@ struct S_001AED80_Sub {
     unsigned int f5C;
     unsigned int f60;
     unsigned char f64;
+    __forceinline void SetPosition(int x, int y) { f2C = x; f30 = y; }
 };
 struct C_001AED80 {
     void *vtbl;
@@ -101,8 +115,8 @@ static inline float Wrap_001AFB60(float a)
 extern float D_00275544, D_002755E4, D_00276098;
 extern S_001AF530_Tbl *D_002AA6C0;
 extern S_001AF530_Time *D_002A8490;
-extern "C" double func_001E9092(double a, double b);
-static __forceinline float FloatFromBits_001AF530(int b) { return *(float *)&b; }
+extern "C" double __CIfmod(double a, double b);
+static __forceinline float Abs_001AF530(float f) { int i = *(int *)&f & 0x7fffffff; return *(float *)&i; }
 struct C_001AF530 {
     float f0;
     unsigned char f4;
@@ -234,8 +248,6 @@ struct C_001AFB00 {
 
 int C_001AED80::func_001AED80(void)
 {
-    int x;
-    int y;
     unsigned char a;
     unsigned int argb;
 
@@ -248,6 +260,7 @@ int C_001AED80::func_001AED80(void)
         s->f3C = t;
         s->f40 = t;
     } else {
+        int x, y;
         {
             float t = f54->f3C;
             AsmFloatToIntRound(f7C - f54->f34 * t * D_002755E8, &x);
@@ -256,9 +269,7 @@ int C_001AED80::func_001AED80(void)
             float t = f54->f40;
             AsmFloatToIntRound(f80 - f54->f38 * t * D_002755E8, &y);
         }
-        S_001AED80_Sub *s = f54;
-        s->f2C = x;
-        s->f30 = y;
+        f54->SetPosition(x, y);
     }
     f68 = 0;
     if ((f84 & 1) == 0 && f54->f64 == 0) {
@@ -268,15 +279,17 @@ int C_001AED80::func_001AED80(void)
         return ((C_00157960 *)this)->func_00157960();
     }
     if ((f84 & 1) != 0) {
-        float c = (float)f54->f30;
-        float p = (float)f54->f2C;
+        float pos[4];
+        int x, y;
+        pos[0] = (float)f54->f2C;
+        pos[1] = (float)f54->f30;
         {
             float t = f54->f40;
-            AsmFloatToIntRound(p + f54->f34 * t * D_002755E8, &x);
+            AsmFloatToIntRound(f54->f34 * t * D_002755E8 + pos[0], &x);
         }
         {
             float t = f54->f3C;
-            AsmFloatToIntRound(f54->f38 * t * D_002755E8 + c, &y);
+            AsmFloatToIntRound(f54->f38 * t * D_002755E8 + pos[1], &y);
         }
         f6C = x;
         f74 = x + 0x10;
@@ -468,42 +481,31 @@ void C_001AF530::func_001AF530(int a)
     }
     f10 = D_002A8490->t;
     if (len > 0) {
+        float flen;
+        float r;
         dt *= f0;
-        if (f4 & 4) {
-            fC -= dt;
-        } else {
-            fC += dt;
-        }
-        float flen = (float)len;
+        if (f4 & 4) { fC -= dt; } else { fC += dt; }
+        flen = (float)len;
         if (fC >= flen) {
-            float r;
-            r = (float)fmod(fC, flen);
+            flen = (float)fmod(fC, flen);
+            r = flen;
             if (f4 & 1) {
                 float lo = (float)(len - 1) - r;
-                float m = AsmMaxF(0.0f, lo);
-                fC = m;
+                fC = AsmMaxF(0.0f, lo);
                 f4 |= 4;
             } else if (f8 != -1) {
                 fC = (float)fmod(r, (float)(len - f8)) + f8;
-            } else {
-                fC = r;
-            }
-            if (!(f4 & 2)) {
-                f4 |= 8;
-            }
+            } else { fC = r; }
+            if (!(f4 & 2)) { f4 |= 8; }
         } else if (fC < D_00275544) {
             if (f4 & 1) {
-                float t = (float)fmod(fC, flen);
-                int bits = *(int *)&t & 0x7fffffff;
-                fC = *(float *)&bits;
+                fC = AsmAbsF((float)fmod(fC, flen));
                 f4 &= 0xfb;
-            } else if (f4 & 4) {
-                f4 |= 8;
-            }
+            } else if (f4 & 4) { f4 |= 8; }
         }
         if (f4 & 8) {
-            if (f4 & 4) fC = 0;
-            else fC = (float)(len - 1);
+            if (f4 & 4) { fC = 0; }
+            else { fC = (float)(len - 1); }
         }
     }
 }
