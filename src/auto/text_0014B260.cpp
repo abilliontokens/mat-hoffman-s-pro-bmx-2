@@ -10,6 +10,7 @@ struct Vec4 {
     f32 z;
     f32 w;
     Vec4() {}
+    __forceinline void Transform(const float *matrix) { AsmTransformPoint(&x,&x,matrix); }
     Vec4(f32 x_, f32 y_, f32 z_, f32 w_) {
         x = x_;
         y = y_;
@@ -18,9 +19,16 @@ struct Vec4 {
     }
 };
 
+struct Range_0014B260 {
+    int first, count;
+    Range_0014B260() {}
+    Range_0014B260(int a,int b) : first(a),count(b) {}
+};
+
 struct Mtx44 {
     Vec4 r[4];
     Mtx44() {}
+    __forceinline void Transform(Vec4 *out,const Vec4 *in) const { AsmTransformPoint((float *)out,(const float *)in,(const float *)this); }
     void func_000264C0(Mtx44 *src);
 };
 
@@ -46,6 +54,10 @@ struct V4_0014BA80 {
     f32 x; f32 y; f32 z; f32 w;
     V4_0014BA80() { z = 0; y = 0; x = 0; w = 1.0f; }
     V4_0014BA80(f32 x_, f32 y_, f32 z_, f32 w_) { x = x_; y = y_; z = z_; w = w_; }
+    void Set(f32 x_, f32 y_, f32 z_) { x = x_; y = y_; z = z_; }
+    V4_0014BA80 operator-(const V4_0014BA80 &o) const { return V4_0014BA80(x - o.x, y - o.y, z - o.z, 1.0f); }
+    V4_0014BA80 operator+(const V4_0014BA80 &o) const { return V4_0014BA80(x + o.x, y + o.y, z + o.z, 1.0f); }
+    V4_0014BA80 operator*(f32 s) const { return V4_0014BA80(x * s, y * s, z * s, 1.0f); }
 };
 void func_0001C680(V4_0014BA80 *out, V4_0014BA80 v, float *m);
 V4_0014BA80 func_0011EEE0(const V4_0014BA80 &a, const V4_0014BA80 &b);
@@ -92,9 +104,13 @@ static __forceinline void Xform_0014BA80(Vec4 *out, const M44_0014BA80 *mat, con
     _mm_storeu_ps(&out->x, lo);
     out->w = 1.0f;
 }
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 static __forceinline float Abs_0014BA80(float f)
 {
-    int i = *(int *)&f & 0x7fffffff;
+    _ReadWriteBarrier();
+    volatile int i = *(volatile int *)&f & 0x7fffffff;
+    _ReadWriteBarrier();
     return *(float *)&i;
 }
 #pragma auto_inline(off)
@@ -127,6 +143,9 @@ struct V4_0014B940 {
     f32 x; f32 y; f32 z; f32 w;
     V4_0014B940() { z = 0; y = 0; x = 0; w = 1.0f; }
     V4_0014B940(f32 x_, f32 y_, f32 z_, f32 w_) { x = x_; y = y_; z = z_; w = w_; }
+    void Copy(const V4_0014B940 &v) volatile { *(volatile int *)&x=*(const int *)&v.x; *(volatile int *)&y=*(const int *)&v.y; *(volatile int *)&z=*(const int *)&v.z; *(volatile int *)&w=*(const int *)&v.w; }
+    V4_0014B940 operator*(float s) const { return V4_0014B940(s*x, s*y, s*z, 1.0f); }
+    V4_0014B940 operator+(const V4_0014B940 &v) const { return V4_0014B940(x+v.x, y+v.y, z+v.z, 1.0f); }
     V4_0014B940 ScaleAdd(f32 s, const V4_0014B940 &d) const
     {
         return V4_0014B940(x + s * d.x, y + s * d.y, z + s * d.z, 1.0f);
@@ -152,8 +171,9 @@ int DynamicRayCollisionObject::func_0014B260(char *obj)
 {
     int hit = 0;
     char *g;
+    char *sub;
+    int *f;
     __declspec(align(16)) f32 m[16];
-    int cnt[5];
     int i;
     f32 dx, dy, dz, r;
     if (obj == 0 || !(obj[0x21] & 1))
@@ -161,12 +181,9 @@ int DynamicRayCollisionObject::func_0014B260(char *obj)
     func_00133D80(*(int *)((char *)this + 0x54));
     g = D_002B92EC;
     memset(*(void **)(g + 0x88), 0, *(int *)((char *)this + 0xa8) * 4);
-    dx = *(f32 *)((char *)this + 0xd8) - *(f32 *)(obj + 0x28);
-    dy = *(f32 *)((char *)this + 0xdc) - *(f32 *)(obj + 0x2c);
-    dz = *(f32 *)((char *)this + 0xe0) - *(f32 *)(obj + 0x30);
-    r = *(f32 *)((char *)this + 0xe8) + *(f32 *)(obj + 0x48);
-    if (!(dz * dz + (dx * dx + dy * dy) < r * r))
-        return 0;
+    V4_0014BA80 delta=*(V4_0014BA80 *)((char *)this+0xd8)-*(V4_0014BA80 *)(obj+0x28);
+    r=*(f32 *)((char *)this+0xe8)+*(f32 *)(obj+0x48);
+    if (!(delta.z*delta.z+(delta.x*delta.x+delta.y*delta.y) < r*r)) return 0;
     *(f32 *)(g + 0x94) = 1.0f;
     {
         f32 *p = *(f32 **)(g + 0x8c);
@@ -176,7 +193,8 @@ int DynamicRayCollisionObject::func_0014B260(char *obj)
     *(int *)(g + 0x80) = 0;
     switch (*(int *)(obj + 0x50)) {
     case 0: {
-        char *src = obj + 0xb0;
+        sub=obj;
+        char *src = sub + 0xb0;
         ((Mtx44 *)m)->func_000264C0((Mtx44 *)src);
         func_0011AC30(m, m);
         for (i = 0; i < *(int *)((char *)this + 0xa8); i++) {
@@ -184,14 +202,13 @@ int DynamicRayCollisionObject::func_0014B260(char *obj)
             func_00030AC0(*(char **)((char *)this + 0xb4) + i * 16, (char *)*(char **)((char *)this + 0xc0) + i * 16, m);
         }
         func_00030AC0((char *)this + 0xc8, (char *)this + 0xd8, m);
-        cnt[0] = *(int *)(obj + 0x1c4);
-        cnt[1] = *(int *)(obj + 0x1c8);
-        func_00126740((void *)this, 0, cnt, obj + 0x1b0, g, 1);
+        Range_0014B260 cnt(*(int *)(sub+0x1c4),*(int *)(sub+0x1c8));
+        func_00126740((void *)this, 0, (int *)&cnt, sub + 0x1b0, g, 1);
         {
-            int *f = *(int **)(g + 0x88);
+            f = *(int **)(g + 0x88);
             Vec4 *a = *(Vec4 **)(g + 0x78);
             Vec4 *b = *(Vec4 **)(g + 0x74);
-            for (i = 0; i < *(int *)((char *)this + 0xa8); i++, f++, a++, b++) {
+            for (i = 0; i < *(int *)((char *)this + 0xa8); f++, a++, b++, i++) {
                 if (*f) {
                     hit = 1;
                     func_00030AC0(a, a, src);
@@ -204,27 +221,29 @@ int DynamicRayCollisionObject::func_0014B260(char *obj)
             func_0001C680((Vec4 *)(g + 0x20), *(Vec4 *)(g + 0x20), (float *)src);
             func_0001C680((Vec4 *)(g + 0x40), *(Vec4 *)(g + 0x40), (float *)src);
         }
-        break;
+        return hit;
     }
     case 1: {
         int nsub = *(int *)(obj + 0x190);
-        for (int s = 0; s < nsub; s++) {
-            char *sub = *(char **)(*(char **)(obj + 0x1a0) + s * 4);
-            char *src = sub + 0xb0;
-            AsmCopyMatrix(m, src);
+        int s=0;
+        if(nsub>0) {
+        char ***subs=(char ***)(obj+0x1a0);
+        do {
+            sub = (*subs)[s];
+            char * volatile src = sub + 0xb0;
+            AsmCopyMatrix(m, sub+0xb0);
             func_0011AC30(m, m);
             for (i = 0; i < *(int *)((char *)this + 0xa8); i++) {
                 func_0001C680((Vec4 *)(*(char **)((char *)this + 0xb8) + i * 16), *(Vec4 *)((char *)*(char **)((char *)this + 0xc4) + i * 16), (float *)m);
                 AsmTransformPoint((float *)(*(char **)((char *)this + 0xb4) + i * 16), (float *)((char *)*(char **)((char *)this + 0xc0) + i * 16), (float *)m);
             }
-            cnt[0] = *(int *)(sub + 0x1c4);
-            cnt[1] = *(int *)(sub + 0x1c8);
-            func_00126740((void *)this, 0, cnt, sub + 0x1b0, g, 1);
+            Range_0014B260 cnt(*(int *)(sub+0x1c4),*(int *)(sub+0x1c8));
+            func_00126740((void *)this, 0, (int *)&cnt, sub + 0x1b0, g, 1);
             {
-                int *f = *(int **)(g + 0x88);
+                f = *(int **)(g + 0x88);
                 Vec4 *a = *(Vec4 **)(g + 0x78);
                 Vec4 *b = *(Vec4 **)(g + 0x74);
-                for (i = 0; i < *(int *)((char *)this + 0xa8); i++, f++, a++, b++) {
+                for (int j = 0; j < *(int *)((char *)this + 0xa8); f++, a++, b++, j++) {
                     if (*f) {
                         hit = 1;
                         AsmTransformPoint((float *)a, (float *)a, (float *)src);
@@ -233,44 +252,46 @@ int DynamicRayCollisionObject::func_0014B260(char *obj)
                 }
             }
             if (hit) {
-                AsmTransformPoint((float *)(g + 0x30), (float *)(g + 0x30), (float *)src);
-                func_0001C680((Vec4 *)(g + 0x20), *(Vec4 *)(g + 0x20), (float *)src);
-                func_0001C680((Vec4 *)(g + 0x40), *(Vec4 *)(g + 0x40), (float *)src);
+                char *matrix=src;
+                AsmTransformPoint((float *)(g + 0x30), (float *)(g + 0x30), (float *)matrix);
+                func_0001C680((Vec4 *)(g + 0x20), *(Vec4 *)(g + 0x20), (float *)matrix);
+                func_0001C680((Vec4 *)(g + 0x40), *(Vec4 *)(g + 0x40), (float *)matrix);
             }
+            ++s;
+        } while(s<nsub);
         }
         break;
     }
     case 2:
     case 3:
         return hit;
+    default: return 0;
     }
     return hit;
 }
 
 void S_0014B940_Obj::func_0014B940()
 {
-    V4_0014B940 a;
-    V4_0014B940 t;
-    volatile V4_0014B940 b;
-    int i;
-
-    b.z = 0.0f;
-    b.y = 0.0f;
-    b.x = 0.0f;
-    b.w = 1.0f;
-    for (i = 0; i < unkA8; i++) {
-        f32 s = unkBC[i];
-
-        a = unkC0[i];
-        t.x = a.x + s * unkC4[i].x;
-        t.y = a.y + s * unkC4[i].y;
-        t.z = a.z + s * unkC4[i].z;
-        t.w = 1.0f;
-        b.w = t.w;
-        b.x = t.x;
-        b.y = t.y;
-        b.z = t.z;
-    }
+    int count=*(volatile int *)&unkA8;
+    volatile V4_0014B940 a, b;
+    a.z=0; a.y=0; a.x=0; a.w=1;
+    b.z=0; b.y=0; b.x=0; b.w=1;
+    if (count <= 0) return;
+    V4_0014B940 *directions = unkC4;
+    float *weights = unkBC;
+    V4_0014B940 *positions = unkC0;
+    int i = 0;
+    do {
+        *(V4_0014B940 *)&a=positions[i];
+        _ReadWriteBarrier();
+        V4_0014B940 product=directions[i]*weights[i];
+        V4_0014B940 t=*(V4_0014B940 *)&a+product;
+        b.w=t.w;
+        *(volatile int *)&b.x=*(int *)&t.x;
+        *(volatile int *)&b.y=*(int *)&t.y;
+        *(volatile int *)&b.z=*(int *)&t.z;
+        ++i;
+    } while (i < count);
 }
 #pragma auto_inline(off)
 void DynamicRayCollisionObject::func_0014BA40(int param_1)
@@ -289,8 +310,12 @@ void DynamicRayCollisionObject::func_0014BA80(Vec4 *centre, float *extent)
     V4_0014BA80 c;
     V4_0014BA80 a;
     V4_0014BA80 b;
-    V4_0014BA80 mn(3.4028235e+38f, 3.4028235e+38f, 3.4028235e+38f, 1.0f);
-    V4_0014BA80 mx(-3.4028235e+38f, -3.4028235e+38f, -3.4028235e+38f, 1.0f);
+    V4_0014BA80 h;
+    {
+    V4_0014BA80 mn;
+    V4_0014BA80 mx;
+    mn.Set(3.4028235e+38f, 3.4028235e+38f, 3.4028235e+38f);
+    mx.Set(-3.4028235e+38f, -3.4028235e+38f, -3.4028235e+38f);
     int i;
     for (i = 0; i < unkA8; i++) {
         S_0014BA80_Node *n = fAC[i].a;
@@ -305,25 +330,42 @@ void DynamicRayCollisionObject::func_0014BA80(Vec4 *centre, float *extent)
         } else {
             b = *(V4_0014BA80 *)&fB0[i * 2 + 1];
         }
-        mn = func_0011EEE0(func_0011EEE0(mn, b), a);
-        mx = func_0014AA70(func_0014AA70(mx, b), a);
+        { const V4_0014BA80 &r = func_0011EEE0(func_0011EEE0(mn, b), a); *(Vec4 *)&mn = *(const Vec4 *)&r; }
+        { const V4_0014BA80 &r = func_0014AA70(func_0014AA70(mx, b), a); *(Vec4 *)&mx = *(const Vec4 *)&r; }
     }
-    V4_0014BA80 h((mx.x - mn.x) * D_002755E8, (mx.y - mn.y) * D_002755E8, (mx.z - mn.z) * D_002755E8, 1.0f);
-    c = V4_0014BA80((mx.x + mn.x) * D_002755E8, (mx.y + mn.y) * D_002755E8, (mx.z + mn.z) * D_002755E8, 1.0f);
+    h = (mx - mn) * 0.5f;
+    c = (mx + mn) * 0.5f;
+    }
     f28 = *(Vec4 *)&c;
-    float rad = AsmSqrtF(h.x * h.x + h.y * h.y + h.z * h.z);
+    float rad = AsmSqrtF(h.z * h.z + h.y * h.y + h.x * h.x);
     f48 = rad;
     M44_0014BA80 m;
     AsmIdentityMatrix(&m);
-    axes[0] = V4_0014BA80(h.x, 0.0f, 0.0f, 1.0f);
+    const V4_0014BA80 &axis0 = V4_0014BA80(h.x, 0.0f, 0.0f, 1.0f);
+    axes[0] = axis0;
     axes[1] = V4_0014BA80(0.0f, h.y, 0.0f, 1.0f);
     axes[2] = V4_0014BA80(0.0f, 0.0f, h.z, 1.0f);
     AsmTransformPoint((float *)centre, &c.x, (float *)&m);
-    func_0001C680(&axes[0], axes[0], (float *)&m);
+    func_0001C680(&axes[0], axis0, (float *)&m);
     func_0001C680(&axes[1], axes[1], (float *)&m);
     func_0001C680(&axes[2], axes[2], (float *)&m);
-    extent[0] = Abs_0014BA80(axes[2].x) + Abs_0014BA80(axes[1].x) + Abs_0014BA80(axes[0].x);
-    extent[1] = Abs_0014BA80(axes[2].y) + Abs_0014BA80(axes[1].y) + Abs_0014BA80(axes[0].y);
-    extent[2] = Abs_0014BA80(axes[2].z) + Abs_0014BA80(axes[1].z) + Abs_0014BA80(axes[0].z);
+    {
+        float a0 = AsmAbsF(axes[0].x);
+        float a1 = AsmAbsF(axes[1].x);
+        float a2 = AsmAbsF(axes[2].x);
+        extent[0] = a2 + a1 + a0;
+    }
+    {
+        float a0 = AsmAbsF(axes[0].y);
+        float a1 = AsmAbsF(axes[1].y);
+        float a2 = AsmAbsF(axes[2].y);
+        extent[1] = a2 + a1 + a0;
+    }
+    {
+        float a0 = AsmAbsF(axes[0].z);
+        float a1 = AsmAbsF(axes[1].z);
+        float a2 = AsmAbsF(axes[2].z);
+        extent[2] = a2 + a1 + a0;
+    }
 }
 #pragma auto_inline(off)

@@ -3,13 +3,14 @@
 #include "ghidra.h"
 #include <xmmintrin.h>
 #include "asm_helpers.h"
-struct S_1558_V4 { float x, y, z, w; };
+struct S_1558_V4 { float x, y, z, w; S_1558_V4() {} S_1558_V4(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; } };
 struct S_1558_Vec4 : S_1558_V4 { S_1558_Vec4() { x = y = z = 0; w = 1; } };
 struct S_1558_V4c : S_1558_V4 { S_1558_V4c(float x0, float y0, float z0, float w0) { x = x0; y = y0; z = z0; w = w0; } };
 struct S_1558_Node {
     S_1558_Node *func_00198330(void *name);
     void func_00199CF0(S_1558_V4 v, float f);
     S_1558_V4 *func_00198120(S_1558_V4 *out, S_1558_V4 *in);
+    S_1558_V4 func_00198120(S_1558_V4 *in);
     void func_00199600(S_1558_V4 v);
     void func_00198F50(S_1558_V4 *a, S_1558_V4 *b, int c, int d, int e);
     void func_0019AC50();
@@ -21,6 +22,7 @@ struct S_1558_Cfg {
     char pad4C[0x108 - 0x4C]; int unk108;
     char pad10C[0x584 - 0x10C]; int unk584;
     S_1558_V4 *func_00016E40(S_1558_V4 *out);
+    S_1558_V4 func_00016E40();
     void func_00150900(S_1558_V4 *a, S_1558_V4 *b);
 };
 struct S_1558_Sub {
@@ -33,6 +35,7 @@ struct S_1558_Glob { char pad0[0x124]; int unk124; };
 extern S_1558_Glob *D_002A8490;
 extern char D_00282A10[];
 void func_001553E0(S_1558_V4 *a, S_1558_V4 *b);
+void func_001553E0(S_1558_V4 &a, const S_1558_V4 &b);
 static __forceinline void Cross1558(S_1558_V4 *out, S_1558_V4 *a, S_1558_V4 *b)
 {
     __m128 va = _mm_loadu_ps(&a->x);
@@ -203,6 +206,7 @@ struct S_1561_Vec4 : S_1561_V4 { S_1561_Vec4() { x = y = z = 0; w = 1; } };
 extern S_1561_V4 D_002A79B8;
 extern S_1561_V4 D_002A79C8;
 extern S_1561_V4 D_002A79D8;
+extern float D_002A79DC, D_002A79E0, D_002A79E4;
 struct S_1561_Vecs { S_1561_Vec4 a; S_1561_V4 c; S_1561_Vec4 b; };
 struct S_1561_Obj99 { S_1561_V4 func_00199B00(int a); };
 struct S_1561_Obj99Out { void func_00199B00(S_1561_V4 *out, int a); };
@@ -244,7 +248,7 @@ struct C_1561 {
     volatile int unk3BC[9];
     void func_001C76B0(char *buf, int a, S_1561_V4 *pos, int b, int c, S_1561_V4 v1, S_1561_V4 v2);
     int func_001C6E30(const char *name);
-    void func_001561A0(S_1561_Stream * volatile stream, S_1561_Arg1 * volatile arg1);
+    C_1561 *func_001561A0(S_1561_Stream * volatile stream, S_1561_Arg1 * volatile arg1);
 };
 
 struct C_00156820 {
@@ -252,44 +256,40 @@ struct C_00156820 {
 };
 
 
+#pragma optimize("a", on)
 int C_1558::func_00155890(float a)
 {
-    C_1558 *volatile self = this;
     S_1558_Node *n;
-    S_1558_V4 tmp;
     S_1558_V4 pos;
-    if (D_002A8490->unk124 == 1) {
-        return 1;
-    }
-    if (unk39C->unk108 == 0) {
-        unk3E4 = a + unk3E4;
-    } else {
-        unk3E4 = 0;
-    }
-    n = self->unk3C->unk4->func_00198330(D_00282A10);
-    n->func_00199CF0(S_1558_V4c(0.5f, 0.866f, 0.0f, 1.0f), self->unk39C->unk48);
-    self->unk384->s12(a);
-    self->func_001C7EB0(a);
+    if (D_002A8490->unk124 == 1) return 1;
+    if (unk39C->unk108 == 0) unk3E4 = a + unk3E4;
+    else unk3E4 = 0;
+    n = unk3C->unk4->func_00198330(D_00282A10);
+    n->func_00199CF0(S_1558_V4(0.5f, 0.866f, 0.0f, 1.0f), unk39C->unk48);
+    unk384->s12(a);
+    func_001C7EB0(a);
     S_1558_Vec4 vA;
     S_1558_Vec4 vB;
-    pos = *self->unk39C->func_00016E40(&tmp);
-    self->unk39C->func_00150900(&vA, &vB);
+    S_1558_V4 vC;
+    pos = unk39C->func_00016E40();
+    unk39C->func_00150900(&vA, &vB);
     {
-        S_1558_Vec4 vC;
+        vC.z = 0; vC.y = 0; vC.x = 0; vC.w = 1;
         AsmVec3Cross(&vC.x, &vA.x, &vB.x);
-        *(S_1558_V4 *)&vC = *n->func_00198120(&tmp, &vC);
-        n->func_00199CF0(S_1558_V4c(0.5f, 0.866f, 0.0f, 1.0f), -self->unk39C->unk48);
+        *(S_1558_V4 *)&vC = n->func_00198120(&vC);
+        n->func_00199CF0(S_1558_V4(0.5f, 0.866f, 0.0f, 1.0f), -unk39C->unk48);
         *(S_1558_V4 *)&vB = *(S_1558_V4 *)&D_002A79D8;
         vA.y = 0.0f;
         func_001553E0(&vA, &vA);
-        self->unk3C->unk4->func_00199600(S_1558_V4c(pos.x, pos.y - self->unk39C->unk34, pos.z, pos.w));
-        self->unk3C->unk4->func_00198F50(&vA, &vB, 0, 1, 0);
+        pos.y -= unk39C->unk34;
+        unk3C->unk4->func_00199600(pos);
+        unk3C->unk4->func_00198F50(&vA, &vB, 0, 1, 0);
     }
-    self->unk3C->unk4->func_0019AC50();
-    self->unk3E0 = self->unk39C->unk584;
+    unk3C->unk4->func_0019AC50();
+    unk3E0 = unk39C->unk584;
     return 1;
 }
-
+#pragma optimize("a", off)
 int TikiPlayerAirborneState::func_00156030(int param_1)
 {
     S_00156030_Player *p = unk8;
@@ -309,19 +309,21 @@ int TikiPlayerAirborneState::func_00156030(int param_1)
 
 void TikiPlayerFlinchState::func_001560A0(void)
 {
-    unk8->Flinch();
+ S_00156030_Player *p=unk8;
+ if(p->unk39C->unk108) {p->func_001C6DA0(p->unk3D8,1);return;}
+ p->func_001C6DA0(p->unk3D4,1);
 }
 
 #pragma optimize("g", on)
-void C_1561::func_001561A0(S_1561_Stream * volatile stream, S_1561_Arg1 * volatile arg1)
+C_1561 *C_1561::func_001561A0(S_1561_Stream *stream, S_1561_Arg1 *arg1)
 {
     struct { char save1[0x104]; char save2[0x104]; char buf[0x104]; } L;
     S_1561_Vecs V;
-    struct { C_1561 * volatile self; volatile int s0; volatile int s1; volatile int s2; } t;
+    struct { int limit, length; } clamp;
+    unsigned int n;
     void *mem;
     C_1561 *p;
     S_1561_Arg1Sub *sub;
-    t.self = this;
     arg1->func_00150900(&V.a, &V.b);
     sub = arg1->unk2C;
     if (sub == 0) {
@@ -330,57 +332,58 @@ void C_1561::func_001561A0(S_1561_Stream * volatile stream, S_1561_Arg1 * volati
         ((S_1561_1A4Out *)sub->unk1A4)->unk4->func_00199B00(&V.c, 0);
     }
     stream->func_00168BE0(D_00275AE4, D_00275630, L.buf, 0x104);
-    t.self->unk39C = arg1;
-    CopyPath1561(L.save1, D_002A5EA0, t.s0, t.s1, t.s2);
-    CopyPath1561(L.save2, D_002A60B0, t.s2, t.s1, t.s0);
+    this->unk39C = arg1;
+    { clamp.length = strlen(D_002A5EA0); clamp.limit = 0x103; func_001E8920(L.save1, D_002A5EA0, n = AsmMinI(clamp.limit, clamp.length)); L.save1[n] = 0; }
+    { clamp.length = strlen(D_002A60B0); clamp.limit = 0x103; n = AsmMinI(clamp.limit, clamp.length); func_001E8920(L.save2, D_002A60B0, n); L.save2[n] = 0; }
     func_001ADCC0(D_002A5EA0, 0x104, D_00275678, D_002A5870, D_002A45E0);
     func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
-    t.self->func_001C76B0(L.buf, 0, &V.b, 0, 0, D_002A79C8, D_002A79C8);
-    t.self->unk3C->unk4->func_00199110(0, &V.a, &D_002A79D8, 0, 1, 0);
+    this->func_001C76B0(L.buf, 0, &V.c, 0, 0, D_002A79C8, D_002A79C8);
+    this->unk3C->unk4->func_00199110(0, &V.a, &D_002A79D8, 0, 1, 0);
     mem = func_001E8A44(0x6c);
-    t.self->unk384 = mem ? ((S_1561_Machine *)mem)->func_001AC080() : 0;
+    this->unk384 = mem ? ((S_1561_Machine *)mem)->func_001AC080() : 0;
     mem = func_001E8A44(0x10);
-    t.self->unk388 = mem ? Init1561A(mem) : 0;
-    p = t.self;
+    this->unk388 = mem ? Init1561A(mem) : 0;
+    p = this;
     p->unk388->owner = p;
     mem = func_001E8A44(0xc);
-    t.self->unk38C = mem ? Init1561B(mem) : 0;
-    p = t.self;
+    this->unk38C = mem ? Init1561B(mem) : 0;
+    p = this;
     p->unk38C->owner = p;
     mem = func_001E8A44(0xc);
-    t.self->unk390 = mem ? Init1561C(mem) : 0;
-    p = t.self;
+    this->unk390 = mem ? Init1561C(mem) : 0;
+    p = this;
     p->unk390->owner = p;
     mem = func_001E8A44(0xc);
-    t.self->unk394 = mem ? Init1561D(mem) : 0;
-    p = t.self;
+    this->unk394 = mem ? Init1561D(mem) : 0;
+    p = this;
     p->unk394->owner = p;
     mem = func_001E8A44(0xc);
-    t.self->unk398 = mem ? Init1561E(mem) : 0;
-    p = t.self;
+    this->unk398 = mem ? Init1561E(mem) : 0;
+    p = this;
     p->unk398->owner = p;
-    p = t.self;
+    p = this;
     p->unk384->func_001AC0A0(p->unk388, D_0027AEEC);
-    t.self->unk3BC[0] = t.self->func_001C6E30(D_00286F50);
-    t.self->unkC0[0].unk54 = 1;
-    t.self->unk3BC[1] = t.self->func_001C6E30(D_00286F40);
-    t.self->unkC0[1].unk54 = 1;
-    t.self->unk3BC[2] = t.self->func_001C6E30(D_00286F30);
-    t.self->unkC0[2].unk54 = 0;
-    t.self->unk3BC[3] = t.self->func_001C6E30(D_00286F18);
-    t.self->unkC0[3].unk54 = 0;
-    t.self->unk3BC[4] = t.self->func_001C6E30(D_00286F00);
-    t.self->unkC0[4].unk54 = 0;
-    t.self->unk3BC[5] = t.self->func_001C6E30(D_00286EEC);
-    t.self->unkC0[5].unk54 = 1;
-    t.self->unk3BC[6] = t.self->func_001C6E30(D_00286ED0);
-    t.self->unkC0[6].unk54 = 0;
-    t.self->unk3BC[7] = t.self->func_001C6E30(D_00286EB0);
-    t.self->unkC0[7].unk54 = 1;
-    t.self->unk3BC[8] = t.self->func_001C6E30(D_00286EA0);
-    t.self->unkC0[8].unk54 = 0;
-    CopyPath1561(D_002A5EA0, L.save1, t.s2, t.s1, t.s0);
-    CopyPath1561(D_002A60B0, L.save2, t.s2, t.s1, t.s0);
+    this->unk3BC[0] = this->func_001C6E30(D_00286F50);
+    this->unkC0[0].unk54 = 1;
+    this->unk3BC[1] = this->func_001C6E30(D_00286F40);
+    this->unkC0[1].unk54 = 1;
+    this->unk3BC[2] = this->func_001C6E30(D_00286F30);
+    this->unkC0[2].unk54 = 0;
+    this->unk3BC[3] = this->func_001C6E30(D_00286F18);
+    this->unkC0[3].unk54 = 0;
+    this->unk3BC[4] = this->func_001C6E30(D_00286F00);
+    this->unkC0[4].unk54 = 0;
+    this->unk3BC[5] = this->func_001C6E30(D_00286EEC);
+    this->unkC0[5].unk54 = 1;
+    this->unk3BC[6] = this->func_001C6E30(D_00286ED0);
+    this->unkC0[6].unk54 = 0;
+    this->unk3BC[7] = this->func_001C6E30(D_00286EB0);
+    this->unkC0[7].unk54 = 1;
+    this->unk3BC[8] = this->func_001C6E30(D_00286EA0);
+    this->unkC0[8].unk54 = 0;
+    { clamp.length = strlen(L.save1); clamp.limit = 0x103; n = AsmMinI(clamp.limit, clamp.length); func_001E8920(D_002A5EA0, L.save1, n); D_002A5EA0[n] = 0; }
+    { clamp.length = strlen(L.save2); clamp.limit = 0x103; n = AsmMinI(clamp.limit, clamp.length); func_001E8920(D_002A60B0, L.save2, n); D_002A60B0[n] = 0; }
+    return this;
 }
 #pragma optimize("", on)
 void C_00156740::func_00156740(void)

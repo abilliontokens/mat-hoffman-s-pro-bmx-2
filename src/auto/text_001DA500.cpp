@@ -1,6 +1,7 @@
 /* 4 functions from 0x001DA500 to 0x001DB4D0, found by Ghidra. */
 #include "common.h"
 #include <math.h>
+#include "asm_helpers.h"
 void __stdcall func_00201100(void *);
 extern float D_002F08AC,D_002EFEA0,D_00278650;
 extern float D_002F100C[],D_002F1014[];
@@ -11,8 +12,28 @@ void __fastcall func_001FEC30(int,void*);
 void __stdcall func_00201590(int,void*,int);
 void __stdcall func_001FDA60(int,unsigned int);
 struct V3_001DA500 {float x,y,z;};
+struct Corner_001DA500 { V3_001DA500 pos; float w; };
+struct Vtx_001DA500 { V3_001DA500 pos; float u, v; };
 struct C_001DA500 {
- char data[0x230];
+ union {
+  char data[0x230];
+  struct {
+   char pad0[0x74];
+   Corner_001DA500 c[4];
+   char padB4[0x20];
+   int fD4;
+   char padD8[4];
+   int fDC;
+   int fE0;
+   char padE4[0xc];
+   int fF0;
+   char padF4[8];
+   int fFC;
+   char pad100[0x118];
+   void *vb[3];
+   void *vb2[3];
+  };
+ };
  void func_001DA500();
 };
 
@@ -70,7 +91,15 @@ struct C_001DB080 {
 
 extern int D_002F1148;
 extern float D_002F10F8[];
-struct S_001DB080_Quad { float a, b, c, d, e; };
+struct S_001DB080_Quad { float a, b, c, d, e;
+    S_001DB080_Quad() { c=0; b=0; a=0; e=0; d=0; }
+};
+
+#pragma optimize("", on)
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+struct V4_001DB080 { float x,y,z,w; V4_001DB080(){z=0; y=0; x=0; w=1; _ReadWriteBarrier();} };
+struct V2_001DB080 { float x,y; V2_001DB080(float a,float b){x=a;y=b;} };
 extern float D_002AC7DC[8];
 extern float D_0028F8E4, D_0028F8E8, D_0028F97C;
 extern float D_002F10D4, D_002F10D8, D_002F10DC, D_002F10E0;
@@ -83,10 +112,14 @@ extern float D_002F1118, D_002F111C, D_002F1120, D_002F1124, D_002F112C;
 extern float D_002F1130, D_002F1134, D_002F1138, D_002F1140, D_002F1144;
 
 /* the game's inline float absolute value (the out-of-line copy is func_0001C590) */
-static __forceinline float Abs_001DB080(float x)
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+static __forceinline float Abs_001DB080(volatile float x)
 {
-    int i = *(int *)&x & 0x7fffffff;
-    return *(float *)&i;
+    _ReadWriteBarrier();
+    volatile int i = *(volatile int *)&x & 0x7fffffff;
+    _ReadWriteBarrier();
+    return *(volatile float *)&i;
 }
 struct S_001DB080_Obj { void func_00199A70(float *v, int a); void func_00199A70(int a, float *v); };
 int __stdcall func_001DAAD0(int a0, void *a1, void *a2);
@@ -117,6 +150,28 @@ struct S_001DAC10_Mgr {
     char pad0[0x2C];
     S_001DAC10_Entry *f2c;
 };
+
+/* deferred texture stage state: dirty bit for the stage, then the value */
+static __forceinline void SetTSS_001DA500(int stage, int type, int value)
+{
+    D_0020C6DC |= 1 << stage;
+    (&D_0020C6E0)[stage * 32 + type] = value;
+}
+
+/* vertex buffer Lock: out-parameter form, as the D3D wrapper has it */
+static __forceinline void Lock_001DA500(void *vb, int offset, unsigned char **pp, int flags)
+{
+    *pp = (unsigned char *)func_001FF410(vb, flags) + offset;
+}
+
+static __forceinline void SetVtx_001DA500(Vtx_001DA500 *d, const Corner_001DA500 *s, float x, float z, const S_001DAC10_Entry *e)
+{
+    d->pos.x = s->pos.x;
+    d->pos.y = s->pos.y;
+    d->pos.z = s->pos.z;
+    d->u = (d->pos.x - x) * e->scale;
+    d->v = (d->pos.z - z) * e->scale;
+}
 
 extern S_001DAC10_Mgr *D_002F08BC;
 extern int D_002F1038;
@@ -193,25 +248,26 @@ struct C_001DAC10 {
 
 void C_001DA500::func_001DA500() {
 float c0[4],c1[4],c2[4],c3[4];
-S_001DAC10_Entry *e=&D_002F08BC->f2c[*(int*)(data+0xd4)];
-if(!*(void**)(data+0x218)){
-*(void**)(data+0x218)=func_001FF3C0(80);
-*(void**)(data+0x21c)=func_001FF3C0(80);
-*(void**)(data+0x220)=func_001FF3C0(80);
+S_001DAC10_Entry *e=&D_002F08BC->f2c[fD4];
+if(!vb[0]){
+vb[0]=func_001FF3C0(80);
+vb[1]=func_001FF3C0(80);
+vb[2]=func_001FF3C0(80);
 }
 func_001FF940((int)D_002F08BC+0x228,(int)D_002F08BC+0x258);
-D_002EFDB8->f6c->func_0014A650(*(int*)(data+0xe0));
-func_001FEE00(0,((void**)(data+0x218))[*(int*)(data+0xdc)],20);
-D_002EFDB8->f70->func_00142D00(*(int*)(data+0xfc));
+D_002EFDB8->f6c->func_0014A650(fE0);
+func_001FEE00(0,vb[fDC],20);
+D_002EFDB8->f70->func_00142D00(fFC);
 c1[0]=0;c1[1]=0;c1[2]=0; c1[3]=D_002F08AC/D_002EFEA0;
 func_00201590(1,c1,1);
-void *buffer=((void**)(data+0x218))[*(int*)(data+0xdc)];
-float *v=(float*)func_001FF410(buffer,0);
-float x=e->x,z=e->z;
-v[0]=*(float*)(data+116);v[1]=*(float*)(data+120);v[2]=*(float*)(data+124);v[3]=(v[0]-x)*e->scale;v[4]=(v[2]-z)*e->scale;
-v[5]=*(float*)(data+132);v[6]=*(float*)(data+136);v[7]=*(float*)(data+140);v[8]=(v[5]-x)*e->scale;v[9]=(v[7]-z)*e->scale;
-v[10]=*(float*)(data+148);v[11]=*(float*)(data+152);v[12]=*(float*)(data+156);v[13]=(v[10]-x)*e->scale;v[14]=(v[12]-z)*e->scale;
-v[15]=*(float*)(data+164);v[16]=*(float*)(data+168);v[17]=*(float*)(data+172);v[18]=(v[15]-x)*e->scale;v[19]=(v[17]-z)*e->scale;
+Vtx_001DA500 *p;
+Lock_001DA500(vb[fDC],0,(unsigned char**)&p,0);
+double x=e->x,z=e->z;
+p[0].pos.x=c[0].pos.x;p[0].pos.y=c[0].pos.y;p[0].pos.z=c[0].pos.z;p[0].u=(p[0].pos.x-x)*e->scale;p[0].v=(p[0].pos.z-z)*e->scale;
+p[1].pos.x=c[1].pos.x;p[1].pos.y=c[1].pos.y;p[1].pos.z=c[1].pos.z;p[1].u=(p[1].pos.x-x)*e->scale;p[1].v=(p[1].pos.z-z)*e->scale;
+p[2].pos.x=c[2].pos.x; p[2].pos.y=c[2].pos.y; p[2].pos.z=c[2].pos.z;
+ double ux=p[2].pos.x; float vz=p[2].pos.z; ux-=x; vz-=z; p[2].u=ux*e->scale; p[2].v=vz*e->scale;
+p[3].pos.x=c[3].pos.x;p[3].pos.y=c[3].pos.y;p[3].pos.z=c[3].pos.z;p[3].u=(p[3].pos.x-x)*e->scale;p[3].v=(p[3].pos.z-z)*e->scale;
 c0[0]=1;c0[1]=0;c0[2]=0;c0[3]=1;
 c2[0]=0;c2[1]=1;c2[2]=0;c2[3]=1;
 c3[0]=0;c3[1]=0;c3[2]=1;c3[3]=1;
@@ -224,13 +280,15 @@ func_001FD020(&D_00040350,0x8006);
 func_001FD020(&D_00040344,1);
 func_001FD020(&D_00040348,1);
 func_00200390(0,e->f2c->fB8);
-int flags=D_0020C6DC|1;
-D_0020C6E0=4;D_0020C6DC=flags;D_0020C6E4=4;
+SetTSS_001DA500(0,0,4);
+SetTSS_001DA500(0,1,4);
 func_001FDA60(0,0xff800000);
-D_0020C6EC=2;D_0020C6F0=2;D_0020C6DC|=1;D_0020C6F4=0;
+SetTSS_001DA500(0,3,2);
+SetTSS_001DA500(0,4,2);
+SetTSS_001DA500(0,5,0);
 func_00200B30(6,4,D_002AC7D4);
 func_001FF940((int)D_002F08BC+0x240,(int)D_002F08BC+0x258);
-D_002EFDB8->f70->func_00142D00(*(int*)(data+0xf0));
+D_002EFDB8->f70->func_00142D00(fF0);
 func_001FDA60(0,0xff800000);
 func_00200390(0,e->f34->fB8);
 func_001FEBD0(32,c0);
@@ -240,26 +298,29 @@ func_00200390(0,e->f38->fB8);
 func_001FEBD0(32,c2);
 func_00200B30(6,4,D_002AC7D4);
 if(D_002A99B0){
-if(!*(void**)(data+0x224)){
-*(void**)(data+0x224)=func_001FF3C0(80);
-*(void**)(data+0x228)=func_001FF3C0(80);
-*(void**)(data+0x22c)=func_001FF3C0(80);
+if(!vb2[0]){
+vb2[0]=func_001FF3C0(80);
+vb2[1]=func_001FF3C0(80);
+vb2[2]=func_001FF3C0(80);
 }
-v=(float*)func_001FF410(((void**)(data+0x224))[*(int*)(data+0xdc)],0);
-x=D_002F100C[*(int*)(data+0xd4)*4]-D_00278650;
-z=D_002F1014[*(int*)(data+0xd4)*4]-D_00278650;
-v[0]=*(float*)(data+116);v[1]=*(float*)(data+120);v[2]=*(float*)(data+124);v[3]=v[0]-x;v[4]=v[2]-z;
-v[5]=*(float*)(data+132);v[6]=*(float*)(data+136);v[7]=*(float*)(data+140);v[8]=v[5]-x;v[9]=v[7]-z;
-v[10]=*(float*)(data+148);v[11]=*(float*)(data+152);v[12]=*(float*)(data+156);v[13]=v[10]-x;v[14]=v[12]-z;
-v[15]=*(float*)(data+164);v[16]=*(float*)(data+168);v[17]=*(float*)(data+172);v[18]=v[15]-x;v[19]=v[17]-z;
+p=(Vtx_001DA500*)func_001FF410(vb2[fDC],0);
+x=D_002F100C[fD4*4]-D_00278650;
+z=D_002F1014[fD4*4]-D_00278650;
+p[0].pos.x=c[0].pos.x;p[0].pos.y=c[0].pos.y;p[0].pos.z=c[0].pos.z;p[0].u=p[0].pos.x-x;p[0].v=p[0].pos.z-z;
+p[1].pos.x=c[1].pos.x;p[1].pos.y=c[1].pos.y;p[1].pos.z=c[1].pos.z;p[1].u=p[1].pos.x-x;p[1].v=p[1].pos.z-z;
+p[2].pos.x=c[2].pos.x;p[2].pos.y=c[2].pos.y;p[2].pos.z=c[2].pos.z;p[2].u=p[2].pos.x-x;p[2].v=p[2].pos.z-z;
+p[3].pos.x=c[3].pos.x;p[3].pos.y=c[3].pos.y;p[3].pos.z=c[3].pos.z;p[3].u=p[3].pos.x-x;p[3].v=p[3].pos.z-z;
 func_00200390(0,((S_001DAC10_Tex*)e->f30)->fB8);
-flags=D_0020C6DC|1;D_0020C6E0=4;D_0020C6DC=flags;D_0020C6E4=4;
+SetTSS_001DA500(0,0,4);
+SetTSS_001DA500(0,1,4);
 func_001FDA60(0,0xff000000);
-D_0020C6EC=2;D_0020C6F0=2;D_0020C6DC|=1;D_0020C6F4=0;
-D_002EFDB8->f6c->func_0014A650(*(int*)(data+0xe0));
-D_002EFDB8->f70->func_00142D00(*(int*)(data+0xf0));
+SetTSS_001DA500(0,3,2);
+SetTSS_001DA500(0,4,2);
+SetTSS_001DA500(0,5,0);
+D_002EFDB8->f6c->func_0014A650(fE0);
+D_002EFDB8->f70->func_00142D00(fF0);
 func_001FEBD0(32,c3);
-func_001FEE00(0,((void**)(data+0x224))[*(int*)(data+0xdc)],20);
+func_001FEE00(0,vb2[fDC],20);
 func_00200B30(6,4,D_002AC6D0);
 }
 int i=0; int *state=&D_0020C6E4;
@@ -271,7 +332,7 @@ state[0]=3;
 D_0020C6DC=flags;
 i++;state+=32;
 } while((int)state<(int)&D_0020C8E4);
-if(++*(int*)(data+0xdc)==3) *(int*)(data+0xdc)=0;
+if(++fDC==3) fDC=0;
 }
 
 int C_001DAAD0::func_001DAAD0(int a0, S_001DAAD0_Block *a1, void *a2)
@@ -430,123 +491,97 @@ void C_001DAC10::func_001DAC10()
         D_002F1038++;
 }
 
+#pragma optimize("a", on)
 void C_001DB080::func_001DB080()
 {
-    C_001DB080 *volatile self = this;
     int i;
     int tex;
-    int n;
-    int f;
-    int cur;
-    float v[4];
+
     float d0, d1;
-    float k;
     S_001DAC10_Entry *e;
-    S_001DB080_Quad *q;
     float *M;
 
-    if (!(D_002F1148 & 1)) {
-        D_002F1148 |= 1;
-        q = (S_001DB080_Quad *)D_002F10F8;
-        n = 4;
-        do {
-            q->c = 0.0f;
-            q->b = 0.0f;
-            q->a = 0.0f;
-            q->e = 0.0f;
-            q->d = 0.0f;
-            q++;
-        } while (--n);
-    }
-    e = &D_002F08BC->f2c[self->cur];
-    tex = func_001FCE50(((S_001DAC10_Tex *)e->f30)->fB8, 0);
+    static S_001DB080_Quad quads[4];
+    e = &D_002F08BC->f2c[this->cur];
+    int handle = ((S_001DAC10_Tex *)e->f30)->fB8;
+    tex = func_001FCE50(handle, 0);
     func_001FF940(tex, 0);
-    v[2] = 0.0f;
-    v[1] = 0.0f;
-    v[0] = 0.0f;
-    v[3] = 1.0f;
-    ((S_001DB080_Obj *)self->f30[self->cur])->func_00199A70(0, v);
-    cur = self->cur;
-    d0 = D_002F100C[cur * 4] - v[0];
-    d1 = D_002F100C[cur * 4 + 2] - v[2];
-    M = &D_002F100C[cur * 4];
-    M[0] = v[0];
-    M[1] = v[1];
-    M[2] = v[2];
-    M[3] = v[3];
-    D_002F1104 = D_002AC7EC - d0;
-    D_002F10F8[0] = D_002AC7EC;
-    D_002F1108 = D_002AC7DC[0] - d1;
-    D_002F10FC = D_002AC7DC[0];
-    D_002F1118 = D_002AC7F0 - d0;
-    D_002F110C = D_002AC7F0;
-    D_002F111C = D_002AC7E0 - d1;
-    D_002F1110 = D_002AC7E0;
-    D_002F112C = D_002AC7F4 - d0;
-    D_002F1120 = D_002AC7F4;
-    D_002F1130 = D_002AC7E4 - d1;
-    D_002F1124 = D_002AC7E4;
-    D_002F1140 = D_002AC7F8 - d0;
-    D_002F1134 = D_002AC7F8;
-    D_002F1144 = D_002AC7E8 - d1;
-    D_002F1138 = D_002AC7E8;
-    func_001FE490(0);
-    ((C_001DAAD0 *)self)->func_001DAAD0(((S_001DAC10_Tex *)e->f30)->fB8,
-        (S_001DAAD0_Block *)D_002F10F8, (void *)D_002AC770);
-    k = -D_0028F8E4;
-    for (i = 0; i < self->f214; i++) {
-        float *a = (float *)((char *)self->f20C + i * 0x14);
-        float dx = a[0] - v[0];
-        float dy = a[1] - v[2];
-        float *m;
-        if (Abs_001DB080(dx) > D_0028F97C) {
-            continue;
-        }
-        if (Abs_001DB080(dy) > D_0028F97C) {
-            continue;
-        }
-        f = D_002F1148;
-        if (!(f & 2)) {
-            f |= 2;
-            D_002F1148 = f;
-            D_002F10E8 = D_0028F8E8;
-            D_002F10EC = 0.0f;
-            D_002F10F0 = D_0028F8E8;
-        }
-        if (!(f & 4)) {
-            f |= 4;
-            D_002F1148 = f;
-            D_002F10DC = D_0028F8E8;
-            D_002F10E0 = D_0028F8E8;
-        }
-        m = (float *)((char *)D_002F100C + self->cur * 0x10);
-        m[0] = v[0];
-        m[1] = v[1];
-        m[2] = v[2];
-        m[3] = v[3];
-        D_002F10F8[0] = k + dx + D_00278650;
-        D_002F10FC = k + dy + D_00278650;
-        D_002F1104 = D_002F10E4;
-        D_002F1108 = D_002F10D4;
-        D_002F110C = D_0028F8E4 + dx + D_00278650;
-        D_002F1110 = k + dy + D_00278650;
-        D_002F1118 = D_002F10E8;
-        D_002F111C = D_002F10D8;
-        D_002F1120 = k + dx + D_00278650;
-        D_002F1124 = D_0028F8E4 + dy + D_00278650;
-        D_002F112C = D_002F10EC;
-        D_002F1130 = D_002F10DC;
-        D_002F1134 = D_0028F8E4 + dx + D_00278650;
-        D_002F1138 = D_0028F8E4 + dy + D_00278650;
-        D_002F1140 = D_002F10F0;
-        D_002F1144 = D_002F10E0;
-        func_001FE490(0);
-        ((C_001DAAD0 *)self)->func_001DAAD0(((S_001DAC10_Tex *)self->f208)->fB8,
-            (S_001DAAD0_Block *)D_002F10F8, (void *)D_002AC780);
+    C_001DB080 *object = this;
+    V4_001DB080 v;
+    {
+    int index = object->cur;
+    S_001DB080_Obj *item = (S_001DB080_Obj *)object->f30[index];
+    item->func_00199A70(0, &v.x);
     }
-    if (self->cur == self->f210 - 1) {
-        self->f214 = 0;
+    int cur = this->cur;
+    d0 = D_002F100C[cur * 4] - v.x;
+    M = &D_002F100C[cur * 4];
+    d1 = M[2] - v.z;
+    M[0] = v.x;
+    M[1] = v.y;
+    M[2] = v.z;
+    M[3] = v.w;
+    quads[0].d = D_002AC7EC - d0;
+    quads[0].a = D_002AC7EC;
+    quads[0].e = D_002AC7DC[0] - d1;
+    quads[0].b = D_002AC7DC[0];
+    quads[1].d = D_002AC7F0 - d0;
+    quads[1].a = D_002AC7F0;
+    quads[1].e = D_002AC7E0 - d1;
+    quads[1].b = D_002AC7E0;
+    quads[2].d = D_002AC7F4 - d0;
+    quads[2].a = D_002AC7F4;
+    quads[2].e = D_002AC7E4 - d1;
+    quads[2].b = D_002AC7E4;
+    quads[3].d = D_002AC7F8 - d0;
+    quads[3].a = D_002AC7F8;
+    quads[3].b = D_002AC7E8;
+    quads[3].e = D_002AC7E8 - d1;
+    func_001FE490(0);
+    ((C_001DAAD0 *)this)->func_001DAAD0(((S_001DAC10_Tex *)e->f30)->fB8,
+        (S_001DAAD0_Block *)quads, (void *)D_002AC770);
+    for (i = 0; i < this->f214; i++) {
+        float *a = (float *)((char *)this->f20C + i * 0x14);
+        float dx = a[0] - v.x;
+        float dy = a[1] - v.z;
+        float *m;
+        if (AsmAbsF(dx) > D_0028F97C) {
+            continue;
+        }
+        if (AsmAbsF(dy) > D_0028F97C) {
+            continue;
+        }
+        float py[4];
+        float px[4] = {-D_0028F8E4, 1.5f, -D_0028F8E4, 1.5f};
+        py[0] = -D_0028F8E4; py[1] = -D_0028F8E4;
+        py[2] = 1.5f; py[3] = 1.5f;
+        static float us[3] = {D_0028F8E8, 0.0f, D_0028F8E8};
+        static float vs[2] = {D_0028F8E8, D_0028F8E8};
+        m = (float *)((char *)D_002F100C + this->cur * 0x10);
+        *(V4_001DB080 *)m = v;
+        quads[0].a = px[0] + dx + 128.0f;
+        quads[0].b = py[0] + dy + 128.0f;
+        quads[0].d = D_002F10E4;
+        quads[0].e = D_002F10D4;
+        quads[1].a = D_0028F8E4 + dx + 128.0f;
+        quads[1].b = py[1] + dy + 128.0f;
+        quads[1].d = us[0];
+        quads[1].e = D_002F10D8;
+        quads[2].a = px[2] + dx + 128.0f;
+        quads[2].b = D_0028F8E4 + dy + 128.0f;
+        quads[2].d = us[1];
+        quads[2].e = vs[0];
+        quads[3].a = D_0028F8E4 + dx + 128.0f;
+        quads[3].b = D_0028F8E4 + dy + 128.0f;
+        quads[3].d = us[2];
+        quads[3].e = vs[1];
+        func_001FE490(0);
+        ((C_001DAAD0 *)this)->func_001DAAD0(((S_001DAC10_Tex *)this->f208)->fB8,
+            (S_001DAAD0_Block *)quads, (void *)D_002AC780);
+    }
+    if (this->cur == this->f210 - 1) {
+        this->f214 = 0;
     }
     func_00201100(tex);
 }
-
+#pragma optimize("", on)

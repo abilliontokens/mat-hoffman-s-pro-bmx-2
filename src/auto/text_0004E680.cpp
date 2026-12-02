@@ -232,7 +232,7 @@ struct C_0004EA20_Item {
     char pad78[0x268];
     u32 f2e0;
     char pad2e4[8];
-    u8 f2ec;
+    union { u8 f2ec; struct { unsigned char low:4; unsigned char selected:1; unsigned char high:3; } flags; };
     void func_001BB950(S_0004EA20_Vec *a, void *b, u32 *c, u32 *d, u32 e);
 };
 
@@ -341,7 +341,11 @@ struct C_0004E7B0 {
 };
 
 extern float D_00277240;
-void func_0004E410(S_0004E7B0_Vec *out, S_0004E7B0_Vec *in);
+#include "asm_helpers.h"
+static inline void func_0004E410(S_0004E7B0_Vec *out, S_0004E7B0_Vec *in)
+{
+    AsmVec3Normalize((float *)out, (float *)in);
+}
 float func_0014FBA0(float x, float z);
 
 static inline void Sub2_0004E7B0(S_0004E7B0_Vec *out, const S_0004E7B0_Vec &a, const S_0004E7B0_Vec &b)
@@ -381,22 +385,21 @@ void C_0004ECC0::func_0004E680(void)
 
 void C_0004E7B0::func_0004E7B0(void)
 {
-    S_0004E7B0_Vec a;
-    S_0004E7B0_Vec b;
-    float angle;
-
-    Sub2_0004E7B0(&a, f290[f288], f64->f4e0->f1a8[0]->f834);
-    func_0004E410(&a, &a);
-    a = f64->f4e0->f1a8[0]->f230->func_00198040(&a);
-    angle = func_0014FBA0(a.x, a.z) * D_00277240;
-    b = f290[f288];
-    fD30[0]->func_00088A40((int)angle, &b);
-    Sub2_0004E7B0(&a, f290[f288], f64->f4e0->f1a8[1]->f834);
-    func_0004E410(&a, &a);
-    a = f64->f4e0->f1a8[1]->f230->func_00198040(&a);
-    angle = func_0014FBA0(a.x, a.z) * D_00277240;
-    b = f290[f288];
-    fD30[1]->func_00088A40((int)angle, &b);
+ S_0004E7B0_Vec a;
+ float angle;
+ S_0004E7B0_Vec b;
+ a = Sub_0004E7B0(f290[f288], f64->f4e0->f1a8[0]->f834);
+ func_0004E410(&a, &a);
+ a = f64->f4e0->f1a8[0]->f230->func_00198040(&a);
+ angle = func_0014FBA0(a.x, a.z) * D_00277240;
+ b = f290[f288];
+ fD30[0]->func_00088A40((int)angle, &b);
+ a = Sub_0004E7B0(f290[f288], f64->f4e0->f1a8[1]->f834);
+ func_0004E410(&a, &a);
+ a = f64->f4e0->f1a8[1]->f230->func_00198040(&a);
+ angle = func_0014FBA0(a.x, a.z) * D_00277240;
+ b = f290[f288];
+ fD30[1]->func_00088A40((int)angle, &b);
 }
 
 void C_0004EBA0::func_0004EA20(int a)
@@ -408,21 +411,15 @@ void C_0004EBA0::func_0004EA20(int a)
     C_0004EA20_Obj *obj;
     char *c;
     int i;
-    bool bad;
-
-    v.z = 0;
-    v.y = 0;
-    v.x = 0;
-    v.w = 0x3f800000;
+    unsigned int bad;
+    v.z = 0; v.y = 0; v.x = 0; v.w = 0x3f800000;
     do {
         i = func_00011260(0, f284 - 1);
         v = f290[i];
         c = &f3d0[i * 0x78];
-        bad = false;
-        if (*c != 0 && f1c0 != 0 && f1c0->func_00097DA0(c) == 0) {
-            bad = true;
-        }
-    } while (f288 == i || bad);
+        bad = 0;
+        if (*c != 0 && f1c0 != 0 && f1c0->func_00097DA0(c) == 0) bad = 1;
+    } while (f288 == i || (unsigned char)bad);
     item = (C_0004EA20_Item *)a;
     f288 = i;
     xs[0] = *(float *)&item->f50;
@@ -465,12 +462,12 @@ void C_0004EBA0::func_0004EBE0(void)
 
 void C_0004EBA0::func_0004EC40(void)
 {
-    int i;
-
-    for (i = 0; i < f90; i++) {
-        if (fD58[i] != 0) {
-            ((C_0004EC40Item *)fD58[i])->func_0004EC40();
-        }
+    int i = 0;
+    if (f90 > 0) {
+        do {
+            if (fD58[i] != 0) ((C_0004EC40Item *)fD58[i])->func_0004EC40();
+            ++i;
+        } while (i < f90);
     }
     func_00031450();
 }

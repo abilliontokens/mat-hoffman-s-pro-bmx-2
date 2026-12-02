@@ -198,10 +198,14 @@ struct V4_001A8720 {
     float x, y, z, w;
     V4_001A8720() {}
     V4_001A8720(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    V4_001A8720 operator+(const V4_001A8720 &b) const { return V4_001A8720(b.x + x, b.y + y, b.z + z, 1.0f); }
+    V4_001A8720 operator-(const V4_001A8720 &b) const { return V4_001A8720(x - b.x, y - b.y, z - b.z, 1.0f); }
+    V4_001A8720 operator*(float s) const { return V4_001A8720(s * x, s * y, s * z, 1.0f); }
 };
 
 struct S_001A8720_Xf {
     V4_001A8720 *func_00197F70(V4_001A8720 *out, V4_001A8720 *in);
+    V4_001A8720 func_00197F70(const V4_001A8720 &in);
 };
 
 /* 0x58-byte entry of the body's item array */
@@ -257,6 +261,13 @@ struct C_001A8720 {
     int func_001A8720(int a);
 };
 
+static __forceinline int Flags_001A8720(S_001A8720_Link *link, V4_001A8720 *a, V4_001A8720 *b)
+{
+    int flags;
+    link->func_000BA430(a, b, 0, &flags);
+    return flags & 7;
+}
+
 static __forceinline float Min_001A8720(float a, float b) { return AsmMinF(a, b); }
 static __forceinline float Max_001A8720(float a, float b) { return AsmMaxF(a, b); }
 
@@ -267,10 +278,9 @@ int C_001A8720::func_001A8720(int a)
 
     if (f24 != 0) {
         if (f54 != 0 || (f24->f3c != 0 && f28 != 0)) {
-            V4_001A8720 tmp;
-            V4_001A8720 v;
             V4_001A8720 mn;
             V4_001A8720 mx;
+            V4_001A8720 v;
             S_001A8720_Item *it;
 
             mn.x = 3.402823466e+38f;
@@ -280,18 +290,20 @@ int C_001A8720::func_001A8720(int a)
             mx.y = -3.402823466e+38f;
             mx.z = -3.402823466e+38f;
             it = f24->f84;
-            for (i = 0, j = 0; i < f24->f80; i++, j += 0x20, it++) {
-                v = *it->f40->func_00197F70(&tmp, &it->f10);
-                if (f28 != 0 && f24->f3c != 0) {
-                    int flags;
+            i = 0;
+            if (f24->f80 > 0) {
+            do {
+                int flags;
 
+                v = it->f40->func_00197F70(it->f10);
+                if (f28 != 0 && f24->f3c != 0) {
                     it->f30 = v;
-                    f28->func_000BA430(&it->f30, &it->f20, 0, &flags);
-                    it->f50 = flags & 7;
-                    f24->fd8 = flags & 7;
+                    flags = Flags_001A8720(f28, &it->f30, &it->f20);
+                    it->f50 = flags;
+                    f24->fd8 = flags;
                 }
                 if (f54 != 0) {
-                    *(V4_001A8720 *)(f54 + j + 0x10) = v;
+                    *(V4_001A8720 *)(f54 + i * 0x20 + 0x10) = v;
                     mn.x = Min_001A8720(v.x, mn.x);
                     mn.y = Min_001A8720(v.y, mn.y);
                     mn.z = Min_001A8720(v.z, mn.z);
@@ -299,12 +311,13 @@ int C_001A8720::func_001A8720(int a)
                     mx.y = Max_001A8720(v.y, mx.y);
                     mx.z = Max_001A8720(v.z, mx.z);
                 }
+                it++;
+                i++;
+            } while (i < f24->f80);
             }
             if (f54 != 0) {
-                f34 = V4_001A8720((mx.x + mn.x) * D_002755E8, (mx.y + mn.y) * D_002755E8,
-                                  (mx.z + mn.z) * D_002755E8, 1.0f);
-                f44 = V4_001A8720((mx.x - mn.x) * D_002755E8, (mx.y - mn.y) * D_002755E8,
-                                  (mx.z - mn.z) * D_002755E8, 1.0f);
+                f34 = (mx + mn) * 0.5f;
+                f44 = (mx - mn) * 0.5f;
             }
         }
         if (f60 != 0) {
@@ -312,8 +325,14 @@ int C_001A8720::func_001A8720(int a)
         }
         if (f2c != 0 && f5c != 0) {
             if (f54 != 0) {
-                for (i = 0, j = 0; i < f24->f80; i++, j += 0x20) {
+                i = 0;
+                if (f24->f80 > 0) {
+                j = 0;
+                do {
                     *(V4_001A8720 *)(f54 + j) = f34;
+                    i++;
+                    j += 0x20;
+                } while (i < f24->f80);
                 }
                 f2c->func_0014AC30(f54, 0);
             } else {

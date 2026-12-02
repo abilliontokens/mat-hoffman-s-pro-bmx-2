@@ -1,107 +1,268 @@
 /* 1 function from 0x0008FCB0 to 0x00091820, found by Ghidra. */
 #include "common.h"
-struct S_0008FCB0_Font { void func_001B1980(); void func_001B1860(int,float,int,float,int,int,int,int,float,int,int,float,int); };
+struct S_0008FCB0_Font { void func_001B1980(); void func_001B2270(unsigned int); void func_001B1860(int,float,int,float,int,int,float,int,float,int,float,float,int); };
 #include "overlay_0008FCB0_local.h"
+#include "asm_helpers.h"
 
 extern char *D_002A8490;
+extern float D_0027912C, D_00279128, D_002B90A4;
+extern int D_002B90A8;
+float *func_00011110(float *,float *,float *);
+float *func_00011140(float *,float *,float);
+float *func_000110E0(float *,float *,float *);
 int C_0008FCB0::func_0008FCB0()
 {
-    C_0008FCB0 * volatile self = this;
-    char text[14];
     S_0008FCB0_Rect saved, view;
     S_0008FCB0_Render *render;
-    if (((S_0008FCB0_Game *)D_002A8490)->f2E0->f2D4 != 0) return 0;
-    if (((S_0008FCB0_Game *)D_002A8490)->f274 < ((S_0008FCB0_Game *)D_002A8490)->f270 - 1) return 1;
+    S_0008FCB0_Game *game = (S_0008FCB0_Game *)D_002A8490;
+    if (game->f2E0->f2D4 != 0) return 0;
+    if (game->f274 < game->f270 - 1) goto done;
     render = D_002EFDB8->f4;
     if (((S_0008FCB0_Game *)D_002A8490)->f270 > 1) {
-        saved = render->f1E0;
+        view = render->f1E0;
         view.x = 0; view.y = 0; view.w = 640; view.h = 448;
         render->func_0012B2B0(&view, &saved);
     }
-    self->fD3C->func_001D5AD0();
-    self->fD40->func_001D5AD0();
-    self->fD44->func_001D5AD0();
-    self->func_000847B0();
-    if (self->fD64 > D_00275544 || self->fD50 > D_00275544) self->fD48->func_001D5AD0();
-    if (self->fDA0) self->func_000844B0();
-    self->func_00157960();
-    if (self->fD84) self->fD84->func_001D5AD0();
-    if (self->fD88) self->fD88->func_001D5AD0();
-    if (self->fD7C && self->fD80) self->func_00083410();
-    if (self->fD4 > 0) {
-        self->f164->func_001D5AD0();
-        self->f168->func_001D5AD0();
-        if (self->f200) {
-            self->f208->func_0005E9A0(0xffb73614);
-            self->f208->func_0005E840(self->f48->f52C + 0x6484);
-            self->f208->func_00082430(1.0f);
-            self->f208->func_001D6600();
+    fD3C->func_001D5AD0();
+    fD40->func_001D5AD0();
+    fD44->func_001D5AD0();
+    func_000847B0();
+    if (fD64 > D_00275544 || fD50 > D_00275544) fD48->func_001D5AD0();
+    if (fDA0) func_000844B0();
+    func_00157960();
+    if (fD84) fD84->func_001D5AD0();
+    if (fD88) fD88->func_001D5AD0();
+    if (fD7C && fD80) func_00083410();
+    if (fD4 > 0) {
+        f164->func_001D5AD0();
+        f168->func_001D5AD0();
+        if (f200) {
+            f208->func_0005E9A0(0xffb73614);
+            f208->func_0005E840(f48->f52C + 0x6484);
+            f208->func_00082430(1.0f);
+            f208->func_001D6600();
         }
-        if (self->f204) {
-            self->f208->func_0005E9A0(0xff469048);
-            self->f208->func_0005E840(self->f48->f52C + 0x6452);
-            self->f208->func_00082430(1.0f);
-            self->f208->func_001D6600();
+        if (f204) {
+            f208->func_0005E9A0(0xff469048);
+            f208->func_0005E840(f48->f52C + 0x6452);
+            f208->func_00082430(1.0f);
+            f208->func_001D6600();
         }
-        if (self->fC48 || self->fC40) {
-            if (self->fC48) func_001ADCC0(text, 14, D_002795A4, self->fC4C);
-            if (self->fC44 && !self->fC40) {
-                strcat(text, D_002789B8);
-                strcat(text, self->f48->f52C + 0x6420);
+        if (fC48 || fC40) {
+            char text[14];
+            if (fC48) func_001ADCC0(text, 14, D_002795A4, fC4C);
+            if (fC44 && !fC40) {
+                strcat(text, " ");
+                strcat(text, f48->f52C + 0x6420);
             }
-            if (self->fC40) {
-                if (self->fC48) {
-                    strcat(text, D_002789B8);
-                    strcat(text, self->f48->f52C + 0x63bc);
+            if (fC40) {
+                if (fC48) {
+                    strcat(text, " ");
+                    strcat(text, f48->f52C + 0x63bc);
                 } else {
-                    func_001ADCC0(text, 14, D_00276F28, self->f48->f52C + 0x63bc);
+                    func_001ADCC0(text, 14, D_00276F28, f48->f52C + 0x63bc);
                 }
             }
-            self->fC50->func_0005E840(text);
-            self->fC50->func_001D6600();
-            self->fD9C = 1;
+            fC50->func_0005E840(text);
+            fC50->func_001D6600();
+            fD9C = 1;
         }
-        if (self->fC54) {
-            self->fC50->func_0005E840(self->f48->f52C + (self->fC58 ? 0x6358 : 0x638a));
-            self->fC50->func_001D6600();
-            self->fC54 = 0;
-            self->fD9C = 1;
+        if (fC54) {
+            const char *message;
+            const char *strings = f48->f52C;
+            if (fC58) message = strings + 0x6358;
+            else message = strings + 0x638a;
+            fC50->func_0005E840(message);
+            fC50->func_001D6600();
+            fC54 = 0;
+            fD9C = 1;
         }
     }
-    if (self->f184 > D_00275544) {
-        if (self->f184 > D_0027A09C) self->f194->func_001D5AD0();
-        self->f188->func_001D5AD0();
-        self->f18C->func_001D6600();
+    if (f184 > D_00275544) {
+        if (f184 > D_0027A09C) f194->func_001D5AD0();
+        f188->func_001D5AD0();
+        f18C->func_001D6600();
     }
-    if (self->fC28 > 0) {
-        for (int i = 0; i < self->fC28; i++) {
-            if (self->fC30 == 1) {
-                S_0008FCB0_Text *t = self->a24[i];
-                t->func_0005E840(self->s818[i]);
-                if (self->fC38 != t->f34) { t->f34 = self->fC38; t->f4E |= 6; }
-                t->func_00082400((int)self->fC3C);
-                t->func_0005E960(self->f38, self->f3C + i * 20);
+    if (fC28 > 0) {
+        for (int i = 0; i < fC28; i++) {
+            if (fC30 == 1) {
+                a24[i]->func_0005E840(s818[i]);
+                S_0008FCB0_Text *t = a24[i];
+                float size = fC38;
+                if (size != t->f34) { t->f34 = size; t->f4E |= 6; }
+                a24[i]->func_00082400((int)fC3C);
+                a24[i]->func_0005E960(f38, f3C + i * 20);
+                t = a24[i];
                 if (t->f44 != D_0028F5E0) { t->f44 = D_0028F5E0; t->f4E |= 6; }
-                t->func_001D6600();
-                if (self->fC34 <= D_00275460) { self->fC38 = D_0027A098 + self->fC38; self->fC3C = 255.0f; }
-                if (self->fC38 > D_00275460) self->fC38 = 1.0f;
-                if ((self->fC34 > D_00276288 && self->fC28 == 1) || (self->fC34 > D_00275600 && self->fC28 > 1)) {
-                    self->fC38 -= D_0027A094;
-                    if (self->fC3C > D_00275544) self->fC3C -= D_0027A090;
-                    if (self->fC3C < D_00275544) self->fC3C = 0;
-                    if (self->fC38 < D_00275544) self->fC38 = 0;
+                a24[i]->func_001D6600();
+                if (fC34 <= D_00275460) { fC38 = fC38 + 0.0625f; fC3C = 255.0f; }
+                if (fC38 > D_00275460) fC38 = 1.0f;
+                if ((fC34 > D_00276288 && fC28 == 1) || (fC34 > D_00275600 && fC28 > 1)) {
+                    fC38 -= D_0027A094;
+                    if (fC3C > D_00275544) fC3C -= D_0027A090;
+                    if (fC3C < D_00275544) fC3C = 0;
+                    if (fC38 < D_00275544) fC38 = 0;
                 }
-                if (!(self->fC3C > D_00275544)) {
-                    self->fC28 = 0; self->fC30 = 0; self->fC38 = 1.0f; self->fC3C = 255.0f;
+                if (fC3C <= D_00275544) {
+                    fC28 = 0; fC30 = 0; fC38 = 1.0f; fC3C = 255.0f;
                 }
             }
         }
-        if (self->f44->f11F4 == 0) {
-            for (int i = 0; i < 100; i++) { self->a2EC[i] = -1; self->a47C[i] = -1; }
+        if (f44->f11F4 == 0) {
+            for (int i = 0; i < 100; i++) { a2EC[i] = -1; a47C[i] = -1; }
         }
     }
-    self->func_000832A0();
-    self->func_00157960();
+    func_000832A0();
+
+    if (fD4 > 0) {
+        if (f13C == 0) {
+            if (f128) {
+                if (f12C == 0.0f) {
+                    fD08->func_001B1860(0,-1.0f,255,1.0f,0,0,0,255,1.5f,0,0.0f,0.18f,0);
+                } else if (f12C > 0.18f) {
+                    fD08->func_001B1980();
+                    fD08->func_001B1860(0,-1.0f,255,1.5f,0,0,0,255,1.0f,0,0.0f,0.18f,0);
+                    f128 = 0; f12C = 0;
+                }
+            }
+            if (fD4 >= 1 && f154) {
+                if (!f128)
+                    fD08->func_001B1860(0,-1.0f,255,1.0f,0,0,-1,255,1.0f,0,0.0f,0.0f,0);
+                if (fD4 > 1)
+                    fD0C->func_001B1860(0,-1.0f,255,1.0f,0,0,0,128,0.8f,0,0.36f,0.36f,0);
+                f154 = 0;
+            }
+            if (f15C > 0) {
+                S_0008FCB0_Text *t = f16C;
+                float scale = t->f34;
+                if (f15C == 2) {
+                    scale += 0.05f;
+                    if (scale > 1.5f) scale = 1.5f;
+                    if (scale != t->f34) { t->f34 = scale; t->f4E |= 6; }
+                    if (scale >= 1.5f) --f15C;
+                } else {
+                    scale -= 0.05f;
+                    if (scale < 1.0f) scale = 1.0f;
+                    if (scale != t->f34) { t->f34 = scale; t->f4E |= 6; }
+                    if (scale <= 1.0f) --f15C;
+                }
+            }
+            int score = f134;
+            if (score <= 1000) {
+                float color[4];
+                float f = score * 0.001f;
+                float delta[4]; delta[0] = -95.0f*f; delta[1] = 11.0f*f; delta[2] = -35.0f*f;
+                color[0] = delta[0]+143.0f; color[1] = delta[1]+61.0f; color[2] = delta[2]+173.0f;
+                f178->func_0005E9A0(0xff000000 | ((unsigned char)(int)color[0] << 16) | ((unsigned char)(int)color[1] << 8) | (unsigned char)(int)color[2]);
+            } else if (score <= 2500) {
+                float color[4];
+                float f = (score - 1000.0f) * 0.00066666666f;
+                float delta[4]; delta[0] = 0.0f*f; delta[1] = 65.0f*f; delta[2] = -15.0f*f;
+                color[0] = delta[0]+48.0f; color[1] = delta[1]+72.0f; color[2] = delta[2]+138.0f;
+                f178->func_0005E9A0(0xff000000 | ((unsigned char)(int)color[0] << 16) | ((unsigned char)(int)color[1] << 8) | (unsigned char)(int)color[2]);
+            } else if (score <= 5000) {
+                float color[4];
+                float first[4] = {48.0f,137.0f,123.0f,255.0f};
+                float last[4] = {48.0f,137.0f,48.0f,255.0f};
+                float scaled[4];
+                memcpy(last, func_00011110(color,last,first),16);
+                memcpy(color,func_000110E0(color,first,func_00011140(scaled,last,(f134-2500.0f)*0.0004f)),16);
+                f178->func_0005E9A0(0xff000000 | ((unsigned char)(int)color[0] << 16) | ((unsigned char)(int)color[1] << 8) | (unsigned char)(int)color[2]);
+            } else if (!f158) {
+                f158 = 1;
+                f178->func_0005E9A0(0xff308930);
+            }
+            f178->func_0005E840(textDC);
+            f178->func_001D6600();
+            f16C->func_001D6600();
+            f170->func_001D5AD0();
+            f174->func_001D5AD0();
+            if (f50 == 1) {
+                int x = (fD18 >> 1) + fD24;
+                int y = (fD1C >> 1) + fD28;
+                fD10->func_000823C0(x,y);
+                fD14->func_000823C0(x,y);
+                S_0008FCB0_Text *t = fD10;
+                if (t->f30 != D_0027912C) { t->f30 = D_0027912C; t->f58 |= 1; }
+                t = fD14;
+                if (t->f30 != D_0027912C) { t->f30 = D_0027912C; t->f58 |= 1; }
+                fD10->func_0005E800(fD24,fD28);
+                fD14->func_0005E800(fD24,fD28);
+                t = f178;
+                float scale = t->f34;
+                float px = t->f4, py = t->f8 - 1.0f;
+                short alpha = t->f4C;
+                if (alpha >= 4) alpha -= 4; else alpha = 0;
+                if (!fD90 && !fD94 &&
+                    ((fD98 == 0 && alpha <= 64) ||
+                     (fD98 == 1 && alpha <= 100) ||
+                     (fD98 == 2 && alpha <= 64))) {
+                    fD90 = 2; fD94 = 1;
+                }
+                f178->func_00082400(alpha);
+                f178->func_0005E920(px,py);
+                t = f178;
+                if (t->f3C != 1.0f) { t->f3C = 1.0f; t->f4E |= 4; }
+                if (f160 == 2) {
+                    scale += 0.05f;
+                    if (scale > 1.5f) scale = 1.5f;
+                    t = f178;
+                    if (scale != t->f34) { t->f34 = scale; t->f4E |= 6; }
+                    if (scale >= 1.5f) --f160;
+                }
+                fD24 = (int)((fD20-fD2C) * (fD30/D_00279128));
+                fD24 += fD2C;
+                if (fD24 > fD20) func_000843E0(0);
+                fD10->func_001D5AD0();
+                fD14->func_001D5AD0();
+            }
+        } else if (f13C == 1) {
+            if (!(D_002B90A8 & 1)) { D_002B90A8 |= 1; D_002B90A4 = f178->f34; }
+            if (fD30 == 0.0f) {
+                fD08->func_001B1980();
+                fD08->func_001B2270(0xffb73614);
+                fD08->func_001B1860(0,-1.0f,255,1.0f,0,0,0,0,1.0f,0,D_00279128*0.5f,0,0);
+                if (fD4 > 1) {
+                    fD0C->func_001B1980();
+                    fD0C->func_001B2270(0xffb73614);
+                    fD0C->func_001B1860(0,-1.0f,128,1.0f,0,0,0,0,1.0f,0,D_00279128*0.5f,0,0);
+                }
+                D_002B90A4 = f178->f34;
+            }
+            int alpha;
+            AsmFloatToIntRound((1.0f-fD30/(D_00279128*0.5f))*255.0f,&alpha);
+            alpha = AsmMaxI(0,alpha);
+            f208->func_00082400(alpha);
+            fC50->func_00082400(alpha);
+            S_0008FCB0_Text *t = f164;
+            t->f38 = (t->f38 & 0xffffff) | ((short)alpha << 24); t->f58 |= 2;
+            t = f168;
+            t->f38 = (t->f38 & 0xffffff) | ((short)alpha << 24); t->f58 |= 2;
+            f16C->func_0005E9A0(0xffb73614);
+            f16C->func_00082400(alpha);
+            t = f170;
+            t->f38 = (t->f38 & 0xffffff) | ((short)alpha << 24); t->f58 |= 2;
+            t = f174;
+            t->f38 = (t->f38 & 0xffffff) | ((short)alpha << 24); t->f58 |= 2;
+            float f = 1.0f-fD30/D_00279128;
+            AsmFloatToIntRound(f*255.0f,&alpha);
+            f178->func_0005E840(textDC);
+            f178->func_0005E9A0(0xffb73614);
+            f178->func_00082400(alpha);
+            float scale = D_002B90A4 * 2.0f - f * D_002B90A4;
+            t = f178;
+            if (scale != t->f34) { t->f34 = scale; t->f4E |= 6; }
+            if (fD30 <= D_00279128) {
+                f178->func_001D6600();
+                f16C->func_001D6600();
+                f170->func_001D5AD0();
+                f174->func_001D5AD0();
+            }
+            if (f50 == 1 && fD30 > D_00279128) func_000843E0(0);
+        }
+    } else if (f13C != 0) func_000843E0(0);
+    func_00157960();
     if (((S_0008FCB0_Game *)D_002A8490)->f270 > 1) render->func_0012B2B0(&saved, 0);
+done:
     return 1;
 }

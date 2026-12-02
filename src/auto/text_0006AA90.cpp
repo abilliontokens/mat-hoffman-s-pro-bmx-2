@@ -3,9 +3,11 @@
 #include <string.h>
 #include "asm_helpers.h"
 
-struct Txt_6AA90 { char* str; float x; float y; char pad[0x38]; int frame; char pad2[6]; unsigned char flags; int func_001D6290(); void func_001D6600(); void func_0005E840(char*); void SetPos(float a,float b) { if(x!=a||y!=b){x=a;y=b;flags|=6;} } };
+struct Pos_6AA90 { float x,y; Pos_6AA90(float a,float b):x(a),y(b) {} };
+struct Txt_6AA90 { char* str; float x; float y; char pad[0x38]; int frame; char pad2[6]; unsigned char flags; int func_001D6290(); void func_001D6600(); void func_0005E840(char*); void SetPos(float a,float b) { if(x!=a||y!=b){x=a;y=b;flags|=6;} } void SetPosition(Pos_6AA90 p) { if(x!=p.x||y!=p.y){x=p.x;y=p.y;flags|=6;} } void SetFrame(int value) { if(frame!=value){frame=value;flags|=6;} } };
 extern int D_0028F5DC;
 inline int Min_6AA90(const int &a,const int &b) { return a<b?a:b; }
+static __forceinline int LimitText_6AA90(int length) { int limit = 259; return AsmMinI(limit, length); }
 struct Widget_6AA90 {
  void func_001B1980(); void func_001B17D0(char*);
  void func_001B2270(unsigned int);
@@ -30,36 +32,34 @@ struct S_6AA90 {
  char paddc[0x154-0xdc]; int selected; int previous; char pad15c[8];
  int unk164; int unk168; int unk16c; int pad170; Txt_6AA90* t174; Txt_6AA90* t178; Txt_6AA90* t17C; int pad180; int unk184;
  char pad188[0x1c0-0x188]; Txt_6AA90 *title; char pad1c4[0x1d8-0x1c4]; int state; char pad1dc[8]; int dirty; char pad1e8[0x1fc-0x1e8]; int unk1fc;
-    void func_0006AA90();
- };
+ void func_0006AA90();
+};
 
 void S_6AA90::func_0006AA90() {
-char buf[260]; char num[24];
+char buf[260];
 if(unk168) {
  if((int)strlen(t174->str)<40) {
- float y=t174->y;
  int width=t174->func_001D6290();
- float x=t174->x;
- x+=width/2;
- t178->SetPos(x,y);
- if(t178->frame!=D_0028F5DC){t178->frame=D_0028F5DC;t178->flags|=6;}
- t17C->SetPos(x,y);
- if(t17C->frame!=D_0028F5DC){t17C->frame=D_0028F5DC;t17C->flags|=6;}
- if(unk184){t17C->func_001D6600();t178->func_001D6600();}
+ Pos_6AA90 pos(t174->x,t174->y); double center=pos.x+width/2;
+ t178->SetPos((float)center,pos.y);
+ t178->SetFrame(D_0028F5DC);
+ t17C->SetPos((float)center,pos.y);
+ t17C->SetFrame(D_0028F5DC);
+ if(unk184){t17C->func_001D6600();}
  }
+ t178->func_001D6600();
  t174->func_001D6600();
  for(int i=0x90;i<0x98;i+=4)(*(Txt_6AA90**)((char*)this+i))->func_001D6600();
 }
-int max=259;
 if(!unk164&&!unk168) {
  if(state<16){
  int id=D_00278978[state]; if(!id)id=0x118;else if(id>0x11d)id=0x117;
- volatile int len=(int)strlen(D_002A8490->res->entries[id].s);
- int n=AsmMinI(max,len);
+ int len=(int)strlen(D_002A8490->res->entries[id].s);
+ int n=LimitText_6AA90(len);
  func_001E8920(buf,D_002A8490->res->entries[id].s,n);buf[n]=0;
  }else{
- volatile int len=(int)strlen(D_002A8490->res->entries[0x117].s);
- int n=AsmMinI(max,len);
+ int len=(int)strlen(D_002A8490->res->entries[0x117].s);
+ int n=LimitText_6AA90(len);
  func_001E8920(buf,D_002A8490->res->entries[0x117].s,n);buf[n]=0;
  }
 }else{
@@ -68,14 +68,14 @@ if(!unk164&&!unk168) {
  for(int i=0;i<8;i++){
  widgets[i]->func_001B1980();
  if(D_002A8490->player->save->enabled[i]==1)widgets[i]->func_001B17D0(D_002A8490->player->save->names[i]);
- else{func_001ADCC0(num,260,D_00277038,i+1);func_001AC330(buf,D_002A8490->res->entries[0x1da].s,num);widgets[i]->func_001B17D0(buf);}
+ else{char num[12]; char label[16];func_001ADCC0(num,260,D_00277038,i+1);func_001AC330(label,D_002A8490->res->entries[0x1da].s,num);widgets[i]->func_001B17D0(label);}
  }
  for(int j=0;j<8;j++){
  if(j==selected){
  if(unk168){widgets[j]->func_001B1980();continue;}
  widgets[j]->func_001B2270(0xffbfa35a);
  widgets[j]->func_001B19C0(320,(char*)((void**)((char*)this+0xc0))[j]+2,0);
- widgets[j]->func_001B1860(0,-1,255,1.3f,0,0,0,255,1.3f,0,0,0.2f,0);
+ widgets[j]->func_001B1860(0,-1,255,1,0,0,0,255,1.3f,0,0,0.2f,0);
  }else if(j==previous){
  widgets[j]->func_001B2270(0xffcccccc);
  widgets[j]->func_001B19C0(320,((void**)((char*)this+0xc0))[j],0);
@@ -101,23 +101,24 @@ if(unk168){
  switch(state){
  case 0:
  t84->SetPos(360,393); t84->func_0005E840(D_002A8490->res->entries[0x225].s);t84->func_001D6600();break;
+ case 4:
+ if(unk1fc){
+ t84->SetPos(530,393);
+ t84->func_0005E840(D_002A8490->res->entries[0xf7].s);t84->func_001D6600();
+ t88->SetPos(417,393);t88->func_0005E840(D_002A8490->res->entries[0xf8].s);t88->func_001D6600();
+ }else{
+ t84->SetPos(530,393);
+ t84->func_0005E840(D_002A8490->res->entries[0x128].s);t84->func_001D6600();
+ t88->SetPos(230,393);t88->func_0005E840(D_002A8490->res->entries[0x249].s);t88->func_001D6600();
+ }break;
+ case 11:case 12:
+ t84->SetPos(530,393);t84->func_0005E840(D_002A8490->res->entries[0x128].s);t84->func_001D6600();break;
  case 1:
  t8c->func_0005E840(D_002A8490->res->entries[0xf7].s);t8c->func_001D6600();
  t88->SetPos(400,393);t88->func_0005E840(D_002A8490->res->entries[0xf8].s);t88->func_001D6600();break;
  case 2:case 3:case 13:
  t84->SetPos(530,393);t84->func_0005E840(D_002A8490->res->entries[0xf7].s);t84->func_001D6600();
  t88->SetPos(400,393);t88->func_0005E840(D_002A8490->res->entries[0xf8].s);t88->func_001D6600();break;
- case 4:
- t84->SetPos(530,393);
- if(unk1fc){
- t84->func_0005E840(D_002A8490->res->entries[0xf7].s);t84->func_001D6600();
- t88->SetPos(417,393);t88->func_0005E840(D_002A8490->res->entries[0xf8].s);t88->func_001D6600();
- }else{
- t84->func_0005E840(D_002A8490->res->entries[0x128].s);t84->func_001D6600();
- t88->SetPos(230,393);t88->func_0005E840(D_002A8490->res->entries[0x249].s);t88->func_001D6600();
- }break;
- case 11:case 12:
- t84->SetPos(530,393);t84->func_0005E840(D_002A8490->res->entries[0x128].s);t84->func_001D6600();break;
  }
 }
 if(unk16c)for(int k=0x64;k<0x84;k+=4)(*(Widget_6AA90**)((char*)this+k))->func_001B1980();

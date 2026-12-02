@@ -224,6 +224,7 @@ struct C_0012B000 {
     char ff0[0x10c];
     float f1fc;
     float f200;
+    __forceinline void SetDepth(float nearDepth, float farDepth) { f1fc = nearDepth; f200 = farDepth; }
     void func_0012B000(float param1, float param2);
 };
 
@@ -451,7 +452,7 @@ void C_0012B000::func_0012B000(float param1, float param2)
 {
     f1fc = param1;
     f200 = param2;
-    float f = D_00275460 / (D_00275460 - param1 / param2);
+    float f = 1.0f / (1.0f - param1 / param2);
     f98 = f;
     f9c = -(f * param1);
     func_000263B0(ff0, fb0, f70);
@@ -535,21 +536,11 @@ void C_0012B1D0::func_0012B1D0(undefined4 *param_1)
   return;
 }
 
-void C_0012B210::func_0012B210(int *out)
-{
-    int *p;
-    int *p2;
-    float f;
-    out[0] = 0;
-    p = &out[2];
-    f = (float)this->f1e8;
-    f = f / D_002A3E34;
-    AsmFloatToInt(f, p);
-    out[1] = 0;
-    p2 = &out[3];
-    f = (float)this->f1ec;
-    f = f / D_002A3E38;
-    AsmFloatToInt(f, p2);
+void C_0012B210::func_0012B210(int *out) {
+ out[0]=0;
+ AsmFloatToInt((float)f1e8 / D_002A3E34, out+2);
+ out[1]=0;
+ AsmFloatToInt((float)f1ec / D_002A3E38, out+3);
 }
 
 void C_0012B2B0::func_0012B2B0(S_0012B2B0_Rect *in, S_0012B2B0_Rect *out)

@@ -195,6 +195,7 @@ void *func_001ED181(const char *path, const char *mode, int shflag, int *out)
     return out;
 }
 
+#pragma optimize("s", on)
 S_001ED_FILE *func_001ED2E9(void)
 {
     void func_001EB390(int);
@@ -211,7 +212,8 @@ S_001ED_FILE *func_001ED2E9(void)
     int i;
     func_001EB390(1);
     __try {
-        for (i = 0; i < D_002FB36C; i++) {
+        i = 0;
+        while (i < D_002FB36C) {
             if (D_002FB368[i] != 0) {
                 if ((D_002FB368[i]->flag & 0x83) == 0) {
                     if (i > 2 && i < 20) {
@@ -220,6 +222,7 @@ S_001ED_FILE *func_001ED2E9(void)
                     func_001EB138(i, D_002FB368[i]);
                     if ((D_002FB368[i]->flag & 0x83) != 0) {
                         func_001EB18A(i, D_002FB368[i]);
+                        ++i;
                         continue;
                     }
                     ret = D_002FB368[i];
@@ -238,6 +241,7 @@ S_001ED_FILE *func_001ED2E9(void)
                 }
                 break;
             }
+            ++i;
         }
         if (ret != 0) {
             ret->cnt = 0;
@@ -252,7 +256,6 @@ S_001ED_FILE *func_001ED2E9(void)
     }
     return ret;
 }
-
 #pragma optimize("", on)
 void func_001ED402(void) {
     int func_001EB302(...);
@@ -293,35 +296,20 @@ done:
     return 0;
 }
 
-int func_001ED48C(int fh)
-{
-    int func_001EE70F(int);
-    int func_001EE782(int);
-    int *func_001ED075(void);
-    int *func_001ED07E(void);
-    int func_001ED40B(int);
-    extern unsigned int D_002FB240;
-    extern S_ioinfo *D_002FB260[];
-    int retval;
-
-    if ((unsigned int)fh >= D_002FB240 ||
-        (D_002FB260[fh >> 5][fh & 0x1f].osfile & 1) == 0) {
-        *func_001ED075() = 9;
-        *func_001ED07E() = 0;
-        return -1;
-    }
-    func_001EE70F(fh);
-    __try {
-        if (D_002FB260[fh >> 5][fh & 0x1f].osfile & 1) {
-            retval = func_001ED40B(fh);
-        } else {
-            *func_001ED075() = 9;
-            retval = -1;
-        }
-    } __finally {
-        func_001EE782(fh);
-    }
-    return retval;
+int func_001ED48C(int fh) {
+ int func_001EE70F(int); int func_001EE782(int); int *func_001ED075(void); int *func_001ED07E(void); int func_001ED40B(int);
+ extern unsigned int D_002FB240; extern S_ioinfo *D_002FB260[];
+ int retval;
+ if ((unsigned int)fh >= D_002FB240 || !(D_002FB260[fh>>5][fh&31].osfile&1)) {
+ *func_001ED075()=9; *func_001ED07E()=0; return -1;
+ }
+ func_001EE70F(fh);
+ __try {
+ if (D_002FB260[fh>>5][fh&31].osfile&1) { retval=func_001ED40B(fh); goto done; }
+ *func_001ED075()=9; retval=-1;
+ done:;
+ } __finally { func_001EE782(fh); }
+ return retval;
 }
 
 void func_001ED503(void)
@@ -484,21 +472,36 @@ int func_001ED633(int fh, char *buf, int cnt)
     return bytes_read;
 }
 
-int func_001ED7FC(int fh, void *buffer, unsigned cnt)
+int func_001ED7FC(int fh, char *buf, int cnt)
 {
- void func_001ED883(void); int func_001EE70F(int); int func_001ED633(int, void *, unsigned); int func_001EE782(int);
- int *func_001ED075(void); int *func_001ED07E(void);
- extern unsigned int D_002FB240; extern S_ioinfo *D_002FB260[];
- int retval;
- if ((unsigned)fh >= D_002FB240 || (D_002FB260[fh >> 5][fh & 0x1f].osfile & 1) == 0) {
- *func_001ED075()=9; *func_001ED07E()=0; return -1;
- }
- func_001EE70F(fh);
- __try {
- if (D_002FB260[fh >> 5][fh & 0x1f].osfile & 1) retval=func_001ED633(fh,buffer,cnt);
- else { *func_001ED075()=9; *func_001ED07E()=0; retval=-1; }
- } __finally { func_001ED883(); }
- return retval;
+    int func_001EE70F(int);
+    int func_001EE782(int);
+    int func_001ED633(int, const void *, unsigned);
+    int *func_001ED075(void);
+    int *func_001ED07E(void);
+    extern unsigned int D_002FB240;
+    extern S_ioinfo *D_002FB260[];
+    int retval;
+
+    if ((unsigned int)fh >= D_002FB240 ||
+        (D_002FB260[fh >> 5][fh & 0x1f].osfile & 1) == 0) {
+        *func_001ED075() = 9;
+        *func_001ED07E() = 0;
+        return -1;
+    }
+    func_001EE70F(fh);
+    __try {
+        if (D_002FB260[fh >> 5][fh & 0x1f].osfile & 1) {
+            retval = func_001ED633(fh, buf, cnt);
+        } else {
+            *func_001ED075() = 9;
+            *func_001ED07E() = 0;
+            retval = -1;
+        }
+    } __finally {
+        func_001EE782(fh);
+    }
+    return retval;
 }
 
 int func_001ED883(void)
@@ -512,11 +515,10 @@ int func_001ED88B(void)
 {
     int *func_001ED075(void);
     int *func_001ED07E(void);
-    void func_001EAB1B(void);
+    int func_001EAB1B(int);
     *func_001ED075() = 9;
     *func_001ED07E() = 0;
-    func_001EAB1B();
-    return -1;
+    return func_001EAB1B(-1);
 }
 
 int func_001ED8A7(int ch, void *str)

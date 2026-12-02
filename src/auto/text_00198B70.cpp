@@ -226,13 +226,7 @@ void C_00198B70::func_00198E60(void)
     }
 }
 
-void C_00198B70::func_00198EA0(void)
-{
-    if ((f21 & 1) == 0) {
-        f27b.b2 = f180b.b1;
-    }
-    func_001576D0();
-}
+void C_00198B70::func_00198EA0(void) { if ((f21 & 1) == 0) { f27b.b2 = f180b.b1; } func_001576D0(); }
 
 void func_00198EF0(void *a, C_00198B70 *obj, void *c)
 {
@@ -285,62 +279,32 @@ void C_00198B70::func_00198F50(float *a, float *b, int c, int d, int e)
     }
 }
 
+#pragma optimize("a", on)
 void C_00198B70::func_00199110(C_00198B70 *other, float *a, float *b, int c, int d, int e)
 {
-    float tmp[4];
-    float cross[4];
-    __declspec(align(16)) float m[16];
-
-    tmp[0] = fB0.m[3];
-    tmp[1] = fB0.m[7];
-    tmp[2] = fB0.m[11];
-    tmp[3] = 1.0f;
-    if (c == 0 && e != 0) {
-        cross[2] = 0.0f;
-        cross[1] = 0.0f;
-        cross[0] = 0.0f;
-        cross[3] = 1.0f;
-        AsmVec3Cross(cross, b, a);
-        m[0] = cross[0];
-        m[4] = cross[1];
-        m[8] = cross[2];
-        m[12] = 0.0f;
-        m[1] = b[0];
-        m[5] = b[1];
-        m[9] = b[2];
-        m[13] = 0.0f;
-        m[2] = a[0];
-        m[6] = a[1];
-        m[10] = a[2];
-        m[14] = 0.0f;
-        m[3] = tmp[0];
-        m[7] = tmp[1];
-        m[11] = tmp[2];
-        m[15] = 1.0f;
-    } else {
-        func_000265C0(m, tmp, a, b, c, d);
-    }
-    if (other == this) {
-        func_0011ACC0(&fB0, m, fB0.m);
-    } else {
-        if (other != 0) {
-            other->func_00197AA0();
-            func_0011ACC0(m, m, other->fF0.m);
-        }
-        func_00198EF0(&fB0, this, m);
-        fB0.m[3] = tmp[0];
-        fB0.m[7] = tmp[1];
-        fB0.m[11] = tmp[2];
-    }
-    func_001982F0();
-    if (f180 & 1) {
-        f180 &= 0xfe;
-        if (f174 != 0) {
-            f174->func_00197B10();
-        }
-    }
+ float t[4];
+ __declspec(align(16)) float m[16];
+ int y = ((int *)fB0.m)[7];
+ t[0]=fB0.m[3]; t[2]=fB0.m[11]; t[3]=1.0f; ((int *)t)[1]=y;
+ if(!c && e) {
+ float cross[4];
+ cross[2]=0; cross[1]=0; cross[0]=0; cross[3]=1;
+ AsmVec3Cross(cross,b,a);
+ m[4]=cross[1]; m[0]=cross[0]; m[8]=cross[2]; m[12]=0;
+ m[1]=b[0]; m[5]=b[1]; m[9]=b[2]; m[13]=0;
+ m[2]=a[0]; m[6]=a[1]; m[10]=a[2]; m[14]=0;
+ m[3]=t[0]; m[7]=t[1]; m[11]=t[2]; m[15]=1;
+ } else func_000265C0(m,t,a,b,c,d);
+ if(other==this) func_0011ACC0(&fB0,m,fB0.m);
+ else {
+ if(other) { other->func_00197AA0(); func_0011ACC0(m,m,other->fF0.m); }
+ func_00198EF0(&fB0,this,m);
+ fB0.m[3]=t[0]; fB0.m[7]=t[1]; fB0.m[11]=t[2];
+ }
+ func_001982F0();
+ if(f180&1) { f180&=0xfe; if(f174) f174->func_00197B10(); }
 }
-
+#pragma optimize("", on)
 void C_00198B70::func_00199300(float *q)
 {
     float d=q[3], c=q[2], b=q[1], a=q[0];

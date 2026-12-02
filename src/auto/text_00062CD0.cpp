@@ -26,6 +26,8 @@ struct C_Elem_62 {
     float f2C;
     char pad30[0x28];
     unsigned char f58;
+    void SetHeight(float v) { if (v != f2C) { f2C=v; f58|=1; } }
+    void SetWidth(float v) { if (v != f28) { f28=v; f58|=1; } }
 };
 
 struct C_00062CD0 {
@@ -117,17 +119,18 @@ extern int D_00277038;
 void func_001ADCC0(char *buf, int size, char *fmt, int val);
 void func_001AC330(char *dest, char *fmt, char *arg);
 
+#pragma optimize("a", on)
 void C_00062CD0::func_00062CD0(float dt)
 {
     if (f230 != 0) {
-        float q = f234 / D_002A1D08;
-        float t = AsmMinF(1.0f, q);
-        Vec4_62 d1 = *(Vec4_62 *)&D_002A1DC8 - *(Vec4_62 *)&D_002A1D88;
-        Vec4_62 d2 = *(Vec4_62 *)&D_002A1E18 - *(Vec4_62 *)&D_002A1DD8;
+        float t;
         Vec4_62 p1, p2;
         C_Elem_62 *e;
         float z;
 
+        t = AsmMinF(1.0f, f234 / D_002A1D08);
+        Vec4_62 d1 = *(Vec4_62 *)&D_002A1DC8 - *(Vec4_62 *)&D_002A1D88;
+        Vec4_62 d2 = *(Vec4_62 *)&D_002A1E18 - *(Vec4_62 *)&D_002A1DD8;
         if (f230 == 1) {
             p1 = *(Vec4_62 *)&D_002A1D88 + d1 * t;
             p2 = *(Vec4_62 *)&D_002A1DD8 + d2 * t;
@@ -144,9 +147,12 @@ void C_00062CD0::func_00062CD0(float dt)
         }
         z = p1.z * 256.0f;
         e = f12C[f228];
-        if (z != e->f2C) {
-            e->f2C = z;
-            e->f58 |= 1;
+        {
+            double height = z;
+            if ((float)height != e->f2C) {
+                e->f2C = height;
+                e->f58 |= 1;
+            }
         }
         e = f12C[f228];
         if (z != e->f28) {
@@ -162,9 +168,12 @@ void C_00062CD0::func_00062CD0(float dt)
         }
         z = p2.z * 256.0f;
         e = f1A4[f228];
-        if (z != e->f2C) {
-            e->f2C = z;
-            e->f58 |= 1;
+        {
+            double height = z;
+            if ((float)height != e->f2C) {
+                e->f2C = height;
+                e->f58 |= 1;
+            }
         }
         e = f1A4[f228];
         if (z != e->f28) {
@@ -182,18 +191,18 @@ void C_00062CD0::func_00062CD0(float dt)
         }
     }
 }
-
+#pragma optimize("", on)
 void C_00063080::func_00063080() {
-    int ids[2]; int i; int *r; Clamp_63 *o; W_63 **e; Lookup_63 *lk;
-    ids[0]=(int)&D_00278690; ids[1]=(int)&D_002786A0;
-    for(i=0;i<2;i++) { lk=D_002A8490->p2EC; r=lk->func_0018C160(ids[i]); if(r && *r) { o=((Mid_63 *)*r)->func_0018C070(); CL(o) } }
-    e=&f[0]; i=2; do { o=(*e)->func_001D5AA0(); CL(o) e++; i--; } while(i);
-    e=&f[(0x108-0xfc)/4]; i=3; do { if(e[3]) { o=e[3]->func_001D5AA0(); CL(o) } if(*e) { o=(*e)->func_001D5AA0(); CL(o) } e++; i--; } while(i);
-    if(f[(0x1ec-0xfc)/4]) { o=f[(0x1ec-0xfc)/4]->func_001D5AA0(); CL(o) }
-    o=f[(0x1f0-0xfc)/4]->func_001D5AA0(); CL(o)
-    e=&f[(0x12c-0xfc)/4]; i=4; do { o=(*e)->func_001D5AA0(); CL(o) e++; i--; } while(i);
-    e=&f[(0x190-0xfc)/4]; i=5; do { if(e[-5]) { o=e[-5]->func_001D5AA0(); CL(o) } if(*e) { o=(*e)->func_001D5AA0(); CL(o) } e++; i--; } while(i);
-    e=&f[(0x1b4-0xfc)/4]; i=2; do { if(*e) { o=(*e)->func_001D5AA0(); CL(o) } e++; i--; } while(i);
+    const int ids[2]={(int)&D_00278690,(int)&D_002786A0}; int i; int *r; Clamp_63 *o; W_63 **e; Lookup_63 *lk;
+    
+    for(i=0;i<2;i++) { lk=D_002A8490->p2EC; r=lk->func_0018C160(ids[i]); if(r && *r) { o=((Mid_63 *)*r)->func_0018C070(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; } }
+    e=&f[0]; i=2; do { o=(*e)->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; ++e; } while(--i);
+    e=&f[(0x108-0xfc)/4]; i=3; do { if(e[3]) { o=e[3]->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; } if(*e) { o=(*e)->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; } ++e; } while(--i);
+    if(f[(0x1ec-0xfc)/4]) { o=f[(0x1ec-0xfc)/4]->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; }
+    o=f[(0x1f0-0xfc)/4]->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f;
+    e=&f[(0x12c-0xfc)/4]; i=4; do { o=(*e)->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; ++e; } while(--i);
+    e=&f[(0x190-0xfc)/4]; i=5; do { if(e[-5]) { o=e[-5]->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; } if(*e) { o=(*e)->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; } ++e; } while(--i);
+    e=&f[(0x1b4-0xfc)/4]; i=2; do { if(*e) { o=(*e)->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; } ++e; } while(--i);
     func_001578D0();
 }
 

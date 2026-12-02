@@ -333,8 +333,6 @@ C_001703B0 *C_001703B0::func_001704B0(char *path, int count)
     char saved[128];
     char buf[128];
     u32 tbl[5];
-    int n;
-
     func_001D3F50();
     f124 = count;
     {
@@ -342,35 +340,24 @@ C_001703B0 *C_001703B0::func_001704B0(char *path, int count)
         f170 = p ? ((S_Obj *)p)->func_001425B0() : 0;
     }
     f10c = count / 2;
-    if (f10c > 0)
+    if (f10c > 0) {
         f110 = func_001E8A44(f10c * 8);
-    D_002A88B8 = f10c;
-    for (int i = 0; i < f10c; i++) {
-        ((u32 *)f110)[i * 2] = 0;
-        ((u32 *)f110)[i * 2 + 1] = 0;
+    }
+    int pairCount = f10c;
+    D_002A88B8 = pairCount;
+    for (int i = 0; i < pairCount; i++) {
+        ((int *)f110)[i * 2] = 0;
+        ((int *)f110)[i * 2 + 1] = 0;
+        pairCount = f10c;
     }
     if (f124 > 0) {
-        f12c = func_001E8A44(f124 * 4);
-        n = f124;
-        {
-            S_Slot_001704B0 *blk = (S_Slot_001704B0 *)func_001E8A44(n * 100);
-            if (blk) {
-                S_Slot_001704B0 *s = blk;
-                for (int k = n - 1; k >= 0; k--, s++) {
-                    s->a.x = 0;
-                    s->a.y = 0;
-                    s->a.z = 0;
-                    s->a.w = 1.0f;
-                    s->b.x = 0;
-                    s->b.y = 0;
-                    s->b.z = 0;
-                    s->b.w = 1.0f;
-                }
-            }
-            f130 = blk;
+        f12c = new S_Slot_001704B0 *[f124];
+        int n = f124;
+        S_Slot_001704B0 *blk = new S_Slot_001704B0[n];
+        f130 = blk;
+        for (int i = 0; i < f124; i++) {
+            ((S_Slot_001704B0 **)f12c)[i] = &((S_Slot_001704B0 *)f130)[i];
         }
-        for (int i = 0, off = 0; i < f124; i++, off += 100)
-            ((u32 *)f12c)[i] = (u32)f130 + off;
     }
     func_0016F110(path);
     {
@@ -402,10 +389,9 @@ C_001703B0 *C_001703B0::func_001704B0(char *path, int count)
             d++;
         } while (c != 0);
     }
-    {
-        char *ext = func_001E8AC0(buf, '.');
-        if (ext)
-            memset(ext, 0, strlen(ext));
+    char *ext = func_001E8AC0(buf, '.');
+    if (ext) {
+        memset(ext, 0, strlen(ext));
     }
     {
         void *p = func_001E8A44(0x14);
@@ -443,17 +429,17 @@ C_001703B0 *C_001703B0::func_001704B0(char *path, int count)
         }
         f158 = (S_Obj *)p;
     }
-    f158->f4 = (void *)this;
+    f158->f4 = this;
     f148->f10 = f158;
     f148->fC &= 0xfe;
     if (f124 > 0) {
-        void **slot = &f15c;
-        *slot = func_001FF3C0(f124 << 7);
+        void *&p = f15c;
+        p = func_001FF3C0(f124 << 7);
     }
-    f16c = (int)(f124 * D_002755E8);
+    f16c = (int)(f124 * 0.5f);
     if (f16c > 0) {
-        void **slot = &f160;
-        *slot = func_001FF3C0(f16c << 7);
+        void *&p = f160;
+        p = func_001FF3C0(f16c << 7);
     }
     f84 = 0xbf800000;
     f88 = 0x3f800000;
@@ -530,34 +516,20 @@ void C_00170B50::func_00170B50(void) {
 }
 
 void C_00170B60::func_00170B60() {
- C_00170B60 * volatile self = this;
- S_00170B60_Mat * volatile qv;
- int *p;
- p=(int *)((char *)this+304); Copy_00170B60(p);
- p=(int *)((char *)self+320); Copy_00170B60(p);
- p=(int *)((char *)self+108); Copy_00170B60(p);
- p=(int *)((char *)self+124); Copy_00170B60(p);
- p=(int *)((char *)self+568); Copy_00170B60(p);
- p=(int *)((char *)self+584); Copy_00170B60(p);
- p=(int *)((char *)self+92); Copy_00170B60(p);
- p=(int *)((char *)self+616); Copy_00170B60(p);
- p=(int *)((char *)self+600); Copy_00170B60(p);
- __declspec(align(16)) S_00170B60_Mat a,b;
- S_00170B60_Mat *q;
- qv = &a;
- q = qv;
- ((__m128 *)q->m)[0]=_mm_setzero_ps(); ((__m128 *)q->m)[1]=_mm_setzero_ps();
- ((__m128 *)q->m)[2]=_mm_setzero_ps(); ((__m128 *)q->m)[3]=_mm_setzero_ps();
- q->m[0]=0x3f800000; q->m[5]=0x3f800000; q->m[10]=0x3f800000; q->m[15]=0x3f800000;
- b=a;
- ((C_000264C0 *)((char *)self+0x280))->func_000264C0(&b);
- qv = &b;
- q = qv;
- ((__m128 *)q->m)[0]=_mm_setzero_ps(); ((__m128 *)q->m)[1]=_mm_setzero_ps();
- ((__m128 *)q->m)[2]=_mm_setzero_ps(); ((__m128 *)q->m)[3]=_mm_setzero_ps();
- q->m[0]=0x3f800000; q->m[5]=0x3f800000; q->m[10]=0x3f800000; q->m[15]=0x3f800000;
- a=b;
- ((C_000264C0 *)((char *)self+0x2c0))->func_000264C0(&a);
- ((int *)self)[10]=0;
+ *(V_00170B60 *)((char *)this+304) = *(V_00170B60 *)&D_002A8A80;
+ *(V_00170B60 *)((char *)this+320) = *(V_00170B60 *)&D_002A8A80;
+ *(V_00170B60 *)((char *)this+108) = *(V_00170B60 *)&D_002A8A80;
+ *(V_00170B60 *)((char *)this+124) = *(V_00170B60 *)&D_002A8A80;
+ *(V_00170B60 *)((char *)this+568) = *(V_00170B60 *)&D_002A8A80;
+ *(V_00170B60 *)((char *)this+584) = *(V_00170B60 *)&D_002A8A80;
+ *(V_00170B60 *)((char *)this+92) = *(V_00170B60 *)&D_002A8A80;
+ *(V_00170B60 *)((char *)this+616) = *(V_00170B60 *)&D_002A8A80;
+ *(V_00170B60 *)((char *)this+600) = *(V_00170B60 *)&D_002A8A80;
+ __declspec(align(16)) S_00170B60_Mat mats[2];
+ AsmIdentityMatrix(&mats[0]); mats[1]=mats[0];
+ ((C_000264C0 *)((char *)this+0x280))->func_000264C0(&mats[1]);
+ AsmIdentityMatrix(&mats[1]); mats[0]=mats[1];
+ ((C_000264C0 *)((char *)this+0x2c0))->func_000264C0(&mats[0]);
+ ((int *)this)[10]=0;
 }
 

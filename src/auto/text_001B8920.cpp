@@ -13,12 +13,34 @@ char *func_001E8920(char *dst, const char *src, int n);
 
 extern void *D_002EFDB8;
 extern unsigned short D_002EFE50;
+static __forceinline bool Visible_1B8920(void *t) {
+ if(t && D_002EFE50 == *(unsigned short*)((char*)*(void**)((char*)t+4)+0x90)) return true;
+ return t == 0;
+}
+static __forceinline int Invisible_1B8920(void *t) {
+ if(t && D_002EFE50 == *(unsigned short*)((char*)*(void**)((char*)t+4)+0x90)) return 0;
+ return (int)t;
+}
+static __forceinline void *Filter_1B8920(void *t) {
+ if(t && D_002EFE50 == *(unsigned short*)((char*)*(void**)((char*)t+4)+0x90)) return 0;
+ return t;
+}
 extern float D_0028CA50;
 extern float D_0028CA40;
 extern float D_0028CA30;
 
-struct V4_1B8920 { float x, y, z, w; };
+struct V4_1B8920 {
+ float x,y,z,w;
+ V4_1B8920() {}
+ V4_1B8920(float a,float b,float c) { x=a;y=b;z=c;w=1.0f; }
+};
+static __forceinline double ProjectionDot_1B8920(const V4_1B8920 &a,const V4_1B8920 &b) { return a.y*b.y+a.x*b.x+a.z*b.z; }
+static __forceinline float Dot_1B8920(const V4_1B8920 &a,const V4_1B8920 &b) { V4_1B8920 p(a.x*b.x,a.y*b.y,a.z*b.z); return p.x+p.y+p.z; }
+static __forceinline V4_1B8920 Scale_1B8920(const V4_1B8920 &a,double s) { return V4_1B8920(a.x*s,a.y*s,a.z*s); }
+static __forceinline V4_1B8920 Subtract_1B8920(const V4_1B8920 &a,const V4_1B8920 &b) { return V4_1B8920(a.x-b.x,a.y-b.y,a.z-b.z); }
 static __forceinline void init_1B8920(V4_1B8920 *v) { v->z=0.0f; v->y=0.0f; v->x=0.0f; v->w=1.0f; }
+struct CameraPair_1B8920 { V4_1B8920 q,P; };
+struct CameraVectors_1B8920 { V4_1B8920 q,P,axis,rot,c3,pos,c2; float len,angle; V4_1B8920 v2; };
 extern V4_1B8920 D_002AAA14;
 extern "C" void func_00158390(float f, V4_1B8920 a, V4_1B8920 b, V4_1B8920 *out);
 extern "C" float func_0014F890(float x);
@@ -61,7 +83,7 @@ struct Item_1B8920 {
     void func_00199110(int a1, float *a2, float *a3, int a4, int a5, int a6);
     void func_00198390(void);
     void func_001983A0(void);
-    void func_00182530(float t);
+    float func_00182530(float t);
     void func_0019AC50(void);
 };
 
@@ -81,6 +103,7 @@ struct C_1B8920_Mgr {
     char pad0[0x24];
     int f24;
     Sub_1B8920 **f28;
+    __forceinline Sub_1B8920 *&SubAt(int i) { return f28[i]; }
     void func_001B8920(void);
     void func_001578D0(void);
 };
@@ -99,6 +122,12 @@ extern S_001B9460_Quat D_002AA9F4;
 extern u32 D_002AA9F8;
 extern u32 D_002AA9FC;
 extern u32 D_002AAA00;
+static __forceinline bool IsZero_1B8920(const V4_1B8920 &v) {
+ if(v.x != *(float*)&D_002AA9F4.x)return false;
+ if(v.y != *(float*)&D_002AA9F8)return false;
+ if(v.z != *(float*)&D_002AA9FC)return false;
+ return true;
+}
 
 /* SegmentedCordTempData */
 struct C_001B9460 {
@@ -132,15 +161,16 @@ static inline void set_str(C_001B9460 * volatile *pself, int off, const char *sr
 
 void C_1B8920_Mgr::func_001B8920(void)
 {
-    C_1B8920_Mgr *self = this;
-    V4_1B8920 P = {0, 0, 0, 1.0f};
-    V4_1B8920 c2 = {0, 0, 0, 1.0f};
-    V4_1B8920 axis = {0, 0, 0, 1.0f};
-    V4_1B8920 v2 = {0, 0, 0, 1.0f};
-    V4_1B8920 rot = {0, 0, 0, 1.0f};
-    V4_1B8920 pos = {0, 0, 0, 1.0f};
-    V4_1B8920 c3 = {0, 0, 0, 1.0f};
-    V4_1B8920 q = {0, 0, 0, 1.0f};
+    
+    V4_1B8920 q; init_1B8920(&q);
+    V4_1B8920 P;
+    V4_1B8920 c2; init_1B8920(&c2);
+    V4_1B8920 axis; init_1B8920(&axis);
+    V4_1B8920 v2; init_1B8920(&v2);
+    V4_1B8920 rot; init_1B8920(&rot);
+    V4_1B8920 pos; init_1B8920(&pos);
+    V4_1B8920 c3; init_1B8920(&c3);
+    init_1B8920(&P);
     float len;
     V4_1B8920 cam;
     V4_1B8920 B;
@@ -148,110 +178,102 @@ void C_1B8920_Mgr::func_001B8920(void)
     int j;
 
     cam = *(V4_1B8920 *)(*(char **)((char *)*(void **)&D_002EFDB8 + 4) + 0x170);
-    if (self->f24 > 0) {
-        for (i = 0; i < self->f24; i++) {
-            Sub_1B8920 *sub = self->f28[i];
-            if (sub->f158 == 0)
+    {
+        for (i = 0; i < this->f24; i++) {
+            
+            if (this->f28[i]->f158 == 0)
                 continue;
-            for (j = 0; j < sub->f104; j++) {
-                Item_1B8920 *obj = sub->f158[j];
-                if (obj == 0)
+            for (j = 0; j < this->f28[i]->f104; j++) {
+                Item_1B8920 *obj = this->f28[i]->f158[j];
+                if(obj) {
+                void *t = this->f28[i]->f158[j]->f18C;
+                if (!Visible_1B8920(t))
                     continue;
-                void *t = obj->f18C;
-                if (t != 0 && *(unsigned short *)((char *)*(void **)((char *)t + 4) + 0x90) != D_002EFE50)
-                    continue;
-                obj->func_00197E70(&pos.x);
-                float dx = pos.x - cam.x;
-                float dy = pos.y - cam.y;
-                float dz = pos.z - cam.z;
-                P.x = dx;
-                P.w = 1.0f;
-                P.y = dy;
-                P.z = dz;
-                float sq = dx * dx + dy * dy + dz * dz;
+                this->f28[i]->f158[j]->func_00197E70(&pos.x);
+                P=Subtract_1B8920(pos,cam);
+                float dx = P.x, dy = P.y, dz = P.z;
+                float sq = dz * dz + dy * dy + dx * dx;
                 len = AsmSqrtF(sq);
                 AsmVec3Normalize(&P.x, &P.x);
-                q = sub->f118;
-                if (q.x != *(float *)&D_002AA9F4.x && q.y != *(float *)&D_002AA9F8 && q.z != *(float *)&D_002AA9FC) {
+                q = this->f28[i]->f118;
+                if (!IsZero_1B8920(q)) {
+                    this->f28[i]->f158[j]->func_001994C0(0, &axis.x, &v2.x);
+                    double d = axis.y * q.y + axis.x * q.x + axis.z * q.z;
+                    B = axis;
+                    axis=Subtract_1B8920(axis,Scale_1B8920(q,d));
+                    AsmVec3Normalize(&axis.x, &axis.x);
+                    double d2 = P.y * q.y + P.x * q.x + P.z * q.z;
+                    P=Subtract_1B8920(P,Scale_1B8920(q,d2));
+                    AsmVec3Normalize(&P.x, &P.x);
+                    float dotZ=P.z*axis.z;
+                    float dotXY=P.y*axis.y+P.x*axis.x;
+                    float angle=func_0014F890(dotXY+dotZ);
+                    AsmVec3Cross(&q.x, &axis.x, &P.x);
+                    AsmVec3Normalize(&q.x, &q.x);
+                    func_00158390(angle, q, B, &rot);
+                    AsmVec3Normalize(&rot.x, &rot.x);
+                                } else {
                     rot = P;
+                }
                     AsmVec3Cross(&c3.x, &rot.x, &D_002AAA14.x);
                     AsmVec3Normalize(&c3.x, &c3.x);
                     AsmVec3Cross(&c2.x, &c3.x, &rot.x);
                     AsmVec3Normalize(&c2.x, &c2.x);
-                    AsmVec3Cross(&c2.x, &c3.x, &rot.x);
-                    AsmVec3Normalize(&c2.x, &c2.x);
-                } else {
-                    float w1;
-                    float w2;
-                    V4_1B8920 t1;
-                    V4_1B8920 t2;
-                    obj->func_001994C0(0, &axis.x, &v2.x);
-                    float d = q.y * axis.y + q.x * axis.x + q.z * axis.z;
-                    B = axis;
-                    w1 = 1.0f;
-                    t1.x = axis.x - q.x * d;
-                    t1.y = axis.y - q.y * d;
-                    t1.z = axis.z - q.z * d;
-                    t1.w = w1;
-                    axis = t1;
-                    AsmVec3Normalize(&axis.x, &axis.x);
-                    float d2 = q.y * P.y + q.x * P.x + q.z * P.z;
-                    w2 = 1.0f;
-                    t2.x = P.x - q.x * d2;
-                    t2.y = P.y - q.y * d2;
-                    t2.z = P.z - q.z * d2;
-                    t2.w = w2;
-                    P = t2;
-                    AsmVec3Normalize(&P.x, &P.x);
-                    float angle = func_0014F890(axis.x * P.x + axis.y * P.y + axis.z * P.z);
-                    AsmVec3Cross(&q.x, &axis.x, &P.x);
-                    AsmVec3Normalize(&q.x, &q.x);
-                    func_00158390(angle, B, q, &rot);
-                    AsmVec3Normalize(&rot.x, &rot.x);
-                }
-                obj->func_00199110(0, &rot.x, &c2.x, 0, 1, 0);
-                int i0 = func_001E8858(sub->f10C);
-                int i1 = func_001E8858(sub->f110);
-                int i2 = func_001E8858(sub->f114);
+                                this->f28[i]->f158[j]->func_00199110(0, &rot.x, &c2.x, 0, 1, 0);
+                Sub_1B8920 *sub=this->f28[i];
+                int i0 = (int)sub->f10C;
+                int i1 = (int)sub->f110;
+                int i2 = (int)sub->f114;
                 float t0 = (float)i0;
                 if (t0 > 0.0f) {
                     if (len < t0) {
-                        obj->func_001983A0();
+                        sub->f158[j]->func_00198390();
+                                        } else {
+                        sub->f158[j]->func_001983A0();
                         if ((float)(i0 + i2) > len)
-                            obj->func_00182530((len - t0) / i2);
-                    } else {
-                        obj->func_00198390();
-                    }
+                            this->f28[i]->f158[j]->func_00182530((len - t0) / i2);
+                                        }
                 }
                 float t1 = (float)i1;
                 if (t1 > 0.0f) {
-                    if (len <= t1) {
-                        obj->func_001983A0();
-                        if ((float)(i1 - i2) >= len)
-                            obj->func_00182530((t1 - len) / i2);
-                    } else {
-                        obj->func_00198390();
-                    }
+                    if (len > t1) {
+                        this->f28[i]->f158[j]->func_00198390();
+                                        } else {
+                        this->f28[i]->f158[j]->func_001983A0();
+                        if ((float)(i1 - i2) < len)
+                            this->f28[i]->f158[j]->func_00182530((t1 - len) / i2);
+                                        }
                 }
-                obj->func_0019AC50();
+                this->f28[i]->f158[j]->func_0019AC50();
+                }
             }
         }
-        self->func_001578D0();
+        this->func_001578D0();
     }
 }
 
-C_001B9460 *C_001B9460::func_001B9460(void) {
- *(void * volatile *)&vtbl=(void *)&D_0028D0BC;
- { volatile S_001B9460_Quat *q=&f320; q->z=0; q->y=0; q->x=0; q->w=0x3f800000; }
- {
-  int lim=sizeof(f10)-1;
-  int n=AsmMinI(lim,(int)strlen(""));
-  func_001E8920(f10,(const char *)&D_00275630,n); f10[n]=0;
- }
- {
-  int lim=sizeof(f218)-1;
-  int n=AsmMinI(lim,(int)strlen(""));
-  func_001E8920(f218,(const char *)&D_00275630,n); *(volatile char *)&f218[n]=0;
- }
- *(volatile int *)&f31C=0; f320=D_002AA9F4; *(volatile int *)&f4=0; *(volatile int *)&fC=0; return this;
+C_001B9460 *C_001B9460::func_001B9460(void)
+{
+    vtbl = (void *)&D_0028D0BC;
+    {
+        S_001B9460_Quat *q = &f320;
+        q->z = 0; q->y = 0; q->x = 0; q->w = 0x3f800000;
+    }
+    {
+        int limit = sizeof(f10)-1;
+        int count = AsmMinI(limit, 0);
+        func_001E8920(f10,(const char *)&D_00275630,count);
+        f10[count] = 0;
+    }
+    {
+        int limit = sizeof(f218)-1;
+        int count = AsmMinI(limit, 0);
+        func_001E8920(f218,(const char *)&D_00275630,count);
+        f218[count] = 0;
+    }
+    f31C = 0;
+    f320 = D_002AA9F4;
+    f4 = 0;
+    fC = 0;
+    return this;
 }

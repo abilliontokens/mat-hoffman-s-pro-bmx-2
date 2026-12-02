@@ -486,6 +486,7 @@ void UIWidgetStaticUserRotate::func_001C33A0(void)
     v5();
 }
 
+#pragma optimize("a", on)
 void UIWidgetStaticUserRotate::func_001C3440(int p)
 {
     if (f1E4 != 0) {
@@ -501,7 +502,7 @@ void UIWidgetStaticUserRotate::func_001C3440(int p)
     }
     func_00157A00(p);
 }
-
+#pragma optimize("", on)
 int __stdcall func_001FF3C0(int size);
 void *C_001C34D0::func_001C34D0(int flags)
 {
@@ -532,40 +533,32 @@ void *C_001C3510::func_001C3510(int flags)
 
 DXVertexBuffer *DXVertexBuffer::func_001C3550(int type, int count)
 {
-    int d;
-    int ok;
-    int fail;
-
-    d = type;
-    d -= 0x112;
-    if (d == 0) {
-        goto build;
+    int valid;
+    switch (type) {
+    case 0x112: case 0x1c4: case 0x1c6: valid = 1; break;
+    default: valid = 0; break;
     }
-    d -= 0xb2;
-    if (d == 0) {
-        goto build;
-    }
-    if (d == 2) {
-build:
+    if (valid) {
         f10 = count;
         fC = 0x20;
         f8 = type;
         f14 = func_001FF3C0(count << 5);
-        ok = f14 != 0;
-        fail = (int)((unsigned)(ok - 1) & 0x8007000E) < 0;
+        int ok = f14 != 0;
+        int fail = (int)((unsigned)(ok - 1) & 0x8007000E) < 0;
         return (DXVertexBuffer *)((fail - 1) & (int)this);
     }
     return 0;
 }
 
+#pragma optimize("s", on)
 void C_001C35B0::func_001C35B0(void *src, int index, unsigned int count)
 {
-    int offset = fC * index;
-    void *buffer = *(void *volatile *)&f14;
-    char *dst = (char *)func_001FF410(buffer, 0) + offset;
-    CopyMem(dst, src, count);
+ int offset = fC * index;
+ void *buffer = *(void *volatile *)&f14;
+ char *dst = (char *)func_001FF410(buffer, 0) + offset;
+ CopyMem(dst, src, count);
 }
-
+#pragma optimize("", on)
 void *DXVertexBuffer::func_001C35F0(S_001C35F0_Src *src, int b, int c, int d)
 {
     void *buf = src->v4(c, d / src->fC, 0x80);
@@ -580,12 +573,9 @@ void *DXVertexBuffer::func_001C35F0(S_001C35F0_Src *src, int b, int c, int d)
 
 char *DXVertexBuffer::func_001C3650(int index, int count, int flags)
 {
-    int offset;
-
-    if (count == 0)
-        count = f10 - index;
-    if (index >= 0 && index < f10 && count + index <= f10) {
-        offset = fC * index;
+    if (count == 0) count = f10 - index;
+    if (index >= 0) if (index < f10) if (count + index <= f10) {
+        int offset = fC * index;
         return (char *)func_001FF410((void *)f14, flags) + offset;
     }
     return 0;

@@ -6,6 +6,7 @@
 #include "asm_helpers.h"
 struct Q_001A1930 { float x,y,z,w; };
 static inline Q_001A1930 Sub_001A1930(const Q_001A1930 &a,const Q_001A1930 &b) { Q_001A1930 q; q.x=a.x-b.x;q.y=a.y-b.y;q.z=a.z-b.z;q.w=1;return q; }
+union Bits_001A1930 { float f; int i; };
 struct I3_001A1930 { float x,y,z; };
 struct O_001A1930 { char pad[8]; I3_001A1930 pos; char pad14[0x24]; I3_001A1930 vel; I3_001A1930 GetPos() { return pos; } };
 struct N_001A1930 { int unk0; O_001A1930 *obj;
@@ -53,7 +54,8 @@ struct C_001A1930 {
  void func_001A1930(int count, N_001A1930 **nodes);
 };
 extern float D_0028AEAC;
-float func_0001CAF0(Q_001A1930 *,Q_001A1930 *);
+float func_0001CAF0(const Q_001A1930 *,const Q_001A1930 *);
+static __forceinline float Distance_001A1930(const Q_001A1930 *a, Q_001A1930 b) { return func_0001CAF0(a, &b); }
 struct C_001A1650 {
     undefined4 func_001A1650(undefined4 *param_1);
 };
@@ -118,17 +120,23 @@ struct S_001A13F0_Obj {
     int func_001D6C40(int a, int b);
 };
 
-struct V4_001A0C90 { float x, y, z, w; V4_001A0C90() { z = 0; y = 0; x = 0; w = 1.0f; } };
-struct Mat_001A0C90 { float m[16]; };
+struct V4_001A0C90 {
+    float x, y, z, w;
+    V4_001A0C90() { z=0; y=0; x=0; w=1; }
+    V4_001A0C90(float a,float b,float c) { x=a; y=b; z=c; w=1; }
+    float Length() const { return AsmSqrtF(z*z+y*y+x*x); }
+    V4_001A0C90 Scale(float s) const { return V4_001A0C90(x*s,y*s,z*s); }
+    V4_001A0C90 Add(const V4_001A0C90 &v) const { return V4_001A0C90(x+v.x,y+v.y,z+v.z); }
+};
+static __forceinline float Length_001A0C90(V4_001A0C90 v) { return AsmSqrtF(v.z*v.z+v.y*v.y+v.x*v.x); }
+struct V3_001A0C90 { float x,y,z; V3_001A0C90(const float &a,const float &b,const float &c) {z=c;y=b;x=a;} };
+struct __declspec(align(16)) Mat_001A0C90 { float m[16]; void Translate(V4_001A0C90 v) {m[3]=v.x;m[7]=v.y;m[11]=v.z;} };
 static inline V4_001A0C90 Sub_001A0C90(const V4_001A0C90 &a, const V4_001A0C90 &b)
 {
-    V4_001A0C90 q;
-    q.x = a.x - b.x;
-    q.y = a.y - b.y;
-    q.z = a.z - b.z;
-    q.w = 1.0f;
-    return q;
+    return V4_001A0C90(a.x-b.x, a.y-b.y, a.z-b.z);
 }
+extern float D_00275460, D_00275F58;
+static __forceinline float Clamp_001A0C90(float x) { if(x>D_00275460) return 1.0f; if(x<D_00275F58) return -1.0f; return x; }
 struct Obj0_001A0C90 {
     void func_00199A70(int idx, V4_001A0C90 *out);
     V4_001A0C90 func_00198040(V4_001A0C90 *in);
@@ -166,7 +174,7 @@ extern char D_0028B348[];
 extern float D_00275460, D_00275F58, D_002755EC;
 void func_0019FBD0(V4_001A0C90 *dst, V4_001A0C90 *src);
 void func_0013E260(Gfx_001A0C90 *g, int idx, V4_001A0C90 *p);
-void func_0013E1F0(Gfx_001A0C90 *g, int idx, const char *fmt, double v);
+void func_0013E1F0(Gfx_001A0C90 *g, int idx, const char *fmt, ...);
 extern char D_0028B334[], D_0028B324[], D_0028B37C[], D_0028B368[], D_0028B354[];
 float func_0014F890(float x);
 float func_0014F510(float x);
@@ -279,6 +287,7 @@ struct C_001A1680 {
     int f1b4;
     int f1b8;
     int f1bc;
+    void func_00157600(int a);
     C_001A1680 *func_001A1680(int a1, int a2, unsigned short a3, int a0);
 };
 
@@ -312,10 +321,8 @@ struct C_001A1860 {
 
 void C_001A0C90::func_001A0C90(V4_001A0C90 v)
 {
-    V4_001A0C90 a, b, c, d, e;
-    __declspec(align(16)) Mat_001A0C90 mat;
-    float len, t, dot, ang, sn, cs, s2, sum;
-
+    float len, t, dot, ang, sn, cs, s2, ax, ay, az;
+    Mat_001A0C90 mat;
     if (f10 == 0) {
         func_001A0510(v);
         return;
@@ -336,68 +343,61 @@ void C_001A0C90::func_001A0C90(V4_001A0C90 v)
         }
         D_002A7CB8->func_0019FC40(h);
     }
-    a.x = 0.0f;
-    a.y = 0.0f;
-    a.z = 0.0f;
-    a.w = 1.0f;
+    V4_001A0C90 a;
     f0->func_00199A70(0, &a);
-    b = Sub_001A0C90(v, a);
-    sum = b.z * b.z + b.y * b.y + b.x * b.x;
-    len = AsmSqrtF(sum);
-    t = (len * len - f1c) * f20;
-    if (t > D_00275460)
-        t = D_00275460;
-    else if (t < D_00275F58)
-        t = D_00275F58;
+    V4_001A0C90 b;
+    b = Sub_001A0C90(v,a);
+    len = b.Length();
+    t = Clamp_001A0C90((len * len - f1c) * f20);
     ang = func_0014F890(t) + f2c;
+    az = f44.z;
+    ay = f44.y;
+    ax = f44.x;
     sn = func_0014F510(ang);
     cs = func_0014F550(ang);
-    func_0011F400(&mat, f44.x, f44.y, f44.z, sn, cs);
+    func_0011F400(&mat, ax, ay, az, sn, cs);
+    double tz = f38;
+    double ty = f34;
     mat.m[3] = f30;
-    mat.m[7] = f34;
-    mat.m[11] = f38;
+    mat.m[7] = ty;
+    mat.m[11] = tz;
     f4->func_00199BE0(&mat);
 
+    V4_001A0C90 c, d;
     f8->func_00199A70(0, &d);
-    e = Sub_001A0C90(d, a);
+    V4_001A0C90 e;
+    e = Sub_001A0C90(d,a);
     func_0019FBD0(&e, &e);
     func_0019FBD0(&b, &b);
-    AsmVec3Cross((float *)&c, (float *)&e, (float *)&b);
+    AsmVec3Cross(&c.x, &e.x, &b.x);
     func_0019FBD0(&c, &c);
     c = f0->func_00198040(&c);
-    dot = e.x * b.x + e.y * b.y + e.z * b.z;
-    if (dot * dot < D_00275460) {
-        sum = D_00275460 - dot * dot;
-        s2 = AsmSqrtF(sum);
-    } else {
+    dot = e.y * b.y;
+    dot += e.x * b.x;
+    dot += e.z * b.z;
+    if (dot * dot >= 1.0f) {
         s2 = 0.0f;
+    } else {
+        s2 = AsmSqrtF(1.0f - dot * dot);
     }
     f0->func_00199C90(c, dot, s2);
     if (f40 != 0) {
-        V4_001A0C90 f_;
         float d1, d2, d3;
-
         D_002A7CB8->func_0019FC80(D_002A9D80);
-        V4_001A0C90 g_;
-        g_.x = 0.0f;
-        g_.y = 0.0f;
-        g_.z = 0.0f;
-        g_.w = 1.0f;
-        g_ = f4->func_00197EC0(&f44);
+        V4_001A0C90 f_;
+        c = f4->func_00197EC0(&f44);
         f4->func_00199A70(0, &f_);
-        g_.x = f_.x + g_.x * D_002755EC;
-        g_.y = f_.y + g_.y * D_002755EC;
-        g_.z = f_.z + g_.z * D_002755EC;
+        c = c.Scale(3.0f).Add(f_);
         f8->func_00199A70(0, &d);
-        sum = (d.x - a.x) * (d.x - a.x) + (d.y - a.y) * (d.y - a.y) + (d.z - a.z) * (d.z - a.z);
-        d1 = AsmSqrtF(sum);
+        e = Sub_001A0C90(d,a);
+        d1 = e.Length();
         f8->func_00199A70(0, &d);
-        sum = (d.x - a.x) * (d.x - a.x) + (d.y - a.y) * (d.y - a.y) + (d.z - a.z) * (d.z - a.z);
-        d2 = AsmSqrtF(sum);
-        sum = (a.x - d.x) * (a.x - d.x) + (a.y - d.y) * (a.y - d.y) + (a.z - d.z) * (a.z - d.z);
-        d3 = AsmSqrtF(sum);
+        e = Sub_001A0C90(d,a);
+        d2 = e.Length();
+        d3 = Sub_001A0C90(a, d).Length();
         func_0013E260(D_002A8490->f18, D_002A9D84, &f8->f28);
-        func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B334, d1 - len);
+        double difference = d1 - len;
+        func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B334, difference);
         func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B324, d2 - d1);
         func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B37C, d3);
         func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B368, dot);
@@ -526,6 +526,7 @@ undefined4 C_001A1650::func_001A1650(undefined4 *param_1)
   return 1;
 }
 
+#pragma intrinsic(memcpy)
 C_001A1680 *C_001A1680::func_001A1680(int a1, int a2, unsigned short a3, int a0)
 {
     int *w = (int *)this;
@@ -536,15 +537,15 @@ C_001A1680 *C_001A1680::func_001A1680(int a1, int a2, unsigned short a3, int a0)
     int t;
     func_00157600(a0);
     vtbl = (void *)&D_0028B3C4;
-    w[0x28 / 4 + 2] = zero; w[0x28 / 4 + 1] = zero; w[0x28 / 4] = zero; w[0x28 / 4 + 3] = one;
+    p = &w[0x28 / 4]; p[2] = zero; p[1] = zero; p[0] = zero; p[3] = one;
     p = &w[0x60 / 4]; p[3] = one; p[2] = zero; p[1] = zero; p[0] = zero;
     p = &w[0x70 / 4]; p[3] = one; p[2] = zero; p[1] = zero; p[0] = zero;
     p = &w[0x80 / 4]; p[3] = one; p[2] = zero; p[1] = zero; p[0] = zero;
     p = &w[0x28 / 4];
-    for (int i = 0; i < 9; i++) w[0x3c / 4 + i] = zero;
-    w[0x48 / 4] = one; w[0x58 / 4] = one; w[0x5c / 4] = one;
-    w[0x24 / 4] = a2;
-    w[0x1a4 / 4] = a1;
+    for (int i = 0; i < 9; ++i) w[0x3c / 4 + i] = 0;
+    a3c[3] = one; a3c[7] = one; a3c[8] = one;
+    f24 = a2;
+    f1a4 = a1;
     v[3] = one;
     v[0] = 0x7f7fffff;
     t = v[0];
@@ -554,13 +555,13 @@ C_001A1680 *C_001A1680::func_001A1680(int a1, int a2, unsigned short a3, int a0)
     t = v[1];
     p[1] = t;
     w[0x74 / 4] = t;
-    w[0x3c / 4] = 0x168;
-    w[0x40 / 4] = 0x168;
-    w[0x44 / 4] = zero;
-    w[0x4c / 4] = 0x4e6e6b28;
-    w[0x50 / 4] = zero;
-    w[0x54 / 4] = 0x3e9c0ebf;
-    w[0x1bc / 4] = zero;
+    a3c[0] = 0x168;
+    a3c[1] = 0x168;
+    a3c[2] = zero;
+    a3c[4] = 0x4e6e6b28;
+    a3c[5] = zero;
+    a3c[6] = 0x3e9c0ebf;
+    f1bc = zero;
     v[2] = 0x7f7fffff;
     p[2] = v[2];
     w[0x78 / 4] = v[2];
@@ -571,22 +572,21 @@ C_001A1680 *C_001A1680::func_001A1680(int a1, int a2, unsigned short a3, int a0)
     w[0x68 / 4] = D_002A9EF4; w[0x6c / 4] = D_002A9EF8;
     w[0x80 / 4] = D_002A9ECC; w[0x84 / 4] = D_002A9ED0;
     w[0x88 / 4] = D_002A9ED4; w[0x8c / 4] = D_002A9ED8;
-    w[0x98 / 4] = zero;
+    f98 = zero;
     unsigned char c = ((unsigned char *)this)[0x1a0];
     *(unsigned short *)&w[0x1b0 / 4] = a3;
-    w[0x1a8 / 4] = zero;
+    f1a8 = zero;
     ((unsigned char *)this)[0x9c] = 0;
-    w[0x1ac / 4] = 0x42c80000;
+    f1ac = 0x42c80000;
     ((unsigned char *)this)[0x1a0] = c & 0xe0;
-    w[0x38 / 4] = D_002EFF50;
+    f38 = D_002EFF50;
     D_002EFF50++;
-    w[0x90 / 4] = zero;
-    w[0x1b4 / 4] = zero;
-    w[0x1b8 / 4] = 1;
+    f90 = zero;
+    f1b4 = zero;
+    f1b8 = 1;
     p[0] = D_002A9ECC; p[1] = D_002A9ED0; p[2] = D_002A9ED4; p[3] = D_002A9ED8;
     return this;
 }
-
 bool C_001A1850::func_001A1850(void)
 {
   int in_ECX = (int)this;
@@ -633,13 +633,13 @@ static __forceinline void CopyPos_001A1930(O_001A1930 *o, Q_001A1930 *out)
 
 void C_001A1930::func_001A1930(int count, N_001A1930 **nodes)
 {
- struct I3i { int a, b, c; };
  Q_001A1930 position,velocity;
  position.x=position.y=position.z=0; position.w=1;
  velocity.x=velocity.y=velocity.z=0;
  distance=3.402823466e38F;
  for(int i=0;i<count;i++){
-  CopyPos_001A1930(nodes[i]->obj,&position);
+  O_001A1930 *o=nodes[i]->obj;
+  if(o){ int x=((const volatile int*)&o->pos)[0], y=((const volatile int*)&o->pos)[1], z=((const volatile int*)&o->pos)[2]; ((int*)&position)[0]=x;((int*)&position)[1]=y;((int*)&position)[2]=z; }
   float d=func_0001CAF0(&pos,&position);
   if(d<distance){nearest=nodes[i]; distance=d;}
  }
@@ -652,15 +652,10 @@ void C_001A1930::func_001A1930(int count, N_001A1930 **nodes)
   }
  }else if((distance>=1.2f*unk4C)) return;
  state |=2;
- O_001A1930 *po;
- O_001A1930 *vo=*(O_001A1930 * volatile *)&nearest->obj;
- if(vo){velocity.x=vo->vel.x;velocity.y=vo->vel.y;velocity.z=vo->vel.z;}
- po=nearest->obj;
- if(po){
-  I3i t;
-  t.a=((const int*)&po->pos)[0]; t.b=((const int*)&po->pos)[1]; t.c=((const int*)&po->pos)[2];
-  *(I3i*)&position = t;
- }
+ O_001A1930 *o=*(O_001A1930 * volatile *)&nearest->obj;
+ if(o){velocity.x=o->vel.x;velocity.y=o->vel.y;velocity.z=o->vel.z;}
+ o=nearest->obj;
+ if(o){unsigned __int64 xy=*(const unsigned __int64*)&o->pos; int z=*(const int*)&o->pos.z; *(unsigned __int64*)&position=xy; *(int*)&position.z=z;}
  { Q_001A1930 t;
  t.x=pos.x-position.x;t.y=pos.y-position.y;t.z=pos.z-position.z;t.w=1;
  if(!emitter) return;

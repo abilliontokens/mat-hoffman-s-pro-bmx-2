@@ -4,6 +4,7 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+#include "string.h"
 struct C_001AEBB0 {
     undefined4 func_001AEBB0(byte param_1);
 };
@@ -48,7 +49,16 @@ struct S_ADFD0_Tex {
     int fA4;
     char padA8[0x10];
     int fB8;
+    __forceinline int Format() const { return fA4; }
 };
+
+static __forceinline int IsLinear_001ADFD0(int format) {
+    switch(format) {
+    case 6: case 0xc: case 0xe: case 0xf: return 0;
+    case 0x12: case 0x1c: case 0x1e: return 1;
+    }
+    return 1;
+}
 
 struct S_ADFD0_Vtx {
     float x, y;
@@ -244,6 +254,11 @@ struct S_001AEBD0_Sprite : C_001ADFD0_Virt {
     }
 };
 
+static __forceinline unsigned int PackColor_ADFD0(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
+{
+    return (((a << 8 | b) << 8 | g) << 8) | r;
+}
+
 static __forceinline unsigned int MakeColor_001AEBD0(int a, unsigned char r, unsigned char g, unsigned char b)
 {
     return (((a << 8 | r) << 8 | g) << 8) | b;
@@ -298,7 +313,7 @@ struct C_001AE3E0 : C_001AE3E0_Head {
     C_001AE3E0(int param_1);
     void func_001AE460(void);
     void func_001AE4D0(C_001AE3E0_Vec4 a, C_001AE3E0_Vec4 b, int idx);
-    C_001AE3E0 *func_001AEBD0(int a1, int a2, float *a3, int a4, float a5, int a6, int a7, int a8, float a9, float a10, float a11, int a12, char a13);
+    C_001AE3E0 *func_001AEBD0(int a1, int a2, float *a3, int a4, float a5, int a6, int a7, int a8, float a9, float a10, float a11, int a12, int a13);
 };
 
 struct C_001AE7D0 {
@@ -384,14 +399,12 @@ struct C_001AE810 {
 };
 
 
+#pragma optimize("a", on)
 void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4, int a5, int a6)
 {
-    int *src = (int *)srcf;
     S_ADFD0_Mat mat;
-    S_ADFD0_Mat *volatile pm = &mat;
-    C_001ADFD0 *volatile self = this;
-    int x, y, z, w;
-    int s0, s1, s2, s3;
+    int bounds[4];
+    int dest[4];
     float u0, v0, u1, v1;
     float fx, fy, fz, fw;
     int b;
@@ -399,36 +412,36 @@ void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4,
     unsigned char cr, cg, cb;
     S_ADFD0_Vtx *p;
 
-    Identity_001ADFD0(pm);
+    AsmIdentityMatrix(mat.m);
+    S_ADFD0_Tex *t = tex;
     if (rect != 0) {
-        x = rect[0];
-        y = rect[1];
-        z = rect[2];
-        w = rect[3];
+        bounds[0] = rect[0];
+        bounds[2] = rect[2];
+        bounds[1] = rect[1];
+        bounds[3] = rect[3];
     } else {
-        x = 0;
-        y = 0;
-        z = tex->f8;
-        w = tex->fC;
+        bounds[0] = 0;
+        bounds[2] = t->f8;
+        bounds[1] = 0;
+        bounds[3] = t->fC;
     }
+    int *src = (int *)srcf;
     if (src != 0) {
-        s0 = (int)((float)src[0] * D_002AA2E8);
-        s2 = (int)((float)src[2] * D_002AA2E8);
-        s1 = (int)((float)src[1] * D_002AA2EC);
-        s3 = (int)((float)src[3] * D_002AA2EC);
+        dest[0] = (int)((float)src[0] * D_002AA2E8);
+        dest[2] = (int)((float)src[2] * D_002AA2E8);
+        dest[1] = (int)((float)src[1] * D_002AA2EC);
+        dest[3] = (int)((float)src[3] * D_002AA2EC);
     } else {
-        s0 = 0;
-        s1 = 0;
-        s2 = 0x280;
-        s3 = 0x1c0;
+        dest[0] = 0;
+        dest[2] = 0x280;
+        dest[1] = 0;
+        dest[3] = 0x1c0;
     }
     D_0020C6E0 = 3;
     D_0020C6E4 = 3;
-    {
-        int c6dc = D_0020C6DC | 1;
-        D_0020C6EC = 1;
-        D_0020C6DC = c6dc;
-    }
+    int flags = D_0020C6DC | 1;
+    D_0020C6EC = 1;
+    D_0020C6DC = flags;
     D_0020C6F0 = 1;
     func_001FD020(&D_00040304, 1);
     func_001FD020(&D_00040344, 0x302);
@@ -437,18 +450,15 @@ void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4,
     D_0020CA50 = 0;
     func_001FD020(&D_00040300, 0);
     func_001FE490(1);
-    if (a6 != 0) {
-        func_001FD020(&D_00040354, 0x203);
-    } else {
-        func_001FD020(&D_00040354, 0x207);
-    }
-    func_00200390(0, tex->fB8);
-    fx = (float)s0;
-    fy = (float)s1;
-    fz = (float)s2;
-    fw = (float)s3;
+    if(a6) func_001FD020(&D_00040354, 0x203);
+    else func_001FD020(&D_00040354, 0x207);
+    func_00200390(0, t->fB8);
+    fx = (float)dest[0];
+    fz = (float)dest[2];
+    fy = (float)dest[1];
+    fw = (float)dest[3];
     b = 1;
-    switch (tex->fA4) {
+    switch (t->Format()) {
     case 6:
     case 0xc:
     case 0xe:
@@ -472,51 +482,51 @@ void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4,
     ((volatile float *)mat.m)[3] = (float)q0;
     ((volatile float *)mat.m)[7] = (float)q1;
     if (b != 0) {
-        u0 = (float)x;
-        v0 = (float)y;
-        u1 = (float)z;
-        v1 = (float)w;
+        u0 = (float)bounds[0];
+        u1 = (float)bounds[2];
+        v0 = (float)bounds[1];
+        v1 = (float)bounds[3];
     } else {
-        u0 = (float)x / (float)tex->f8;
-        v0 = (float)y / (float)tex->fC;
-        u1 = (float)z / (float)tex->f8;
-        v1 = (float)w / (float)tex->fC;
+        u0 = (float)bounds[0] / (float)tex->f8;
+        u1 = (float)bounds[2] / (float)tex->f8;
+        v0 = (float)bounds[1] / (float)tex->fC;
+        v1 = (float)bounds[3] / (float)tex->fC;
     }
-    p = (S_ADFD0_Vtx *)func_001FF410(self->f28, 0);
-    *(volatile unsigned char *)&cr = self->f24;
-    cg = self->f25;
-    cb = self->f26;
+    p = (S_ADFD0_Vtx *)func_001FF410(this->f28, 0);
+    cg = this->f25;
+    cb = this->f26;
+    cr = this->f24;
     p[0].x = fx;
     p[0].y = fw;
-    p[0].z = self->f68;
-    p[0].color = MakeColor_001AEBD0(self->f64, cb, cg, cr);
+    p[0].z = this->f68;
+    p[0].color = MakeColor_001AEBD0(this->f64, cb, cg, cr);
     p[0].u = u0;
     p[0].v = v1;
     p[1].x = fx;
     p[1].y = fy;
-    p[1].z = self->f68;
-    p[1].color = MakeColor_001AEBD0(self->f64, cb, cg, cr);
+    p[1].z = this->f68;
+    p[1].color = MakeColor_001AEBD0(this->f64, cb, cg, cr);
     p[1].u = u0;
     p[1].v = v0;
     p[2].x = fz;
     p[2].y = fw;
-    p[2].z = self->f68;
-    p[2].color = MakeColor_001AEBD0(self->f64, cb, cg, cr);
+    p[2].z = this->f68;
+    p[2].color = MakeColor_001AEBD0(this->f64, cb, cg, cr);
     p[2].u = u1;
     p[2].v = v1;
     p[3].x = fz;
     p[3].y = fy;
-    p[3].z = self->f68;
-    p[3].color = MakeColor_001AEBD0(self->f64, cb, cg, cr);
+    p[3].z = this->f68;
+    p[3].color = MakeColor_001AEBD0(this->f64, cb, cg, cr);
     p[3].u = u1;
     p[3].v = v0;
-    ((S_ADFD0_RootX *)D_002EFDB8)->f6c->func_0014A650(self->f10);
-    ((S_ADFD0_RootX *)D_002EFDB8)->f70->func_00142D00(self->f14);
+    ((S_ADFD0_RootX *)D_002EFDB8)->f6c->func_0014A650(this->f10);
+    ((S_ADFD0_RootX *)D_002EFDB8)->f70->func_00142D00(this->f14);
     func_001FEC30(0x22, mat.m);
-    func_001FEE00(0, self->f28, 0x18);
+    func_001FEE00(0, this->f28, 0x18);
     func_00200A90(6, 0, 4);
 }
-
+#pragma optimize("", on)
 C_001AE3E0::C_001AE3E0(int param_1) : C_001AE3E0_Head(param_1)
 {
     f58.Init();
@@ -617,6 +627,10 @@ struct C_001AE890 {
     void func_001ADFD0(void *, int, int, int, int, int);
 };
 struct S_001AE890_View { int v[6]; };
+struct S_001AE890_Rect {
+    int left, top, right, bottom;
+    __forceinline S_001AE890_Rect(const int *p) { left=p[0]; top=p[1]; right=p[2]; bottom=p[3]; }
+};
 static inline void setint_1AE890(int *out, float f) { *out = (int)f; }
 void func_001ADD80(void *);
 void __stdcall func_001FF940(void *, void *);
@@ -747,16 +761,18 @@ void C_001AE810::func_001AE810(void)
     vtbl = (void *)&D_00284E94;
 }
 
-void C_001AE890::func_001AE890(void)
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+void C_001AE890::func_001AE890()
 {
     int desc[7];
     S_001AE890_View view;
-    S_001AE890_View * volatile vp;
     int rect2[4];
     int rect[4];
     struct { int pitch; int *bits; } lock;
     int bottom;
     int right;
+    void *oldView;
     int left, top, r, end;
     int texA, texB;
     int *p;
@@ -766,67 +782,76 @@ void C_001AE890::func_001AE890(void)
     AsmFloatToIntRound((float)f34 * f3C + (float)f2C, &right);
     AsmFloatToIntRound((float)f38 * f40 + (float)f30, &bottom);
     func_001FF940(f20, *(void **)((char *)D_002EFDB8 + 0x5c));
-    vp = (S_001AE890_View *)((char *)D_002EFDB8->cam + 0x1e0);
-    view = *vp;
+    oldView = (char *)D_002EFDB8->cam + 0x1e0;
+    view = *(S_001AE890_View *)oldView;
     func_00200230(&view);
     {
-        int vy = view.v[1];
-        int *b = (int *)((char *)f18 + 0x6c);
+        const volatile int *b = (int *)((char *)f18 + 0x6c);
+        _ReadWriteBarrier();
         left = b[0];
-        top = b[1] + vy;
+        top = b[1];
         r = b[2];
-        end = b[3] + vy;
+        end = b[3];
     }
+    _ReadWriteBarrier();
+    top += view.v[1];
+    end += view.v[1];
     rect[0] = left;
     rect[1] = top;
     rect[2] = r;
     rect[3] = end;
     func_001FF4E0(1, rect, 240, 0, 0, 0);
-    texB = *(int *)(D_002AA6C0->f14 + fC * 16 + 4);
-    texA = *(int *)(D_002AA6C0->f14 + f8 * 16 + 4);
+    texA = f8;
+    texB = fC;
+    texB = *(int *)(D_002AA6C0->f14 + texB * 16 + 4);
+    texA = *(int *)(D_002AA6C0->f14 + texA * 16 + 4);
     f64 = 255;
     f68 = 16758600.0f;
     f24 = 0xffffff;
-    func_001ADFD0((int *)((char *)f18 + 0x6c), texB, 0, 0, 0, 1);
+    _ReadWriteBarrier();
+    func_001ADFD0((char *)f18 + 0x6c, texB, 0, 0, 0, 1);
     func_00201210(f20, &lock, 0, 0);
     func_002011F0(f20, desc);
     p = lock.bits + desc[5] * top + left;
     i = 0;
-    y = top;
-    while (y < end) {
-        x = 0;
-        do {
-            v = *p++;
-            f18->f64[i++] = (v == 0);
-            v = *p++;
-            f18->f64[i++] = (v == 0);
-            v = *p++;
-            f18->f64[i++] = (v == 0);
-            v = *p++;
-            f18->f64[i++] = (v == 0);
-            v = *p++;
-            f18->f64[i++] = (v == 0);
-            v = *p++;
-            f18->f64[i++] = (v == 0);
-            v = *p++;
-            f18->f64[i++] = (v == 0);
-            v = *p++;
-            f18->f64[i++] = (v == 0);
-            x++;
-        } while (x < 2);
+    for (y = top; y < end; y++) {
+        for (x = 0; x < 2; x++) {
+            v = (*p == 0);
+            f18->f64[i++] = v;
+            ++p;
+            v = (*p == 0);
+            f18->f64[i++] = v;
+            ++p;
+            v = (*p == 0);
+            f18->f64[i++] = v;
+            ++p;
+            v = (*p == 0);
+            f18->f64[i++] = v;
+            ++p;
+            v = (*p == 0);
+            f18->f64[i++] = v;
+            ++p;
+            v = (*p == 0);
+            f18->f64[i++] = v;
+            ++p;
+            v = (*p == 0);
+            f18->f64[i++] = v;
+            ++p;
+            v = (*p == 0);
+            f18->f64[i++] = v;
+            ++p;
+        }
         p += 624;
-        y++;
     }
     f18->func_001AE700();
     func_001FF940(*(void **)((char *)D_002EFDB8 + 0x58), *(void **)((char *)D_002EFDB8 + 0x5c));
-    func_00200230(vp);
+    func_00200230(*(void *volatile *)&oldView);
     rect2[0] = f2C;
     rect2[1] = f30;
     rect2[2] = right;
     rect2[3] = bottom;
     func_001ADFD0(rect2, texA, 0, 0, 0, 0);
 }
-
 void *C_001AEB70::func_001AEB70(int flags)
 {
     extern int D_0028C208;
@@ -855,12 +880,13 @@ undefined4 C_001AEBB0::func_001AEBB0(byte param_1)
   return in_ECX;
 }
 
-C_001AE3E0 *C_001AE3E0::func_001AEBD0(int a1, int a2, float *a3, int a4, float a5, int a6, int a7, int a8, float a9, float a10, float a11, int a12, char a13)
+C_001AE3E0 *C_001AE3E0::func_001AEBD0(int a1, int a2, float *a3, int a4, float a5, int a6, int a7, int a8, float a9, float a10, float a11, int a12, int a13)
 {
-    char rgb[3];
     float tmp[4];
     void *mem;
     unsigned int color;
+    volatile unsigned char r;
+    unsigned char gb[2];
     C_001AE3E0_Sub *sub; S_001AEBD0_Ref *ref; C_001AE3E0_Entry *entry;
     f24 = a8;
     f40 = *(C_001AE3E0_Quat *)func_0001E9E0(tmp, a3);
@@ -872,10 +898,10 @@ C_001AE3E0 *C_001AE3E0::func_001AEBD0(int a1, int a2, float *a3, int a4, float a
     f54->func_001ADF30(a1, (int)this);
     f54->SetScale(f2C);
     f54->SetAlpha(0);
-    rgb[0] = (char)(int)a9;
-    rgb[1] = (char)(int)a10;
-    rgb[2] = (char)(int)a11;
-    color = MakeColor_001AEBD0(-1, rgb[0], rgb[1], rgb[2]);
+    r = (unsigned char)(int)a9;
+    gb[0] = (unsigned char)(int)a10;
+    gb[1] = (unsigned char)(int)a11;
+    color = MakeColor_001AEBD0(-1, r, gb[0], gb[1]);
     f54->col[0].rgba = color;
     f54->col[1].rgba = color;
     f54->col[2].rgba = color;

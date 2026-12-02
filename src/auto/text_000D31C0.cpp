@@ -130,12 +130,14 @@ done_transition:
                 M(int,self,0x450+i*4)=2;
                 if (M(int,self,0x1ff0+i*4)) M(int,self,0x470)=3;
                 else if (M(int,self,0x3e8+i*4)) M(int,self,0x470)=1;
-                else if (M(int,D31_MANAGER,4)==0 && score>=M(int,D31_MANAGER,0x2dc+i*4)) {
-                    if (i==2 || i==5) M(int,self,0x470)=M(int,D31_PROFILE,0x618)==1?4:0;
-                    else if (i==7) M(int,self,0x470)=M(int,self,0x2040)<i ? 0:4;
-                    else if (i==6) {
-                        if (M(int,D31_PROFILE,0x610)!=1 && M(int,D31_PROFILE,0x61c)==1) M(int,self,0x470)=4;
-                        else M(int,self,0x470)=0;
+                else if (M(int,D31_MANAGER,4)==0) {
+                    if (score>=M(int,D31_MANAGER,0x2dc+i*4)) {
+                        if (i==2 || i==5) M(int,self,0x470)=M(int,D31_PROFILE,0x618)==1?4:0;
+                        else if (i==7) M(int,self,0x470)=M(int,self,0x2040)<i ? 0:4;
+                        else if (i==6) {
+                            if (M(int,D31_MANAGER,4)==0 && (M(int,D31_PROFILE,0x610)==1 || M(int,D31_PROFILE,0x61c)==1)) M(int,self,0x470)=4;
+                            else M(int,self,0x470)=0;
+                        } else M(int,self,0x470)=4;
                     } else M(int,self,0x470)=0;
                 } else M(int,self,0x470)=0;
             } else if (M(int,self,0x1ff0+i*4)) M(int,self,0x450+i*4)=3;
@@ -168,7 +170,7 @@ case 6: if (score>=M(int,D31_MANAGER,0x2ec) && M(int,self,0x460)!=2 && M(int,sel
         int texture=M(int,item->f1b8,0);
         int id=D_002A829C->func_001617F0(name,1);
         M(S_000D31C0_Item *,self,0x20b0)->func_00182020(texture,id);
-        int j = 0;
+        int j=0;
         S_000D31C0_Item **entry=(S_000D31C0_Item **)(self+0x2090);
         for (;j<8;j++,entry++) {
             if (j==M(int,self,0x418)) strcpy(name,"tracks\\ui\\textures\\ui_mapglowon");

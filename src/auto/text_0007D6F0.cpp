@@ -216,17 +216,18 @@ struct Icon_7D {
     char pad59[0xb];
     Icon_7D *func_001D5760();
     void func_001D5810(int tex, float b, float c, int d);
+    void setRGB(unsigned int rgb) { f38 = (f38 & (0xff000000 | rgb)) | (rgb & 0xffffff); f58 |= 2; }
+    void setAlpha(unsigned char a) { ((unsigned char *)&f38)[3] = a; f58 |= 2; }
     float texW() { return *(volatile float *)&f4c; }
     float texH() { return *(volatile float *)&f50; }
-    void setW(float v) { if (f28 != v) { u8 f = f58 | 1; f28 = v; f58 = f; } }
-    void setH(float v) { if (f2c != v) { u8 f = f58 | 1; f2c = v; f58 = f; } }
+    void setW(float v) { if (f28 != v) { f28 = v; f58 |= 1; } }
+    void setH(float v) { if (f2c != v) { f2c = v; f58 |= 1; } }
     void updateUV() {
-        float left = *(volatile float *)&f4c * D_00278654;
+        f3c = f4c * 127.0f;
         f58 |= 4;
-        f3c = left;
-        f40 = *(volatile float *)&f4c * D_00275544;
-        f44 = *(volatile float *)&f50 * D_0027653C;
-        f48 = *(volatile float *)&f50 * D_00275544;
+        f40 = f4c * 0.0f;
+        f44 = f50 * 15.0f;
+        f48 = f50 * 0.0f;
     }
 };
 
@@ -301,14 +302,12 @@ C_0007D6F0 *C_0007D6F0::func_0007D6F0(C_Arg_7D *arg)
     Icon_7D *w;
     int i, j, y;
     float fy;
-    char bufA[16];
-    char bufB[8];
 
     {
-        void *fonts[2];
-        fonts[0] = D_002786A0;
-        fonts[1] = D_00278690;
-        ((C_0018C780Obj *)D_002A8490->p2EC)->func_0018C780(2, fonts, 0);
+        void *fonts[3];
+        fonts[1] = D_002786A0;
+        fonts[2] = D_00278690;
+        ((C_0018C780Obj *)D_002A8490->p2EC)->func_0018C780(2, fonts + 1, 0);
     }
     f15c = arg;
     D_002A60B0 = D_00278664;
@@ -348,8 +347,8 @@ C_0007D6F0 *C_0007D6F0::func_0007D6F0(C_Arg_7D *arg)
         } else {
             w = 0;
         }
-        fE4[i] = w;
         fy = (float)i * D_00278650;
+        fE4[i] = w;
         w->func_001D5810((int)D_00278658, fy, 50.0f, 0);
         w = (Icon_7D *)func_001E8A44(0x64);
         if (w != 0) {
@@ -370,7 +369,7 @@ C_0007D6F0 *C_0007D6F0::func_0007D6F0(C_Arg_7D *arg)
         }
     }
 
-    i = 0;
+    int count = -1;
     for (j = 0; j < 16; j++) {
         w = (Icon_7D *)func_001E8A44(0x64);
         if (w != 0) {
@@ -380,10 +379,9 @@ C_0007D6F0 *C_0007D6F0::func_0007D6F0(C_Arg_7D *arg)
         }
         f10c[j] = w;
         if (j % 2 != 0) {
-            w->func_001D5810((int)D_002786B0, 100.0f, (float)((j / 2) * 0x23) + D_00279054, i);
+            w->func_001D5810((int)D_002786B0, 100.0f, (float)((j / 2) * 0x23) + D_00279054, count + 1);
         } else {
-            w->func_001D5810((int)D_002786B0, 321.0f, (float)((j / 2) * 0x23) + D_00279054, i);
-        }
+            w->func_001D5810((int)D_002786B0, 321.0f, (float)((j / 2) * 0x23) + D_00279054, count + 1);
         w = f10c[j];
         w->f3c = 1.0f;
         w->f48 = 1.0f;
@@ -393,14 +391,18 @@ C_0007D6F0 *C_0007D6F0::func_0007D6F0(C_Arg_7D *arg)
             w->f44 = 0.0f;
             w->f58 = f;
         }
-        w->setW(221.0f);
+
+        }
+        f10c[j]->setW(221.0f);
     }
 
-    for (y = 92; y < 372; y += 35) {
+    for (int row = 0; row < 8; ++row) {
         SetterObj_7E *t;
+        char bufA[12];
+        char bufB[20];
+        y = 92 + 35 * row;
 
-        i++;
-        func_001ADCC0(bufA, 0x104, (char *)&D_00277038, i);
+        func_001ADCC0(bufA, 0x104, (char *)&D_00277038, ++count + 1);
         func_001AC330(bufB, D_002A8490->p2E8->p4->fED0, bufA);
         t = (SetterObj_7E *)func_001E8A44(0x184);
         if (t != 0) {
@@ -408,13 +410,13 @@ C_0007D6F0 *C_0007D6F0::func_0007D6F0(C_Arg_7D *arg)
         } else {
             t = 0;
         }
-        texts[i - 1] = t;
+        texts[row] = t;
         t->func_001B13A0((int)D_00278690, (int)D_00278690, 0, 0x10);
-        ys[i - 1] = y;
-        texts[i - 1]->func_001B19C0(0x140, y, 0);
-        texts[i - 1]->func_001B19A0(D_0028F5E0);
-        func_001577A0(texts[i - 1], -1);
-        texts[i - 1]->func_001B17D0(bufB);
+        ys[row] = y;
+        texts[row]->func_001B19C0(0x140, y, 0);
+        texts[row]->func_001B19A0(D_0028F5E0);
+        func_001577A0(texts[row], -1);
+        texts[row]->func_001B17D0(bufB);
     }
 
     w = (Icon_7D *)func_001E8A44(0x64);
@@ -425,13 +427,8 @@ C_0007D6F0 *C_0007D6F0::func_0007D6F0(C_Arg_7D *arg)
     }
     f14c = w;
     w->func_001D5810((int)D_00278600, 0.0f, 0.0f, 0);
-    {
-        u8 f = f14c->f58;
-        f14c->f38 &= 0xff000000;
-        f14c->f58 = f | 2;
-    }
-    f14c->f58 |= 2;
-    ((u8 *)&f14c->f38)[3] = 0x80;
+    f14c->setRGB(0);
+    f14c->setAlpha(0x80);
     f14c->setH(448.0f);
     f14c->setW(640.0f);
 
@@ -502,8 +499,8 @@ C_0007D6F0 *C_0007D6F0::func_0007D6F0(C_Arg_7D *arg)
         w->f24 = 0.65f;
         if (w->f54 != 0) {
             w->f24 = 0.325f;
-            w->f58 |= 1;
         }
+        w->f58 |= 1;
     }
 
     w = (Icon_7D *)func_001E8A44(0x64);
@@ -519,8 +516,8 @@ C_0007D6F0 *C_0007D6F0::func_0007D6F0(C_Arg_7D *arg)
         w->f24 = 0.65f;
         if (w->f54 != 0) {
             w->f24 = 0.325f;
-            w->f58 |= 1;
         }
+        w->f58 |= 1;
     }
 
     func_001ADCC0((char *)&D_002A60B0, 0x104, D_00275678, (int)D_002A5870, (int)D_002A5FA8);

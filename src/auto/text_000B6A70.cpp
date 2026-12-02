@@ -1,8 +1,15 @@
 /* 1 function from 0x000B6A70 to 0x000B7520, found by Ghidra. */
 #include "common.h"
 #include <xmmintrin.h>
+#include "asm_helpers.h"
 
-struct Vec4B { float x; float y; float z; float w; void func_000B60D0(); };
+struct Vec4B {
+    float x, y, z, w;
+    Vec4B() { z=0.0f; y=0.0f; x=0.0f; w=1.0f; }
+    Vec4B(float a,float b,float c,float d) { x=a; y=b; z=c; w=d; }
+    Vec4B operator-(const Vec4B &b) const { return Vec4B(x-b.x,y-b.y,z-b.z,1.0f); }
+    void func_000B60D0();
+};
 struct __declspec(align(16)) MatB { float m[16]; };
 struct NodeB { void func_001994C0(int a, Vec4B *p, Vec4B *q); };
 struct OwnerB { char pad0[0x22c]; NodeB *f22c; };
@@ -119,21 +126,12 @@ struct C_000B6A70 {
     void func_000B67C0();
 };
 
-void func_000B60D0(Vec4B *, Vec4B *);
+static inline void func_000B60D0(Vec4B *out, Vec4B *in) { AsmVec3Normalize(&out->x, &in->x); }
 #pragma optimize("y", on)
 void C_000B6A70::func_000B6A70(int a0)
 {
     Vec4B l2;
-    Vec4B tv;
     Vec4B l1;
-    l2.z = 0.0f;
-    l2.y = 0.0f;
-    l2.x = 0.0f;
-    l2.w = 1.0f;
-    l1.z = 0.0f;
-    l1.y = 0.0f;
-    l1.x = 0.0f;
-    l1.w = 1.0f;
     f88->f22c->func_001994C0(0, &l2, &l1);
     if (f74 != 0) {
         f1D0->func_00133700();
@@ -155,7 +153,7 @@ void C_000B6A70::func_000B6A70(int a0)
     f38 = 0;
     f3C = 0;
     f8C = 0;
-    void * volatile src = (char *)f88->f22c + 0xf0;
+    void *src = (char *)f88->f22c + 0xf0;
     func_00030AC0(&vC0, &vA0, src);
     func_00030AC0(&vD0, &vB0, src);
     func_00030AC0(&v100, &vE0, src);
@@ -165,10 +163,10 @@ void C_000B6A70::func_000B6A70(int a0)
         f90->func_000BA430(&v120, &v180, 0, 0);
         v130 = v110;
         f90->func_000BA430(&v130, &v190, 0, &f9C);
-        if (f78 - f7C > v100.y - v120.y) {
+        if (v100.y - v120.y < f78 - f7C) {
             f28 = 1;
         }
-        if (f78 - f7C > v110.y - v130.y) {
+        if (v110.y - v130.y < f78 - f7C) {
             f30 = 1;
         }
     }
@@ -195,9 +193,9 @@ void C_000B6A70::func_000B6A70(int a0)
             f1D0->func_00133F10(0);
         }
         if (f1D0->fA7 & 0x20) {
-            MatSrcB * volatile s = f1D0->f54;
-            int raw = *(int *)&s->v20.y;
-            if (D_00278C48 < *(float *)&(raw = raw & 0x7fffffff, raw) ||
+            MatSrcB *s = f1D0->f54;
+            float absY = AsmAbsF(s->v20.y);
+            if (absY > 0.25f ||
                 f1E4->f68 == D_002B9108 || f1E4->f68 == D_002B911C || f1E4->f68 == D_002B910C) {
                 v180 = s->v20;
                 v120 = s->v30;
@@ -207,15 +205,23 @@ void C_000B6A70::func_000B6A70(int a0)
                 f2C = 1;
                 f38 = (f1E4->f68 == D_002B911C);
             }
-            if (D_002B9150 < l1.x * s->v20.x + l1.y * s->v20.y + l1.z * s->v20.z) {
+            double dy = l1.y;
+            dy *= s->v20.y;
+            float dx = l1.x;
+            dx *= s->v20.x;
+            float dot = dy + dx;
+            float dz = l1.z;
+            dz *= s->v20.z;
+            dot += dz;
+            if (D_002B9150 < dot) {
                 f1D8 = f1E4;
                 f1DC = f1E4;
             }
         }
         if (f1D4->fA7 & 0x20) {
-            MatSrcB * volatile s = f1D4->f54;
-            int raw = *(int *)&s->v20.y;
-            if (D_00278C48 < *(float *)&(raw = raw & 0x7fffffff, raw) ||
+            MatSrcB *s = f1D4->f54;
+            float absY = AsmAbsF(s->v20.y);
+            if (absY > 0.25f ||
                 f1E8->f68 == D_002B9108 || f1E8->f68 == D_002B911C || f1E8->f68 == D_002B910C) {
                 v190 = s->v20;
                 v130 = s->v30;
@@ -225,7 +231,15 @@ void C_000B6A70::func_000B6A70(int a0)
                 f34 = 1;
                 f3C = (f1E8->f68 == D_002B911C);
             }
-            if (D_002B9150 < l1.x * s->v20.x + l1.y * s->v20.y + l1.z * s->v20.z) {
+            double dy = l1.y;
+            dy *= s->v20.y;
+            float dx = l1.x;
+            dx *= s->v20.x;
+            float dot = dy + dx;
+            float dz = l1.z;
+            dz *= s->v20.z;
+            dot += dz;
+            if (D_002B9150 < dot) {
                 f1E0 = f1E8;
             }
         }
@@ -234,10 +248,10 @@ void C_000B6A70::func_000B6A70(int a0)
         float dx = v120.x - vC0.x;
         float dy = v120.y - vC0.y;
         float dz = v120.z - vC0.z;
-        float square = dz * dz + (dy * dy + dx * dx);
+        float square = dx * dx; square += dz * dz; square += dy * dy;
         float len;
-        _mm_store_ss(&len, _mm_sqrt_ss(_mm_load_ss(&square)));
-        if (f7C + D_002756DC >= len) {
+        len = AsmSqrtF(square);
+        if (f7C + 0.1f >= len) {
             f5C = 0;
         }
     }
@@ -245,10 +259,10 @@ void C_000B6A70::func_000B6A70(int a0)
         float dx = v130.x - vD0.x;
         float dy = v130.y - vD0.y;
         float dz = v130.z - vD0.z;
-        float square = dz * dz + (dy * dy + dx * dx);
+        float square = dx * dx; square += dz * dz; square += dy * dy;
         float len;
-        _mm_store_ss(&len, _mm_sqrt_ss(_mm_load_ss(&square)));
-        if (f7C + D_002756DC >= len) {
+        len = AsmSqrtF(square);
+        if (f7C + 0.1f >= len) {
             f60 = 0;
         }
     }
@@ -268,20 +282,21 @@ void C_000B6A70::func_000B6A70(int a0)
         }
         f54 = 1;
     }
-    tv.x = 0.0f;
-    tv.y = 0.0f;
-    tv.z = 0.0f;
-    tv.w = 1.0f;
+    float d;
+    Vec4B tv;
     if (f50 != 0) {
-        volatile float d = func_0014F7E0(v140.z * v180.z + (v140.y * v180.y + v140.x * v180.x));
-        Vec4B delta;
-        delta.x = v120.x - v160.x;
-        delta.y = v120.y - v160.y;
-        delta.z = v120.z - v160.z;
-        delta.w = 1.0f;
+        float dotZ = v140.z;
+        dotZ *= v180.z;
+        float dotXY = v140.y;
+        dotXY *= v180.y;
+        float dotX = v140.x;
+        dotX *= v180.x;
+        dotXY += dotX;
+        d = func_0014F7E0(dotZ + dotXY);
+        Vec4B delta = v120 - v160;
         tv = delta;
         func_000B60D0(&tv, &tv);
-        if (f84 < d && D_00275544 < tv.x * v180.x + tv.y * v180.y + tv.z * v180.z) {
+        if (d > f84 && 0.0f < tv.z * v180.z + tv.x * v180.x + tv.y * v180.y) {
             f50 = 0;
             f5C = 1;
         }
@@ -289,15 +304,18 @@ void C_000B6A70::func_000B6A70(int a0)
         v160 = v120;
     }
     if (f54 != 0) {
-        volatile float d = func_0014F7E0(v150.z * v190.z + (v150.y * v190.y + v150.x * v190.x));
-        Vec4B delta;
-        delta.x = v130.x - v170.x;
-        delta.y = v130.y - v170.y;
-        delta.z = v130.z - v170.z;
-        delta.w = 1.0f;
+        float dotZ = v150.z;
+        dotZ *= v190.z;
+        float dotXY = v150.y;
+        dotXY *= v190.y;
+        float dotX = v150.x;
+        dotX *= v190.x;
+        dotXY += dotX;
+        d = func_0014F7E0(dotZ + dotXY);
+        Vec4B delta = v130 - v170;
         tv = delta;
         func_000B60D0(&tv, &tv);
-        if (D_00275544 < tv.x * v190.x + tv.y * v190.y + tv.z * v190.z && f84 < d) {
+        if (0.0f < tv.z * v190.z + tv.x * v190.x + tv.y * v190.y && d > f84) {
             f54 = 0;
             f60 = 1;
         }
@@ -306,4 +324,3 @@ void C_000B6A70::func_000B6A70(int a0)
     }
     func_000B67C0();
 }
-#pragma optimize("", on)

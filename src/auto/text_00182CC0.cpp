@@ -255,17 +255,23 @@ struct C_00182CC0 {
 
 struct V4 {
     float x, y, z, w;
+    V4() {}
+    V4(float x_,float y_,float z_) { x=x_; y=y_; z=z_; w=1.0f; }
+    V4(float x_,float y_,float z_,float w_) { z=z_; y=y_; x=x_; w=w_; }
 };
 extern char D_00289504[], D_002894F0[], D_002894E4[], D_00288A68[], D_002894D4[], D_002894C0[];
 extern char D_002894B4[], D_002894A8[], D_0028949C[], D_00289494[], D_0028948C[], D_00289480[];
 extern char D_00289474[], D_002A90B4[], D_00289464[], D_002A90D4[], D_00275AD4[], D_00289454[];
 extern char D_00289440[], D_0028942C[], D_00289410[], D_002867E8[], D_002893F4[];
 extern "C" V4 *func_00182980(V4 *out, const char *s);
+static __forceinline V4 SubSceneVector(const V4 &a,const V4 &b) { return V4(a.x-b.x,a.y-b.y,a.z-b.z); }
+static __forceinline V4 MakeSceneVector(float x,float y,float z,float w) { V4 v; v.z=z; v.y=y; v.x=x; v.w=w; return v; }
+static __forceinline V4 ParseSceneVector(const char *s) { V4 v; return *func_00182980(&v, s); }
 void *func_001E83E8(void *p, int size);
 
 struct C_001AE3E0 {
     C_001AE3E0 *func_001AE3E0(int a);
-    void func_001AEBD0(char *s1, char *s2, void *pb, void *p1, void *p2, char *buf1, char *buf2, int n, V4 a, int p);
+    void func_001AEBD0(char *s1, char *s2, void *pb, float p1, float p2, int buf1, int buf2, int n, V4 a, int p);
     void func_001AE4D0(V4 a, V4 b, int i);
 };
 
@@ -282,33 +288,29 @@ struct C_00183450 {
 
 void C_00183450::func_00183450(int param)
 {
-    V4 pos, a, b;
-    int cnt = 0, i, j, ok, ia = 0, old;
-    register int n;
+    int ia = 0;
+    V4 b = V4(0,0,0,1), p3 = V4(0,0,0,1), p4 = V4(0,0,0,1);
+    int cnt, i, j, ok, n, old;
     char name[0x40];
-    char s1[0x104], s2[0x104];
-    char s3[0x40];
-    char s4[0x40], s5[0x40], s6[0x40];
-    char buf1[0x80], buf2[0x80];
-    V4 p1, p2, p3, p4, v1, v2, v3, v4;
+    char s1[0x104], s2[0x104], s3[0x40];
+    char sub1[0x40],sub2[0x40],subname[0x40];
+    int buf1, buf2;
+    float p1,p2;
+    
     C_001AE3E0 *obj;
-
-    pos.x = pos.y = pos.z = 0; pos.w = 1.0f;
-    a.x = a.y = a.z = 0; a.w = 1.0f;
-    b.x = b.y = b.z = 0; b.w = 1.0f;
 
     f28->func_00169710(D_00289504);
     f28->func_00168C20(D_002894F0, 0, &cnt);
     if (cnt > 0) {
         if (f48C == 0) {
             old = 0;
-            n = cnt;
-            f490 = n;
+            f490 = cnt;
+            n = f490;
             f48C = (C_001AE3E0 **)func_001E8A44(n * 4);
         } else {
             old = f490;
-            n = old + cnt;
-            f490 = n;
+            f490 = old + cnt;
+            n = f490;
             f48C = (C_001AE3E0 **)func_001E83E8(f48C, n * 4);
         }
         for (i = old; i < n; i++) {
@@ -319,40 +321,38 @@ void C_00183450::func_00183450(int param)
                 f28->func_00168A10(D_002894B4, &ia);
                 f28->func_00168B90(D_002894A8, &p1);
                 f28->func_00168B90(D_0028949C, &p2);
-                f28->func_00168C20(D_00289494, 0x80, buf1);
-                f28->func_00168C20(D_0028948C, 0x80, buf2);
+                f28->func_00168C20(D_00289494, 0x80, &buf1);
+                f28->func_00168C20(D_0028948C, 0x80, &buf2);
                 f28->func_00168BE0(D_00289474, D_00289480, s3, -1);
-                a = *func_00182980(&a, s3);
+                V4 a = ParseSceneVector(s3);
                 ok = f28->func_00168CB0(D_00289464, D_002A90B4, &b);
                 if (!ok) {
                     f28->func_00168CB0(D_00275AD4, D_002A90D4, &p3);
                     f28->func_00168CB0(D_00289454, D_002A90B4, &p4);
-                    b.x = p4.x - p3.x;
-                    b.y = p4.y - p3.y;
-                    b.z = p4.z - p3.z;
-                    b.w = 1.0f;
+                    b = SubSceneVector(p4,p3);
                 }
                 obj = (C_001AE3E0 *)func_001E8A44(0x88);
                 obj = obj ? obj->func_001AE3E0(1) : 0;
                 f48C[i] = obj;
-                obj->func_001AEBD0(s1, s2, &b, &p1, &p2, buf1, buf2, f340, a, param);
+                f48C[i]->func_001AEBD0(s1, s2, &b, p1, p2, buf1, buf2, f340, a, param);
                 if (ia) {
-                    int e1 = f28->func_00168550(D_00289440, s4, -1);
-                    int e2 = f28->func_00168550(D_0028942C, s5, -1);
+                    int e1 = f28->func_00168550(D_00289440, sub1, -1);
+                    int e2 = f28->func_00168550(D_0028942C, sub2, -1);
+                    V4 v1,v2;
                     if (e1 && e2) {
-                        v1 = *func_00182980(&v1, s5);
-                        v2 = *func_00182980(&v2, s4);
+                        v1 = ParseSceneVector(sub1);
+                        v2 = ParseSceneVector(sub2);
                         for (j = 0; j < f340; j++)
-                            obj->func_001AE4D0(v1, v2, j);
+                            f48C[i]->func_001AE4D0(v1, v2, j);
                     } else {
                         for (j = 0; j < f340; j++) {
-                            func_001ADCC0(name, 0x40, D_002867E8, D_00289410, j + 1);
-                            f28->func_00168550(name, s6, -1);
-                            v3 = *func_00182980(&v3, s6);
-                            func_001ADCC0(name, 0x40, D_002867E8, D_002893F4, j + 1);
-                            f28->func_00168550(name, s6, -1);
-                            v4 = *func_00182980(&v4, s6);
-                            obj->func_001AE4D0(v3, v4, j);
+                            func_001ADCC0(subname, 0x40, D_002867E8, D_00289410, j + 1);
+                            f28->func_00168550(subname, sub1, -1);
+                            v1 = ParseSceneVector(sub1);
+                            func_001ADCC0(subname, 0x40, D_002867E8, D_002893F4, j + 1);
+                            f28->func_00168550(subname, sub2, -1);
+                            v2 = ParseSceneVector(sub2);
+                            f48C[i]->func_001AE4D0(v1, v2, j);
                         }
                     }
                 }
@@ -455,7 +455,7 @@ void C_00182CC0::func_00183130()
     char base[0x104];
     char buf[0x104];
     char *p;
-    int k;
+
 
     f28->func_00169710(D_002893D8);
     f28->func_00168C20(D_002893BC, 0, &N);
@@ -470,7 +470,7 @@ void C_00182CC0::func_00183130()
         f28->func_00168C20(D_0028939C, 1, &Y);
         for (j = 0; j < f340; j++) {
             S_00183130_Group *g = f3A8[j];
-            for (k = 0; k < g->f24; k++) {
+            for (int k = 0; k < g->f24; k++) {
                 S_00183130_Item *it = g->f28[k];
                 if (it != 0 && it->f4 == 1 && func_001EA426(it->fC->name, base) == 0) {
                     it->fC->f140 = Y;

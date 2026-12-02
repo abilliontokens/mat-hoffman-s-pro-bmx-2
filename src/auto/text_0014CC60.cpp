@@ -14,7 +14,10 @@ struct C_0013C8A0 {
 };
 extern C_0013C8A0 *D_002BEAAC;
 extern char D_00275FB4[];
-struct S_0014D360_Vector { float x,y,z,w; };
+struct S_0014D360_Vector {
+    float x,y,z,w;
+    S_0014D360_Vector() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+};
 struct C_000BA430 {
     void func_000BA430(S_0014D360_Vector *, int, int, int);
 };
@@ -184,78 +187,73 @@ int C_0014CC60::func_0014CC60(const char *name, int *out)
             D_002BEAAC->func_0013C8A0(h, (char *)slots[f594]->f1F0 + j * 0x2c + 0x24, 4, 1);
             D_002BEAAC->func_0013C8A0(h, (char *)slots[f594]->f1F0 + j * 0x2c + 0x28, 4, 1);
         }
-        f594++;
+        ++f594;
     }
     D_002BEAAC->func_0013C8A0(h, &flag, 1, 1);
     if (flag) {
         D_002BEAAC->func_0013C8A0(h, &b, 1, 1);
         D_002BEAAC->func_0013C8A0(h, (char *)this + 0x458, b, 1);
-        if (f38 == 2) {
-            D_002BEAAC->func_0013C8A0(h, (char *)this + 0x454, 4, 1);
-            D_002BEAAC->func_0013C8A0(h, &flag, 1, 1);
-            if (flag) {
-                D_002BEAAC->func_0013C8A0(h, &b, 1, 1);
-                D_002BEAAC->func_0013C8A0(h, (char *)this + 0x4D8, b, 1);
-                D_002BEAAC->func_0013C8A0(h, &f558, 4, 1);
-                f3C = f558;
-            }
+    }
+    if (f38 == 2) {
+        D_002BEAAC->func_0013C8A0(h, (char *)this + 0x454, 4, 1);
+        D_002BEAAC->func_0013C8A0(h, &flag, 1, 1);
+        if (flag) {
+            D_002BEAAC->func_0013C8A0(h, &b, 1, 1);
+            D_002BEAAC->func_0013C8A0(h, (char *)this + 0x4D8, b, 1);
         }
     }
+    D_002BEAAC->func_0013C8A0(h, &f558, 4, 1);
+    f3C = f558;
     return 1;
 }
 
 int C_0014CC60::func_0014D360(int handle, int flag)
 {
     int i;
-    int *pi = &i;
-    for (*pi = 0; *pi < this->f558; (*pi)++) {
-        unsigned char index;
-        signed char a, b;
-        S_0014D360_Pos pos;
+    signed char index, a, b;
+    S_0014D360_Pos pos;
+    int scratch;
+    i = 0;
+    if (i < f558) {
+    int offset = 0;
+    do {
         int special = 0;
-        int scratch;
-        int type;
-        S_0014D360_Rec *rec;
-        S_0014D360_Vector transformed, position, bounds;
         D_002BEAAC->func_0013C8A0(handle, &index, 1, 1);
-        if ((signed char)index < 0) {
-            index &= 0x7f;
-            special = 1;
-        }
-        if (this->f598) {
-            type = this->f598[index];
-        } else {
-            type = index;
-        }
+        if ((unsigned char)index & 0x80) { index &= 0x7f; special = 1; }
+        int type;
+        if (f598) type = f598[(unsigned char)index]; else type = (unsigned char)index;
         D_002BEAAC->func_0013C8A0(handle, &pos, 6, 1);
         D_002BEAAC->func_0013C8A0(handle, &a, 1, 1);
         D_002BEAAC->func_0013C8A0(handle, &b, 1, 1);
         if (flag || special) {
-            transformed.x = transformed.y = transformed.z = 0;
-            transformed.w = 1;
-            transformed.x = pos.x * this->f578;
-            transformed.y = pos.y * this->f578;
-            transformed.z = pos.z * this->f578;
-            this->f50->func_000BA430(&transformed, 0, 0, 0);
-            AsmFloatToInt(transformed.y * this->f57C, &scratch);
+            S_0014D360_Vector transformed;
+            transformed.x = pos.x * f578;
+            transformed.y = pos.y * f578;
+            transformed.z = pos.z * f578;
+            f50->func_000BA430(&transformed, 0, 0, 0);
+            AsmFloatToInt(transformed.y * f57C, &scratch);
             pos.y = (unsigned short)scratch;
         }
-        rec = &this->f40[*pi];
+        S_0014D360_Rec *rec = &(*(S_0014D360_Rec *)((char *)f40 + offset));
+        signed char savedB = b, savedA = a;
         rec->type = type;
         rec->pos = pos;
-        rec->b = b;
-        rec->a = a;
-        rec->flags |= 1;
-        position.x = position.y = position.z = 0;
-        position.w = 1;
-        bounds.x = bounds.y = bounds.z = 0;
-        bounds.w = 1;
-        bounds.z = bounds.x = (this->f54[type]->f194 - this->f54[type]->f18C) * b * D_0027A094 + this->f54[type]->f18C;
-        bounds.y = ((this->f54[type]->f180 - this->f54[type]->f184) * a * D_0027A094 + this->f54[type]->f180) * D_002755E8;
-        position.x = this->f40[*pi].pos.x * D_002BF250->f578;
-        position.y = this->f40[*pi].pos.y * D_002BF250->f578 + bounds.y;
-        position.z = this->f40[*pi].pos.z * D_002BF250->f578;
-        D_002F07E8->v7(&this->f40[*pi], D_002F07E8->v6(&position, &bounds, 0), &position, &bounds);
+        rec->b = savedB;
+        rec->a = savedA;
+        rec->flag0 |= 1;
+        S_0014D360_Vector position, bounds;
+        bounds.x = bounds.z = (f54[type]->f194 - f54[type]->f18C) * b * 0.0078125f + f54[type]->f18C;
+        bounds.y = ((f54[type]->f180 - f54[type]->f184) * a * 0.0078125f + f54[type]->f180) * 0.5f;
+        position.x = (*(S_0014D360_Rec *)((char *)f40 + offset)).pos.x * D_002BF250->f578;
+        position.y = (*(S_0014D360_Rec *)((char *)f40 + offset)).pos.y * D_002BF250->f578 + bounds.y;
+        float z = (*(S_0014D360_Rec *)((char *)f40 + offset)).pos.z;
+        position.z = z * D_002BF250->f578;
+        z = 0.0f;
+        int result = D_002F07E8->v6(&position, &bounds, 0);
+        D_002F07E8->v7(&(*(S_0014D360_Rec *)((char *)f40 + offset)), result, &position, &bounds);
+        ++i;
+        offset += sizeof(S_0014D360_Rec);
+    } while (i < f558);
     }
     return 1;
 }

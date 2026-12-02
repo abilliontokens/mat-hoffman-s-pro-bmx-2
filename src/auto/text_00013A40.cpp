@@ -93,6 +93,7 @@ inline int Clamp2_00013A40(const char *s)
 }
 
 struct C_00013F50 {
+    C_00013F50() { f4=0;f8=0;fC=0;f0=0;f1c=0;f10=0;f20=0;f14=0;f24=0;f18=0; }
     int f0;
     int f4;
     int f8;
@@ -132,6 +133,7 @@ struct S_00014850_Vec4 {
     f32 y;
     f32 z;
     f32 w;
+
 };
 
 /* a vector that starts as (0, 0, 0, 1) */
@@ -225,6 +227,19 @@ extern int D_00275554, D_00275564, D_00275574, D_00275584, D_00275594, D_002755A
 extern S_00014850_Vec4 D_002A050C, D_002A04FC;
 int func_001EA426(const char*, const char*);
 struct State_14170 { void *vtbl; int kind; void *owner; S_00014850_Vec4 vec; int last; };
+struct SmallState_14170 {
+ void *vtbl; int kind; void *owner;
+ SmallState_14170(void *v, int k) { vtbl=v;kind=k;owner=0; }
+};
+struct StateVtable_14170 { void *vtbl; StateVtable_14170() { vtbl=&D_002755A4; } };
+struct LargeState_14170 : StateVtable_14170 {
+ int kind; void *owner; V4_00014850 vec; int last;
+ LargeState_14170() { kind=3;owner=0;(S_00014850_Vec4&)vec=D_002A04FC; }
+};
+struct ExtraState_14170 : SmallState_14170 {
+ int last;
+ ExtraState_14170() : SmallState_14170(&D_002755D4,8) {}
+};
 struct Machine_14170 {
  char pad[0x6c];
  Machine_14170 *func_001AC080();
@@ -239,38 +254,39 @@ struct C_14170 {
  char pad3c0[0xc]; float f3cc; char pad3d0[0x12]; unsigned char f3e2,f3e3;
  char pad3e4[0x20]; S_00014850_Vec4 f404;
  int f414,f418,f41c,f420,f424,f428; char f42c[0x104];
-    C_14170 *func_00014170(char*,unsigned char,int,int,char*,char*,float,int,int,int,S_00014850_Vec4*);
+ C_14170 *func_00014170(char*,unsigned char,int,int,char*,char*,float,int,int,int,S_00014850_Vec4*);
  void func_001C76B0(int,int,S_00014850_Vec4*,int,int,S_00014850_Vec4,S_00014850_Vec4);
  void func_001C6DA0(int,int);
 };
 static __forceinline State_14170 *Make_14170(unsigned size, void *vt, int kind) {
  State_14170 *s=(State_14170*)func_001E8A44(size);
- if(s) { s->vtbl=vt;s->kind=kind;s->owner=0; return s; }
- return 0;
+ if(s) { s->vtbl=vt;s->kind=kind;s->owner=0; }
+ return s;
 }
-extern f32 D_002A0508;
 
 void C_00013F50::func_00013A40(char *path)
 {
-    int n1, n2, n3, mode;
+    int n3;
+    int n1;
+    int n2;
+    int mode;
     char val[0x104];
     char name[0x104];
     char saved[0x104];
     S_00013A40_Ini *ini;
-    int i;
+    int i, n;
+
     f0++;
     if (f1c != 0 || f20 != 0 || f24 != 0) {
         return;
     }
     ini = new S_00013A40_Ini;
     if (ini->func_00169490(path, 0)) {
-        {
-        int slen = strlen(D_002A48F8);
-        int lim = 0x103;
-        int n = AsmMinI(lim, slen);
+        int length = strlen(D_002A48F8);
+        int limit = 0x103;
+        n = AsmMinI(limit, length);
         func_001E8920(saved, D_002A48F8, n);
         saved[n] = 0;
-        }
         ini->func_00169710(D_0027568C);
         ini->func_00168C20(D_00275680, 1, &mode);
         if (mode == 1) {
@@ -279,8 +295,8 @@ void C_00013F50::func_00013A40(char *path)
             func_001ADCC0(D_002A48F8, 0x104, D_00275678, D_002A5870, D_002A47F0);
         }
         ini->func_00168C20(D_00275668, 0, &n1);
-        ini->func_00168C20(D_00275658, 0, &n2);
-        ini->func_00168C20(D_00275644, 0, &n3);
+        ini->func_00168C20(D_00275658, 0, &n3);
+        ini->func_00168C20(D_00275644, 0, &n2);
         if (n1 > 0) {
             f1c = (int *)func_001E8A44(n1 * 4);
             for (i = 0; i < n1; i++) {
@@ -294,12 +310,12 @@ void C_00013F50::func_00013A40(char *path)
             }
             f4 = func_00011260(0, f10 - 1);
         }
-        if (n2 > 0) {
-            f20 = (int *)func_001E8A44(n2 * 4);
-            for (i = 0; i < n2; i++) {
+        if (n3 > 0) {
+            f20 = (int *)func_001E8A44(n3 * 4);
+            for (i = 0; i < n3; i++) {
                 func_001ADCC0(name, 0x104, D_00275620, i + 1);
                 ini->func_00168BE0(name, D_00275630, val, 0x104);
-                if (val[0] != 0 && f14 < n2) {
+                if (val[0] != 0 && f14 < n3) {
                     ((S_00013A40_Obj **)f20)[f14] = (S_00013A40_Obj *)new S_00013A40_ObjImpl(D_002A8490->f4->fb4, D_002B9120->f4c0, 1);
                     ((S_00013A40_Obj **)f20)[f14]->v4(val, 1, 1, 0, 0);
                     f14++;
@@ -307,12 +323,12 @@ void C_00013F50::func_00013A40(char *path)
             }
             f8 = func_00011260(0, f14 - 1);
         }
-        if (n3 > 0) {
-            f24 = (int *)func_001E8A44(n3 * 4);
-            for (i = 0; i < n3; i++) {
+        if (n2 > 0) {
+            f24 = (int *)func_001E8A44(n2 * 4);
+            for (i = 0; i < n2; i++) {
                 func_001ADCC0(name, 0x104, D_0027560C, i + 1);
                 ini->func_00168BE0(name, D_00275630, val, 0x104);
-                if (val[0] != 0 && f18 < n3) {
+                if (val[0] != 0 && f18 < n2) {
                     ((S_00013A40_Obj **)f24)[f18] = (S_00013A40_Obj *)new S_00013A40_ObjImpl(D_002A8490->f4->fb4, D_002B9120->f4c0, 1);
                     ((S_00013A40_Obj **)f24)[f18]->v4(val, 1, 1, 0, 0);
                     f18++;
@@ -321,12 +337,12 @@ void C_00013F50::func_00013A40(char *path)
             fC = func_00011260(0, f18 - 1);
         }
         {
-        int slen = strlen(saved);
-        int lim = 0x103;
-        int n = AsmMinI(lim, slen);
+            int length = strlen(saved);
+            int limit = 0x103;
+            n = AsmMinI(limit, length);
+        }
         func_001E8920(D_002A48F8, saved, n);
         D_002A48F8[n] = 0;
-        }
     }
     delete ini;
 }
@@ -427,15 +443,13 @@ void C_00014020::func_00014020()
 
 extern "C" char *strcpy(char*,const char*);
 #pragma intrinsic(strcpy)
-C_14170 *C_14170::func_00014170(char *volatile name,unsigned char flag,int mode,int a,char *path,char *type,float value,int b,int c,int d,S_00014850_Vec4 *vec)
+C_14170 *C_14170::func_00014170(char *name,unsigned char flag,int mode,int a,char *path,char *type,float value,int b,int c,int d,S_00014850_Vec4 *vec)
 {
+ this->f404=*vec; this->f3b8=c;this->f3e3=flag;
  char save0[0x104],save1[0x104];
- f404 = *vec;
- f3b8=c; f3e3=flag;
- { int slen=(int)strlen(D_002A5EA0); int lim=0x103; int len=AsmMinI(lim,slen);
- func_001E8920(save0,D_002A5EA0,len);save0[len]=0; }
- { int slen=(int)strlen(D_002A60B0); int lim=0x103; int len=AsmMinI(lim,slen);
- func_001E8920(save1,D_002A60B0,len);save1[len]=0; }
+ int n;
+ { int len=(int)strlen(D_002A5EA0); int limit=0x103; n=AsmMinI(limit,len); }func_001E8920(save0,D_002A5EA0,n);save0[n]=0;
+ { int len=(int)strlen(D_002A60B0); int limit=0x103; n=AsmMinI(limit,len); }func_001E8920(save1,D_002A60B0,n);save1[n]=0;
  if(mode==1) {
  func_001ADCC0(D_002A5EA0,0x104,D_00275678,D_002A5348,D_002A45E0);
  func_001ADCC0(D_002A60B0,0x104,D_00275678,D_002A5348,D_002A5FA8);
@@ -443,87 +457,60 @@ C_14170 *C_14170::func_00014170(char *volatile name,unsigned char flag,int mode,
  func_001ADCC0(D_002A5EA0,0x104,D_00275678,D_002A5870,D_002A45E0);
  func_001ADCC0(D_002A60B0,0x104,D_00275678,D_002A5870,D_002A5FA8);
  }
- func_001C76B0(a,d,vec,0,0,D_002A050C,D_002A050C);
- f3b4=b;f3b0=c;
- strcpy(f42c,name);
- f3cc=value+0.0f;
+ this->func_001C76B0(a,d,vec,0,0,D_002A050C,D_002A050C);
+ this->f3b4=b;this->f3b0=c;
+ strcpy(this->f42c,name);
+ this->f3cc=value+0.0f;
  Machine_14170 *machine=(Machine_14170*)func_001E8A44(0x6c);
- f384=machine?machine->func_001AC080():0;
- f388=Make_14170(0xc,&D_00275554,0);f388->owner=this;
- f38c=Make_14170(0xc,&D_00275564,5);f38c->owner=this;
- f390=Make_14170(0xc,&D_00275574,6);f390->owner=this;
- f398=Make_14170(0xc,&D_00275594,2);f398->owner=this;
- f394=Make_14170(0xc,&D_00275584,1);f394->owner=this;
- State_14170 *state;
- void *mem=func_001E8A44(0x20);
- if(mem) {
- state=(State_14170*)mem;
- S_00014850_Vec4 *v = &state->vec;
- state->vtbl=&D_002755A4;
- v->z=0;v->y=0;v->x=0;v->w=1;
- state->kind=3;state->owner=0;
- state->vec.x=D_002A04FC.x;state->vec.y=D_002A04FC.y;state->vec.z=D_002A04FC.z;state->vec.w=D_002A0508;
- } else {
- state=0;
- }
- f39c=state;f39c->owner=this;
- f3a0=Make_14170(0xc,&D_002755B4,4);f3a0->owner=this;
- f3a4=Make_14170(0xc,&D_002755C4,7);f3a4->owner=this;
- f3a8=Make_14170(0x10,&D_002755D4,8);f3a8->owner=this;
- f384->func_001AC0A0(f388,f42c);
- f414=0;f418=1;f41c=2;f420=3;f424=4;f428=5;
- if(f3e2==2) {
- *(int*)(fc0+0x54)=0;*(int*)(fc0+0xac)=0;*(int*)(fc0+0x104)=0;
- *(int*)(fc0+0x15c)=0;*(int*)(fc0+0x1b4)=0;*(int*)(fc0+0x20c)=0;
+ this->f384=machine?machine->func_001AC080():0;
+ this->f388=(State_14170*)new SmallState_14170(&D_00275554,0);this->f388->owner=this;
+ this->f38c=(State_14170*)new SmallState_14170(&D_00275564,5);this->f38c->owner=this;
+ this->f390=(State_14170*)new SmallState_14170(&D_00275574,6);this->f390->owner=this;
+ this->f398=(State_14170*)new SmallState_14170(&D_00275594,2);this->f398->owner=this;
+ this->f394=(State_14170*)new SmallState_14170(&D_00275584,1);this->f394->owner=this;
+ State_14170 *state=(State_14170*)new LargeState_14170;
+ this->f39c=state;this->f39c->owner=this;
+ this->f3a0=(State_14170*)new SmallState_14170(&D_002755B4,4);this->f3a0->owner=this;
+ this->f3a4=(State_14170*)new SmallState_14170(&D_002755C4,7);this->f3a4->owner=this;
+ this->f3a8=(State_14170*)new ExtraState_14170;this->f3a8->owner=this;
+ this->f384->func_001AC0A0(this->f388,this->f42c);
+ this->f414=0;this->f418=1;this->f41c=2;this->f420=3;this->f424=4;this->f428=5;
+ if(this->f3e2==2) {
+ *(int*)(this->fc0+0x54)=0;*(int*)(this->fc0+0xac)=0;*(int*)(this->fc0+0x104)=0;
+ *(int*)(this->fc0+0x15c)=0;*(int*)(this->fc0+0x1b4)=0;*(int*)(this->fc0+0x20c)=0;
  }
  if(D_002A8490->f4) {
- if(func_001EA426(type,D_002756AC)==0) f3e2=1;
- else f3e2=func_001EA426(type,D_002756A0)==0?2:0;
+ if(func_001EA426(type,D_002756AC)==0) this->f3e2=1;
+ else this->f3e2=func_001EA426(type,D_002756A0)==0?2:0;
  if(!D_002AF44C) {
- C_00013F50 *shared=(C_00013F50*)func_001E8A44(0x28);
- if(shared) {
- shared->f4=0;shared->f8=0;shared->fC=0;shared->f0=0;shared->f1c=0;shared->f10=0;shared->f20=0;shared->f14=0;shared->f24=0;shared->f18=0;
- } else {
- shared=0;
- }
- D_002AF44C=(S_00014020_Shared*)shared;
+ D_002AF44C=(S_00014020_Shared*)new C_00013F50;
  }
  ((C_00013F50*)D_002AF44C)->func_00013A40(path);
  }
  S_00014850_Player *player=D_002A8490->f2a4;
- if(player && !player->f1c8) f3bc=0;
- f384->func_0008AB90(f388);f3bc=0;func_001C6DA0(f414,1);
- { int slen=(int)strlen(save0); int lim=0x103; int len=AsmMinI(lim,slen);
- func_001E8920(D_002A5EA0,save0,len);D_002A5EA0[len]=0; }
- { int slen=(int)strlen(save1); int lim=0x103; int len=AsmMinI(lim,slen);
- func_001E8920(D_002A60B0,save1,len);D_002A60B0[len]=0; }
+ if(player && !player->f1c8) this->f3bc=0;
+ this->f384->func_0008AB90(this->f388);this->f3bc=0;this->func_001C6DA0(this->f414,1);
+ { int len=(int)strlen(save0); int limit=0x103; n=AsmMinI(limit,len); }func_001E8920(D_002A5EA0,save0,n);D_002A5EA0[n]=0;
+ { int len=(int)strlen(save1); int limit=0x103; n=AsmMinI(limit,len); }func_001E8920(D_002A60B0,save1,n);D_002A60B0[n]=0;
  return this;
+}
+static __forceinline int Collision_00014850(C_00014020 *self, S_00014850_Vec4 to, S_00014850_Vec4 from, S_00014850_Vec4 *zero) {
+ from.y+=2.0f; to.y+=2.0f;
+ return self->func_00012730(&from,&to,zero,1,0);
 }
 void C_00014020::func_00014850(int arg)
 {
-    S_00014850_State *st = f384->f24;
-    if ((st == 0 || st->f4 != 7) && arg == 1) {
-        int next = f3B0 + 1;
-        S_00014850_Player *p;
-        if (next >= D_002B9120->f588[f3B4]->count) {
-            next = 0;
-        }
-        V4_00014850 zero;
-        S_00014850_Vec4 from;
-        S_00014850_Vec4 to;
-        to = D_002B9120->f588[f3B4]->entries[next];
-        to.y += 2.0f;
-        from = f3E4;
-        from.y += 2.0f;
-        if (func_00012730(&from, &to, &zero, 1, 0) == 0) {
-            f3DC = 0;
-            f3E0 = 1;
-            p = D_002A8490->f2a4;
-            if (p != 0 && p->f1c8 == 0) {
-                f3BC = 1;
-            }
-            f384->func_0008AB90(f394);
-        }
-    }
+ S_00014850_State *st=f384->f24;
+ if((st==0 || st->f4!=7) && arg==1) {
+ int next=f3B0+1;
+ if(next>=D_002B9120->f588[f3B4]->count) next=0;
+ V4_00014850 zero;
+ if(Collision_00014850(this,D_002B9120->f588[f3B4]->entries[next],f3E4,&zero)==0) {
+ f3DC=0; f3E0=1;
+ S_00014850_Player *p=D_002A8490->f2a4;
+ if(p && p->f1c8==0) f3BC=1;
+ f384->func_0008AB90(f394);
+ }
+ }
 }
 

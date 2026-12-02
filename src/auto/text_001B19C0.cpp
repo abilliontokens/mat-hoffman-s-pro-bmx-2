@@ -318,6 +318,9 @@ struct C_001B1C30 {
     int f178;
     int f17C;
     int f180;
+    void setAlpha(int v) { f178 = 1; f168 = (float)v; }
+    void setScaleX(float v) { f17C = 1; f16C = v; }
+    void setScaleY(float v) { f180 = 1; f170 = v; }
     int func_001B1C30(float dt);
 };
 
@@ -327,7 +330,7 @@ extern float D_002779FC;
 extern char D_0028C860[];
 extern "C" int func_001ADCC0(char *buf, int size, const char *fmt, ...);
 
-static __forceinline void Round_001B1C30(volatile int * volatile out, const float &f) { *out = _mm_cvtss_si32(*(__m128 *)&f); }
+static __forceinline void Round_001B1C30(int *out, float f) { AsmFloatToIntRound(f, out); }
 extern "C" int func_001E8858();
 
 void C_001B19C0::func_001B19C0(float a1, float a2, float a3)
@@ -449,145 +452,163 @@ void C_001B1C10::func_001B1C10(int param_1)
 
 int C_001B1C30::func_001B1C30(float dt)
 {
-    int rect[4];
-    char buf[0x100];
-    int x;
+  int rect[4];
+  char buf[0x100];
+  int x;
+  this->f174 = 0;
+  this->f178 = 0;
+  this->f17C = 0;
+  this->f180 = 0;
+  if (this->f80 != 0)
+  {
+    this->f80->func_0012B210(rect);
+  }
+  else
+  {
+    rect[0] = 0;
+    rect[1] = 0;
+    rect[2] = 0x280;
+    rect[3] = 0x1c0;
+  }
+  float sx = D_00277A00 / ((float) (rect[2] - rect[0]));
+  float sy = D_002779FC / ((float) (rect[3] - rect[1]));
+  if (sx != this->fB8)
+  {
+    this->fB8 = sx;
+  }
+  if (sy != this->fBC)
+  {
+    this->fBC = sy;
+  }
+  if (this->f64 != 0)
+  {
+    if (this->f78 >= D_00275544)
+    {
+      this->f78 -= dt;
+      this->f6C -= dt;
+    }
+    else
+      if (this->f7C == 0)
+    {
+      this->f64 = 0;
+      this->f7C = 0;
+      this->f78 = -1.0f;
+      this->fC0 = 0;
+      goto timerDone;
+    }
+    else
+    {
+      this->f6C -= dt;
+    }
+    if ((this->f6C <= D_00275544) && (this->f70 > D_00275544))
+    {
+      this->f74 = this->f74 == 0;
+      this->f6C = this->f70;
+    }
+  }
+  else
+  {
+    this->fC0 = 0;
+  }
+  timerDone:
+  x = this->f4C;
 
-    f174 = 0;
-    f178 = 0;
-    f17C = 0;
-    f180 = 0;
-    if (f80 != 0) {
-        f80->func_0012B210(rect);
-    } else {
-        rect[0] = 0;
-        rect[1] = 0;
-        rect[2] = 0x280;
-        rect[3] = 0x1c0;
+  if ((x != this->f2C) || (this->f50 != this->f30))
+  {
+    this->f4C = (int) (((float) x) / this->fB8);
+    this->f50 = (int) (((float) this->f50) / this->fBC);
+    if ((this->f60 != D_00275544) && (!(this->f5C >= this->f60)))
+    {
+      int dy = this->f50 - this->f40;
+      float fy = (float) dy;
+      int dx = this->f4C - this->f3C;
+      float r = this->f5C / this->f60;
+      {
+          float newX = (float)dx * r;
+          AsmFloatToIntRound(newX, &this->f2C);
+      }
+      float newY = r * fy;
+      AsmFloatToIntRound(newY, &this->f30);
+      this->f2C += this->f3C;
+      this->f30 = this->f30 + this->f40;
+      this->f5C += dt;
     }
-    float sx = D_00277A00 / (float)(rect[2] - rect[0]);
-    float sy = D_002779FC / (float)(rect[3] - rect[1]);
-    if (sx != fB8) {
-        fB8 = sx;
+    else
+    {
+      *((C_001B19C0_Vec *) (&this->f2C)) = *((C_001B19C0_Vec *) (&this->f4C));
     }
-    if (sy != fBC) {
-        fBC = sy;
+  }
+  if (this->f88 != this->f24->s4C)
+  {
+    if (this->f90 >= this->f94)
+    {
+      setAlpha(this->f88);
+ } else { this->f8C = ((int) (((float) (this->f88 - this->f84)) * (this->f90 / this->f94))) + this->f84; setAlpha(this->f8C); this->f90 += dt; } } if (this->f24->getF34() != this->f9C) { if (this->fA0 >= this->fA4) { setScaleX(this->f9C);
     }
-    if (f64 != 0) {
-        if (f78 >= D_00275544) {
-            f78 -= dt;
-            f6C -= dt;
-        } else if (f7C == 0) {
-            f64 = 0;
-            f7C = 0;
-            f78 = -1.0f;
-            fC0 = 0;
-            goto timerDone;
-        } else {
-            f6C -= dt;
-        }
-        if (f6C <= D_00275544 && f70 > D_00275544) {
-            f74 = (f74 == 0);
-            f6C = f70;
-        }
-    } else {
-        fC0 = 0;
+    else
+    {
+      setScaleX(((this->f9C - this->f98) * (this->fA0 / this->fA4)) + this->f98);
+      this->fA0 += dt;
     }
-timerDone:
-    x = f4C;
-    if (x != f2C || f50 != f30) {
-        f4C = (int)((float)x / fB8);
-        f50 = (int)((float)f50 / fBC);
-        if (f60 != D_00275544 && !(f5C >= f60)) {
-            int dy = f50 - f40;
-            float fy = (float)dy;
-            int dx = f4C - f3C;
-            float r = f5C / f60;
-            AsmFloatToIntRound((float)dx * r, &f2C);
-            AsmFloatToIntRound(r * fy, &f30);
-            f2C += f3C;
-            f30 = f30 + f40;
-            f5C += dt;
-        } else {
-            *(C_001B19C0_Vec *)&f2C = *(C_001B19C0_Vec *)&f4C;
-        }
+  }
+  if (this->f24->getF38() != this->fA8)
+  {
+    if (this->fB0 >= this->fB4)
+    {
+      setScaleY(this->fA8);
     }
-    if (f88 != f24->s4C) {
-        int v;
-        if (f90 >= f94) {
-            v = f88;
-            f178 = 1;
-            f168 = (float)v;
-        } else {
-            f8C = (int)((float)(f88 - f84) * (f90 / f94)) + f84;
-            v = f8C;
-            f178 = 1;
-            f168 = (float)v;
-        }
-        f90 += dt;
+    else
+    {
+      setScaleY(((this->fB0 / this->fB4) * (this->fA8 - this->fAC)) + this->fAC);
+      this->fB0 += dt;
     }
-    if (f24->getF34() != f9C) {
-        float v = f9C;
-        if (fA0 >= fA4) {
-            f17C = 1;
-            f16C = v;
-        } else {
-            float w = (v - f98) * (fA0 / fA4) + f98;
-            f17C = 1;
-            f16C = w;
-        }
-        fA0 += dt;
+  }
+  if ((this->fD4 != 0) && (this->fD8 < this->fDC))
+  {
+    int step;
+    AsmFloatToIntRound(dt * this->fE0, &step);
+    this->fD8 += step;
+    if (this->fD8 > this->fDC)
+    {
+      this->fD8 = this->fDC;
+      this->fD4 = 0;
     }
-    if (f24->getF38() != fA8) {
-        if (fB0 >= fB4) {
-            float v = fA8;
-            f180 = 1;
-            f170 = v;
-        } else {
-            float v = fA8;
-            float w = (fB0 / fB4) * (v - fAC) + fAC;
-            f180 = 1;
-            f170 = w;
-        }
-        fB0 += dt;
-    }
-    if (fD4 != 0 && fD8 < fDC) {
-        int step;
-        AsmFloatToIntRound(dt * fE0, &step);
-        fD8 += step;
-        if (fD8 > fDC) {
-            fD8 = fDC;
-            fD4 = 0;
-        }
-        func_001ADCC0(buf, 0x100, D_0028C860, fE4, fD8, f124);
-        f24->func_0005E840(buf);
-    }
-    if (fC4 >= D_00275544) {
-        fC4 -= dt;
-        return 1;
-    }
-    if (*(int *)&fC4 == (int)0xbf800000) {
-        return 1;
-    }
-    fC4 = -1.0f;
-    f88 = fC8;
-    if (f88 > 0xff) {
-        f88 = 0xff;
-    } else if (f88 < 0) {
-        f88 = 0;
-    }
-    f84 = f24->s4C;
-    f90 = 0;
-    f9C = fCC;
-    if (f9C < D_00275544) {
-        f9C = 0;
-    }
-    f98 = f24->getF34();
-    fA0 = 0;
-    fA8 = fD0;
-    fAC = f24->getF38();
-    fB0 = 0;
+    func_001ADCC0(buf, 0x100, D_0028C860, this->fE4, this->fD8, this->f124);
+    this->f24->func_0005E840(buf);
+  }
+  if (this->fC4 >= D_00275544)
+  {
+    this->fC4 -= dt;
     return 1;
+  }
+  if ((*((int *) (&this->fC4))) == ((int) 0xbf800000))
+  {
+    return 1;
+  }
+  this->fC4 = -1.0f;
+  this->f88 = this->fC8;
+  if (this->f88 > 0xff)
+  {
+    this->f88 = 0xff;
+  }
+  else
+    if (this->f88 < 0)
+  {
+    this->f88 = 0;
+  }
+  this->f84 = this->f24->s4C;
+  this->f90 = 0;
+  this->f9C = this->fCC;
+  if (this->f9C < D_00275544)
+  {
+    this->f9C = 0;
+  }
+  this->f98 = this->f24->getF34();
+  this->fA0 = 0;
+  this->fA8 = this->fD0;
+  this->fAC = this->f24->getF38();
+  this->fB0 = 0;
+  return 1;
 }
 
 void C_001B2270::func_001B2270(undefined4 param_1)

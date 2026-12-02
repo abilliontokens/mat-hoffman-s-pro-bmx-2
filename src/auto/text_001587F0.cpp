@@ -1,6 +1,7 @@
 /* 8 functions from 0x001587F0 to 0x001596C0, found by Ghidra. */
 #include "common.h"
 #include <xmmintrin.h>
+#include "asm_helpers.h"
 extern float D_002874A0, D_00287490, D_00287480;
 
 struct S_Inner { char pad[0x538]; int f538; int f53c; int f540; int f544; };
@@ -29,8 +30,8 @@ extern int D_00287520;
 struct Vec4_587F0 {
     float x, y, z, w;
     Vec4_587F0() {}
-    Vec4_587F0(float ax, float ay, float az) { x = ax; y = ay; w = 1.0f; z = az; }
-    Vec4_587F0 operator*(float s) const { return Vec4_587F0(x * s, y * s, z * s); }
+    Vec4_587F0(double ax, float ay, float az) { x = ax; y = ay; z = az; w = 1.0f; }
+    Vec4_587F0 operator*(double s) const { return Vec4_587F0(x * s, y * s, z * s); }
     Vec4_587F0 operator+(const Vec4_587F0 &o) const { return Vec4_587F0(x + o.x, y + o.y, z + o.z); }
     Vec4_587F0 operator-(const Vec4_587F0 &o) const { return Vec4_587F0(x - o.x, y - o.y, z - o.z); }
 };
@@ -203,9 +204,11 @@ void C_001587F0::func_001587F0(int a0, Vec4_587F0 pos, Vec4_587F0 dir)
     unk44 = a0;
     unk24->v30();
     unk24->func_0011CA60(unk5c);
+    Vec4_587F0 v;
     float y = func_001E8833() * D_002754B0;
     float x = func_001E8833() * D_002754B0;
-    Vec4_587F0 v(x, y, func_001E8833() * D_002754B0);
+    double z = func_001E8833() * D_002754B0;
+    v.x = x; v.y = y; v.z = z; v.w = 1.0f;
     func_001584A0(&v, &v);
     unk48 = 0.05f;
     unk28->v30();
@@ -275,18 +278,8 @@ void C_00158C10::func_00158C10(int a, int b)
     func_001D3F50();
 }
 
-void func_00159480(float *out, const float *in)
-{
-    __m128 v = _mm_loadu_ps(in);
-    __m128 q = _mm_mul_ps(v, v);
-    __m128 s = _mm_add_ss(_mm_movehl_ps(q, q), q);
-    s = _mm_add_ss(s, _mm_shuffle_ps(q, q, 0xe1));
-    s = _mm_add_ss(s, _mm_and_ps(_mm_cmplt_ss(s, _mm_load_ss(&D_002874A0)), _mm_load_ss(&D_002874A0)));
-    __m128 r = _mm_rsqrt_ss(s);
-    __m128 t = _mm_mul_ss(_mm_mul_ss(s, r), r);
-    r = _mm_mul_ss(r, _mm_sub_ss(_mm_load_ss(&D_00287490), t));
-    r = _mm_shuffle_ps(r, r, 0);
-    _mm_storeu_ps(out, _mm_mul_ps(r, v));
+void func_00159480(float *out, const float *in) {
+    AsmVec3Normalize(out, in);
 }
 
 C_001594F0 *C_001594F0::func_001594F0(void)

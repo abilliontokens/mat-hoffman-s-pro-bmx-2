@@ -46,6 +46,11 @@ static __forceinline float tokf_00168CB0(char *s, const char *delim)
     return (float)func_001E9649(func_001E95A4(s, delim));
 }
 
+static __forceinline int toki_00168E70(char *s, const char *delim)
+{
+    return func_001E91F4(func_001E95A4(s, delim));
+}
+
 extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
 #pragma intrinsic(memcpy)
 char *func_001E8920(char *dst, const char *src, int n);
@@ -149,6 +154,14 @@ struct C_00168280 {
     int func_00168CB0(const char *name, const float *def, float *out);
     int func_00168D70(const char *name, float *out, int count);
     int func_00168E70(const char *name, const int *def, int *out);
+    __forceinline int GetStringDef(const char *name, const char *src, char *dst, int d)
+    {
+        if (func_00168550(name, dst, d) != 0) {
+            return 1;
+        }
+        strcpy(dst, src);
+        return 0;
+    }
 };
 
 
@@ -357,46 +370,31 @@ int C_00168280::func_00168550(const char *name, char *dst, int size)
     char *t;
     char *e;
     char *s;
-    char *p;
-    char c;
-    char *k2;
     int lo;
     int hi;
     int mid;
     int n;
     int i;
     int count;
-    int delta;
     char **list;
 
     if (f4 != 0) {
         if (f1c != 0) {
             if (f1c == 1) {
-                p = (char *)name;
-                delta = key - p;
-                do {
-                    c = *p;
-                    p[delta] = c;
-                    p++;
-                } while (c);
+                strcpy(key, name);
                 func_000347F0(key);
                 t = f4c0;
                 if (strcmp(key, t) != 0) {
                     return 0;
                 }
-                s = t + *(int *)(t + 0x23);
+                s = *(int *)(t + 0x23) + t;
                 n = clamp_168550(s, size);
-                goto copy;
+                memcpy(dst, s, n);
+                dst[n] = 0;
+                return 1;
             }
-            p = (char *)name;
-            delta = key - p;
-            do {
-                c = *p;
-                p[delta] = c;
-                p++;
-            } while (c);
-            k2 = key;
-            func_000347F0(k2);
+            strcpy(key, name);
+            func_000347F0(key);
             lo = 0;
             hi = f1c - 1;
             mid = hi >> 1;
@@ -409,7 +407,9 @@ int C_00168280::func_00168550(const char *name, char *dst, int size)
                 if (cmp == 0) {
                     s = t + *(int *)(e + 0x23);
                     n = clamp_168550(s, size);
-                    goto copy;
+                    memcpy(dst, s, n);
+                    dst[n] = 0;
+                    return 1;
                 }
                 if (cmp < 0) {
                     hi = mid;
@@ -422,7 +422,9 @@ int C_00168280::func_00168550(const char *name, char *dst, int size)
             if (strcmp(key, e) == 0) {
                 s = t + *(int *)(e + 0x23);
                 n = clamp_168550(s, size);
-                goto copy;
+                memcpy(dst, s, n);
+                dst[n] = 0;
+                return 1;
             }
             e = t + hi * 0x2b;
             if (strcmp(key, e) != 0) {
@@ -430,7 +432,6 @@ int C_00168280::func_00168550(const char *name, char *dst, int size)
             }
             s = t + *(int *)(e + 0x23);
             n = clamp_168550(s, size);
-copy:
             memcpy(dst, s, n);
             dst[n] = 0;
             return 1;
@@ -519,18 +520,16 @@ int C_00168280::func_00168CB0(const char *name, const float *def, float *out)
 {
     char buf[0x184];
 
-    if (func_00168550(name, buf, 0x80) == 0) {
-        strcpy(buf, D_00275630);
-        out[0] = def[0];
-        out[1] = def[1];
-        out[2] = def[2];
-        return 0;
-    } else {
+    if (GetStringDef(name, D_00275630, buf, 0x80) != 0) {
         out[0] = (float)func_001E9649(func_001E95A4(buf, D_002869B8));
         out[1] = (float)func_001E9649(func_001E95A4(0, D_002869B8));
         out[2] = (float)func_001E9649(func_001E95A4(0, D_002869B4));
         return 1;
     }
+    out[0] = def[0];
+    out[1] = def[1];
+    out[2] = def[2];
+    return 0;
 }
 
 int C_00168280::func_00168D70(const char *name, float *out, int count)
@@ -563,17 +562,16 @@ int C_00168280::func_00168E70(const char *name, const int *def, int *out)
 {
     char buf[0x184];
 
-    if (func_00168550(name, buf, 0x80) == 0) {
-        strcpy(buf, D_00275630);
-        out[0] = def[0];
-        out[2] = def[2];
-        out[1] = def[1];
-        out[3] = def[3];
-        return 0;
+    if (GetStringDef(name, D_00275630, buf, 0x80) != 0) {
+        out[0] = func_001E91F4(func_001E95A4(buf, D_002869B8));
+        out[2] = func_001E91F4(func_001E95A4(0, D_002869B8));
+        out[1] = func_001E91F4(func_001E95A4(0, D_002869B8));
+        out[3] = func_001E91F4(func_001E95A4(0, D_002869B4));
+        return 1;
     }
-    out[0] = func_001E91F4(func_001E95A4(buf, D_002869B8));
-    out[2] = func_001E91F4(func_001E95A4(0, D_002869B8));
-    out[1] = func_001E91F4(func_001E95A4(0, D_002869B8));
-    out[3] = func_001E91F4(func_001E95A4(0, D_002869B4));
-    return 1;
+    out[0] = def[0];
+    out[2] = def[2];
+    out[1] = def[1];
+    out[3] = def[3];
+    return 0;
 }

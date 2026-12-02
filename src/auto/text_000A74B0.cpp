@@ -256,6 +256,14 @@ struct S_A7FE0_Sub {
     char name[0x10c];
     S_A7FE0_Rec **f1ac;
 };
+static __forceinline float Distance_A7FE0(const float *a, const float *b)
+{
+    float dx = a[0] - b[0];
+    float dy = a[1] - b[1];
+    float dz = a[2] - b[2];
+    return AsmSqrtF(dz * dz + dy * dy + dx * dx);
+}
+
 struct S_A7FE0_Ent {
     char pad0[0x28];
     S_A7FE0_Sub *f28;
@@ -312,6 +320,14 @@ struct Hook_000A79E0 {
     void func_000216F0(char *a, int b, Obj_000A79E0 *c);
 };
 extern "C" int func_001EA426(const char *a, const char *b);
+struct S_A7FE0_Vec3 {
+    float x, y, z;
+};
+static __forceinline float distance_A7FE0(const S_A7FE0_Vec3 &a, const S_A7FE0_Vec3 &b)
+{
+    float x = a.x - b.x, y = a.y - b.y, z = a.z - b.z;
+    return sqrtf(z * z + y * y + x * x);
+}
 struct Pt_000A79E0 {
     void func_001577A0(Obj_000A79E0 *o, int f);
     void func_00133140(Obj_000A79E0 *o, int f);
@@ -580,23 +596,23 @@ int Coll_000A79E0::func_000A79E0(Game_000A79E0 *g)
 
 int Parse_000A7C30::func_000A7C30(const char *s)
 {
-  if (!func_001EA426(s, D_0027C1D8)) return 0xc;
-  if (!func_001EA426(s, D_0027C1CC)) return 0xf;
-  if (!func_001EA426(s, D_0027C1BC)) return 0x1b;
-  if (!func_001EA426(s, D_0027C1B0)) return 0x10;
-  if (!func_001EA426(s, D_0027C1A4)) return 0x11;
-  if (!func_001EA426(s, D_0027C194)) return 0x12;
-  if (!func_001EA426(s, D_0027C18C)) return 0xd;
-  if (!func_001EA426(s, D_0027C184)) return 0xe;
-  if (!func_001EA426(s, D_0027C178)) return 0x15;
-  if (!func_001EA426(s, D_0027C170)) return 0x18;
-  if (!func_001EA426(s, D_0027C16C)) return 0x13;
-  if (!func_001EA426(s, D_0027C160)) return 0x14;
-  if (!func_001EA426(s, D_0027C154)) return 0x16;
-  if (!func_001EA426(s, D_0027C148)) return 0x17;
-  if (!func_001EA426(s, D_0027C140)) return 0x19;
-  if (!func_001EA426(s, D_0027B190)) return 0x1a;
-  if (!func_001EA426(s, D_0027C134)) return 0x1c;
+  if (!func_001EA426(s, D_0027C1D8)) return 12;
+  if (!func_001EA426(s, D_0027C1CC)) return 15;
+  if (!func_001EA426(s, D_0027C1BC)) return 27;
+  if (!func_001EA426(s, D_0027C1B0)) return 16;
+  if (!func_001EA426(s, D_0027C1A4)) return 17;
+  if (!func_001EA426(s, D_0027C194)) return 18;
+  if (!func_001EA426(s, D_0027C18C)) return 13;
+  if (!func_001EA426(s, D_0027C184)) return 14;
+  if (!func_001EA426(s, D_0027C178)) return 21;
+  if (!func_001EA426(s, D_0027C170)) return 24;
+  if (!func_001EA426(s, D_0027C16C)) return 19;
+  if (!func_001EA426(s, D_0027C160)) return 20;
+  if (!func_001EA426(s, D_0027C154)) return 22;
+  if (!func_001EA426(s, D_0027C148)) return 23;
+  if (!func_001EA426(s, D_0027C140)) return 25;
+  if (!func_001EA426(s, D_0027B190)) return 26;
+  if (!func_001EA426(s, D_0027C134)) return 28;
   return func_001B6710(s);
 }
 
@@ -612,11 +628,7 @@ void func_000A7FE0(int a0, S_A7FE0_Obj *obj, S_A7FE0_Req *req, int enabled)
                 if (func_001EA426(req->name, D_002B7E18->f60[i]->f28->name) == 0) {
                     for (j = 0; j < D_002B7E18->f60[i]->f28->f58; j++) {
                         if (func_001EA426(req->name2, D_002B7E18->f60[i]->f28->f1ac[j]->name) == 0) {
-                            S_A7FE0_Ent *e = D_002B7E18->f60[i];
-                            float dx = e->x - obj->x;
-                            float dy = e->y - obj->y;
-                            float dz = e->z - obj->z;
-                            float dist = AsmSqrtF(dz * dz + dy * dy + dx * dx);
+                            float dist = Distance_A7FE0(&D_002B7E18->f60[i]->x, &obj->x);
                             if (dist <= obj->radius) {
                                 D_002B7E18->f60[i]->func_000219E0(j);
                             }
@@ -659,11 +671,9 @@ void func_000A7FE0(int a0, S_A7FE0_Obj *obj, S_A7FE0_Req *req, int enabled)
     }
 }
 
-void func_000A82C0(int a, int b, int c, int d)
-{
-    if (d != 0 && D_002A8490->f2A4->f1C8 == 0) {
-        func_00052630(c + 0x10C);
-    }
+void func_000A82C0(int a, int b, int c, int d) {
+    if (d && D_002A8490->f2A4->f1C8 == 0)
+        func_00052630((int)((char *)c + 0x10C));
 }
 
 GrindTrigger_000A8360 *GrindTrigger_000A8360::func_000A8360(void)

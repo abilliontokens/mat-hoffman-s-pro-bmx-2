@@ -7,7 +7,11 @@
 struct Vec4_A9ED0 {
     float x,y,z,w;
     Vec4_A9ED0() { x=y=z=0.0f;w=1.0f; }
+    Vec4_A9ED0(float a,float b,float c,float d) : x(a),y(b),z(c),w(d) {}
+    Vec4_A9ED0 operator-(const Vec4_A9ED0 &b) const { return Vec4_A9ED0(x-b.x,y-b.y,z-b.z,1.0f); }
+    Vec4_A9ED0 operator*(double s) const { return Vec4_A9ED0(s*x,s*y,s*z,1.0f); }
 };
+struct CameraVectors_A9ED0 { Vec4_A9ED0 q, P; };
 struct Item_A9ED0 {
     char pad[0x174];
     Item_A9ED0 *f174;
@@ -17,7 +21,7 @@ struct Item_A9ED0 {
     void func_00199110(int,float *,float *,int,int,int);
     void func_001983A0();
     void func_00198390();
-    void func_00182530(float);
+    float func_00182530(float);
     void func_0019AC50();
 };
 struct Sub_A9ED0 {
@@ -63,77 +67,80 @@ static __forceinline void cross_A9ED0(Vec4_A9ED0 * volatile out,const Vec4_A9ED0
     _mm_storeu_ps(&out->x,_mm_shuffle_ps(c,c,0xc9));
 }
 
+#pragma intrinsic(acos)
 void BMXCameraFacingObjects::func_000A9ED0()
 {
-    BMXCameraFacingObjects * volatile self=this;
-    Vec4_A9ED0 P,c2,axis,v2,rot,pos,c3,q;
+    Vec4_A9ED0 q,c2,axis,v2,rot,pos,c3,P;
     Vec4_A9ED0 cam=*(Vec4_A9ED0*)(*(char**)((char*)D_002EFDB8+4)+0x170);
     Vec4_A9ED0 B;
     float len;
-    for(int i=0;i<self->f24;i++) {
-        Sub_A9ED0 *sub=self->f28[i];
-        if(!sub->f15C) continue;
-        for(int j=0;j<sub->f104;j++) {
-            Item_A9ED0 *obj=sub->f15C[j];
-            if(!obj)continue;
+    int i,j;
+    for(i=0;i<this->f24;i++) {
+        Sub_A9ED0 **sub=&this->f28[i];
+        if(this->f28[i]->f15C) {
+        for(j=0;j<this->f28[i]->f104;j++) {
+            Item_A9ED0 *obj=this->f28[i]->f15C[j];
+            if(obj) {
             if(obj->f174) obj->f174->func_00199A70(0,&pos.x);
             else obj->func_00197E70(&pos.x);
-            Vec4_A9ED0 delta;
-            delta.x=pos.x-cam.x;delta.y=pos.y-cam.y;delta.z=pos.z-cam.z;delta.w=1.0f;
+            Vec4_A9ED0 delta=pos-cam;
             P=delta;
-            float sq=delta.z*delta.z+delta.y*delta.y+delta.x*delta.x;
+            float sq=P.x*P.x+P.y*P.y+P.z*P.z;
             len=AsmSqrtF(sq);
-            if(self->f28[i]->f10C) {
+            if(this->f28[i]->f10C) {
                 AsmVec3Normalize(&P.x,&P.x);
-                q=self->f28[i]->f11C;
-                if(q.x==D_002A2734 && q.y==D_002A2738 && q.z==D_002A273C) {
-                    rot=P;
-                } else {
-                    self->f28[i]->f15C[j]->func_001994C0(0,&axis.x,&v2.x);
+                q=this->f28[i]->f11C;
+                if(q.x!=D_002A2734 || q.y!=D_002A2738 || q.z!=D_002A273C) {
+                    this->f28[i]->f15C[j]->func_001994C0(0,&axis.x,&v2.x);
                     double d=q.y*axis.y+q.x*axis.x+q.z*axis.z;
                     B=axis;
-                    Vec4_A9ED0 projected;
-                    projected.x=axis.x-q.x*d;projected.y=axis.y-q.y*d;projected.z=axis.z-q.z*d;projected.w=1.0f;
-                    axis=projected;
+                    axis=axis-q*d;
                     AsmVec3Normalize(&axis.x,&axis.x);
                     double d2=q.y*P.y+q.x*P.x+q.z*P.z;
-                    Vec4_A9ED0 projected2;
-                    projected2.x=P.x-q.x*d2;projected2.y=P.y-q.y*d2;projected2.z=P.z-q.z*d2;projected2.w=1.0f;
-                    P=projected2;
+                    P=P-q*d2;
                     AsmVec3Normalize(&P.x,&P.x);
-                    float dot=axis.x*P.x+axis.y*P.y+axis.z*P.z;
+                    float dotZ=axis.z*P.z;
+                    float dotXY=axis.y*P.y+axis.x*P.x;
                     AsmVec3Cross(&q.x,&axis.x,&P.x);
                     AsmVec3Normalize(&q.x,&q.x);
-                    func_00158390((float)acos(dot),B,q,&rot);
+                    func_00158390((float)acos(dotXY+dotZ),q,B,&rot);
                     AsmVec3Normalize(&rot.x,&rot.x);
+                } else {
+                    rot=P;
                 }
                 AsmVec3Cross(&c3.x,&rot.x,&D_002A2754.x);
                 AsmVec3Normalize(&c3.x,&c3.x);
                 AsmVec3Cross(&c2.x,&c3.x,&rot.x);
                 AsmVec3Normalize(&c2.x,&c2.x);
-                self->f28[i]->f15C[j]->func_00199110(0,&rot.x,&c2.x,0,1,0);
+                this->f28[i]->f15C[j]->func_00199110(0,&rot.x,&c2.x,0,1,0);
             }
-            int i0=(int)self->f28[i]->f110;
-            int i1=(int)self->f28[i]->f114;
-            int i2=(int)self->f28[i]->f118;
+            int i0=(int)this->f28[i]->f110;
+            int i1=(int)this->f28[i]->f114;
+            int i2=(int)this->f28[i]->f118;
             float t0=(float)i0;
             if(t0>D_00275544) {
-                if(len>t0) {
-                    self->f28[i]->f15C[j]->func_001983A0();
-                    if(i0+i2>len)self->f28[i]->f15C[j]->func_00182530((len-t0)/i2);
-                    else self->f28[i]->f15C[j]->func_00182530(1.0f);
-                } else self->f28[i]->f15C[j]->func_00198390();
+                if(len<t0) {
+                    this->f28[i]->f15C[j]->func_00198390();
+                } else {
+                    this->f28[i]->f15C[j]->func_001983A0();
+                    if(i0+i2>len)this->f28[i]->f15C[j]->func_00182530((len-t0)/i2);
+                    else this->f28[i]->f15C[j]->func_00182530(1.0f);
+                }
             }
             float t1=(float)i1;
             if(t1>D_00275544) {
-                if(len<t1) {
-                    self->f28[i]->f15C[j]->func_001983A0();
-                    if(i1-i2<len)self->f28[i]->f15C[j]->func_00182530((t1-len)/i2);
-                    else self->f28[i]->f15C[j]->func_00182530(1.0f);
-                } else self->f28[i]->f15C[j]->func_00198390();
+                if(len>t1) {
+                    this->f28[i]->f15C[j]->func_00198390();
+                } else {
+                    this->f28[i]->f15C[j]->func_001983A0();
+                    if(i1-i2<len)this->f28[i]->f15C[j]->func_00182530((t1-len)/i2);
+                    else this->f28[i]->f15C[j]->func_00182530(1.0f);
+                }
             }
-            self->f28[i]->f15C[j]->func_0019AC50();
+            this->f28[i]->f15C[j]->func_0019AC50();
+            }
         }
     }
-    self->func_001578D0();
+    }
+    this->func_001578D0();
 }

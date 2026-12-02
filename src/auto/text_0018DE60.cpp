@@ -212,82 +212,100 @@ struct C_0018E7D0 {
     int func_0018E7D0(int kind, C_0018E7D0_Rec *buf, int *out);
 };
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma optimize("a", on)
 void C_0018E0E0::func_0018DE60(int a, C_0018DE60_Arg *arg, int idx, int kind, const char *name, int type)
 {
-    C_0018E0E0 *volatile self = this;
-    unsigned int out;
-    C_0018DA90_Result res;
     int r;
     int i;
     char *s;
 
-    (*(C_0018DE60_Arg *volatile *)&arg)->f20[*(volatile int *)&idx].idx = *(volatile int *)&idx;
-    (*(C_0018DE60_Arg *volatile *)&arg)->f20[*(volatile int *)&idx].kind = kind;
-    (*(C_0018DE60_Arg *volatile *)&arg)->f20[*(volatile int *)&idx].type = type;
+    arg->f20[idx].idx = idx;
+    arg->f20[idx].kind = kind;
+    arg->f20[idx].type = type;
     int len = strlen(name);
     int max = 0x3f;
     int n = AsmMinI(max, len);
-    func_001E8920((*(C_0018DE60_Arg *volatile *)&arg)->f20[*(volatile int *)&idx].name, name, n);
-    (*(C_0018DE60_Arg *volatile *)&arg)->f20[*(volatile int *)&idx].name[n] = 0;
-    if (name[0] == '$')
+    func_001E8920(arg->f20[idx].name, name, n);
+    arg->f20[idx].name[n] = 0;
+    const char *valueName = *(const char *volatile *)&name;
+    if (valueName[0] == '$')
         return;
+    int valueKind = *(volatile int *)&kind;
     if ((char)type == 1
-        && (kind == 13 || kind == 14 || kind == 10 || kind == 11 || kind == 12
-            || kind == 2 || kind == 19 || kind == 20 || kind == 21)) {
-        r = self->func_0018D900(a);
+        && (valueKind == 13 || valueKind == 14 || valueKind == 10 || valueKind == 11 || valueKind == 12
+            || valueKind == 2 || valueKind == 19 || valueKind == 20 || valueKind == 21)) {
+        int id = a;
+        C_0018E0E0 *self = this;
+        r = self->func_0018D900(id);
         if (r != -1) {
-            out = 0;
-            res = self->func_0018DA90(1, r, name, &out);
+            unsigned int out = 0;
+            C_0018DA90_Result res = self->func_0018DA90(1, r, valueName, &out);
+            int offset = idx * sizeof(C_0018DE60_Entry);
             if (res.f40 != -1)
-                (*(C_0018DE60_Arg *volatile *)&arg)->f20[*(volatile int *)&idx].f44 = res.f40;
+                ((C_0018DE60_Entry *)(offset + (char *)arg->f20))->f44 = res.f40;
             else
-                (*(C_0018DE60_Arg *volatile *)&arg)->f20[*(volatile int *)&idx].f44 = -1;
+                ((C_0018DE60_Entry *)(offset + (char *)arg->f20))->f44 = -1;
+            valueName = *(const char *volatile *)&name;
+            valueKind = *(volatile int *)&kind;
         }
     }
-    if (kind == 15) {
-        for (i = 0; (s = D_002A96A4[i]) != 0; i++) {
-            if (strcmp(name, s) == 0) {
-                (*(C_0018DE60_Arg *volatile *)&arg)->f20[*(volatile int *)&idx].f44 = i + 1;
+    if (valueKind == 15) {
+        s = D_002A96A4[0];
+        i = 1;
+        while (s != 0) {
+            if (strcmp(valueName, s) == 0) {
+                arg->f20[idx].f44 = i;
                 return;
             }
+            s = D_002A96A4[i++];
         }
-    } else if (kind == 3) {
-        r = self->func_0018D900(a);
+    } else if (valueKind == 3) {
+        int id = a;
+        C_0018E0E0 *self = this;
+        _ReadWriteBarrier();
+        r = self->func_0018D900(id);
         if (r == -1)
             return;
-        r = self->func_0018DA00(r, name);
+        r = self->func_0018DA00(r, valueName);
         if (r == -1)
-            (*(C_0018DE60_Arg *volatile *)&arg)->f20[*(volatile int *)&idx].f44 = -1;
+            arg->f20[idx].f44 = -1;
         else
-            (*(C_0018DE60_Arg *volatile *)&arg)->f20[*(volatile int *)&idx].f44 = r;
-    } else if (kind == 16 || kind == 17 || kind == 18) {
-        (*(C_0018DE60_Arg *volatile *)&arg)->f20[*(volatile int *)&idx].f44 = func_001E91F4(name);
+            goto storeResult;
+    } else if (valueKind == 16 || valueKind == 17 || valueKind == 18) {
+        r = func_001E91F4(valueName);
+storeResult:
+        arg->f20[idx].f44 = r;
     }
 }
-
+#pragma optimize("", on)
 void C_0018E0E0::func_0018E0E0(C_0018E0E0_Arg *arg, int idx)
 {
-    int i;
-    unsigned int x;
-    C_0018DA90_Result r;
-
-    i = 0;
-    while (i < arg->f24) {
-        if (arg->f20[i].type == 2) {
-            int kind = arg->f20[i].kind;
-            char c = arg->f20[i].name[0];
-            const char *name = arg->f20[i].name;
-            if (c != '$'
-                && (kind == 13 || kind == 14 || kind == 10 || kind == 11 || kind == 12
-                    || kind == 2 || kind == 19 || kind == 20 || kind == 21)) {
-                r = func_0018DA90(2, idx, name, &x);
-                if (r.f40 != -1) {
-                    arg->f20[i].f44 = r.f40;
-                }
-            }
+  int i;
+  C_0018DA90_Result r;
+  unsigned int unused;
+  int new_var;
+  for (i = 0; i < arg->f24; i++)
+  {
+    C_0018E0E0_Entry *e = &arg->f20[i];
+    if ((&arg->f20[i])->type == 2)
+    {
+      int kind = (&arg->f20[i])->kind;
+      char c = (&arg->f20[i])->name[0];
+      const char *name = e->name;
+      new_var = i;
+      if ((c != '$') && (((((((((kind == 13) || (kind == 14)) || (kind == 10)) || (kind == 11)) || (kind == 12)) || (kind == 2)) || (kind == 19)) || (kind == 20)) || (kind == 21)))
+      {
+        unused = 0;
+        r = func_0018DA90(2, idx, name, &unused);
+        if (r.f40 != -1)
+        {
+          arg->f20[new_var].f44 = r.f40;
         }
-        i++;
+      }
     }
+  }
+
 }
 
 void *C_0018E1D0::func_0018E1D0()
@@ -318,61 +336,55 @@ void *C_0018E1D0::func_0018E1D0()
     return r;
 }
 
-void C_0018E250::func_0018E250(const char * volatile name, unsigned int flags)
+void C_0018E250::func_0018E250(const char *name, unsigned int flags)
 {
-    const char *s = name;
-    C_0018E250 * volatile self;
     int len;
-    int lim;
-    int k;
-    unsigned int f;
+    int cap;
+    int min;
     int v;
 
-    self = this;
-    len = strlen(s);
-    lim = 0x17;
-    k = AsmMinI(lim, len);
-    func_001E8920((void *)self, name, k);
-    ((volatile char *)self)[k] = 0;
-    self->f18 = *(volatile unsigned int *)&flags;
-    f = *(volatile unsigned int *)&flags;
-
-    switch ((f >> 8) & 0xff) {
+    len = strlen(name);
+    cap = 0x17;
+    min = AsmMinI(cap, len);
+    func_001E8920(f0, name, min);
+    f0[min] = 0;
+    f18 = flags;
+    switch ((flags >> 8) & 0xff) {
     case 1:
         v = D_002EFE08->f12C;
-        self->f1C = v;
+        f1C = v;
         break;
     case 2:
         v = D_002EFE08->f130;
-        self->f1C = v;
+        f1C = v;
         break;
     case 3:
         v = D_002EFE08->f134;
-        self->f1C = v;
+        f1C = v;
         break;
     case 6:
         v = D_002EFE08->f140;
-        self->f1C = v;
+        f1C = v;
         break;
     case 7:
         v = D_002EFE08->f144;
-        self->f1C = v;
+        f1C = v;
         break;
     case 8:
         v = D_002EFE08->f148;
-        self->f1C = v;
+        f1C = v;
         break;
     case 4:
         v = D_002EFE08->f138;
-        self->f1C = v;
+        f1C = v;
         break;
     case 5:
         v = D_002EFE08->f13C;
-        self->f1C = v;
+        f1C = v;
         break;
     case 9:
-        self->f150.func_00191510(name, f);
-        self->f1C = self->f150.f1C;
+        f150.func_00191510(name, flags);
+        f1C = f150.f1C;
         break;
     }
 }
@@ -509,61 +521,62 @@ int C_0018E1D0::func_0018E740(C_0018E740_Out *out, const char *name)
 
 int C_0018E7D0::func_0018E7D0(int kind, C_0018E7D0_Rec *buf, int *out)
 {
-    C_0018E7D0_Rec rec;
-    char tmp[0x100];
-    char *tok;
-    char *name;
-    int idx;
-    int val;
-    int n;
-    int cap;
-    unsigned int unused;
-
-    rec = *buf;
-    cap = 0xff;
-    n = AsmMinI(cap, StrLen_0018E3E0(rec.name));
-    func_001E8920(tmp, rec.name, n);
-    tmp[n] = 0;
-    tok = func_001E95A4(tmp, D_0028A9F4);
-    idx = func_0018D970(tok);
-    if (idx == -1) {
-        return 0;
-    }
-    val = named[idx].rec.f40;
-    name = func_001E95A4(0, D_0027CEF0);
-    switch (kind) {
-    case 0:
-        rec = func_0018DA90(1, val, name, &unused);
-        if (rec.f40 == -1) {
-            rec = func_0018DA90(2, idx, name, &unused);
-            if (rec.f40 == -1) {
-                return 0;
-            }
-        }
-        cap = 0x3f;
-        n = AsmMinI(cap, StrLen_0018E3E0(name));
-        func_001E8920(rec.name, name, n);
-        break;
-    case 1:
-        n = func_0018DA00(val, name);
-        if (n == -1) {
-            return 0;
-        }
-        rec.f40 = n;
-        cap = 0x3f;
-        n = AsmMinI(cap, StrLen_0018E3E0(name));
-        func_001E8920(rec.name, name, n);
-        break;
-    case 2:
-        cap = 0x3f;
-        n = AsmMinI(cap, StrLen_0018E3E0(name));
-        func_001E8920(rec.name, name, n);
-        break;
-    }
-    rec.name[n] = 0;
-    *out = idx;
-    *buf = rec;
-    return 1;
+ C_0018E7D0_Rec rec = *buf;
+ char tmp[0x100];
+ int len = strlen(rec.name);
+ int cap = 0xff;
+ int n = AsmMinI(cap, len);
+ func_001E8920(tmp, rec.name, n);
+ tmp[n] = 0;
+ char *tok = func_001E95A4(tmp, D_0028A9F4);
+ C_0018E7D0 *self = this;
+ int idx = self->func_0018D970(tok);
+ if(idx != -1) {
+ int val = self->named[idx].rec.f40;
+ char *name = func_001E95A4(0, D_0027CEF0);
+ switch(kind) {
+ case 2: {
+  int len = strlen(name); int cap = 0x3f;
+  int n = AsmMinI(cap, len);
+  func_001E8920(rec.name,name,n);
+  rec.name[n]=0;
+  break;
+ }
+ case 1: {
+  int id = func_0018DA00(val,name);
+  if(id == -1) goto fail;
+  rec.f40=id;
+  int len = strlen(name); int cap = 0x3f;
+  int n = AsmMinI(cap, len);
+  func_001E8920(rec.name,name,n);
+  rec.name[n]=0;
+  break;
+ }
+ case 0: {
+  unsigned int unused;
+  rec = func_0018DA90(1,val,name,&unused);
+  if(rec.f40 != -1) {
+   int len = strlen(name); int cap = 0x3f;
+   int n=AsmMinI(cap,len);
+   func_001E8920(rec.name,name,n);
+   rec.name[n]=0;
+  } else {
+   rec=func_0018DA90(2,idx,name,&unused);
+   if(rec.f40 == -1) goto fail;
+   int len = strlen(name); int cap = 0x3f;
+   int n=AsmMinI(cap,len);
+   func_001E8920(rec.name,name,n);
+   rec.name[n]=0;
+  }
+  break;
+ }
+ }
+ *out=idx;
+ *buf=rec;
+ return 1;
+ }
+fail:
+ return 0;
 }
 
 void C_0018EA50::func_0018EA50(int a, int b)

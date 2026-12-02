@@ -1,6 +1,7 @@
 /* 8 functions from 0x000377E0 to 0x00038760, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+#include <string.h>
 extern int D_00276DDC;
 extern float D_00275460, D_00275AE8, D_00275548, D_00275F64;
 extern char D_002A5870[], D_00276C34[];
@@ -26,6 +27,7 @@ struct S_000380B0_Widget {
 struct V4_382D0 {
     f32 x, y, z, w;
     void init() { x = y = z = 0.0f; w = 1.0f; }
+    bool operator!=(const V4_382D0 &v) const { return x != v.x || y != v.y || z != v.z; }
 };
 struct S_000382D0_Item {
     char pad0[0x44];
@@ -92,12 +94,15 @@ struct V4_378D0 {
     V4_378D0() { x = y = z = 0.0f; w = 1.0f; }
     void init() { x = y = z = 0.0f; w = 1.0f; }
     void init2() { w = 1.0f; x = y = z = 0.0f; }
+    V4_378D0 *initRet() { init(); return this; }
+    void initI() { u32 *p = (u32 *)this; p[2] = 0; p[1] = 0; p[0] = 0; p[3] = 0x3f800000; }
+    void init2I() { u32 *p = (u32 *)this; p[3] = 0x3f800000; p[2] = 0; p[1] = 0; p[0] = 0; }
     void identity();
 };
 inline void *operator new[](unsigned int, V4_378D0 *p) { return p; }
 extern float D_002A14D4, D_002A14D8, D_002A14DC, D_002A14E0;
 inline void V4_378D0::identity() { x = D_002A14D4; y = D_002A14D8; z = D_002A14DC; w = D_002A14E0; }
-extern int D_00276CA4;
+extern const float D_00276CA4;
 struct Arr_378D0 {
     int count; void *data; int grow; int cap; unsigned char owned : 1;
     void init() { data = 0; count = 0; grow = 0; cap = 0; owned = 0; }
@@ -107,6 +112,7 @@ struct C_378D0_Sub {
     void *vtbl; int pad4[8];
     int f24, f28, f2C, f30, f34, f38, f3C, f40;
     void func_00157600(int a);
+    C_378D0_Sub() { func_00157600(1); vtbl = &D_00276CE4; f24 = 0; f2C = 0; f28 = 0; f30 = 0; f34 = 0; f3C = 0; f40 = 0; }
 };
 struct C_000378D0 {
     void *vtbl;
@@ -128,7 +134,7 @@ struct C_000378D0 {
     int f544, f548, f54C, f550, f554, f558, f55C, f560, f564, f568, f56C, f570, f574, f578, f57C, f580, f584, f588, f58C, f590, f594, f598, f59C;
     Arr_378D0 arr[4];
     V4_378D0 v5F0[50];
-    int f910, f914, f918, f91C, f920, f924;
+    int f910, f914; float f918; int f91C, f920, f924;
     V4_378D0 v928, v938;
     int f948;
     void func_00030F90(int a);
@@ -183,15 +189,15 @@ void *C_000378A0::func_000378A0(int flags)
 
 C_000378D0 *C_000378D0::func_000378D0(int a)
 {
-    int i;
+    V4_378D0 *v;
+    unsigned int i;
     func_00030F90(a);
     vtbl = &D_00276DDC;
     v294[0].init(); v294[1].init(); v294[2].init();
     for (i = 0; i < 9; i++) v4AC[i].init();
     arr[0].init(); arr[1].init(); arr[2].init(); arr[3].init();
-    V4_378D0 *v = v5F0;
-    i = 50;
-    while (i--) { v->init(); v++; }
+    v = v5F0;
+    for (i = 50; i != 0; i--) { v->init(); v++; }
     v928.init2();
     v938.init2();
     f284 = 0;
@@ -221,14 +227,13 @@ C_000378D0 *C_000378D0::func_000378D0(int a)
     f4A8 = 0;
     v4AC[0].identity(); v4AC[1].identity(); v4AC[2].identity();
     v4AC[3].identity(); v4AC[4].identity(); v4AC[5].identity();
-    v4AC[6].identity(); v4AC[7].identity(); v4AC[8].identity();
+    v4AC[6].identity(); v4AC[7].identity(); v4AC[8].x = D_002A14D4;
+    v4AC[8].y = D_002A14D8;
+    v4AC[8].z = D_002A14DC;
+    int lastW = *(int *)&D_002A14E0;
+    *(int *)&v4AC[8].w = lastW;
     f53C = 0;
-    C_378D0_Sub *p = (C_378D0_Sub *)func_001E8A44(0x44);
-    if (p) {
-        p->func_00157600(1);
-        p->vtbl = &D_00276CE4;
-        p->f24 = 0; p->f2C = 0; p->f28 = 0; p->f30 = 0; p->f34 = 0; p->f3C = 0; p->f40 = 0;
-    } else p = 0;
+    C_378D0_Sub *p = new C_378D0_Sub;
     f540 = p;
     f544 = 0; f548 = 0; f54C = 0; f550 = 0; f554 = 0; f558 = 0; f55C = 0;
     f560 = 0; f564 = 0; f568 = 0; f56C = 0; f570 = 0; f574 = 0;
@@ -240,14 +245,16 @@ C_000378D0 *C_000378D0::func_000378D0(int a)
     arr[1].alloc(300);
     arr[2].alloc(50);
     arr[3].alloc(50);
+    float defaultValue = *(float *)&D_00276CA4;
     f910 = 0; f920 = 0; f924 = 0;
-    f918 = D_00276CA4;
+    *(float *)&f918 = defaultValue;
     f91C = 0; f914 = 0;
     v928.identity();
     v938.identity();
     f948 = 0;
     return this;
 }
+
 
 void BmxEventEditor::func_000380B0()
 {
@@ -284,75 +291,56 @@ void BmxEventEditor::func_000380B0()
     func_00033220();
 }
 
+#pragma optimize("a", on)
 void BmxEventEditor::func_000382D0(int mode)
 {
     V4_382D0 a, b, c, d;
-    int idx;
-    float t1, t2, t3;
-
-    a.init();
-    b.init();
-    c.init();
-    d.init();
-
+    a.init(); b.init(); c.init(); d.init();
     a = *(V4_382D0 *)((char *)f564->f10 + 0x24);
     d = v4BC;
     b = v4CC;
     c = v4DC;
-
-    idx = *(int *)((char *)f64->f5A4 + f47C * 0x48 + 0x44) + f480;
-
+    int index = f64->f5A4[f47C].f44 + f480;
     switch (mode) {
-    case 0:
-        d = *(V4_382D0 *)((char *)((f64->f5A8 > 0 && f64->f5AC != 0 && idx < f64->f5A8)
-                                   ? f64->f5AC[idx] : 0) + 0x348);
+    case 0: {
+        int p;
+        if (f64->f5A8 > 0 && f64->f5AC && index < f64->f5A8)
+            p = f64->f5AC[index];
+        else p = 0;
+        d = *(V4_382D0 *)(p + 0x348);
         b.x = 1.0f; b.y = 0.0f; b.z = 0.0f;
         c.x = 0.0f; c.y = 1.0f; c.z = 0.0f;
         break;
-    case 1:
-        if (d.z > D_00275460) {
-            d.z = d.z - D_00275460;
-        }
-        break;
-    case 2:
-        if (d.z < D_00275AE8) {
-            d.z = D_00275460 + d.z;
-        }
-        break;
-    case 3:
-        if (d.y < D_00275AE8) {
-            d.y = D_00275548 + d.y;
-        }
-        break;
-    case 4:
-        if (d.y > D_00275548) {
-            d.y = d.y - D_00275548;
-        }
-        break;
     }
-
-    if (v4BC.x != d.x || v4BC.y != d.y || v4BC.z != d.z) {
-        t1 = (d.x > D_00275460 ? d.x - D_00275548 : d.x - D_00275460) * D_00275F64 + D_00275460;
-        t2 = (d.y - D_00275548) * D_00275F64 + D_00275460;
-        t3 = (d.z > D_00275460 ? d.z - D_00275548 : d.z - D_00275460) * D_00275F64 + D_00275460;
-        f564->f8->func_0019A0A0(t1, t2, t3);
+    case 1: if (d.z > 1.0f) d.z -= 1.0f; break;
+    case 2: if (d.z < 20.0f) d.z += 1.0f; break;
+    case 3: if (d.y < 20.0f) d.y += 5.0f; break;
+    case 4: if (d.y > 5.0f) d.y -= 5.0f; break;
     }
-    a.y = a.y - d.y;
-    f564->f8->func_00199600(a);
-    if (mode == 0) {
-        f564->f8->func_00198F50(&b, &c, 0, 1, 0);
+    if (v4BC != d) {
+        float scale[3];
+        scale[0] = 1.0f + ((d.x > 1.0f ? d.x - 5.0f : d.x - 1.0f) * 0.2f);
+        scale[1] = 1.0f + (d.y - 5.0f) * 0.2f;
+        scale[2] = 1.0f + ((d.z > 1.0f ? d.z - 5.0f : d.z - 1.0f) * 0.2f);
+        f564->f8->func_0019A0A0(scale[0], scale[1], scale[2]);
+        V4_382D0 v = a;
+        v.y = a.y - d.y;
+        f564->f8->func_00199600(v);
+        if (mode == 0) {
+            f564->f8->func_00198F50(&b, &c, 0, 1, 0);
+        }
         f564->f8->func_0019AC50();
     }
     f564->f10->func_001BB950(&a, &d, &b, &c, 0);
     if (mode == 0) {
         f564->f8->func_00198F50(&b, &c, 0, 1, 0);
         f564->f8->func_0019AC50();
-        f564->f8->func_0019AC50();
     }
-    if (v4BC.x != d.x || v4BC.y != d.y || v4BC.z != d.z) {
+    f564->f8->func_0019AC50();
+    if (v4BC != d)
         f53C->func_001A4100(3, 1, 0);
-    }
     v4BC = d;
     v4CC = b;
     v4DC = c;
 }
+#pragma optimize("a", off)

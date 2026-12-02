@@ -121,7 +121,7 @@ struct Spr_87760 {
     void func_001D5810(void *a, unsigned x, unsigned y, int z);
     inline void SetF28(unsigned v) { if (f28 != v) { f28 = v; f58 |= 1; } }
     inline void SetF34(unsigned v) { if (f34 != v) { f34 = v; f58 |= 1; } }
-    inline void SetQuad() { unsigned char f = f58 | 4; f3C = 1.0f; f40 = 0.0f; f44 = 0.0f; f48 = 1.0f; f58 = f; }
+    inline void SetQuad() { *(unsigned *)&f48 = 0x3f800000; *(unsigned *)&f3C = 0x3f800000; unsigned char f = f58 | 4; *(unsigned *)&f40 = 0; *(unsigned *)&f44 = 0; f58 = f; }
 };
 
 struct Txt_87760 {
@@ -186,30 +186,15 @@ struct C_000874E0 {
 
 void C_000874E0::func_000874E0(void)
 {
-    int *r;
-    MidObj_874E0 *a;
-    MidObj_874E0 *b;
-    ClampObj_874E0 *o;
-
-    if (D_002A8490->f10 != f44) {
-        func_001578D0();
-        return;
-    }
-    r = D_002A8490->p2EC->func_0018C160((int)&D_00278690);
-    a = r != 0 ? (MidObj_874E0 *)*r : 0;
-    r = D_002A8490->p2EC->func_0018C160((int)&D_0027958C);
-    b = r != 0 ? (MidObj_874E0 *)*r : 0;
-    if (a != 0) {
-        o = a->func_0018C070();
-        if (D_00275AEC > o->f10) *(int *)&o->f10 = 0x41200000;
-        if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14 = 0x41200000;
-    }
-    if (b != 0) {
-        o = b->func_0018C070();
-        if (D_00275AEC > o->f10) *(int *)&o->f10 = 0x41200000;
-        if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14 = 0x41200000;
-    }
-    func_001578D0();
+ ClampObj_874E0 *o; MidObj_874E0 *b; MidObj_874E0 *a; int *r;
+ if (D_002A8490->f10 != f44) { func_001578D0(); return; }
+ r=D_002A8490->p2EC->func_0018C160((int)&D_00278690);
+ a=r ? (MidObj_874E0*)*r : 0;
+ r=D_002A8490->p2EC->func_0018C160((int)&D_0027958C);
+ b=r ? (MidObj_874E0*)*r : 0;
+ if(a) { o=a->func_0018C070(); if(10.0f>o->f10) *(int*)&o->f10=0x41200000; if(10.0f<o->f14 || o->f14>o->f10) *(int*)&o->f14=0x41200000; }
+ if(b) { o=b->func_0018C070(); if(10.0f>o->f10) *(int*)&o->f10=0x41200000; if(10.0f<o->f14 || o->f14>o->f10) *(int*)&o->f14=0x41200000; }
+ func_001578D0();
 }
 
 extern "C" void _ReadWriteBarrier(void);
@@ -252,12 +237,12 @@ void C_000876B0::func_00087700(void) {
     ((C_00157660 *)this)->func_00157660();
 }
 
+#pragma optimize("", on)
 C_00087760 *C_00087760::func_00087760(int a, Owner_87760 *b, int c)
 {
     int font = 0;
     int font2 = 0;
     int *p;
-    Spr_87760 *s;
     Txt_87760 *t;
     Menu_87760 *m;
 
@@ -268,6 +253,7 @@ C_00087760 *C_00087760::func_00087760(int a, Owner_87760 *b, int c)
     D_002A60B8 = D_0027866C;
     D_002A60BC = D_00278670;
     D_002A60C0 = D_00278674;
+    { Spr_87760 *s;
     s = (Spr_87760 *)func_001E8A44(0x64);
     f2C = s ? s->func_001D5760() : 0;
     s = (Spr_87760 *)func_001E8A44(0x64);
@@ -276,26 +262,25 @@ C_00087760 *C_00087760::func_00087760(int a, Owner_87760 *b, int c)
         f2C->func_001D5810(D_002786B0, 0x43d60000, 0x423c0000, 0);
         f2C->SetF28(0x42c00000);
         f30->func_001D5810(D_002786B0, 0x44030000, 0x423c0000, 0);
-        f30->SetF28(0x42c00000);
+        s=f30; if(s->f28 != 0x42c00000) { s->f58 |= 1; s->f28=0x42c00000; }
     } else if (D_002A8490->f2E0->f8 == 2) {
         f2C->func_001D5810(D_002786B0, 0x43888000, 0x423c0000, 0);
         f2C->SetF28(0x42400000);
         f30->func_001D5810(D_002786B0, 0x43a08000, 0x423c0000, 0);
-        f30->SetF28(0x42400000);
+        s=f30; if(s->f28 != 0x42400000) { s->f58 |= 1; s->f28=0x42400000; }
     } else if (D_002A8490->f2E0->f8 == 1) {
         f2C->func_001D5810(D_002786B0, 0x44030000, 0x43600000, 0);
         f2C->SetF28(0x42400000);
         f30->func_001D5810(D_002786B0, 0x440f0000, 0x43600000, 0);
-        f30->SetF28(0x42400000);
+        s=f30; if(s->f28 != 0x42400000) { s->f58 |= 1; s->f28=0x42400000; }
+    } else {
+        goto sprites_done;
     }
-    s = f30;
-    s->f48 = 0x3f800000;
-    s->f3C = 0x3f800000;
-    s->f58 |= 4;
-    s->f40 = 0;
-    s->f44 = 0;
+    { Spr_87760 *q=f30; q->f48=1.0f; q->f3C=1.0f; unsigned char flags=q->f58|4; for(int i=0;i<2;++i) (&q->f40)[i]=0.0f; q->f58=flags; }
+sprites_done:
     f2C->SetF34(0x40c00000);
     f30->SetF34(0x40c00000);
+    }
 
     if (D_002A8490->f2E0->f8 == 0) {
         char *names[2];
@@ -316,22 +301,23 @@ C_00087760 *C_00087760::func_00087760(int a, Owner_87760 *b, int c)
         t = (Txt_87760 *)func_001E8A44(0x60);
         f24 = t ? t->func_001D5E90() : 0;
         f24->func_001D5FA0(font, D_00278690, 4, 0);
-        f24->SetColor(0xffcccccc);
+        { Txt_87760 *text=f24; unsigned color=text->f48; if(color!=0xffcccccc) { unsigned char flags=text->f4e|8; color&=0xffcccccc; color|=0xcccccc; text->f4e=flags; text->f48=color; } }
         f24->func_0005E840(D_002A8490->f2E8->f4->fA10);
         t = (Txt_87760 *)func_001E8A44(0x60);
         f28 = t ? t->func_001D5E90() : 0;
         f28->func_001D5FA0(font2, D_0027958C, 6, 0);
+        f28->SetColor(0xffbfa35a);
     } else {
         t = (Txt_87760 *)func_001E8A44(0x60);
         f24 = t ? t->func_001D5E90() : 0;
         f24->func_001D5FA0(font, D_002786A0, 4, 0);
-        f24->SetColor(0xffcccccc);
+        { Txt_87760 *text=f24; unsigned color=text->f48; if(color!=0xffcccccc) { unsigned char flags=text->f4e|8; color&=0xffcccccc; color|=0xcccccc; text->f4e=flags; text->f48=color; } }
         f24->func_0005E840(D_002A8490->f2E8->f4->fA10);
         t = (Txt_87760 *)func_001E8A44(0x60);
         f28 = t ? t->func_001D5E90() : 0;
         f28->func_001D5FA0(font, D_002786A0, 6, 0);
+        f28->SetColor(0xffbfa35a);
     }
-    f28->SetColor(0xffbfa35a);
     if (D_002A8490->f2E0->f8 == 0) {
         f24->SetPos(0x4415c000, 0x41d00000);
         f28->SetPos(0x4415c000, 0x424c0000);
@@ -354,4 +340,3 @@ C_00087760 *C_00087760::func_00087760(int a, Owner_87760 *b, int c)
     f40->v4(D_00279810, 1, 1, 0, 0);
     return this;
 }
-

@@ -29,14 +29,19 @@ struct C_00129A10 {
     int func_00129A10(S_00129A10_Arg *a);
 };
 int func_001225C0(void *a, void *b, void *c, void *d, void *e, void *f);
+int func_001225C0(void *a, void *b, void *c, float d, float e, void *f);
 void func_000264C0(void *a);
 void func_0011AC30(void *a, void *b);
 void func_0011ACC0(void *a, void *b, void *c);
 int func_00120FF0(void *a, void *b, void *c, void *d, void *e);
+static __forceinline int TestBox_129A10(C_00129A10 *self, void *center, void *extent, void *matrix)
+{
+    return func_00120FF0(self->fF0, self->f100, center, extent, matrix);
+}
 void *func_000110E0(void *a, void *b, void *c);
 void *func_0001C5E0(void *a, float b, void *c);
 void *func_00011110(void *a, void *b, void *c);
-struct M264C0 { void func_000264C0(void *a); };
+struct __declspec(align(16)) M264C0 { float m[16]; void func_000264C0(void *a); };
 struct M11AC30 { void func_0011AC30(void *a, void *b); };
 struct M11ACC0 { void func_0011ACC0(void *a, void *b, void *c); };
 struct M1225C0 { void func_001225C0(void *a, void *b, void *c, void *d, void *e, void *f); };
@@ -44,7 +49,6 @@ struct M120FF0 { void func_00120FF0(void *a, void *b, void *c, void *d, void *e)
 struct M110E0 { void func_000110E0(void *a, void *b, void *c); };
 struct M11110 { void func_00011110(void *a, void *b, void *c); };
 struct MC5E0 { void func_001C5E0(float a, void *b); };
-struct V4_129A10 { float x, y, z, w; };
 
 extern int D_00283F64;
 void func_001E891B(void *p);
@@ -206,8 +210,18 @@ extern int D_002A3E3C, D_002A3E40, D_002A3E44, D_002A3E48;
 
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+#include "string.h"
 
 struct V4_12A3F0 { float x, y, z, w; };
+static __forceinline V4_12A3F0 Scale_129A10(const V4_12A3F0 &a, float s)
+{
+    V4_12A3F0 r;
+    r.w = 1.0f;
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
 
 static __forceinline void Set4_12A3F0(V4_12A3F0 *v)
 {
@@ -276,83 +290,69 @@ void BoxCollisionObject::func_001299C0(Vec4 *p1, Vec4 *p2)
 
 int C_00129A10::func_00129A10(S_00129A10_Arg *a)
 {
-    __declspec(align(16)) float v1[4], v2[4];
-
-    v1[0] = 0.0f; v1[1] = 0.0f; v1[2] = 0.0f; v1[3] = 1.0f;
-    v2[0] = 0.0f; v2[1] = 0.0f; v2[2] = 0.0f; v2[3] = 1.0f;
+    __declspec(align(16)) V4_12A3F0 v1, v2;
+    M264C0 m;
+    __declspec(align(16)) V4_12A3F0 sum, diff, halfSum, halfDiff;
+    void *center, *extent;
+    v1.x = v1.y = v1.z = 0.0f; v1.w = 1.0f;
+    v2.x = v2.y = v2.z = 0.0f; v2.w = 1.0f;
     switch (a->f50) {
     case 5: {
-        float t[4];
-        float f10c = a->f10C;
-        t[3] = 1.0f;
-        t[0] = f10c * a->fA8;
-        t[1] = f10c * a->fAC;
-        t[2] = f10c * a->fB0;
-        func_00030AC0(t, &t[1], (char *)a + 0xc0);
-        {
-            float s = a->f100 * a->f100;
-            return func_001225C0(fF0, f100, &t[3], (void *)*(int *)&a->f100, (void *)*(int *)&s, fB0);
-        }
+        __declspec(align(16)) V4_12A3F0 t = Scale_129A10(*(V4_12A3F0 *)&a->fA8, a->f10C);
+        func_00030AC0((void *)&t, &t, (char *)a + 0xc0);
+        float square = a->f100 * a->f100;
+        return func_001225C0(fF0, f100, &t, *(void **)&a->f100, *(void **)&square, fB0);
     }
-    case 6: {
-        float m[4], n[4], r[4];
-        ((M264C0 *)m)->func_000264C0(fB0);
-        func_0011AC30(m, m);
-        func_0011ACC0(n, (char *)a + 0xb0, n);
-        return func_001225C0(fF0, f100, r, (char *)a + 0xf0, (char *)a + 0x100, n);
-    }
+    case 6:
+        m.func_000264C0(fB0);
+        func_0011AC30(&m, &m);
+        func_0011ACC0(&m, (char *)a + 0xb0, &m);
+        extent = (char *)a + 0x100; center = (char *)a + 0xf0;
+        break;
     case 3: {
-        float s = a->fE8 * a->fE8;
-        return func_001225C0(fF0, f100, v2, (char *)a + 0xd8, (void *)*(int *)&a->fE8, (void *)*(int *)&s);
+        float square = a->fE8 * a->fE8;
+        return func_001225C0(fF0, f100, (char *)a + 0xd8, *(void **)&a->fE8, *(void **)&square, fB0);
     }
     case 0: {
-        int *e = (int *)((char *)a->f1c4 + (unsigned short)a->f1bc * 36);
-        float m[4], n[4];
-        int p[4], q[4];
-        ((M264C0 *)m)->func_000264C0(fB0);
-        func_0011AC30(m, m);
-        func_0011ACC0(n, (char *)a + 0x130, n);
-        p[0] = e[3]; p[1] = e[4]; p[2] = e[5]; p[3] = 0x3f800000;
-        q[0] = e[6]; q[1] = e[7]; q[2] = e[8]; q[3] = 0x3f800000;
-        return func_001225C0(fF0, f100, (float *)p, (char *)a + 0xf0, (char *)a + 0x100, (float *)q);
+        float *p = (float *)((char *)a->f1c4 + a->f1bc * 36);
+        m.func_000264C0(fB0);
+        func_0011AC30(&m, &m);
+        func_0011ACC0(&m, (char *)a + 0x130, &m);
+        v1.x = p[3]; v1.y = p[4]; v1.z = p[5]; v1.w = 1.0f;
+        v2.x = p[6]; v2.y = p[7]; v2.z = p[8]; v2.w = 1.0f;
+        extent = &v2; center = &v1;
+        break;
     }
-    case 1: {
-        float m[4], n[4], r[4];
-        ((M264C0 *)m)->func_000264C0(fB0);
-        func_0011AC30(m, m);
-        func_0011ACC0(n, (char *)a + 0x130, n);
-        return func_001225C0(fF0, f100, r, (char *)a + 0xa8, (char *)a + 0xb8, n);
-    }
-    case 2: {
-        float u[4], w[4], m[4], n[4], s1[4], s2[4], tmp[4];
+    case 1:
+        m.func_000264C0(fB0);
+        func_0011AC30(&m, &m);
+        func_0011ACC0(&m, (char *)a + 0x130, &m);
+        extent = (char *)a + 0xb8; center = (char *)a + 0xa8;
+        break;
+    case 2:
         if (a->fc) {
-            int *c = (int *)a->fc;
-            v2[0] = c[3]; v2[1] = c[4]; v2[2] = c[5]; v2[3] = 0x3f800000;
-            v1[0] = c[6]; v1[1] = c[7]; v1[2] = c[8]; v1[3] = 0x3f800000;
+            float *p = (float *)a->fc;
+            v1.x = p[3]; v1.y = p[4]; v1.z = p[5]; v1.w = 1.0f;
+            v2.x = p[6]; v2.y = p[7]; v2.z = p[8]; v2.w = 1.0f;
+        } else {
+            V4_12A3F0 *p = *(V4_12A3F0 **)&a->f100;
+            v1 = *(V4_12A3F0 *)func_0001C5E0(&halfSum, 0.5f, func_000110E0(&sum, p + 1, p));
+            v2 = *(V4_12A3F0 *)func_0001C5E0(&halfDiff, 0.5f, func_00011110(&diff, p + 1, p));
         }
-        char *b = (char *)*(int *)&a->f100;
-        {
-            float *r1 = (float *)func_0001C5E0(s1, 0.5f, func_000110E0(tmp, b + 0x10, b));
-            u[0] = r1[0]; u[1] = r1[1]; u[2] = r1[2]; u[3] = r1[3];
-        }
-        {
-            float *r2 = (float *)func_0001C5E0(s2, 0.5f, func_00011110(tmp, &v2[1], b));
-            w[0] = r2[0]; w[1] = r2[1]; w[2] = r2[2]; w[3] = r2[3];
-        }
-        ((M264C0 *)m)->func_000264C0(fB0);
-        func_0011AC30(m, m);
-        func_0011ACC0(n, (char *)a + 0xb0, n);
-        return func_00120FF0(fF0, f100, u + 1, v2 + 2, n);
-    }
-    case 4:
+        m.func_000264C0(fB0);
+        func_0011AC30(&m, &m);
+        func_0011ACC0(&m, (char *)a + 0xb0, &m);
+        extent = &v2; center = &v1;
+        break;
     default:
         return 0;
     }
+    return func_00120FF0(fF0, f100, center, extent, &m);
 }
 
 void BoxCollisionObject::func_00129DF0(int a, int b)
 {
-    func_00133090(a, b);
+    return func_00133090(a, b);
 }
 
 void BoxCollisionObject::func_00129E10(void)
@@ -363,12 +363,14 @@ void BoxCollisionObject::func_00129E10(void)
 void BoxCollisionObject::func_00129E20(void *src)
 {
     if (src == 0) {
-        AsmIdentityMatrix(matrix);
+        AsmIdentityMatrix(&matrix[0]);
     } else {
         ((C_000264C0_129E20 *)matrix)->func_000264C0(src);
     }
     f28 = fF0;
-    f48 = AsmSqrtF(*(float *)&f100.z * *(float *)&f100.z + *(float *)&f100.y * *(float *)&f100.y + *(float *)&f100.x * *(float *)&f100.x);
+    const float *size = (const float *)&f100;
+    float lengthSquared = size[2] * size[2] + size[1] * size[1] + size[0] * size[0];
+    f48 = AsmSqrtF(lengthSquared);
     func_00030AC0(&f28, &f28, matrix);
 }
 
@@ -387,14 +389,13 @@ void *BoxCollisionObject::func_0012A1C0(unsigned int flags)
 
 ListEntry_12A200 * __stdcall func_0012A200(int a, int b)
 {
-    ListEntry_12A200 *p = (ListEntry_12A200 *)func_001E8A44(8);
-
+    ListEntry_12A200 *p = (ListEntry_12A200 *)func_001E8A44(sizeof(*p));
     if (p != 0) {
         p->f0 = a;
         p->f4 = b;
         return p;
     }
-    return 0;
+    return (ListEntry_12A200 *)0;
 }
 
 void Cache_129930::func_0012A2C0(void)
@@ -447,25 +448,20 @@ void func_0012A380(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }
 
-extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
 Camera_12A3F0 *Camera_12A3F0::func_0012A3F0(int a)
 {
     V4_12A3F0 v;
     unsigned char *b;
     int *p;
     float t;
-    unsigned char c;
 
     func_00157600(a);
     t = D_00284038;
-    b = (unsigned char *)this;
-    c = b[0x27];
-    b[0x26] = 0xff;
-    b += 0x24;
-    _ReadWriteBarrier();
-    *(unsigned short *)b = 0;
-    b[3] = c & 0xf8;
+    b = (unsigned char *)this+0x24;
+ unsigned char flags=b[3];
+ b[2]=0xff;
+ *(unsigned short *)b=0;
+ b[3]=flags&0xf8;
     *(int *)this = (int)&D_00284074;
     Set4_12A3F0((V4_12A3F0 *)((char *)this + 0x170));
     Set4_12A3F0((V4_12A3F0 *)((char *)this + 0x180));
@@ -502,12 +498,13 @@ Camera_12A3F0 *Camera_12A3F0::func_0012A3F0(int a)
     *(int *)((char *)this + 0x244) = 0;
     *(V4_12A3F0 *)((char *)this + 0x1b0) = *(V4_12A3F0 *)((char *)this + 0x180);
     *(V4_12A3F0 *)((char *)this + 0x1a0) = *(V4_12A3F0 *)((char *)this + 0x170);
-    *(V4_12A3F0 *)((char *)this + 0x1c0) = *(V4_12A3F0 *)&D_002A3E3C;
+    *(Vec4 *)((char *)this + 0x1c0) = *(Vec4 *)&D_002A3E3C;
     Ident_12A3F0((float *)((char *)this + 0x130));
     *(int *)((char *)this + 0x28) = 0;
     *(int *)((char *)this + 0x2c) = 0;
     return this;
 }
+
 void Emitter_12A770::func_0012A770(int a1, int a2)
 {
     Cam_12A770 *p = (Cam_12A770 *)func_001E8A44(0x28);

@@ -136,10 +136,10 @@ struct C_001376B0 {
 };
 
 struct TokenizerBuf {
-     double align;
-     void Tokenizer_SetString(int a);
-     char *func_001B4A70(const char *delims);
- };
+    double align;
+    void Tokenizer_SetString(int a);
+    char *func_001B4A70(const char *delims);
+};
 
 struct TokenEntry {
     char *name;
@@ -230,21 +230,28 @@ void Cube::func_00136A70(void)
 Cube *Cube::func_00136AD0(void)
 {
     unsigned int *p;
-    unsigned int *q;
-    int n = 6;
+    int i;
     func_0001DFE0();
     vtbl = &D_00284860;
     p = (unsigned int *)v08;
-    p[2] = 0; p[1] = 0; p[0] = 0; p[3] = 0x3f800000;
+    p[2] = 0;
+    p[1] = 0;
+    p[0] = 0;
+    p[3] = 0x3f800000;
     p = (unsigned int *)v18;
-    p[2] = 0; p[1] = 0; p[0] = 0; p[3] = 0x3f800000;
+    p[2] = 0;
+    p[1] = 0;
+    p[0] = 0;
+    p[3] = 0x3f800000;
     p = (unsigned int *)v28;
-    p[2] = 0; p[1] = 0; p[0] = 0; p[3] = 0x3f800000;
-    q = (unsigned int *)((char *)this + 0x134);
-    do {
-        q[1] = 0; q[0] = 0; q[-1] = 0; q[2] = 0x3f800000;
-        q += 0x3f;
-    } while (--n);
+    p[2] = 0;
+    p[1] = 0;
+    p[0] = 0;
+    p[3] = 0x3f800000;
+    for (i = 0; i < 6; i++) {
+        groups[i].vec[0] = groups[i].vec[1] = groups[i].vec[2] = 0;
+        groups[i].vec[3] = 0x3f800000;
+    }
     func_001364B0();
     return this;
 }
@@ -279,7 +286,8 @@ void func_00136B60(int a, TokenEntry *out)
 extern "C" char *strcpy(char *, const char *);
 extern "C" int strncmp(const char *, const char *, unsigned int);
 extern "C" int strcmp(const char *, const char *);
-#pragma intrinsic(strcpy, strcmp)
+extern "C" void *memset(void *, int, unsigned int);
+#pragma intrinsic(memset)
 void C_00136BE0::func_00136BE0(char *name)
 {
  TokenizerBuf tok;
@@ -287,19 +295,22 @@ void C_00136BE0::func_00136BE0(char *name)
  strcpy(local.path,name);
  func_00030F30(local.path,D_00284914);
  local.cfg.func_00168280();
- int i=0;
+ int i;
+ memset(&i, 0, sizeof(i));
  if(!local.cfg.func_00169490(local.path,i)) {
  local.cfg.func_001691E0();
  return;
  }
  local.cfg.func_00169710(D_00284908);
  local.cfg.func_00168C20(D_002848F8,i,&count);
- if(i<count) {
+ if(count>i) {
  anims=(Anim136BE0*)func_001E8A44(count*40);
- for(;i<count;i++) {
+ if(count>i) {
+ int offset=0;
+ do {
  float value;
- Anim136BE0 *a=&anims[i];
- func_001ADCC0(local.section,0x104,D_002848EC,i+1);
+ Anim136BE0 *a=(Anim136BE0*)((char*)anims+offset);
+ func_001ADCC0(local.section,0x104,D_002848EC,++i);
  local.cfg.func_00169710(local.section);
  local.cfg.func_00168C50(D_00276974,0,&a->start);
  a->start-=D_00275460;
@@ -311,6 +322,8 @@ void C_00136BE0::func_00136BE0(char *name)
  local.cfg.func_00168C20(D_002848BC,100,&a->f14);
  local.cfg.func_00168C50(D_002848B0,0,&value);
  a->f18=value; a->f1C=1; a->f20=0; a->flags = 0;
+ offset+=40;
+ } while(i<count);
  }
  local.cfg.func_00169710(D_002848A4);
  Group136BE0 (*base)[16]=groups;
@@ -348,107 +361,45 @@ void C_00136BE0::func_00136BE0(char *name)
  }
  local.cfg.func_001691E0();
 }
-extern Vtx_00136FE0 D_002BA728[], D_002BA740[], D_002BA758[], D_002BA770[], D_002BA788[], D_002BA7A0[];
+#pragma optimize("a", on)
 int func_00136FE0(void)
 {
-    Vtx_00136FE0 v[25];
-    int face;
-    int i;
-    int j;
-    int k;
-    int n;
-    int idx;
-    int row;
-
-    for (face = 0; face < 6; face++) {
-        for (i = 0; i < 5; i++) {
-            for (j = 0; j < 5; j++) {
-                int a = 256 - j * 128;
-                int au = j * 128 - 256;
-                int b = 256 - i * 128;
-                int bu = i * 128 - 256;
-                switch (face) {
-                case 0:
-                    v[i * 5 + j].pos.y = b * D_00275994;
-                    v[i * 5 + j].pos.z = 25600.0f;
-                    D_002BE9A0[0][1] = 0;
-                    D_002BE9A0[0][0] = 0;
-                    D_002BE9A0[0][2] = -1.0f;
-                    v[i * 5 + j].pos.x = au * D_00275994;
-                    break;
-                case 1:
-                    v[i * 5 + j].pos.x = -25600.0f;
-                    D_002BE9A0[1][1] = 0;
-                    D_002BE9A0[1][2] = 0;
-                    D_002BE9A0[1][0] = 1.0f;
-                    v[i * 5 + j].pos.y = b * D_00275994;
-                    v[i * 5 + j].pos.z = au * D_00275994;
-                    break;
-                case 2:
-                    v[i * 5 + j].pos.z = -25600.0f;
-                    D_002BE9A0[2][1] = 0;
-                    D_002BE9A0[2][0] = 0;
-                    D_002BE9A0[2][2] = 1.0f;
-                    v[i * 5 + j].pos.x = a * D_00275994;
-                    v[i * 5 + j].pos.y = b * D_00275994;
-                    break;
-                case 3:
-                    v[i * 5 + j].pos.x = 25600.0f;
-                    D_002BE9A0[3][1] = 0;
-                    D_002BE9A0[3][2] = 0;
-                    D_002BE9A0[3][0] = -1.0f;
-                    v[i * 5 + j].pos.y = b * D_00275994;
-                    v[i * 5 + j].pos.z = a * D_00275994;
-                    break;
-                case 4:
-                    v[i * 5 + j].pos.y = 25600.0f;
-                    D_002BE9A0[4][2] = 0;
-                    D_002BE9A0[4][0] = 0;
-                    D_002BE9A0[4][1] = -1.0f;
-                    v[i * 5 + j].pos.x = au * D_00275994;
-                    v[i * 5 + j].pos.z = bu * D_00275994;
-                    break;
-                case 5:
-                    v[i * 5 + j].pos.y = -25600.0f;
-                    D_002BE9A0[5][2] = 0;
-                    D_002BE9A0[5][0] = 0;
-                    D_002BE9A0[5][1] = 1.0f;
-                    v[i * 5 + j].pos.x = au * D_00275994;
-                    v[i * 5 + j].pos.z = b * D_00275994;
-                    break;
-                }
-                v[i * 5 + j].color = -1;
-                v[i * 5 + j].u = j * D_00278C48;
-                v[i * 5 + j].v = i * D_00278C48;
-            }
-        }
-        n = 0;
-        idx = 0;
-        for (row = 0; row < 4; row++) {
-            for (k = 0; k < 4; k++) {
-                D_002BA728[face * 96 + n].pos = v[idx].pos;
-                D_002BA740[face * 96 + n].pos = v[idx + 1].pos;
-                D_002BA758[face * 96 + n].pos = v[idx + 6].pos;
-                D_002BA770[face * 96 + n].pos = v[idx + 5].pos;
-                D_002BA788[face * 96 + n].pos = v[idx].pos;
-                D_002BA7A0[face * 96 + n].pos = v[idx + 6].pos;
-                D_002BA728[face * 96 + n].color = -1;
-                D_002BA740[face * 96 + n].color = -1;
-                D_002BA758[face * 96 + n].color = -1;
-                D_002BA770[face * 96 + n].color = -1;
-                D_002BA788[face * 96 + n].color = -1;
-                D_002BA7A0[face * 96 + n].color = -1;
-                n += 6;
-                idx++;
-            }
-            idx++;
-        }
-        for (k = 0; k < 25; k++)
-            *(Vec3_00136FE0 *)&D_002BE040[face * 100 + k * 4] = v[k].pos;
-    }
-    return 1;
+ Vtx_00136FE0 v[25];
+ int face,i,b,bu,j,a,au,idx,n,k,row;
+ float *p;
+ Vtx_00136FE0 *rptr;
+ for(face=0;face<6;face++) {
+ rptr=v;
+ for(i=0,bu=-256;i<5;bu+=128,i++) {
+ for(j=0,au=-256,p=&rptr->pos.y;j<5;j++,p+=6,au+=128) {
+ int a=256-j*128;
+ int b=256-i*128;
+ switch(face) {
+ case 0: p[-1]=au*D_00275994; p[0]=b*D_00275994; p[1]=25600.0f; D_002BE9A0[0][1]=0; D_002BE9A0[0][0]=0; D_002BE9A0[0][2]=-1; break;
+ case 1: p[-1]=-25600.0f; p[0]=b*D_00275994; p[1]=au*D_00275994; D_002BE9A0[1][1]=0; D_002BE9A0[1][2]=0; D_002BE9A0[1][0]=1; break;
+ case 2: p[-1]=a*D_00275994; p[0]=b*D_00275994; p[1]=-25600.0f; D_002BE9A0[2][1]=0; D_002BE9A0[2][0]=0; D_002BE9A0[2][2]=1; break;
+ case 3: p[-1]=25600.0f; p[0]=b*D_00275994; p[1]=a*D_00275994; D_002BE9A0[3][1]=0; D_002BE9A0[3][2]=0; D_002BE9A0[3][0]=-1; break;
+ case 4: p[-1]=au*D_00275994; p[0]=25600.0f; p[1]=bu*D_00275994; D_002BE9A0[4][2]=0; D_002BE9A0[4][0]=0; D_002BE9A0[4][1]=-1; break;
+ case 5: p[-1]=au*D_00275994; p[0]=-25600.0f; p[1]=b*D_00275994; D_002BE9A0[5][2]=0; D_002BE9A0[5][0]=0; D_002BE9A0[5][1]=1; break;
+ }
+ *(int*)(p+2)=-1; p[3]=j*D_00278C48; p[4]=i*D_00278C48;
+ }
+ rptr+=5;
+ }
+ idx=0;n=0;
+ for(row=0;row<4;row++){
+ for(k=0;k<4;k++){
+D_002BA728[face*96+n+0].pos=v[idx].pos; D_002BA728[face*96+n+0].color=-1; D_002BA728[face*96+n+1].pos=v[idx+1].pos; D_002BA728[face*96+n+1].color=-1; int nextOffset=(idx+5)*sizeof(Vtx_00136FE0);
+ D_002BA728[face*96+n+2].pos=((Vtx_00136FE0*)((char*)v+nextOffset+sizeof(Vtx_00136FE0)))->pos; D_002BA728[face*96+n+2].color=-1; D_002BA728[face*96+n+3].pos=((Vtx_00136FE0*)((char*)v+nextOffset))->pos; D_002BA728[face*96+n+3].color=-1; D_002BA728[face*96+n+4].pos=v[idx].pos; D_002BA728[face*96+n+4].color=-1; D_002BA728[face*96+n+5].pos=((Vtx_00136FE0*)((char*)v+nextOffset+sizeof(Vtx_00136FE0)))->pos; D_002BA728[face*96+n+5].color=-1;
+      
+ idx++;n+=6;
+ } idx++;
+ }
+ for(k=0;k<25;k++) *(Vec3_00136FE0*)&D_002BE040[face*100+k*4]=v[k].pos;
+ }
+ return 1;
 }
-
+#pragma optimize("", on)
 int C_001376B0::func_001376B0(Cube *arg)
 {
  float *p;
@@ -477,21 +428,21 @@ int C_001376B0::func_001376B0(Cube *arg)
  do {
  i=0;
  do {
- float *q=p; p+=0x240/4; float *next=p;
  j=0;
+ Vtx_00136FE0 *q=(Vtx_00136FE0 *)(p-5); p+=0x240/4; *(Cube *volatile *)&arg=(Cube *)p;
  do {
- float v=D_00275460/(float)func_00136460(f28->groups[g].sizes,j,i);
- q[-1]=v; q[0]=v;
+ float v=D_00275460/(float)func_00136460(((CubeGroup *)((char *)f28->groups + g))->sizes,j,i);
+ q[0].u=v; q[0].v=v;
  float w=D_00275460-v;
- q[5]=w; q[6]=v;
- q[11]=w; q[12]=w; q[17]=v; q[18]=w;
- q[23]=v; q[24]=v; q[29]=w; q[30]=w;
+ q[1].u=w; q[1].v=v;
+ q[2].u=w; q[2].v=w; q[3].u=v; q[3].v=w;
+ q[4].u=v; q[4].v=v; q[5].u=w; q[5].v=w;
  ++j;
- q+=0x90/4;
+ q+=6;
  }while(j<4);
- p=next;
+ p=(float *)*(Cube *volatile *)&arg;
  }while(++i<4);
- g++;
+ g+=sizeof(CubeGroup);
  }while((int)p<(int)D_002BDD3C);
  return 1;
 }

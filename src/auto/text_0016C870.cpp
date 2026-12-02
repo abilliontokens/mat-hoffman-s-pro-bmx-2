@@ -194,6 +194,21 @@ struct Parent_0016D140 {
     Ref_0016D140 *f18C;
 };
 
+static __forceinline C_Quad EmitterScale(const C_Quad &v, float s)
+{
+    C_Quad r;
+    r.a = v.a*s; r.b = v.b*s; r.c = v.c*s; r.d = v.d;
+    return r;
+}
+static __forceinline Ref_0016D140 *EmitterRef(Parent_0016D140 *parent)
+{
+    if (!parent) return 0;
+    Ref_0016D140 *ref = parent->f18C;
+    if (!ref) return 0;
+    if (D_002EFE50 == ref->f4->f90) return 0;
+    return ref;
+}
+
 static inline void RoundToInt(float f, int * volatile out) { AsmFloatToIntRound(f, (int *)out); }
 static inline void TruncToInt(float f, int * volatile out) { AsmFloatToInt(f, (int *)out); }
 
@@ -237,45 +252,34 @@ int C_0016C870::func_0016C870(float dt)
 {
     Parent_0016D140 *parent;
     Ref_0016D140 *ref;
-    float *out;
-    float one, d0, d1, d2, inv, v, t, len, sc, clamp, fv, r0, r1, r2, x, z;
-    int n, i, idx, k, found, j, e0, e1;
+    Pool_0016D140 *pool;
+    float inv, t, len, sc, clamp, fv, r0, r1, r2;
+    int n, idx;
 
     if (func_00169E10(dt))
         return 1;
 
-    one = 1.0f;
-    out = &unk54;
-    d0 = unk24 - unk34;
-    d1 = unk28 - unk38;
-    d2 = unk2c - unk3c;
-    inv = D_00275460 / dt;
-    v = d1 * inv;
-    *(u32 *)out = *(u32 *)&v;
-    v = d0 * inv;
-    *(u32 *)&out[1] = *(u32 *)&v;
-    v = d2 * inv;
-    *(u32 *)&out[2] = *(u32 *)&v;
-    *(u32 *)&out[3] = *(u32 *)&one;
+    C_Quad v;
+    v.a = unk24 - unk34;
+    v.b = unk28 - unk38;
+    v.c = unk2c - unk3c;
+    v.d = 1.0f;
+    inv = 1.0f / dt;
+    *(C_Quad *)&unk54 = EmitterScale(v, inv);
+    if (EmitterRef((Parent_0016D140 *)unk68)) return 1;
 
-    parent = (Parent_0016D140 *)unk68;
-    if (parent) {
-        ref = parent->f18C;
-        if (ref && D_002EFE50 != ref->f4->f90)
-            return 1;
-    }
-
-    len = AsmSqrtF(unk54 * unk54 + unk58 * unk58 + unk5c * unk5c);
+    { float z = unk5c, y = unk58, x = unk54;
+    len = AsmSqrtF(x*x + y*y + z*z); }
     sc = len * D_002886C0;
-    clamp = AsmMinF(one, sc);
+    clamp = AsmMinF(1.0f, sc);
 
-    t = dt * unk17C * D_002756CC;
-    if (t > D_00275460) {
+    t = dt * unk17C * 0.6f;
+    if (t > 1.0f) {
         AsmFloatToInt(t, &n);
         unk214 = 0.0f;
     } else {
         unk214 += t;
-        if (unk214 != D_00275544 && unk214 > D_00275460) {
+        if (unk214 != 0.0f && unk214 > 1.0f) {
             AsmFloatToInt(unk214, &n);
             unk214 = 0.0f;
         } else {
@@ -285,18 +289,20 @@ int C_0016C870::func_0016C870(float dt)
     fv = AsmMaxF(unk180, (float)n);
     AsmFloatToInt(fv, &n);
 
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         Particle_0016D140 *p;
+        int k, found, j;
 
-        if (((Pool_0016D140 *)unk64)->count >= ((Pool_0016D140 *)unk64)->max)
+        pool = (Pool_0016D140 *)unk64;
+        if (pool->count >= pool->max)
             break;
         D_002EFB68++;
         r0 = (float)func_001E8833() * D_002754B0;
         r1 = (float)func_001E8833() * D_002754B0;
         r2 = (float)func_001E8833() * D_002754B0;
         idx = 0;
-        x = (unk200 - unk1F0) * r0 + unk1F0;
-        z = (unk208 - unk1F8) * r2 + unk1F8;
+        v.a = (unk200 - unk1F0) * r0 + unk1F0;
+        v.c = (unk208 - unk1F8) * r2 + unk1F8;
         if (r2 > D_0027AB84)
             idx = 1;
         if (r2 > D_0027AB80)
@@ -314,30 +320,30 @@ int C_0016C870::func_0016C870(float dt)
                 idx = unk1BC[j];
             }
         }
-        p = ((Pool_0016D140 *)unk64)->items[((Pool_0016D140 *)unk64)->count];
+        pool = (Pool_0016D140 *)unk64;
+        p = pool->items[pool->count];
         p->pos = *(C_Quad *)(void *)&unk34;
-        p->pos.a += x;
-        p->pos.c += z;
+        p->pos.a += v.a;
+        p->pos.c += v.c;
         p->f38 = unk178;
         p->f3C = unk178;
         p->f48 = (void *)this;
-        fv = unk170 - (float)(D_002EFB68 & 3) * unk170 * D_0027AA20;
-        p->f30 = fv;
-        *(float *)(void *)&p->f2C = fv * clamp * D_002755E8;
+        p->f30 = unk170 - (float)(D_002EFB68 & 3) * unk170 * D_0027AA20;
+        *(float *)(void *)&p->f2C = p->f30 * clamp * 0.5f;
         p->f28 = (int)((float)idx * *(float *)(void *)&unk1B4 + unk1A8);
-        p->f34 = D_00275460 / p->f30;
+        p->f34 = 1.0f / p->f30;
         p->f40 = unk174;
-        if (unk174 == D_00275544)
+        if (p->f40 == 0.0f)
             p->f44 &= ~8;
         p->f4C = unk18C;
         p->f44 = unk190;
-        e0 = r0 > D_002755E8;
-        e1 = r1 > D_002755E8;
-        if (e0 && unk1C4)
+        int flipX = r0 > 0.5f;
+        int flipY = r1 > 0.5f;
+        if (flipX && unk1C4)
             p->f44 |= 0x4000;
         else
             p->f44 &= ~0x4000;
-        if (e1 && unk1C8)
+        if (flipY && unk1C8)
             p->f44 |= 0x8000;
         else
             p->f44 &= ~0x8000;
@@ -413,79 +419,81 @@ int C_0016D140::func_0016D140(float dt)
     Ref_0016D140 *ref;
     int n;
     int i;
-    int idx;
-    int k;
     float f;
-    float r0, r1, r2, x, z;
-    Particle_0016D140 *p;
 
     if (func_00169E10(dt))
         return 1;
-    ref = this->f68 ? this->f68->f18C : 0;
-    if (ref && D_002EFE50 != ref->f4->f90)
+    if (EmitterRef(f68))
         return 1;
-    RoundToInt(dt * this->f17C, &n);
+    AsmFloatToIntRound(dt * f17C, &n);
     n = AsmMaxI(1, n);
-    f = AsmMaxF(this->f180, (float)n);
-    TruncToInt(f, &n);
+    f = AsmMaxF(f180, (float)n);
+    AsmFloatToInt(f, &n);
     for (i = 0; i < n; i++) {
-        Pool_0016D140 *pool = this->f64;
+        Pool_0016D140 *pool = f64;
+        float r0, r1, r2;
+        C_Quad offset;
+        int idx, k;
+        Particle_0016D140 *p;
         if (pool->count >= pool->max)
             break;
         D_002EFB6C++;
-        r0 = func_001E8833() * D_002754B0;
-        r1 = func_001E8833() * D_002754B0;
-        r2 = func_001E8833() * D_002754B0;
+        r0 = func_001E8833() * 0.000030517578125f;
+        r1 = func_001E8833() * 0.000030517578125f;
+        r2 = func_001E8833() * 0.000030517578125f;
         idx = 0;
-        x = (this->f200[0] - this->f1F0[0]) * r0 + this->f1F0[0];
-        z = (this->f200[2] - this->f1F0[2]) * r2 + this->f1F0[2];
-        if (r2 > D_002755E8)
+        offset.a = (f200[0] - f1F0[0]) * r0 + f1F0[0];
+        offset.c = (f200[2] - f1F0[2]) * r2 + f1F0[2];
+        if (r2 > 0.5f)
             idx = 1;
-        if (this->f1BC) {
+        if (f1BC) {
             int found = 0;
-            int *a = this->f1BC;
-            for (k = this->f1C0; k > 0; k--) {
+            int *a = f1BC;
+            for (k = f1C0; k > 0; k--) {
                 if (idx == *a)
                     found = 1;
                 a++;
             }
             if (!found) {
                 int j;
-                RoundToInt((float)(this->f1C0 - 1) * r2, &j);
-                idx = this->f1BC[j];
+                AsmFloatToIntRound((float)(f1C0 - 1) * r2, &j);
+                idx = f1BC[j];
             }
         }
-        p = this->f64->items[this->f64->count];
-        p->pos = this->f24;
-        p->pos.a += x;
-        p->pos.c += z;
-        p->f38 = this->f178;
-        p->f3C = this->f178;
-        p->f48 = (void *)this;
-        p->f30 = this->f170 - (float)(D_002EFB6C & 3) * this->f170 * D_0027AA20;
-        p->f2C = this->f198;
-        if (this->f190 & 0x400)
-            p->f28 = (int)((float)idx * this->f1B4 + this->f1A8);
+        p = f64->items[f64->count];
+        p->pos = f24;
+        p->pos.a += offset.a;
+        p->pos.c += offset.c;
+        p->f38 = f178;
+        p->f3C = f178;
+        p->f48 = this;
+        double reduction = (float)(D_002EFB6C & 3) * f170 * 0.125f;
+        p->f30 = f170 - reduction;
+        p->f2C = f198;
+        if (f190 & 0x400)
+            p->f28 = (int)((float)idx * f1B4 + f1A8);
         else
-            p->f28 = func_00011260(this->f1A8, this->f1AC);
-        p->f34 = D_00275460 / p->f30;
-        p->f40 = this->f174;
-        if (this->f174 != D_00275544)
+            p->f28 = func_00011260(f1A8, f1AC);
+        p->f34 = 1.0f / p->f30;
+        p->f40 = f174;
+        if (p->f40 == 0.0f)
             p->f44 &= ~8;
-        p->f4C = this->f18C;
-        p->f44 = this->f190;
-        if (r0 > D_002755E8 && this->f1C4)
+        p->f4C = f18C;
+        p->f44 = f190;
+        int flipX = r0 > 0.5f;
+        int flipY = r1 > 0.5f;
+        if (flipX && f1C4)
             p->f44 |= 0x4000;
         else
             p->f44 &= ~0x4000;
-        if (r1 > D_002755E8 && this->f1C8)
+        if (flipY && f1C8)
             p->f44 |= 0x8000;
         else
             p->f44 &= ~0x8000;
-        p->f10 = this->f54;
-        if (this->f214)
-            p->f10.b += r1 * this->f210;
-        this->f64->count++;
+        p->f10 = f54;
+        if (f214)
+            p->f10.b += r1 * f210;
+        f64->count++;
     }
     return 1;
 }

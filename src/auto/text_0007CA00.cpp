@@ -85,7 +85,7 @@ extern float D_00278654, D_00275544, D_0027653C, D_00278650, D_00275800, D_00279
 extern char D_00275678[], D_002A5870[], D_002A5FA8[];
 extern "C" void *func_001E8A44(unsigned int size);
 
-static __forceinline void uv7CA(BmxSprite *p) { float a = *(volatile float *)&p->sx * D_00278654; p->flags |= 4; p->u0 = a; p->v0 = *(volatile float *)&p->sx * D_00275544; p->u1 = *(volatile float *)&p->sy * D_0027653C; p->v1 = *(volatile float *)&p->sy * D_00275544; }
+static __forceinline void uv7CA(BmxSprite *p) { p->u0 = p->sx * 127.0f; p->flags |= 4; p->v0 = p->sx * 0.0f; p->u1 = p->sy * 15.0f; p->v1 = p->sy * 0.0f; }
 static __forceinline void width7CA(BmxSprite *p, int v) { if (p->w != v) { p->w = v; p->flags |= 1; } }
 static __forceinline void height7CA(BmxSprite *p, int v) { if (p->h != v) { p->h = v; p->flags |= 1; } }
 
@@ -193,7 +193,7 @@ BmxMenu* BmxMenu::func_0007CA00(void* a0)
         s100[i] = o ? o->func_001D5760() : 0;
         if (i % 2 == 0)
             s100[i]->func_001D5810(D_002786B0, 100.0f, (i / 2) * D_00275800 + D_00279034, 0);
-        else
+        else {
             s100[i]->func_001D5810(D_002786B0, 321.0f, (i / 2) * D_00275800 + D_00279034, 0);
         o = s100[i];
         o->u0 = 1.0f;
@@ -201,6 +201,7 @@ BmxMenu* BmxMenu::func_0007CA00(void* a0)
         o->u1 = 0;
         o->v1 = 1.0f;
         o->flags |= 4;
+        }
         width7CA(s100[i], 0x435d0000);
     }
 
@@ -225,9 +226,10 @@ BmxMenu* BmxMenu::func_0007CA00(void* a0)
     s138->func_001D5810(D_00278600, 0, 0, 0);
     {
         BmxSprite *p = s138;
-        unsigned int c = p->color;
-        p->flags |= 2;
+        unsigned int c;
+        c = p->color;
         p->color = c & 0xff000000;
+        p->flags |= 2;
     }
     {
         BmxSprite *p = s138;
@@ -245,18 +247,15 @@ BmxMenu* BmxMenu::func_0007CA00(void* a0)
 
 int BmxEditorMenu::func_0007CF00()
 {
-    char buf[0x32];
-
-    if ((D_002B9050 & 1) == 0) {
-        D_002B9050 |= 1;
-        D_002B904C = D_002A7CB8->func_00026500(D_00278AF0, 0);
-    }
+    static int s = D_002A7CB8->func_00026500(D_00278AF0, 0);
+    char buf[0x34];
     if (D_002A8490->f274 > 0)
         return 1;
     D_002EFDB8->v8();
     D_002EFDB8->v7(1);
-    if (f174 != 0) {
-        func_001ADCC0(buf, 0x32, D_002786BC, D_002A8490->f2E8->f4->f1028, f170 + 1, D_002A8490->f2E8->f4->f1100);
+    if (f174) {
+        G7CF_B &b = *D_002A8490->f2E8->f4;
+        func_001ADCC0(buf, 0x32, D_002786BC, b.f1028, f170 + 1, b.f1100);
         f13C->func_0005E840(buf);
     } else {
         f13C->func_0005E840(D_002A8490->f2E8->f4->fE98);

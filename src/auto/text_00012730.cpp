@@ -219,6 +219,12 @@ struct S_12590_Vec4f {
     float x, y, z, w;
 };
 
+static __forceinline S_12590_Vec4f Copy_00012960(const S_12590_Vec4f &src)
+{
+    V4_00012730 temp;
+    *(S_12590_Vec4f *)&temp = src;
+    return *(S_12590_Vec4f *)&temp;
+}
 struct S_12590_Cam {
     void func_00199650(void *p);
     void func_00198F50(void *a, void *b, int c, int d, int e);
@@ -352,15 +358,19 @@ void S_11FF0_Owner::func_00012960(float *p, int a, int b)
         return;
     }
     if (!*((char *)this + 0x3de) && *(int *)((char *)f384 + 0x24) == *(int *)((char *)this + 0x394) && !*((char *)this + 0x3df)) {
-        float v = func_00011170(func_00011110(&vec[2], (char *)this + 0x3e4, (char *)D_002B9120->f588[f3b4][1] + f3b0 * 16));
+        int offset;
+        char *path;
+        path = (char *)D_002B9120->f588[f3b4][1];
+        offset = f3b0 * 16;
+        float v = func_00011170(func_00011110(&vec[2], (char *)this + 0x3e4, path + offset));
         float base = ((float *)D_002B9120->f588[f3b4][1])[f3b0 * 4 + 1];
         p[1] = base + (v / *(float *)((char *)this + 0x3c4)) * *(float *)((char *)this + 0x3c8);
         return;
     }
     vec[0] = *(S_12590_Vec4f *)p;
-    vec[0].y += 3.0f;
+    vec[0].y += (0, 3.0f);
     vec[1] = *(S_12590_Vec4f *)p;
-    vec[1].y = (float)*(int *)(*(char **)((char *)D_002B9120 + 0x4dc) + 0x124);
+    vec[1].y = (0, (float)*(int *)(*(char **)((char *)D_002B9120 + 0x4dc) + 0x124));
     vec[2].z = 0; vec[2].y = 0; vec[2].x = 0; vec[2].w = 1;
     if (func_00012730((V4_00012730 *)&vec[0], (V4_00012730 *)&vec[1], (V4_00012730 *)&vec[2], 0, 1) == 1 && vec[2].y > vec[1].y)
         p[1] = vec[2].y;

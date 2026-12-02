@@ -104,7 +104,6 @@ struct S_00088DD0_Sprite {
     char pad3C[0x1c];
     unsigned char b58;
     void Dirty(unsigned char flags) { b58 |= flags; }
-    void SetFlags(int flags) { b58 |= flags; }
     void SetWidth(u32 w) { if(f28!=w) { f28=w; Dirty(1); } }
     void SetHeight(u32 h) { if(f2C!=h) { f2C=h; Dirty(1); } }
     void SetWidthF(u32 w, int flags) { if(f28!=w) { f28=w; b58 |= flags; } }
@@ -210,42 +209,25 @@ struct C_00088F60 {
 
 void C_00088B60::func_00088B60()
 {
-    f32 v[4];
-    S_00088B60_Player *p;
-    S_00088B60_Sprite *s;
-    S_00088B60_Ent *e;
-    float w, h, dx, dy, dz, sq, len;
+ if (*(u32*)((char*)D_002A8490+0x10)==f44) {
+ float v[4]; v[2]=0;v[1]=0;v[0]=0;v[3]=1;
+ S_00088B60_Player *p=D_002EFDB8->f4;
+ f30=D_002AB66C->func_001C5C50(p,p->fF0,f34,v,0);
+ float h=(float)(u32)D_002EFDB8->f4->f1EC-v[1]-D_002756C4;
+ float w=v[0]-D_002756C4;
+ S_00088B60_Sprite *s=f2C;
+ if(w!=s->f4 || s->f8!=h) {s->f4=w;s->f8=h;s->b58|=1;}
+ float *pos=D_002EFDB8->f4->f170;
+ float dx=pos[0]-f34[0],dy=pos[1]-f34[1],dz=pos[2]-f34[2];
+ float sq=dx*dx+dy*dy+dz*dz;
+ float root=AsmSqrtF(sq); float len=AsmAbsF(root);
 
-    if (*(u32 *)((char *)D_002A8490 + 0x10) != f44) return;
-    v[0] = 0.0f; v[1] = 0.0f; v[2] = 0.0f; v[3] = 1.0f;
-    p = D_002EFDB8->f4;
-    f30 = D_002AB66C->func_001C5C50(p, p->fF0, f34, v, 0);
-    p = D_002EFDB8->f4;
-    h = (float)(u32)p->f1EC - v[1] - D_002756C4;
-    w = v[0] - D_002756C4;
-    s = f2C;
-    if (w != s->f4 || s->f8 != h) {
-        s->f4 = w;
-        s->f8 = h;
-        s->b58 |= 1;
-    }
-    p = D_002EFDB8->f4;
-    dx = p->f170[0] - f34[0];
-    dy = p->f170[1] - f34[1];
-    dz = p->f170[2] - f34[2];
-    sq = dx * dx + dy * dy + dz * dz;
-    _mm_store_ss(&len, _mm_sqrt_ss(_mm_load_ss(&sq)));
-    *(u32 *)&len &= 0x7fffffff;
-    if (len > f4C) {
-        f48 = 1.0f;
-    } else {
-        float z = 0.0f;
-        float t = (len + f50 - f4C) / f50;
-        _mm_store_ss(&f48, _mm_max_ss(_mm_load_ss(&t), _mm_load_ss(&z)));
-    }
-    e = D_002B9120->f4E4[f44];
-    if (e != 0 && e->f5C != 0) f48 *= D_002755E8;
-    func_001578D0();
+ if(len>f4C) f48=1;
+ else {float z=0;float t=(len+f50-f4C)/f50;float r=AsmMaxF(t,z);f48=r;}
+ S_00088B60_Ent *e=D_002B9120->f4E4[f44];
+ if(e && e->f5C)f48*=0.5f;
+ }
+ func_001578D0();
 }
 
 C_00088F70 *C_00088F70::func_00088DA0(int a0)
@@ -261,6 +243,7 @@ C_00088F70 *C_00088F70::func_00088DA0(int a0)
     return this;
 }
 
+#pragma optimize("a", on)
 C_00088DD0 *C_00088DD0::func_00088DD0(int a0, int a1, S_00088DD0_Arg *a2)
 {
  f24=a0; f28=a1;
@@ -271,14 +254,12 @@ C_00088DD0 *C_00088DD0::func_00088DD0(int a0, int a1, S_00088DD0_Arg *a2)
  unsigned two=2, one=1;
  unsigned h;
  if(f24==two) {
- f2C->SetWidthF(0x43a00000,one); h=0x43e00000;
+ f2C->SetWidthF(0x43a00000, one); h=0x43e00000; f2C->SetHeightF(h, one);
  } else {
- f2C->SetWidthF(0x44200000,one); h=0x43600000;
+ f2C->SetWidthF(0x44200000, one); h=0x43600000; f2C->SetHeightF(h, one);
  }
- f2C->SetHeightF(h,one);
- p=f2C;
- if(f28==one)p->f38=(p->f38&0xffdd3737)|0xdd3737;
- else p->f38=(p->f38&0xffaaaaff)|0xaaaaff;
+ if(f28==one) { p=f2C; p->f38=(p->f38&0xffdd3737)|0xdd3737; }
+ else { p=f2C; p->f38=(p->f38&0xffaaaaff)|0xaaaaff; }
  p->b58|=two;
  p=f2C; *((unsigned char*)p+0x3b)=0;p->b58|=two;
  func_001ADCC0(D_002A48F8,0x104,D_00275678,D_002A5870,D_002A47F0);
@@ -288,7 +269,7 @@ C_00088DD0 *C_00088DD0::func_00088DD0(int a0, int a1, S_00088DD0_Arg *a2)
  func_001ADCC0(D_002A60B0,0x104,D_00275678,D_002A5870,D_002A5FA8);
  return this;
 }
-
+#pragma optimize("", on)
 void C_00088F60::func_00088F60(int param_1)
 {
   int in_ECX = (int)this;
@@ -297,25 +278,18 @@ void C_00088F60::func_00088F60(int param_1)
   return;
 }
 
-void C_00088F70::func_00088F70(volatile int a, volatile int b)
+void C_00088F70::func_00088F70(int a, int b)
 {
-    C_00088F70 * volatile self = this;
-    int tmp;
-    int * volatile p;
-    float t;
-    if ((float)a > self->f34 && b == 0) {
-        if (self->f40->v7() == 0) {
-            self->f40->v5(0);
-        }
+    int v;
+    if ((float)a > f34 && b == 0 && f40->v7() == 0) {
+        f40->v5(0);
     }
-    self->f34 = (float)a;
+    f34 = (float)a;
     if (b != 0) {
-        p = &tmp;
-        t = self->f34 / self->f30;
-        *p = _mm_cvtss_si32(*(__m128 *)&t);
-        self->f3C = tmp;
-        if (self->f40->v7() != 0) {
-            self->f40->v6(0);
+        AsmFloatToIntRound(f34 / f30, &v);
+        f3C = v;
+        if (f40->v7() != 0) {
+            f40->v6(0);
         }
     }
 }
@@ -338,27 +312,20 @@ bool C_00089040::func_00089040(void)
 
 void C_00088F70::func_00089050(float dt)
 {
-    float ratio = f34 / f30;
-    int value;
-    int cur;
-    if (f34 < f30) {
-        int *p = &value;
-        float r2 = ratio * ratio;
-        float t = r2 * D_00278E60;
-        AsmFloatToIntRound(t, p);
-    } else {
-        value = 255;
-        cur = AsmMinI(value, 255);
-        value = cur;
-    }
-    if (value != (int)f3C) f38 += dt;
-    if (f38 > D_002755E0 && value != (int)f3C) {
-        if (value > (int)f3C) ++f3C; else --f3C;
-        f38 = 0;
-        if (value == (int)f3C) f40->v6(0);
-    }
-    if (f38 > D_00275AE8) f40->v6(0);
-    func_00157A00(dt);
+ float ratio = f34 / f30;
+ int value;
+ if (f34 < f30) {
+  AsmFloatToIntRound(ratio * ratio * 240.0f, &value);
+ } else value = 255;
+ value = AsmMinI(value, 255);
+ if (value != (int)f3C) f38 += dt;
+ if (f38 > D_002755E0 && value != (int)f3C) {
+  if (value > (int)f3C) ++f3C; else --f3C;
+  f38 = 0;
+  if (value == (int)f3C) f40->v6(0);
+ }
+ if (f38 > D_00275AE8) f40->v6(0);
+ func_00157A00(dt);
 }
 
 C_000891A0 *C_000891A0::func_000891A0(int unused)

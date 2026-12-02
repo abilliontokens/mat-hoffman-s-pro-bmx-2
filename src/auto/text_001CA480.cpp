@@ -34,7 +34,6 @@ extern int D_0028ED5C;
 extern int D_002F08EC;
 extern float D_002755E0;
 extern float D_0028B320;
-extern float D_00287B80;
 extern char D_002A5EA0[];
 void func_001E891B(void *);
 void func_001E8390(void *);
@@ -129,6 +128,17 @@ struct WaterDisplacement {
     void func_00157660();
 };
 
+struct Vec4_001CA480 {
+    float x, y, z, w;
+    Vec4_001CA480() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+    Vec4_001CA480(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    Vec4_001CA480 operator+(const Vec4_001CA480 &o) const { return Vec4_001CA480(o.x + x, o.y + y, o.z + z, 1.0f); }
+    Vec4_001CA480 operator-(const Vec4_001CA480 &o) const { return Vec4_001CA480(x - o.x, y - o.y, z - o.z, 1.0f); }
+    Vec4_001CA480 operator*(float f) const { return Vec4_001CA480(f * x, f * y, f * z, 1.0f); }
+    float Length() const { return AsmSqrtF(x * x + y * y + z * z); }
+    Vec4_001CA480 operator/(float f) const { float r = 1.0f / f; return Vec4_001CA480(r * x, r * y, r * z, 1.0f); }
+};
+
 struct Vec3_001CA480 {
     float x, y, z;
     Vec3_001CA480() {}
@@ -138,19 +148,11 @@ struct Vec3_001CA480 {
     Vec3_001CA480 operator*(float f) const { return Vec3_001CA480(x * f, y * f, z * f); }
 };
 
-struct Vec4_001CA480 {
-    float x, y, z, w;
-    Vec4_001CA480() { x = y = z = 0.0f; w = 1.0f; }
-    Vec4_001CA480(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
-    Vec4_001CA480(const Vec3_001CA480 &v, float d) { x = v.x; y = v.y; z = v.z; w = d; }
-};
-
 struct CamV_001CA480 {
     char pad0[0x170];
-    Vec3_001CA480 pos;
-    char pad17C[4];
-    Vec3_001CA480 dir;
-    char pad18C[0x1D0 - 0x18C];
+    Vec4_001CA480 pos;
+    Vec4_001CA480 dir;
+    char pad190[0x1D0 - 0x190];
     float fov;
     char pad1D4[0x1F8 - 0x1D4];
     float aspect;
@@ -243,86 +245,78 @@ struct VCall_1CAFF0 {
 };
 
 
+#pragma optimize("a", off)
 Ret_001CA480 WaterDisplacement::func_001CA480(Plane_001CA480 *plane, void *arg1)
 {
     CamV_001CA480 *cam = (CamV_001CA480 *)D_002EFDB8->cam;
-    Vec4_001CA480 C[2];
-    Vec4_001CA480 B[2];
     Vec4_001CA480 A[4];
-    bool flip = false;
-    int ret = 0;
-    if (cam->pos.y < plane->f4) flip = true;
+    Vec4_001CA480 B[2];
+    Vec4_001CA480 C[2];
+    int flip = 0;
+    if (cam->pos.y < plane->f4) flip = 1;
+    bool ret = false;
     float T = func_0014F600(cam->fov * 0.00872664526f);
-    Vec3_001CA480 P = cam->dir * cam->nearD + cam->pos;
-    float K = cam->aspect;
-    float tr = T * cam->nearD;
-    Vec3_001CA480 U = *(Vec3_001CA480 *)&unk64 * tr * K;
-    Vec3_001CA480 V = *(Vec3_001CA480 *)&unk54 * tr;
-    Vec3_001CA480 t;
+        Vec4_001CA480 P = cam->dir * cam->nearD + cam->pos;
+    double tr = T * cam->nearD;
+    Vec4_001CA480 U = *(Vec4_001CA480 *)&unk64 * tr * cam->aspect;
+    Vec4_001CA480 V = *(Vec4_001CA480 *)&unk54 * tr;
     float s;
     float l1, l2;
 
-    t = U + P;
-    B[0] = Vec4_001CA480(t.x, t.y, t.z, 1.0f);
-    t = P - U;
-    C[0] = Vec4_001CA480(t.x, t.y, t.z, 1.0f);
-    t = cam->dir * cam->nearD + U - V;
-    D_002F08BC->vF4 = Vec4_001CA480(t.x, t.y, t.z, 1.0f);
+    B[0] = U + P;
+    C[0] = P - U;
+    D_002F08BC->vF4 = cam->dir * cam->nearD + U - V;
     D_002F08BC->vF4.w = 1.0f;
-    s = 1.0f / ((float)D_002F08BC->f304 - 1.0f);
-    D_002F08BC->vD4 = Vec4_001CA480((V.x + V.x) * s, (V.y + V.y) * s, (V.z + V.z) * s, 1.0f);
-    s = 1.0f / ((float)D_002F08BC->f308 - 1.0f);
-    D_002F08BC->vE4 = Vec4_001CA480(U.x * -2.0f * s, U.y * -2.0f * s, U.z * -2.0f * s, 1.0f);
+    D_002F08BC->vD4 = (V * 2.0f) / ((float)D_002F08BC->f304 - 1.0f);
+    D_002F08BC->vE4 = (U * -2.0f) / ((float)D_002F08BC->f308 - 1.0f);
 
-    Vec3_001CA480 Q = cam->dir * cam->farD + cam->pos;
-    float tr2 = cam->farD * T;
-    Vec3_001CA480 U2 = *(Vec3_001CA480 *)&unk64 * tr2 * K;
-    Vec3_001CA480 V2 = *(Vec3_001CA480 *)&unk54 * tr2;
-    Vec3_001CA480 B1 = Q + U2;
-    Vec3_001CA480 C1 = Q - U2;
-    B[1] = Vec4_001CA480(B1.x, B1.y, B1.z, 1.0f);
-    C[1] = Vec4_001CA480(C1.x, C1.y, C1.z, 1.0f);
+    Vec4_001CA480 Q = cam->dir * cam->farD + cam->pos;
+    double tr2 = cam->farD * T;
+    Vec4_001CA480 U2 = *(Vec4_001CA480 *)&unk64 * tr2 * cam->aspect;
+    Vec4_001CA480 V2 = *(Vec4_001CA480 *)&unk54 * tr2;
+    Vec4_001CA480 B1 = Q + U2;
+    B[1] = B1;
+    Vec4_001CA480 C1 = Q - U2;
+    C[1] = C1;
 
-    int r1 = func_001CA360(arg1, plane, &B[0], &C[0], &A[0]);
-    int r2 = func_001CA360(arg1, plane, &B[1], &C[1], &A[1]);
-    int r3 = func_001CA360(arg1, plane, &B[0], &B[1], &A[2]);
-    int r4 = func_001CA360(arg1, plane, &C[0], &C[1], &A[3]);
+    int r1 = func_001CA360(plane, arg1, &B[0], &C[0], &A[0]);
+    int r2 = func_001CA360(plane, arg1, &B[1], &C[1], &A[1]);
+    int r3 = func_001CA360(plane, arg1, &B[0], &B[1], &A[2]);
+    int r4 = func_001CA360(plane, arg1, &C[0], &C[1], &A[3]);
 
     if (r1) {
-        *(Vec4_001CA480 *)&unk74[1] = Vec4_001CA480(A[0].x - V.x, A[0].y - V.y, A[0].z - V.z, 1.0f);
-        *(Vec4_001CA480 *)&unk74[3] = Vec4_001CA480(A[0].x + V.x, A[0].y + V.y, A[0].z + V.z, 1.0f);
-        ret = 1;
+        ret = true;
+        *(Vec4_001CA480 *)&unk74[1] = A[0] - V;
+        *(Vec4_001CA480 *)&unk74[3] = A[0] + V;
     }
     if (r2) {
-        *(Vec4_001CA480 *)&unk74[0] = Vec4_001CA480(A[1].x - V2.x, A[1].y - V2.y, A[1].z - V2.z, 1.0f);
-        *(Vec4_001CA480 *)&unk74[2] = Vec4_001CA480(A[1].x + V2.x, A[1].y + V2.y, A[1].z + V2.z, 1.0f);
-        ret = 1;
+        ret = true;
+        *(Vec4_001CA480 *)&unk74[0] = A[1] - V2;
+        *(Vec4_001CA480 *)&unk74[2] = A[1] + V2;
     }
     if (r3) {
-        Vec3_001CA480 e1 = B1 - cam->pos;
-        Vec3_001CA480 e2 = *(Vec3_001CA480 *)&A[2] - cam->pos;
-        l2 = AsmSqrtF(e2.z * e2.z + e2.y * e2.y + e2.x * e2.x);
-        l1 = AsmSqrtF(e1.z * e1.z + e1.y * e1.y + e1.x * e1.x);
-        Vec3_001CA480 w = V2 * (l2 / l1);
-        int i0 = flip != 0;
-        *(Vec4_001CA480 *)&unk74[i0] = Vec4_001CA480(A[2].x - w.x, A[2].y - w.y, A[2].z - w.z, 1.0f);
-        *(Vec4_001CA480 *)&unk74[i0 + 2] = Vec4_001CA480(A[2].x + w.x, A[2].y + w.y, A[2].z + w.z, 1.0f);
-        ret = 1;
+        ret = true;
+        Vec4_001CA480 e1 = B1 - cam->pos;
+        Vec4_001CA480 e2 = *(Vec4_001CA480 *)&A[2] - cam->pos;
+        l2 = AsmSqrtF(e2.x * e2.x + e2.y * e2.y + e2.z * e2.z);
+        l1 = AsmSqrtF(e1.x * e1.x + e1.y * e1.y + e1.z * e1.z);
+        Vec4_001CA480 w = V2 * (l2 / l1);
+        *(Vec4_001CA480 *)&unk74[flip != 0] = A[2] - w;
+        *(Vec4_001CA480 *)&unk74[(flip != 0) + 2] = A[2] + w;
     }
     if (r4) {
-        Vec3_001CA480 e1 = C1 - cam->pos;
-        Vec3_001CA480 e2 = *(Vec3_001CA480 *)&A[3] - cam->pos;
-        l2 = AsmSqrtF(e2.z * e2.z + e2.y * e2.y + e2.x * e2.x);
-        l1 = AsmSqrtF(e1.z * e1.z + e1.y * e1.y + e1.x * e1.x);
-        Vec3_001CA480 w = V2 * (l2 / l1);
-        int i0 = !flip;
-        *(Vec4_001CA480 *)&unk74[i0] = Vec4_001CA480(A[3].x - w.x, A[3].y - w.y, A[3].z - w.z, 1.0f);
-        *(Vec4_001CA480 *)&unk74[3 - i0] = Vec4_001CA480(A[3].x + w.x, A[3].y + w.y, A[3].z + w.z, 1.0f);
-        ret = 1;
+        Vec4_001CA480 e1 = C1 - cam->pos;
+        Vec4_001CA480 e2 = *(Vec4_001CA480 *)&A[3] - cam->pos;
+        l2 = AsmSqrtF(e2.x * e2.x + e2.y * e2.y + e2.z * e2.z);
+        l1 = AsmSqrtF(e1.x * e1.x + e1.y * e1.y + e1.z * e1.z);
+        Vec4_001CA480 w = V2 * (l2 / l1);
+        *(Vec4_001CA480 *)&unk74[!flip] = A[3] - w;
+        *(Vec4_001CA480 *)&unk74[3 - (flip != 0)] = A[3] + w;
+        return 1;
     }
     return ret;
 }
-
+#pragma optimize("", on)
 WaterDisplacement *WaterDisplacement::func_001CAF20()
 {
     Quat_1CAF20 *p;
@@ -452,21 +446,22 @@ int Loader_1CB170::func_001CB170(const char *name, int a1)
     return hr;
 }
 
-void func_001CB270(void)
-{
-    func_0021FC46(0);
-}
+void func_001CB270(void) { func_0021FC46(0); }
 
 void XboxSndIf_1CB290::func_001CB290(void)
 {
-    SndBank_1CB290 *p;
     if (f13C != 0) {
         f13C->v2();
     }
-    p = (SndBank_1CB290 *)func_001E8A44(0x20);
-    p = p != 0 ? p->func_001AC3A0() : 0;
+    void *mem = func_001E8A44(0x20);
+    SndBank_1CB290 *p;
+    if (mem != 0) {
+        p = ((SndBank_1CB290 *)mem)->func_001AC3A0();
+    } else {
+        p = 0;
+    }
     f13C = p;
-    p->v4();
+    f13C->v4();
 }
 
 void XboxSndIf_1CB290::func_001CB2D0(void)

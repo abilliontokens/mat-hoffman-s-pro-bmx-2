@@ -208,45 +208,14 @@ static __forceinline float Abs_0002AAA0(volatile float x)
 
 void C_0002AAA0::func_0002AAA0(float dt)
 {
-    C_0002AAA0 * volatile self = this;
+#define self this
     C_0002AAA0 *p;
     S_0002AAA0_Body *b;
     float t;
     float step;
     float v;
-    struct {
-        volatile unsigned xb1;
-        volatile unsigned xa1;
-        volatile unsigned xa4;
-        volatile unsigned rb4;
-        volatile unsigned rb1;
-        volatile unsigned xa5;
-        volatile unsigned xb2;
-        volatile unsigned xb5;
-        volatile unsigned rb2;
-        volatile unsigned ra5;
-        volatile unsigned xb3;
-        volatile unsigned rb5;
-        volatile unsigned rb3;
-        volatile unsigned xa6;
-        volatile unsigned xb4;
-        volatile unsigned xb6;
-        volatile unsigned xa2;
-        volatile unsigned ra6;
-        volatile unsigned xa3;
-        volatile unsigned rb6;
-        volatile unsigned ra1;
-        volatile float rem;
-        volatile unsigned ra2;
-        volatile unsigned d1174;
-        volatile unsigned ra4;
-        volatile unsigned mres;
-        volatile unsigned ra3;
-        volatile float dy;
-        volatile float dz;
-    } s;
 
-    f1e0->func_00174550(1, 1, 1);
+    self->f1e0->func_00174550(1, 1, 1);
     self->f1e0->v35();
     p = self;
     p->f204->func_00133EF0(p->f230 + 0xf0);
@@ -263,7 +232,7 @@ void C_0002AAA0::func_0002AAA0(float dt)
     self->f8c = *(Vec4_0002AF90 *)&D_002A10F0;
     self->f9c = *(Vec4_0002AF90 *)&D_002A10F0;
     t = 0;
-    step = Min_0002AAA0(dt, D_002A1174);
+    step = AsmMinF(dt, D_002A1174);
     if (D_00275544 < dt) {
         do {
             self->f1e4->func_001941F0(step);
@@ -271,74 +240,47 @@ void C_0002AAA0::func_0002AAA0(float dt)
             if (p->f1e8->f64 == 0) {
                 b = p->f1e0;
                 v = -(b->f210 * p->f28);
-                s.dy = D_002A1114 * v;
-                s.dz = D_002A1118 * v;
-                b->f130 += D_002A1110 * v;
-                b->f134 += s.dy;
-                b->f138 += s.dz;
+                Vec4_0002AF90 impulse = ((Vec4_0002AF90 *)&D_002A1110)->Mul(v);
+                b->f130 += impulse.x;
+                b->f134 += impulse.y;
+                b->f138 += impulse.z;
             }
             self->func_00027860(step);
             self->f1f0->v13(step);
-            s.xa1 = *(unsigned *)&self->f1e0->f170;
-            s.ra1 = s.xa1 & 0x7fffffff;
-            s.xb1 = *(unsigned *)&self->f9c.x;
-            s.rb1 = s.xb1 & 0x7fffffff;
-            if (*(volatile float *)&s.ra1 > *(volatile float *)&s.rb1) {
-                p = self;
-                p->f9c.x = p->f1e0->f170;
+            if (AsmAbsF(self->f1e0->f170) > AsmAbsF(self->f9c.x)) {
+                C_0002AAA0 *current = self;
+                current->f9c.x = current->f1e0->f170;
             }
-            s.xa2 = *(unsigned *)&self->f1e0->f174;
-            s.ra2 = s.xa2 & 0x7fffffff;
-            s.xb2 = *(unsigned *)&self->f9c.y;
-            s.rb2 = s.xb2 & 0x7fffffff;
-            if (*(volatile float *)&s.ra2 > *(volatile float *)&s.rb2) {
-                p = self;
-                p->f9c.y = p->f1e0->f174;
+            if (AsmAbsF(self->f1e0->f174) > AsmAbsF(self->f9c.y)) {
+                C_0002AAA0 *current = self;
+                current->f9c.y = current->f1e0->f174;
             }
-            s.xa3 = *(unsigned *)&self->f1e0->f178;
-            s.ra3 = s.xa3 & 0x7fffffff;
-            s.xb3 = *(unsigned *)&self->f9c.z;
-            s.rb3 = s.xb3 & 0x7fffffff;
-            if (*(volatile float *)&s.ra3 > *(volatile float *)&s.rb3) {
-                p = self;
-                p->f9c.z = p->f1e0->f178;
+            if (AsmAbsF(self->f1e0->f178) > AsmAbsF(self->f9c.z)) {
+                C_0002AAA0 *current = self;
+                current->f9c.z = current->f1e0->f178;
             }
             self->f1e0->v13(step);
-            s.xa4 = *(unsigned *)&self->f1e0->f6c;
-            s.ra4 = s.xa4 & 0x7fffffff;
-            s.xb4 = *(unsigned *)&self->f8c.x;
-            s.rb4 = s.xb4 & 0x7fffffff;
-            if (*(volatile float *)&s.ra4 > *(volatile float *)&s.rb4) {
-                p = self;
-                p->f8c.x = p->f1e0->f6c;
+            if (AsmAbsF(self->f1e0->f6c) > AsmAbsF(self->f8c.x)) {
+                C_0002AAA0 *current = self;
+                current->f8c.x = current->f1e0->f6c;
             }
-            s.xa5 = *(unsigned *)&self->f1e0->f70;
-            s.ra5 = s.xa5 & 0x7fffffff;
-            s.xb5 = *(unsigned *)&self->f8c.y;
-            s.rb5 = s.xb5 & 0x7fffffff;
-            if (*(volatile float *)&s.ra5 > *(volatile float *)&s.rb5) {
-                p = self;
-                p->f8c.y = p->f1e0->f70;
+            if (AsmAbsF(self->f1e0->f70) > AsmAbsF(self->f8c.y)) {
+                C_0002AAA0 *current = self;
+                current->f8c.y = current->f1e0->f70;
             }
-            s.xa6 = *(unsigned *)&self->f1e0->f74;
-            s.ra6 = s.xa6 & 0x7fffffff;
-            s.xb6 = *(unsigned *)&self->f8c.z;
-            s.rb6 = s.xb6 & 0x7fffffff;
-            if (*(volatile float *)&s.ra6 > *(volatile float *)&s.rb6) {
-                p = self;
-                p->f8c.z = p->f1e0->f74;
+            if (AsmAbsF(self->f1e0->f74) > AsmAbsF(self->f8c.z)) {
+                C_0002AAA0 *current = self;
+                current->f8c.z = current->f1e0->f74;
             }
             t = step + t;
-            s.d1174 = *(unsigned *)&D_002A1174;
-            s.rem = dt - t;
-            s.mres = *(volatile float *)&s.d1174 < s.rem ? s.d1174 : *(volatile unsigned *)&s.rem;
-            step = *(volatile float *)&s.mres;
+            step = AsmMinF(D_002A1174, dt - t);
         } while (t < dt);
     }
     self->f444 = 0;
     self->f680 = 0;
     self->f684 = 0;
     self->f440 = 0;
+#undef self
 }
 
 void C_0002AF90::func_0002AF90(void)

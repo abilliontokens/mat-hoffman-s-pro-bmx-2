@@ -33,20 +33,11 @@ void func_001D5FA0(int,char*,int,int);
 
 
 struct C_000E51B0_W {
-    union {
-        int w[0x60 / 4];
-        struct {
-            unsigned char b[0x58];
-            unsigned char f58;
-            unsigned char pad59[7];
-        };
-    };
+    int w[0x60 / 4];
     C_000E51B0_W *func_001D5760();
     void func_001D5810(int a, int b, int c, int d);
-    void func_001D5810(char *a, float b, float c, int d);
+void func_001D5810(char *a, float b, float c, int d);
 };
-
-static __forceinline void SetFlags2_000E51B0(C_000E51B0_W *o) { o->f58 |= 2; }
 
 struct C_000E51B0_G {
     char pad0[0x2ec];
@@ -230,12 +221,7 @@ for(int j=0;j<6;++j) {C_000E51B0_W *o=(C_000E51B0_W*)func_001E8A44(100); w[0x6b8
 {C_000E51B0_W *o=((C_000E51B0_W*)w[435]); if(o->w[10]!=0x43110000) {o->w[10]=0x43110000; ((unsigned char*)o)[0x58]|=1;}}
 {C_000E51B0_W *o=((C_000E51B0_W*)w[435]); o->w[15]=0x3f800000; o->w[16]=0; o->w[17]=0; o->w[18]=0x3f800000; ((unsigned char*)o)[0x58]|=4;}
 {C_000E51B0_W *o=((C_000E51B0_W*)w[435]); if(o->w[13]!=0x41c80000) {o->w[13]=0x41c80000; ((unsigned char*)o)[0x58]|=1;}}
-{C_000E51B0_W *o=(C_000E51B0_W*)w[430]; ((unsigned char*)o)[0x3b]=0; ((unsigned char*)o)[0x58]|=2;}
-{C_000E51B0_W *o=(C_000E51B0_W*)w[431]; ((unsigned char*)o)[0x3b]=0; ((unsigned char*)o)[0x58]|=2;}
-{C_000E51B0_W *o=(C_000E51B0_W*)w[432]; ((unsigned char*)o)[0x3b]=0; ((unsigned char*)o)[0x58]|=2;}
-{C_000E51B0_W *o=(C_000E51B0_W*)w[433]; ((unsigned char*)o)[0x3b]=0; ((unsigned char*)o)[0x58]|=2;}
-{C_000E51B0_W *o=(C_000E51B0_W*)w[434]; SetFlags2_000E51B0(o); o->b[0x3b] = 0;}
-{C_000E51B0_W *o=(C_000E51B0_W*)w[435]; ((unsigned char*)o)[0x3b]=0; ((unsigned char*)o)[0x58]|=2;}
+for(int k=0;k<6;++k) {C_000E51B0_W *o=(C_000E51B0_W*)w[430+k]; ((unsigned char*)o)[0x3b]=0; ((unsigned char*)o)[0x58]|=2;}
 {RiderText *o=(RiderText*)func_001E8A44(388); w[211]=(int)(o?o->func_001B12C0(1):0);}
 ((RiderText*)w[211])->func_001B13A0(D_002786A0,D_002786A0,0,15);
 ((RiderText*)w[211])->func_001B2270(0xffcccccc);

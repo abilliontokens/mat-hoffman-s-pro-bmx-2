@@ -227,6 +227,12 @@ void func_00021720(void);
 
 struct S_00022730_Vec3 {
     float x, y, z;
+    __forceinline S_00022730_Vec3 &operator=(const Vec4_000223B0 &v) {
+        *(int *)&x = *(const int *)&v.x;
+        *(int *)&y = *(const int *)&v.y;
+        *(int *)&z = *(const int *)&v.z;
+        return *this;
+    }
 };
 
 /* one 0x18-byte keyframe: two vectors */
@@ -251,6 +257,7 @@ struct C_00022730 {
 #include <math.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+#include "string.h"
 
 extern float D_00276230, D_002755E8, D_002756D0, D_002756E8;
 extern "C" void func_00167FE0(void *a, void *b, float x, float y, float z);
@@ -462,12 +469,7 @@ int C_00022730::func_00022730(int name, int idx)
     f64[idx]->count = count;
     if (count > 0) {
         S_00022730_Key *p = (S_00022730_Key *)func_001E8A44(count * 0x18);
-        if (p != 0) {
-            func_00011FF0(p, 0x18, count, (void *)func_00021720);
-        } else {
-            p = 0;
-        }
-        f64[idx]->items = p;
+        f64[idx]->items = p != 0 ? (func_00011FF0(p, 0x18, count, (void *)func_00021720), p) : 0;
         Vec4_000223B0 b;
         Vec4_000223B0 a;
         D_002BEAAC->func_0013AFF0(handle, 0, 0);
@@ -481,12 +483,8 @@ int C_00022730::func_00022730(int name, int idx)
                 }
             } else if (func_001E8BB0(line, D_00276260, 9) == 0) {
                 func_001E8B76(line, D_00276234, s1, s2, &tmp[0], &tmp[1], &tmp[2], &tmp[0], &tmp[1], &tmp[2], &b.x, &b.z, &b.y, &a.x, &a.z, &a.y);
-                f64[idx]->items[i].b.x = b.x;
-                f64[idx]->items[i].b.y = b.y;
-                f64[idx]->items[i].b.z = b.z;
-                f64[idx]->items[i].a.x = a.x;
-                f64[idx]->items[i].a.y = a.y;
-                f64[idx]->items[i].a.z = a.z;
+                f64[idx]->items[i].b = b;
+                f64[idx]->items[i].a = a;
             }
         }
     }
@@ -516,15 +514,19 @@ void C_000229C0::func_000229C0(Arg_000229C0 *arg)
     }
 }
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 void C_B70::func_00022B70()
 {
     int i, j;
     f2c = 0;
     f48 = 0;
     G_B70 *g = D_002A8490;
-    float t = g->f2e0->f10;
+    double t = g->f2e0->f10;
+    t *= D_00276278;
     int n = f34;
-    f54 = (long)(t * D_00276278 / n) + g->f238;
+    t /= n;
+    f54 = (int)t + g->f238;
     for (i = 0; i < f34; i++) ((char *)f64[i])[0x2d] = 0;
     for (i = 0; i < f38; i++) {
         rows[i]->f4 = 0;
@@ -575,7 +577,6 @@ void C_B70::func_00022B70()
         e->own->h->o->func_00199600(e->b);
     }
 }
-
 void *C_00022DF0::func_00022DF0(int flags)
 {
     vtbl = (void *)&D_002761A4;

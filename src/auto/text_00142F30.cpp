@@ -143,6 +143,7 @@ struct C_00197AA0 {
     char pad0[0xF0];
     Mat_1432B0 ff0;
     void func_00197AA0(void);
+    __forceinline Mat_1432B0 *Matrix() { return &ff0; }
 };
 #include <xmmintrin.h>
 #include "asm_helpers.h"
@@ -152,20 +153,17 @@ struct C_1432Light {
 };
 extern C_1432Light *D_002E2930;
 extern int D_002A6E78;
-static void Mat_Copy_1432B0(Mat_1432B0 *dst, const Mat_1432B0 *src)
+static __forceinline void Mat_Copy_1432B0(Mat_1432B0 *dst, const Mat_1432B0 *src)
 {
-    __m128 a = _mm_load_ps(&src->m[0]);
-    __m128 b = _mm_load_ps(&src->m[4]);
-    __m128 c = _mm_load_ps(&src->m[8]);
-    __m128 d = _mm_load_ps(&src->m[12]);
-    _mm_store_ps(&dst->m[0], a);
-    _mm_store_ps(&dst->m[4], b);
-    _mm_store_ps(&dst->m[8], c);
-    _mm_store_ps(&dst->m[12], d);
+    AsmCopyMatrix(dst, src);
 }
 void __fastcall func_001FEC30(int n, void *p);
 int __fastcall func_001FEBD0(int n, void *p);
 void __fastcall func_001FEDC0(int n, void *p, int c);
+static __forceinline void SetVSMatrix_1432B0(int reg, void *p)
+{
+    func_001FEDC0(reg, p, 0xc);
+}
 extern int D_002BECB8;
 extern f32 D_002A6E80;
 extern f32 D_002BECB4;
@@ -255,6 +253,9 @@ struct DXRenderableObject {
     Vec4_143660 f1c0;          /* 0x1C0 */
     PageObj *f1d0;
     int f1d4;
+    __forceinline Mat_1432B0 *Matrix() { return &f0; }
+    __forceinline int BoneCount() { return f190; }
+    __forceinline C_00197AA0 *Bone(int i) { return f1ac[i]; }
     int func_00143660(void);
     int func_00157960(void);
     void func_001814B0(int a);
@@ -322,61 +323,110 @@ struct DXSignatureWave {
 };
 
 
-int func_000263B0(void *dst, const void *src, void *m);
+#pragma optimize("y", on)
 void Alloc190::func_00142F30(int a)
 {
+    int matrixInput = a;
     Mat_1432B0 t;
-    char *m;
     int func_000263B0(...);
     int func_00030AC0(...);
     int func_0011ACC0(...);
 
-    m = (char *)a;
-    AsmTransposeMatrix((float *)&t, (const float *)((char *)f4 + 0xf0));
+    AsmTransposeMatrix((float *)&t, (float *)((char *)f4 + 0xf0));
     {
-        DXRenderableObject *o = f4;
+        Alloc190 *s = this;
+        DXRenderableObject *o = s->f4;
         if (o->f1d4) {
-            func_000263B0((char *)this + 0x90, (char *)o + 0xf0, (int)m + 0x290);
-            AsmCopyMatrix((char *)this + 0x50, m + 0x290);
+            matrixInput += 0x290;
+            func_000263B0((char *)s + 0x90, (char *)o + 0xf0, (void *)matrixInput);
+            {
+                Mat_1432B0 &source = *(Mat_1432B0 *)matrixInput;
+                AsmCopyMatrix((char *)this + 0x50, &source);
+            }
         } else {
-            func_000263B0((char *)this + 0x90, (char *)o + 0xf0, (int)m + 0x250);
-            AsmCopyMatrix((char *)this + 0x50, m + 0x250);
+            matrixInput += 0x250;
+            func_000263B0((char *)s + 0x90, (char *)o + 0xf0, (void *)matrixInput);
+            {
+                Mat_1432B0 &source = *(Mat_1432B0 *)matrixInput;
+                AsmCopyMatrix((char *)this + 0x50, &source);
+            }
         }
     }
-    *(float *)((char *)this + 0x150) = *(float *)(a + 0x170) - *(float *)((char *)f4 + 0xfc);
-    *(float *)((char *)this + 0x154) = *(float *)(a + 0x174) - *(float *)((char *)f4 + 0x10c);
-    *(float *)((char *)this + 0x158) = *(float *)(a + 0x178) - *(float *)((char *)f4 + 0x11c);
-    AsmTransformPoint((float *)((char *)this + 0x150), (const float *)((char *)this + 0x150), (const float *)&t);
     {
-        DXRenderableObject *o = f4;
-        if ((o->f1a3 & 1) != 0 && *(int *)((char *)o + 0x18c) != 0) {
+        Alloc190 *s = this;
+        *(float *)((char *)s + 0x150) = *(float *)(a + 0x170) - *(float *)((char *)s->f4 + 0xfc);
+    }
+    {
+        Alloc190 *s = this;
+        *(float *)((char *)s + 0x154) = *(float *)(a + 0x174) - *(float *)((char *)s->f4 + 0x10c);
+    }
+    {
+        Alloc190 *s = this;
+        *(float *)((char *)s + 0x158) = *(float *)(a + 0x178) - *(float *)((char *)s->f4 + 0x11c);
+    }
+    {
+        AsmTransformPoint((float *)((char *)this + 0x150), (float *)((char *)this + 0x150), (float *)&t);
+    }
+    {
+        Alloc190 *s = this;
+        DXRenderableObject *o = s->f4;
+        if (o->f1a3 && *(int *)((char *)o + 0x18c)) {
             D_002E2930->func_0015F880(*(int *)((char *)o + 0x18c),
                 Vec4_143660(*(float *)((char *)o + 0xbc), *(float *)((char *)o + 0xcc), *(float *)((char *)o + 0xdc), 1.0f),
-                D_002A6E78, (char *)this + 0xd0, (char *)this + 0x110, 0);
-            if (*(int *)((char *)f4 + 0x190) <= 1) {
-                func_00030AC0((char *)this + 0xd0, (char *)this + 0xd0, &t);
-                func_00030AC0((char *)this + 0xe0, (char *)this + 0xe0, &t);
-                func_00030AC0((char *)this + 0xf0, (char *)this + 0xf0, &t);
+                D_002A6E78, (char *)s + 0xd0, (char *)s + 0x110, 0);
+            {
+                Alloc190 *s2 = this;
+                if (*(int *)((char *)s2->f4 + 0x190) <= 1) {
+                    char *q = (char *)s2 + 0xd0;
+                    func_00030AC0(q, q, &t);
+                    q = (char *)this + 0xe0;
+                    func_00030AC0(q, q, &t);
+                    q = (char *)this + 0xf0;
+                    func_00030AC0(q, q, &t);
+                }
             }
         } else {
-            D_002E2930->func_0015E420((char *)this + 0xd0, (char *)this + 0x110, 0);
-            if (*(int *)((char *)f4 + 0x190) <= 1) {
-                func_00030AC0((char *)this + 0xd0, (char *)this + 0xd0, &t);
+            D_002E2930->func_0015E420((char *)s + 0xd0, (char *)s + 0x110, 0);
+            {
+                Alloc190 *s2 = this;
+                if (*(int *)((char *)s2->f4 + 0x190) <= 1) {
+                    char *q = (char *)s2 + 0xd0;
+                    func_00030AC0(q, q, &t);
+                }
             }
         }
     }
-    func_0011ACC0((char *)this + 0x10, (char *)f4 + 0xf0, a + 0xb0);
+    {
+        Alloc190 *s = this;
+        func_0011ACC0((char *)s + 0x10, (char *)s->f4 + 0xf0, a + 0xb0);
+    }
     *(Vec4_143660 *)((char *)this + 0x170) = *(Vec4_143660 *)(a + 0x170);
     *(Vec4_143660 *)((char *)this + 0x180) = *(Vec4_143660 *)((char *)D_002EFDB8 + 0x74);
+}
+static __forceinline void UploadBones_1432B0(Alloc190 *self)
+{
+    int i;
+    if (*(int *)((char *)self->f4 + 0x190) > 1) {
+        for (i = 0; i < *(int *)((char *)self->f4 + 0x190); i++) {
+            C_00197AA0 *p = (*(C_00197AA0 ***)((char *)self->f4 + 0x1ac))[i];
+            if (p && i * 3 + 3 < 0x60) {
+                p->func_00197AA0();
+                SetVSMatrix_1432B0(0x60 + i * 3, &p->ff0);
+            }
+        }
+        if (D_002BECB0) {
+            for (i = *(int *)((char *)self->f4 + 0x190); i < 31; i++) {
+                if (i * 3 + 3 < 0x60)
+                    SetVSMatrix_1432B0(0x60 + i * 3, (char *)self->f4 + 0xf0);
+            }
+        }
+    }
 }
 
 void Alloc190::func_001432B0()
 {
     Mat_1432B0 m;
-    int n;
     int i;
-    int r;
-
     func_001FEC30(0x10, (char *)this + 0x50);
     func_001FEC30(0x18, (char *)this + 0x90);
     func_001FEC30(0x1c, (char *)this->f4 + 0xf0);
@@ -396,38 +446,27 @@ void Alloc190::func_001432B0()
             D_002A6E80 = 0.3f;
             D_002BECB4 = 0.0f;
         }
-        if (*(int *)((char *)this->f4 + 0x190) < 1) {
-            AsmCopyMatrix(&m, (char *)this->f4 + 0xf0);
+        if (f4->BoneCount() < 1) {
+            AsmCopyMatrix(&m, f4->Matrix());
             for (i = 0; i < D_002A6E7C; i++) {
                 m.m[3] += D_002BECB4;
-                func_001FEDC0(0x60 + i * 3, &m, 0xc);
+                SetVSMatrix_1432B0(0x60 + i * 3, &m);
             }
         }
     } else {
-        char *o = (char *)this->f4;
-
-        n = *(int *)(o + 0x190);
-        if (n > 1) {
-            i = 0;
-            if (i < n) {
-                r = 0x60;
-                do {
-                    C_00197AA0 *p = (*(C_00197AA0 ***)(o + 0x1ac))[i];
-                    if (p && r - 0x5d < 0x60) {
-                        p->func_00197AA0();
-                        func_001FEDC0(r, &p->ff0, 0xc);
-                    }
-                    o = (char *)this->f4;
-                    n = *(int *)(o + 0x190);
-                    i++;
-                    r += 3;
-                } while (i < n);
+        if (f4->BoneCount() > 1) {
+            for (i = 0; i < f4->BoneCount(); i++) {
+                int offset = i * 4;
+                C_00197AA0 *p = *(C_00197AA0 **)((char *)f4->f1ac + offset);
+                if (p) if (i + i + i + 3 < 0x60) {
+                    p->func_00197AA0();
+                    SetVSMatrix_1432B0(0x60 + i * 3, p->Matrix());
+                }
             }
             if (D_002BECB0) {
-                for (i = *(int *)((char *)this->f4 + 0x190); i < 31; i++) {
-                    r = 0x60 + 3 * i;
-                    if (r - 0x5d < 0x60)
-                        func_001FEDC0(r, (char *)this->f4 + 0xf0, 0xc);
+                for (int k = f4->BoneCount(); k < 31; k++) {
+                    if (k * 3 + 3 < 0x60)
+                        SetVSMatrix_1432B0(0x60 + k * 3, f4->Matrix());
                 }
             }
         }
@@ -524,8 +563,9 @@ void *DXRenderableObject::func_001437A0(int flags)
 
 void C_001437E0::func_001437E0(void *p)
 {
-    unk4 = p;
-    unk8 = 0;
+    C_001437E0 *self = this;
+    self->unk4 = p;
+    self->unk8 = 0;
 }
 
 DXShadowCaster *DXShadowCaster::func_00143820(DXRenderableObject *owner)
@@ -651,6 +691,14 @@ undefined4 C_00143BD0::func_00143BD0(byte param_1)
   }
   return in_ECX;
 }
+
+int __stdcall func_00143BF0(int arg)
+{
+    int value = D_002A99B0;
+    if (!value) return 0;
+    return arg;
+}
+
 extern int D_002A6F8C;
 extern const float D_00275544;
 extern float D_002EFEA0;

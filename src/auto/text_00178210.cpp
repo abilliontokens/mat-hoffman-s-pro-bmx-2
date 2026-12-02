@@ -2,10 +2,10 @@
 #include "common.h"
 
 /* 0xF800 / 0xFFE0 masks: the original object references them as symbols */
-extern char D_0000F800;
-extern char D_0000FFE0;
-extern char D_0000F000;
-extern char D_0000FF00;
+extern "C" char D_0000F800;
+extern "C" char D_0000FFE0;
+extern "C" char D_0000F000;
+extern "C" char D_0000FF00;
 extern char D_0000FFF8;
 extern char D_0000FFF0;
 extern char D_0000FFF0;
@@ -116,33 +116,20 @@ u32 func_001783B0(u16 *dst, u8 *src, int width, int height, int dstPitch, int sr
 
 u32 func_00178470(u16 *dst, u8 *src, int width, int height, int dstPitch, int srcPitch, int alphaRef)
 {
-  u16 *d;
-  u16 *p;
-  u8 *s;
-  u8 *q;
-  u16 c;
-  int x;
-  int y;
-
-  s = src;
-  d = dst;
-  for (y = height; y > 0; y--) {
-    for (p = d, q = s, x = width; x > 0; x--) {
-      c = q[2];
-      c = (u16)(((c & 0xfff8) << 5) | q[1]);
-      c = (u16)(((c & 0xfff8) << 2) | (q[0] >> 3));
-      *p = c;
-      if (q[3] >= alphaRef) {
-        c |= 0x8000;
-        *p = c;
-      }
-      p++;
-      q += 4;
-    }
-    s += srcPitch * 4;
-    d += dstPitch;
-  }
-  return 1;
+ u16 *d; u16 *p; u8 *s; u8 *q; u16 c; int x; int y;
+ s=src; d=dst;
+ for(y=height;y>0;y--) {
+ for(p=d,q=s,x=width;x>0;x--) {
+ c=q[2];
+ c=(u16)(((c & 0xfff8) << 5)|q[1]);
+ c=(u16)(((c & 0xfff8) << 2)|(q[0]>>3));
+ *p=c;
+ if(q[3]>=alphaRef) {c|=0x8000;*p=c;}
+ p++;q+=4;
+ }
+ s+=srcPitch*4;d+=dstPitch;
+ }
+ return 1;
 }
 
 u32 func_00178540(u8 *dst, u8 *src, int width, int height, int dstPitch, int srcPitch)
@@ -170,37 +157,25 @@ u32 func_00178540(u8 *dst, u8 *src, int width, int height, int dstPitch, int src
   return 1;
 }
 
-u32 func_001785C0(u16 *dst, u8 *src, int width, int height, int dstPitch, int srcPitch, int key)
+u32 func_001785C0(u16 *dst,u8 *src,int width,int height,int dstPitch,int srcPitch,int key)
 {
-    u16 *d;
-    u16 *p;
-    u8 *s;
-    u8 *q;
-    u16 c;
-    u16 keyc;
-    int x;
-    int y;
-
-    keyc = (u16)(((key >> 9) & 0x7c00) | ((key >> 6) & 0x3e0) | ((key >> 3) & 0x1f));
-    s = src;
-    d = dst;
-    for (y = height; y > 0; y--) {
-        for (p = d, q = s, x = width; x > 0; x--) {
-            if (q[2] == 0xff && q[1] == 0 && q[0] == 0xff) {
-                *p = keyc;
-            } else {
-                c = q[2];
-                c = (u16)(((c & 0xfff8) << 5) | q[1]);
-                c = (u16)((((c & 0xfff8) | 0xe000) << 2) | (q[0] >> 3));
-                *p = c;
-            }
-            p++;
-            q += 3;
-        }
-        s += srcPitch * 3;
-        d += dstPitch;
-    }
-    return 1;
+ u16 *d;u16 *p;u8 *s;u8 *q;u16 c;u16 keyc;int x;int y;
+ keyc=(u16)(((key>>9)&0x7c00)|((key>>6)&0x3e0)|((key>>3)&0x1f));
+ s=src;d=dst;
+ for(y=height;y>0;y--){
+ for(p=d,q=s,x=width;x>0;x--){
+ if(q[2]==0xff&&q[1]==0&&q[0]==0xff) *p=keyc;
+ else {
+ c=q[2];
+ c=(u16)(((c & 0xfff8)<<5)|q[1]);
+ c=(u16)((((c & 0xfff8)|0xe000)<<2)|(q[0]>>3));
+ *p=c;
+ }
+ p++;q+=3;
+ }
+ s+=srcPitch*3;d+=dstPitch;
+ }
+ return 1;
 }
 
 int _func_001786C0(unsigned short* dst, unsigned short* src, int w, int h, int dstStride, int srcStride, unsigned int thresh, unsigned int color)
@@ -255,34 +230,22 @@ int func_001787C0(unsigned short* dst, unsigned short* src, int width, int heigh
 
 u32 func_00178890(u16 *dst, u16 *src, int width, int height, int dstPitch, int srcPitch, int thresh, u32 key)
 {
-  u16 *d;
-  u16 *s;
-  u16 *p;
-  u16 *q;
-  u16 c;
-  u16 v;
-  int ref;
-  int x;
-  int y;
-
-  ref = (thresh & ~0xf) << 8;
-  c = (u16)(((key >> 8) & 0xf800) | ((key >> 5) & 0x7e0) | ((key >> 3) & 0x1f));
-  s = src;
-  d = dst;
-  for (y = height; y > 0; y--) {
-    for (q = s, p = d, x = width; x > 0; x--) {
-      v = *q;
-      if ((v & 0xf000) < ref) {
-        *p++ = c;
-      } else {
-        *p++ = (u16)(((((v & 0xff00) << 1) | (v & 0xf0)) << 2 | (v & 0xf)) << 1);
-      }
-      q++;
-    }
-    s += srcPitch;
-    d += dstPitch;
+ u16 *d,*s,*p,*q;
+ u16 c,v;
+ int ref,x,y;
+ ref=(thresh & ~0xf)<<8;
+ c=(u16)(((key>>8)&0xf800)|((key>>5)&0x7e0)|((key>>3)&0x1f));
+ s=src;d=dst;
+ for(y=height;y>0;y--){
+  for(q=s,p=d,x=width;x>0;x--){
+   v=*q;
+   if((v & 0xf000)<ref) *p++=c;
+   else *p++=(u16)(((((v & 0xff00)<<1)|(v&0xf0))<<2|(v&0xf))<<1);
+   q++;
   }
-  return 1;
+  s+=srcPitch;d+=dstPitch;
+ }
+ return 1;
 }
 
 u32 func_00178990(u16 *dst, u16 *src, int width, int height, int dstPitch, int srcPitch, u32 key)
@@ -298,13 +261,13 @@ u32 func_00178990(u16 *dst, u16 *src, int width, int height, int dstPitch, int s
   c = (u16)(((key & 0xf80000) >> 9) | ((key & 0xf800) >> 6) | ((key & 0xf8) >> 3));
   s = src;
   d = dst;
-  for (y = height; y > 0; y--) {
+  for (y = 0; y < height; y++) {
     for (p = d, q = s, x = width; x > 0; x--) {
       *p = *q;
       if (*q == 0x7c1f) {
         *p = c;
       } else {
-        *((u8 *)p + 1) |= 0x80;
+        *p |= 0x8000;
       }
       p++;
       q++;
@@ -348,19 +311,19 @@ u32 func_00178AE0(u16 *dst, u16 *src, int width, int height, int dstPitch, int s
   u16 *s;
   u16 *p;
   u16 *q;
-  u16 c;
+  u32 c;
   u16 v;
   int x;
   int y;
 
-  c = (u16)(((key >> 8) & 0xf800) | ((key >> 5) & 0x7e0) | ((key >> 3) & 0x1f));
+  c = (u16)(((key & 0xf80000) >> 8) | ((key & 0xfc00) >> 5) | ((key & 0xf8) >> 3));
   s = src;
   d = dst;
   for (y = height; y > 0; y--) {
     for (p = d, q = s, x = width; x > 0; x--) {
       v = (u16)(((*q >> 1) & 0x7fe0) | (*q & 0x1f));
       *p = v;
-      if (*q != c) {
+      if (*q != (u16)c) {
         v |= 0x8000;
         *p = v;
       }
@@ -373,33 +336,20 @@ u32 func_00178AE0(u16 *dst, u16 *src, int width, int height, int dstPitch, int s
   return 1;
 }
 
-u32 func_00178BA0(u16 *dst, u16 *src, int width, int height, int dstPitch, int srcPitch, u32 key)
+u32 func_00178BA0(u16 *dst,u16 *src,int width,int height,int dstPitch,int srcPitch,u32 key)
 {
-  u16 *d;
-  u16 *s;
-  u16 *p;
-  u16 *q;
-  u16 c;
-  u16 v;
-  int x;
-  int y;
-
-  c = (u16)(((key >> 8) & 0xf800) | ((key >> 5) & 0x7e0) | ((key >> 3) & 0x1f));
-  s = src;
-  d = dst;
-  for (y = height; y > 0; y--) {
-    for (q = s, p = d, x = width; x > 0; x--) {
-      v = *q;
-      if (v & 0x8000) {
-        *p++ = (u16)(((v & 0xffe0) << 1) | (v & 0x1f));
-      } else {
-        *p++ = c;
-      }
-      q++;
-    }
-    s += srcPitch;
-    d += dstPitch;
-  }
-  return 1;
+u16 *d,*s,*p,*q; u16 c; u16 v; int x,y;
+c=(((key&0xf80000)>>8))|((key>>5)&0x7e0)|((key>>3)&0x1f);
+s=src; d=dst;
+for(y=height;y>0;y--){
+for(q=s,p=d,x=width;x>0;x--){
+v=*q;
+if(v&0x8000) *p++=(u16)(((v<<1)&0x1ffc0)|(v&0x1f));
+else *p++=c;
+q++;
+}
+s+=srcPitch; d+=dstPitch;
+}
+return 1;
 }
 

@@ -3,7 +3,33 @@
 #include "asm_helpers.h"
 #include <string.h>
 
-struct V4 { float x; float y; float z; float w; };
+struct V4 {
+    float x,y,z,w;
+    V4() { z=0; y=0; x=0; w=1; }
+    V4(float ax,float ay,float az,float aw=1.0f) { x=ax; y=ay; z=az; w=aw; }
+    V4 operator-(const V4 &v) const { return V4(x-v.x,y-v.y,z-v.z); }
+    V4 operator*(float s) const { return V4(x*s,y*s,z*s); }
+    float Dot(const V4 &v) const { return z*v.z+(x*v.x+y*v.y); }
+    float DotComponents(const V4 &v) const { float zProduct = v.z*z; return v.x*x+v.y*y+zProduct; }
+    __forceinline void Normalize() { AsmVec3Normalize((float*)this,(float*)this); }
+};
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+static __forceinline float Abs_28130(volatile float value)
+{
+    _ReadWriteBarrier();
+    unsigned int bits = *(volatile unsigned int*)&value;
+    volatile unsigned int result = bits & 0x7fffffff;
+    _ReadWriteBarrier();
+    return *(float*)&result;
+}
+static __forceinline void AbsStore_28130(volatile float value, float *out)
+{
+    _ReadWriteBarrier();
+    unsigned int bits = *(volatile unsigned int*)&value;
+    *(volatile unsigned int*)out = bits & 0x7fffffff;
+    _ReadWriteBarrier();
+}
 extern float D_002756D4;
 extern float D_002756D0;
 extern float D_002756DC;
@@ -63,7 +89,7 @@ struct C_00028130 {
     float f114;
     int f118;
     int f11C;
-    int f120;
+    float f120;
     char pad124[0xbc];
     int f1E0;
     char pad1E4[0x10];
@@ -104,223 +130,135 @@ struct C_00028130 {
     void func_0005DA50(int a);
 };
 
+#pragma optimize("y", on)
 int C_00028130::func_00028130(int *param1, int param2, int *param3)
 {
     if (param3 != 0) {
         *param3 = 0;
     }
     if (f24->f530 == 0) {
-        return 0;
+        goto failure;
     }
     if ((f4F8 != 0 || f4F4 != 0) && f698 != 4) {
-        return 0;
+        goto failure;
     }
+    {
     V4 v1;
-    v1.z = 0.0f;
-    v1.y = 0.0f;
-    v1.x = 0.0f;
-    v1.w = 1.0f;
     V4 diff;
-    diff.z = 0.0f;
-    diff.y = 0.0f;
-    diff.x = 0.0f;
-    diff.w = 1.0f;
     V4 diffB;
-    diffB.z = 0.0f;
-    diffB.y = 0.0f;
-    diffB.x = 0.0f;
-    diffB.w = 1.0f;
     V4 nrm;
-    nrm.z = 0.0f;
-    nrm.y = 0.0f;
-    nrm.x = 0.0f;
-    nrm.w = 1.0f;
     V4 v2;
-    v2.z = 0.0f;
-    v2.y = 0.0f;
-    v2.x = 0.0f;
-    v2.w = 1.0f;
     V4 v3;
-    v3.z = 0.0f;
-    v3.y = 0.0f;
-    v3.x = 0.0f;
-    v3.w = 1.0f;
     V4 point;
-    point.z = 0.0f;
-    point.y = 0.0f;
-    point.x = 0.0f;
-    point.w = 1.0f;
-    V4 out;
     v1 = *(V4 *)((char *)this + 0x10c);
     v1.y = 0.0f;
     func_00026340(&v1, &v1);
-    func_00026340((char *)f1E0 + 0x238, &v2);
+    func_00026340(&v2, (char *)f1E0 + 0x238);
     v3.x = v2.x;
     v3.y = 0.0f;
     v3.z = v2.z;
     func_00026340(&v3, &v3);
     float best1 = f5A0;
     float best2 = f5A4;
+    Cand *best = 0;
     V4 entry = *(V4 *)((char *)f210 + (*param1 + 8) * 16);
-    V4 resF = f230->func_00197F70(&entry);
+    V4 resF;
+    resF = f230->func_00197F70(&entry);
     V4 a0v;
-    a0v.z = 0.0f;
-    a0v.y = 0.0f;
-    a0v.x = 0.0f;
-    a0v.w = 1.0f;
     V4 v90;
-    v90.z = 0.0f;
-    v90.y = 0.0f;
-    v90.x = 0.0f;
-    v90.w = 1.0f;
     f230->func_0019A8C0(&a0v, &v90);
     f24->f530->func_0015A4F0(&a0v, &v90);
-    Cand *best = 0;
-    int flagResult = 0;
+    int flagResult;
     Cand *cand;
-    while ((cand = f24->f530->func_0015A520()) != 0) {
-        nrm = *(V4 *)((char *)cand + 0x40);
+    do {
+        cand = f24->f530->func_0015A520();
+        if (cand) {
+        V4 original = *(V4 *)((char *)cand + 0x40);
+        nrm = original;
         nrm.y = 0.0f;
-        AsmVec3Normalize((float *)&nrm, (float *)&nrm);
-        float dd = nrm.y * v1.y + nrm.x * v1.x;
-        dd = dd + nrm.z * v1.z;
-        float ang = func_0014F7E0(dd);
-        float angAbs = ang;
-        if (D_002756D4 < ang) {
-            float t = D_002756D0 - ang;
-            int ti = *(int *)&t & 0x7fffffff;
-            angAbs = *(float *)&ti;
+        nrm.Normalize();
+        float ang = func_0014F7E0(v1.DotComponents(nrm));
+        float angAbs;
+        if (ang > 1.57079637f) {
+            angAbs = AsmAbsF(3.14159274f - ang);
         }
-        float dd2 = nrm.y * v3.y + nrm.x * v3.x;
-        dd2 = dd2 + nrm.z * v3.z;
-        float ang2 = func_0014F7E0(dd2);
-        if (D_002756D4 < ang2) {
-            float t = D_002756D0 - ang2;
-            int ti = *(int *)&t & 0x7fffffff;
-            ang2 = *(float *)&ti;
+        float ang2 = func_0014F7E0(nrm.DotComponents(v3));
+        if (ang2 > 1.57079637f) {
+            ang2 = AsmAbsF(3.14159274f - ang2);
         }
-        diff.x = cand->p20 - resF.x;
-        diff.y = cand->p24 - resF.y;
-        diff.z = cand->p28 - resF.z;
-        diff.w = 1.0f;
-        float proj = diff.z * nrm.z + diff.x * nrm.x + diff.y * nrm.y;
-        point.x = cand->p20 - nrm.x * proj;
-        point.y = cand->p24 - nrm.y * proj;
-        point.z = cand->p28 - nrm.z * proj;
-        float dx = point.x - resF.x;
-        float dy = point.y - resF.y;
-        float dz = point.z - resF.z;
-        float ssq = dz * dz + dx * dx + dy * dy;
-        float dist = AsmSqrtF(ssq);
-        diff.x = cand->p20 - point.x;
-        diff.y = cand->p24 - point.y;
-        diff.z = cand->p28 - point.z;
-        diff.w = 1.0f;
-        diffB.x = cand->p30 - point.x;
-        diffB.y = cand->p34 - point.y;
-        diffB.z = cand->p38 - point.z;
-        diffB.w = 1.0f;
-        AsmVec3Normalize((float *)&diff, (float *)&diff);
-        AsmVec3Normalize((float *)&diffB, (float *)&diffB);
+        diff = *(V4 *)&cand->p20 - resF;
+        point = *(V4 *)&cand->p20 - original * diff.Dot(original);
+        V4 distance = point - resF;
+        float dist = AsmSqrtF(distance.y*distance.y+(distance.z*distance.z+distance.x*distance.x));
+        diff = *(V4 *)&cand->p20 - point;
+        diffB = *(V4 *)&cand->p30 - point;
+        diff.Normalize();
+        diffB.Normalize();
         int flag = 1;
-        float dot = diffB.z * diff.z + diffB.x * diff.x + diffB.y * diff.y;
-        int ti2 = *(int *)&f120 & 0x7fffffff;
-        float f120abs = *(float *)&ti2;
-        if (f120abs < D_002756DC && v2.y < D_00275544) {
+        volatile float dot = diff.Dot(diffB);
+        float f120abs = AsmAbsF(f120);
+        if (f120abs < 0.1f && v2.y < 0.0f) {
             flag = 0;
         }
         if (f468 != 0) {
-            if (D_002756DC < f120abs && ang2 < f5B0) {
+            float f120abs2 = AsmAbsF(f120);
+            if (f120abs2 > 0.1f && ang2 > f5B0) {
                 flag = 0;
             }
         }
-        if (dot < D_00275544 && dist < best1 && -f5A8 < resF.y - point.y && flag) {
+        if (dot < 0.0f && dist < best1 && resF.y - point.y > -f5A8 && flag) {
             best1 = dist;
             best = cand;
-            f230->func_00198120(&point, &out);
-            if (out.x <= D_00275544) {
-                flagResult = 1;
-            } else {
-                flagResult = 0;
-            }
+            V4 out = f230->func_00198120(&point);
+            if (out.x > 0.0f) { flagResult = 0; } else { flagResult = 1; }
         }
         if (dist < best2) {
             best2 = dist;
         }
-    }
+        }
+    } while (cand);
     if (best2 < f5A4 && param3 != 0) {
         *param3 = 1;
     }
     if (best == 0) {
-        return 0;
+        goto failure;
     }
     int candF10 = best->f10;
-    if (param2 != 0) {
-        if (candF10 == 0) {
-            int p = *param1;
-            if (p == 1 && flagResult != 0) {
-                *param1 = 0;
-            } else if (p == 3 && flagResult != 0) {
-                *param1 = 2;
-            } else if (p == 0 && flagResult == 0) {
-                *param1 = 1;
-            } else if (p == 2 && flagResult == 0) {
-                *param1 = 3;
+    if (param2) {
+        if (candF10 != 0) {
+            if (!(((V4*)&best->v40)->Dot(*(V4*)((char*)this+0x10c)) > 0.0f)) {
+                if (candF10 != 1) goto even_to_odd;
+            } else if (candF10 == 1) {
+even_to_odd:
+                if (*param1 == 0) *param1 = 1;
+                else if (*param1 == 2) *param1 = 3;
+                goto lab_end;
             }
-            goto lab_end;
+            if (*param1 == 1) *param1 = 0;
+            else if (*param1 == 3) *param1 = 2;
+        } else {
+            if (*param1 == 1 && flagResult) *param1 = 0;
+            else if (*param1 == 3 && flagResult) *param1 = 2;
+            else if (*param1 == 0 && !flagResult) *param1 = 1;
+            else if (*param1 == 2 && !flagResult) *param1 = 3;
         }
-        if (D_00275544 < f114 * best->v48 + f10C * best->v40 + f110 * best->v44) {
-            if (candF10 == 1) goto lab_8de;
-        } else if (candF10 != 1) {
-lab_8de:
-            if (*param1 == 0) {
-                *param1 = 1;
-            } else if (*param1 == 2) {
-                *param1 = 3;
-            }
-            goto lab_end;
-        }
-        if (*param1 == 1) {
-            *param1 = 0;
-        } else if (*param1 == 3) {
-            *param1 = 2;
-        }
-        goto lab_end;
-    }
-    if (candF10 == 0) {
-        int p = *param1;
-        if (flagResult == 0) {
-            if (p == 0) {
-                return 0;
-            }
-            if (p == 2) {
-                return 0;
-            }
-            goto lab_end;
-        }
-lab_9c5:
-        if (p == 1) {
-            return 0;
-        }
-        if (p != 3) {
-            return 1;
-        }
-        return 0;
     } else {
-        if (D_00275544 < f114 * best->v48 + f10C * best->v40 + f110 * best->v44) {
-            if (candF10 != 1) goto lab_9c0;
-        } else if (candF10 == 1) {
-lab_9c0:
-            int p = *param1;
-            goto lab_9c5;
+        if (candF10 != 0) {
+            if (!(((V4*)&best->v40)->Dot(*(V4*)((char*)this+0x10c)) > 0.0f)) {
+                if (candF10 != 1) goto reject_even;
+            } else if (candF10 == 1) {
+reject_even:
+                if (*param1 == 0 || *param1 == 2) goto failure;
+                goto lab_end;
+            }
+            if (*param1 == 1 || *param1 == 3) goto failure;
+        } else {
+            if (flagResult) {
+                if (*param1 == 1 || *param1 == 3) goto failure;
+            } else {
+                if (*param1 == 0 || *param1 == 2) goto failure;
+            }
         }
-        if (*param1 == 0) {
-            return 0;
-        }
-        if (*param1 != 2) {
-            return 1;
-        }
-        return 0;
     }
 lab_end:
     if (*param1 != 0 && *param1 != 1) {
@@ -329,7 +267,7 @@ lab_end:
         return 1;
     }
     if (f210->f30 != 0) {
-        if (strcmp(best->f14, f210->f30->f14) != 0) {
+        if (strcmp(f210->f30->f14, best->f14) != 0) {
             f484 = 0;
             f488 = 0;
         }
@@ -337,21 +275,25 @@ lab_end:
     f210->func_00026270(best);
     f210->func_0005DA50(*param1);
     f72C = 0;
-    if (f720 == 0) {
-        f730 = f72C;
-        f720 = (TailObj *)best;
-        f73C = 0;
-    } else {
-        if (strcmp(best->f14, f720->f14) != 0) {
+    if (f720 != 0) {
+        if (strcmp(f720->f14, best->f14) != 0) {
             if (f720->f7C != 0 && f73C != 0) {
-                void (__cdecl *cb)(int, int, void *, int) = (void (__cdecl *)(int, int, void *, int))f720->f7C;
-                cb(0, f720->f80, f720, f1F4->f2C);
+                void (__cdecl *cb)(int, void *, int, int) = (void (__cdecl *)(int, void *, int, int))f720->f7C;
+                cb(f1F4->f2C, f720, f720->f80, 0);
             }
             f730 = f72C;
             f720 = (TailObj *)best;
             f73C = 0;
             return 1;
         }
+    } else {
+        f730 = f72C;
+        f720 = (TailObj *)best;
+        f73C = 0;
     }
     return 1;
+    }
+failure:
+    return 0;
 }
+#pragma optimize("", on)

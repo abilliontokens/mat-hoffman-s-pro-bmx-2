@@ -18,8 +18,11 @@ struct S_V4Id_27860 {
     float z;
     float w;
     S_V4Id_27860() { x = y = z = 0.0f; w = 1.0f; }
+    S_V4Id_27860(float ax,float ay,float az,float aw) { x=ax; y=ay; z=az; w=aw; }
 };
 
+struct Pair_27860 {S_V4_27860 t,r;};
+struct Q_27860 {S_V4_27860 v2,v1,origin;float s,neg;S_V4_27860 t,r;};
 struct S_Phys_27860 {
     char pad0[0x130];
     float f130[3];
@@ -68,8 +71,22 @@ extern float D_00275BF8;
 extern float D_00275544;
 void func_000265C0(float *out, float *a, float *b, float *c, int d, int e);
 S_V4_27860 func_00026880(float *v, float *m);
+S_V4_27860 *func_00026880(S_V4_27860 *out,float *v,float *m);
 S_V4_27860 func_000267F0(float *v, float *m);
+void func_000267F0(S_V4_27860 *out, float *v, float *m);
 void func_0014FD80(float *p);
+static __forceinline void Force_27860(S_V4_27860 *out,float force,float *m) {
+ S_V4Id_27860 v(0,0,force,1);
+ func_000267F0(out,&v.x,m);
+}
+static __forceinline void Basis_27860(float *out,S_V4_27860 *origin,float *b,float *c) {
+ origin->x=0; origin->y=0; origin->z=0; origin->w=0;
+ func_000265C0(out,&origin->x,b,c,0,1);
+}
+static __forceinline void Basis_27860(float *out,float *b,float *c) {
+ S_V4Id_27860 origin(0,0,0,0);
+ func_000265C0(out,&origin.x,b,c,0,1);
+}
 
 static __forceinline float Max_27860(float a, float b) { float r; __m128 x = _mm_load_ss(&a); __m128 y = _mm_load_ss(&b); _mm_store_ss(&r, _mm_max_ss(x, y)); return r; }
 static __forceinline float Min_27860(float a, float b) { float r; __m128 x = _mm_load_ss(&a); __m128 y = _mm_load_ss(&b); _mm_store_ss(&r, _mm_min_ss(x, y)); return r; }
@@ -245,6 +262,14 @@ static __forceinline float MinL_27E40(float a, float b) { float r; _mm_store_ss(
 struct E_Vec { char p0[0x14]; char *name; char p18[0x28]; float x, y, z; };
 struct E_Mid { char p0[0x14]; char *name; char p18[0x18]; E_Vec *vec; void func_00012140(); };
 struct E_Phys { char p0[0x238]; float x, y, z; };
+static __forceinline float Dot_E(const S_V4_27860 &a, const S_V4_27860 &b) { return a.x*b.x + a.y*b.y + a.z*b.z; }
+static __forceinline float Project_E(E_Phys *p, E_Mid *m) {
+ E_Vec *v=m->vec;
+ float dot=v->y*p->y; dot+=v->x*p->x; dot+=v->z*p->z;
+ S_V4_27860 t; t.x=dot*v->x; t.y=dot*v->y; t.z=dot*v->z;
+ p->x-=t.x; p->y-=t.y; p->z-=t.z;
+ return dot;
+}
 struct E_Lim { char p0[0x3C]; float lim; };
 struct E_Name { char p0[0x14]; char *name; };
 struct E_Rec { void func_000261F0(float f); };
@@ -258,53 +283,56 @@ struct C_00027E40 {
 
 void C_00027860::func_00027860(float dt)
 {
-    S_V4_27860 t;
-    __declspec(align(16)) float m[12];
-
-    t.z = 0.0f;
-    if (this->f1E8->f68 != 0) {
-        S_V4Id_27860 v1;
-        S_V4Id_27860 v2;
-        S_V4_27860 v;
-        float s;
-        float neg;
-        float tmp;
-
-        AsmVec3Cross(&v1.x, this->f10C, this->f1E8->f1A0);
-        AsmVec3Cross(&v2.x, this->f1E8->f1A0, &v1.x);
-        v.x = 0.0f;
-        v.y = 0.0f;
-        v.z = 0.0f;
-        v.w = 0.0f;
-        func_000265C0(m, &v.x, &v2.x, this->f1E8->f1A0, 0, 1);
-        t = func_00026880(this->f748, m);
-        s = AsmMinF(AsmMaxF(D_002756DC * t.z, -1.0f), 1.0f);
-        neg = -(AsmMaxF(this->f5CC, 0.0f) * this->f5D4);
-        tmp = AsmMinF(this->f59C - this->f744, 0.0f);
-        v.w = 1.0f;
-        v.x = 0.0f;
-        v.y = 0.0f;
-        v.z = (tmp * D_002A1150 + neg - this->f5D0) * this->f1E0->f210 * s * D_00275BF8 * this->f1E8->f80;
-        S_V4_27860 r = func_000267F0(&v.x, m);
-        float *p = this->f1E0->f130;
-        p[0] += r.x;
-        p[1] += r.y;
-        p[2] += r.z;
+  S_V4_27860 t;
+  __declspec(align(16)) float m[16];
+  t.z = 0.0f;
+  if (this->f1E8->f68 != 0)
+  {
+    S_V4Id_27860 v1;
+    S_V4Id_27860 v2;
+    float s;
+    float neg;
+    float tmp;
+    AsmVec3Cross(&v1.x, this->f10C, this->f1E8->f1A0);
+    AsmVec3Cross(&v2.x, this->f1E8->f1A0, &v1.x);
+    Basis_27860(m, &v2.x, this->f1E8->f1A0);
+    t = func_00026880(this->f748, m);
+    s = AsmMinF(AsmMaxF(t.z * 0.1f, -1.0f), 1.0f);
+    neg = -(AsmMaxF(this->f5CC, 0.0f) * this->f5D4);
+    tmp = AsmMinF(this->f59C - this->f744, 0.0f);
+    float force = ((((((tmp * D_002A1150) + neg) - this->f5D0) * this->f1E0->f210) * s) * 32.2f) * this->f1E8->f80;
+    S_V4_27860 r;
+    Force_27860(&r,force,m);
+    float *p = this->f1E0->f130;
+    p[0] += r.x;
+    p[1] += r.y;
+    p[2] += r.z;
+  }
+  if (this->f1E8->f50 != 0)
+  {
+    this->f5D8 = t.z * this->f1E8->f80;
+  }
+  else
+    if (this->f5CC > D_00275544)
+  {
+    this->f5D8 = 0.0f;
+  }
+  if (this->f1E8->f54 != 0)
+  {
+    this->f5DC = t.z * this->f1E8->f80;
+  }
+  else
+    if (this->f5CC > D_00275544)
+  {
+    if (1)
+    {
     }
-    if (this->f1E8->f50 != 0) {
-        this->f5D8 = t.z * this->f1E8->f80;
-    } else if (this->f5CC > D_00275544) {
-        this->f5D8 = 0.0f;
-    }
-    if (this->f1E8->f54 != 0) {
-        this->f5DC = t.z * this->f1E8->f80;
-    } else if (this->f5CC > D_00275544) {
-        this->f5DC = 0.0f;
-    }
-    this->f5E0 = dt * this->f5D8 + this->f5E0;
-    this->f5E4 = dt * this->f5DC + this->f5E4;
-    func_0014FD80(&this->f5E0);
-    func_0014FD80(&this->f5E4);
+    this->f5DC = 0.0f;
+  }
+  this->f5E0 = (dt * this->f5D8) + this->f5E0;
+  this->f5E4 = (dt * this->f5DC) + this->f5E4;
+  func_0014FD80(&this->f5E0);
+  func_0014FD80(&this->f5E4);
 }
 
 void C_00027C30::func_00027C30(void) {
@@ -315,33 +343,18 @@ void C_00027C30::func_00027C30(void) {
 }
 
 void C_00027C50::func_00027C50(float scale) {
-    V4_00027C50 a;
-    V4_00027C50 b;
     V4_00027C50 c;
+    V4_00027C50 b;
+    V4_00027C50 a;
     float d;
-
-    a.z = 0.0f;
-    a.y = 0.0f;
-    a.x = 0.0f;
-    a.w = 1.0f;
-    b.z = 0.0f;
-    b.y = 0.0f;
-    b.x = 0.0f;
-    b.w = 1.0f;
+    a.z = 0.0f; a.y = 0.0f; a.x = 0.0f; a.w = 1.0f;
+    b.z = 0.0f; b.y = 0.0f; b.x = 0.0f; b.w = 1.0f;
     unk230->func_00197B40(&a.x, &b.x);
-    {
-        __int64 *dst = (__int64 *)&a.x;
-        const __int64 *src = (const __int64 *)func_0001E9E0(&c.x, &a.x);
-        dst[0] = src[0];
-        dst[1] = src[1];
-    }
+    a = *(V4_00027C50 *)func_0001E9E0(&c.x, &a.x);
     d = a.y * -1.0f;
-    d = d + a.x * 0.0f;
-    d = d + a.z * 0.0f;
-    unk580 = d * scale;
-    if (unk580 < 0.0f) {
-        unk580 = 0.0f;
-    }
+    d += a.x * 0.0f;
+    unk580 = (d + a.z * 0.0f) * scale;
+    if (unk580 < 0.0f) unk580 = 0.0f;
     unk56C = 1;
     unk588 = unk584;
 }
@@ -353,28 +366,21 @@ void C_00027D40::func_00027D40(void) {
 }
 
 void C_00028070::func_00027D60(void) {
-    int state;
-
-    if (unk468 != 0) {
-        unk5E8 = (unk470 != 0) ? 5 : 1;
-    } else {
-        state = unk5E8;
-        if (state == 1 && unk4F8 != 0) {
-            unk5E8 = 2;
-        } else if (unk454 != 0) {
-            unk5E8 = 3;
-        } else if (state == 3 && unk698 != 0) {
-            unk5E8 = 4;
-        } else if (unk1E8->unk64 != 0 && unk45C == D_00275544) {
-            unk5E8 = 0;
-        }
-    }
-    if (unk5E8 == 0) {
-        unk5EC->func_00026130();
-        unk5F0->func_00026130();
-        unk5F4->func_00026130();
-        unk724 = 0;
-    }
+ int state;
+ if (unk468 != 0) { unk5E8 = (unk470 != 0) ? 5 : 1; }
+ else {
+ state = unk5E8;
+ if (state == 1 && unk4F8 != 0) unk5E8 = 2;
+ else if (unk454 != 0) unk5E8 = 3;
+ else if (state == 3 && unk698 != 0) unk5E8 = 4;
+ else if (unk1E8->unk64 != 0 && unk45C == D_00275544) unk5E8 = 0;
+ }
+ if (unk5E8 == 0) {
+ unk5EC->func_00026130();
+ unk5F0->func_00026130();
+ unk5F4->func_00026130();
+ unk724 = 0;
+ }
 }
 
 void C_00027E40::func_00027E40() {
@@ -383,18 +389,19 @@ void C_00027E40::func_00027E40() {
   this->u478=0;
   this->mid->func_00012140();
   E_Vec *v=this->mid->vec; E_Phys *p=this->phys;
-  float dot=(p->y*v->y)+((p->x*v->x)+(p->z*v->z));
+  float dot = ((volatile E_Phys *)p)->y*v->y;
+  dot += p->x*v->x;
+  dot += ((volatile E_Phys *)p)->z*v->z;
   S_V4_27860 t; t.x=dot*v->x;t.y=dot*v->y;t.z=dot*v->z;
   p->x-=t.x;p->y-=t.y;p->z-=t.z;
   float f=AsmMinF(AsmMaxF(dot,-this->lim->lim),this->lim->lim);
-  v=this->mid->vec;
-  float *src=&v->x;
-  t.x=f*src[0];t.y=f*src[1];t.z=f*src[2];
-  p=this->phys;
-  float *dst=&p->x;
-  dst[0]+=t.x;dst[1]+=t.y;dst[2]+=t.z;
+  S_V4_27860 &axis=*(S_V4_27860 *)&this->mid->vec->x;
+  t.x=f*axis.x;t.y=f*axis.y;t.z=f*axis.z;
+  S_V4_27860 &velocity=*(S_V4_27860 *)&this->phys->x;
+  velocity.x+=t.x;velocity.y+=t.y;velocity.z+=t.z;
  }
- if(this->u5e8==2 && this->u724 && strcmp(this->u724->name,this->mid->vec->name)==0) {
+ if(this->u5e8 != 2 || !this->u724) return;
+ if(strcmp(this->u724->name,this->mid->vec->name)==0) {
   if(this->u718==this->u71c) this->u5ec->func_000261F0(this->u5f8*2);
   else this->u5ec->func_000261F0(this->u5f8);
  } else this->u5ec->func_000261F0(-this->u5fc);

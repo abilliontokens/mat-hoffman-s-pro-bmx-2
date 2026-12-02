@@ -127,7 +127,7 @@ struct C_0007C2C0 {
     int f248;
     int f24c;
     int func_00064580(int a, char *s, int c);
-    undefined4 func_0007C2C0();
+    void func_0007C2C0();
     void func_0007BAD0();
     inline int AddLine(int si, char *text, unsigned color)
     {
@@ -245,59 +245,53 @@ void C_0007C2C0::func_0007BAD0()
         f208->func_001D6600();
 }
 
-undefined4 C_0007C2C0::func_0007C2C0()
+void C_0007C2C0::func_0007C2C0()
 {
-    char buf[0x32];
-    S_7C2C0_U *u;
-    S_7C2C0_T *t;
-    int n, j, count, si, color, idx;
-    S_7C2C0_W *w;
-
-    n = D_002A8490->f2e0->f2c0->func_0005C020(D_002A8490->f2e0->f2d8);
-    u = f1d0->f64;
-    count = u->f568;
-    si = f244;
-    func_001ADCC0(buf, 0x32, D_00275678, (char *)D_002A8490->f2e8->f4->f790, D_00279030);
-    j = func_00064580(si, buf, 0xffbfa35a);
-    si = func_00064580(j, D_00275630, 0xffcccccc);
-    for (j = 0; j < count; j++) {
-        idx = D_002A8490->f2e0->f48 * 100 + j;
-        color = ((int *)((char *)n + 0x678))[idx];
-        color = color ? 0xcccccc : 0xbfa35a;
-        if (strncmp(u->f56c[j] + 0x24, D_00275630, 1) == 0)
-            continue;
-        if (si < 0 || si >= 0x10)
-            continue;
-        w = f13c[si];
-        w->func_0005E840(u->f56c[j] + 0x24);
-        w->SetColorVar(color);
-        w->func_001D6600();
-        si++;
-    }
-    t = f1d0->f64->f534;
-    count = t->count;
-    func_001ADCC0(buf, 0x104, D_00275678, (char *)D_002A8490->f2e8->f4->ff8, D_00279030);
-    si = AddLine(si, D_00275630, 0xffcccccc);
-    si = AddLine(si, buf, 0xffbfa35a);
-    si = AddLine(si, D_00275630, 0xffcccccc);
-    for (j = 0; j < count; j++) {
-        idx = D_002A8490->f2e0->f48 * 100 + j;
-        color = ((int *)((char *)n + 0x1318))[idx];
-        color = color ? 0xcccccc : 0xbfa35a;
-        if (strncmp(t->names[j] + 0x24, D_00275630, 1) == 0)
-            continue;
-        if (si < 0 || si >= 0x10)
-            continue;
-        w = f13c[si];
-        w->func_0005E840(t->names[j] + 0x24);
-        w->SetColorVar(color);
-        w->func_001D6600();
-        si++;
-    }
-    f24c = si - f244;
-    if (si > 0x10)
-        f208->func_001D6600();
-    return 0;
+ char buf[0x32];
+ int i;
+ int si = f244;
+ int n = D_002A8490->f2e0->f2c0->func_0005C020(D_002A8490->f2e0->f2d8);
+ {
+ int count = f1d0->f64->f568;
+ char **names = f1d0->f64->f56c;
+ func_001ADCC0(buf,0x32,D_00275678,(char *)D_002A8490->f2e8->f4->f790,D_00279030);
+ si=func_00064580(si,buf,0xffbfa35a);
+ si=func_00064580(si,D_00275630,0xffcccccc);
+ for(i=0;i<count;i++) {
+ int color = ((int *)((char *)n+0x678))[D_002A8490->f2e0->f48*100+i] ? 0xff5eff5e : 0xffcccccc;
+ char *name=names[i]+0x24;
+ if(strcmp(name,"")!=0) {
+ if(si>=0 && si<16) {
+ f13c[si]->func_0005E840(name);
+ f13c[si]->SetColorVar(color);
+ f13c[si]->func_001D6600();
+ }
+ si++;
+ }
+ }
+ }
+ {
+ int count=f1d0->f64->f534->count;
+ char **names=f1d0->f64->f534->names;
+ func_001ADCC0(buf,0x104,D_00275678,(char *)D_002A8490->f2e8->f4->ff8,D_00279030);
+ si=AddLine(si,D_00275630,0xffcccccc);
+ si=AddLine(si,buf,0xffbfa35a);
+ si=AddLine(si,D_00275630,0xffcccccc);
+ for(i=0;i<count;i++) {
+ int color = ((int *)((char *)n+0x1318))[D_002A8490->f2e0->f48*100+i] ? 0xff5eff5e : 0xffcccccc;
+ char *name=names[i]+0x24;
+ if(strcmp(name,"")!=0) {
+ if(si>=0 && si<16) {
+ f13c[si]->func_0005E840(name);
+ f13c[si]->SetColorVar(color);
+ f13c[si]->func_001D6600();
+ }
+ si++;
+ }
+ }
+ }
+ f24c=si-f244;
+ if(si>16) f208->func_001D6600();
 }
 
 undefined4 C_0007C670::func_0007C670(byte param_1)
@@ -318,12 +312,12 @@ int ResultsScreen::func_0007C690()
     S_7C690_Rect vp;
     S_7C690_Rect old;
     S_7C690_Viewport *dev;
-
     if ((D_002B9048 & 1) == 0) {
         D_002B9048 |= 1;
         D_002B9044 = D_002A7CB8->func_00026500(D_00278AF0, 0);
     }
-    if (D_002A8490->f274 < D_002A8490->f270 - 1)
+    int last = D_002A8490->f270 - 1;
+    if (D_002A8490->f274 < last)
         return 1;
     D_002EFDB8->v8();
     D_002EFDB8->v7(1);
@@ -344,8 +338,8 @@ int ResultsScreen::func_0007C690()
         f154->func_001D6600();
     } else {
         f100->func_0005E840(D_002A8490->f2e8->f4->f7c8);
-        f100->func_001D6600();
     }
+    f100->func_001D6600();
     func_00157960();
     if (f10C->f90 > 1) {
         dev->func_0012B2B0(&old, 0);

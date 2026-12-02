@@ -7,7 +7,7 @@ extern float D_00275548;
 extern float D_00276E9C, D_00276E98;
 void *func_001E8A44(unsigned int size);
 void func_001E891B(void *p);
-struct S_0003AC20_Vec { float x,y,z,w; };
+struct S_0003AC20_Vec { float x,y,z,w; S_0003AC20_Vec() { x=y=z=0.0f; w=1.0f; } };
 struct S_0003AC20_Arg { int x; float y; int z, w; S_0003AC20_Arg(int a,float b,int c,int d){x=a;y=b;z=c;w=d;} };
 struct S_3A990_Blk { char pad[0x358]; int width, height; };
 struct S_3A990_Owner { char pad[8]; char *object; };
@@ -193,30 +193,33 @@ int C_3A990::func_0003A990(S_0003AC20_Vec a, S_0003AC20_Vec b)
  return result;
 }
 
+#pragma optimize("a", off)
 int C_0003AC20::func_0003AC20(S_0003AC20_Vec pos) {
- struct { C_0003AC20 *self; int result; int index; } L;
- struct { S_0003AC20_Vec v; S_0003AC20_Vec p; } B;
- L.self = this;
- B.p = pos;
- for(int i=L.self->f450;i<L.self->f45C;i++) {
-  B.p.y=i*D_00275548+L.self->f440;
-  if(L.self->func_00038760(B.p,&L.index)) {
-   int idx = L.index;
-   S_0003AC20_Entry *e=L.self->at(idx);
-   B.v=e->owner->fE8->pos;
-   float t = B.v.y+B.v.y;
-   L.self->f574=e;
-   L.self->f578=idx;
-   t = t+B.p.y;
-   L.self->f2D4=1;
-   t = t-L.self->f440;
-   L.result = (int)t;
-   return L.result;
+ int result;
+ S_0003AC20_Vec p=pos;
+ S_0003AC20_Vec v;
+ S_0003AC20_Entry *e;
+ int selected;
+ {
+  int index;
+  for(int i=f450;i<f45C;i++) {
+   p.y=i*D_00275548+f440;
+   if(func_00038760(p,&index)) goto found;
   }
+  return -1;
+found:
+  selected=index;
+  e=at(selected);
+  v=e->owner->fE8->pos;
  }
- return -1;
+ f574=e;
+ f578=selected;
+ f2D4=1;
+ float doubled=v.y+v.y;
+ float height=doubled+p.y;
+ AsmFloatToIntRound(height-f440, &result);
+ return result;
 }
-
 #pragma optimize("", on)
 
 void C_0003AD50::func_0003AD50(void)
@@ -233,14 +236,15 @@ void C_0003AD50::func_0003AD50(void)
     }
 }
 
+#pragma optimize("a", off)
 void C_3AE40::func_0003AE40(S_3AE40_Rec * volatile dst)
 {
-    int n = 0;
-    int i;
-    for (i = f484; i < list.count; i++, n++) {
+    unsigned int n = 0;
+    for (int i = f484; i < list.count; n++, i++) {
         S_3AE40_Ent *e = list.at(i);
         dst[n].idx = n;
         dst[n].kind = e->kind + 1;
+        int tmp;
         switch (dst[n].kind - 1) {
         case 1:
             dst[n].v30 = e->f10->v24;
@@ -250,9 +254,9 @@ void C_3AE40::func_0003AE40(S_3AE40_Rec * volatile dst)
             dst[n].v50 = e->f10->v34;
             break;
         case 2: {
-            { int len = strlen(e->f4->name0); int lim = 0x13; int cnt = AsmMinI(lim, len);
+            { int len = strlen(e->f4->name0); tmp = 0x13; unsigned int cnt = AsmMinI(tmp, len);
               func_001E8920(dst[n].name0, e->f4->name0, cnt); dst[n].name0[cnt] = 0; }
-            { int len = strlen(e->f4->name1); int lim = 0x13; int cnt = AsmMinI(lim, len);
+            { int len = strlen(e->f4->name1); tmp = 0x13; int cnt = AsmMinI(tmp, len);
               func_001E8920(dst[n].name1, e->f4->name1, cnt); dst[n].name1[cnt] = 0; }
             dst[n].f60 = e->f4->fDC;
             dst[n].f62 = n - 2;
@@ -263,7 +267,6 @@ void C_3AE40::func_0003AE40(S_3AE40_Rec * volatile dst)
         case 3:
         case 4:
         case 5: {
-            int tmp;
             dst[n].f4 = func_00038A70((char *)e->f8 + 0x28, &tmp);
             e->f8->func_00197E70(&dst[n].v30.x);
             e->f8->func_00197B40(&dst[n].f40, D_002A14F4);
@@ -272,4 +275,4 @@ void C_3AE40::func_0003AE40(S_3AE40_Rec * volatile dst)
         }
     }
 }
-
+#pragma optimize("", on)

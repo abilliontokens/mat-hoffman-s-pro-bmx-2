@@ -87,6 +87,7 @@ struct C_0013C960 {
     int func_0013B3E0(void *a, int b);
     int func_0013D550(int a0, int a1, int a2);
     int func_0013C110(int a0);
+    int func_0013CC80(int name, int a2, int compress, int encrypt, int a5, void *extra, unsigned extraSize, int clear);
 };
 
 int C_0013C960::func_0013C960(int a0, int a1, int a2)
@@ -218,32 +219,168 @@ int func_0014FE80(void *buf, int size, int count, void *fp);
 extern "C" int D_0014FEE0(void *fp);
 int func_0014FED0(void *fp, int pos, int whence);
 int func_0014FE10(void *fp);
+extern "C" void func_0014FE50(void *fp);
 unsigned short func_001DC820(void *src, void *dst, int size);
 extern "C" void *memset(void *, int, unsigned int);
 extern "C" void *memcpy(void *, const void *, unsigned int);
 extern "C" unsigned int strlen(const char *);
 extern "C" char *strcpy(char *, const char *);
-int __fastcall func_0013CC80(void *self, int edx, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8)
+int C_0013C960::func_0013CC80(int name, int a2, int compress, int encrypt, int a5, void *extra, unsigned extraSize, int clear)
 {
-    char flag;
+    unsigned char key;
+    int i, offset, flags;
+    unsigned short compressedSize;
+    unsigned nameLength;
+    char *output;
+    int entry, padded, count;
+    unsigned fileSize;
+    int remaining, handle, directorySize, readSize, version, found;
+    unsigned chunkIndex;
+    int tablePosition, markerFlag, chunks;
+    char filename[0x104];
     void *fp;
-
-    flag = (char)func_0013AB60(a1);
-    (void)flag;
-    if (a6 != 0) {
-        if (a7 <= 0)
-            return 0;
-        if (a5 == 0)
-            return 0;
-    } else if (a7 != 0) {
-        return 0;
+    char *buffer;
+    i=0;
+    key=(unsigned char)func_0013AB60(name);
+    if (!extra) { if(extraSize>0) return 0; }
+    else { if(extraSize<=0) return 0; if(!a5) return 0; }
+    fp=func_0014FDF0(name,&D_00282960);
+    if (fp) {
+    version=3;
+    func_0014FE80(&version,4,1,fp);
+    markerFlag=0; flags=0; padded=0;
+    if(a2) { flags=0x300; markerFlag=1; padded=1; }
+    if(compress) { flags|=0x140; padded=1; }
+    if(encrypt) { int updated=flags|0x580; padded=1; flags=updated; }
+    chunks=0; count=0;
+    do {
+        if(fE8[i].f18 & 8) {
+            unsigned size=(unsigned)fE8[i].f14;
+            chunks+=size/0x6000;
+            if(size%0x6000) chunks++;
+            count++;
+        }
+        i++;
+    } while(i<fEC);
+    { int tableSize=chunks*2+2;
+    int headerSize;
+    headerSize=extraSize+8;
+    if(compress) headerSize+=tableSize+4;
+    func_0014FE80(&headerSize,4,1,fp);
+    func_0014FE80(&flags,4,1,fp);
+    func_0014FE80(&a5,4,1,fp);
+    tablePosition=0;
+    if(compress) {
+        func_0014FE80(&tableSize,4,1,fp);
+        tablePosition=D_0014FEE0(fp);
+        for(int k=0;k<=chunks;k++) {
+            unsigned short zero=0;
+            func_0014FE80(&zero,2,1,fp);
+        }
     }
-    fp = func_0014FDF0(a1, &D_00282960);
-    if (fp == 0)
-        return 0;
-    (void)self;
-    (void)edx;
-    (void)a2; (void)a3; (void)a4; (void)a8;
+    }
+    if(extraSize>0) func_0014FE80(extra,extraSize,1,fp);
+    func_0014FE80(&count,4,1,fp);
+    nameLength=0; fileSize=0;
+    offset=0; directorySize=0;
+    i=0;
+    do {
+        if(fE8[i].f18 & 8) {
+            nameLength=strlen((char *)fE8[i].f8);
+            directorySize+=nameLength+12;
+        }
+        i++;
+    } while(i<fEC);
+    func_0014FE80(&directorySize,4,1,fp);
+    offset=0; i=0;
+    
+    do {
+        if(fE8[i].f18 & 8) {
+            strcpy(filename,(char *)fE8[i].f8);
+            nameLength=strlen((char *)fE8[i].f8);
+            fileSize=fE8[i].f14;
+            if(encrypt) {
+                unsigned char cipher=key;
+                char *p=filename, *end=filename+nameLength-1;
+                if(nameLength>1) do {
+                    unsigned char value=(unsigned char)*p ^ cipher; cipher+=value; *p=value; p++;
+                } while(p!=end);
+                *p^=cipher;
+            }
+            func_0014FE80(&nameLength,4,1,fp);
+            func_0014FE80(filename,nameLength,1,fp);
+            func_0014FE80(&offset,4,1,fp);
+            func_0014FE80(&fileSize,4,1,fp);
+            if(padded) {
+                unsigned n=(unsigned)fE8[i].f14/0x6000;
+                if((unsigned)fE8[i].f14%0x6000) n++;
+                offset+=n*0x6000;
+            } else offset+=fileSize;
+        }
+        i++;
+    } while(i<fEC);
+    chunkIndex=0; i=0;
+    buffer=(char *)func_001E8AA5(0x6000);
+    output=(char *)func_001E8AA5(0xc000);
+    
+    entry=0;
+    do {
+        if(fE8[entry].f18 & 8) {
+            compressedSize=0;
+            func_0013C110(i);
+            char *entryName=(char *)fE8[entry].f8;
+            found=func_0013B130((int)entryName);
+            
+            if(found==-1 && (!fFC || !func_0013C3D0((int)entryName,(int)&D_00275FB4,&found))) handle=-1;
+            else { func_0013B040(found); handle=found; }
+            remaining=fE8[entry].f14;
+            do {
+                memset(buffer,0,0x6000);
+                readSize=AsmMinI(0x6000,remaining);
+                if(func_0013C960(handle,(int)buffer,readSize)!=readSize) { func_0013C110(handle); goto failure; }
+                if(encrypt) {
+                    unsigned char cipher=((unsigned)key+chunkIndex)%255;
+                    char *p=buffer, *end=buffer+0x5fff;
+                    do { unsigned char value=(unsigned char)*p ^ cipher; cipher+=value; *p=value; p++; } while(p!=end);
+                    *p^=cipher;
+                }
+                if(compress) {
+                    compressedSize=func_001DC820(buffer,output,0x6000);
+                    if(compressedSize<0x6000) goto compressed;
+                }
+                {
+                    memcpy(output,buffer,0x6000);
+                    compressedSize=0x6000;
+                }
+compressed:
+                if(compress) {
+                    int pos=D_0014FEE0(fp);
+                    func_0014FED0(fp,tablePosition,0);
+                    func_0014FE80(&compressedSize,2,1,fp);
+                    tablePosition=D_0014FEE0(fp);
+                    func_0014FED0(fp,pos,0);
+                }
+                if(padded) func_0014FE80(output,compressedSize,1,fp);
+                else func_0014FE80(output,readSize,1,fp);
+                chunkIndex++;
+                if(markerFlag) {
+                    unsigned char marker=0xff;
+                    func_0014FE80(&marker,1,1,fp);
+                }
+                remaining-=readSize;
+            } while(remaining);
+            func_0013C110(handle);
+            if(clear) fE8[entry].f18 &= ~8;
+        }
+        i++; entry++;
+    } while(i<fEC);
+    func_001E8390(buffer);
+    func_001E8390(output);
+    func_0014FE50(fp);
+    return 1;
+failure:
+    func_0014FE50(fp);
+    }
     return 0;
 }
 
@@ -347,12 +484,12 @@ int C_0013C960::func_0013D550(int a0, int a1, int a2)
 
     func_0013D400();
     f10 = a0;
-    fC = (S_0013C960_Rec *)func_001E8AA5(a0 * 0x28);
+    fC = (S_0013C960_Rec *)func_001E8AA5(f10 * sizeof(S_0013C960_Rec));
     f8 = 0;
     f100 = 0;
     if (fC == 0) {
         f10 = 1;
-        fC = (S_0013C960_Rec *)func_001E8AA5(0x28);
+        fC = (S_0013C960_Rec *)func_001E8AA5(f10 * sizeof(S_0013C960_Rec));
     }
     if (fC == 0) {
         f10 = 0;
@@ -372,11 +509,11 @@ int C_0013C960::func_0013D550(int a0, int a1, int a2)
         }
     }
     fEC = a1;
-    fE8 = (S_0013C960_Elem *)func_001E8AA5(a1 << 5);
+    fE8 = (S_0013C960_Elem *)func_001E8AA5(fEC * sizeof(S_0013C960_Elem));
     fE4 = 0;
     if (fE8 == 0) {
         fEC = 1;
-        fE8 = (S_0013C960_Elem *)func_001E8AA5(0x20);
+        fE8 = (S_0013C960_Elem *)func_001E8AA5(fEC * sizeof(S_0013C960_Elem));
     }
     if (fE8 == 0) {
         fEC = 0;

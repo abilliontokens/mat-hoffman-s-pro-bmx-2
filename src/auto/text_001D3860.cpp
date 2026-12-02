@@ -2,6 +2,7 @@
 #include "common.h"
 #include "ghidra.h"
 #include <string.h>
+#include "asm_helpers.h"
 
 struct S_001D3F90_Size {
     unsigned int lo;
@@ -259,18 +260,7 @@ void __stdcall func_00200A90(int a, int b, int c);
 
 __declspec(align(16)) struct S_001D3860_Mat {
     float m[16];
-    __forceinline void identity(void)
-    {
-        __m128 z = _mm_setzero_ps();
-        ((__m128 *)m)[0] = z;
-        ((__m128 *)m)[1] = z;
-        ((__m128 *)m)[2] = z;
-        ((__m128 *)m)[3] = z;
-        m[0] = 1.0f;
-        m[5] = 1.0f;
-        m[10] = 1.0f;
-        m[15] = 1.0f;
-    }
+    __forceinline void identity(void) { AsmIdentityMatrix(m); }
 };
 
 struct S_001D3860_Coords {
@@ -289,7 +279,7 @@ struct S_001D3860_Vtx {
 
 struct S_001D3860_Locals {
     volatile float f[6];
-    S_001D3860_Mat * volatile pm;
+    S_001D3860_Mat *pm;
     int x[6];
     int w, h;
 };
@@ -327,15 +317,16 @@ struct C_001D3AB0 {
 
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
+#include "asm_helpers.h"
 int C_001D3AB0::func_001D3860(void)
 {
     C_001D3AB0 *p = this;
-    C_001D3AB0 * volatile q = p;
-    _ReadWriteBarrier();
-    S_001D3860_Coords c;
+    S_001D3860_Locals c;
     S_001D3860_Mat mat;
-    volatile float *out;
-    int neg;
+    
+    
+    
+    S_001D3860_Vtx *out;
 
     c.w = p->unk70->f8;
     c.h = p->unk70->fC;
@@ -352,12 +343,12 @@ int C_001D3AB0::func_001D3860(void)
     D_0020C6DC = state;
     D_0020C6F0 = 1;
     func_001FD020(&D_00040304, p->unk64);
-    func_001FD020(&D_00040344, q->unk68);
-    func_001FD020(&D_00040348, q->unk6C);
+    func_001FD020(&D_00040344, unk68);
+    func_001FD020(&D_00040348, unk6C);
     D_0020C6DC |= 0x2000;
     D_0020CA50 = 0;
     func_001FD020(&D_00040300, 0);
-    func_00200390(0, (int)q->unk70->fB8);
+    func_00200390(0, (int)unk70->fB8);
     c.pm = &mat;
     c.f[0] = (float)c.x[0];
     c.f[3] = (float)c.x[2];
@@ -366,24 +357,18 @@ int C_001D3AB0::func_001D3860(void)
     c.f[5] = (float)c.w;
     c.f[2] = (float)c.h;
     _ReadWriteBarrier();
-    c.pm->identity();
-    out = (float *)func_001FF410(q->unk7C, 0);
-    neg = -1;
-    out[0] = c.f[0]; out[1] = c.f[1];
-    out[5] = c.f[2]; out[6] = c.f[0]; out[7] = c.f[4];
-    out[12] = c.f[3]; out[13] = c.f[1];
-    out[16] = c.f[5]; out[17] = c.f[2]; out[18] = c.f[3];
-    ((volatile int *)out)[3] = neg;
-    ((volatile int *)out)[9] = neg;
-    ((volatile int *)out)[15] = neg;
-    ((volatile int *)out)[21] = neg;
-    out[2] = 0; out[4] = 0; out[8] = 0; out[10] = 0;
-    out[11] = 0; out[14] = 0; out[19] = c.f[4];
-    out[20] = 0; out[22] = c.f[5]; out[23] = 0;
-    D_002EFDB8->f6c->func_0014A650(q->unk74);
-    D_002EFDB8->f70->func_00142D00(q->unk78);
+    AsmIdentityMatrix((float *)c.pm);
+    void *buffer = unk7C;
+    out = (S_001D3860_Vtx *)func_001FF410(buffer, 0);
+    int x = ((int *)c.f)[0]; int y = ((int *)c.f)[1];
+    *(volatile int *)&out[0].x = x; *(volatile int *)&out[0].y = y; out[0].z = 0; out[0].color = -1; out[0].u = 0; out[0].v = c.f[2];
+    out[1].x = c.f[0]; out[1].y = c.f[4]; out[1].z = 0; out[1].color = -1; out[1].u = 0; out[1].v = 0;
+    out[2].x = c.f[3]; out[2].y = c.f[1]; out[2].z = 0; out[2].color = -1; out[2].u = c.f[5]; out[2].v = c.f[2];
+    *(int *)&out[3].x = ((int *)c.f)[3]; *(int *)&out[3].y = ((int *)c.f)[4]; out[3].z = 0; out[3].color = -1; out[3].u = c.f[5]; out[3].v = 0;
+    D_002EFDB8->f6c->func_0014A650(unk74);
+    D_002EFDB8->f70->func_00142D00(unk78);
     func_001FEC30(0x22, &mat);
-    func_001FEE00(0, q->unk7C, 0x18);
+    func_001FEE00(0, unk7C, 0x18);
     func_00200A90(6, 0, 4);
     return 1;
 }
@@ -679,17 +664,20 @@ unsigned C_001D4200::func_001D4060(int a)
 int C_001D4200::func_001D40E0(int a)
 {
     char letter;
+    int port;
 
     if (a == 8) {
         unk0 = a;
         strcpy(unk4, "u:\\");
         return 1;
     }
-    if ((func_001D4060((short)a) & func_0026EBC5(&D_0026D8D0)) != 0 &&
-        func_0026ED5B(func_001D4010(a), a >= 4, &letter) >= 0) {
-        func_001ADCC0(unk4, 4, D_0028F130, letter);
-        unk0 = a;
-        return 1;
+    if ((func_001D4060((short)a) & func_0026EBC5(&D_0026D8D0)) != 0) {
+        port = func_001D4010(a);
+        if (func_0026ED5B(port, a >= 4, &letter) >= 0) {
+            func_001ADCC0(unk4, 4, D_0028F130, letter);
+            unk0 = a;
+            return 1;
+        }
     }
     return 0;
 }
@@ -697,17 +685,11 @@ int C_001D4200::func_001D40E0(int a)
 #pragma auto_inline(off)
 int C_001D4200::func_001D4170(int a)
 {
-    if (a == 8) {
-        memset(unk4, 0, sizeof(unk4));
-        unk0 = -1;
-        return 1;
-    }
-    if (func_0026EE8D(func_001D4010(a), a >= 4) >= 0) {
-        memset(unk4, 0, sizeof(unk4));
-        unk0 = -1;
-        return 1;
-    }
-    return 0;
+ if(a==8){memset(unk4,0,sizeof(unk4));unk0=-1;return 1;}
+ bool slot=a>=4;
+ int port=func_001D4010(a);
+ if(func_0026EE8D(port,slot)>=0){ memset(unk4,0,sizeof(unk4)); unk0=-1;return 1; }
+ return 0;
 }
 #pragma auto_inline(on)
 int C_001D4200::func_001D41D0(int a)
@@ -728,17 +710,17 @@ int C_001D4200::func_001D4200(char *out)
     int func_001E8920(...);
     S_001D4200_Find find;
     char buf[0x80];
-    int found;
     int ret;
     int h;
-
     h = func_001DE51E(&unk4, &find);
     ret = 0;
     if (h != -1) {
+        int found = 0;
         do {
             func_001DDE51(buf, D_0028F0A8, find.alt);
-            found = 0;
-            if (func_001EA426(buf, out + 0x1f) == 0) {
+            if (func_001EA426(buf, &out[31]) != 0) {
+                continue;
+            } else {
                 func_001E8920(out, find.name, 30);
                 found = 1;
                 break;

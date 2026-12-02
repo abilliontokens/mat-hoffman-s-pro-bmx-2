@@ -96,6 +96,13 @@ struct C_00130C90 {
     int func_00130C90(char *name, int arg);
 };
 
+static __forceinline int Retain_00130C90(S_00130C90_Track *&track, int node)
+{
+    track = (S_00130C90_Track *)node;
+    track->refs++;
+    return 1;
+}
+
 extern S_00130C90_File *D_002BEAAC;
 extern char D_002843B0[], D_002843A8[], D_00275FB4[], D_0028422C[], D_00276274[];
 extern char D_0027626C[], D_00276260[], D_00279058[], D_00276234[], D_00284398[];
@@ -166,6 +173,9 @@ f32 func_0014FBA0(f32 a, f32 b);
 void func_001310E0(S_Vec4 *a, S_Vec4 *b);
 
 
+extern "C" void *memcpy(void *, const void *, unsigned int);
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 int C_00130C90::func_00130C90(char *name, int arg)
 {
     char big[0x400];
@@ -173,7 +183,7 @@ int C_00130C90::func_00130C90(char *name, int arg)
     char line[0x400];
     char buf[0x100];
     char s2[0x100];
-    int tmp[8];
+    int tmp[7];
     S_00130C90_Vec4 vv[2];
     int node;
     int h;
@@ -187,15 +197,17 @@ int C_00130C90::func_00130C90(char *name, int arg)
     node = 0;
     if (D_002BEAAC->func_0013D310(name, D_00275FB4, &h, &node, 1)) {
         if (node != 0) {
-cached:
+reuse:
             f518 = (S_00130C90_Track *)node;
             f518->refs++;
+            _ReadWriteBarrier();
             return 1;
         }
         ((C_00130C90VT *)this)->v48(h);
         D_002BEAAC->func_0013B1F0(h, f518);
         D_002BEAAC->func_0013C110(h);
         f404 = 1;
+        _ReadWriteBarrier();
         return 1;
     } else {
         func_00030F30(name, D_0028422C);
@@ -226,18 +238,14 @@ cached:
                     D_002BEAAC->func_0013C6E0(h, line, 0x400);
                     if (func_001E8BB0(line, D_0027626C, 5) == 0) {
                         i++;
-                        func_001E8B76(line, D_00279058, big, &tmp[0]);
-                        f32 t = (f32)tmp[0];
-                        if (tmp[0] < 0) {
-                            t += D_002755E4;
-                        }
-                        f518->keys[i].time = t;
-                    } else if (func_001E8BB0(line, D_00276260, 9) == 0) {
+                        func_001E8B76(&line[0], D_00279058, big, &tmp[0]);
+                        f518->keys[i].time = (float)(unsigned int)tmp[0];
+                    } else if (func_001E8BB0(&line[0], D_00276260, 9) == 0) {
                         vv[1].x = vv[1].y = vv[1].z = 0;
                         vv[0].x = vv[0].y = vv[0].z = 0;
                         vv[1].w = 1.0f;
                         vv[0].w = 1.0f;
-                        func_001E8B76(line, D_00276234, s1, s2, &tmp[2], &tmp[3], &tmp[4], &tmp[5], &tmp[6], &tmp[7], &vv[0].x, &vv[0].z, &vv[0].y, &vv[1].x, &vv[1].z, &vv[1].y);
+                        func_001E8B76(line, D_00276234, s1, s2, &tmp[1], &tmp[2], &tmp[3], &tmp[4], &tmp[5], &tmp[6], &vv[0].x, &vv[0].z, &vv[0].y, &vv[1].x, &vv[1].z, &vv[1].y);
                         if (func_001EA426(s2, buf) != 0 || func_001EA426(s2, D_00284398) != 0) {
                             f518->keys[i].v8 = vv[1];
                             f518->keys[i].v18 = vv[0];
@@ -251,12 +259,11 @@ cached:
                 f404 = 1;
                 return 1;
             }
-            goto cached;
+            goto reuse;
         }
     }
     return 0;
 }
-
 void func_001310E0(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }

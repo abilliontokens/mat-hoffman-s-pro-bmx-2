@@ -34,6 +34,12 @@ struct S_00100030_Item {
     unsigned char flags;
     void func_001D5AD0();
     int func_000301D0();
+    __forceinline void SetAlpha(short alpha) {
+        unsigned int c = (color & 0xffffff) | (alpha << 24);
+        unsigned char f = flags | 2;
+        color = c;
+        flags = f;
+    }
     void func_001D6600(void);
 };
 
@@ -158,6 +164,13 @@ struct C_000FFF70 {
     void func_000DCE10();
     void func_001BF000();
     void func_000FFF70();
+};
+
+static __forceinline void ClearPhotoInputs(int *inputs) { memset(inputs, 0, 32); }
+
+struct PhotoInputs {
+    int state[8];
+    __forceinline void Clear() { memset(this, 0, sizeof(state)); }
 };
 
 struct PhotoMessages { void func_0001BC50(const void *, const void *, int); };
@@ -386,7 +399,7 @@ void C_000FF590::func_000FF590(float dt)
     PhotoOwner *owner = this->owner;
 
     if (f28c || f290) {
-        memset(inputs, 0, 32);
+        for (int i = 0; i < 8; ++i) inputs[i] = 0;
     }
     if (f2e8 && !f2c0) {
         f2e4 = f2e4 + dt;
@@ -396,20 +409,17 @@ void C_000FF590::func_000FF590(float dt)
         }
     }
     switch (f2d4) {
-    case 5:
-        if (f2d0 == 1) {
-            if (f2b8 > D_00275544 && f308 == 0) {
-                f298 = 1;
-                f2d4 = 4;
-                if (f2e0 != 0) {
-                    owner->ui->messages->func_0001BC50(D_0027F7D4, D_00282668, 0);
-                } else {
-                    owner->ui->messages->func_0001BC50(D_0027F7D4, D_00282658, 0);
+    case 3:
+        if (f2d0 == 1 && f2b8 > D_002755E8) {
+                if (f30c == 0) {
+                    if (func_000DCC20() != 0) {
+                        f2d4 = 4;
+                        owner->ui->messages->func_0001BC50(D_0027A144, D_00282638, 0);
+                        break;
+                    }
                 }
-                break;
-            }
-        }
-        if (f2d0 == 0) {
+                f30c = 1;
+        } else if (f2d0 == 0) {
             f2d4 = 1;
             owner->ui->messages->func_0001BC50(D_0027A144, D_00282648, 0);
             if (f2d8 > f2dc) {
@@ -425,29 +435,21 @@ void C_000FF590::func_000FF590(float dt)
             f2d4 = 2;
             if (f2bc->func_00092A50(0) && f2bc->func_00092BE0()) {
                 f2d4 = 3;
-                f2b8 = f2b8 + dt;
-                if (f2b8 >= D_00275460 && owner->dev->f74->func_000301D0() == 0) {
-                    f2d0 = f2bc->func_00092A10();
-                    f2b8 = 0;
-                }
+
             }
         }
         break;
-    case 3:
-        if (f2d0 == 1) {
-            if (f2b8 > D_002755E8) {
-                if (f30c == 0) {
-                    if (func_000DCC20() != 0) {
-                        f2d4 = 4;
-                        owner->ui->messages->func_0001BC50(D_0027A144, D_00282638, 0);
-                        break;
-                    }
+    case 5:
+        if (f2d0 == 1 && f2b8 > D_00275544 && f308 == 0) {
+                f298 = 1;
+                f2d4 = 4;
+                if (f2e0 != 0) {
+                    owner->ui->messages->func_0001BC50(D_0027F7D4, D_00282668, 0);
+                } else {
+                    owner->ui->messages->func_0001BC50(D_0027F7D4, D_00282658, 0);
                 }
-                f30c = 1;
                 break;
-            }
-        }
-        if (f2d0 == 0) {
+        } else if (f2d0 == 0) {
             f2d4 = 1;
             owner->ui->messages->func_0001BC50(D_0027A144, D_00282648, 0);
             if (f2d8 > f2dc) {
@@ -459,36 +461,41 @@ void C_000FF590::func_000FF590(float dt)
         }
         break;
     }
+    f2b8 = f2b8 + dt;
+    if (f2b8 >= D_00275460 && owner->dev->f74->func_000301D0() == 0) {
+        f2d0 = f2bc->func_00092A10();
+        f2b8 = 0;
+    }
     if (f290 || f28c) {
         f280 = f280 + dt;
         if (f280 >= D_0027DE74) {
-            if (f2d4 == 0) {
-                f294 = 1;
-                ((C_000FF590Vt *)this)->v28(f288, f284);
-            } else if (f2d4 == 4) {
+            switch (f2d4) {
+            case 4:
                 if (f290) {
-                    if (f2d8 < 7) {
-                        if (f2d8 > f2dc) f2d4 = 5;
-                        f2d8 = f2d8 + 1;
-                        f2e0 = 0;
-                    }
-                } else if (f2d8 > 0) {
+                    if (f2d8 >= 7) break;
+                    if (f2d8 > f2dc) f2d4 = 5;
+                    f2d8++;
+                    f2dc = f2d8 - 1;
+                    f2e0 = 0;
+                } else {
+                    if (f2d8 <= 0) break;
                     if (f2d8 < f2dc) f2d4 = 5;
-                    f2d8 = f2d8 - 1;
-                    f2e0 = 1;
+                    f2d8--;
                     f2dc = f2d8 + 1;
+                    f2e0 = 1;
                 }
                 if (f2d4 != 5) {
-                    if (f2e0 != 0) {
+                    if (f2e0 != 0)
                         owner->ui->messages->func_0001BC50(D_0027F7D4, D_00282668, 0);
-                    } else {
+                    else
                         owner->ui->messages->func_0001BC50(D_0027F7D4, D_00282658, 0);
-                    }
-                    f2b8 = 0;
-                } else {
-                    f294 = 1;
-                    ((C_000FF590Vt *)this)->v28(f288, f284);
                 }
+                f2b8 = 0;
+                break;
+            case 0:
+                f294 = 1;
+                ((C_000FF590Vt *)this)->v28(f288, f284);
+                break;
             }
             f290 = 0;
             f28c = 0;
@@ -499,6 +506,7 @@ void C_000FF590::func_000FF590(float dt)
         f280 = f280 + dt;
         if (owner->busy) {
             f2c8 = 0;
+            f2ac = 0;
         } else if (f280 >= D_0027DE74) {
             switch (f2d4) {
             case 0:
@@ -507,9 +515,11 @@ void C_000FF590::func_000FF590(float dt)
                     f2d4 = 2;
                     if (f2bc->func_00092A50(0) && f2bc->func_00092BE0()) {
                         f2d4 = 3;
-                        f2b8 = 0;
                     }
+                } else {
+                    f2d4 = 1;
                 }
+                f2b8 = 0;
                 break;
             case 1:
             case 2:
@@ -537,17 +547,18 @@ void C_000FF590::func_000FF590(float dt)
                     f2d4 = 4;
                     owner->func_000BB380(D_002825E4);
                 }
-                f280 = 0;
-                f2ac = 0;
                 break;
             }
             }
+            f280 = 0;
+            f2ac = 0;
         }
     }
     if (f2b0) {
         f280 = f280 + dt;
         if (f280 >= D_0027DE74) {
-            if (f2d4 == 4) {
+            switch (f2d4) {
+            case 4:
                 f2d4 = 0;
                 owner->ui->messages->func_0001BC50(D_0027A144, D_00282648, 0);
                 if (f2d8 > f2dc) {
@@ -556,11 +567,13 @@ void C_000FF590::func_000FF590(float dt)
                 f2d8 = 0;
                 f2dc = 1;
                 f2a8 = 0;
-            } else if (f2d4 == 0) {
+                break;
+            case 0:
                 if (D_002A8490->f2E0->f324 == 1) {
                     f294 = 1;
                     ((C_000FF590Vt *)this)->v28(f288, f284);
                 }
+                break;
             }
             f2b0 = 0;
             f280 = 0;
@@ -572,7 +585,8 @@ void C_000FF590::func_000FF590(float dt)
             f308 = 0;
         } else {
             int b = f2f4;
-            f2f8 = (int)((float)(f2f0 - b) * (f2fc / f300)) + b;
+            float delta = (float)(f2f0 - b);
+            f2f8 = (int)(delta * (f2fc / f300)) + b;
             f2fc = f2fc + dt;
         }
     }
@@ -617,7 +631,11 @@ void C_000FFFA0::func_000FFC20()
         break;
     case 1:
         D_002B91AC->func_000BF860(0, 0x140, 0x184, 0);
-        goto case6;
+        if (f2ac)
+            D_002B91AC->f68->func_001D5AD0();
+        else
+            D_002B91AC->f50->func_001D5AD0();
+        break;
     case 2:
         if (f2ac)
             D_002B91AC->f68->func_001D5AD0();
@@ -666,7 +684,6 @@ void C_000FFFA0::func_000FFC20()
             D_002B91AC->f54->func_001D5AD0();
         break;
     case 6:
-    case6:
         if (f2ac)
             D_002B91AC->f68->func_001D5AD0();
         else
@@ -690,8 +707,7 @@ void C_000FFFA0::func_000FFC20()
         return;
     }
     item = f29c;
-    item->color = ((short)f2f8 << 24) | (item->color & 0xffffff);
-    item->flags |= 2;
+    item->SetAlpha((short)f2f8);
     f29c->func_001D5AD0();
 }
 

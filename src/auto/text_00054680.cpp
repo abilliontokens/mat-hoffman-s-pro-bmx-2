@@ -2,6 +2,7 @@
 #include "common.h"
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+#include "string.h"
 
 struct V_000551B0 {
     int x, y, z, w;
@@ -71,7 +72,10 @@ struct C_00054680 {
     int f2c4;
     void func_00054680();
 };
-void func_00053CB0(S_00054430_V4 *out, S_00054430_V4 *in);
+static inline void func_00053CB0(S_00054430_V4 *out, S_00054430_V4 *in)
+{
+    AsmVec3Normalize((float *)out, (float *)in);
+}
 float func_0014FBA0(float a, float b);
 extern float D_00277240;
 extern float D_002755EC;
@@ -188,7 +192,6 @@ void C_00054680::func_00054680()
     S_00054430_V4 *pos;
     float ang;
     int i;
-    int deg;
 
     q = &f64->f4e0->f1a8[0]->f834;
     pos = &f64->f4e0->f1a8[1]->f834;
@@ -198,8 +201,7 @@ void C_00054680::func_00054680()
     ang = func_0014FBA0(a.x, a.z);
     b = f64->f4e0->f1a8[1]->f834;
     b.y += 3.0f;
-    deg = (int)(ang * 57.29578f);
-    f2a4[0]->func_00088A40(deg, &b);
+    f2a4[0]->func_00088A40((int)(ang * 57.29578f), &b);
 
     q = &f64->f4e0->f1a8[1]->f834;
     pos = &f64->f4e0->f1a8[0]->f834;
@@ -209,8 +211,7 @@ void C_00054680::func_00054680()
     ang = func_0014FBA0(a.x, a.z);
     b = f64->f4e0->f1a8[0]->f834;
     b.y += 3.0f;
-    deg = (int)(ang * 57.29578f);
-    f2a4[1]->func_00088A40(deg, &b);
+    f2a4[1]->func_00088A40((int)(ang * 57.29578f), &b);
 
     for (i = 0; i < f90; i++) {
         if (i == f2c4) {
@@ -252,6 +253,7 @@ void *C_000549C0::func_000549C0(int flags) {
 }
 
 float sqrtf(float);
+#pragma optimize("a", on)
 void C_000549F0::func_000549F0(float dt)
 {
     Bx549 *bx;
@@ -278,8 +280,7 @@ void C_000549F0::func_000549F0(float dt)
             }
         }
     } else {
-        V549 v1;
-        V549 v0;
+        V549 positions[2];
         V549 tmp;
         func_00054680();
         edi = 1;
@@ -294,22 +295,28 @@ void C_000549F0::func_000549F0(float dt)
             if (f2e8 == 0) {
                 f64->f484->func_0001B8A0(bx);
             }
-            f2e8 = edi;
         }
-        if (f64->f4e0->items[f2c4]->f5c8 == 0 && f64->f4e0->items[f2c4]->f1584 == 0 && !edi) {
+        f2e8 = edi;
+        int change = f64->f4e0->items[f2c4]->f5c8;
+        if (!change) {
+            change = f64->f4e0->items[f2c4]->f1584;
+            if (!change && !edi) change = 1; else change = 0;
+        }
+        if (change) {
             int prev = f2c4;
             do {
                 f2c4 = func_00011260(0, D_002A8490->f2e0->f0 - 1);
-            } while (f2c4 == prev);
+            } while (prev == f2c4);
             func_00031260(dt);
             return;
         }
-        v0 = f64->f4e0->items[0]->f834;
-        v1 = f64->f4e0->items[1]->f834;
+        Items549 *items = f64->f4e0;
+        *(V_000551B0 *)&positions[1] = *(V_000551B0 *)&items->items[0]->f834;
+        *(V_000551B0 *)&positions[0] = *(V_000551B0 *)&items->items[1]->f834;
         {
-            float dx = v1.x - v0.x;
-            float dy = v1.y - v0.y;
-            float dz = v1.z - v0.z;
+            float dx = positions[0].x - positions[1].x;
+            float dy = positions[0].y - positions[1].y;
+            float dz = positions[0].z - positions[1].z;
             float sum = dx * dx + dy * dy + dz * dz;
             float dist = AsmSqrtF(sum);
             if (dist <= f2e0 && f2cc <= D_00275544) {
@@ -318,7 +325,7 @@ void C_000549F0::func_000549F0(float dt)
             } else {
                 if (f2cc > D_00275544) {
                     f2cc -= dt;
-                    if (f2cc <= D_00275544) {
+                    if (f2cc < D_00275544) {
                         f2cc = 0.0f;
                     }
                 }
@@ -335,8 +342,8 @@ void C_000549F0::func_000549F0(float dt)
                     f64->f4e0->items[f2c4]->func_001092D0(1.0f);
                 }
                 f64->f4e0->items[i]->func_001092D0(1.0f);
-                f284[i]->func_0008BB50(f2c4);
             }
+            f284[i]->func_0008BB50(f2c4);
         }
         {
             Obj983549 *o;
@@ -349,7 +356,7 @@ void C_000549F0::func_000549F0(float dt)
             os = (Obj983549 *)obj;
             tmp = D_002A1988;
             os->func_00197E70(&tmp);
-            ret = os->func_00197F70(&v0, &tmp);
+            ret = os->func_00197F70(&positions[1], &tmp);
             tmp = *ret;
             ((BxSub549 *)bx->f1a4arr[0])->f4->func_00199600(*ret);
             ((BxSub549 *)bx->f1a4arr[0])->f4->func_0019AC50();
@@ -376,20 +383,21 @@ void C_000549F0::func_000549F0(float dt)
                 f190->func_00067D60(i, f64->f4e0->items[i]->fa40);
             }
             ((Vt549 *)this)->v18(1);
-            for (i = 0; i < f64->f4e0->count24; i++) {
-                if (f68->func_0005B960(3, (float)f12c)) break;
-                if (f68->func_0005B960(1, f64->f4e0->items[i]->fa4c)) break;
-                if (f68->func_0005B960(4, (float)f64->f4e0->items[i]->fa40)) break;
-                if (f68->func_0005B960(2, f64->f4e0->items[i]->f1058)) break;
-                f68->func_0005B960(0, f64->f4e0->items[i]->fa54);
-            }
+            i=0;
+            do {
+                if (!f68->func_0005B960(3, (float)f12c) &&
+                    !f68->func_0005B960(1, f64->f4e0->items[i]->fa4c) &&
+                    !f68->func_0005B960(4, (float)f64->f4e0->items[i]->fa40) &&
+                    !f68->func_0005B960(2, f64->f4e0->items[i]->f1058))
+                    f68->func_0005B960(0, f64->f4e0->items[i]->fa54);
+            } while (++i < f64->f4e0->count24);
             f190->func_000684B0();
         }
     }
     func_00054210(dt);
     func_00031260(dt);
 }
-
+#pragma optimize("", on)
 void func_00055140(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }

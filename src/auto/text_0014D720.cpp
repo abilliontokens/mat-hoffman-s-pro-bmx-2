@@ -1,10 +1,18 @@
 /* 5 functions from 0x0014D720 to 0x0014E630, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern int D_002BF278;
 extern float D_0027A094, D_002755E8, D_00275544;
 void *func_001E83E8(void *, unsigned);
+struct EcoVec4 {
+    float x, y, z, w;
+    EcoVec4() { x = y = z = 0.0f; w = 1.0f; }
+    float &operator[](int i) { return (&x)[i]; }
+    operator float *() { return &x; }
+};
 struct EcoCollision { int func_001C5DE0(void *, float *, float *, int); };
 extern EcoCollision *D_002AB66C;
 struct EcoRender { char pad[0xd4]; int fD4; void func_001B07A0(); };
@@ -190,10 +198,9 @@ int EcoSystem::func_0014D720(void)
     int *outp;
     float lb, la, lc;
     int edi;
-    int bucket;
     int fade;
     if (D_002A7690 == 0 || unk3C == 0) {
-        return D_002A7690;
+        return 1;
     }
     float range = D_002EFDB8->f4->f200;
     D_002BF274 = (EcoSubB0 *)((char *)D_002EFDB8->f4 + 0xB0);
@@ -218,11 +225,12 @@ int EcoSystem::func_0014D720(void)
     edi = 0;
     count = 0;
     outp = D_002F07E8->f890;
+    _ReadWriteBarrier();
     la = D_002BF274->f20 * f58C;
     lb = D_002BF274->f28 * f58C;
     lc = D_002BF274->f2C * f58C;
-    float camLen = camera->f180 * camera->f180 + camera->f188 * camera->f188;
-    D_002BF280 = func_0001E960(camLen) * D_002869B0;
+    volatile float speedSquared = camera->f180 * camera->f180 + camera->f188 * camera->f188;
+    D_002BF280 = func_0001E960(*(float *)&speedSquared) * D_002869B0;
     unk21C0 = 0x7fffffff;
     unk21C4 = 0;
     unk59C++;
@@ -251,19 +259,23 @@ int EcoSystem::func_0014D720(void)
             else AsmFloatToInt((AsmSqrtF((float)dist) - D_002BF25C) * D_002BF270, &fade);
             char *model = (char *)arr54[ent->fE];
             int posX = ent->f8;
-            int posZ = ent->fC;
-            float pos[4] = {0,0,0,1};
-            float end[4] = {0,0,0,1};
-            pos[0] = posX * D_002BF250->f578;
-            pos[2] = posZ * D_002BF250->f578;
+            EcoVec4 pos;
+            EcoVec4 end;
+            float px = posX * D_002BF250->f578;
+            posX = ent->fC;
+            pos.x = px;
+            pos.z = posX * D_002BF250->f578;
             if (!distant) {
                 if (!(raw & 1)) ent->f18 = 0;
                 else {
-                    float z = (*(float *)(model+0x194) - *(float *)(model+0x18c)) * ent->f11 * D_0027A094 + *(float *)(model+0x18c);
+                    double hi = *(float *)(model+0x194);
+                    float delta = hi - *(float *)(model+0x18c);
+                    float z = delta * ent->f11 * D_0027A094 + *(float *)(model+0x18c);
                     float y = ((*(float *)(model+0x180) - *(float *)(model+0x184)) * ent->f10 * D_0027A094 + *(float *)(model+0x180)) * D_002755E8;
-                    pos[1] = (unsigned short)ent->fA * D_002BF250->f578 + y;
+                    float py = (unsigned short)ent->fA * D_002BF250->f578;
                     ent->f18 = 0;
-                    end[0] = z; end[1] = y; end[2] = z;
+                    pos.y = py + y;
+                    end.x = z; end.y = y; end.z = z;
                     if (!D_002AB66C->func_001C5DE0(&camera->fF0, pos, end, 0)) continue;
                 }
             }
@@ -280,10 +292,11 @@ int EcoSystem::func_0014D720(void)
             ent->f12 = distant;
             ent->fF = fade;
             if (!distant && fade && ((unk59C & 65535) - (unsigned short)ent->f6) >= 4) { fade = 0; ent->fF = 0; }
-            float depth = pos[2] * lb + pos[0] * la + lc;
+            float depth = pos.z * lb + pos.x * la + lc;
             if (depth < D_00275544) ent->f4 = 0;
             else if (depth >= D_002869C0) ent->f4 = -1;
             else { int z; AsmFloatToInt(depth, &z); ent->f4 = z; }
+            int bucket;
             AsmFloatToInt(depth * scale, &bucket);
             bucket = AsmMaxI(AsmMinI(bucket, 599), 0);
             if ((unsigned)entries[bucket].unk0 < (unsigned)unk59C) {
@@ -294,26 +307,29 @@ int EcoSystem::func_0014D720(void)
                 unk21C0 = AsmMinI(unk21C0, bucket);
                 unk21C4 = AsmMaxI(unk21C4, bucket);
             } else {
-                Ent14 *head = (Ent14 *)entries[bucket].unk4;
+                int offset = bucket * sizeof(EcoEntry);
+                Ent14 *head = (Ent14 *)((EcoEntry *)((char *)entries + offset))->unk4;
                 if ((unsigned short)ent->f4 >= (unsigned short)head->f4) {
                     ent->f6 = ((unsigned)head - (unsigned)unk40) / 28;
-                    entries[bucket].unk4 = (int)ent;
+                    ((EcoEntry *)((char *)entries + offset))->unk4 = (int)ent;
                 } else {
                     Ent14 *prev = head;
                     while ((unsigned short)ent->f4 < (unsigned short)head->f4) {
-                        if ((unsigned short)head->f6 == 65535) {
+                        int next = head->f6;
+                        if (next == 65535) {
                             head->f6 = ((unsigned)ent - (unsigned)unk40) / 28;
                             ent->f6 = -1;
                             goto inserted;
                         }
                         prev = head;
-                        head = (Ent14 *)((char *)unk40 + (unsigned short)head->f6 * 28);
+                        head = (Ent14 *)((char *)unk40 + next * 28);
                     }
                     ent->f6 = prev->f6;
                     prev->f6 = ((unsigned)ent - (unsigned)unk40) / 28;
                 }
 inserted:
                 ++entries[bucket].unk8;
+                _ReadWriteBarrier();
             }
         }
     }
@@ -326,7 +342,6 @@ inserted:
                 total = entries[i].unk8;
             }
         }
-    }
     for (int b = unk21C4; b >= unk21C0; --b) {
         if (entries[b].unk0 != unk59C || entries[b].unk8 >= 1500) continue;
         Ent14 *ent = (Ent14 *)entries[b].unk4;
@@ -376,6 +391,7 @@ mark_entry:
                 break;
             }
         }
+    }
     }
     for (int k = 0; k < 256; ++k) {
         char *model = (char *)arr54[k];
@@ -429,7 +445,7 @@ int EcoSystem::func_0014E200(void)
         EcoLog *log = D_002A8490->unk18;
         if (log != 0) {
             if (D_002A768C < 0) {
-                int t = log->unk1934;
+                const int t = log->unk1934;
                 D_002A768C = t;
                 log->unk1934 = t + 1;
             }

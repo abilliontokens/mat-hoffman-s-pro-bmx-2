@@ -9,15 +9,15 @@ extern char D_0000FFFC[];
 
 
 #pragma optimize("y", on)
-int _func_001755A0(unsigned short *dst, unsigned short *src, int w, int h, int dstPitch, int srcPitch, unsigned char flags)
+int _func_001755A0(unsigned short *dst, unsigned short *src, int w, int h, int dstPitch, int srcPitch, int flags)
 {
-    int x, y;
+    
     if (flags & 1) {
         unsigned short *s = src;
         unsigned short *d = dst;
-        for (y = h; y > 0; --y) {
+        for (int y = 0; y < h; ++y) {
             unsigned short *p = d;
-            for (x = h; x > 0; --x) {
+            if (h != 0) for (int x = h; x != 0; --x) {
                 int a = s[0], b = s[1], c = s[srcPitch], e = s[srcPitch + 1];
                 int t = (((a & (int)D_0000F0F0) << 12 | (a & 0xF0F))
                        + ((b & (int)D_0000F0F0) << 12 | (b & 0xF0F))
@@ -34,14 +34,18 @@ int _func_001755A0(unsigned short *dst, unsigned short *src, int w, int h, int d
     {
         unsigned short *srow = src;
         unsigned short *drow = dst;
-        for (y = h; y > 0; --y) {
+        for (int y = 0; y < h; ++y) {
             unsigned short *s = srow;
             unsigned short *d = drow;
-            for (x = w; x > 0; --x) {
-                unsigned int a = s[0], b = s[1], c = s[srcPitch], e = s[srcPitch + 1];
-                unsigned int r = (((((a >> 10) & 0x3C) + ((b >> 10) & 0x3C) + ((c >> 10) & 0x3C) + ((e >> 10) & 0x3C) + 2) >> 4) << 4)
-                    | (((((a >> 6) & 0x3C) + ((b >> 6) & 0x3C) + ((c >> 6) & 0x3C) + ((e >> 6) & 0x3C) + 2) >> 4));
-                r = (r << 4) | (((((a >> 2) & 0x3C) + ((b >> 2) & 0x3C) + ((c >> 2) & 0x3C) + ((e >> 2) & 0x3C) + 2) >> 4));
+            for (int x = w; x > 0; --x) {
+                short p2=s[srcPitch], p0=s[0], p1=s[1];
+                int e=s[srcPitch+1];
+                unsigned int c=(unsigned short)p2, b=(unsigned short)p1, a=(unsigned short)p0;
+                int red = (int)((((unsigned)a >> 10) & 0x3C) + (((unsigned)b >> 10) & 0x3C) + (((unsigned)c >> 10) & 0x3C) + (((unsigned)e >> 10) & 0x3C) + 2);
+                int green = (int)((((unsigned)a >> 6) & 0x3C) + (((unsigned)b >> 6) & 0x3C) + (((unsigned)c >> 6) & 0x3C) + (((unsigned)e >> 6) & 0x3C) + 2);
+                int r = ((red >> 4) << 4) | (green >> 4);
+                int blue = (int)((((unsigned)a >> 2) & 0x3C) + (((unsigned)b >> 2) & 0x3C) + (((unsigned)c >> 2) & 0x3C) + (((unsigned)e >> 2) & 0x3C) + 2);
+                r = (r << 4) | (blue >> 4);
                 r = (r << 4) | ((((a & 15) + (b & 15) + (c & 15) + (e & 15)) * 4 + 2) >> 4);
                 *d++ = (unsigned short)r;
                 s += 2;
@@ -52,7 +56,7 @@ int _func_001755A0(unsigned short *dst, unsigned short *src, int w, int h, int d
     }
     return 1;
 }
-#pragma optimize("y", on)
+#pragma optimize("y",on)
 int func_00175840(unsigned short *dst, unsigned short *src, int width, int height, int dstStride, int srcStride)
 {
     unsigned short *srcRow = src, *dstRow = dst;
@@ -89,10 +93,10 @@ int func_00175A10(unsigned short *dst, unsigned short *src, int width, int heigh
     unsigned short *drow;
     unsigned short *s;
     unsigned short *d;
-    unsigned int sum;
-    unsigned int pair;
-    unsigned int a;
-    unsigned int b;
+    int sum;
+    int pair;
+    int a;
+    int b;
     int x;
     int y;
     srow = src;
@@ -106,7 +110,7 @@ int func_00175A10(unsigned short *dst, unsigned short *src, int width, int heigh
                 sum = 0;
                 pair = *(unsigned int *)s;
                 a = pair & (unsigned int)D_0000FFFF;
-                b = pair >> 16;
+                b = (unsigned int)pair >> 16;
                 sum += (b * 0x8000) & 0x1f00000;
                 sum += (a & 0x3e0) << 15;
                 sum += b & 0x7c1f;
@@ -114,13 +118,13 @@ int func_00175A10(unsigned short *dst, unsigned short *src, int width, int heigh
                 s = (unsigned short *)((char *)s + rowOffset);
                 pair = *(unsigned int *)s;
                 a = pair & (unsigned int)D_0000FFFF;
-                b = pair >> 16;
+                b = (unsigned int)pair >> 16;
                 sum += (b * 0x8000) & 0x1f00000;
                 sum += (a & 0x3e0) << 15;
                 sum += b & 0x7c1f;
                 sum += a & 0x7c1f;
                 s = (unsigned short *)((char *)s - rowOffset);
-                sum >>= 2;
+                sum = (unsigned int)sum >> 2;
                 *d = (unsigned short)((sum & 0x7c1f) + ((sum >> 15) & 0x3e0));
                 s += 2;
                 ++d;
@@ -179,11 +183,6 @@ int func_00175A10(unsigned short *dst, unsigned short *src, int width, int heigh
     return 1;
 }
 #pragma optimize("", on)
-
-#pragma optimize("", on)
-
-#pragma optimize("", on)
-
 int func_00175E30(unsigned short *dst, unsigned short *src, int width, int height, int dstPitch, int srcPitch, unsigned char flags, unsigned short key)
 {
     int y;
@@ -197,16 +196,16 @@ int func_00175E30(unsigned short *dst, unsigned short *src, int width, int heigh
             for (x = height; x != 0; --x) {
                 unsigned int sum = 0;
                 unsigned int a;
-                unsigned short b;
+                unsigned int b;
                 a = *p & (unsigned int)D_0000FFFF;
-                b = (unsigned short)(*p >> 16);
+                b = *p >> 16;
                 sum += (b << 15) & 0x3f00000;
                 sum += (a & 0x7e0) << 15;
                 sum += b & (unsigned int)D_0000F81F;
                 sum += a & (unsigned int)D_0000F81F;
                 p = (unsigned int *)((unsigned short *)p + srcPitch);
                 a = *p & (unsigned int)D_0000FFFF;
-                b = (unsigned short)(*p >> 16);
+                b = *p >> 16;
                 sum += (b << 15) & 0x3f00000;
                 sum += (a & 0x7e0) << 15;
                 sum += b & (unsigned int)D_0000F81F;

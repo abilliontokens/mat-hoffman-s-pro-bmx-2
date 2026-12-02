@@ -22,11 +22,19 @@ struct C_0005D6A0 { C_0005D6A0 *func_0005D6A0(void); };
 
 struct Vec4_5DAB0 {
     Vec4_5DAB0() { x=y=z=0; w=1; }
+    Vec4_5DAB0(float ax, float ay, float az, float aw = 1.0f) { x=ax; y=ay; z=az; w=aw; }
+    Vec4_5DAB0 operator-(const Vec4_5DAB0 &v) const { return Vec4_5DAB0(x-v.x,y-v.y,z-v.z); }
+    Vec4_5DAB0 operator*(float s) const { return Vec4_5DAB0(s*x,s*y,s*z); }
+    Vec4_5DAB0 operator-() const { return Vec4_5DAB0(-x,-y,-z); }
+    Vec4_5DAB0 &operator+=(const Vec4_5DAB0 &v) { x+=v.x; y+=v.y; z+=v.z; return *this; }
+    float Dot(const Vec4_5DAB0 &v) const { return z*v.z+(x*v.x+y*v.y); }
     float x;
     float y;
     float z;
     float w;
 };
+
+struct GrindDirections_5DAB0 { Vec4_5DAB0 line, projected; };
 
 struct Node_5DAB0 {
     char pad0[0x20];
@@ -60,9 +68,20 @@ struct Obj22C_5DAB0 {
 };
 
 struct Holder_5DAB0 {
-    char pad0[0x22c];
+    char pad0[0x130];
+    Vec4_5DAB0 velocity;
+    char pad140[0xec];
     Obj22C_5DAB0 *f22C;
+    char pad230[8];
+    Vec4_5DAB0 movement;
 };
+
+static __forceinline Vec4_5DAB0 RejectVelocity_5DAB0(Holder_5DAB0 *owner, Node_5DAB0 *node)
+{
+    float dot = owner->velocity.y * node->f44 + owner->velocity.x * node->f40 + owner->velocity.z * node->f48;
+    Vec4_5DAB0 scaled = *(Vec4_5DAB0 *)&node->f40 * dot;
+    return -Vec4_5DAB0(owner->velocity.x-scaled.x, owner->velocity.y-scaled.y, owner->velocity.z-scaled.z);
+}
 
 struct BmxGrindConstraint {
     virtual void v0();
@@ -80,32 +99,16 @@ struct BmxGrindConstraint {
     virtual void v12();
     int func_0005DAB0();
     int func_0005DAB0(int unused);
-    char pad34[0x58 - 0x34];
-    float f58;
-    float f5C;
-    float f60;
-    int f64;
-    float f68;
-    float f6C;
-    float f70;
-    int f74;
-    char pad78[0xC0 - 0x78];
-    int fC0;
-    float fC4;
-    char padC8[0xCC - 0xC8];
-    int fCC;
-    int fD0;
-    int fD4;
-    int fD8;
-    int fDC;
-    int f24;
-    int f28;
+    char pad4[0x20];
+    int f24, f28;
     Holder_5DAB0 *f2C;
-    Node_5DAB0 *f30;
-    Node_5DAB0 *f34;
-    int f38;
-    int f3C;
-    int f40;
+    Node_5DAB0 *f30, *f34;
+    Vec4_5DAB0 v38, v48, v58, v68;
+    char pad78[0x48];
+    float fC0, fC4;
+    int fC8;
+    float fCC;
+    Vec4_5DAB0 vD0;
     int f44;
 };
 struct C_0005DA30 {
@@ -270,107 +273,92 @@ void C_0005DA80::func_0005DA80(int a0) {
 extern float D_002784F0;
 extern float D_002A1CA4;
 extern "C" double sqrt(double x);
+#pragma optimize("a", off)
 int BmxGrindConstraint::func_0005DAB0(int unused)
 {
- Vec4_5DAB0 delta, line, projected, cross, axis, velocity, position, normal;
+ Vec4_5DAB0 delta, projected, line, cross, axis, velocity, position, normal;
  Vec4_5DAB0 tmp, scratch;
- float dx,dy,len; volatile float dz;
+ float len;
  float dot;
- float scale[3];
  int flag;
  delta.x=delta.y=delta.z=0; delta.w=1;
- line.x=line.y=line.z=0; line.w=1;
  projected.x=projected.y=projected.z=0; projected.w=1;
+ line.x=line.y=line.z=0; line.w=1;
  cross.x=cross.y=cross.z=0; cross.w=1;
  axis.x=axis.y=axis.z=0; axis.w=1;
  velocity.x=velocity.y=velocity.z=0; velocity.w=1;
  position.x=position.y=position.z=0; position.w=1;
  normal.x=normal.y=normal.z=0; normal.w=1;
- *(Vec4_5DAB0*)(((char*)this)+0xd0)=*(Vec4_5DAB0*)((char*)*(Node_5DAB0**)(((char*)this)+0x30)+0x40);
- (*(Holder_5DAB0**)(((char*)this)+0x2c))->f22C->func_001994C0(0,&velocity,&position);
- *(Vec4_5DAB0*)(((char*)this)+0x58)=(*(Holder_5DAB0**)(((char*)this)+0x2c))->f22C->func_00197F70(*(Vec4_5DAB0*)(((char*)this)+0x38));
- Node_5DAB0 *node=*(Node_5DAB0**)(((char*)this)+0x30);
- dx=node->f20-*(float*)(((char*)this)+0x58);
- dy=node->f24-*(float*)(((char*)this)+0x5c);
- dz=node->f28-*(float*)(((char*)this)+0x60);
- dot=dy*node->f44+dx*node->f40+dz*node->f48;
- scale[2]=dot*node->f48; scale[1]=dot*node->f44; scale[0]=dot*node->f40;
- tmp.x=dx-scale[0]; tmp.y=dy-scale[1]; tmp.z=dz-scale[2]; tmp.w=1;
- delta=tmp;
+ vD0=*(Vec4_5DAB0*)((char*)f30+0x40);
+ (f2C)->f22C->func_001994C0(0,&velocity,&position);
+ v58=(f2C)->f22C->func_00197F70(v38);
+ Node_5DAB0 *node=f30;
+ { Vec4_5DAB0 d = *(Vec4_5DAB0 *)&node->f20 - v58;
+   delta = d - *(Vec4_5DAB0 *)&node->f40 * d.Dot(*(Vec4_5DAB0 *)&node->f40); }
  if(delta.y>D_002784F0) flag=1;
- else { flag=0; if(!*(int*)(((char*)this)+0x28)) delta.y=0; }
- len=AsmSqrtF(delta.x*delta.x+delta.z*delta.z+delta.y*delta.y);
- if(flag && len<D_002A1CA4) {
-  *(int*)(((char*)this)+0x24)=0;
-  (*(Holder_5DAB0**)(((char*)this)+0x2c))->f22C->func_00199960(0,&delta);
-  *(Vec4_5DAB0*)(((char*)this)+0x58)=(*(Holder_5DAB0**)(((char*)this)+0x2c))->f22C->func_00197F70(*(Vec4_5DAB0*)(((char*)this)+0x38));
-  *(Vec4_5DAB0*)(((char*)this)+0x68)=(*(Holder_5DAB0**)(((char*)this)+0x2c))->f22C->func_00197F70(*(Vec4_5DAB0*)(((char*)this)+0x48));
-  node=*(Node_5DAB0**)(((char*)this)+0x34);
-  dx=node->f20-*(float*)(((char*)this)+0x68); dy=node->f24-*(float*)(((char*)this)+0x6c); dz=node->f28-*(float*)(((char*)this)+0x70);
-  dot=dy*node->f44+dx*node->f40+dz*node->f48;
-  scale[2]=dot*node->f48; scale[1]=dot*node->f44; scale[0]=dot*node->f40;
- dx=node->f20-scale[0]; dy=node->f24-scale[1]; dz=node->f28-scale[2];
-  tmp.x=dx-*(float*)(((char*)this)+0x58); tmp.y=dy-*(float*)(((char*)this)+0x5c); tmp.z=dz-*(float*)(((char*)this)+0x60); tmp.w=1; projected=tmp;
-  tmp.x=*(float*)(((char*)this)+0x68)-*(float*)(((char*)this)+0x58); tmp.y=*(float*)(((char*)this)+0x6c)-*(float*)(((char*)this)+0x5c); tmp.z=*(float*)(((char*)this)+0x70)-*(float*)(((char*)this)+0x60); tmp.w=1; line=tmp;
-  func_0005D9C0(&line.x,&line.x); func_0005D9C0(&projected.x,&projected.x);
+ else { flag=0; if(!f28) delta.y=0; }
+ len=AsmSqrtF(delta.y*delta.y+(delta.x*delta.x+delta.z*delta.z));
+ if(flag && !(len>D_002A1CA4)) {
+  f24=0;
+  (f2C)->f22C->func_00199960(0,&delta);
+  v58=(f2C)->f22C->func_00197F70(v38);
+  v68=(f2C)->f22C->func_00197F70(v48);
+  node=f34;
+  { Vec4_5DAB0 d = *(Vec4_5DAB0 *)&node->f20 - v68;
+    line = (*(Vec4_5DAB0 *)&node->f20 - *(Vec4_5DAB0 *)&node->f40 * d.Dot(*(Vec4_5DAB0 *)&node->f40)) - v58; }
+  projected = v68 - v58;
+  func_0005D9C0(&projected.x,&projected.x); func_0005D9C0(&line.x,&line.x);
   AsmVec3Cross(&cross.x,&projected.x,&line.x);
   len=AsmSqrtF(cross.x*cross.x+cross.y*cross.y+cross.z*cross.z);
   if(len>D_00275544) {
    func_0005D9C0(&axis.x,&cross.x);
-   axis=(*(Holder_5DAB0**)(((char*)this)+0x2c))->f22C->func_00198040(axis);
-   (*(Holder_5DAB0**)(((char*)this)+0x2c))->f22C->func_00199E50(*(Vec4_5DAB0*)(((char*)this)+0x38),axis,len);
+   axis=(f2C)->f22C->func_00198040(axis);
+   (f2C)->f22C->func_00199E50(v38,axis,len);
   }
  } else {
-  *(int*)(((char*)this)+0x24)=1;
+  f24=1;
   func_0005D9C0(&normal.x,&delta.x);
-  len=AsmMinF(len,*(float*)(((char*)this)+0xc0));
-  tmp.x=len*normal.x; tmp.y=len*normal.y; tmp.z=normal.z*len; tmp.w=1; delta=tmp;
-  (*(Holder_5DAB0**)(((char*)this)+0x2c))->f22C->func_00199960(0,&delta);
-  node=*(Node_5DAB0**)(((char*)this)+0x30);
-  if(velocity.y*node->f44+velocity.x*node->f40+velocity.z*node->f48< D_00275544) {
-    tmp.x=-node->f40; tmp.y=-node->f44; tmp.z=-node->f48; tmp.w=1; normal=tmp;
+  len=AsmMinF(len,fC0);
+  { double z=normal.z; delta=Vec4_5DAB0(len*normal.x,len*normal.y,z*len); }
+  (f2C)->f22C->func_00199960(0,&delta);
+  node=f30;
+  if((*(Vec4_5DAB0 *)&node->f40).Dot(velocity)< D_00275544) {
+    normal = -*(Vec4_5DAB0 *)&node->f40;
   } else normal=*(Vec4_5DAB0*)&node->f40;
   AsmVec3Cross(&cross.x,&velocity.x,&normal.x);
   len=AsmSqrtF(cross.x*cross.x+cross.y*cross.y+cross.z*cross.z);
   if(len>D_00275544) {
    func_0005D9C0(&axis.x,&cross.x);
-   axis=(*(Holder_5DAB0**)(((char*)this)+0x2c))->f22C->func_00198040(axis);
-   (*(Holder_5DAB0**)(((char*)this)+0x2c))->f22C->func_00199CF0(axis,len* *(float*)(((char*)this)+0xc4));
+   axis=(f2C)->f22C->func_00198040(axis);
+   (f2C)->f22C->func_00199CF0(axis,len* fC4);
   }
  }
 
- char *holder=(char*)*(Holder_5DAB0**)(((char*)this)+0x2c);
- node=*(Node_5DAB0**)(((char*)this)+0x30);
- dot=*(float*)(holder+0x23c)*node->f44+*(float*)(holder+0x238)*node->f40+*(float*)(holder+0x240)*node->f48;
- int sign=(dot<D_00275544)?1:-1;
- float magnitude=dot;
- *(unsigned int*)&magnitude &= 0x7fffffff;
- float amount=sign*AsmMinF(*(float*)(((char*)this)+0xcc),magnitude);
- tmp.x=amount*node->f40; tmp.y=amount*node->f44; tmp.z=amount*node->f48; tmp.w=1; normal=tmp;
- if(!flag && !*(int*)(((char*)this)+0x28)) normal.y=*(float*)(holder+0x23c);
- *(Vec4_5DAB0*)(holder+0x238)=normal;
- holder=(char*)*(Holder_5DAB0**)(((char*)this)+0x2c);
- node=*(Node_5DAB0**)(((char*)this)+0x30);
- dot=*(float*)(holder+0x134)*node->f44+*(float*)(holder+0x130)*node->f40+*(float*)(holder+0x138)*node->f48;
- dx=*(float*)(holder+0x130)-dot*node->f40;
- dy=*(float*)(holder+0x134)-dot*node->f44;
- dz=*(float*)(holder+0x138)-dot*node->f48;
- tmp.x=-dx;tmp.y=-dy;tmp.z=-dz;tmp.w=1; scratch=tmp;
- if(!flag && !*(int*)(((char*)this)+0x28)) scratch.y=AsmMinF(tmp.y,0.0f);
- *(float*)(holder+0x130)+=scratch.x;
- *(float*)(holder+0x134)+=scratch.y;
- *(float*)(holder+0x138)+=scratch.z;
- holder=(char*)*(Holder_5DAB0**)(((char*)this)+0x2c);
- node=*(Node_5DAB0**)(((char*)this)+0x34);
- dot=*(float*)(holder+0x134)*node->f44+*(float*)(holder+0x130)*node->f40+*(float*)(holder+0x138)*node->f48;
- dx=*(float*)(holder+0x130)-dot*node->f40;
- dy=*(float*)(holder+0x134)-dot*node->f44;
- dz=*(float*)(holder+0x138)-dot*node->f48;
- tmp.x=-dx;tmp.y=-dy;tmp.z=-dz;tmp.w=1; scratch=tmp;
- if(!flag && !*(int*)(((char*)this)+0x28)) scratch.y=AsmMinF(tmp.y,0.0f);
- *(float*)(holder+0x130)+=scratch.x;
- *(float*)(holder+0x134)+=scratch.y;
- *(float*)(holder+0x138)+=scratch.z;
+
+ node=f30;
+ float *direction=&node->f40;
+ float *movement=&f2C->movement.x;
+ dot=movement[2]*direction[2]+(movement[0]*direction[0]+movement[1]*direction[1]);
+ int sign=(dot<D_00275544)?-1:1;
+ float magnitude=AsmAbsF(dot);
+ float amount=sign*AsmMinF(fCC,magnitude);
+ normal = *(Vec4_5DAB0 *)&f30->f40 * amount;
+ if(!flag && !f28) normal.y=f2C->movement.y;
+ f2C->movement=normal;
+
+ node=f30;
+ { dot = f2C->velocity.Dot(*(Vec4_5DAB0 *)&node->f40);
+   Vec4_5DAB0 scaled = *(Vec4_5DAB0 *)&node->f40 * dot;
+   scratch = -Vec4_5DAB0(f2C->velocity.x-scaled.x, f2C->velocity.y-scaled.y, f2C->velocity.z-scaled.z); }
+ if(!flag && !f28) scratch.y=AsmMinF(scratch.y,0.0f);
+ f2C->velocity += scratch;
+
+ node=f34;
+ { dot = (*(Vec4_5DAB0 *)&node->f40).Dot(f2C->velocity);
+   Vec4_5DAB0 scaled = *(Vec4_5DAB0 *)&node->f40 * dot;
+   scratch = -Vec4_5DAB0(f2C->velocity.x-scaled.x, f2C->velocity.y-scaled.y, f2C->velocity.z-scaled.z); }
+ if(!flag && !f28) scratch.y=AsmMinF(scratch.y,0.0f);
+ f2C->velocity += scratch;
  return 1;
 }
-
+#pragma optimize("a", on)

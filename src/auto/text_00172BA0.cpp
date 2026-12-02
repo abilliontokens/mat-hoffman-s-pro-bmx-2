@@ -7,6 +7,7 @@
 extern float D_00275544;
 float func_0001C870(float a, float b, float c, float d, float e);
 
+
 /* controlled object: vtable slots 0x88 (v34) and 0xb4 (v45) are called by func_001730B0 */
 struct S_001730B0_Obj {
     virtual void v0();
@@ -86,7 +87,7 @@ struct C_00172BA0 {
     char pad[0x38];
     int f38;
     void func_00172BA0();
-    void __fastcall func_001578D0(void *self);
+    void func_001578D0();
 };
 
 extern int D_002A8BA0;
@@ -166,13 +167,8 @@ struct C_00173550 {
     void *func_00173550(int flags);
 };
 
-void __fastcall func_001578D0(void *self);
-void __fastcall func_00172BA0(int *self)
-{
-    self[0x38 / 4] = 1;
-    func_001578D0(self);
-}
-
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 void C_001730B0::func_001730B0(float dt)
 {
     if (f130 > D_00275544) {
@@ -184,9 +180,13 @@ void C_001730B0::func_001730B0(float dt)
             f12c = AsmMaxF(f12c, 0.0f);
         }
         C_001730B0 *p = this;
-        p->fe4 = func_0001C870(p->f12c, p->f130, p->f100, p->f130 + p->f130, p->f104);
+        _ReadWriteBarrier();
+        const float &end4 = p->f104;
+        p->fe4 = func_0001C870(p->f12c, p->f130, p->f100, p->f130 * 2.0f, end4);
         p = this;
-        p->fe0 = func_0001C870(p->f12c, p->f130, p->ffc, p->f130 + p->f130, p->f108);
+        _ReadWriteBarrier();
+        const float &end0 = p->f108;
+        p->fe0 = func_0001C870(p->f12c, p->f130, p->ffc, p->f130 * 2.0f, end0);
     }
     {
         float *v = &fc4->f268;
@@ -202,7 +202,6 @@ void C_001730B0::func_001730B0(float dt)
         }
     }
 }
-
 C_001732E0 *C_001732E0::func_001732E0(int a0)
 {
     struct Q4 { int x, y, z, w; };

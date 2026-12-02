@@ -8,7 +8,12 @@
 
 struct V4_2D270 {
     float x, y, z, w;
-    V4_2D270() { x = 0.0f; y = 0.0f; z = 0.0f; w = 1.0f; }
+    V4_2D270() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+    V4_2D270(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; }
+    void operator+=(const V4_2D270 &b) { x=b.x+x; y=b.y+y; z=b.z+z; }
+    V4_2D270 operator-(const V4_2D270 &b) const { return V4_2D270(x-b.x,y-b.y,z-b.z,1.0f); }
+    V4_2D270 operator+(const V4_2D270 &b) const { return V4_2D270(b.x+x,b.y+y,b.z+z,1.0f); }
+    V4_2D270 operator*(float s) const { return V4_2D270(s*x,s*y,s*z,1.0f); }
 };
 
 struct V3_2D270 { float x, y, z; };
@@ -23,16 +28,6 @@ static __forceinline V4_2D270 Pt_2D270(const float &x, const float &y, const flo
     return v;
 }
 
-/* column c of a 4x4 matrix stored as float[16], as a point (w = 1) */
-static __forceinline V4_2D270 Col3_2D270(const float *m, int c)
-{
-    V4_2D270 r;
-    r.x = m[c];
-    r.y = m[c + 4];
-    r.z = m[c + 8];
-    return r;
-}
-
 struct S_2D270_Body {
     char pad0[0x238];
     float f238, f23c, f240;
@@ -40,7 +35,32 @@ struct S_2D270_Body {
     float f268, f26c, f270, f274;
 };
 
-struct V4_2CBC0 { float x, y, z, w; };
+struct V4_2CBC0 {
+    float x, y, z, w;
+    V4_2CBC0() {}
+    V4_2CBC0(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; }
+};
+static __forceinline V4_2CBC0 Sub_2CBC0(const float *a, const V4_2CBC0 &b)
+{
+    return V4_2CBC0(a[0]-b.x, a[1]-b.y, a[2]-b.z, 1.0f);
+}
+static __forceinline V4_2CBC0 SubOld_2CBC0(const float *a, const V4_2CBC0 &b)
+{
+    V4_2CBC0 r; r.w=1.0f; r.x=a[0]-b.x; r.y=a[1]-b.y; r.z=a[2]-b.z; return r;
+}
+static __forceinline V4_2CBC0 SubRef_2CBC0(const float *a, const V4_2CBC0 &b)
+{
+    V4_2CBC0 r;
+    r.x=a[0]-b.x; r.y=a[1]-b.y; r.z=a[2]-b.z; r.w=1.0f; return r;
+}
+static __forceinline V4_2CBC0 SubXYZ_2CBC0(const float *a, float x, float y, float z)
+{
+    return V4_2CBC0(a[0]-x, a[1]-y, a[2]-z, 1.0f);
+}
+static __forceinline V4_2CBC0 Scale_2CBC0(const float *a, float s)
+{
+    return V4_2CBC0(s*a[0], s*a[1], s*a[2], 1.0f);
+}
 
 struct S2CBC0_F1F4 { char pad0[0x2c]; int f2c; };
 
@@ -62,8 +82,8 @@ struct S2CBC0_F210 {
     float mat38[4];
     float mat48[4];
     char pad58[0x78 - 0x58];
-    float f78[2];
-    float f7c[2];
+    float f78[1];
+    float f7c[1];
 };
 
 struct S2CBC0_F5EC {
@@ -82,14 +102,17 @@ struct S_2D270_230 {
     char f0f0[0x40];
     void func_0019AD60(int a, void *b);
     V4_2D270 *func_00197EC0(void *a, void *b);
+    V4_2D270 func_00197EC0(void *b);
     V4_2CBC0 *func_00197F70(void *a, void *b);
+    V4_2CBC0 func_00197F70(void *b);
 };
 
 struct S_2D270_Glob { char pad[0x248]; float f248; };
 extern S_2D270_Glob *D_002A8490;
 
 extern float D_00275544;
-void func_00026340(void *a, void *b);
+#include "asm_helpers.h"
+static inline void func_00026340(void *a, void *b) { AsmVec3Normalize((float *)a, (const float *)b); }
 int __stdcall func_00028130(void *a, int b, int c);
 
 struct S2CBC0 {
@@ -127,25 +150,8 @@ struct S2CBC0 {
 };
 
 void func_000263B0(void *out, void *a, void *b);
-
-/* column c of a matrix as a point (w = 1) */
-static __forceinline V4_2D270 ColM1_2D270(const S2CBC0 *o, int c)
-{
-    V4_2D270 r;
-    r.x = o->m1[c];
-    r.y = o->m1[c + 4];
-    r.z = o->m1[c + 8];
-    return r;
-}
-
-static __forceinline V4_2D270 ColM2_2D270(const S2CBC0 *o, int c)
-{
-    V4_2D270 r;
-    r.x = o->m2[c];
-    r.y = o->m2[c + 4];
-    r.z = o->m2[c + 8];
-    return r;
-}
+struct __declspec(align(16)) M_2D270 { float m[16]; };
+static __forceinline M_2D270 Mul_2D270(void *a,void *b) { M_2D270 r; func_000263B0(&r,a,b); return r; }
 
 static __forceinline void Cross_2D270(V4_2D270 *volatile out, const V4_2D270 *volatile a, const V4_2D270 *volatile b)
 {
@@ -160,163 +166,127 @@ static __forceinline void Cross_2D270(V4_2D270 *volatile out, const V4_2D270 *vo
 #pragma optimize("y", on)
 void S2CBC0::func_0002CBC0(float dt)
 {
-    volatile V4_2CBC0 a;
-    volatile V4_2CBC0 b;
-    volatile V4_2CBC0 m;
-    volatile V4_2CBC0 mat;
+    V4_2CBC0 a;
+    V4_2CBC0 b;
     V4_2CBC0 *p;
     float cx, cy, cz, dot, lp, la, t, s;
 
     b.z = 0; b.y = 0; b.x = 0; b.w = 1.0f;
     a.z = 0; a.y = 0; a.x = 0; a.w = 1.0f;
-    if (this->f468 == 0) {
+    if (f468 == 0) {
         return;
     }
-    if (this->f730 > D_00275544) {
-        this->f730 = this->f730 - dt;
+    if (f730 > D_00275544) {
+        f730 = f730 - dt;
     }
-    if (this->f730 <= D_00275544 && this->f73c == 0 && this->f720 != 0 && this->f720->fn7c != 0) {
-        this->f720->fn7c(this->f1f4->f2c, this->f720, this->f720->f80, 1);
-        this->f73c = 1;
+    if (f730 <= D_00275544 && f73c == 0 && f720 != 0 && f720->fn7c != 0) {
+        f720->fn7c(f1f4->f2c, f720, f720->f80, 1);
+        f73c = 1;
     }
-    this->f210->f30->fC = 1;
-    this->f5ec->func_00025E50(dt);
-    this->f5c0 = this->f5ec->func_000260F0() * this->f5b8;
+    f210->f30->fC = 1;
+    f5ec->func_00025E50(dt);
+    f5c0 = f5ec->func_000260F0() * f5b8;
 
-    p = this->f230->func_00197F70((void *)&mat, this->f210->mat38);
-    m.x = p->x; m.y = p->y; m.z = p->z; m.w = p->w;
-    m.w = 1.0f;
-    {
-        volatile V4_2CBC0 v;
-        v.x = this->f210->f30->v20[0] - m.x;
-        v.y = this->f210->f30->v20[1] - m.y;
-        v.z = this->f210->f30->v20[2] - m.z;
-        v.w = 1.0f;
-        dot = v.y * this->f210->f30->v40[1] + v.x * this->f210->f30->v40[0] + v.z * this->f210->f30->v40[2];
-        cx = this->f210->f30->v20[0] - dot * this->f210->f30->v40[0];
-        cy = this->f210->f30->v20[1] - dot * this->f210->f30->v40[1];
-        cz = this->f210->f30->v20[2] - dot * this->f210->f30->v40[2];
-        v.x = this->f210->f30->v20[0] - cx;
-        v.y = this->f210->f30->v20[1] - cy;
-        v.z = this->f210->f30->v20[2] - cz;
-        v.w = 1.0f;
-        b.x = v.x; b.y = v.y; b.z = v.z; b.w = v.w;
-        a.x = this->f210->f30->v30[0] - cx;
-        a.y = this->f210->f30->v30[1] - cy;
-        a.z = this->f210->f30->v30[2] - cz;
-        s = v.z * v.z + v.y * v.y + v.x * v.x;
+    { V4_2CBC0 m; m = f230->func_00197F70(f210->mat38);
+        b = Sub_2CBC0(f210->f30->v20, m); }
+    dot = b.y * f210->f30->v40[1];
+        dot += b.x * f210->f30->v40[0];
+        dot += b.z * f210->f30->v40[2];
+    V4_2CBC0 nearest = Sub_2CBC0(f210->f30->v20, Scale_2CBC0(f210->f30->v40, dot));
+    b = Sub_2CBC0(f210->f30->v20, nearest);
+    a = Sub_2CBC0(f210->f30->v30, nearest);
+        s = b.z * b.z + b.y * b.y + b.x * b.x;
+    lp = AsmSqrtF(s);
+    s = a.y * a.y;
+        s += a.z * a.z;
+        s += a.x * a.x;
+    la = AsmSqrtF(s);
+    t = AsmMinF(lp, la);
+    func_00026340((void *)&b, (void *)&b);
+    func_00026340((void *)&a, (void *)&a);
+    dot = a.y * b.y;
+        dot += a.x * b.x;
+        dot += a.z * b.z;
+    if (dot > D_00275544 && t > f5bc) {
+        int r = func_00028130(f210->f78, 0, 0);
+        f210->f30->fC = 0;
+        if (r == 0) {
+            func_00028070();
+            return;
+        }
+    }
+        f724 = f210->f30;
+        { V4_2CBC0 m; m = f230->func_00197F70(f210->mat48);
+        b = Sub_2CBC0(f210->f34->v20, m); }
+        dot = b.y * f210->f34->v40[1];
+        dot += b.x * f210->f34->v40[0];
+        dot += b.z * f210->f34->v40[2];
+        V4_2CBC0 nearest2 = Sub_2CBC0(f210->f34->v20, Scale_2CBC0(f210->f34->v40, dot));
+        b = SubRef_2CBC0(f210->f34->v20, nearest2);
+        a = Sub_2CBC0(f210->f34->v30, nearest2);
+            s = b.y * b.y;
+        s += b.x * b.x;
+        s += b.z * b.z;
         lp = AsmSqrtF(s);
-        s = a.y * a.y + a.z * a.z + a.x * a.x;
+        s = a.y * a.y;
+        s += a.z * a.z;
+        s += a.x * a.x;
         la = AsmSqrtF(s);
         t = AsmMinF(lp, la);
         func_00026340((void *)&b, (void *)&b);
         func_00026340((void *)&a, (void *)&a);
-        if (a.y * b.y + a.x * b.x + a.z * b.z > D_00275544 && t > this->f5bc) {
-            int r = func_00028130(this->f210->f78, 0, 0);
-            this->f210->f30->fC = 0;
-            if (r == 0) {
-                this->func_00028070();
+        dot = a.y * b.y;
+        dot += a.x * b.x;
+        dot += a.z * b.z;
+    if (dot > D_00275544 && t > f5bc) {
+            if (func_00028130(f210->f7c, 0, 0) == 0) {
+                func_00028070();
                 return;
             }
-            this->f724 = this->f210->f30;
-            p = this->f230->func_00197F70((void *)&mat, this->f210->mat48);
-            m.x = p->x; m.y = p->y; m.z = p->z; m.w = p->w;
-            m.w = 1.0f;
-            v.x = this->f210->f34->v20[0] - m.x;
-            v.y = this->f210->f34->v20[1] - m.y;
-            v.z = this->f210->f34->v20[2] - m.z;
-            v.w = 1.0f;
-            dot = v.y * this->f210->f34->v40[1] + v.x * this->f210->f34->v40[0] + v.z * this->f210->f34->v40[2];
-            cx = this->f210->f34->v20[0] - dot * this->f210->f34->v40[0];
-            cy = this->f210->f34->v20[1] - dot * this->f210->f34->v40[1];
-            cz = this->f210->f34->v20[2] - dot * this->f210->f34->v40[2];
-            v.x = this->f210->f34->v20[0] - cx;
-            v.y = this->f210->f34->v20[1] - cy;
-            v.z = this->f210->f34->v20[2] - cz;
-            v.w = 1.0f;
-            b.x = v.x; b.y = v.y; b.z = v.z; b.w = v.w;
-            a.x = this->f210->f34->v30[0] - cx;
-            a.y = this->f210->f34->v30[1] - cy;
-            a.z = this->f210->f34->v30[2] - cz;
-            s = v.y * v.y + v.x * v.x + v.z * v.z;
-            lp = AsmSqrtF(s);
-            s = a.y * a.y + a.z * a.z + a.x * a.x;
-            la = AsmSqrtF(s);
-            t = AsmMinF(lp, la);
-            func_00026340((void *)&b, (void *)&b);
-            func_00026340((void *)&a, (void *)&a);
-            if (a.y * b.y + a.x * b.x + a.z * b.z > D_00275544 && t > this->f5bc) {
-                if (func_00028130(this->f210->f7c, 0, 0) == 0) {
-                    this->func_00028070();
-                    return;
-                }
-            }
         }
-    }
-    this->f484 = this->f484 + dt;
+    f484 = f484 + dt;
     {
-        float tt = this->f744;
-        int ti = *(int *)&tt & 0x7fffffff;
-        float av = *(float *)&ti;
-        this->f488 = this->f488 + av * dt;
+        float av = AsmAbsF(f744);
+        f488 = f488 + av * dt;
     }
     {
-        float tt = this->f744;
-        int ti = *(int *)&tt & 0x7fffffff;
-        float av = *(float *)&ti;
-        this->f48c = this->f48c + av * dt;
+        float av = AsmAbsF(f744);
+        f48c = f48c + av * dt;
     }
 }
-#pragma optimize("y", on)
 void S2CBC0::func_0002D270()
 {
-    V3_2D270 out1, out2;
-    V3_2D270 *r;
-    float s;
-    __declspec(align(16)) char buf[0x40];
-    __declspec(align(16)) char copy[0x40];
-
-    V4_2D270 m1w = ColM1_2D270(this, 3);
-    V3_2D270 d;
-    d.x = m1w.x - this->m2[3];
-    d.y = m1w.y - this->m2[7];
-    d.z = m1w.z - this->m2[11];
-    s = D_002A8490->f248;
-    d.x = d.x * s;
-    d.y = d.y * s;
-    d.z = d.z * s;
-    V4_2D270 m1y = ColM1_2D270(this, 1);
-    V4_2D270 m2y = ColM2_2D270(this, 1);
-    V4_2D270 m1z = ColM1_2D270(this, 2);
-    V4_2D270 m2z = ColM2_2D270(this, 2);
-    V4_2D270 c1;
-    AsmVec3Cross((float *)&c1, (const float *)&m2z, (const float *)&m1z);
-    V4_2D270 c2;
-    AsmVec3Cross((float *)&c2, (const float *)&m2y, (const float *)&m1y);
-    V3_2D270 t;
-    t.x = c1.x + c2.x;
-    t.y = c1.y + c2.y;
-    t.z = c1.z + c2.z;
-    V3_2D270 v;
-    v.x = t.x * s;
-    v.y = t.y * s;
-    v.z = t.z * s;
-    V4_2D270 c3;
-    AsmVec3Cross((float *)&c3, (const float *)&this->f1e0->f268, (const float *)&m1w);
-    this->f230->func_00197EC0(&out1, &d);
-    r = (V3_2D270 *)this->f230->func_00197EC0(&out2, &c3);
-    out1.x += r->x;
-    out1.y += r->y;
-    out1.z += r->z;
-    this->f1e0->f238 += out1.x;
-    this->f1e0->f23c += out1.y;
-    this->f1e0->f240 += out1.z;
-    this->f1e0->f268 += v.x;
-    this->f1e0->f26c += v.y;
-    this->f1e0->f270 += v.z;
-    func_000263B0(buf, this->m1, this->f230->f0f0);
-    memcpy(copy, buf, 0x40);
-    this->f230->func_0019AD60(0, copy);
-    func_0002A7C0();
+  V4_2D270 m1w = Pt_2D270(m1[3], m1[7], m1[11]);
+  V4_2D270 d = (m1w - Pt_2D270(m2[3], m2[7], m2[11])) * D_002A8490->f248;
+  V4_2D270 c1;
+  float *new_var;
+  V4_2D270 c2;
+  V4_2D270 m1y = Pt_2D270(m1[1], m1[5], m1[9]);
+  V4_2D270 m2y = Pt_2D270(m2[1], m2[5], m2[9]);
+  V4_2D270 m1z = Pt_2D270(m1[2], m1[6], m1[10]);
+  float *new_var2;
+  {
+  V4_2D270 m2z = Pt_2D270(m2[2], m2[6], m2[10]);
+  new_var = &m2z.x;
+  AsmVec3Cross(&c1.x, new_var, &m1z.x);
+  }
+  new_var2 = &m2y.x;
+  AsmVec3Cross(&c2.x, new_var2, &m1y.x);
+  V4_2D270 v = (c1 + c2) * D_002A8490->f248;
+  V4_2D270 c3;
+  AsmVec3Cross(&c3.x, &f1e0->f268, &m1w.x);
+  V4_2D270 out1 = f230->func_00197EC0(&d);
+  out1 += f230->func_00197EC0(&c3);
+  V3_2D270 &p = *((V3_2D270 *) (&f1e0->f238));
+  p.x = out1.x + p.x;
+  p.y = out1.y + p.y;
+  p.z = out1.z + p.z;
+  V3_2D270 &q = *((V3_2D270 *) (&f1e0->f268));
+  q.x = v.x + q.x;
+  q.y = v.y + q.y;
+  q.z = v.z + q.z;
+  M_2D270 copy = Mul_2D270(m1, f230->f0f0);
+  f230->func_0019AD60(0, &copy);
+  func_0002A7C0();
 }
 #pragma optimize("", on)

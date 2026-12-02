@@ -43,7 +43,7 @@ struct FPSSave_R64 {
 };
 struct C_0005B960 { int func_0005B960(int a0, float a1); };
 struct S_F164 { char pad0[0xFC]; int fFC; void func_0006E970(int a0); };
-struct S_F16C { char pad0[0x64]; int f64; void func_00064A40(); };
+struct S_F16C { char pad0[0x64]; int f64; void func_00064A40(); void SetMode(int mode) { f64 = mode; } };
 struct S_F194 { void func_0006DF20(int a0); };
 struct S_F1A0 { void func_000717E0(void); };
 struct S_F1C0 { int func_00097FD0(); int func_000976A0(); void func_000999B0(); };
@@ -102,6 +102,14 @@ struct C_0007A0D0 {
 };
 
 
+static __forceinline void Transition_79800(BmxInGameMenuSub **sub, int mode)
+{
+    (*sub)->f16C->f64 = mode;
+    D_002A8490->f124 = 0;
+    (*sub)->f16C->func_00064A40();
+    (*sub)->v39();
+}
+
 int BmxSinglePlayerInGameMenu::func_00079800(float dt)
 {
     int i;
@@ -135,11 +143,14 @@ int BmxSinglePlayerInGameMenu::func_00079800(float dt)
             switch (unk100) {
             case 0:
                 unk104->f64->p4C0->v31(0, 1);
-                if (unk104->f64->f594 == 0 || unk104->f118 == 0) {
+                if (unk104->f64->f594 != 0) {
+                    if (unk104->f118 == 0) {
                     D_002A8490->p2E0->p2FC->v18(0);
                     func_00060220();
+                    } else { goto close_menu; }
                 } else {
                     D_002A8490->p2E0->p2FC->v18(0);
+                close_menu:
                     func_00060220();
                 }
                 break;
@@ -186,7 +197,10 @@ int BmxSinglePlayerInGameMenu::func_00079800(float dt)
                     unk104->f64->p4E0->arr1a8[i]->func_001067B0();
                 }
                 unk104->f64->p4C0->v31(0, 1);
-                if (unk104->f64->f594 == 0 || unk104->f118 == 0) {
+                if (unk104->f64->f594 != 0) {
+                    if (unk104->f118 == 0) {
+                        D_002A8490->p2E0->p2FC->v18(0);
+                    }
                 } else {
                     D_002A8490->p2E0->p2FC->v18(0);
                 }
@@ -217,7 +231,10 @@ int BmxSinglePlayerInGameMenu::func_00079800(float dt)
                 unk104->f1C4->func_001041C0();
                 unk104->func_00032530();
                 unk104->f64->p4C0->v31(0, 1);
-                if (unk104->f64->f594 == 0 || unk104->f118 == 0) {
+                if (unk104->f64->f594 != 0) {
+                    if (unk104->f118 == 0) {
+                        D_002A8490->p2E0->p2FC->v18(0);
+                    }
                 } else {
                     D_002A8490->p2E0->p2FC->v18(0);
                 }
@@ -242,14 +259,19 @@ int BmxSinglePlayerInGameMenu::func_00079800(float dt)
             unkF4 = 0;
             unkF0 = 0;
         }
-        if (unkF8 != 0 && unkF0 >= D_00278500) {
+        if (unkF8 != 0) {
+          if (unkF0 >= D_00278500) {
             unk104->f64->p4C0->v31(0, 1);
-            if (unk104->f64->f594 == 0 || unk104->f118 == 0) {
+            if (unk104->f64->f594 != 0) {
+                    if (unk104->f118 == 0) {
+                        D_002A8490->p2E0->p2FC->v18(0);
+                    }
             } else {
                 D_002A8490->p2E0->p2FC->v18(0);
             }
             func_00060220();
         }
+    }
     }
     return func_0005EA10(dt);
 }

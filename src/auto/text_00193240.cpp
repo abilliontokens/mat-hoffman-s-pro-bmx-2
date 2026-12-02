@@ -151,7 +151,18 @@ struct Owner_00193240 {
 };
 struct V4_00193C20 {
     float x, y, z, w;
+    V4_00193C20() {}
+    void Assign(const V4_00193C20 &v) { float *d=&x; const float *s=&v.x; for(int i=0;i<4;++i) d[i]=s[i]; }
+    V4_00193C20(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; }
 };
+
+static __forceinline V4_00193C20 &operator+=(V4_00193C20 &a, const V4_00193C20 &b)
+{
+    a.x = a.x + b.x;
+    a.y = b.y + a.y;
+    a.z = b.z + a.z;
+    return a;
+}
 
 /* camera-path actor: the 0x1e0-byte object kept per segment */
 struct Seg_00193C20 {
@@ -188,6 +199,7 @@ struct Path_00193C20 {
 
 struct Tgt_00193C20 {
     float *func_00197EC0(float *tmp, V4_00193C20 *in);
+    V4_00193C20 func_00197EC0(V4_00193C20 *in);
     void func_00199A70(int a, void *b);
 };
 
@@ -548,62 +560,47 @@ void Node_00193240::func_00193530(void *a1, void *a2, void *a3, void *a4)
     }
 }
 
-extern "C" double __cdecl sqrt(double);
-#pragma intrinsic(sqrt)
 void Node_00193240::func_00193600(void *a1, void *a2, void *a3, void *a4)
 {
-    S_00193240_V4 *v = (S_00193240_V4 *)a2;
-    float dx = v->x - f18, dy = v->y - f1C, dz = v->z - f20;
-    void *result;
-    float dist = AsmSqrtF(dz * dz + dy * dy + dx * dx);
-    Link_00193530 *link = ((C_00192B50 *)f4)->f24;
-    Handler_00193240 *h = f8;
-    while (link) {
-        *(float *)&link->fC -= dist;
-        *(float *)&link->f10 = dist + *(float *)&link->f10;
-        Node_00193240 **cursor = &f0;
-        Node_00193240 *n = *cursor;
-        while (n && n->f4 != link->owner)
-            n = n->f0;
-        if (link->query->func_0017A1D0(a2, a4, &result)) {
-            n = f0;
-            if (n) {
-                h = n->f8;
-                int r = h->v6(a2, a3, n->f14);
-                if (r != n->f14) {
-                    h->v9(a1, n->f14);
-                    h->v7(a1, r, a2, a3);
-                    n->f14 = r;
-                } else
-                    h->v8(a1, r, a2, a3);
-            } else {
-                C_00192B50 *owner = link->owner;
-                link->f10 = result;
-                link->fC = result;
-                h = owner->func_00192B50(((int *)h)[2]);
-                int r = h->v6(a2, a3, 0);
-                if (r) {
-                    h->v7(a1, r, a2, a3);
-                    Node_00193240 *nn = D_002EFE70->func_0001E8A0();
-                    nn->f14 = r;
-                    nn->f4 = owner;
-                    nn->f8 = h;
-                    nn->fC = link->query;
-                    nn->f10 = result;
-                    nn->f0 = f0;
-                    f0 = nn;
-                }
-            }
-        } else if (n) {
-            *(float *)&link->fC = 0;
-            *(u32 *)&link->f10 = 0x7f7fffff;
-            n->f8->v9(a1, n->f14);
-            *cursor = n->f0;
-            D_002EFE70->func_0001E790(n);
-        }
-        link = link->next;
-    }
+ S_00193240_V4 *v=(S_00193240_V4*)a2;
+ float dx=v->x-f18, dy=v->y-f1C, dz=v->z-f20;
+ float dist=AsmSqrtF(dz*dz+dy*dy+dx*dx);
+ void *result;
+ Link_00193530 *link=((C_00192B50*)f4)->f24;
+ Handler_00193240 *h=f8;
+ while(link) {
+ *(float*)&link->fC-=dist;
+ *(float*)&link->f10=dist+*(float*)&link->f10;
+ Node_00193240 **cursor=&f0;
+ Node_00193240 *n=*cursor;
+ while(n && n->f4!=link->owner) n=n->f0;
+ if(link->query->func_0017A1D0(a2,a4,&result)) {
+ n=f0;
+ if(n) {
+ h=n->f8;
+ int r=h->v6(a2,a3,n->f14);
+ if(r!=n->f14) {h->v9(a1,n->f14);h->v7(a1,r,a2,a3);n->f14=r;}
+ else h->v8(a1,r,a2,a3);
+ } else {
+ C_00192B50 *owner=link->owner;
+ link->f10=result;link->fC=result;
+ h=owner->func_00192B50(((int*)h)[2]);
+ int r=h->v6(a2,a3,0);
+ if(r) {
+ h->v7(a1,r,a2,a3);
+ Node_00193240 *nn=D_002EFE70->func_0001E8A0();
+ nn->f14=r;nn->f4=owner;nn->f8=h;nn->fC=link->query;nn->f10=result;
+ nn->f0=f0;f0=nn;
+ }
+ }
+ } else if(n) {
+ *(float*)&link->fC=0;*(u32*)&link->f10=0x7f7fffff;
+ n->f8->v9(a1,n->f14);*cursor=n->f0;D_002EFE70->func_0001E790(n);
+ }
+ link=link->next;
+ }
 }
+
 void Node_00193240::func_001937F0(void *a1, void *a2, void *a3)
 {
     Handler_00193240 *h = f8;
@@ -769,6 +766,7 @@ void C_00193B50::func_00193BC0(void)
     ((C_00157600 *)this)->func_00157660();
 }
 
+extern "C" void * __cdecl memcpy(void *, const void *, unsigned int);
 void Cam_00193C20::func_00193C20(int count, float dt, int a3, Env_00193C20 *env, int a5, Tgt_00193C20 *tgt,
                                 V4_00193C20 v, int last)
 {
@@ -780,32 +778,28 @@ void Cam_00193C20::func_00193C20(int count, float dt, int a3, Env_00193C20 *env,
     void *p;
     V4_00193C20 *pb;
 
-    f24 = count;
+    f24 = (unsigned)count;
     f50 = tgt;
-    *pa = v;
+    *(V4_00193C20 *)((char *)this + 0x28) = v;
     f48 = env;
-    f4c = (Seg_00193C20 **)func_001E8AA5(f24 * 4);
+    f4c = (Seg_00193C20 **)func_001E8AA5(count * 4);
     f54 = (Key_00193C20 **)func_001E8AA5(f24 * 4);
     pb = &f38;
     f50->func_00199A70(0, pb);
-    d = f50->func_00197EC0(&v.x, pa);
-    pb->x = pb->x + d[0];
-    pb->y = d[1] + pb->y;
-    pb->z = d[2] + pb->z;
-    v = *pb;
+    V4_00193C20 pos = (*pb += f50->func_00197EC0(pa));
     for (i = 0; i < f24; i++) {
         p = func_001E8A44(0x1e0);
         f4c[i] = p ? ((Seg_00193C20 *)p)->func_00143580(1) : 0;
-        if (*(volatile int *)&last != 0 && i == f24 - 1)
-            val = *(volatile int *)&last;
-        else
-            val = *(volatile int *)&a3;
-        f4c[i]->v35(val, 0, 0);
-        f4c[i]->func_00199600(v);
+        if (last != 0 && i == f24 - 1) {
+            f4c[i]->v35(last, 0, 0);
+        } else {
+            f4c[i]->v35(a3, 0, 0);
+        }
+        f4c[i]->func_00199600(pos);
         f4c[i]->func_00198F50(&D_002A9934, &D_002A9924, 0, 1, 0);
-        f4c[i]->func_0019ABA0((void *)f48->f4a8[*(volatile int *)&a5], 2);
+        f4c[i]->func_0019ABA0((void *)f48->f4a8[a5], 2);
         func_001577A0(f4c[i], 0);
-        v.y = v.y - dt;
+        pos.y = pos.y - dt;
         p = func_001E8A44(0x18);
         f54[i] = p ? ((Key_00193C20 *)p)->func_00135850() : 0;
     }

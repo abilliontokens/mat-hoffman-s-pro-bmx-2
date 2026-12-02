@@ -1,5 +1,6 @@
 /* 17 functions from 0x001D73E0 to 0x001D8340, found by Ghidra. */
 #include "common.h"
+#include "asm_helpers.h"
 
 extern int D_0028F6DC;
 extern int D_0028F768[2];
@@ -52,8 +53,6 @@ extern float D_0027A060;
 template <class T> inline const T &min_001D7E60(const T &a, const T &b) { return b < a ? b : a; }
 
 void func_001FFB70();
-void __cdecl func_001D7E60(float r, float g, float b, char *out);
-void __fastcall func_001D7E60(int start, int, float r, float g, float b, char *out);
 void __stdcall func_001FF960(int kind, char *buf);
 void __stdcall func_001FF9F0(void *p);
 void __stdcall func_001FF4E0(int a, void *b, int c, int d, float e, int f);
@@ -165,9 +164,9 @@ void __stdcall func_001FCEA0(void *map, int index, void *out, int a, int b);
 unsigned __stdcall func_001FCFE0(void *map);
 void *__stdcall func_001FCE50(void *map, unsigned index);
 void __stdcall func_00201210(void *p, int *out, int a, int b);
-struct S_001D7C50_desc;
-void __stdcall func_002011F0(void *p, S_001D7C50_desc *out);
+void __stdcall func_002011F0(void *p, void *out);
 void __stdcall func_00201100(void *p);
+
 
 struct C_001D6D00 {
     void func_001D6D00(void *desc, int *dims, char *name);
@@ -210,6 +209,12 @@ int __stdcall func_001FCE40(void *map, int index, void *out);
 int __cdecl func_001B2910(int format);
 int __stdcall func_0020FE81(void *map, int a, int b, int c);
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int size);
+
+struct TextureLoad_001D73E0 {
+    S_001D7910_Rect rect;
+    S_001D7910_Desc desc;
+    int offsets[13];
+};
 
 struct XboxTextureMap {
     char pad0[8];
@@ -301,18 +306,16 @@ struct C_001D7CE0 {
 
 int XboxTextureMap::func_001D73E0(int file, int width, int height, int minDim, int fmt, int size, int dxFmt, unsigned int flags, int a9)
 {
-    int *op;
-    int count;
     int mult;
     int base;
     int curW;
-    int curH;
+    int *op;
     int mipSize;
     int convFmt;
     int sz;
-    int offsets[13];
-    S_001D7910_Desc desc;
     S_001D7910_Rect rect;
+    S_001D7910_Desc desc;
+    int offsets[12];
     void *bufB;
     void *bufA;
     int fc;
@@ -320,17 +323,17 @@ int XboxTextureMap::func_001D73E0(int file, int width, int height, int minDim, i
 
     fc = func_001B2870(fmt);
     self->fB0 = 0;
-    sz = func_001B2910(func_001B2910(fc) <= func_001B2910(dxFmt) ? fc : dxFmt) * width * height >> 3;
+    sz = (func_001B2910(fc) > func_001B2910(dxFmt) ? func_001B2910(fc) : func_001B2910(dxFmt)) * width * height >> 3;
     bufA = D_002F0670->v30(sz);
-    if (bufA != 0) {
-    sz = (func_001B2910(func_001B2910(fc) <= func_001B2910(dxFmt) ? fc : dxFmt) * width * height >> 3) + 4;
+    if (!bufA) return 0;
+    sz = ((func_001B2910(fc) > func_001B2910(dxFmt) ? func_001B2910(fc) : func_001B2910(dxFmt)) * width * height >> 3) + 4;
     bufB = D_002F0670->v31(sz);
-    if (bufB != 0) {
+    if (!bufB) return 0;
     if (func_001B2810(fmt)) {
         if (((VTexMap_001D73E0 *)self)->func_001D7910(0, width, height, width, minDim, fc, dxFmt, flags, 0) == 0)
             return 0;
         mult = 1;
-        count = 0;
+        flags = 0;
         op = offsets;
         do {
             base = D_002BEAAC->func_0013AFD0(file);
@@ -338,43 +341,38 @@ int XboxTextureMap::func_001D73E0(int file, int width, int height, int minDim, i
                 return 0;
             *op += base;
             mult <<= 1;
-            count++;
+            flags++;
             op++;
         } while (mult <= width);
         base = D_002BEAAC->func_0013AFD0(file);
-        op = &offsets[count];
+        op = &offsets[flags];
         if (D_002BEAAC->func_0013C8A0(file, op, 4, 1) != 1)
             return 0;
         *op += base;
         mult = 1;
-        count = mult;
+        flags = mult;
         curW = mult;
-        curH = mult;
-        op = offsets;
+        flags = mult;
+        height = (int)offsets;
         do {
-            mipSize = op[1] - op[0];
+            size = ((int*)height)[1] - ((int*)height)[0];
             if (func_001B27B0(fmt)) {
-                if (size == 0) {
-                    if (D_002BEAAC->func_0013C8A0(file, &size, 4, 1) != 1)
-                        return 0;
-                    D_002BEAAC->func_0013C8A0(file, bufA, 1, size);
-                } else {
-                    if (D_002BEAAC->func_0013C8A0(file, bufA, func_001B2730(fmt) * curW >> 3, curH) != curH)
-                        return 0;
-                }
+                if (size == 0 && D_002BEAAC->func_0013C8A0(file, &size, 4, 1) != 1)
+                    return 0;
+                if (D_002BEAAC->func_0013C8A0(file, bufA, 1, size) != size)
+                    return 0;
             } else {
-                sz = func_001B2730(fmt) * width * curW >> 3;
-                size = sz;
-                if (D_002BEAAC->func_0013C8A0(file, bufB, sz, 1) != size)
+                mipSize = func_001B2730(fmt) * curW >> 3;
+                if (D_002BEAAC->func_0013C8A0(file, bufA, mipSize, flags) != flags)
                     return 0;
             }
             if (curW >= minDim) {
                 int s;
                 int level;
                 unsigned int cnt;
-                cnt = func_001FCFE0(self->field_b8);
                 s = width;
                 level = 0;
+                cnt = func_001FCFE0(self->field_b8);
                 if (width > curW) {
                     for (;;) {
                         if ((unsigned int)level > cnt)
@@ -391,44 +389,38 @@ int XboxTextureMap::func_001D73E0(int file, int width, int height, int minDim, i
                         func_001FCE40(self->field_b8, level, &desc);
                         memcpy(rect.bits, bufA, size);
                     } else {
-                        switch (dxFmt) {
-                        case 3:
-                            convFmt = 0x613;
-                            break;
-                        default:
-                            convFmt = 0x22b8;
-                            break;
-                        }
-                        func_00178C60(rect.bits, bufB, rect.pitch * 8 / func_001B2910(dxFmt), curW, curH, curW, convFmt, fc, 0, 0, 0x80, 0xff00ff, 1);
+                        int stride = rect.pitch * 8 / func_001B2910(dxFmt);
+                        convFmt = 0x22b8;
+                        if (dxFmt == 3) convFmt = 0x613;
+                        func_00178C60(rect.bits, bufB, curW, flags, stride, curW, convFmt, fc, 0, 0, 0x80, 0xff00ff, 1);
                     }
                     self->arrC0[level] = (u32)rect.bits;
                     self->arrE8[level] = rect.pitch;
                 }
             }
-            op++;
             curW <<= 1;
-            curH <<= 1;
+            flags <<= 1;
+            height += 4;
         } while (curW <= width);
         return 1;
     } else {
-        if (func_001B27B0(fmt) == 0) {
-            memcpy(bufB, bufA, size);
-        } else if (size == (func_001B2730(fmt) * width * height >> 3)) {
-            memcpy(bufB, bufA, size);
-        } else {
-            if (size == 0) {
-                if (D_002BEAAC->func_0013C8A0(file, &size, 4, 1) != 1)
-                    return 0;
-                if (D_002BEAAC->func_0013C8A0(file, bufA, 1, size) != size)
-                    return 0;
-            }
+        if (func_001B27B0(fmt) && size != (func_001B2730(fmt) * width * height >> 3)) {
+            if (size == 0 && D_002BEAAC->func_0013C8A0(file, &size, 4, 1) != 1)
+                return 0;
+            if (D_002BEAAC->func_0013C8A0(file, bufA, 1, size) != size)
+                return 0;
             if (fmt >= 6 && fmt <= 12)
                 func_001611C0(bufB, bufA, func_001B2730(fmt) * width * height >> 3);
+            else
+                memcpy(bufB, bufA, size);
+        } else {
+            size = func_001B2730(fmt) * width * height >> 3;
+            if (D_002BEAAC->func_0013C8A0(file, bufB, 1, size) != size)
+                return 0;
         }
         return ((VTexMap_001D73E0 *)self)->func_001D7910(bufB, width, height, width, minDim, fc, dxFmt, flags, 0);
     }
-    }
-    }
+fail:
     return 0;
 }
 
@@ -528,21 +520,11 @@ int XboxTextureMap::func_001D7910(void *data, int width, int height, int a4, int
     return 0;
 }
 
-int XboxTextureMap::func_001D7BF0(int param_1)
-{
-    int info[2];
-    int idx = func_001D6CB0(param_1);
-    if (idx != -1) {
-        func_001FCEA0(field_b8, idx, info, 0, 0);
-        return info[1];
-    }
-    return 0;
-}
+int XboxTextureMap::func_001D7BF0(int param_1) { volatile int info[2]; int idx = func_001D6CB0(param_1); if (idx != -1) { func_001FCEA0(field_b8, idx, (int*)info, 0, 0); return info[1]; } return 0; }
 
 int XboxTextureMap::func_001D7C50()
 {
-    if (field_b8 == 0)
-        return 1;
+    if (field_b8 != 0) {
     unsigned count = func_001FCFE0(field_b8);
     for (unsigned i = 0; i < count; i++) {
         void *p = func_001FCE50(field_b8, i);
@@ -550,10 +532,14 @@ int XboxTextureMap::func_001D7C50()
             return 0;
         int dims[2];
         S_001D7C50_desc desc;
-        func_00201210(p, dims, 0, 0x80);
+        int *input = dims;
+        int *output;
+        memcpy(&output, &input, sizeof(output));
+        func_00201210(p, output, 0, 0x80);
         func_002011F0(p, &desc);
-        ((C_001D6D00 *)this)->func_001D6D00(&desc, dims, 0);
+        func_001D6D00(&desc, dims, 0);
         func_00201100(p);
+    }
     }
     return 1;
 }
@@ -626,40 +612,28 @@ void XboxVideoCard_001D7E30::func_001D7E30(void)
 }
 
 extern "C" double __cdecl pow(double, double);
-void __cdecl func_001D7E60(float r, float g, float b, char *out)
+static __declspec(noinline) void func_001D7E60(int i, float r, float g, float b, char *out)
 {
-    int i;
-    for (int j = 0; i < 0x100; i++, j++) {
-        float f = (float)j * D_00284758;
-        int lim, v, m;
-        lim = 0xff - (unsigned char)out[i];
-        v = (unsigned char)(int)(pow(f, r) * D_0027A060);
-        m = min_001D7E60(lim, v);
-        out[i] += (char)m;
-        lim = 0xff - (unsigned char)out[i + 0x100];
-        v = (unsigned char)(int)(pow(f, g) * D_0027A060);
-        m = min_001D7E60(lim, v);
-        out[i + 0x100] += (char)m;
-        lim = 0xff - (unsigned char)out[i + 0x200];
-        v = (unsigned char)(int)(pow(f, b) * D_0027A060);
-        m = min_001D7E60(lim, v);
-        out[i + 0x200] += (char)m;
+    if (i >= 0x100) return;
+    int j = 0;
+    for (int k = i; k < 0x100; k++, j++) {
+        out[k] = out[i] + (char)AsmMinI((unsigned char)(int)(pow((float)j * (1.0f / 255.0f), r) * D_0027A060), 0xff - (unsigned char)out[i]);
+        out[k + 0x100] = out[i + 0x100] + (char)AsmMinI((unsigned char)(int)(pow((float)j * (1.0f / 255.0f), g) * D_0027A060), 0xff - (unsigned char)out[i + 0x100]);
+        out[k + 0x200] = out[i + 0x200] + (char)AsmMinI((unsigned char)(int)(pow((float)j * (1.0f / 255.0f), b) * D_0027A060), 0xff - (unsigned char)out[i + 0x200]);
     }
 }
 
 int XboxVideoCard_001D7FB0::func_001D7FB0(float x, float y, float z, int w)
 {
     LightBufs_001D7FB0 bufs;
-    int n = 0;
     bufs.a[0] = 0;
     bufs.b[0] = 0;
     bufs.c[0] = 0;
-    func_001D7E60(1.0f, 1.0f, 1.0f, bufs.a);
-    n = *(volatile int *)&w;
-    func_001D7E60(x, y, z, bufs.a);
+    func_001D7E60(0, 1.0f, 1.0f, 1.0f, bufs.a);
+    func_001D7E60(w, x, y, z, bufs.a);
     func_001FF960(2, bufs.a);
     func_001FF9F0(&f6D4);
-    return n ? 1 : 1;
+    return 1;
 }
 
 int __stdcall func_001D8040(S_001D8040 *p, int (__cdecl *callback)(S_001D8040 *), int adapter, int width, int height, int a5, int a6)
@@ -719,28 +693,46 @@ int __stdcall func_001D8140(S_001D8140 *p, unsigned int index, int h)
     return 0;
 }
 
+static __forceinline void FlipFlags_001D8240(XboxVideoCard_001D8240 *self, int mask)
+{
+    if (self->f9D4 & mask) {
+        func_001FF4E0(0, 0, 0xf3, 0, 0, 0);
+        func_002025D0(0);
+        func_001FF4E0(0, 0, 0xf3, 0, 0, 0);
+        func_002025D0(0);
+    }
+    if (self->f9D4 & mask) {
+        func_001FFBB0();
+        self->v7(self->f9D8);
+        self->f9D4 &= ~mask;
+    }
+}
+
 int XboxVideoCard_001D8240::func_001D8240(void)
 {
     volatile int *d = (volatile int *)&D_002F0BBC;
-    static const int two = 2;
+    int two = 2;
     if (f10 != 0)
         return 0;
     if (f14 == 1) {
-        if (*d <= 1 && *d < two)
-            goto wait;
+        if (*d > 1) goto ready;
+        while (*d < two) { }
+        goto ready;
     } else if (f14 == two && *d == 0) {
 wait:
         while (*d < 1)
             ;
-        *d = 0;
+
     }
+ready:
+    *d = 0;
     f6BC++;
     if (f9D4 & two) {
         func_001FF4E0(0, 0, 0xf3, 0, 0, 0);
         func_002025D0(0);
         func_001FF4E0(0, 0, 0xf3, 0, 0, 0);
-        func_002025D0(0);
     }
+    func_002025D0(0);
     if (f9D4 & two) {
         func_001FFBB0();
         v7(f9D8);
@@ -749,10 +741,9 @@ wait:
     return 1;
 }
 
-void XboxVideoCard_001D8310::func_001D8310(void)
-{
-    v6();
-}
+#pragma optimize("y", off)
+void XboxVideoCard_001D8310::func_001D8310(void) { this->v6(); }
+#pragma optimize("", on)
 #include <math.h>
 extern float D_00284758;
 extern float D_0027A060;

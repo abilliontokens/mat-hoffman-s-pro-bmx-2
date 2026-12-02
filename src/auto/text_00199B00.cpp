@@ -48,7 +48,12 @@ struct S_0019A680_V4 {
     float x, y, z, w;
     S_0019A680_V4() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
     S_0019A680_V4(float px, float py, float pz, float pw) { x = px; y = py; z = pz; w = pw; }
+    S_0019A680_V4(float px, float py, float pz) { x = px; y = py; z = pz; w = 1.0f; }
 };
+
+static inline S_0019A680_V4 operator+(const S_0019A680_V4 &a, const S_0019A680_V4 &b) { return S_0019A680_V4(a.x + b.x, a.y + b.y, a.z + b.z); }
+static inline S_0019A680_V4 operator-(const S_0019A680_V4 &a, const S_0019A680_V4 &b) { return S_0019A680_V4(a.x - b.x, a.y - b.y, a.z - b.z); }
+static inline S_0019A680_V4 operator*(const S_0019A680_V4 &a, float s) { return S_0019A680_V4(a.x * s, a.y * s, a.z * s); }
 
 static inline S_0019A680_V4 Vec_0019A680(float x, float y, float z) { return S_0019A680_V4(x, y, z, 1.0f); }
 static inline S_0019A680_V4 Add_0019A680(const S_0019A680_V4 &a, const S_0019A680_V4 &b) { return Vec_0019A680(a.x + b.x, a.y + b.y, a.z + b.z); }
@@ -80,6 +85,7 @@ struct C_00199BE0 {
     void func_001982F0(void);
     void func_00197AA0(void);
     void func_00199CF0(int a0, int a1, int a2, int a3, float angle);
+    void func_00199CF0(S_00199B00_F4 axis, float angle);
     void func_0019A210(C_00199BE0 *node);
     S_00199B00_F4 func_00198120(S_00199B00_F4 *p);
     S_00199B00_F4 func_00199B00(C_00199BE0 *other);
@@ -100,12 +106,12 @@ struct C_00199BE0 {
 
 extern float D_00275544;
 
-void func_001977B0(S_00199B00_F4 *out, const S_00199B00_F4 *in);
-
-static inline void Xform4(S_00199B00_F4 &out, const S_00199B00_F4 &in)
+/* the original unit defines this earlier too (0x1977B0), so MSVC knows its registers at the call sites */
+void func_001977B0(S_00199B00_F4 *out, const S_00199B00_F4 *in)
 {
-    func_001977B0(&out, &in);
+    AsmVec3Normalize((float *)out, (const float *)in);
 }
+
 
 struct C_00199C20Mat {
     void func_000264C0(void *m);
@@ -226,11 +232,8 @@ void C_00199BE0::func_00199E50(S_00199B00_F4 v, int a4, int a5, int a6, int a7, 
         if (f174) f174->func_00197B10();
     }
 
-    func_00199CF0(a4, a5, a6, a7, angle);
-    v.x = -v.x;
-    v.y = -v.y;
-    v.z = -v.z;
-    v.w = 1.0f;
+    func_00199CF0(*(S_00199B00_F4 *)&a4, angle);
+    v = S_00199B00_F4(-v.x, -v.y, -v.z);
 
     AsmTransformPoint(&t.x, &v.x, fB0);
     fB0[3] = t.x;
@@ -243,18 +246,14 @@ void C_00199BE0::func_00199E50(S_00199B00_F4 v, int a4, int a5, int a6, int a7, 
     }
 }
 
-#pragma optimize("a", on)
 void C_00199BE0::func_0019A0A0(float sx, float sy, float sz)
 {
     S_00199B00_F4 v;
-    S_00199B00_F4 *po = &v;
-    S_00199B00_F4 &ri = v;
 
     v.x = fB0[0];
     v.y = fB0[4];
-    v.w = 1.0f;
     v.z = fB0[8];
-    func_001977B0(po, &ri);
+    func_001977B0(&v, &v);
     v.x *= sx;
     v.y *= sx;
     v.z *= sx;
@@ -265,7 +264,7 @@ void C_00199BE0::func_0019A0A0(float sx, float sy, float sz)
     v.x = fB0[1];
     v.y = fB0[5];
     v.z = fB0[9];
-    func_001977B0(po, &ri);
+    func_001977B0(&v, &v);
     v.x *= sy;
     v.y *= sy;
     v.z *= sy;
@@ -276,7 +275,7 @@ void C_00199BE0::func_0019A0A0(float sx, float sy, float sz)
     v.x = fB0[2];
     v.y = fB0[6];
     v.z = fB0[10];
-    func_001977B0(po, &ri);
+    func_001977B0(&v, &v);
     v.x *= sz;
     v.y *= sz;
     v.z *= sz;
@@ -344,6 +343,9 @@ void C_00199BE0::func_0019A2D0(void)
         f160.y = radius;
         f160.z = radius;
         f188 = radius;
+        if (f188 > 0.0f) {
+            f180 |= 0x40;
+        }
     } else {
         func_00197AA0();
         S_0019A680_V4 b;
@@ -358,14 +360,14 @@ void C_00199BE0::func_0019A2D0(void)
         for (C_00199BE0 *p = f174; p != 0; p = p->f178) {
             p->func_001985D0(&flag, &b, &a, fF0, 1);
         }
-        S_0019A680_V4 t = Scale_0019A680(Add_0019A680(a, b), D_002755E8);
+        S_0019A680_V4 t = Scale_0019A680(Add_0019A680(a, b), 0.5f);
         *(S_0019A680_V4 *)&f150 = t;
-        S_0019A680_V4 u = Scale_0019A680(Sub_0019A680(a, b), D_002755E8);
+        S_0019A680_V4 u = Scale_0019A680(Sub_0019A680(a, b), 0.5f);
         *(S_0019A680_V4 *)&f160 = u;
         f188 = AsmSqrtF(f160.x * f160.x + f160.y * f160.y + f160.z * f160.z);
-    }
-    if (f188 > D_00275544) {
-        f180 |= 0x40;
+        if (f188 > 0.0f) {
+            f180 |= 0x40;
+        }
     }
 }
 
@@ -379,17 +381,17 @@ void C_00199BE0::func_0019A680(S_0019A680_V4 *center, S_0019A680_V4 *extent)
 
     if (f180 & 4) {
         flag = 1;
-        a = Sub_0019A680(f130, f140);
-        b = Add_0019A680(f130, f140);
+        a = f130 - f140;
+        b = f130 + f140;
     }
     for (p = f174; p != 0; p = p->f178) {
         p->func_001985D0(&flag, &a, &b, fF0, 1);
     }
     if (center != 0) {
-        *center = Scale_0019A680(Add_0019A680(b, a), D_002755E8);
+        *center = (b + a) * 0.5f;
     }
     if (extent != 0) {
-        *extent = Scale_0019A680(Sub_0019A680(b, a), D_002755E8);
+        *extent = (b - a) * 0.5f;
     }
 }
 

@@ -348,6 +348,7 @@ struct VideoCard {
     int f34;
     int f38;
     VideoCardFlags f3C;
+    VideoCard();
     VideoCard *func_001C3D90(void);
     void *func_001C3E20(unsigned int flags);
 };
@@ -465,11 +466,9 @@ void C_001C3700::func_001C3700(void)
 
 int C_001C3720::func_001C3720(int offset, int count, int a2)
 {
-    if (count == 0) {
-        count = f10 - offset;
-    }
+    if (count == 0) count = f10 - offset;
     if (offset >= 0 && offset < f10 && offset + count <= f10) {
-        return fC * offset + f14->f4;
+        return offset * fC + f14->f4;
     }
     return 0;
 }
@@ -802,11 +801,10 @@ void C_001C3D80::func_001C3D80(void) {
     unk14 = unk18;
 }
 
-VideoCard *VideoCard::func_001C3D90(void)
+VideoCard::VideoCard()
 {
     volatile VideoCard *v = this;
     unsigned char t;
-    unsigned char m;
     int p;
     v->vtbl = &D_0028E3A0;
     t = *(volatile unsigned char *)&v->f3C;
@@ -814,26 +812,16 @@ VideoCard *VideoCard::func_001C3D90(void)
     v->f2C = 0;
     v->f34 = 0;
     v->f38 = 0;
-    m = (unsigned char)(t & 0xfe);
-    *(volatile unsigned char *)&v->f3C = m;
-    f1C = 0;
-    f20 = 0;
-    f4 = 0;
-    f8 = 0;
-    fC = 0;
-    f10 = 0;
-    f24 = 0;
-    f28 = 0;
+    t = (unsigned char)((t >> 1) << 1);
+    *(volatile unsigned char *)&v->f3C = t;
+    f1C = 0; f20 = 0; f4 = 0; f8 = 0;
+    fC = 0; f10 = 0; f24 = 0; f28 = 0;
     p = (int)func_001E8A44(4);
     t = *(volatile unsigned char *)&v->f3C;
-    v->f30 = p;
-    v->f34 = 1;
-    v->f38 = 1;
-    t = (unsigned char)(t | 1);
+    v->f30 = p; v->f34 = 1; v->f38 = 1;
+    t |= 1;
     *(volatile unsigned char *)&v->f3C = t;
-    v->f14 = 2;
-    v->f18 = 2;
-    return this;
+    v->f14 = 2; v->f18 = 2;
 }
 
 void C_001C3E00::func_001C3E00(void) {
@@ -917,24 +905,19 @@ bool C_001C3F50::func_001C3F50(void)
 void VideoFXManager::func_001C3F60()
 {
     extern undefined4 D_002F07B8;
-    S_001C3F60_Rect a;
-    S_001C3F60_Rect b;
-
-    if (((S_001C3F60_Item *)unk40)->f3c != 0 && (((S_001C3F60_Global *)D_002F07B8)->f9d4 & 1) != 0) {
+    S_001C3F60_Rect a, b;
+    if (((S_001C3F60_Item *)unk40)->f3c && (((S_001C3F60_Global *)D_002F07B8)->f9d4 & 1))
         ((S_001C3F60_Global *)D_002F07B8)->v5(0);
-    }
-    if (unk44 != 0) {
+    if (unk44) {
         ((S_001C3F60_Global *)D_002F07B8)->v5((int)((S_001C3F60_Item *)unk40)->f2c);
         unk44 = 0;
     }
-    if (unk28 != 0 && unk2C != 0) {
-        a.x = 0;
-        a.y = 0;
-        a.w = 0x280;
-        a.h = 0x1e0;
-        unk28->func_001D5430(&a, &b, 1);
+    if (!unk28 || !unk2C) { func_00157960(); return; }
+    {
+        a.x=0; a.y=0; a.w=640; a.h=480;
+        unk28->func_001D5430(&a,&b,1);
         unk28->func_001D5470();
-        unk2C->func_001D5430(&b, &a, 0);
+        unk2C->func_001D5430(&b,&a,0);
         unk2C->func_001D5470();
     }
     func_00157960();
@@ -1028,7 +1011,8 @@ int FadeObj::func_001C4240(void)
         if (v != -1) return func_00157920();
     }
     if (v == -1 && *(int *)(D_002A8490 + 0x274) < *(int *)(D_002A8490 + 0x270) - 1) return 1;
-    if (f38 != 0) {
+    v = f38;
+    if (v != 0) {
         AsmFloatToIntRound(*(volatile float *)&f30 * D_0027A060, &a);
         if (a == 255) {
             f40 = 1;
@@ -1044,17 +1028,16 @@ int FadeObj::func_001C4240(void)
     } else if (f40 != 0) {
         a = 255;
     } else {
-        return 0;
+        goto Done;
     }
     dev = *(char **)(D_002EFDB8 + 4);
     if (f34 == -1 && *(int *)(D_002A8490 + 0x270) > 1) {
-        int out;
         memcpy(rect, dev + 0x1e0, 0x18);
-        rect[2] = 0;
-        rect[3] = 0;
-        rect[4] = 0x280;
-        rect[5] = 0x1c0;
-        ((FadeDev *)dev)->func_0012B2B0(rect, &out);
+        rect[0] = 0;
+        rect[1] = 0;
+        rect[2] = 0x280;
+        rect[3] = 0x1c0;
+        ((FadeDev *)dev)->func_0012B2B0(rect, rect2);
     }
     s = f24;
     if (s->f4 != D_00275544 || s->f8 != D_00275544) {
@@ -1064,6 +1047,7 @@ int FadeObj::func_001C4240(void)
     }
     {
         float f = (float)*(unsigned int *)(dev + 0x1e8);
+        s = f24;
         if (s->f28 != f) {
             s->f28 = f;
             s->f58 |= 1;
@@ -1071,23 +1055,21 @@ int FadeObj::func_001C4240(void)
     }
     {
         float f = (float)*(unsigned int *)(dev + 0x1ec);
+        s = f24;
         if (s->f2C != f) {
             s->f2C = f;
             s->f58 |= 1;
         }
     }
+    s = f24;
     s->f38 = (s->f38 & 0xffffff) | ((short)a << 24);
     s->f58 |= 2;
-    s->func_001D5AD0();
+    f24->func_001D5AD0();
     if (f34 == -1 && *(int *)(D_002A8490 + 0x270) > 1) {
-        rect2[2] = 0;
-        rect2[3] = 0;
-        rect2[4] = 0x280;
-        rect2[5] = 0x1c0;
         ((FadeDev *)dev)->func_0012B2B0(rect2, 0);
     }
-    func_00157960();
-    return 0;
+Done:
+    return func_00157960();
 }
 
 extern "C" void _ReadWriteBarrier(void);

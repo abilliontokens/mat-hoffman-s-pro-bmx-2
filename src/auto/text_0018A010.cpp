@@ -36,11 +36,14 @@ struct S_0018A320_P {
 };
 struct S_0018A320_Tok { char *p0, *p1; void Tokenizer_SetString(char *s); char *func_001B4A70(char *sep); };
 struct S_0018A320_Vec { int x, y, z, w; };
+
 extern S_0018A320_Vec *func_00182980(S_0018A320_Vec *out, char *s);
+
 extern void *func_001E8A44(unsigned int);
 extern int func_001E91F4(const char *);
 extern void func_001ADCC0(char *dst, int size, const char *fmt, ...);
 extern "C" int __cdecl memcmp(const void *, const void *, unsigned int);
+extern "C" int __cdecl strcmp(const char *, const char *);
 extern "C" char * __cdecl strcpy(char *, const char *);
 extern char D_0028A4F4[], D_0028A4DC[], D_0028A4C4[], D_00276844[], D_0028A4B8[];
 extern char D_002895F4[], D_002895EC[], D_0028A4A0[], D_0028A484[], D_0028A468[];
@@ -160,11 +163,10 @@ int C_0018A210::func_0018A320(S_0018A320_W *w, S_0018A320_P *p, int level)
 {
  int *pv;
  int v;
- S_0018A320_Vec tmp;
- char buf[0x104];
- char s[0x80];
- char s2[0x80];
- char name2[0x104];
+ __declspec(align(4)) char buf[0x104];
+ __declspec(align(4)) char s[0x80];
+ __declspec(align(4)) char s2[0x80];
+ __declspec(align(4)) char name2[0x104];
  this->f4 = level - 1;
  func_001ADCC0(this->name, 0x104, D_0028A4F4, level);
  if (!p->func_00169710(this->name)) {
@@ -173,14 +175,14 @@ int C_0018A210::func_0018A320(S_0018A320_W *w, S_0018A320_P *p, int level)
   if (!p->func_00169710(this->name)) return 0;
  }
  p->func_00168C20(D_0028A4DC, 1, &v);
- this->bit1 = (unsigned char)v;
- this->bit2 = memcmp(this->name, D_0028A398, 13) == 0;
+ this->bit1 = v;
+ this->bit2 = !strcmp(this->name, "StaticModels");
  pv = &this->f10C;
  p->func_00168C20(D_0028A4C4, 0, pv);
  if (p->func_00168BE0(D_0028A4B8, D_00276844, buf, -1)) {
   int t;
-  if (!memcmp(buf, D_002895F4, 9)) t = 2;
-  else t = !memcmp(buf, D_002895EC, 5);
+  if (!strcmp(buf, "QuadTree")) t = 2;
+  else t = !strcmp(buf, "List");
   this->f114 = t;
   this->f11C = t;
   this->f120 = t;
@@ -213,9 +215,10 @@ int C_0018A210::func_0018A320(S_0018A320_W *w, S_0018A320_P *p, int level)
  p->func_00168C50(D_00289724, 0, &this->f15c);
  p->func_00168C20(D_0028A410, 0, &this->f12C);
  p->func_00168BE0(D_0028A404, D_0027C494, buf, -1);
- if (!memcmp(buf, D_0027C494, 6)) {
+ if (!strcmp(buf, "undef")) {
   *(S_0018A320_Vec *)this->sub.v = *(S_0018A320_Vec *)((char *)w->f390 + 4);
  } else {
+  S_0018A320_Vec tmp;
   *(S_0018A320_Vec *)this->sub.v = *func_00182980(&tmp, buf);
  }
  p->func_00168C50(D_0028A3F4, *(float *)((char *)w->f390 + 0x14), &this->sub.f14);
@@ -227,15 +230,18 @@ int C_0018A210::func_0018A320(S_0018A320_W *w, S_0018A320_P *p, int level)
   do { s2[n] = s[n]; } while (s[n++]);
   S_0018A320_Tok tokA;
   tokA.Tokenizer_SetString(s);
-  while (tokA.func_001B4A70(D_0028803C)) this->f128++;
+  if (tokA.func_001B4A70(D_0028803C)) {
+   char *next;
+   do { next = tokA.func_001B4A70(D_0028803C); this->f128++; } while (next);
+  }
   this->f124 = (int *)func_001E8A44(this->f128 * 4);
   S_0018A320_Tok tokB;
   tokB.Tokenizer_SetString(s2);
-  int *dest = this->f124;
+  int i = 0;
   char *t;
   while ((t = tokB.func_001B4A70(D_0028803C)) != 0) {
-   *dest = func_001E91F4(t) - 1;
-   dest++;
+   this->f124[i] = func_001E91F4(t) - 1;
+   ++i;
   }
  }
  func_001ADCC0(name2, 0x104, D_0028A4F4, level);

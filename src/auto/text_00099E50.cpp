@@ -128,7 +128,8 @@ void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
     int i;
     int j;
     int k;
-    volatile int n;
+    int n;
+    int limit;
     int ok;
     int last;
     int *fp;
@@ -143,12 +144,14 @@ void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
         list = List(i);
         n = Count(i);
         ok = 1;
-        if (n >= 4) {
+        limit = n;
+        if (limit >= 4) {
             fp = out->recs[slot * 3 + i].items + 1;
-            lp = list + 2;
-            for (k = 3; k < n; k += 4) {
-                o = lp[-2];
-                if (fp[-1] != 0) {
+            lp = list;
+            k = j + 3;
+            do {
+                o = list[j];
+                if (out->recs[slot * 3 + i].items[j] != 0) {
                     o->f48E0 = 1;
                     o->f1B4 = 1;
                     if (D_002A8490->f2a4 != 0) {
@@ -157,8 +160,8 @@ void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
                 } else if (o->f1A8 == 0) {
                     ok = 0;
                 }
-                o = lp[-1];
-                if (fp[0] != 0) {
+                o = list[j + 1];
+                if (out->recs[slot * 3 + i].items[j+1] != 0) {
                     o->f48E0 = 1;
                     o->f1B4 = 1;
                     if (D_002A8490->f2a4 != 0) {
@@ -167,8 +170,8 @@ void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
                 } else if (o->f1A8 == 0) {
                     ok = 0;
                 }
-                o = lp[0];
-                if (fp[1] != 0) {
+                o = list[j + 2];
+                if (out->recs[slot * 3 + i].items[j+2] != 0) {
                     o->f48E0 = 1;
                     o->f1B4 = 1;
                     if (D_002A8490->f2a4 != 0) {
@@ -177,8 +180,8 @@ void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
                 } else if (o->f1A8 == 0) {
                     ok = 0;
                 }
-                o = lp[1];
-                if (fp[2] != 0) {
+                o = list[j + 3];
+                if (out->recs[slot * 3 + i].items[j+3] != 0) {
                     o->f48E0 = 1;
                     o->f1B4 = 1;
                     if (D_002A8490->f2a4 != 0) {
@@ -190,9 +193,11 @@ void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
                 j += 4;
                 fp += 4;
                 lp += 4;
-            }
+                k += 4;
+
+            } while (k < limit);
         }
-        if (j < n) {
+        if (j < limit) {
             fp = (int *)out + ((slot * 3 + i) * 15 + j + 3);
             do {
                 if (*fp != 0) {
@@ -207,7 +212,7 @@ void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
                 }
                 j++;
                 fp++;
-            } while (j < n);
+            } while (j < limit);
         }
         if (ok != 0) {
             last = i + 1;

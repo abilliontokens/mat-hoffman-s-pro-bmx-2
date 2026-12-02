@@ -436,19 +436,19 @@ void C_00194310::func_00194310(int a0, int a1) {
 }
 
 void SignatureWave::func_00194330(S_Vec4 *a1, S_Vec4 *a2, int a3, float a4, float a5, float a6, float a7, int a8, int a9, int a10, int a11, int a12, int a13, float a14, int a15, int a16, int a17, int a18){
-float inv4 = D_00275460 / a4;
-float inv5 = D_00275460/a5;
+float inv4 = 1.0f / a4;
 *(S_Vec4 *)&f64 = *a1;
 *(S_Vec4 *)&f74 = *a2;
 f4C=a3; f34=a4; f38=a5;
 f3C=inv4;
+float inv5 = 1.0f/a5;
 f40=inv5;
 f84=0; f88=0; f94=0; f98=0;
 f8C=a4*a6/(float)f28;
 f9C=a9; fA0=a10; fAC=a12; fBC=1.0f; fB8=1.0f;
 f50=0; f54=0; fA4=a11==0?3:1;
 fE4=a15; fD0=a13; fE8=a17; fDC=a16; fA8=a11;
-fD8=a14; fEC=a18;
+{ int last=a18; float duration=a14; fD8=duration; fEC=last; }
 f90=a5*a7/(float)f28;
 fB0=inv4*256.0f; fB4=inv5*-256.0f;
 }
@@ -571,13 +571,11 @@ void SimpleCutSceneCamera::func_00194820(float dt, int *done, S_Vec4 *pos, int a
     S_Vec4 r;
     S_Vec4 s;
     float f;
-    int fl;
     float t;
-    int a;
     float frac;
-    int i0;
-    int i1;
     int i2;
+    int i1;
+    int i0;
 
     p.z = 0.0f;
     p.y = 0.0f;
@@ -598,12 +596,15 @@ void SimpleCutSceneCamera::func_00194820(float dt, int *done, S_Vec4 *pos, int a
     if (f14 == 1) {
         fC = fC - dt;
         q = this;
+        {
+        int fl;
         t = q->fC * q->f8;
         AsmFloatToInt(t, &fl);
-        if ((float)fl >= t) {
-            f18 = fl;
-        } else {
+        if ((float)fl < t) {
             f18 = fl + 1;
+        } else {
+            f18 = fl;
+        }
         }
         q = this;
         if (q->f18 <= q->f1C) {
@@ -615,21 +616,22 @@ void SimpleCutSceneCamera::func_00194820(float dt, int *done, S_Vec4 *pos, int a
                 q->f18 = q->f1C;
                 q = this;
                 q->fC = (float)q->f1C / q->f8;
-                memset(&q->f24, 0, sizeof(u32));
+                this->f24 = 0;
             }
         }
         q = this;
         if (q->f20 == q->f1C) {
             goto simple;
         }
-        a = q->f18;
+        int a = q->f18;
         if (a == q->f1C) {
             goto simple;
         }
         i1 = a - 1;
         frac = (float)a - q->fC * q->f8;
-        i0 = a;
-        if (a != q->f20) {
+        if (a == q->f20) {
+            i0 = a;
+        } else {
             i0 = a + 1;
         }
         if (a == q->f1C + 1) {
@@ -651,30 +653,32 @@ void SimpleCutSceneCamera::func_00194820(float dt, int *done, S_Vec4 *pos, int a
             } else {
                 q->f18 = q->f20;
                 q = this;
-                memset(&q->f24, 0, sizeof(u32));
+                this->f24 = 0;
             }
         }
         q = this;
         if (q->f1C == q->f20) {
             goto simple;
         }
-        a = q->f18;
+        int a = q->f18;
         if (a == q->f20) {
             goto simple;
         }
         i1 = a + 1;
         frac = q->fC * q->f8 - (float)a;
-        i0 = a;
-        i2 = i1;
-        if (a != q->f1C) {
+        if (a == q->f1C) {
+            i0 = a;
+        } else {
             i0 = a - 1;
         }
-        if (a != q->f20 - 1) {
+        if (a == q->f20 - 1) {
+            i2 = i1;
+        } else {
             i2 = i1 + 1;
         }
     }
     if (q->f4->f40 >= 2) {
-        q->f4->func_0012BF90(q->f18, i0, i1, i2, frac, &p, &r, &s, &f);
+        q->f4->func_0012BF90(*(volatile int *)&q->f18, i0, i1, i2, frac, &p, &r, &s, &f);
         goto tail;
     }
 simple:
@@ -846,16 +850,7 @@ void C_00194F90::func_00194F90(int a0) {
     unk48 = a0;
 }
 
-void SimpleStillCamera::func_00194FA0(S_StillCamState *out, int a)
-{
-    out->p0 = f8;
-    out->p1 = f18;
-    out->p2 = f38;
-    out->f34 = *(int *)&f48;
-    out->f30 = 0;
-    out->f38 = 0;
-    out->f3C = 0;
-}
+void SimpleStillCamera::func_00194FA0(S_StillCamState *s,int a){ int value=s->f34; f8=s->p0; f18=s->p1; f38=s->p2; *(int*)&f48=value;}
 
 void SimpleStillCamera::func_00195010(S_StillCamState *out)
 {

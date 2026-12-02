@@ -116,8 +116,8 @@ int func_00211163(S_001DC820 *, void *, int);
 int func_0021117A(S_001DC820 *, int);
 int func_00211040(S_001DC820 *);
 
-#pragma optimize("g", off)
-struct S_WaterVector { int x,y,z,w; __forceinline S_WaterVector &operator=(const S_WaterVector &b) { x=b.x; y=b.y; z=b.z; w=b.w; return *this; } };
+#pragma optimize("g", on)
+struct S_WaterVector { int x,y,z,w; };
 #pragma optimize("", on)
 #pragma optimize("", on)
 struct S_WaterVirtual {
@@ -172,9 +172,12 @@ void __stdcall func_001FF4E0(int,int,unsigned int,unsigned int,int,int);
 void __stdcall func_00201100(int);
 void __stdcall func_00200230(void *);
 #include <xmmintrin.h>
+#include "asm_helpers.h"
 struct V4_001DC010 { float x, y, z, w; V4_001DC010(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; } };
 struct Vtx_001DC010 { float f[5]; void func_001D8AE0(float x, float y, float z, float u, float v); };
 struct Obj_001DC010 { void func_00143BF0(XboxWaterDisplacement *w); };
+struct WaterFrame_001DC010 { Vtx_001DC010 verts[4]; S_WaterVector scratch[3]; };
+
 S_WaterVector *func_0001C610(S_WaterVector *out, const void *a, const void *b);
 S_WaterVector *func_0001E9E0(S_WaterVector *out, const S_WaterVector *in);
 float func_0014F4B0(int a);
@@ -194,7 +197,9 @@ extern int D_002AC794, D_002F0BD0, D_0020C6DC, D_0020CA78, D_0020CA50;
 extern "C" float __cdecl sqrtf(float);
 static __forceinline float Max_001DC010(float a, float b) { return a > b ? a : b; }
 static __forceinline float Min_001DC010(float a, float b) { return a < b ? a : b; }
-static __forceinline float Abs_001DC010(float a) { int i = *(int *)&a & 0x7fffffff; return *(float *)&i; }
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+static __forceinline float Abs_001DC010(float a) { _ReadWriteBarrier(); volatile int i = *(volatile int *)&a & 0x7fffffff; _ReadWriteBarrier(); return *(float *)&i; }
 static __forceinline float Sqrt_001DC010(float x) { return sqrtf(x); }
 
 struct C_001DC540 {
@@ -202,40 +207,41 @@ struct C_001DC540 {
 };
 
 
+#pragma optimize("a", on)
 void XboxWaterDisplacement::func_001DC010()
 {
     XboxWaterDisplacement * volatile self = this;
     char *cam = (char *)D_002EFDB8[1];
-    S_WaterVector t1, t2, t3, t4;
-    Vtx_001DC010 verts[4];
+    WaterFrame_001DC010 frame;
     float d, s, a, b, x, y, k, p, q, w, h, hy;
     int *g;
     int i;
 
-    W_001DC010(self, 0x54, S_WaterVector) = *func_0001E9E0(&t2, func_0001C610(&t1, D_002AC750, cam + 0x180));
-    W_001DC010(self, 0x64, S_WaterVector) = *func_0001E9E0(&t4, func_0001C610(&t3, cam + 0x180, &W_001DC010(self, 0x54, S_WaterVector)));
+    W_001DC010(self, 0x54, S_WaterVector) = *func_0001E9E0(&frame.scratch[0], func_0001C610(&frame.scratch[1], D_002AC750, cam + 0x180));
+    W_001DC010(self, 0x64, S_WaterVector) = *func_0001E9E0(&frame.scratch[2], func_0001C610(&frame.scratch[0], cam + 0x180, &W_001DC010(self, 0x54, S_WaterVector)));
     {
         XboxWaterDisplacement *t = self;
-        d = W_001DC010(t, 0x6c, float) * W_001DC010(t, 0xbc, float)
-          + W_001DC010(t, 0x64, float) * W_001DC010(t, 0xb4, float)
-          + W_001DC010(t, 0x68, float) * W_001DC010(t, 0xb8, float);
+        d = W_001DC010(t, 0x68, float) * W_001DC010(t, 0xb8, float);
+        d += W_001DC010(t, 0x64, float) * W_001DC010(t, 0xb4, float);
+        d += W_001DC010(t, 0x6c, float) * W_001DC010(t, 0xbc, float);
     }
-    d = _mm_max_ss(_mm_set_ss(-1.0f), _mm_set_ss(d)).m128_f32[0];
-    d = _mm_min_ss(_mm_set_ss(1.0f), _mm_set_ss(d)).m128_f32[0];
-    d = Abs_001DC010(d);
-    s = _mm_sqrt_ss(_mm_set_ss(D_00275460 - d * d)).m128_f32[0];
-    a = Abs_001DC010(func_0014F4B0(W_001DC010(self, 0xc4, int)));
-    b = Abs_001DC010(func_0014F450(W_001DC010(self, 0xc4, int)));
+    d = AsmMaxF(-1.0f, d);
+    d = AsmMinF(1.0f, d);
+    d = AsmAbsF(d);
+    s = AsmSqrtF(1.0f - d * d);
+    a = AsmAbsF(func_0014F4B0(W_001DC010(self, 0xc4, int)));
+    b = AsmAbsF(func_0014F450(W_001DC010(self, 0xc4, int)));
     x = a * d - b * s;
     y = a * s + b * d;
-    k = W_001DC010(self, 0xcc, float) * D_0028FA18;
+    k = W_001DC010(self, 0xcc, float) * 1.07142854f;
     p = k * y + x;
     q = k * x + y;
-    W_001DC010(cam, 0x1d0, float) = func_0014F990(func_0014F590(W_001DC010(self, 0xc8, float) * D_0028AC40) * p) * D_00289080 + D_002F08D0;
-    W_001DC010(cam, 0x190, S_WaterVector) = W_001DC010(self, 0x64, S_WaterVector);
+    W_001DC010(cam, 0x1d0, float) = func_0014F990(func_0014F590(W_001DC010(self, 0xc8, float) * 0.00872664526f) * p) * 114.59156f + D_002F08D0;
+    S_WaterVector &cameraVector = W_001DC010(cam, 0x190, S_WaterVector);
+    cameraVector = W_001DC010(self, 0x64, S_WaterVector);
     W_001DC010(cam, 0x1d4, int) = 0;
     W_001DC010(cam, 0x1f8, float) = q;
-    W_001DC010(cam, 0x1dc, float) = D_00275460 / q;
+    W_001DC010(cam, 0x1dc, float) = 1.0f / q;
     ((S_WaterVirtual *)cam)->slot28();
 
     D_002AC794 = D_002F08BC[0x28 / 4];
@@ -249,38 +255,46 @@ void XboxWaterDisplacement::func_001DC010()
         D_0020CA50 = 0;
         if (D_002AB7F0 != 0)
             self->func_001DA500();
-        for (i = 0; W_001DC010(self, 0x48, Obj_001DC010 **)[i] != 0; i++)
-            W_001DC010(self, 0x48, Obj_001DC010 **)[i]->func_00143BF0(self);
+        XboxWaterDisplacement *owner = self;
+        Obj_001DC010 *obj = W_001DC010(owner, 0x48, Obj_001DC010 **)[0];
+        i = 0;
+        while (obj != 0) {
+            obj->func_00143BF0(owner);
+            owner = self;
+            obj = W_001DC010(owner, 0x48, Obj_001DC010 **)[++i];
+        }
         if (W_001DC010(cam, 0x184, float) > D_0028F8E0) {
             g = D_002F08BC;
             w = (float)(unsigned int)g[0x304 / 4];
             h = (float)(unsigned int)g[0x308 / 4];
+            float z0 = D_002AC838;
+            float z1 = D_002AC830;
             hy = h - D_002AC834;
-            verts[0].func_001D8AE0(0.0f, hy, D_002AC838, 0.0f, 0.0f);
-            verts[1].func_001D8AE0(w, hy, D_002AC838, 1.0f, 0.0f);
-            verts[2].func_001D8AE0(0.0f, h, D_002AC830, 0.0f, 1.0f);
-            verts[3].func_001D8AE0(w, h, D_002AC830, 1.0f, 1.0f);
+            frame.verts[0].func_001D8AE0(0.0f, hy, z0, 0.0f, 0.0f);
+            frame.verts[1].func_001D8AE0(w, hy, z0, 1.0f, 0.0f);
+            frame.verts[2].func_001D8AE0(0.0f, h, z1, 0.0f, 1.0f);
+            frame.verts[3].func_001D8AE0(w, h, z1, 1.0f, 1.0f);
             func_001FF940(g + 0x228 / 4, g + 0x258 / 4);
             func_001FE490(1);
             {
                 static V4_001DC010 c1(0.0f, 0.0f, 0.0f, 1.0f);
-                func_001DAAD0(W_001DC010(W_001DC010(self, 0x4a0, char *), 0xb8, int), verts, &c1);
+                func_001DAAD0(W_001DC010(W_001DC010(self, 0x4a0, char *), 0xb8, int), frame.verts, &c1);
             }
             hy = h - D_002AC82C;
-            verts[0].func_001D8AE0(0.0f, hy, D_002AC838, 0.0f, 0.0f);
-            verts[1].func_001D8AE0(w, hy, D_002AC838, 1.0f, 0.0f);
-            verts[2].func_001D8AE0(0.0f, h, D_002AC830, 0.0f, 1.0f);
-            verts[3].func_001D8AE0(w, h, D_002AC830, 1.0f, 1.0f);
+            frame.verts[0].func_001D8AE0(0.0f, hy, z0, 0.0f, 0.0f);
+            frame.verts[1].func_001D8AE0(w, hy, z0, 1.0f, 0.0f);
+            frame.verts[2].func_001D8AE0(0.0f, h, z1, 0.0f, 1.0f);
+            frame.verts[3].func_001D8AE0(w, h, z1, 1.0f, 1.0f);
             func_001FF940(D_002F08BC + 0x240 / 4, D_002F08BC + 0x258 / 4);
             func_001FE490(0);
             {
                 static V4_001DC010 c2(1.0f, 1.0f, 0.0f, 1.0f);
-                func_001DAAD0(W_001DC010(W_001DC010(self, 0x4a0, char *), 0xb8, int), verts, &c2);
+                func_001DAAD0(W_001DC010(W_001DC010(self, 0x4a0, char *), 0xb8, int), frame.verts, &c2);
             }
         }
     }
 }
-
+#pragma optimize("", on)
 undefined4 C_001DC540::func_001DC540(byte param_1)
 {
   int func_001DBA40(...);
@@ -310,7 +324,7 @@ void XboxWaterDisplacement::func_001DC560() {
  v[0xc8/4]=p[0x1d0/4];
  S_WaterVector *src=(S_WaterVector*)(p+0x190/4), *dst=(S_WaterVector*)(v+0xb4/4);
  memcpy(dst,src,16);
- v[0xc4/4]=p[0x1d4/4]; v[0xcc/4]=p[0x1f8/4]; v[0xd0/4]=*(int *)((char *)p + 0x1dc);
+ v[0xc4/4]=p[0x1d4/4]; v[0xcc/4]=p[0x1f8/4]; v[0xd0/4]=p[0x1dc/4];
  if(D_002AB7F0 && !D_002A8490[0x124/4]) {func_001DAC10(); if(D_002A99B0) func_001DB080();}
  func_001DC010();
  if(D_002AC5C0 && v[0x4c/4]) {

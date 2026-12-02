@@ -21,6 +21,27 @@ struct Body {
     float scale;
     unsigned flags;
     Owner *owner;
+    unsigned unk4c;
+};
+#include "asm_helpers.h"
+struct Vec4_16E320 {
+    float x, y, z, w;
+    Vec4_16E320() { x=0.0f; y=0.0f; z=0.0f; w=1.0f; }
+    Vec4_16E320(float a, float b, float c) { x=a; y=b; z=c; w=1.0f; }
+    Vec4_16E320 operator+(const Vec4_16E320 &v) const { return Vec4_16E320(x+v.x,y+v.y,z+v.z); }
+    Vec4_16E320 operator-(const Vec4_16E320 &v) const { return Vec4_16E320(x-v.x,y-v.y,z-v.z); }
+    Vec4_16E320 operator*(float s) const { return Vec4_16E320(x*s,y*s,z*s); }
+    void operator+=(const Vec4_16E320 &v) { x+=v.x; y+=v.y; z+=v.z; }
+    void operator-=(const Vec4_16E320 &v) { x-=v.x; y-=v.y; z-=v.z; }
+    void operator*=(float s) { x*=s; y*=s; z*=s; }
+};
+struct Pool_16E320 {
+    char pad0[0x11c];
+    int count;
+    int f120;
+    int capacity;
+    int f128;
+    Body **items;
 };
 struct C_0016E320 {
     char pad_00[0x24];
@@ -31,7 +52,7 @@ struct C_0016E320 {
     char pad_60[4];
     void *f64;
     void *f68;
-    char pad_70[0x170 - 0x6c];
+    char pad_6c[0x170 - 0x6c];
     float f170, f174;
     float f178;
     float f17c, f180;
@@ -61,6 +82,14 @@ extern float D_002754B0;
 extern float D_002755E8;
 extern float D_00275460;
 extern short D_002EFE50;
+static __forceinline void *ActiveOwner_16E320(void *owner)
+{
+    if (!owner) return 0;
+    void *node = *(void **)((char *)owner + 0x18c);
+    if (!node) return 0;
+    if (D_002EFE50 == *(short *)((char *)*(void **)((char *)node+4)+0x90)) return 0;
+    return node;
+}
 int func_001E8833();
 float func_00011170(float *v);
 void func_00169B90(void *a, void *b);
@@ -98,9 +127,7 @@ struct C_0016EEA0 {
     float *f104;
     char pad108[0x11c - 0x108];
     int f11c;
-    char pad120[0x124 - 0x120];
-    int f124;
-    char pad128[0x12c - 0x128];
+    char pad120[0x12c - 0x120];
     Body **f12c;
     char pad130[0x148 - 0x130];
     S_16EEA0_148 *f148;
@@ -123,141 +150,107 @@ void func_0013E1F0(S_16EEA0_Log *log, int id, const char *fmt, ...);
 
 int C_0016E320::func_0016E320(float dt)
 {
-    float acc, a;
-
-    if (func_00169E10(dt) != 0) {
-        f184 = f178;
-        f194 = 0.0f;
+    if (func_00169E10(dt)) return 1;
+    if (f194 > 0.25f) {
+        *(Vec4_16E320 *)&f34 = *(Vec4_16E320 *)&f24;
         return 1;
     }
-    if (f194 > D_00278C48) {
-        f34 = f24;
-        f38 = f28;
-        f3c = f2c;
-        f40 = f30;
-        return 1;
-    }
-    if (f68 != 0) {
-        void *p = *(void **)((char *)f68 + 0x18C);
-        if (p != 0) {
-            void *q = *(void **)((char *)p + 4);
-            if (D_002EFE50 != *(short *)((char *)q + 0x90)) {
-                f184 = f178;
-                f194 = 0.0f;
-                return 1;
-            }
-        }
-    }
-    acc = dt * f17c;
-    a = 1.0f;
-    if (f20c != 0) {
-        float d = func_00011170(&f54);
-        if (d < D_002A8898) a = d / D_002A8898;
-    }
-    acc = AsmMaxF(f180, acc);
-    if (D_00275544 >= acc) {
-        f184 = f178;
-        f194 = 0.0f;
-        return 1;
-    }
-    int nloop = 0;
-    do {
-        float w = 1.0f;
-        float sc = 1.0f;
-        float r1 = (float)func_001E8833() * D_002754B0;
-        float r2 = (float)func_001E8833() * D_002754B0;
-        float r3 = (float)func_001E8833() * D_002754B0;
-        float px = (f220 - f210) * r1 + f210;
-        float py = (f224 - f214) * r2 + f214;
-        float pz = (f228 - f218) * r3 + f218;
-        float vx = f24 - dt * f54;
-        float vy = f28 - dt * f58;
-        float vz = f2c - dt * f5c;
-        int frame = f188;
-        float r4 = (float)func_001E8833() * D_002754B0 * f174;
-        float ga = f178;
-        float r5 = (float)func_001E8833() * D_002754B0 * f170;
-        float bx = px + f54;
-        float by = py + f58;
-        float bz = pz + f5c;
-        unsigned bflags = f190;
-        if (r1 <= D_002755E8) {
-            if (f1c4) bflags |= 0x4000u; else bflags &= ~0x4000u;
-        }
-        if (r2 <= D_002755E8) {
-            if (f1c8) bflags |= 0x8000u; else bflags &= ~0x8000u;
-        }
-        float v[4];
-        v[0] = bx; v[1] = by; v[2] = bz; v[3] = sc;
-        func_00169B90(v, v);
-        float spd = r4 * f1f8;
-        v[0] *= spd; v[1] *= spd; v[2] *= spd;
-        int k;
-        int *pk = &k;
+    if (ActiveOwner_16E320(f68)) goto done;
+    {
+        float amount = dt * f17c;
+        float speed = 1.0f;
         if (f20c) {
-            float rr = (float)func_001E8833() * D_002754B0;
-            *pk = (int)(((f1f4 - f1f0) * rr + (f1f0 - D_00275460)) * a + D_00275460);
-        } else {
-            float rr = (float)func_001E8833() * D_002754B0;
-            *pk = (int)((f1f4 - f1f0) * rr + f1f0);
+            float d = func_00011170(&f54);
+            if (d < D_002A8898) speed = d / D_002A8898;
         }
-        float kf = (float)k;
-        float inv = D_00275460 / kf;
-        float ox = bx + v[0] * kf;
-        float oy = by + v[1] * kf;
-        float oz = bz + v[2] * kf;
-        int j;
-        int *pj = &j;
-        float f01 = 0.1f;
-        int i;
-        for (i = 0; i < k; i++) {
-            *pj = (int)((f204 - f200) * i * inv + f200);
-            if (i == k - 1 && f208 != 0) j++;
-            float tt = (float)(i + 1);
-            tt = tt / k;
-            float t = AsmMaxF(f01, tt);
-            float u = D_00275460 - t;
-            int m;
-            for (m = 0; m < j; m++) {
-                C_0016EEA0 *pool = (C_0016EEA0 *)f64;
-                Body *bd = pool->f12c[pool->f11c];
-                bd->x = vx; bd->y = vy; bd->z = vz;
-                bd->pad0c = w;
-                bd->frame = frame;
-                bd->scale = r4;
-                bd->cur = 0.0f;
-                bd->gravity_acc = ga;
-                bd->owner = (Owner *)this;
-                bd->pad3c = ga;
-                bd->vx = ox; bd->vy = oy; bd->vz = oz;
-                bd->pad1c = sc;
-                float len = r5 * (D_00275460 - u * f1fc);
-                bd->len = len;
-                bd->flags = bflags;
-                bd->rate = D_00275460 / len;
-                pool->f11c++;
+        amount = AsmMaxF(f180, amount);
+        for (int burst = 0; (float)burst < amount; ++burst) {
+            Vec4_16E320 pos;
+            Vec4_16E320 vel;
+            Body particle;
+            float rx = (float)func_001E8833() * D_002754B0;
+            float ry = (float)func_001E8833() * D_002754B0;
+            float rz = (float)func_001E8833() * D_002754B0;
+            Vec4_16E320 offset((f220-f210)*rx+f210,
+                              (f224-f214)*ry+f214,
+                              (f228-f218)*rz+f218);
+            pos = *(Vec4_16E320 *)&f24 - *(Vec4_16E320 *)&f54 * dt;
+            *(Vec4_16E320 *)&particle.x = pos;
+            particle.frame = f188;
+            float randomScale = (float)func_001E8833() * D_002754B0;
+            particle.gravity_acc = f178;
+            particle.pad3c = f178;
+            particle.scale = randomScale * f174;
+            particle.len = (float)func_001E8833() * D_002754B0 * f170;
+            particle.flags = f190;
+            vel = offset + *(Vec4_16E320 *)&f54;
+            *(Vec4_16E320 *)&particle.vx = vel;
+            int flipx = rx > 0.5f;
+            int flipy = ry > 0.5f;
+            if (flipx && f1c4) particle.flags |= 0x4000; else particle.flags &= ~0x4000;
+            if (flipy && f1c8) particle.flags |= 0x8000; else particle.flags &= ~0x8000;
+            Vec4_16E320 step = vel;
+            func_00169B90(&step, &step);
+            step *= particle.gravity_acc * f1f8;
+            int count;
+            if (f20c) {
+                float r = (float)func_001E8833() * D_002754B0;
+                AsmFloatToIntRound(((f1f4-f1f0)*r+(f1f0-1.0f))*speed+1.0f, &count);
+            } else {
+                float r = (float)func_001E8833() * D_002754B0;
+                AsmFloatToIntRound((f1f4-f1f0)*r+f1f0, &count);
             }
-            ox -= t * t * v[0];
-            oy -= t * t * v[1];
-            oz -= t * t * v[2];
-            vx += v[0];
-            vy += v[1];
-            vz += v[2];
+            *(Vec4_16E320 *)&particle.vx += step * (float)count;
+            float invCount = 1.0f / (float)count;
+            for (int i=0; i<count; ++i) {
+                int copies;
+                AsmFloatToIntRound((f204-f200)*i*invCount+f200, &copies);
+                if (i == count-1 && f208) ++copies;
+                float fraction = AsmMaxF(0.1f,(float)(i+1)/(float)count);
+                float remaining = 1.0f-fraction;
+                for (int j=0; j<copies; ++j) {
+                    Pool_16E320 *pool = (Pool_16E320 *)f64;
+                    if (pool->count == pool->capacity) {
+                        f184=f178;
+                        f194=0.0f;
+                        return 1;
+                    }
+                    Body *p = pool->items[pool->count];
+                    *(Vec4_16E320 *)&p->x = *(Vec4_16E320 *)&particle.x;
+                    p->frame=particle.frame;
+                    p->scale=particle.scale;
+                    p->cur=0.0f;
+                    if (particle.scale == 0.0f) p->flags &= ~8;
+                    p->gravity_acc=particle.gravity_acc;
+                    p->owner=(Owner *)this;
+                    p->pad3c=particle.pad3c;
+                    float life = particle.len - remaining*f1fc*particle.len;
+                    *(Vec4_16E320 *)&p->vx = *(Vec4_16E320 *)&particle.vx;
+                    p->len=life;
+                    p->flags=particle.flags;
+                    p->rate=1.0f/life;
+                    ++((Pool_16E320 *)f64)->count;
+                }
+                particle.vx -= fraction*fraction*step.x;
+                particle.vy -= remaining*step.y;
+                particle.vz -= fraction*fraction*step.z;
+                particle.vy -= fraction*step.y;
+                *(Vec4_16E320 *)&particle.x += step;
+            }
+            ++f188;
+            if (f188 > f1ac) f188=f1a8;
         }
-        f188++;
-        if (f188 > f1ac) f188 = f1a8;
-        nloop++;
-    } while ((float)nloop < acc);
-    f184 = f178;
-    f194 = 0.0f;
+    }
+done:
+    f184=f178;
+    f194=0.0f;
     return 1;
 }
 
 void func_0016EC80(Table *t, Body *b, float dt)
 {
-    float v[4];
+    Vec4_16E320 v;
     int k;
-    int *pk = &k;
     unsigned f = b->flags & 0x47c;
     if (f & 8) {
         float d = dt * b->scale;
@@ -268,14 +261,14 @@ void func_0016EC80(Table *t, Body *b, float dt)
     if (f == 0) return;
     if (f & 4) {
         float ny;
-        v[0] = dt * b->vx;
-        v[1] = dt * b->vy;
-        v[2] = dt * b->vz;
+        v.x = dt * b->vx;
+        v.y = dt * b->vy;
+        v.z = dt * b->vz;
         f &= ~4u;
-        b->x += v[0];
-        ny = v[1] + b->y;
+        b->x += v.x;
+        ny = v.y + b->y;
         b->y = ny;
-        b->z += v[2];
+        b->z += v.z;
         if (D_002A8910 == 1 && (f & 0x10)) {
             double y2 = ny;
             if (ny >= ny && b->cur > D_00286D4C) {
@@ -297,12 +290,12 @@ void func_0016EC80(Table *t, Body *b, float dt)
     if (f == 0) return;
     if (f & 0x10) {
         f &= ~0x10u;
-        v[0] = dt * t->ax;
-        v[1] = dt * t->ay;
-        v[2] = dt * t->az;
-        b->vx += v[0];
-        b->vy += v[1];
-        b->vz += v[2];
+        v.x = dt * t->ax;
+        v.y = dt * t->ay;
+        v.z = dt * t->az;
+        b->vx += v.x;
+        b->vy += v.y;
+        b->vz += v.z;
     }
     if (f == 0) return;
     if (f & 0x20) {
@@ -317,12 +310,14 @@ void func_0016EC80(Table *t, Body *b, float dt)
             Anim *an = &a[o->idx];
             if (an) {
                 int base = an->unk_4;
-                int n = (int)*(volatile float *)&o->unk_1b4;
+                int n = (int)o->unk_1b4;
                 k = b->frame - base;
                 int m = (int)((float)k * o->unk_1b8);
-                FloatToInt_16EC80(pk, b->cur / (b->len * o->unk_1b8));
-                if (k > 0)
-                    b->frame = m * n + (k - 1) + base;
+                AsmFloatToInt(b->cur / (b->len * o->unk_1b8), &k);
+                if (k > 0) {
+                    k--;
+                    b->frame = m * n + k + base;
+                }
             }
         }
     }

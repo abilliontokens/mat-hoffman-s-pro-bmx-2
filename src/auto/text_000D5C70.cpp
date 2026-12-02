@@ -244,7 +244,7 @@ void BmxUIPageHOF2::func_000D5E00()
     func_001BE3F0();
 }
 
-BmxUIPageHOF2 *BmxUIPageHOF2::func_000D5E80(int a, int b, int c)
+BmxUIPageHOF2 *BmxUIPageHOF2::func_000D5E80(register int a, register int b, register int c)
 {
     void *mem;
     char buf[8];
@@ -280,11 +280,10 @@ BmxUIPageHOF2 *BmxUIPageHOF2::func_000D5E80(int a, int b, int c)
         arr2FC[j] = mem ? ((ElemHOF2 *)mem)->func_001D5760() : 0;
         if (j % 2 == 0) {
             arr2FC[j]->func_001D5810(D_0027F29C, 110.0f, 147.0f, 0);
-            _ReadWriteBarrier();
         } else {
             arr2FC[j]->func_001D5810(D_0027F29C, 321.0f, 147.0f, 0);
+            arr2FC[j]->SetIdentity();
         }
-        arr2FC[j]->SetIdentity();
         arr2FC[j]->SetX(0x435d0000);
         arr2FC[j]->SetArgbRaw(0xffbfa35a);
     }

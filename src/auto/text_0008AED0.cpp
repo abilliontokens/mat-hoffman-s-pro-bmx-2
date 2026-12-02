@@ -324,6 +324,7 @@ struct C_0008B710 {
     void func_00157960();
 };
 
+#pragma optimize("a", on)
 C_0008AED0 *C_0008AED0::func_0008AED0()
 {
     void *mem;
@@ -408,7 +409,7 @@ C_0008AED0 *C_0008AED0::func_0008AED0()
 
     return this;
 }
-
+#pragma optimize("", on)
 void C_0008B670::func_0008B670(int param_1) {
     ((C_0005E840 *)f24)->func_0005E840(param_1);
 }
@@ -436,13 +437,14 @@ void C_0008B710::func_0008B710() {
 if(unk54==0) {
 if(unk4c && (int)strlen(unk24->str)<40) {
 int w=unk24->func_001D6290();
-float pos[4]; pos[0]=unk24->x; pos[1]=(float)(unk24->y+0.0); pos[2]=(float)(w/2);
-double x=pos[0]; float y=pos[1];
+float pos[4]; pos[0]=unk24->x; float y0=unk24->y;
+int half=w/2; pos[1]=(float)(y0+0.0);
+float x=pos[0]; float y=pos[1];
 C_0008B710_Item *p=unk28;
-p->func_0005E920(x+pos[2],y);
+p->func_0005E920(x+(float)half,y);
 p=unk28;
 if(p->unk44!=D_0028F5DC) {p->unk44=D_0028F5DC;p->unk4e|=6;}
-unk2c->func_0005E920(x+pos[2],y);
+unk2c->func_0005E920(x+(float)half,y);
 p=unk2c;
 if(p->unk44!=D_0028F5DC) {p->unk44=D_0028F5DC;p->unk4e|=6;}
 unk2c->func_001D6600();
@@ -504,24 +506,15 @@ C_0008B850 *C_0008B850::func_0008B850(int a1, char *a2)
 }
 
 S_0008BA00_Rect * __fastcall func_0018C070(S_0008BA00_Font *font);
-void C_0008BA00::func_0008BA00(void)
-{
-    if (D_002A8490[4] != f2C) {
-        ((C_00157600 *)this)->func_001578D0();
-        return;
-    }
-    int *res = ((C_0008B850_Res *)D_002A8490[0x2ec / 4])->func_0018C160(D_00278690);
-    S_0008BA00_Font *font = res ? (S_0008BA00_Font *)*res : 0;
-    if (font != 0) {
-        S_0008BA00_Rect *r = font->func_0018C070();
-        if (D_00275AEC > r->f10) {
-            r->f10 = 10.0f;
-        }
-        if (D_00275AEC < r->f14 || r->f14 > r->f10) {
-            r->f14 = 10.0f;
-        }
-    }
-    ((C_00157600 *)this)->func_001578D0();
+void C_0008BA00::func_0008BA00(void) {
+ if (D_002A8490[4] != f2C) { ((C_00157600*)this)->func_001578D0(); return; }
+ int *res=((C_0008B850_Res*)D_002A8490[0x2ec/4])->func_0018C160(D_00278690);
+ if(res && (res=(int*)*res)!=0) {
+ S_0008BA00_Rect *r=((S_0008BA00_Font*)res)->func_0018C070();
+ if(D_00275AEC>r->f10) r->f10=10.0f;
+ if(D_00275AEC<r->f14 || r->f14>r->f10) r->f14=10.0f;
+ }
+ ((C_00157600*)this)->func_001578D0();
 }
 
 void C_0008BB50::func_0008BB50(int param_1) {

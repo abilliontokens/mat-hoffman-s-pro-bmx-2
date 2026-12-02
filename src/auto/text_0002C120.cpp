@@ -132,8 +132,10 @@ extern V4_0002C120 D_002A1110;
 extern float D_002A1114;
 extern float D_002A1118;
 
+static __forceinline V4_0002C120 ScaleInline_0002C120(float s, const V4_0002C120 &v) { return V4_0002C120(v.x*s, v.y*s, v.z*s, 1.0f); }
 float func_0014F870(float x);
 V4_0002C120 *func_0001C5E0(V4_0002C120 *out, float s, V4_0002C120 *v);
+V4_0002C120 func_0001C5E0(float s, V4_0002C120 *v);
 void func_00026340(V4_0002C120 *in, V4_0002C120 *out);
 int func_00026300(float *a, V4_0002C120 *b);
 
@@ -188,22 +190,15 @@ struct C_0002CB00 {
     void func_0002CB00(float dt);
 };
 
+#pragma optimize("a", on)
 void C_0002C120::func_0002C120(int param_1, float param_2)
 {
     float v;
     float lc;
     V4_0002C120 zero;
-    V4_0002C120 tmp;
     float s;
     int *fp;
-    float t1;
-    float t2;
 
-    lc = 0;
-    t1 = 0;
-    t2 = 0;
-    s = 0;
-    v = 0;
     if (!(this->f504 < this->f508 || this->f468 != 0 || this->f69c != 0)) {
         return;
     }
@@ -215,103 +210,98 @@ void C_0002C120::func_0002C120(int param_1, float param_2)
     }
     this->f698 = 0;
     v = func_0014F870(this->f110);
-    fp = (int *)&this->f54c;
-    fp[0] = ((int *)&D_002A10F0)[0];
-    fp[1] = D_002A10F4;
-    fp[2] = D_002A10F8;
-    fp[3] = D_002A10FC;
+    this->f54c = D_002A10F0;
     zero.z = 0;
     zero.y = 0;
     zero.x = 0;
     zero.w = 1.0f;
     func_00026340(&zero, &this->f55c);
-    if (this->f1e0->f28 < D_002A1184) {
+    C_0002C120 *vehicle = this;
+    if (vehicle->f1e0->f28 < D_002A1184) {
         lc = 0;
     } else {
-        if (this->f1ec->f3c - D_002A1180 > this->f1e0->f28) {
-            lc = this->f1ec->f38;
-        } else if (this->f1e8->f68 == 0) {
-            lc = D_002A117C * this->f1ec->f3c;
+        if (vehicle->f1ec->f3c - D_002A1180 > vehicle->f1e0->f28) {
+            lc = vehicle->f1ec->f38;
+        } else if (vehicle->f1e8->f68 == 0) {
+            lc = D_002A117C * vehicle->f1ec->f3c;
         } else {
-            lc = this->f1ec->f3c;
+            lc = vehicle->f1ec->f3c;
         }
     }
-    if (this->f468 == 0 && this->f46c == 0) {
-        if (this->f69c == 0 && this->f6a0 == 0) {
-            unsigned int u = this->f500;
+    if (vehicle->f468 == 0 && vehicle->f46c == 0) {
+        if (vehicle->f69c == 0 && vehicle->f6a0 == 0) {
+            unsigned int u = vehicle->f500;
             float m;
             if (u == D_002B9108 || u == D_002B911C) {
-                if (this->f110 > D_00276080) {
-                    this->f698 = 4;
-                    this->f53c = *func_0001C5E0(&tmp, (float)this->f778.fC * this->f778.f0 + this->f528, &D_002A1110);
-                    this->f778.func_0002B180();
+                if (vehicle->f110 > 0.707f) {
+                    vehicle->f698 = 4; vehicle=this;
+                    { vehicle->f53c = func_0001C5E0((float)vehicle->f778.fC * vehicle->f778.f0 + vehicle->f528, &D_002A1110); } vehicle = this;
+                    vehicle->f778.func_0002B180(); vehicle=this;
                     goto end;
                 }
-                if (!(this->f120 > D_00276080)) {
+                if (!(vehicle->f120 > 0.707f)) {
                     goto end;
                 }
-                this->f698 = 1;
-                if (lc > this->f1ec->f38) {
-                    s = D_00275460;
+                vehicle->f698 = 1; vehicle=this;
+                if (lc > vehicle->f1ec->f38) {
+                    s = 1.0f;
                 } else {
-                    s = this->f514;
+                    s = vehicle->f514;
                 }
-                this->f53c = *func_0001C5E0(&tmp, s * this->f520, &D_002A1110);
+                { vehicle->f53c = func_0001C5E0(s * vehicle->f520, &D_002A1110); } vehicle = this;
                 if (param_1 != 0) {
-                    this->f698 = 2;
-                    this->f53c = *func_0001C5E0(&tmp, this->f530, &D_002A1110);
+                    vehicle->f698 = 2; vehicle=this;
+                    { vehicle->f53c = func_0001C5E0(vehicle->f530, &D_002A1110); } vehicle = this;
                 }
-                m = this->f4a0;
+                m = lc * vehicle->f4a0;
             } else {
                 if (u == D_002B910C) {
-                    this->f698 = 4;
-                    fp = (int *)&this->f53c;
-                    fp[0] = ((int *)&D_002A10F0)[0];
-                    fp[1] = D_002A10F4;
-                    fp[2] = D_002A10F8;
-                    fp[3] = D_002A10FC;
+                    vehicle->f698 = 4; vehicle=this;
+                    vehicle->f53c = D_002A10F0; vehicle=this;
                     goto end;
                 }
-                if (v <= this->f510 && v > this->f50c) {
-                    this->f698 = 3;
-                    if (lc > this->f1ec->f38) {
-                        s = D_00275460;
+                if (v <= vehicle->f510 && v > vehicle->f50c) {
+                    vehicle->f698 = 3; vehicle=this;
+                    if (lc > vehicle->f1ec->f38) {
+                        s = 1.0f;
                     } else {
-                        s = this->f518;
+                        s = vehicle->f518;
                     }
-                    this->f53c = *func_0001C5E0(&tmp, s * this->f524, &D_002A1110);
-                    m = this->f49c;
+                    { vehicle->f53c = func_0001C5E0(s * vehicle->f524, &D_002A1110); } vehicle = this;
+                    m = lc * vehicle->f49c;
                 } else {
-                    this->f698 = 1;
+                    vehicle->f698 = 1; vehicle=this;
                     if (param_1 != 0) {
-                        this->f698 = 2;
-                        this->f53c = *func_0001C5E0(&tmp, this->f530, &D_002A1110);
+                        vehicle->f698 = 2; vehicle=this;
+                        { vehicle->f53c = func_0001C5E0(vehicle->f530, &D_002A1110); } vehicle = this;
                     } else {
-                        if (lc > this->f1ec->f38) {
-                            s = D_00275460;
+                        if (lc > vehicle->f1ec->f38) {
+                            s = 1.0f;
                         } else {
-                            s = this->f514;
+                            s = vehicle->f514;
                         }
-                        this->f53c = *func_0001C5E0(&tmp, s * this->f520, &D_002A1110);
+                        { vehicle->f53c = func_0001C5E0(s * vehicle->f520, &D_002A1110); } vehicle = this;
                     }
-                    this->f1e0->f238 = *func_0001C5E0(&tmp, lc * this->f4a0, &zero);
+                    { vehicle->f1e0->f238 = func_0001C5E0(lc * vehicle->f4a0, &zero); } vehicle = this;
                     goto end;
                 }
             }
-            this->f1e0->f238 = *func_0001C5E0(&tmp, lc * m, &zero);
+            { vehicle->f1e0->f238 = func_0001C5E0(m, &zero); } vehicle = this;
         } else {
-            this->f698 = 1;
-            this->f53c = *func_0001C5E0(&tmp, this->f6ac * this->f520, &D_002A1110);
+            vehicle->f698 = 1; vehicle=this;
+            { vehicle->f53c = func_0001C5E0(vehicle->f6ac * vehicle->f520, &D_002A1110); } vehicle = this;
             if (param_1 != 0) {
-                this->f698 = 2;
-                this->f53c = *func_0001C5E0(&tmp, this->f530, &D_002A1110);
+                vehicle->f698 = 2; vehicle=this;
+                { vehicle->f53c = func_0001C5E0(vehicle->f530, &D_002A1110); } vehicle = this;
             }
-            this->f54c = *func_0001C5E0(&tmp, param_2 * this->f52c, &D_002A1100);
+            { vehicle->f54c = func_0001C5E0(param_2 * vehicle->f52c, &D_002A1100); } vehicle = this;
         }
     } else {
+        V4_0002C120 force;
+        force.w = 1.0f;
         float fl;
         float ps;
-        S_0002C120_Normal *n;
+        V4_0002C120 *n;
         if (param_1 != 0) {
             this->f698 = 2;
             fl = this->f530;
@@ -319,36 +309,49 @@ void C_0002C120::func_0002C120(int param_1, float param_2)
             this->f698 = 1;
             fl = this->f728 * this->f520;
         }
-        this->f53c = V4_0002C120(D_002A1110.x * fl, D_002A1114 * fl, D_002A1118 * fl, 1.0f);
+        force.x=D_002A1110.x * fl;
+        force.y=D_002A1114 * fl;
+        force.z=D_002A1118 * fl;
+        this->f53c = force;
         ps = param_2 * this->f52c;
-        this->f54c = V4_0002C120(D_002A1100.x * ps, D_002A1104 * ps, D_002A1108 * ps, 1.0f);
-        n = this->f210;
-        if (func_00026300(&n->vx, &D_002A10F0)) {
-            S_0002C120_Body *b = this->f1e0;
-            float d = n->vy * b->f238.y + b->f238.x * n->vx + n->vz * b->f238.z;
-            float dx = d * n->vx;
-            float dy = d * n->vy;
-            float dz = d * n->vz;
-            b->f238.x = b->f238.x - dx;
-            b->f238.y = b->f238.y - dy;
-            b->f238.z = b->f238.z - dz;
-            if (d < D_00275544) {
-                s = D_00275F58;
+        V4_0002C120 force2;
+        force2.w = 1.0f;
+        force2.x = D_002A1100.x * ps;
+        force2.y = D_002A1104 * ps;
+        force2.z = D_002A1108 * ps;
+        this->f54c = force2;
+        C_0002C120 *vehicle = this;
+        n = (V4_0002C120 *)&vehicle->f210->vx;
+        if (func_00026300(&n->x, &D_002A10F0)) {
+            S_0002C120_Body *b = vehicle->f1e0;
+            float d = n->y * b->f238.y;
+            d += b->f238.x * n->x;
+            d += n->z * b->f238.z;
+            V4_0002C120 projection(d*n->x, d*n->y, d*n->z, 1.0f);
+            b->f238.x = b->f238.x - projection.x;
+            b->f238.y = b->f238.y - projection.y;
+            b->f238.z = b->f238.z - projection.z;
+            if (d < 0.0f) {
+                s = -1.0f;
             } else {
-                s = D_00275460;
+                s = 1.0f;
             }
-            t1 = s * this->f4a4 + d;
-            t2 = -this->f1ec->f3c;
-            v = AsmMaxF(t1, t2);
-            t1 = this->f1ec->f3c;
-            v = AsmMinF(v, t1);
-            b->f238.x = v * n->vx + b->f238.x;
-            b->f238.y = v * n->vy + b->f238.y;
-            b->f238.z = v * n->vz + b->f238.z;
+            lc = s * this->f4a4 + d;
+            s = -this->f1ec->f3c;
+            v = AsmMaxF(lc, s);
+            lc = this->f1ec->f3c;
+            v = AsmMinF(v, lc);
+            V4_0002C120 &normal = *(V4_0002C120 *)&this->f210->vx;
+            V4_0002C120 scaled(v * normal.x, v * normal.y, v * normal.z, 1.0f);
+            V4_0002C120 &vel = this->f1e0->f238;
+            vel.x = scaled.x + vel.x;
+            vel.y = scaled.y + vel.y;
+            vel.z = scaled.z + vel.z;
         }
     }
 end:
-    if (this->f698 != 0) {
+    vehicle=this;
+    if (vehicle->f698 != 0) {
         this->f538 = 0.1f;
         this->f504 = this->f508;
         this->func_00028070();
@@ -357,12 +360,12 @@ end:
         this->f4fc = 0;
     }
 }
-
+#pragma optimize("", on)
 void C_0002CB00::func_0002C9A0(float dt)
 {
-    if (f788 > D_00275544) {
+    if (f788 > 0.0f) {
         f788 = f788 - dt;
-        if (f788 <= D_00275544) {
+        if (f788 <= 0.0f) {
             f784 = 0;
         }
     }
@@ -377,7 +380,7 @@ void C_0002CB00::func_0002C9A0(float dt)
             p[2] += v.z;
             f1e0->func_0001EB50(f54c);
             f6a8 = 1;
-            if (f538 <= D_00275544) {
+            if (f538 <= 0.0f) {
                 f4f4 = 1;
                 f538 = 0;
             }

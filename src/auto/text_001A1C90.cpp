@@ -1,6 +1,7 @@
 /* 23 functions from 0x001A1C90 to 0x001A2C00, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+#include "asm_helpers.h"
 extern int D_0028B45C;
 extern int D_0028B3C4;
 extern int D_0028B4F4;
@@ -44,7 +45,7 @@ struct V4_1A {
     V4_1A() {}
     V4_1A(float a, float b, float c) { x = a; y = b; z = c; w = 1.0f; }
     V4_1A(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
-    V4_1A operator-(V4_1A o) const { return V4_1A(x - o.x, y - o.y, z - o.z); }
+    V4_1A operator-(V4_1A o) const { return V4_1A(x - o.x, y - o.y, z - o.z, o.w); }
     V4_1A operator*(float s) const { return V4_1A(x * s, y * s, z * s); }
 };
 
@@ -361,7 +362,7 @@ struct ObjV5_22F0 {
     virtual void v2();
     virtual void v3();
     virtual void v4();
-    virtual void v5(int a);
+    virtual int v5(int a);
 };
 
 struct C_001A22F0 {
@@ -371,7 +372,7 @@ struct C_001A22F0 {
     int f1b4;
     char pad1b8[4];
     ObjV5_22F0 *f1bc;
-    void func_001A22F0(void);
+    int func_001A22F0(void);
 };
 
 /* KeyFramedAnimSoundEmitter::func_001A2690 (per-frame update) */
@@ -486,7 +487,7 @@ struct Snd_001A1D20 {
     virtual void v19();
     virtual void v20();
     virtual void v21();
-    virtual void v22(int a, int b);
+    virtual void v22(float a, float b);
 };
 
 struct SndFactory_001A1D20 {
@@ -557,57 +558,47 @@ struct C_001A1D20 {
 };
 
 int C_001A1C90::func_001A1C90(int a0, int a1, S16_1A s, int a2) {
-    if (unk1BC == 0) {
-        return 0;
-    }
-    return unk1BC->v23(a0, a1, s, a2);
+ if (!unk1BC) return 0;
+ int result = unk1BC->v23(a0, a1, s, a2);
+ return result;
 }
 
-int C_001A1D20::func_001A1D20(const char * volatile name, int b)
+int C_001A1D20::func_001A1D20(const char *name, int b)
 {
-    struct { C_001A1D20 * volatile self; volatile int len; volatile int limit; volatile int cnt; } t;
+
     int n, flags, a, c;
     C_001A1D20 *p;
-    t.self = this;
-    if (((volatile C_001A1D20 *)this)->f1bc != 0 || (f1a0 & 1)) return 0;
+
+    if (f1bc != 0 || (f1a0 & 1)) return 0;
     flags = 0;
     if (!(f1a0 & 8)) flags = 8;
     if (b != 0 || (f98 & 8)) flags |= 0x80;
     if (f98 & 0x20) flags |= 2; else flags |= 1;
     if (f98 & 4) flags |= 0x10;
-    t.self->f1bc = f1a4->fb4->func_001CFE90(f24, (int)name, flags, 3, (int)f3c, 0);
-    t.len = strlen(name);
-    t.limit = 0x103;
-    a = t.limit; c = t.len;
-    t.cnt = a > c ? c : a;
-    n = t.cnt;
-    func_001E8920(t.self->f9c, name, n);
-    *(volatile char *)(t.self->f9c + n) = 0;
-    p = t.self;
-    if (p->f1bc != 0) {
+    this->f1bc = f1a4->fb4->func_001CFE90(f24, (int)name, flags, 3, (int)f3c, 0);
+    int len = strlen(name);
+    int limit = 0x103;
+    n = AsmMinI(limit, len);
+    func_001E8920(this->f9c, name, n);
+    f9c[n] = 0;
+    p = this;
+    if (((volatile C_001A1D20 *)p)->f1bc != 0) {
         if (p->f98 & 4) p->v30(p->f3c);
         else p->f1bc->v22(p->f48, p->f4c);
-        p = t.self;
+        p = this;
         p->v29(p->f70, p->f80);
         return 1;
     }
     return 0;
 }
 
-void C_001A1E60::func_001A1E60()
-{
-    ObjV2 **slot = &unk1BC;
-    int zero = 0;
-    int r = zero;
-    ObjV2 *p = *slot;
-    if ((int)p != zero) {
-        r = p->v2();
-    }
-    *slot = (ObjV2 *)zero;
-    if (r != zero) {
-        return;
-    }
-    *slot = (ObjV2 *)zero;
+void C_001A1E60::func_001A1E60() {
+ ObjV2 *p=unk1BC;
+ int r=0;
+ if(p) r=p->v2();
+ unk1BC=0;
+ if(r) return;
+ unk1BC=(ObjV2*)r;
 }
 
 extern "C" void __fastcall func_001A1E90(int *self)
@@ -681,11 +672,11 @@ void C_001A22E0::func_001A22E0(int a0) {
     unk1C0 = a0;
 }
 
-#pragma optimize("g", off)
-void C_001A22F0::func_001A22F0(void) {
- if (f1bc == 0) return;
+#pragma optimize("", on)
+int C_001A22F0::func_001A22F0(void) {
+ if (f1bc == 0) return 0;
  if (f98 & 8) f1b4 = 1;
- f1bc->v5(0);
+ return f1bc->v5(0);
 }
 #pragma optimize("", on)
 
@@ -731,21 +722,14 @@ bool C_001A2500::func_001A2500(void)
 
 int C_001A2510::func_001A2510(S_001A2510_Arg *arg, int a1, int a2)
 {
-    if (arg != 0) {
-        while (1) {
-            f0 = arg;
-            f4 = arg->fb4->func_001CBEF0();
-            if (f4 == 0)
-                break;
-            if (func_001A14A0(a1) == 0)
-                break;
-            if (func_001A14F0(a2) == 0)
-                break;
-            if (func_001A1450(0.3048f) == 0)
-                break;
-            return func_001A1410() != 0;
-        }
-    }
+    if (!arg) return 0;
+    f0 = arg;
+    f4 = arg->fb4->func_001CBEF0();
+    if (!f4) return 0;
+    if (!func_001A14A0(a1)) return 0;
+    if (!func_001A14F0(a2)) return 0;
+    if (!func_001A1450(0.3048f)) return 0;
+    if (func_001A1410()) return 1;
     return 0;
 }
 
@@ -778,48 +762,38 @@ void C_001A2620::func_001A2620()
 
 void KeyFramedAnimSoundEmitter_1A2690::func_001A2690(float dt)
 {
-    V4_1A d;
     int i;
     Item_1A *item;
     float t;
     KfAnim_1A2690 *anim;
-    V4_1A *cur;
-    V4_1A *prev;
+    V4_1A v;
 
-    {
-        V4_1A o;
-        {
-            V4_1A v;
-            v.x = *(float *)&D_002A9ECC;
-            v.y = D_002A9ED0;
-            v.z = D_002A9ED4;
-            v.w = D_002A9ED8;
-            if (f1c0) {
-                f1c0->func_00199A70(0, &v);
-            } else if (f1c4) {
-                f1c4->func_00199A70(0, &v);
-            } else {
-                v = f70;
-            }
-            cur = &f70;
-            prev = &f28;
-            *prev = *cur;
-            *cur = v;
-        }
-        if (!(f98 & 2)) {
-            o = *prev;
-            d.x = cur->x - o.x;
-            d.y = cur->y - o.y;
-            d.z = cur->z - o.z;
-            d.w = o.w;
-            if (dt > D_00275544) {
-                float inv = D_00275460 / dt;
-                o.x = d.x * inv;
-                o.y = d.y * inv;
-                o.z = d.z * inv;
-                o.w = 1.0f;
-                f80 = o;
-            }
+    v.x = *(float *)&D_002A9ECC;
+    v.y = D_002A9ED0;
+    v.z = D_002A9ED4;
+    v.w = D_002A9ED8;
+    if (f1c0) {
+        f1c0->func_00199A70(0, &v);
+    } else if (f1c4) {
+        f1c4->func_00199A70(0, &v);
+    } else {
+        v = f70;
+    }
+    f28 = f70;
+    f70 = v;
+    V4_1A *cur = &f70;
+    V4_1A *prev = &f28;
+    if (!(f98 & 2)) {
+        V4_1A d;
+        V4_1A o = *prev;
+        d.x = cur->x - o.x;
+        d.y = cur->y - o.y;
+        d.w = o.w;
+        d.z = cur->z - o.z;
+        if (dt > D_00275544) {
+            const float &inv = D_00275460 / dt;
+            V4_1A r(d.x * inv, d.y * inv, d.z * inv, 1.0f);
+            f80 = r;
         }
     }
     if (f2d8 != 0 && f1a4->f5c != 0) {

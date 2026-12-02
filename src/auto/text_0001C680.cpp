@@ -4,6 +4,8 @@
 #include <string.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+static __forceinline float vec3_abs_ordered(float x) { volatile int bits = *(int *)&x & 0x7fffffff; return *(float *)&bits; }
+static __forceinline float vec3_abs_separate(volatile float x) { volatile int bits = *(volatile int *)&x & 0x7fffffff; return *(float *)&bits; }
 static __forceinline float clamp_ordered_1C870(float r, float c, float e)
 {
     if (e > c) {
@@ -626,9 +628,9 @@ void *C_0001CA30::func_0001CAB0(unsigned char flags)
 float func_0001CAF0(float *a, float *b)
 {
     float d[2], dz;
-    d[0] = vec3_abs(a[0] - b[0]);
-    d[1] = vec3_abs(a[1] - b[1]);
-    dz = vec3_abs(a[2] - b[2]);
+    d[0] = AsmAbsF(a[0] - b[0]);
+    d[1] = AsmAbsF(a[1] - b[1]);
+    dz = AsmAbsF(a[2] - b[2]);
     return AsmSqrtF(d[0] * d[0] + d[1] * d[1] + dz * dz);
 }
 

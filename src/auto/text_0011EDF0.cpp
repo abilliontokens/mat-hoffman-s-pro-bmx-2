@@ -49,6 +49,7 @@ static __forceinline float fabs_0011EE50(volatile float v)
 {
     volatile int tmp;
     tmp = *(volatile int *)&v & 0x7fffffff;
+    _ReadWriteBarrier();
     return *(float *)&tmp;
 }
 
@@ -133,12 +134,12 @@ extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 V4_0011EE50 *func_0011EE50(V4_0011EE50 *out, V4_0011EE50 *in)
 {
-    volatile int tmp; volatile float v;
-    v=in->x; tmp=*(volatile int *)&v & 0x7fffffff; _ReadWriteBarrier(); in->x=*(float *)&tmp;
-    v=in->y; tmp=*(volatile int *)&v & 0x7fffffff; _ReadWriteBarrier(); in->y=*(float *)&tmp;
-    v=in->z; tmp=*(volatile int *)&v & 0x7fffffff; _ReadWriteBarrier(); in->z=*(float *)&tmp;
-    v=in->w; tmp=*(volatile int *)&v & 0x7fffffff; _ReadWriteBarrier(); in->w=*(float *)&tmp;
-    *out=*in; return out;
+    in->x = AsmAbsF(in->x);
+    in->y = AsmAbsF(in->y);
+    in->z = AsmAbsF(in->z);
+    in->w = AsmAbsF(in->w);
+    *out = *in;
+    return out;
 }
 V4_0011EE50 *func_0011EEE0(V4_0011EE50 *out, V4_0011EE50 *a, V4_0011EE50 *b)
 {
@@ -210,9 +211,10 @@ void func_0011F0E0(C_0011EDF0 *a, C_0011EDF0 *b, C_0011EDF0 *c, unsigned short *
 }
 
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int n);
+#pragma optimize("a", on)
 void func_0011F210(C_0011EDF0 *a, C_0011EDF0 *b, C_0011EDF0 *c, unsigned short *indices, void **data)
 {
-    if (data[2]) {
+ if(data[2]) {
         s16 *p = (s16 *)data[1];
         C_0011EDF0 t;
         s16 *q;
@@ -227,12 +229,12 @@ void func_0011F210(C_0011EDF0 *a, C_0011EDF0 *b, C_0011EDF0 *c, unsigned short *
         *c = t;
     } else {
         S_0011F5A0_V3 *p = (S_0011F5A0_V3 *)data[1];
-        int i0 = indices[0]; ((int *)a)[0] = p[i0].x; ((int *)a)[1] = p[i0].y; ((int *)a)[2] = p[i0].z; a->w = 1.0f;
-        int i1 = indices[1]; ((int *)b)[0] = p[i1].x; ((int *)b)[1] = p[i1].y; ((int *)b)[2] = p[i1].z; b->w = 1.0f;
-        int i2 = indices[2]; ((int *)c)[0] = p[i2].x; ((int *)c)[1] = p[i2].y; ((int *)c)[2] = p[i2].z; c->w = 1.0f;
+        int i0 = indices[0]; ((int *)a)[0] = p[i0].x; _ReadWriteBarrier(); ((int *)a)[1] = p[i0].y; _ReadWriteBarrier(); ((int *)a)[2] = p[i0].z; _ReadWriteBarrier(); a->w = 1.0f; _ReadWriteBarrier();
+        { int i1 = indices[1]; ((int *)b)[0] = p[i1].x; _ReadWriteBarrier(); ((int *)b)[1] = p[i1].y; _ReadWriteBarrier(); ((int *)b)[2] = p[i1].z; _ReadWriteBarrier(); b->w = 1.0f; _ReadWriteBarrier(); }
+        int i2 = indices[2]; ((int *)c)[0] = p[i2].x; _ReadWriteBarrier(); ((int *)c)[1] = p[i2].y; _ReadWriteBarrier(); ((int *)c)[2] = p[i2].z; c->w = 1.0f;
     }
 }
-
+#pragma optimize("", on)
 void func_0011F400(int a0, int a1, int a2, int a3, int a4, int a5)
 {
     float z = *(float *)&a3;

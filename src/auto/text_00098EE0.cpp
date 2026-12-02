@@ -7,6 +7,7 @@ struct S_00098EE0_tbl {
     char pad0[0x24];
     int count;
     void **arr;
+    char *Name(int i) { return (char *)arr[i] + 0xa0; }
 };
 struct S_00098EE0_mgr {
     char pad0[0x3ac];
@@ -65,11 +66,21 @@ struct C_00096870 {
     char pad1bc[0xc];
     C_00096870 **f1c8;
     int f1cc;
-    char pad1d0[0x2554 - 0x1d0];
+    char pad1d0[0x290 - 0x1d0];
+    char f290[12][0x78];
+    char pad830[0x1910 - 0x830];
+    char f1910[12][0x78];
+    char pad1eb0[0x2554 - 0x1eb0];
     int f2554;
-    char pad2558[0x48e0 - 0x2558];
+    int f2558[10];
+    int f2580[20];
+    int f25d0[10];
+    char pad25f8[0x2ff8 - 0x25f8];
+    char f2ff8[10][0x78];
+    char pad34a8[0x48e0 - 0x34a8];
     int f48e0;
-    char pad48e4[0x63b0 - 0x48e4];
+    char pad48e4[0x6388 - 0x48e4];
+    int f6388[10];
     f32 f63b0[1];
     void func_00096750();
     void func_00096870(const char *name);
@@ -78,6 +89,12 @@ struct C_00096870 {
     void func_00096AB0(void);
     void func_00097050(S_00097FD0_owner *owner);
 };
+
+struct S_00098EE0_subs {
+    C_00096870 **p;
+    C_00096870 *at(int i) { return p[i]; }
+};
+static inline C_00096870 *GroupAt_00098EE0(C_00096870 **&groups, int i) { return groups[i]; }
 
 struct S_00099D40_Slots {
     int func_0005C040(int a, int b, int c, int d);
@@ -134,146 +151,232 @@ struct C_00097FD0 {
     void func_00099750(S_00097FD0_owner *owner, f32 hi);
 };
 
+extern "C" int strcmp(const char *, const char *);
 void C_00097FD0::func_00098EE0(S_00099A60_arg *a, int b)
 {
-    C_00096870 **list;
-    int *slotp;
-    int count;
-    int pass;
-    int k;
-    int j;
-    int m;
-    int n;
-    int q;
-    int z;
-    int off;
-    int active;
-    int x;
-    int y;
-    int special;
-    int found;
-    char buf[0x104];
+  C_00096870 **list;
+  int count;
+  int pass;
+  int k;
+  int *slotp;
+  int j;
+  int m;
+  int n;
+  int new_var2;
+  int z;
+  int q;
+  int i;
+  int active;
+  int x;
+  int y;
+  int special;
+  int found;
+  char buf[0x100];
+  void ***new_var;
+  for (pass = 0; pass < 3; pass++)
+  {
+    switch (pass)
+    {
+      case 0:
+        list = arr0;
+        break;
 
-    for (pass = 0; pass < 3; pass++) {
-        count = 0;
-        switch (pass) {
-        case 0: list = arr0; break;
-        case 1: list = arr1; break;
-        case 2: list = arr2; break;
-        default: list = 0; break;
-        }
-        switch (pass) {
-        case 0: count = cnt0; break;
-        case 1: count = cnt1; break;
-        case 2: count = cnt2; break;
-        }
-        slotp = (int *)((char *)this + 0x2c) + pass * 15;
-        for (k = 0; k < 15; k++) {
-            int id = *slotp;
-            if (id != -1) {
-                S_00098EE0_mgr *mgr = (S_00098EE0_mgr *)unk198->f64;
-                mgr->f484->func_0001B8A0(mgr->f3ac->arr[id]);
-            }
-            slotp++;
-        }
-        for (j = 0; j < count; j++) {
-            if (list[j]->f48e0 == 0)
-                list[j]->func_00096750();
-            active = 0;
-            if (unk198->unk1c8 != 0 && list[j]->f1b4 != 0)
-                active = 1;
-            x = 0;
-            y = 0;
-            if (FLD(int, list[j], 0x1a8) != 0)
-                x = 1;
-            if (FLD(int, list[j], 0x1ac) != 0)
-                y = 1;
-            special = 0;
-            if (y && list[j]->f48e0 == 0 && !active && !x)
-                special = 1;
-            if (list[j]->f48e0 != 0 && !active && !x && !y)
-                continue;
-            if (FLD(char, list[j], 0x12c) != 0)
-                ((S_00098EE0_self *)this)->func_00097890((char *)list[j] + 0x12c);
-            for (off = 0; off < 0x5a0; off += 0x78) {
-                if (((char *)list[j])[off + 0x1910] != 0) {
-                    found = -1;
-                    for (n = 0; n < ((S_00098EE0_mgr *)unk198->f64)->f3ac->count && found == -1; n++) {
-                        if (!func_001EA426((char *)list[j] + off + 0x1910,
-                                           (char *)((S_00098EE0_mgr *)unk198->f64)->f3ac->arr[n] + 0xa0))
-                            found = n;
-                    }
-                    {
-                        S_00098EE0_mgr *mgr = (S_00098EE0_mgr *)unk198->f64;
-                        mgr->f484->func_0001B8A0(mgr->f3ac->arr[found]);
-                    }
-                }
-                if (((char *)list[j])[off + 0x290] != 0) {
-                    found = -1;
-                    for (n = 0; n < ((S_00098EE0_mgr *)unk198->f64)->f3ac->count && found == -1; n++) {
-                        if (!func_001EA426((char *)list[j] + off + 0x290,
-                                           (char *)((S_00098EE0_mgr *)unk198->f64)->f3ac->arr[n] + 0xa0))
-                            found = n;
-                    }
-                    {
-                        S_00098EE0_mgr *mgr = (S_00098EE0_mgr *)unk198->f64;
-                        mgr->f484->func_0001B8A0(mgr->f3ac->arr[found]);
-                    }
-                }
-            }
-            for (m = 0; m < list[j]->f1b8; m++) {
-                if (special && memcmp((char *)list[j] + 0xb4, D_0027A30C, 15) != 0)
-                    continue;
-                list[j]->f1c8[m]->f40 = 0;
-                if (list[j]->f1c8[m]->f0 != 1)
-                    continue;
-                for (n = 0; n < list[j]->f1c8[m]->f2554; n++) {
-                    ((int *)((char *)list[j]->f1c8[m] + 0x6388))[n] = 0;
-                    if (((int *)((char *)list[j]->f1c8[m] + 0x2580))[n] == 0 &&
-                        ((int *)((char *)list[j]->f1c8[m] + 0x25d0))[n] == 0) {
-                        for (z = 0; z < FLD(int, a->f28[((int *)((char *)list[j]->f1c8[m] + 0x2558))[n]], 0x8); z++) {
-                            void *item = FLD(void **, a->f28[((int *)((char *)list[j]->f1c8[m] + 0x2558))[n]], 0x10c)[z];
-                            if (FLD(int, item, 4) == 4) {
-                                found = -1;
-                                for (q = 0; q < ((S_00098EE0_mgr *)unk198->f64)->f3ac->count && found == -1; q++) {
-                                    if (!func_001EA426((char *)item + 0x110,
-                                                       (char *)((S_00098EE0_mgr *)unk198->f64)->f3ac->arr[q] + 0xa0))
-                                        found = q;
-                                }
-                                {
-                                    S_00098EE0_mgr *mgr = (S_00098EE0_mgr *)unk198->f64;
-                                    mgr->f484->func_0001B8A0(mgr->f3ac->arr[found]);
-                                }
-                            } else if (FLD(int, item, 4) == 1) {
-                                found = -1;
-                                for (q = 0; q < ((S_00098EE0_mgr *)unk198->f64)->f3ac->count && found == -1; q++) {
-                                    if (!func_001EA426((char *)item + 0x114,
-                                                       (char *)((S_00098EE0_mgr *)unk198->f64)->f3ac->arr[q] + 0xa0))
-                                        found = q;
-                                }
-                                {
-                                    S_00098EE0_mgr *mgr = (S_00098EE0_mgr *)unk198->f64;
-                                    mgr->f484->func_0001B8A0(mgr->f3ac->arr[found]);
-                                }
-                            }
-                        }
-                    }
-                    strcpy(buf, (char *)list[j]->f1c8[m] + 0x2ff8 + n * 0x78);
-                    if (buf[0] != 0) {
-                        found = 0;
-                        for (q = 0; q < ((S_00098EE0_mgr *)unk198->f64)->f3ac->count && !found; q++) {
-                            void *item = ((S_00098EE0_mgr *)unk198->f64)->f3ac->arr[q];
-                            if (!func_001EA426((char *)item + 0xa0, buf)) {
-                                S_00098EE0_mgr *mgr = (S_00098EE0_mgr *)unk198->f64;
-                                mgr->f484->func_0001B8A0(item);
-                                found = 1;
-                            }
-                        }
-                    }
-                }
-            }
-        }
+      case 1:
+        list = arr1;
+        break;
+
+      case 2:
+        list = arr2;
+        break;
+
+      default:
+        list = 0;
+        break;
+
     }
+
+    count = 0;
+    switch (pass)
+    {
+      case 0:
+        count = cnt0;
+        break;
+
+      case 1:
+        count = cnt1;
+        break;
+
+      case 2:
+        count = cnt2;
+        break;
+
+    }
+
+    slotp = (int *) ((((char *) this) + 0x2c) + (pass * 60));
+    for (k = 15; k != 0; k--, slotp++)
+    {
+      if ((*slotp) != (-1))
+      {
+        S_00098EE0_mgr *mgr = (S_00098EE0_mgr *) unk198->f64;
+        mgr->f484->func_0001B8A0(mgr->f3ac->arr[*slotp]);
+      }
+    }
+
+    for (j = 0; j < count; j++)
+    {
+      if (list[j]->f48e0 == 0)
+      {
+        list[j]->func_00096750();
+      }
+      active = 0;
+      if ((unk198->unk1c8 != 0) && (list[j]->f1b4 != 0))
+      {
+        active = 1;
+      }
+      x = 0;
+      y = 0;
+      if ((*((int *) (((char *) list[j]) + 0x1a8))) != 0)
+      {
+        x = 1;
+      }
+      if ((*((int *) (((char *) list[j]) + 0x1ac))) != 0)
+      {
+        y = 1;
+      }
+      special = 0;
+      if (((y && (list[j]->f48e0 == 0)) && (!active)) && (!x))
+      {
+        special = 1;
+      }
+      if ((((list[j]->f48e0 != 0) && (!active)) && (!x)) && (!y))
+      {
+        continue;
+      }
+      if ((*((char *) (((char *) list[j]) + 0x12c))) != 0)
+      {
+        ((S_00098EE0_self *) this)->func_00097890(((char *) list[j]) + 0x12c);
+      }
+      for (i = 0; i < 12; i++)
+      {
+        if (list[j]->f1910[i][0] != 0)
+        {
+          found = -1;
+          for (n = 0; (n < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (found == (-1)); n++)
+          {
+            char *rn = ((char *) ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[n]) + 0xa0;
+            if (func_001EA426(list[j]->f1910[i], rn) == 0)
+            {
+              found = n;
+            }
+          }
+
+          {
+            S_00098EE0_mgr *mgr = (S_00098EE0_mgr *) unk198->f64;
+            mgr->f484->func_0001B8A0(mgr->f3ac->arr[found]);
+          }
+        }
+        if (list[j]->f290[i][0] != 0)
+        {
+          found = -1;
+          for (n = 0; (n < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (found == (-1)); n++)
+          {
+            char *rn = ((char *) ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[n]) + 0xa0;
+            if (!func_001EA426(list[j]->f290[i], rn))
+            {
+              found = n;
+            }
+          }
+
+          {
+            S_00098EE0_mgr *mgr = (S_00098EE0_mgr *) unk198->f64;
+            mgr->f484->func_0001B8A0(mgr->f3ac->arr[found]);
+          }
+        }
+      }
+
+      for (m = 0; m < list[j]->f1b8; m++)
+      {
+        if (special && (strcmp(((char *) list[j]) + 0xb4, "JazzTrioSeries") != 0))
+        {
+          continue;
+        }
+        list[j]->f1c8[m]->f40 = 0;
+        switch (list[j]->f1c8[m]->f0)
+        {
+          case 1:
+            for (n = 0; n < list[j]->f1c8[m]->f2554; n++)
+          {
+            new_var2 = m;
+            list[j]->f1c8[new_var2]->f6388[n] = 0;
+            if ((list[j]->f1c8[new_var2]->f2580[n] == 0) && (list[j]->f1c8[new_var2]->f25d0[n] == 0))
+            {
+              new_var = (void ***) (((char *) a->f28[list[j]->f1c8[m]->f2558[n]]) + 0x10c);
+              for (z = 0; z < (*((int *) (((char *) a->f28[list[j]->f1c8[m]->f2558[n]]) + 0x8))); z++)
+              {
+                void *item = (*new_var)[z];
+                if ((*((int *) (((char *) item) + 4))) == 4)
+                {
+                  found = -1;
+                  for (q = 0; (q < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (found == (-1)); q++)
+                  {
+                    if (!func_001EA426(((char *) item) + 0x110, ((char *) ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[q]) + 0xa0))
+                    {
+                      found = q;
+                    }
+                  }
+
+                  {
+                    S_00098EE0_mgr *mgr = (S_00098EE0_mgr *) unk198->f64;
+                    mgr->f484->func_0001B8A0(mgr->f3ac->arr[found]);
+                  }
+                }
+                else
+                  if ((*((int *) (((char *) item) + 4))) == 1)
+                {
+                  found = -1;
+                  for (q = 0; (q < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (found == (-1)); q++)
+                  {
+                    if (!func_001EA426(((char *) item) + 0x114, ((char *) ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[q]) + 0xa0))
+                    {
+                      found = q;
+                    }
+                  }
+
+                  {
+                    S_00098EE0_mgr *mgr = (S_00098EE0_mgr *) unk198->f64;
+                    mgr->f484->func_0001B8A0(mgr->f3ac->arr[found]);
+                  }
+                }
+              }
+
+            }
+            strcpy(buf, list[j]->f1c8[m]->f2ff8[n]);
+            if (buf[0] != 0)
+            {
+              found = 0;
+              for (q = 0; (q < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (!found); q++)
+              {
+                void *item = ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[q];
+                if (!func_001EA426(((char *) item) + 0xa0, buf))
+                {
+                  ((S_00098EE0_mgr *) unk198->f64)->f484->func_0001B8A0(item);
+                  found = 1;
+                }
+              }
+
+            }
+          }
+
+            break;
+
+        }
+
+      }
+
+    }
+
+  }
+
 }
 
 void C_00097FD0::func_00099500(const char *name) {

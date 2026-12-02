@@ -90,18 +90,6 @@ static __forceinline S_001C64A0_Node *find_root(S_001C64A0_Node *&n)
     return root;
 }
 
-static __forceinline S_001C64A0_Node *find_root(S_001C64A0_Node **n)
-{
-    S_001C64A0_Node *root = *n;
-    int i;
-    for (i = 0; i < (*n)->f1C; i++) {
-        if ((*n)->f14[i]->f4 == 0) {
-            root = (*n)->f14[i];
-        }
-    }
-    return root;
-}
-
 static __forceinline Vec4 vec3_neg(Vec4 *v)
 {
     Vec4 r;
@@ -157,6 +145,9 @@ inline void cross_001C6B30(float *out, float *a, float *b)
 struct V4_001C6B30 {
     float x, y, z, w;
     V4_001C6B30() { x = y = z = 0; w = 1.0f; }
+    V4_001C6B30(float a, float b, float c, float d = 1.0f) : x(a), y(b), z(c), w(d) {}
+    V4_001C6B30 operator-() const { return V4_001C6B30(-x, -y, -z); }
+    V4_001C6B30 &operator+=(const V4_001C6B30 &o) { x += o.x; y += o.y; z += o.z; return *this; }
 };
 
 struct C_001C6B30_Node {
@@ -227,6 +218,18 @@ struct C_0015B660 {
 
 struct C_0015B7A0 {
     S_001C64A0_Node *func_0015B7A0();
+};
+
+struct LinearPositionController {
+    char pad0[0x18];
+    LinearPositionController();
+    static void *operator new(unsigned int size) { return func_001E8A44(size); }
+};
+
+struct BezierPositionController {
+    char pad0[0x18];
+    BezierPositionController();
+    static void *operator new(unsigned int size) { return func_001E8A44(size); }
 };
 
 struct C_001C65E0 {
@@ -332,42 +335,41 @@ void func_001C6380(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }
 
-void func_001C63F0(Vec4 *out, Vec4 *vin, f32 *m)
+Vec4 func_001C63F0(f32 *vin, f32 *m)
 {
     Vec4 q;
     q.z = 0;
     q.y = 0;
     q.x = 0;
     q.w = 1.0f;
-    Vec4 *pq = &q;
-    __m128 v = _mm_loadu_ps(&vin->x);
-    __m128 r0 = _mm_load_ps(m);
-    _mm_storeh_pi((__m64 *)&pq->z, v);
-    __m128 r1 = _mm_load_ps(m + 4);
-    pq->w = 1.0f;
-    __m128 r2 = _mm_load_ps(m + 8);
-    v = _mm_loadh_pi(v, (__m64 const *)&pq->z);
-    r0 = _mm_mul_ps(r0, v);
-    r1 = _mm_mul_ps(r1, v);
-    r2 = _mm_mul_ps(r2, v);
-    __m128 lo = _mm_unpacklo_ps(r0, r1);
-    __m128 hi = _mm_unpackhi_ps(r0, r1);
-    __m128 t = _mm_movehl_ps(v, r2);
-    lo = _mm_add_ps(lo, hi);
-    r2 = _mm_add_ps(r2, t);
-    hi = _mm_movehl_ps(hi, lo);
-    lo = _mm_movelh_ps(lo, r2);
-    hi = _mm_shuffle_ps(hi, r2, 0x14);
-    lo = _mm_add_ps(lo, hi);
-    _mm_storeu_ps(&pq->x, lo);
-    pq->w = 1.0f;
-    ((u32 *)out)[0] = ((u32 *)pq)[0];
-    ((u32 *)out)[1] = ((u32 *)pq)[1];
-    ((u32 *)out)[2] = ((u32 *)pq)[2];
-    ((u32 *)out)[3] = ((u32 *)pq)[3];
+    AsmTransformPoint(&q.x, vin, m);
+    return q;
 }
 
 void func_001C64A0(S_001C64A0_Node *obj)
+{
+    int i;
+    S_001C64A0_Node *root = *(S_001C64A0_Node * volatile *)&obj;
+
+    for (i = 0; i < obj->f1C; i++) {
+        if (obj->f14[i]->f4 == 0)
+            root = obj->f14[i];
+    }
+    V4_001C6B30 a;
+    root->v5(0, (Vec4 *)&a, 0, 0, 0);
+    a = -a;
+    a.y = 0;
+    for (i = 0; i < root->fC; i++) {
+        V4_001C6B30 b;
+        root->v5(i, (Vec4 *)&b, 0, 0, 0);
+        b.x = *(volatile float *)&a.x + b.x;
+        b.y += a.y;
+        b.z += a.z;
+        root->v4(i, (Vec4 *)&b, 0, 0, 0);
+    }
+}
+
+void C_001C65E0::func_001C65E0(S_001C64A0_Node *obj)
 {
     Vec4 a;
     int i;
@@ -377,42 +379,11 @@ void func_001C64A0(S_001C64A0_Node *obj)
         if (obj->f14[i]->f4 == 0)
             root = obj->f14[i];
     }
-    a.z = 0;
-    a.y = 0;
-    a.x = 0;
-    a.w = 1.0f;
-    root->v5(0, &a, 0, 0, 0);
-    a = vec3_neg(&a);
-    a.y = 0;
-    for (i = 0; i < root->fC; i++) {
-        Vec4 b;
-        b.z = 0;
-        b.y = 0;
-        b.x = 0;
-        b.w = 1.0f;
-        root->v5(i, &b, 0, 0, 0);
-        b.x = *(volatile float *)&a.x + b.x;
-        b.y = b.y + a.y;
-        b.z = b.z + a.z;
-        root->v4(i, &b, 0, 0, 0);
-    }
-}
-
-void C_001C65E0::func_001C65E0(S_001C64A0_Node *obj)
-{
-    Vec4 a;
-    int i;
-    S_001C64A0_Node *root = find_root(obj);
-    S_001C64A0_Node *node;
-
     if (obj->f2C == 0) {
-        void *mem = func_001E8A44(0x18);
-        node = mem ? ((C_0015B660 *)mem)->func_0015B660() : 0;
+        f10 = (S_001C64A0_Node *)new LinearPositionController;
     } else {
-        void *mem = func_001E8A44(0x18);
-        node = mem ? ((C_0015B7A0 *)mem)->func_0015B7A0() : 0;
+        f10 = (S_001C64A0_Node *)new BezierPositionController;
     }
-    f10 = node;
     f10->f4 = 1;
     f10->fC = root->fC;
     f10->f8 = root->f8;

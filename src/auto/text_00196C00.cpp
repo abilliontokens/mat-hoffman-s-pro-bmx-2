@@ -1,4 +1,4 @@
-/* 17 functions from 0x00196C00 to 0x00197B90, found by Ghidra. (probe) */
+/* 17 functions from 0x00196C00 to 0x00197B90, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
 #include <xmmintrin.h>
@@ -33,14 +33,24 @@ struct C_00197260 {
 
 struct C_001975A0 {
     char pad0[0x24];
-    f32 f24;
-    char pad28[0xC];
-    f32 f34;
-    f32 f38;
+    f32 f24, f28, f2C, f30, f34, f38;
     char pad3C[4];
-    f32 f40;
-    char pad44[0x7C];
-    u8 fC0;
+    f32 f40, f44, f48;
+    char pad4C[0x28];
+    unsigned f74;
+    int *f78;
+    void **f7C;
+    int *f80, *f84, *f88, *f8C;
+    float *f90, *f94;
+    int *f98;
+    float *f9C, *fA0, *fA4, *fA8;
+    int *fAC, *fB0, *fB4;
+    unsigned char *fB8;
+    char *fBC;
+    union {
+        u8 fC0;
+        struct { unsigned char flagsLow:5; unsigned char done:1; unsigned char flagsHigh:2; };
+    };
     char padC1[3];
     u32 fC4;
     void func_001963D0();
@@ -49,6 +59,18 @@ struct C_001975A0 {
     void func_00196C00(f32 dt);
     void func_00196290();
     int func_001968C0();
+    __forceinline bool BlendFloat(unsigned i, const int &mode) {
+        if (mode == 0) return true;
+        if (mode == 1 && fA0[i] > f9C[i]) return true;
+        if (mode == 2 && fA0[i] < f9C[i]) return true;
+        return false;
+    }
+    __forceinline bool BlendInt(unsigned i, const int &mode) {
+        if (mode == 0) return true;
+        if (mode == 1 && fB4[i] > fB0[i]) return true;
+        if (mode == 2 && fB4[i] < fB0[i]) return true;
+        return false;
+    }
     void func_00157A00(f32 dt);
     int func_00197610(f32 dt);
 };
@@ -57,21 +79,11 @@ struct C_001975A0 {
 extern "C" void *func_001E8A44(unsigned size);
 
 struct C_001972B0 {
-    char pad0[0x24];
-    f32 f24;
-    f32 f28;
-    f32 f2C;
-    f32 f30;
-    char pad34[0xC];
-    f32 f40;
-    f32 f44;
-    f32 f48;
-    char pad4C[4];
+    char pad0[0x50];
     char *f50;
     char pad54[0x18];
     unsigned f6C;
-    char pad70[4];
-    unsigned f74;
+    char pad70[8];
     int *f78, *f7C, *f80, *f84, *f88, *f8C, *f90, *f94, *f98, *f9C, *fA0, *fA4, *fA8, *fAC, *fB0, *fB4;
     char *fB8;
     char *fBC;
@@ -80,7 +92,6 @@ struct C_001972B0 {
     unsigned fC8;
     char *fCC;
     void func_00196290();
-    int func_001968C0();
     C_001972B0 *func_001972B0(unsigned a, unsigned b, u8 c);
 };
 
@@ -263,114 +274,129 @@ struct C_00197820 {
 };
 
 
-extern int func_001968C0(void *self);
-struct Vec4_195D40 { int x, y, z, w; };
-extern Vec4_195D40 *func_00195D40(Vec4_195D40 *out, float x, float y, float z, float w);
-extern void func_0015C7D0(float *a, float *b, float *out, float t);
-extern int func_00016CF0(float v);
-void __fastcall func_00196C00(char *self, int, float dt)
+__declspec(noinline) void C_001975A0::func_00196290()
 {
-    C_001972B0 *o;
-    unsigned i;
-    int off;
-    float q1[4], q2[4], q3[4];
-    float range, x;
-    int b0, b4;
-    unsigned char mask = 0x20;
-    *(float *)(self + 0x2c) = *(float *)(self + 0x28);
-    if (*(unsigned char *)(self + 0xc0) & 8) {
-        float v = *(float *)(self + 0x28);
-        ((C_001972B0 *)self)->func_00196290();
-        *(float *)(self + 0x28) = v - dt * *(float *)(self + 0x44);
-        *(float *)(self + 0x28) = AsmMaxF(*(float *)(self + 0x28), 0.0f);
-    } else {
-        *(float *)(self + 0x28) += dt * *(float *)(self + 0x44);
-    }
-    o = (C_001972B0 *)self;
-    if (o->fC0 & mask) return;
-    do {
-        if (o->f28 >= *(float *)((char *)o + 0x48)) {
-            int r = o->func_001968C0();
-            unsigned char c = o->fC0;
-            o->fC0 = c ^ (((r << 5) ^ c) & mask);
-        }
-    } while (!(o->fC0 & mask));
-    if (*(float *)((char *)o + 0x48) == o->f30) return;
-    float t = (o->f28 - o->f30) / (*(float *)((char *)o + 0x48) - o->f30);
-    if (o->f74 == 0) return;
-    for (i = 0, off = 8; i < o->f74; i++, off += 4) {
-        char *p = (char *)o->f7C[i];
-        if (p == 0) continue;
-        if (o->f84[i] == 0) continue;
-        if (o->f80[i] == 0) {
-            if (o->f8C[i] != 0) { *(int *)p = o->fA0[i]; continue; }
-            int ty = o->f88[i];
-            if (ty == 3) {
-                func_00195D40((Vec4_195D40 *)q1, ((float *)o->f9C)[i], ((float *)o->f9C)[i + 1], *(float *)((char *)o->f9C + off), ((float *)o->f9C)[i + 3]);
-                func_00195D40((Vec4_195D40 *)q2, ((float *)o->fA0)[i], ((float *)o->fA0)[i + 1], *(float *)((char *)o->fA0 + off), ((float *)o->fA0)[i + 3]);
-                func_0015C7D0(q1, q2, q3, t);
-                ((float *)o->f7C[i])[0] = q3[0];
-                ((float *)o->f7C[i])[1] = q3[1];
-                ((float *)o->f7C[i])[2] = q3[2];
-                ((float *)o->f7C[i])[3] = q3[3];
-                i += 3; off += 12; continue;
-            }
-            if (ty == 0) { *(float *)p = ((float *)o->f9C)[i] + (((float *)o->fA0)[i] - ((float *)o->f9C)[i]) * t; continue; }
-            if (ty == 1) {
-                if (((float *)o->fA0)[i] > ((float *)o->f9C)[i]) { *(float *)p = ((float *)o->f9C)[i] + (((float *)o->fA0)[i] - ((float *)o->f9C)[i]) * t; continue; }
-                if (((float *)o->fA0)[i] < ((float *)o->f9C)[i]) {
-                    range = ((float *)o->fA8)[i] - ((float *)o->fA4)[i];
-                    x = (range + ((float *)o->fA0)[i] - ((float *)o->f9C)[i]) * t + ((float *)o->f9C)[i];
-                    if (x > ((float *)o->fA8)[i]) x -= range;
-                    *(float *)p = x; continue;
-                }
-                *(unsigned *)p = ((unsigned *)o->fA0)[i]; continue;
-            }
-            if (ty == 2) {
-                if (((float *)o->fA0)[i] >= ((float *)o->f9C)[i]) { *(float *)p = ((float *)o->f9C)[i] + (((float *)o->fA0)[i] - ((float *)o->f9C)[i]) * t; continue; }
-                range = ((float *)o->fA8)[i] - ((float *)o->fA4)[i];
-                x = (((float *)o->fA0)[i] - ((float *)o->f9C)[i] - range) * t + ((float *)o->f9C)[i];
-                if (x < ((float *)o->fA4)[i]) x += range;
-                *(float *)p = x; continue;
-            }
-            *(unsigned *)p = ((unsigned *)o->fA0)[i];
-        } else {
-            if (o->f80[i] == 1) {
-                if (o->f8C[i] != 0) { *(int *)p = o->fB4[i]; continue; }
-                int ty = o->f88[i];
-                if (ty == 0) { *(int *)o->f7C[i] = func_00016CF0(o->fB0[i] + (float)(o->fB4[i] - o->fB0[i]) * t); continue; }
-                if (ty == 1 && o->fB4[i] > o->fB0[i]) { *(int *)o->f7C[i] = func_00016CF0(o->fB0[i] + (float)(o->fB4[i] - o->fB0[i]) * t); continue; }
-                if (ty == 2 && o->fB4[i] < o->fB0[i]) { *(int *)o->f7C[i] = func_00016CF0(o->fB0[i] + (float)(o->fB4[i] - o->fB0[i]) * t); continue; }
-                if (ty == 1) {
-                    if (o->fB4[i] < o->fB0[i]) {
-                        b0 = o->fB0[i]; b4 = o->fB4[i];
-                        if (((float *)o->fA4)[i] == D_00275544 || ((float *)o->fA8)[i] == D_00275544) {
-                            range = ((float *)o->fA8)[i] - ((float *)o->fA4)[i];
-                            x = b0 + ((float)b4 + range - (float)b0) * t;
-                            if (x > ((float *)o->fA8)[i]) x -= range;
-                            *(int *)o->f7C[i] = func_00016CF0(x); continue;
-                        }
-                    }
-                }
-                if (ty == 2) {
-                    if (o->fB4[i] < o->fB0[i]) {
-                        b0 = o->fB0[i]; b4 = o->fB4[i];
-                        if (((float *)o->fA4)[i] == D_00275544 || ((float *)o->fA8)[i] == D_00275544) {
-                            range = ((float *)o->fA8)[i] - ((float *)o->fA4)[i];
-                            x = b0 + ((float)(b4 - b0) - range) * t;
-                            if (x < ((float *)o->fA4)[i]) x += range;
-                            *(int *)o->f7C[i] = func_00016CF0(x); continue;
-                        }
-                    }
-                }
-                *(int *)o->f7C[i] = func_00016CF0(o->fB0[i] + (float)(o->fB4[i] - o->fB0[i]) * t);
-            } else if (o->f80[i] == 2) {
-                *(unsigned char *)p = ((unsigned char *)o->fB8)[i];
-            }
-        }
+    C_001972B0 *o = (C_001972B0 *)this;
+    int *data = (int *)this;
+    fC0 &= 0xdf;
+    data[0x5c/4] = o->f6C * 4 + 8;
+    data[0x60/4] = o->f6C * 5 + 8;
+    data[0x68/4] = 0;
+    data[0x24/4] = 0;
+    data[0x34/4] = 0;
+    data[0x38/4] = 0;
+    data[0x28/4] = 0;
+    data[0x48/4] = 0;
+    data[0x4c/4] = 0x80000000;
+    data[0x64/4] = 0;
+    data[0x54/4] = (int)o->f50;
+    if (fC0 & 1) data[0x58/4] = (int)o->fCC;
+    else data[0x58/4] = (int)o->f50;
+    for (unsigned i=0; i<o->f6C; ++i) {
+        o->f98[i]=0; o->fA0[i]=0; o->f9C[i]=0; o->fAC[i]=0;
+        o->fB4[i]=0; o->fB0[i]=0; o->fB8[i]=0;
     }
 }
-
+extern float func_00196290(float v);
+extern int func_001968C0(void *self);
+extern void func_00195D40(float *out, float a, float b, float c, float d);
+extern void func_0015C7D0(float *out, float *a, float *b, float *c, float *d);
+extern int func_00016CF0(float v);
+struct V_00196C00 { int x,y,z,w; };
+extern V_00196C00 *func_00195D40(V_00196C00 *out, int a, int b, int c, int d);
+extern void func_0015C7D0(V_00196C00 *out, V_00196C00 *a, V_00196C00 *b, float t);
+#pragma optimize("a", off)
+void C_001975A0::func_00196C00(float dt)
+{
+    f2C = f28;
+    if (fC0 & 8) {
+        double v = f28;
+        func_00196290();
+        f28 = v - dt * f44;
+        f28 = AsmMaxF(f28, 0.0f);
+    } else {
+        f28 += dt * f44;
+    }
+    if (fC0 & 0x20) return;
+    do {
+        if (f28 >= f48) done = func_001968C0();
+        else break;
+    } while (!done);
+    if (f48 == f30) return;
+    float value;
+    float t = (f28 - f30) / (f48 - f30);
+    for (unsigned i = 0; i < f74; ++i) {
+        void *p = f7C[i];
+        if (!p || !f84[i]) continue;
+        if (f80[i] == 0) {
+            if (f8C[i]) {
+                *(float *)p = fA0[i];
+            } else {
+                int mode = f88[i];
+                if (mode == 3) {
+                    V_00196C00 q1, q2, result, temp1, temp2;
+                    q1 = *func_00195D40(&temp1, ((int *)f9C)[i], ((int *)f9C)[i+1], ((int *)f9C)[i+2], ((int *)f9C)[i+3]);
+                    q2 = *func_00195D40(&temp2, ((int *)fA0)[i], ((int *)fA0)[i+1], ((int *)fA0)[i+2], ((int *)fA0)[i+3]);
+                    func_0015C7D0(&q1, &q2, &result, t);
+                    *(int *)f7C[i] = result.x;
+                    *(int *)f7C[i+1] = result.y;
+                    *(int *)f7C[i+2] = result.z;
+                    *(int *)f7C[i+3] = result.w;
+                    i += 3;
+                } else {
+                    if (BlendFloat(i, f88[i]) == false) {
+                    if (mode == 1 && fA0[i] < f9C[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
+                    float span = fA8[i] - fA4[i];
+                    float v = (span + fA0[i] - f9C[i]) * t + f9C[i];
+                    if (v > fA8[i]) v -= span;
+                    *(float *)p = v;
+                    continue;
+                }
+                if (mode == 2 && fA0[i] < f9C[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
+                    float span = fA8[i] - fA4[i];
+                    float v = (fA0[i] - f9C[i] - span) * t + f9C[i];
+                    if (v < fA4[i]) v += span;
+                    *(float *)p = v;
+                    goto nextChannel;
+                }
+                *(float *)p = fA0[i];
+                } else {
+                *(float *)p = (fA0[i] - f9C[i]) * t + f9C[i];
+                }
+                }
+            }
+        } else if (f80[i] == 1) {
+            if (f8C[i]) {
+                *(int *)p = fB4[i];
+            } else {
+                int mode = f88[i];
+                if (BlendInt(i, f88[i]) == false) {
+                if (mode == 1 && fB4[i] < fB0[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
+                    double span = fA8[i] - fA4[i];
+                    value = (fB4[i] + span - fB0[i]) * t + fB0[i];
+                    if (value > fA8[i]) value -= span;
+                    *(int *)f7C[i] = func_00016CF0(value);
+                    goto nextChannel;
+                }
+                if (mode == 2 && fB4[i] < fB0[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
+                    double span = fA8[i] - fA4[i];
+                    value = ((fB4[i] - fB0[i]) - span) * t + fB0[i];
+                    if (value < fA4[i]) value += span;
+                    *(int *)f7C[i] = func_00016CF0(value);
+                    goto nextChannel;
+                }
+                *(int *)p = fB4[i];
+                } else {
+                value = (float)(fB4[i] - fB0[i]) * t + fB0[i];
+                *(int *)f7C[i] = func_00016CF0(value);
+                }
+            }
+        } else if (f80[i] == 2) {
+            *(unsigned char *)p = fB8[i];
+        }
+nextChannel:;
+    }
+}
 float C_00197250::func_00197250(void) {
     return unk2C;
 }

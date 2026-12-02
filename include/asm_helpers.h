@@ -281,4 +281,87 @@ static __forceinline void AsmTransposeMatrix(float *dst, const float *src)
     }
 }
 
+/* absolute value of float x (clear sign bit via integer eax). Proven pattern on _func_0019A8C0@8 (keeps `this`
+ * spilled at [esp+N] instead of promoting to esi). */
+static __forceinline float AsmAbsF(float x)
+{
+    float r;
+    __asm {
+        mov eax, x
+        and eax, 0x7fffffff
+        mov r, eax
+    }
+    return r;
+}
+
+/* *s = sin(a), *c = cos(a) via x87 fsincos. Proven on _func_00161910 (its out-of-line copy). */
+static __forceinline void AsmSinCos(float a, float *s, float *c)
+{
+    __asm {
+        fld a
+        fsincos
+        mov ecx, s
+        mov edx, c
+        fstp dword ptr [edx]
+        fstp dword ptr [ecx]
+    }
+}
+
+/* read 64-bit timestamp counter (rdtsc) into *lo and *hi. Proven on _func_0019FC40@4. */
+static __forceinline void AsmRdtsc(unsigned int *lo, unsigned int *hi)
+{
+    unsigned int l, h;
+    __asm {
+        rdtsc
+        mov l, eax
+        mov h, edx
+    }
+    *lo = l;
+    *hi = h;
+}
+
+/* dst = rigid-transform inverse of 4x4 matrix src (3x3 transpose + negated rotated translation, row 3 copied).
+ * Proven on _func_0011AC30 (its out-of-line copy). */
+static __forceinline void AsmInvertRigidMatrix(float *dst, const float *src)
+{
+    __asm {
+        mov ecx, src
+        mov edx, dst
+        movaps xmm0, [ecx]
+        movaps xmm1, [ecx+0x10]
+        movaps xmm2, [ecx+0x20]
+        movaps xmm3, [ecx+0x30]
+        movhlps xmm4, xmm0
+        movhlps xmm5, xmm1
+        movhlps xmm6, xmm2
+        shufps xmm4, xmm4, 0x55
+        shufps xmm5, xmm5, 0x55
+        shufps xmm6, xmm6, 0x55
+        xorps xmm7, xmm7
+        mulps xmm4, xmm0
+        mulps xmm5, xmm1
+        mulps xmm6, xmm2
+        subps xmm7, xmm4
+        addps xmm5, xmm6
+        mov eax, [ecx+0x20]
+        mov ecx, [ecx+0x24]
+        movhlps xmm4, xmm0
+        subps xmm7, xmm5
+        movhlps xmm5, xmm1
+        movhlps xmm6, xmm2
+        unpcklps xmm0, xmm1
+        movss [edx+0xc], xmm7
+        movlps qword ptr [edx+0x18], xmm7
+        movhps qword ptr [edx+0x2c], xmm7
+        mov [edx+0x8], eax
+        mov [edx+0x18], ecx
+        movlps qword ptr [edx], xmm0
+        movhps qword ptr [edx+0x10], xmm0
+        movss [edx+0x20], xmm4
+        movss [edx+0x24], xmm5
+        movss [edx+0x28], xmm6
+        movaps [edx+0x30], xmm3
+    }
+}
+
 #endif

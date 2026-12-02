@@ -6,6 +6,8 @@
 #include "asm_helpers.h"
 
 void *func_001E8A44(int size);
+void *func_001E8AA5(int size);
+void func_00129510(int *, int *, float *, float *, int, short, int);
 void func_00133D80(void *p);
 extern int D_002B92E0;
 extern int D_002B92F0;
@@ -77,13 +79,21 @@ struct S_19CCE0_Raw16 {
 struct S_19CCE0_Vec3 {
     float x, y, z;
     S_19CCE0_Vec3() {}
+    S_19CCE0_Vec3(float a, float b, float c) { x = a; y = b; z = c; }
     S_19CCE0_Vec3(const S_19CCE0_Vec3 &o) { x = o.x; y = o.y; z = o.z; }
 };
+struct S_19CCE0_Vec4;
 struct S_19CCE0_V3z {
     float x, y, z;
     S_19CCE0_V3z() { z = 0; y = 0; x = 0; }
+    S_19CCE0_V3z &operator=(const S_19CCE0_Vec4 &v);
     static void *operator new[](unsigned int n) { return func_001E8A44(n); }
 };
+struct S_19CCE0_Vec4 {
+    float x, y, z, w;
+    S_19CCE0_Vec4(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; }
+};
+inline S_19CCE0_V3z &S_19CCE0_V3z::operator=(const S_19CCE0_Vec4 &v) { x=v.x; y=v.y; z=v.z; return *this; }
 struct S_19CCE0_Color {
     short r, g, b;
     S_19CCE0_Color *func_0001AF00(const void *v);
@@ -188,48 +198,40 @@ extern "C" void __stdcall func_0019BD20(unsigned short param_1, int *param_2, ch
 
 void SoultreeCollisionObject::func_0019C710(float *src, int a2, short a3, int n)
 {
-    void *func_001E8AA5(int size);
-    void func_00129510(int *, int *, float *, float *, int, short, int);
-    struct V3 { float x, y, z; };
-    SoultreeCollisionObject *volatile self = this;
     int i;
     ((VObj_0019C710 *)this)->v1b();
-    AsmIdentityMatrix((char *)self + 0xb0);
-    AsmIdentityMatrix((char *)self + 0xf0);
-    AsmIdentityMatrix((char *)self + 0x130);
-    AsmIdentityMatrix((char *)self + 0x170);
-    self->unk1BC = 0;
-    self->unk1C0 = 0;
-    self->unk1C4 = 0;
-    self->unk1C8 = 0;
-    self->unk1CC = (unsigned short)n;
+    AsmIdentityMatrix((char *)this + 0xb0);
+    AsmIdentityMatrix((char *)this + 0xf0);
+    AsmIdentityMatrix((char *)this + 0x130);
+    AsmIdentityMatrix((char *)this + 0x170);
+    unk1BC = 0;
+    unk1C0 = 0;
+    unk1C4 = 0;
+    unk1C8 = 0;
+    unk1CC = (unsigned short)n;
     char *o = (char *)func_001E8AA5(0x80);
-    self->unk1D4 = o;
-    self->unk1CE = a3;
-    self->unk1B8 = 0;
+    unk1D4 = o;
+    unk1CE = a3;
+    unk1B8 = 0;
     S_19CCE0_V3z *v = new S_19CCE0_V3z[n];
-    self->unk1B0p = v;
-    self->unk1B4p = 0;
-    for (i = 0; i < n; i++) {
-        V3 *d = (V3 *)self->unk1B0p + i;
-        const float *s = (const float *)((const char *)src + i * 16);
-        d->x = s[0];
-        d->y = s[1];
-        d->z = s[2];
-    }
-    func_00129510(&self->unk1C4, &self->unk1C8, self->unkF0[0], src, a2, a3, n);
-    *(int *)self->unk1D4 = 0;
-    *(short *)(self->unk1D4 + 8) = self->unk1CC;
-    *(short *)(self->unk1D4 + 0xa) = self->unk1CE;
-    *(int *)(self->unk1D4 + 0xc) = self->unk1C4;
-    *(int *)(self->unk1D4 + 0x10) = self->unk1C8;
-    *(short *)(self->unk1D4 + 0x20) = 0;
-    *(int *)(self->unk1D4 + 0x70) = 1;
-    *(V3 *)(self->unk1D4 + 0x14) = *(V3 *)((char *)self + 0x1b0);
-    float *p = (float *)(self->unk1C4 + self->unk1BC * 36 + 0x18);
-    float s = p[0] * p[0] + p[1] * p[1] + p[2] * p[2];
+    unk1B0p = v;
+    unk1B4p = 0;
+    for (i = 0; i < n; i++)
+        ((S_19CCE0_V3z *)unk1B0p)[i] = ((S_19CCE0_Vec4 *)src)[i];
+    func_00129510(&unk1C4, &unk1C8, unkF0[0], src, a2, a3, n);
+    *(int *)unk1D4 = 0;
+    *(short *)(unk1D4 + 8) = unk1CC;
+    *(short *)(unk1D4 + 0xa) = unk1CE;
+    *(int *)(unk1D4 + 0xc) = unk1C4;
+    *(int *)(unk1D4 + 0x10) = unk1C8;
+    *(short *)(unk1D4 + 0x20) = 0;
+    *(int *)(unk1D4 + 0x70) = 1;
+    *(S_19CCE0_V3z *)(unk1D4 + 0x14) = *(S_19CCE0_V3z *)((char *)this + 0x1b0);
+    float *p = (float *)(unk1C4 + unk1BC * 36 + 0x18);
+    float x = p[0], y = p[1], z = p[2];
+    float s = z*z + y*y + x*x;
     float len = AsmSqrtF(s);
-    *(volatile float *)&self->unk1D0 = len;
+    unk1D0 = len;
 }
 
 void SoultreeCollisionObject::func_0019CB00(void)
@@ -285,144 +287,136 @@ void SoultreeCollisionObject::func_0019CCA0(int param_1)
 }
 
 #pragma optimize("a", on)
-void SoultreeCollisionObject::func_0019CCE0(int volatile file)
+void SoultreeCollisionObject::func_0019CCE0(int file)
 {
-    S_19CCE0_Frame L;
-    S_19CCE0_Vec3 &v = *(S_19CCE0_Vec3 *)L.vf;
-    S_19CCE0_Raw16 &s = *(S_19CCE0_Raw16 *)L.A;
-    S_19CCE0_Color &c = *(S_19CCE0_Color *)L.A;
-    volatile float &sqr = *(volatile float *)L.A;
-    float *w4 = (float *)L.B;
+    float vx, vy, vz;
+    int hasColor, nRec, count, x2, y1, x1;
     int i;
     void *mem;
-
-    L.self = this;
     RD_19CCE0(&this->unkF0[0][0], 4);
-    RD_19CCE0(&L.self->unkF0[1][0], 4);
-    RD_19CCE0(&L.self->unkF0[2][0], 4);
-    *(volatile float *)&L.self->unkF0[3][0] = 0.0f;
-    RD_19CCE0(&L.self->unkF0[0][1], 4);
-    RD_19CCE0(&L.self->unkF0[1][1], 4);
-    RD_19CCE0(&L.self->unkF0[2][1], 4);
-    *(volatile float *)&L.self->unkF0[3][1] = 0.0f;
-    RD_19CCE0(&L.self->unkF0[0][2], 4);
-    RD_19CCE0(&L.self->unkF0[1][2], 4);
-    RD_19CCE0(&L.self->unkF0[2][2], 4);
-    *(volatile float *)&L.self->unkF0[3][2] = 0.0f;
-    RD_19CCE0(&L.self->unkF0[0][3], 4);
-    RD_19CCE0(&L.self->unkF0[1][3], 4);
-    RD_19CCE0(&L.self->unkF0[2][3], 4);
-    *(volatile float *)&L.self->unkF0[3][3] = 1.0f;
-    RD_19CCE0(&L.x1, 4);
-    RD_19CCE0(&L.x2, 4);
-    L.self->unk1CC = (short)L.x2;
-    RD_19CCE0(&L.count, 4);
-    RD_19CCE0(&L.nRec, 4);
-    L.hasColor = 1;
-    RD_19CCE0(&L.hasColor, 4);
-    L.self->unk1B8 = L.hasColor;
-    if (L.hasColor != 0) {
-        int n = L.self->unk1CC;
+    RD_19CCE0(&this->unkF0[1][0], 4);
+    RD_19CCE0(&this->unkF0[2][0], 4);
+    this->unkF0[3][0] = 0.0f;
+    RD_19CCE0(&this->unkF0[0][1], 4);
+    RD_19CCE0(&this->unkF0[1][1], 4);
+    RD_19CCE0(&this->unkF0[2][1], 4);
+    this->unkF0[3][1] = 0.0f;
+    RD_19CCE0(&this->unkF0[0][2], 4);
+    RD_19CCE0(&this->unkF0[1][2], 4);
+    RD_19CCE0(&this->unkF0[2][2], 4);
+    this->unkF0[3][2] = 0.0f;
+    RD_19CCE0(&this->unkF0[0][3], 4);
+    RD_19CCE0(&this->unkF0[1][3], 4);
+    RD_19CCE0(&this->unkF0[2][3], 4);
+    this->unkF0[3][3] = 1.0f;
+    RD_19CCE0(&x1, 4);
+    RD_19CCE0(&x2, 4);
+    this->unk1CC = (short)x2;
+    RD_19CCE0(&count, 4);
+    RD_19CCE0(&nRec, 4);
+    hasColor = 1;
+    RD_19CCE0(&hasColor, 4);
+    this->unk1B8 = hasColor;
+    if (hasColor != 0) {
+        int n = this->unk1CC;
         mem = func_001E8A44(n * 6);
         if (mem != 0) {
             func_00011FF0(mem, 6, n, func_0019B6F0);
         } else {
             mem = 0;
         }
-        L.self->unk1B0p = mem;
-        for (i = 0; i < L.self->unk1CC; i++) {
+        this->unk1B0p = mem;
+        for (i = 0; i < this->unk1CC; i++) {
+            S_19CCE0_Raw16 s;
             s.f4 = 0;
             s.f2 = 0;
             s.f0 = 0;
             RD_19CCE0(&s.f0, 2);
             RD_19CCE0(&s.f2, 2);
             RD_19CCE0(&s.f4, 2);
-            ((S_19CCE0_Raw16 *)L.self->unk1B0p)[i] = s;
+            ((S_19CCE0_Raw16 *)this->unk1B0p)[i] = s;
         }
     } else {
-        int n = L.self->unk1CC;
+        int n = this->unk1CC;
         mem = func_001E8A44(n * 12);
         if (mem != 0) {
             func_00011FF0(mem, 12, n, D_00021290);
         } else {
             mem = 0;
         }
-        L.self->unk1B0p = mem;
-        for (i = 0; i < L.self->unk1CC; i++) {
-            RD_19CCE0(&v.x, 4);
-            RD_19CCE0(&v.y, 4);
-            RD_19CCE0(&v.z, 4);
-            S_19CCE0_Vec3 &t = *new ((void *)L.A) S_19CCE0_Vec3(v);
-            ((S_19CCE0_Vec3 *)L.self->unk1B0p)[i] = t;
+        this->unk1B0p = mem;
+        for (i = 0; i < this->unk1CC; i++) {
+            RD_19CCE0(&vx, 4);
+            RD_19CCE0(&vy, 4);
+            RD_19CCE0(&vz, 4);
+            S_19CCE0_Vec3 t(vx, vy, vz);
+            ((S_19CCE0_Vec3 *)this->unk1B0p)[i] = t;
         }
     }
-    RD_19CCE0(&L.y1, 4);
-    if (L.y1 != 0) {
-        if (L.hasColor != 0) {
-            L.self->unk1B4p = func_001E8A44(L.self->unk1CC * 6);
-            for (i = 0; i < L.self->unk1CC; i++) {
+    RD_19CCE0(&y1, 4);
+    if (y1 != 0) {
+        if (hasColor != 0) {
+            this->unk1B4p = func_001E8A44(this->unk1CC * 6);
+            for (i = 0; i < this->unk1CC; i++) {
+                S_19CCE0_Raw16 s;
                 RD_19CCE0(&s.f0, 2);
                 RD_19CCE0(&s.f2, 2);
                 RD_19CCE0(&s.f4, 2);
-                ((S_19CCE0_Raw16 *)L.self->unk1B4p)[i] = s;
+                ((S_19CCE0_Raw16 *)this->unk1B4p)[i] = s;
             }
         } else {
-            L.self->unk1B4p = new S_19CCE0_V3z[L.self->unk1CC];
-            for (i = 0; i < L.self->unk1CC; i++) {
-                RD_19CCE0(&v.x, 4);
-                RD_19CCE0(&v.y, 4);
-                RD_19CCE0(&v.z, 4);
-                S_19CCE0_Vec3 &t = *new ((void *)L.A) S_19CCE0_Vec3(v);
-                ((S_19CCE0_Vec3 *)L.self->unk1B4p)[i] = t;
+            this->unk1B4p = new S_19CCE0_V3z[this->unk1CC];
+            for (i = 0; i < this->unk1CC; i++) {
+                RD_19CCE0(&vx, 4);
+                RD_19CCE0(&vy, 4);
+                RD_19CCE0(&vz, 4);
+                S_19CCE0_Vec3 t(vx, vy, vz);
+                ((S_19CCE0_Vec3 *)this->unk1B4p)[i] = t;
             }
         }
     } else {
-        L.self->unk1B4p = 0;
+        this->unk1B4p = 0;
     }
-    L.self->unk1C4 = (int)new S_19CCE0_Elem[L.count];
-    for (i = 0; i < L.count; i++) {
-        S_19CCE0_Elem *e = &((S_19CCE0_Elem *)L.self->unk1C4)[i];
+    this->unk1C4 = (int)new S_19CCE0_Elem[count];
+    for (i = 0; i < count; i++) {
+        S_19CCE0_Elem *e = &((S_19CCE0_Elem *)this->unk1C4)[i];
         float fx, fy, fz;
         RD_19CCE0(&e->f0, 4);
-        RD_19CCE0(&v.x, 4);
-        RD_19CCE0(&v.y, 4);
-        RD_19CCE0(&v.z, 4);
-        S_19CCE0_Vec3 &ta = *new ((void *)L.ta) S_19CCE0_Vec3(v);
+        RD_19CCE0(&vx, 4);
+        RD_19CCE0(&vy, 4);
+        RD_19CCE0(&vz, 4);
+        S_19CCE0_Vec3 ta(vx, vy, vz);
         *(S_19CCE0_Vec3 *)&e->a = ta;
-        RD_19CCE0(&v.x, 4);
-        RD_19CCE0(&v.y, 4);
-        RD_19CCE0(&v.z, 4);
-        fx = v.x;
-        fy = v.y;
-        fz = v.z;
-        S_19CCE0_Vec3 &tb = *new ((void *)L.B) S_19CCE0_Vec3(v);
+        RD_19CCE0(&vx, 4);
+        RD_19CCE0(&vy, 4);
+        RD_19CCE0(&vz, 4);
+        fx = vx;
+        fy = vy;
+        fz = vz;
+        S_19CCE0_Vec3 tb(vx, vy, vz);
         *(S_19CCE0_Vec3 *)&e->b = tb;
-        L.sqx = fz * fz + fy * fy + fx * fx;
-        sqr = sqrtf(L.sqx);
-        e->len = sqr;
+        e->len = AsmSqrtF(fz * fz + fy * fy + fx * fx);
         RD_19CCE0(&e->f8, 2);
         RD_19CCE0(&e->fA, 2);
     }
-    L.self->unk1CE = (short)L.nRec;
-    L.self->unk1C8 = (int)func_001E8A44(L.nRec * 0x14);
-    for (i = 0; i < L.nRec; i++) {
-        S_19CCE0_Rec *rec = &((S_19CCE0_Rec *)L.self->unk1C8)[i];
+    this->unk1CE = (short)nRec;
+    this->unk1C8 = (int)func_001E8A44(nRec * 0x14);
+    i = 0;
+    while (i < nRec) {
+        S_19CCE0_Rec *rec = &((S_19CCE0_Rec *)this->unk1C8)[i];
         RD_19CCE0(&rec->f8, 4);
-        RD_19CCE0(&v.x, 4);
-        RD_19CCE0(&v.y, 4);
-        RD_19CCE0(&v.z, 4);
-        w4[0] = v.x;
-        w4[2] = v.z;
-        w4[1] = v.y;
-        w4[3] = 1.0f;
-        rec->col = *c.func_0001AF00(w4);
+        RD_19CCE0(&vx, 4);
+        RD_19CCE0(&vy, 4);
+        RD_19CCE0(&vz, 4);
+        S_19CCE0_Color c;
+        rec->col = *c.func_0001AF00(&S_19CCE0_Vec4(vx, vy, vz, 1.0f));
         RD_19CCE0(&rec->f0, 2);
         RD_19CCE0(&rec->f2, 2);
         RD_19CCE0(&rec->f4, 2);
+        ++i;
     }
-    L.self->unk1BC = 0;
+    this->unk1BC = 0;
 }
-#pragma optimize("a", off)
 void *SoultreeCollisionObject::func_0019D650(int flags)
 {
     extern int D_0028B1C4;

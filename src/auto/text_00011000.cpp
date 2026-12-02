@@ -230,17 +230,14 @@ float func_00011000(float x)
 {
     return AsmSqrtF(x);
 }
-float func_00011020(float a, float b)
-{
-    float r = AsmMinF(a, b);
-    return r;
-}
-
+#pragma optimize("a", on)
+float func_00011020(float a,float b) { float values[2]; values[0]=a; values[1]=b; return AsmMinF(values[0],values[1]); }
+#pragma optimize("", on)
 float func_00011040(float a, float b)
 {
     return AsmMaxF(a, b);
 }
-
+#pragma optimize("", on)
 C_00011060* C_00011060::func_00011060(void) {
     unk8 = 0;
     unk4 = 0;
@@ -428,74 +425,123 @@ int C_000115F0::func_000115F0(float *pos, float radius, int start, int dir)
 
 float C_00011730::func_00011730(float *pos, int i)
 {
-    S_115F0_Path *path = D_002B9120->paths[pathIdx];
-    float p[4];
-    C_00017680_Vec b;
-    float e[4];
-    C_00017680_Vec a;
-    float dir[4];
-    float seg[3];
-    float s[4], d[4];
+  S_115F0_Path *path = D_002B9120->paths[pathIdx];
+  float p[4];
+  C_00017680_Vec b;
+  float e[4];
+  C_00017680_Vec a;
+  float dir[4];
+  float s[4];
+  float d[4];
+  float sx;
+  float sy;
+  float sz;
+  a = ((C_00017680_Vec *) path->pts)[i];
+  a.y = pos[1];
+  int next = i + 1;
+  if (next >= path->count) next = 0;
+  b = ((C_00017680_Vec *) path->pts)[next];
+  dir[0] = (sx = b.x - a.x);
+  dir[1] = (sy = D_00275544);
+  dir[3] = 1.0f;
+  dir[2] = (sz = b.z - a.z);
+  func_000111B0(dir, dir);
+  vec3_set(e, pos[0] - a.x, pos[1] - a.y, pos[2] - a.z);
+  func_000111B0(e, e);
+  if ((((e[1] * dir[1]) + (e[0] * dir[0])) + (e[2] * dir[2])) < D_00275544) {
+    float x = pos[0] - a.x;
+    float y = pos[1] - a.y;
+    float z = pos[2] - a.z;
+    return AsmSqrtF(((z * z) + (y * y)) + (x * x));
+  }
+  float da;
+  {
+    float x = pos[0] - a.x;
+    float y = pos[1] - a.y;
+    float z = pos[2] - a.z;
+    da = AsmSqrtF(((z * z) + (y * y)) + (x * x));
+  }
+  float segLen;
+  {
+    double x = sx;
+    double y = sy;
+    double z = sz;
+    segLen = AsmSqrtF(((z * z) + (y * y)) + (x * x));
+  }
+  if (da > segLen) {
+    b.y = a.y;
+    float x = pos[0] - b.x;
+    float y = pos[1] - b.y;
+    float z = pos[2] - b.z;
+    return AsmSqrtF(((z * z) + (y * y)) + (x * x));
+  }
+  s[0] = da * dir[0];
+  {
+    double y = dir[1];
+    s[1] = y * da;
+  }
+  {
+    double z = dir[2];
+    s[2] = z * da;
+  }
+  p[0] = s[0] + a.x;
+  p[1] = s[1] + a.y;
+  p[2] = s[2] + a.z;
+  d[0] = pos[0] - p[0];
+  d[1] = pos[1] - p[1];
+  d[2] = pos[2] - p[2];
+  float x = d[0];
+  float y = d[1];
+  float z = d[2];
+  return AsmSqrtF(((z * z) + (y * y)) + (x * x));
+}
 
-    a = ((C_00017680_Vec *)path->pts)[i];
-    a.y = pos[1];
-    int next = i + 1;
-    if (next >= path->count) {
-        next = 0;
+int C_000119D0::func_000119D0(C_00017680_Vec *pos)
+{
+    S_115F0_Path *path = D_002B9120->paths[pathIdx];
+    int best = f3B0;
+    float bestDist = 100000.0f;
+    float d;
+    int i;
+    for (i = f3B0; i < path->count; i++) {
+        d = dist_119D0((float *)pos, path->pts + i * 4);
+        if (d < bestDist || best == -1) {
+            best = i;
+            bestDist = d;
+        } else {
+            break;
+        }
     }
-    b = ((C_00017680_Vec *)path->pts)[next];
-    dir[0] = seg[0] = b.x - a.x;
-    dir[1] = seg[1] = D_00275544;
-    dir[3] = 1.0f;
-    dir[2] = seg[2] = b.z - a.z;
-    func_000111B0(dir, dir);
-    float ez = pos[2] - a.z;
-    float ey = pos[1] - a.y;
-    float ex = pos[0] - a.x;
-    e[3] = 1.0f;
-    e[0] = ex;
-    e[1] = ey;
-    e[2] = ez;
-    func_000111B0(e, e);
-    if (e[1] * dir[1] + e[0] * dir[0] + e[2] * dir[2] < D_00275544) {
-        float x = pos[0] - a.x, y = pos[1] - a.y, z = pos[2] - a.z;
-        return AsmSqrtF(z*z+y*y+x*x);
+    if (f3B0 == path->count - 1) {
+        d = dist_119D0((float *)pos, path->pts);
+        if (d < bestDist || best == -1) {
+            best = 0;
+            bestDist = d;
+        }
     }
-    float da;
-    {
-        float x = pos[0] - a.x, y = pos[1] - a.y, z = pos[2] - a.z;
-        da = AsmSqrtF(z*z+y*y+x*x);
+    if (f3B0 == 0) {
+        d = dist_119D0((float *)pos, path->pts + (path->count - 1) * 4);
+        if (d < bestDist || best == -1) {
+            best = path->count - 1;
+        }
+    } else {
+        for (i = f3B0 - 1; i >= 0; i--) {
+            d = dist_119D0((float *)pos, path->pts + i * 4);
+            if (d < bestDist || best == -1) {
+                best = i;
+                bestDist = d;
+            } else {
+                break;
+            }
+        }
     }
-    float segLen;
-    {
-        float x = seg[0], y = seg[1], z = seg[2];
-        segLen = AsmSqrtF(z*z+y*y+x*x);
-    }
-    if (da > segLen) {
-        b.y = a.y;
-        float x = pos[0] - b.x, y = pos[1] - b.y, z = pos[2] - b.z;
-        return AsmSqrtF(z*z+y*y+x*x);
-    }
-    s[0] = da * dir[0];
-    s[1] = dir[1] * da;
-    s[2] = dir[2] * da;
-    p[0] = s[0] + a.x;
-    p[1] = s[1] + a.y;
-    p[2] = s[2] + a.z;
-    d[0] = pos[0] - p[0];
-    d[1] = pos[1] - p[1];
-    d[2] = pos[2] - p[2];
-    float x = d[0], y = d[1], z = d[2];
-    return AsmSqrtF(z*z+y*y+x*x);
+    return best;
 }
 
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
-void C_00011BE0::func_00011BE0(int * volatile index, float * volatile distance) {
-    C_00011BE0 *volatile self;
-    volatile float t[2];
+void C_00011BE0::func_00011BE0(int *index, float *distance) {
     *index = -1;
-    self = this;
     *distance = 1000000.0f;
     S_11BE0_List **list;
     for (int i = 0; list = &D_002B9120->list, i < (*list)->count; ++i) {
@@ -503,13 +549,12 @@ void C_00011BE0::func_00011BE0(int * volatile index, float * volatile distance) 
         int active = (*list)->actors[i]->state->fBC;
         if (active) v = *(*(S_11BE0_List * volatile *)list)->actors[i]->mid->f4->func_00199B00(&temp, 0);
         else v = (*list)->actors[i]->pos;
-        C_00011BE0 *p = self;
-        float x = p->pos.x-v.x, y = p->pos.y-v.y, z = p->pos.z-v.z;
-        t[1] = z*z+y*y+x*x;
-        t[0] = sqrtf(t[1]);
-        int *ix = index;
-        float *dp;
-        if (*ix == -1 || (dp = distance, _ReadWriteBarrier(), *dp > t[0])) { *distance = (*ix = (unsigned short)i, t[0]); }
+        float x = pos.x-v.x, y = pos.y-v.y, z = pos.z-v.z;
+        float d = AsmSqrtF(z*z+y*y+x*x);
+        if (*index == -1 || d < *distance) {
+            *index = i;
+            *distance = d;
+        }
     }
 }
 int C_00011D30::func_00011D30(void)
@@ -534,6 +579,7 @@ int C_00011D30::func_00011D30(void)
     return 1;
 }
 
+#pragma intrinsic(_ReadWriteBarrier)
 C_00017680_Vec C_00011E30::func_00011E30(void)
 {
  C_00017680_Vec pos, tmp, a, ret;
@@ -548,13 +594,12 @@ C_00017680_Vec C_00011E30::func_00011E30(void)
  if(actor->state->fBC) a=*D_002B9120->list->actors[L.idx]->mid->f4->func_00199B00(&tmp,0);
  else a=actor->pos;
  int c=((C_000115F0*)this)->func_000115F0((float*)&a,33.0f,f3B8,1);
+ float *points=D_002B9120->paths[f3B4]->pts;
  L.cur=c;
- ret=((C_00017680_Vec*)D_002B9120->paths[f3B4]->pts)[c];
+ ret=*(C_00017680_Vec *)(points+c*4);
+ _ReadWriteBarrier();
  }
- f3C->f4->func_00199600(ret);
- f3B0=L.cur;
- }
- else ret=pos;
+ f3C->f4->func_00199600(ret); f3B0=L.cur;
+ } else ret=pos;
  return ret;
 }
-

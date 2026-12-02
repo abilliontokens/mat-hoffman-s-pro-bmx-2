@@ -40,6 +40,31 @@ struct C_00097050_Arg {
 struct C_00097050_Item {
     void func_00096020(C_00097050_Arg *a);
 };
+/* The item records walked by func_00097050's last loop: arrays of ten 0x78-byte names. */
+struct C_00097050_Rec {
+    int type;
+    char pad4[0x2550];
+    int count;
+    char pad2558[0x2ff8 - 0x2558];
+    char s2FF8[10][0x78];
+    char s34A8[10][0x78];
+    char pad3958[0x50c8 - 0x3958];
+    char s50C8[10][0x78];
+    char s5578[10][0x78];
+    char s5A28[10][0x78];
+    char s5ED8[10][0x78];
+    char pad6388[0x63d8 - 0x6388];
+    C_00097050_Obj *o63D8[10];
+    C_00097050_Obj *o6400[10];
+    char *Get2FF8(int k) { return s2FF8[k]; }
+    char *Get34A8(int k) { return s34A8[k]; }
+    char *Get50C8(int k) { return s50C8[k]; }
+    char *Get5578(int k) { return s5578[k]; }
+    char *Get5A28(int k) { return s5A28[k]; }
+    char *Get5ED8(int k) { return s5ED8[k]; }
+    C_00097050_Obj *Get63D8(int k) { return o63D8[k]; }
+    C_00097050_Obj *Get6400(int k) { return o6400[k]; }
+};
 struct C_00097050 {
     void func_00097050(C_00097050_Arg *a);
 };
@@ -134,6 +159,14 @@ static __forceinline void str_copy_v(char *dst, const char *src, int max)
     dst[n] = 0;
 }
 
+#include "asm_helpers.h"
+static __forceinline void str_copy_n(char *dst, const char *src, int size)
+{
+    int n = AsmMinI(size - 1, strlen(src));
+    func_001E8920(dst, src, n);
+    dst[n] = 0;
+}
+
 inline void str_copy(char *dst, const char *src, int size)
 {
     int n = min_ref((int)strlen(src), size - 1);
@@ -162,12 +195,14 @@ struct C_00097770_Entry {
     int f0;
     int f4;
     C_00097770_Obj *f8;
+    C_00097770_Obj *GetObj() { return f8; }
 };
 
 struct C_00097770_List {
     char pad0[0x24];
     int count;
     C_00097770_Entry **items;
+    C_00097770_Entry *&At(int i) { return items[i]; }
 };
 
 struct C_00097770_3A8 { C_00097770_List *f0; };
@@ -281,11 +316,11 @@ void C_00097050::func_00097050(C_00097050_Arg *a)
     char buf[0x104];
     char b2[0x104];
     char b3[0x104];
-  #define LIST(o) (*(char **)(*(char **)((char *)a + 0x64) + (o)))
-  #define MGR (*(C_00097050_Mgr **)(*(char **)((char *)a + 0x64) + 0x484))
-  #define N(m) ((char (*)[0x78])(self + 0x290 + (m)))
-  #define R ((float *)(self + 0x4104 + i * 0x10))
-  #define Q ((int *)(self + 0x40d0 + i * 4))
+#define LIST(o) (*(char **)(*(char **)((char *)a + 0x64) + (o)))
+#define MGR (*(C_00097050_Mgr **)(*(char **)((char *)a + 0x64) + 0x484))
+#define N(m) ((char (*)[0x78])(self + 0x290 + (m)))
+#define R ((float *)(self + 0x4104 + i * 0x10))
+#define Q ((int *)(self + 0x40d0 + i * 4))
     for (int i = 0; i < *(int *)(self + 0x1cc); i++) {
         int j;
         for (j = 0; j < *(int *)(LIST(0x3ac) + 0x24); j++) {
@@ -333,13 +368,18 @@ void C_00097050::func_00097050(C_00097050_Arg *a)
         (*(C_00097050_Item ***)(self + 0x1c8))[n]->func_00096020(a);
     if (*(int *)(self + 0x1b0) == 0)
         return;
-  #define ITEM ((*(char ***)(self + 0x1c8))[m])
-  #define S(it, o) (((char (*)[0x78])((it) + (o)))[k])
+#define ITEM ((*(char ***)(self + 0x1c8))[m])
+#define S(it, o) ((it) + off + (o))
     for (int m = 0; m < *(int *)(self + 0x1b8); m++) {
         if (*(int *)ITEM != 1)
             continue;
-        int k;
-        for (k = 0; k < *(int *)(ITEM + 0x2554); k++) {
+        int count=*(int *)(ITEM+0x2554);
+        int k=0;
+        if (k<count) {
+        int po;
+        int off=0;
+        po=0x6400;
+        for (; k < *(int *)(ITEM + 0x2554); k++,po+=4,off+=0x78) {
             int done;
             int j;
             strcpy(buf, S(ITEM, 0x2ff8));
@@ -367,20 +407,21 @@ void C_00097050::func_00097050(C_00097050_Arg *a)
             strcpy(b2, S(ITEM, 0x5578));
             strcpy(b3, S(ITEM, 0x50c8));
             if (b3[0] && b2[0])
-                ((C_00097050_Obj **)(ITEM + 0x63d8))[k]->func_001B65D0();
+                (*(C_00097050_Obj **)(ITEM+po-0x28))->func_001B65D0();
             strcpy(b2, S(ITEM, 0x5ed8));
             strcpy(b3, S(ITEM, 0x5a28));
             if (b2[0] && b3[0])
-                ((C_00097050_Obj **)(ITEM + 0x6400))[k]->func_001B65D0();
+                (*(C_00097050_Obj **)(ITEM+po))->func_001B65D0();
+        }
         }
     }
-  #undef S
-  #undef ITEM
-  #undef N
-  #undef R
-  #undef Q
-  #undef LIST
-  #undef MGR
+#undef S
+#undef ITEM
+#undef R
+#undef Q
+#undef N
+#undef LIST
+#undef MGR
 }
 
 undefined4 C_000976A0::func_000976A0(void)
@@ -453,51 +494,50 @@ void __stdcall func_00097770(const char *name)
     C_00097770_List *list = D_002A8490->f2A4->f64->f3A8->f0;
     int i;
     for (i = 0; i < list->count; i++) {
-        C_00097770_Entry *volatile e = list->items[i];
-        if (e->f4 == 2) {
-            C_00097770_Obj *obj = e->f8;
+        if (list->items[i]->f4 == 2) {
             char buf[0x104];
-            char *src = obj->f14C->name;
-            int len = (int)strlen(src);
-            int lim = 0x103;
+            C_00097770_Obj *obj = list->items[i]->f8;
+            const char *src = obj->f14C->name;
+            int len = strlen(obj->f14C->name);
+            int lim = sizeof(buf) - 1;
             int n = AsmMinI(lim, len);
             func_001E8920(buf, src, n);
             buf[n] = 0;
             char *ext = func_001E8AC0(buf, '.');
-            if (ext != 0) { memset(ext, 0, strlen(ext)); }
-            if (func_001EA426(name, buf) == 0) { obj->v4(); }
+            if (ext != 0) {
+                memset(ext, 0, strlen(ext));
+            }
+            if (func_001EA426(name, buf) == 0) {
+                obj->v4();
+            }
         }
     }
 }
 
 void __stdcall func_00097890(const char *name)
 {
-    C_00097770_List *list;
-    C_00097770_Entry *e;
-    C_00097770_Entry *e2;
-    C_00097770_Obj *obj;
-    int len, lim;
-    int res, n, i;
-    char buf[0x104];
-
-    if (!D_002A8490->f2A4 || !D_002A8490->f2A4->f64) return;
-    list = D_002A8490->f2A4->f64->f3A8->f0;
+    C_00097770_2A4 *a = D_002A8490->f2A4;
+    if (a == 0 || a->f64 == 0)
+        return;
+    C_00097770_List *list = a->f64->f3A8->f0;
+    int i;
     for (i = 0; i < list->count; i++) {
-        e = list->items[i];
-        e2 = e;
-        if (e2->f4 == 2) {
-            obj = e->f8;
-            const char *src = (*(C_00097770_Named **)((char *)obj + 0x14c))->name;
-            const char *src2 = src;
-            len = strlen(src);
-            lim = 0x103;
-            res = AsmMinI(lim, len);
-            n = res;
-            func_001E8920(buf, src2, n);
+        if (list->items[i]->f4 == 2) {
+            char buf[0x104];
+            C_00097770_Obj *obj = list->items[i]->f8;
+            const char *src = obj->f14C->name;
+            int len = strlen(obj->f14C->name);
+            int lim = sizeof(buf) - 1;
+            int n = AsmMinI(lim, len);
+            func_001E8920(buf, src, n);
             buf[n] = 0;
             char *ext = func_001E8AC0(buf, '.');
-            if (ext) memset(ext, 0, strlen(ext));
-            if (func_001EA426(name, buf) == 0) obj->v6();
+            if (ext != 0) {
+                memset(ext, 0, strlen(ext));
+            }
+            if (func_001EA426(name, buf) == 0) {
+                obj->v6();
+            }
         }
     }
 }

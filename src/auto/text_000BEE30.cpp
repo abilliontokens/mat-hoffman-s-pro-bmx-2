@@ -176,6 +176,7 @@ C_BEE30 *C_BEE30::func_000BEE30(void)
     void *mem;
     int ids[3];
     int v0, v1, v2;
+    int i;
     ids[0] = (int)&D_00278678;
     ids[1] = (int)&D_00278690;
     ids[2] = (int)&D_002786A0;
@@ -242,26 +243,23 @@ C_BEE30 *C_BEE30::func_000BEE30(void)
         e->f4E |= 6;
     }
     }
-    {
-        ElemB_BEE **pp = a38;
-        for (v0 = 6; v0 != 0; v0--) {
-            mem = func_001E8A44(0x60);
-            *pp = mem ? ((ElemB_BEE *)mem)->func_001D5E90() : 0;
-            (*pp)->func_001D5FA0((void *)v1, &D_00278690, 0x1e, 0);
-            (*pp)->SetXY4E(530.0f, 393.0f);
-            { ElemB_BEE *e = *pp;
-              unsigned int c = e->f48;
-    if (c != 0xffcccccc) {
-                e->f4E |= 8;
-                e->f48 = (c & 0xffcccccc) | 0x00cccccc;
-            } }
-            { ElemB_BEE *e = *pp;
-            if (e->f44 != D_0028F5DC) {
-                e->f44 = D_0028F5DC;
-                e->f4E |= 6;
-            } }
-            pp++;
+    for (i = 6; i != 0; --i) {
+        mem = func_001E8A44(0x60);
+        a38[6-i] = mem ? ((ElemB_BEE *)mem)->func_001D5E90() : 0;
+        a38[6-i]->func_001D5FA0((void *)v1, &D_00278690, 0x1e, 0);
+        a38[6-i]->SetXY4E(530.0f, 393.0f);
+        { ElemB_BEE *e = a38[6-i];
+    if (e->f48 != 0xffcccccc) {
+            e->f4E |= 8;
+            e->f48 = (e->f48 & 0xffcccccc) | 0x00cccccc;
         }
+        }
+        { ElemB_BEE *e = a38[6-i];
+        if (e->f44 != D_0028F5DC) {
+            e->f44 = D_0028F5DC;
+            e->f4E |= 6;
+        }
+    }
     }
     func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5348, D_002A5FA8);
     mem = func_001E8A44(0x64);
@@ -371,12 +369,14 @@ return this;
 
 void C_000BF860::func_000BF860(int idx, int x, int y, int w)
 {
+    int right = w + 0x27;
     S_000BF860_elem *e = a50[idx];
     e->SetXY58((float)x, (float)y);
     e = a68[idx];
     e->SetXY58((float)x, (float)y);
     e = a38[idx];
-    e->SetXY4E((float)(w + 0x27 + x), (float)(y + 5));
+    right += x;
+    e->SetXY4E((float)right, (float)(y + 5));
 }
 
 void BmxUIPageGlobal::func_000BF930(void)

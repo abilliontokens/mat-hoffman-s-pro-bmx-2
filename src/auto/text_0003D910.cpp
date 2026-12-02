@@ -82,7 +82,16 @@ struct RetD {
 };
 struct A530D { void func_0015A250(int a); void func_0015A180(int a); };
 struct Obj64D { char pad0[0x530]; A530D *f530; void func_000A3B60(F4ObjD *a); };
-struct ArrObjD { void func_000377F0(int a); };
+struct ArrD {
+    int count;
+    int *items;
+    int grow;
+    int cap;
+    int flags;
+    void func_000377F0(int i);
+    __forceinline int Get(int i) { return (count > 0 && items != 0 && i < count) ? items[i] : 0; }
+    __forceinline void RemoveAt(int i) { if (count > 0 && items != 0 && i < count) { items[i] = items[count - 1]; count--; } }
+};
 struct GObjD {
     virtual void g0(); virtual void g1(); virtual void g2(); virtual void g3();
     virtual void g4(); virtual void g5(); virtual void g6();
@@ -126,17 +135,12 @@ struct C_0003D910 {
     char pad574[0x24];
     MgrD *f598;
     MgrD *f59C;
-    int f5A0;
-    int *f5A4;
-    char pad5A8[0xc];
-    int f5B4;
-    int *f5B8;
+    ArrD a5A0;
+    ArrD a5B4;
     void func_0003D910(int a0);
     RetD *func_00038A10(NodeD *a, int *b);
     void func_000399A0(int a);
     void func_000392B0();
-    __forceinline int Get_0003D910(int i) { if (f5B4 <= 0 || f5B8 == 0 || i >= f5B4) return 0; return f5B8[i]; }
-    __forceinline int Find_0003D910(NodeD *p) { int result=-1; for(int i=f5B4-1;i>=0;--i) { if (p==(NodeD *)Get_0003D910(i)) { result=i; break; } } return result; }
 };
 
 #pragma optimize("y", on)
@@ -167,7 +171,7 @@ void C_0003D910::func_0003D910(int a0)
                 f568->func_00133EF0((V4 *)(L + 4));
             }
             f564->f8->func_001824E0((V4 *)L, 1.0f, 1.0f, 1.0f);
-            goto apply;
+            func_000392B0();
         } else if (st == 2) {
             RetD *r = func_00038A10(f564->f4->fEC, 0);
             if (r != 0) {
@@ -183,7 +187,6 @@ void C_0003D910::func_0003D910(int a0)
             *(int *)&f44->f5C->f4 = 1;
             f4A0 = 0;
             func_000399A0(0);
-            goto restored;
         } else if (st >= 3) {
             f564->f8->func_00199600(v4EC);
             f564->f8->func_00198F50(&v4FC, &v50C, 0, 1, 0);
@@ -202,12 +205,9 @@ void C_0003D910::func_0003D910(int a0)
             }
             if (f564->a == 4 || f564->a == 5) {
                 f570->func_00133EF0((V4 *)(L + 4));
-
             }
-        apply:
             func_000392B0();
         }
-        restored:
         int i;
         if (f564->f14 > 0) {
             for (i = 0; i < f564->f14; i++) {
@@ -215,10 +215,10 @@ void C_0003D910::func_0003D910(int a0)
             }
         }
         f48C = -1;
-        f570 = 0;
-        f56C = 0;
-        f568 = 0;
         f564 = 0;
+        f568 = 0;
+        f56C = 0;
+        f570 = 0;
         return;
     }
     if ((f2D0 != 0 && f2DC == 0) || (f2D8 != 0 && f2E0 == 0)) {
@@ -236,7 +236,6 @@ void C_0003D910::func_0003D910(int a0)
         }
         func_001E891B(f564);
         f564 = 0;
-        goto clear;
     } else {
         v51C = *(V4 *)&D_002A14D4;
         if (f564->a == 0) {
@@ -253,7 +252,7 @@ void C_0003D910::func_0003D910(int a0)
             f564->f8 = 0;
         } else if (f564->a == 1) {
             if (f48C != -1) {
-                ((ArrObjD *)((char *)this + 0x5a0))->func_000377F0(f48C);
+                a5A0.func_000377F0(f48C);
                 f48C = -1;
             }
             f564->f8->func_00198E60();
@@ -264,23 +263,23 @@ void C_0003D910::func_0003D910(int a0)
             f564->f10->nv2();
             f564->f10 = 0;
         } else if (f564->a == 2) {
-            int key[2];
+            int key;
             if (f48C != -1) {
-                ((ArrObjD *)((char *)this + 0x5a0))->func_000377F0(f48C);
+                a5A0.func_000377F0(f48C);
                 f48C = -1;
             }
-            RetD *r = func_00038A10(f564->f4->fE8, key);
+            RetD *r = func_00038A10(f564->f4->fE8, &key);
             r->f8->func_00198E60();
             r->f8->func_00157810();
             r->f8->nv2();
             func_001E891B(r);
-            ((ArrObjD *)((char *)this + 0x5a0))->func_000377F0(key[0]);
-            RetD *r2 = func_00038A10(f564->f4->fEC, key);
+            a5A0.func_000377F0(key);
+            RetD *r2 = func_00038A10(f564->f4->fEC, &key);
             r2->f8->func_00198E60();
             r2->f8->func_00157810();
             r2->f8->nv2();
             func_001E891B(r2);
-            ((ArrObjD *)((char *)this + 0x5a0))->func_000377F0(key[0]);
+            a5A0.func_000377F0(key);
             f64->func_000A3B60(f564->f4);
             (*(NodeD **)((char *)f564->f4->fE8 + 0x2e4))->func_001332A0();
             (*(NodeD **)((char *)f564->f4->fEC + 0x2e4))->func_001332A0();
@@ -311,52 +310,53 @@ void C_0003D910::func_0003D910(int a0)
         }
         func_001E891B(f564);
         f564 = 0;
-    }
-    if (f48C != -1) {
-        int idx568 = Find_0003D910(f568);
-        int idx56C=-1;
-        if(f56C) for(int search1=f5B4-1; search1>=0;--search1) { if(f56C==(NodeD *)Get_0003D910(search1)) {idx56C=search1;break;} }
-        int idx570=-1;
-        if(f570) for(int search2=f5B4-1; search2>=0;--search2) { if(f570==(NodeD *)Get_0003D910(search2)) {idx570=search2;break;} }
-        if (f5A0 > 0 && f5A4 != 0 && f48C < f5A0) {
-            f5A4[f48C] = f5A4[f5A0 - 1];
-            f5A0 = f5A0 - 1;
+        if (f48C != -1) {
+            int j;
+            int idx568 = -1;
+            for (j = a5B4.count - 1; j >= 0; j--) {
+                if ((int)f568 == a5B4.Get(j)) { idx568 = j; break; }
+            }
+            int idx56C = -1;
+            if (f56C) {
+                for (j = a5B4.count - 1; j >= 0; j--) {
+                    if ((int)f56C == a5B4.Get(j)) { idx56C = j; break; }
+                }
+            }
+            int idx570 = -1;
+            if (f570) {
+                for (j = a5B4.count - 1; j >= 0; j--) {
+                    if ((int)f570 == a5B4.Get(j)) { idx570 = j; break; }
+                }
+            }
+            a5A0.RemoveAt(f48C);
+            if (idx570 >= 0) a5B4.RemoveAt(idx570);
+            if (idx56C >= 0) a5B4.RemoveAt(idx56C);
+            if (idx568 >= 0) a5B4.RemoveAt(idx568);
         }
-        if (idx570 >= 0 && f5B4 > 0 && f5B8 != 0 && idx570 < f5B4) {
-            f5B8[idx570] = f5B8[f5B4 - 1];
-            f5B4 = f5B4 - 1;
+        if (f568 != 0) {
+            f568->func_001332A0();
+            f568->func_00157810();
+            f568->nv2();
+            f568 = 0;
         }
-        if (idx56C >= 0 && f5B4 > 0 && f5B8 != 0 && idx56C < f5B4) {
-            f5B8[idx56C] = f5B8[f5B4 - 1];
-            f5B4 = f5B4 - 1;
+        if (f56C != 0) {
+            f56C->func_001332A0();
+            f56C->func_00157810();
+            f56C->nv2();
+            f56C = 0;
         }
-        if (idx568 >= 0 && f5B4 > 0 && f5B8 != 0 && idx568 < f5B4) {
-            f5B8[idx568] = f5B8[f5B4 - 1];
-            f5B4 = f5B4 - 1;
+        if (f570 != 0) {
+            f570->func_001332A0();
+            f570->func_00157810();
+            f570->nv2();
+            f570 = 0;
         }
     }
-    if (f568 != 0) {
-        f568->func_001332A0();
-        f568->func_00157810();
-        f568->nv2();
-        f568 = 0;
-    }
-    if (f56C != 0) {
-        f56C->func_001332A0();
-        f56C->func_00157810();
-        f56C->nv2();
-        f56C = 0;
-    }
-    if (f570 != 0) {
-        f570->func_001332A0();
-        f570->func_00157810();
-        f570->nv2();
-        f570 = 0;
-    }
-clear:
-    f564=0;f568=0;f56C=0;f570=0;
+    f564 = 0;
+    f568 = 0;
+    f56C = 0;
+    f570 = 0;
 }
-#pragma optimize("", on)
 int Obj::_func_0003E410()
 {
     V4 a, b, c;
@@ -387,11 +387,15 @@ int Obj::_func_0003E410()
     if (d > f45c)
         d = f45c;
     d += py;
-    if (d >= f45c || h <= 0)
+    if (d >= f45c)
         return 1;
-    for (i = 0; i < h; i++) {
+    i = 0;
+    if (h <= 0)
+        return 1;
+    do {
         int row = (px + i) * f45c;
-        for (j = 0; j < w; j++) {
+        j = 0;
+        if (w > 0) do {
             int col = (px + j) * f45c;
             if (b.x > D_00276E9C || b.x < D_00276E98) {
                 if (grid[(row + d) * f460 + j + pz])
@@ -400,8 +404,8 @@ int Obj::_func_0003E410()
                 if (grid[(col + d) * f460 + i + pz])
                     return 1;
             }
-        }
-    }
+        } while (++j < w);
+    } while (++i < h);
     return 0;
 }
 #pragma optimize("", on)

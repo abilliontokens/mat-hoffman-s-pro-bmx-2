@@ -1,6 +1,5 @@
 /* 14 functions from 0x001C4560 to 0x001C4FB0, found by Ghidra. */
 #include "common.h"
-#include "asm_helpers.h"
 struct C_001C4F70 {
     void func_0017C300(void);
     void func_0017C360(int a1, int a2, int a3, int a4, int a5);
@@ -185,6 +184,19 @@ struct C_00157600 {
 
 extern int D_0028E554;
 
+#include "asm_helpers.h"
+struct FadeQuad_001C4560 {
+    int f0; float x,y; char padC[0x1c]; float w,h;
+    char pad30[8]; unsigned color; float left,right,top,bottom;
+    float sx,sy; char pad54[4]; unsigned char flags;
+    void func_001D5AD0();
+    __forceinline void SetUV(float l,float r,float t,float b) { left=l;right=r;top=t;bottom=b;flags|=4; }
+};
+struct FadeViewport_001C4560 { unsigned x,y,w,h; int extra[2]; };
+struct FadeRenderer_001C4560 {
+    char pad0[0x1e0]; FadeViewport_001C4560 viewport;
+    void func_0012B2B0(FadeViewport_001C4560*, FadeViewport_001C4560*);
+};
 struct S_001C4560_This {
     char pad0[0x24];
     void *f24;
@@ -372,90 +384,43 @@ C_001C4F40::C_001C4F40(void)
 
 int S_001C4560_This::func_001C4560()
 {
-    void __stdcall func_0012B2B0(void *a, void *b);
-    void __stdcall func_001D5AD0(void *fx);
-    S_001C4560_This *volatile self = this;
-    char *mgr;
-    char *fx;
-    int rect[6];
-    int rect2[2];
-    float x;
-    float y;
-    int result;
-    int v;
-
     if (f34 != D_002A8490->f10 && f34 != -1) {
-        ((S_1C4560_Call *)this)->func_00157920();
-        return 0;
+        return ((S_1C4560_Call*)this)->func_00157920();
     }
-    if (f34 == -1) {
-        if (D_002A8490->f274 < D_002A8490->f270 - 1)
-            goto realwork;
+    int alpha;
+    if (f34 != -1 || D_002A8490->f274 >= D_002A8490->f270 - 1) {
+        AsmFloatToIntRound(255.0f - f30*f30*f30*255.0f, &alpha);
+        if (alpha) goto render;
     }
-    x = f30;
-    y = D_00275818 - x * x * x * D_00275818;
-    AsmFloatToIntRound(y, &result);
-    if (result == 0) {
-        ((C_001C4D50_Fx *)self)->v4();
-        return 1;
+    ((S_CrossFadeFx*)this)->v4();
+    return 1;
+render:
+    FadeRenderer_001C4560 *renderer = (FadeRenderer_001C4560*)D_002EFDB8->f4;
+    FadeViewport_001C4560 full, saved;
+    if (f34 == -1 && D_002A8490->f270 > 1) {
+        full = renderer->viewport; full.x=0;full.y=0;full.w=640;full.h=448;
+        renderer->func_0012B2B0(&full,&saved);
     }
-realwork:
-    mgr = D_002EFDB8->f4;
-    if (self->f34 == -1 && D_002A8490->f270 > 1) {
-        *(int *)((char *)rect + 0x00) = *(int *)(mgr + 0x1e0);
-        *(int *)((char *)rect + 0x04) = *(int *)(mgr + 0x1e4);
-        *(int *)((char *)rect + 0x08) = *(int *)(mgr + 0x1e8);
-        *(int *)((char *)rect + 0x0c) = *(int *)(mgr + 0x1ec);
-        *(int *)((char *)rect + 0x10) = *(int *)(mgr + 0x1f0);
-        *(int *)((char *)rect + 0x14) = *(int *)(mgr + 0x1f4);
-        rect[0] = 0;
-        rect[1] = 0;
-        rect[4] = 0x280;
-        rect[5] = 0x1c0;
-        func_0012B2B0(rect, rect2);
+    FadeQuad_001C4560 *q = (FadeQuad_001C4560*)f24;
+    if (q->x != 0.0f || q->y != 0.0f) { q->x=0.0f;q->y=0.0f;q->flags |= 1; }
+    float w = (float)renderer->viewport.w / D_002AB4EC;
+    q=(FadeQuad_001C4560*)f24;
+    if (w != q->w) {q->w=w;q->flags|=1;}
+    float h = (float)renderer->viewport.h / D_002AB4F0;
+    q=(FadeQuad_001C4560*)f24;
+    if (h != q->h) {q->h=h;q->flags|=1;}
+    q=(FadeQuad_001C4560*)f24;
+    q->color = (q->color&0xffffff) | ((short)alpha<<24);q->flags|=2;
+    if (f34 != -1) {
+        q=(FadeQuad_001C4560*)f24;
+        q->SetUV((float)renderer->viewport.x,
+                 (float)(renderer->viewport.x+renderer->viewport.w),
+                 (float)renderer->viewport.y,
+                 (float)(renderer->viewport.y+renderer->viewport.h));
     }
-    fx = (char *)self->f24;
-    if (*(float *)(fx + 0x4) == D_00275544 && *(float *)(fx + 0x8) == D_00275544) {
-        *(int *)(fx + 0x4) = 0;
-        *(int *)(fx + 0x8) = 0;
-        *(unsigned char *)(fx + 0x58) |= 1;
-    }
-    v = *(int *)(mgr + 0x1e8);
-    if (v < 0)
-        y = (float)(v + 0x10000) / D_002AB4EC;
-    else
-        y = (float)v / D_002AB4EC;
-    fx = (char *)self->f24;
-    if (*(float *)(fx + 0x28) != y) {
-        *(float *)(fx + 0x28) = y;
-        *(unsigned char *)(fx + 0x58) |= 1;
-    }
-    v = *(int *)(mgr + 0x1ec);
-    if (v < 0)
-        y = (float)(v + 0x10000) / D_002AB4F0;
-    else
-        y = (float)v / D_002AB4F0;
-    fx = (char *)self->f24;
-    if (*(float *)(fx + 0x2c) != y) {
-        *(float *)(fx + 0x2c) = y;
-        *(unsigned char *)(fx + 0x58) |= 1;
-    }
-    fx = (char *)self->f24;
-    *(int *)(fx + 0x38) = (*(int *)(fx + 0x38) & 0xffffff) | ((int)(*(short *)((char *)rect + 0x08)) << 24);
-    *(unsigned char *)(fx + 0x58) |= 2;
-    if (self->f34 != -1) {
-        *(float *)(fx + 0x3c) = (float)(*(int *)(mgr + 0x1e4) + *(int *)(mgr + 0x1ec));
-        *(float *)(fx + 0x40) = (float)*(int *)(mgr + 0x1e4);
-        *(float *)(fx + 0x44) = (float)(*(int *)(mgr + 0x1e0) + *(int *)(mgr + 0x1e8));
-        *(float *)(fx + 0x48) = (float)*(int *)(mgr + 0x1e0);
-        *(unsigned char *)(fx + 0x58) |= 4;
-    }
-    fx = (char *)self->f24;
-    func_001D5AD0(fx);
-    if (self->f34 == -1 && D_002A8490->f270 > 1)
-        func_0012B2B0(rect, 0);
-    ((S_1C4560_Call *)self)->func_00157960();
-    return 0;
+    ((FadeQuad_001C4560*)f24)->func_001D5AD0();
+    if(f34 == -1 && D_002A8490->f270>1) renderer->func_0012B2B0(&saved,0);
+    return ((S_1C4560_Call*)this)->func_00157960();
 }
 
 void C_001C4A70::func_001C4A70(void)

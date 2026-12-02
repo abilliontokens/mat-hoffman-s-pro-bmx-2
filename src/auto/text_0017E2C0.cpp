@@ -190,15 +190,24 @@ struct V4C_0017E7C0 {
     float x, y, z, w;
     V4C_0017E7C0() { z = 0; y = 0; x = 0; w = 1.0f; }
     V4C_0017E7C0(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    V4C_0017E7C0 operator+(const V4C_0017E7C0 &v) const { return V4C_0017E7C0(v.x+x, v.y+y, v.z+z, 1.0f); }
+    V4C_0017E7C0 operator-(const V4C_0017E7C0 &v) const { return V4C_0017E7C0(x-v.x, y-v.y, z-v.z, 1.0f); }
+    V4C_0017E7C0 operator*(float s) const { return V4C_0017E7C0(s*x, s*y, s*z, 1.0f); }
 };
 
 /* bounds of a RadiusLineCollisionObject: capsule from (fF0..) to (f100..) swept by a radius, as centre + half extents */
 extern float D_002755E8;
 void func_0001C680(V4C_0017E7C0 *out, V4C_0017E7C0 v, float *m);
 
-static __forceinline float Abs_0017E920(float f)
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+static __forceinline float Abs_0017E920(volatile float f)
 {
-    int i = *(int *)&f & 0x7fffffff;
+    _ReadWriteBarrier();
+    int i = *(volatile int *)&f;
+    _ReadWriteBarrier();
+    i &= 0x7fffffff;
+    _ReadWriteBarrier();
     return *(float *)&i;
 }
 
@@ -235,6 +244,8 @@ struct C_0017E6F0 {
     void func_0017E6F0(Vec4_0017E6F0 a, Vec4_0017E6F0 b, float r);
 };
 
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 int QuadTree::func_0017E2C0(float *a, float *b, int *c, int **d, int *e)
 {
     float x0;
@@ -252,14 +263,14 @@ int QuadTree::func_0017E2C0(float *a, float *b, int *c, int **d, int *e)
     z0 = a[2] - b[2] - f30;
     z1 = a[2] + b[2] - f30;
     if (x1 < x0) {
-        t = x0;
-        x0 = x1;
-        x1 = t;
+        t = x1;
+        x1 = x0;
+        x0 = t;
     }
     if (z1 < z0) {
-        t = z0;
-        z0 = z1;
-        z1 = t;
+        t = z1;
+        z1 = z0;
+        z0 = t;
     }
     if (x1 < D_00275544 || x0 > f40 || z1 < D_00275544 || z0 > f44 || (d == 0 && e == 0) || c == 0) {
         return 0;
@@ -284,6 +295,7 @@ int QuadTree::func_0017E2C0(float *a, float *b, int *c, int **d, int *e)
         f890 = f894;
         *d = f890;
         f0E |= 1;
+        _ReadWriteBarrier();
     } else if (e != 0) {
         f89C = *c;
         f890 = e;
@@ -294,17 +306,16 @@ int QuadTree::func_0017E2C0(float *a, float *b, int *c, int **d, int *e)
     x1 *= f54;
     z1 *= f54;
     x0 *= f54;
-    FloatToInt(&i0, x0);
-    FloatToInt(&i1, z0);
-    FloatToInt(&i2, x1);
-    FloatToInt(&i3, z1);
+    AsmFloatToInt(x0, &i0);
+    AsmFloatToInt(z0, &i1);
+    AsmFloatToInt(x1, &i2);
+    AsmFloatToInt(z1, &i3);
     if (f8C != 0) {
         f8C->func_0017E1D0(i0, i1, i2, i3, 0, 0, 0x4000, f50);
     }
     *c = f898;
     return 1;
 }
-
 void func_0017E5B0(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }
@@ -340,23 +351,15 @@ RadiusLineCollisionObject *RadiusLineCollisionObject::func_0017E620(int a0) {
 
 void C_0017E6F0::func_0017E6F0(Vec4_0017E6F0 a, Vec4_0017E6F0 b, float r)
 {
-    C_0017E6F0 * volatile self = this;
     v6C();
-    self->fF0 = a;
-    self->f100 = b;
-    self->f110 = r;
-    self->f114 = self->f110 * self->f110;
-    self->f118 = 1.0f;
-    self->f11C = 1.0f;
-    __m128 *m = (__m128 *)self->mB0;
-    m[0] = _mm_setzero_ps();
-    m[1] = _mm_setzero_ps();
-    m[2] = _mm_setzero_ps();
-    m[3] = _mm_setzero_ps();
-    ((float *)m)[0] = 1.0f;
-    ((float *)m)[5] = 1.0f;
-    ((float *)m)[10] = 1.0f;
-    ((float *)m)[15] = 1.0f;
+    fF0 = a;
+    f100 = b;
+    f110 = r;
+    f114 = f110 * f110;
+    f118 = 1.0f;
+    f11C = 1.0f;
+    float *m = mB0;
+    AsmIdentityMatrix(m);
 }
 
 void RadiusLineCollisionObject::func_0017E8E0(int param_1)
@@ -370,57 +373,50 @@ void RadiusLineCollisionObject::func_0017E8E0(int param_1)
 
 void C_0017E920::func_0017E920(V4C_0017E7C0 *centre, float *extent)
 {
-    V4C_0017E7C0 v[3];
-    V4C_0017E7C0 b;
-    V4C_0017E7C0 a;
-    V4C_0017E7C0 c;
-    float s = f11C;
-    float r;
-    float minx, maxx, miny, maxy, minz, maxz;
-    float ex, ey, ez;
-
-    a.x = s * fF0;
-    a.y = s * fF4;
-    a.z = s * fF8;
-    b.x = s * f100;
-    b.y = s * f104;
-    b.z = s * f108;
-    r = f118 * f110;
-    if (a.x < b.x) {
-        minx = a.x - r;
-        maxx = b.x + r;
-    } else {
-        minx = b.x - r;
-        maxx = a.x + r;
-    }
-    if (a.y < b.y) {
-        miny = a.y - r;
-        maxy = b.y + r;
-    } else {
-        miny = b.y - r;
-        maxy = a.y + r;
-    }
-    if (a.z < b.z) {
-        minz = a.z - r;
-        maxz = b.z + r;
-    } else {
-        minz = b.z - r;
-        maxz = a.z + r;
-    }
-    c = V4C_0017E7C0((maxx + minx) * D_002755E8, (maxy + miny) * D_002755E8, (maxz + minz) * D_002755E8, 1.0f);
-    ex = (maxx - minx) * D_002755E8;
-    ey = (maxy - miny) * D_002755E8;
-    ez = (maxz - minz) * D_002755E8;
-    v[0] = V4C_0017E7C0(ex, 0.0f, 0.0f, 1.0f);
-    v[1] = V4C_0017E7C0(0.0f, ey, 0.0f, 1.0f);
-    v[2] = V4C_0017E7C0(0.0f, 0.0f, ez, 1.0f);
-    Xform_0017E7C0(centre, mB0, &c.x);
-    func_0001C680(&v[0], v[0], mB0);
-    func_0001C680(&v[1], v[1], mB0);
-    func_0001C680(&v[2], v[2], mB0);
-    extent[0] = Abs_0017E920(v[2].x) + Abs_0017E920(v[1].x) + Abs_0017E920(v[0].x);
-    extent[1] = Abs_0017E920(v[2].y) + Abs_0017E920(v[1].y) + Abs_0017E920(v[0].y);
-    extent[2] = Abs_0017E920(v[2].z) + Abs_0017E920(v[1].z) + Abs_0017E920(v[0].z);
+  V4C_0017E7C0 v[3];
+  V4C_0017E7C0 c;
+  V4C_0017E7C0 *new_var;
+  V4C_0017E7C0 a = (*((V4C_0017E7C0 *) (&fF0))) * f11C;
+  V4C_0017E7C0 b = (*((V4C_0017E7C0 *) (&f100))) * f11C;
+  V4C_0017E7C0 lo;
+  V4C_0017E7C0 hi;
+  float r;
+  r = f118 * f110;
+  if (a.x < b.x) { lo.x = a.x - r; hi.x = b.x + r; }
+  else { lo.x = b.x - r; hi.x = a.x + r; }
+  if (a.y < b.y) { lo.y = a.y - r; hi.y = b.y + r; }
+  else { lo.y = b.y - r; hi.y = a.y + r; }
+  if (a.z < b.z) { lo.z = a.z - r; hi.z = b.z + r; }
+  else { lo.z = b.z - r; hi.z = a.z + r; }
+  c = (hi + lo) * 0.5f;
+  V4C_0017E7C0 e = (hi - lo) * 0.5f;
+  v[0] = V4C_0017E7C0(e.x, 0.0f, 0.0f, 1.0f);
+  v[1] = V4C_0017E7C0(0.0f, e.y, 0.0f, 1.0f);
+  v[2] = V4C_0017E7C0(0.0f, 0.0f, e.z, 1.0f);
+  V4C_0017E7C0 first = v[0];
+  Xform_0017E7C0(centre, mB0, &c.x);
+  new_var = &v[1];
+  func_0001C680(&v[0], first, mB0);
+  func_0001C680(new_var, v[1], mB0);
+  func_0001C680(&v[2], v[2], mB0);
+  {
+    float a0 = AsmAbsF(v[0].x);
+    float a1 = AsmAbsF(v[1].x);
+    float a2 = AsmAbsF(v[2].x);
+    extent[0] = a2 + a1 + a0;
+  }
+  {
+    float a0 = AsmAbsF(v[0].y);
+    float a1 = AsmAbsF(v[1].y);
+    float a2 = AsmAbsF(v[2].y);
+    extent[1] = a2 + a1 + a0;
+  }
+  {
+    float a0 = AsmAbsF(v[0].z);
+    float a1 = AsmAbsF(v[1].z);
+    float a2 = AsmAbsF(v[2].z);
+    extent[2] = a2 + a1 + a0;
+  }
 }
 
 void *C_0017EE30::func_0017EE30(unsigned int flags) {

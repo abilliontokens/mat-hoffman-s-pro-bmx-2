@@ -9,13 +9,6 @@ struct V4_000273F0 {
     float z;
     float w;
     V4_000273F0() { x = y = z = 0.0f; w = 1.0f; }
-          __forceinline V4_000273F0 &operator=(const V4_000273F0 &v) {
-          ((int *)this)[0] = ((const int *)&v)[0];
-          ((int *)this)[1] = ((const int *)&v)[1];
-          ((int *)this)[2] = ((const int *)&v)[2];
-          ((int *)this)[3] = ((const int *)&v)[3];
-          return *this;
-      }
 };
 
 struct C_000273F0_Node {
@@ -86,21 +79,11 @@ extern char D_00276690[];
 extern V4_000273F0 D_002A10F0;
 extern float D_002A10F4, D_002A10F8, D_002A10FC;
 extern V4_000273F0 D_002A1110;
-extern float D_002A1114, D_002A1118, D_002A111C;
-void func_00026340(V4_000273F0 *out, V4_000273F0 *in);
-
-#pragma pack(push, 4)
-struct CrossPacked_000273F0 { __m128 v; };
-#pragma pack(pop)
-static __forceinline void Cross_000273F0(V4_000273F0 * volatile out, V4_000273F0 * volatile a, V4_000273F0 * volatile b)
+static inline void func_00026340(V4_000273F0 *out, V4_000273F0 *in)
 {
- CrossPacked_000273F0 x,y,sx,sy;
- x.v=_mm_loadu_ps(&a->x);y.v=_mm_loadu_ps(&b->x);
- sx.v=_mm_shuffle_ps(x.v,x.v,0xc9);sy.v=_mm_shuffle_ps(y.v,y.v,0xc9);
- y.v=_mm_mul_ps(y.v,sx.v);x.v=_mm_mul_ps(x.v,sy.v);
- x.v=_mm_sub_ps(x.v,y.v);x.v=_mm_shuffle_ps(x.v,x.v,0xc9);
- _mm_storeu_ps(&out->x,x.v);
+    AsmVec3Normalize(&out->x, &in->x);
 }
+
 struct PV4_26 { float x, y, z, w; };
 struct ObjE0_26 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -379,11 +362,11 @@ C_00026B60 *C_00026B60::func_00026B60(char *name, V4_000273F0 a1, V4_000273F0 a2
 int C_000273F0::func_000273F0(V4_000273F0 *a1,V4_000273F0 *a2,V4_000273F0 *a3)
 {
  V4_000273F0 dir,up,pos,ground,node;
- ((volatile C_000273F0 *)this)->f230->func_00198330(D_00276690)->func_00197E70(&node);
+ this->f230->func_00198330(D_00276690)->func_00197E70(&node);
  if(a1) {pos=*a1; this->f2C=pos;} else pos=this->f2C;
  ground=pos;
  if(a2) {func_00026340(&dir,a2); this->f3C=dir;} else func_00026340(&dir,&this->f3C);
- if(a3) up=*a3; else if(this->f22C) this->f22C->func_000BA430(&ground,&up,0,0); else {ground=D_002A10F0; up=D_002A1110;}
+ if(a3) up=*a3; else { C_000273F0_Link *link=this->f22C; if(link) link->func_000BA430(&ground,&up,0,0); else {ground=D_002A10F0; up=D_002A1110;} }
  V4_000273F0 side;
  AsmVec3Cross(&side.x,&up.x,&dir.x); AsmVec3Cross(&dir.x,&side.x,&up.x);
  this->f230->func_00199110(0,&dir,&up,0,1,0);

@@ -63,8 +63,16 @@ struct C_00108660 {
 
 struct V4_08690 { float x, y, z, w; };
 struct M4_08690 { float m[16]; };
+struct UpdateWork_08690 {
+    int pad;
+    volatile float scale;
+    V4_08690 m1, dir, m2, q, temp, v1, v2, m3, m4;
+};
+V4_08690 *func_00104B00(V4_08690 *out, V4_08690 *a, V4_08690 *b);
+
 struct C_Cam_08690 {
     V4_08690 func_00197F70(V4_08690 *in);
+    V4_08690 *func_00197F70(V4_08690 *out, V4_08690 *in);
     void func_00197B90(V4_08690 *v);
     void func_00199300(V4_08690 *v);
     void func_00197B40(V4_08690 *a, V4_08690 *b);
@@ -74,6 +82,8 @@ struct C_Obj_08690 { char pad[0x38]; float f38; };
 struct C_Gen_08690 {
     V4_08690 func_00165E20(C_Obj_08690 *o, float f, char *d, int i);
     V4_08690 func_00165EF0(C_Obj_08690 *o, float f, char *d, int i);
+    V4_08690 *func_00165E20(V4_08690 *out, C_Obj_08690 *o, float f, char *d, int i);
+    V4_08690 *func_00165EF0(V4_08690 *out, C_Obj_08690 *o, float f, char *d, int i);
 };
 struct C_08690_NodeA {
     void func_00199C20(int a, M4_08690 *m);
@@ -533,55 +543,55 @@ void C_00108680::func_00108680(int a0) {
 }
 
 V4_08690 func_00104B00(V4_08690 *a, V4_08690 *b);
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 void C_00108690::func_00108690(float dt)
 {
     if (f790 != 0) {
-        V4_08690 m1 = fA04->func_00165E20(f790, 1.0f, D_00276690, f794);
-        V4_08690 dir;
-        V4_08690 m2 = fA04->func_00165E20(f790, 0.98f, D_00276690, f794);
-        V4_08690 q;
-        V4_08690 delta;
-        V4_08690 v1;
-        V4_08690 v2;
-        V4_08690 m3 = fA04->func_00165EF0(f790, 1.0f, D_00276690, f794);
-        V4_08690 m4 = fA04->func_00165EF0(f790, 0.98f, D_00276690, f794);
-        m2 = f230->func_00197F70(&m2);
-        m1 = f230->func_00197F70(&m1);
-        delta.x = m1.x - m2.x;
-        delta.y = m1.y - m2.y;
-        delta.z = m1.z - m2.z;
-        float scale = 1.0f / (f790->f38 * 0.02f);
-        dir.x = delta.x * scale;
-        dir.y = delta.y * scale;
-        dir.z = delta.z * scale;
-        dir.w = 1.0f;
-        f230->func_00197B90(&q);
-        q = func_00104B00(&q, &m3);
-        f230->func_00199300(&q);
-        v1.z = 0; v1.y = 0; v1.x = 0; v1.w = 1.0f;
-        v2.z = 0; v2.y = 0; v2.x = 0; v2.w = 1.0f;
-        f230->func_00197B40(&v1, &v2);
-        if (v1.y < D_00282AB8) {
-            dir.x = 0.0f;
-            dir.z = 0.0f;
-            m1.x += *(volatile float *)&dir.x * dt;
-            m1.y += *(volatile float *)&dir.y * dt;
-            m1.z += *(volatile float *)&dir.z * dt;
-            f230->func_00199650(&m1);
+        UpdateWork_08690 w;
+        fA04->func_00165E20(&w.m1,f790,1.0f,D_00276690,f794);
+        fA04->func_00165E20(&w.m2,f790,0.98f,D_00276690,f794);
+        fA04->func_00165EF0(&w.m3,f790,1.0f,D_00276690,f794);
+        fA04->func_00165EF0(&w.m4,f790,0.98f,D_00276690,f794);
+        w.m2=*f230->func_00197F70(&w.temp,&w.m2);
+        w.m1=*f230->func_00197F70(&w.temp,&w.m1);
+        double dx=w.m1.x;
+        dx-=w.m2.x;
+        double dy=w.m1.y;
+        dy-=w.m2.y;
+        w.temp.z=w.m1.z-w.m2.z;
+        w.scale=1.0f/(f790->f38*0.01999998092651367f);
+        _ReadWriteBarrier();
+        w.dir.x=dx*w.scale;
+        w.dir.y=dy*w.scale;
+        w.dir.z=w.temp.z*w.scale;
+        w.dir.w=1.0f;
+        f230->func_00197B90(&w.q);
+        w.q=*func_00104B00(&w.temp,&w.q,&w.m3);
+        f230->func_00199300(&w.q);
+        w.v1.z=0;w.v1.y=0;w.v1.x=0;w.v1.w=1.0f;
+        w.v2.z=0;w.v2.y=0;w.v2.x=0;w.v2.w=1.0f;
+        f230->func_00197B40(&w.v1,&w.v2);
+        if(w.v1.y<D_00282AB8) {
+            w.dir.x=0.0f;
+            w.dir.z=0.0f;
+            float x=*(volatile float *)&w.dir.x*dt;
+            float y=*(volatile float *)&w.dir.y*dt;
+            w.temp.z=*(volatile float *)&w.dir.z*dt;
+            w.m1.x+=x;
+            w.m1.y+=y;
+            w.m1.z+=w.temp.z;
+            f230->func_00199650(&w.m1);
         }
         __declspec(align(16)) M4_08690 mat;
-        f1E0->f22C->func_00199C20(0, &mat);
-        fA00->f4->func_0019AD60(0, &mat);
+        f1E0->f22C->func_00199C20(0,&mat);
+        fA00->f4->func_0019AD60(0,&mat);
         f1E0->v40();
-        f1E0->f238 = dir;
-        V4_08690 *p = &f1E0->f268;
-        p->x = D_002A3A3C;
-        p->y = D_002A3A40;
-        p->z = D_002A3A44;
-        p->w = D_002A3A48;
+        f1E0->f238=w.dir;
+        V4_08690 *p=&f1E0->f268;
+        p->x=D_002A3A3C;p->y=D_002A3A40;p->z=D_002A3A44;p->w=D_002A3A48;
     }
 }
-
 void C_001089C0::func_001089C0(Vec4_00108370 *out)
 {
     Vec4_00108370 v;
@@ -833,12 +843,17 @@ Vec4_00108370 *C_00109180::func_00109180(Vec4_00108370 *out)
 
 int C_001091D0::func_001091D0(void)
 {
+    S_001091D0_V a;
     S_001091D0_V b;
     S_001091D0_V o;
-    S_001091D0_V a = *func_0001E9E0(&b, S_001091D0_V(f1e8->f1a0));
+    {
+        S_001091D0_V input = f1e8->f1a0;
+        a = *func_0001E9E0(&b, input);
+    }
     b = f874;
-    func_0001E9E0(&o, b);
-    if (f1e8->f1d8 != 0 && f1e8->f1d8->f68 == D_002B9108) {
+    func_0001E9E0((float *)&o, (float *)&b);
+    S_001091D0_Ref *ref = f1e8->f1d8;
+    if (ref != 0 && ref->f68 == D_002B9108) {
         if (f874.y > D_00282AC8 && a.y > D_00282AC8) {
             return 1;
         }

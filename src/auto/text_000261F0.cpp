@@ -235,31 +235,15 @@ void func_00026340(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }
 
+#pragma optimize("g", on)
 void func_000263B0(float *out, float *a, float *b)
 {
-    __m128 *O = (__m128 *)out;
-    __m128 *ap = (__m128 *)a;
-    float *bp = b;
-    __m128 r0 = _mm_setzero_ps();
-    __m128 r1 = _mm_setzero_ps();
-    __m128 r2 = _mm_setzero_ps();
-    __m128 r3 = _mm_setzero_ps();
-    int k;
-    for (k = 0; k < 4; k++) {
-        __m128 ak = *ap++;
-        r0 = _mm_add_ps(r0, _mm_mul_ps(_mm_load_ps1(&bp[0]), ak));
-        r1 = _mm_add_ps(r1, _mm_mul_ps(_mm_load_ps1(&bp[4]), ak));
-        r2 = _mm_add_ps(r2, _mm_mul_ps(_mm_load_ps1(&bp[8]), ak));
-        r3 = _mm_add_ps(r3, _mm_mul_ps(_mm_load_ps1(&bp[12]), ak));
-        bp++;
-    }
-    O[0] = r0;
-    O[1] = r1;
-    O[2] = r2;
-    O[3] = r3;
+    float temp[16];
+    for (int row = 0; row < 4; ++row)
+        for (int col = 0; col < 4; ++col)
+            temp[row*4+col] = ((b[row*4]*a[col] + b[row*4+1]*a[col+4]) + b[row*4+2]*a[col+8]) + b[row*4+3]*a[col+12];
+    for (int i = 0; i < 16; ++i) out[i] = temp[i];
 }
-
-#pragma optimize("y", on)
 C_000264C0 *C_000264C0::func_000264C0(S_000264C0_Mat *src)
 {
     AsmCopyMatrix(&mat, src);
@@ -376,13 +360,14 @@ void C_000269B0::func_000269B0(float a, float b, float c)
     }
 }
 
+#pragma optimize("a", on)
 float C_00026A10::func_00026A10(float a, float b)
 {
-    f8 = min_ss_00026A10(b, f4) / f4;
-    f0 = (a - f0) * f8 + f0;
-    return f0;
+ f8 = min_ss_00026A10(b, f4) / f4;
+ *(volatile float *)&f0 += (a - *(volatile float *)&f0) * f8;
+ return f0;
 }
-
+#pragma optimize("", on)
 undefined4 C_00026A70::func_00026A70(int param_1)
 {
   int in_ECX = (int)this;

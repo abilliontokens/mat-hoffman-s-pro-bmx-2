@@ -66,10 +66,14 @@ struct S_0E9180_270 {
 };
 
 #include <xmmintrin.h>
-struct Vec_0E9180 { float x,y,z,w; };
-static __forceinline Vec_0E9180 operator+(const Vec_0E9180 &a, const Vec_0E9180 &b) {
-    Vec_0E9180 r; r.x=a.x+b.x; r.y=a.y+b.y; r.z=a.z+b.z; r.w=1.0f; return r;
-}
+#include "asm_helpers.h"
+struct Vec_0E9180 {
+    float x,y,z,w;
+    Vec_0E9180() { z=0; y=0; x=0; w=1; }
+    Vec_0E9180(float a,float b,float c,float d) : x(a),y(b),z(c),w(d) {}
+    Vec_0E9180 operator*(float s) const { return Vec_0E9180(s*x,s*y,s*z,1); }
+    Vec_0E9180 operator+(const Vec_0E9180 &b) const { return Vec_0E9180(b.x+x,b.y+y,b.z+z,1); }
+};
 static __forceinline void cross_0E9180(Vec_0E9180 * volatile out,const Vec_0E9180 * volatile a,const float *b) {
     const Vec_0E9180 *pa=a;
     _mm_storeu_ps(&out->x, _mm_shuffle_ps(
@@ -85,6 +89,9 @@ static __forceinline void cross_scalar_0E9180(Vec_0E9180 * volatile out,const Ve
     r->y=v->z*b[0]-v->x*b[2];
     r->z=v->x*b[1]-v->y*b[0];
     r->w=0;
+}
+static __forceinline Vec_0E9180 Add_0E9180(Vec_0E9180 a, const Vec_0E9180 &b) {
+    a.x += b.x; a.y += b.y; a.z += b.z; a.w=1; return a;
 }
 struct V_0E9180 {
     virtual void v0(); virtual void v4(); virtual void v8(); virtual void vc();
@@ -223,155 +230,163 @@ struct C_000E9180 {
 };
 
 typedef void (__fastcall *VF_0E9180)(void *self, int dummy, int a, int b);
+#pragma optimize("a", on)
 void C_000E9180::func_000E9180(float dt)
 {
-    C_000E9180 * volatile self=this;
+    
     S_0E9180_124 *m = f124;
     int b, v;
     C_000E9180 *p;
     if (((S_0E9180_270 *)m->f270)->func_000BC670())
         ((S_0E9180_270 *)m->f270)->func_000BC590();
-    p=self;
+    p=this;
     v = ((u8 *)p->f6b8)[0x3b];
     if (p->f490 != v) {
         if (p->f49c >= p->f4a0) p->f498 = p->f490;
-        else { b = p->f494; p->f498 = (int)((float)(p->f490-b) * (p->f49c/p->f4a0)) + b; }
-        self->f49c += dt;
+        else { b = p->f494; p->f498 = (int)((float)(p->f490-b) * (p->f49c/p->f4a0)) + b;
+        this->f49c = dt+this->f49c; }
     }
-    p=self;
+    p=this;
     if (p->f2a0 || p->f2a4 || p->f29c || p->f50c) {
         p->f298 += dt;
-        p=self;
-        if (p->f298 >= D_0027DE74) {
+        p=this;
+        if (p->f298 >= 0.25f) {
             p->f2a8=1;
-            p=self;
+            p=this;
             ((PageVirtual_0E9180 *)p)->v70(p->f294,p->f290);
-            self->f2a0=0; self->f2a4=0; self->f29c=0; self->f50c=0; self->f298=0;
+            this->f2a0=0; this->f2a4=0; this->f29c=0; this->f50c=0; this->f298=0;
         }
     }
-    p=self;
+    p=this;
     if (p->f4dc || p->f4e8 || p->f4e0 || p->f4e4) {
         p->f4ec += dt;
-        p=self;
-        if (p->f4ec >= D_002755E8) {
+        p=this;
+        if (p->f4ec >= 0.5f) {
 
             if (p->f4e0) {
-                self->f288=m->func_000BE020(1);
-                m->f150->f484->func_0001C1E0(self->f28c,0,1,0);
-                m->f150->f484->func_0001C1E0(self->f288,0,1,0);
-                m->f150->f484->func_0001BB00(self->f28c,&D_00281A64,0);
-                m->f150->f484->func_0001BB00(self->f288,&D_00281A64,0);
-                self->f4c8=1;
-                self->f4d4=m->f288;
-                self->f4e0=0;
+                this->f288=m->func_000BE020(1);
+                m->f150->f484->func_0001C1E0(this->f28c,0,1,0);
+                m->f150->f484->func_0001C1E0(this->f288,0,1,0);
+                m->f150->f484->func_0001BB00(this->f28c,&D_00281A64,0);
+                m->f150->f484->func_0001BB00(this->f288,&D_00281A64,0);
+                this->f4c8=1;
+                this->f4d4=m->f288;
+                this->f4e0=0;
             }
 
-            p=self;
+            p=this;
             if (p->f4dc) {
-                self->f288=m->func_000BE020(1);
-                m->f150->f484->func_0001C1E0(self->f28c,0,1,0);
-                m->f150->f484->func_0001C1E0(self->f288,0,1,0);
-                m->f150->f484->func_0001BB00(self->f28c,&D_00281A64,0);
-                m->f150->f484->func_0001BB00(self->f288,&D_00281A64,0);
-                self->f4c8=1;
-                self->f4d4=m->f288;
-                self->f4dc=0;
+                this->f288=m->func_000BE020(1);
+                m->f150->f484->func_0001C1E0(this->f28c,0,1,0);
+                m->f150->f484->func_0001C1E0(this->f288,0,1,0);
+                m->f150->f484->func_0001BB00(this->f28c,&D_00281A64,0);
+                m->f150->f484->func_0001BB00(this->f288,&D_00281A64,0);
+                this->f4c8=1;
+                this->f4d4=m->f288;
+                this->f4dc=0;
             }
 
-            p=self;
+            p=this;
             if (p->f4e8) {
-                self->f28c=m->func_000BDF30(1);
-                m->f150->f484->func_0001C1E0(self->f28c,0,1,0);
-                m->f150->f484->func_0001C1E0(self->f288,0,1,0);
-                m->f150->f484->func_0001BB00(self->f28c,&D_00281A64,0);
-                m->f150->f484->func_0001BB00(self->f288,&D_00281A64,0);
-                self->f4cc=1;
-                self->f4d0=m->f28c;
-                self->f4e8=0;
+                this->f28c=m->func_000BDF30(1);
+                m->f150->f484->func_0001C1E0(this->f28c,0,1,0);
+                m->f150->f484->func_0001C1E0(this->f288,0,1,0);
+                m->f150->f484->func_0001BB00(this->f28c,&D_00281A64,0);
+                m->f150->f484->func_0001BB00(this->f288,&D_00281A64,0);
+                this->f4cc=1;
+                this->f4d0=m->f28c;
+                this->f4e8=0;
             }
 
-            p=self;
+            p=this;
             if (p->f4e4) {
-                self->f28c=m->func_000BDF30(1);
-                m->f150->f484->func_0001C1E0(self->f28c,0,1,0);
-                m->f150->f484->func_0001C1E0(self->f288,0,1,0);
-                m->f150->f484->func_0001BB00(self->f28c,&D_00281A64,0);
-                m->f150->f484->func_0001BB00(self->f288,&D_00281A64,0);
-                self->f4cc=1;
-                self->f4d0=m->f28c;
-                self->f4e4=0;
+                this->f28c=m->func_000BDF30(1);
+                m->f150->f484->func_0001C1E0(this->f28c,0,1,0);
+                m->f150->f484->func_0001C1E0(this->f288,0,1,0);
+                m->f150->f484->func_0001BB00(this->f28c,&D_00281A64,0);
+                m->f150->f484->func_0001BB00(this->f288,&D_00281A64,0);
+                this->f4cc=1;
+                this->f4d0=m->f28c;
+                this->f4e4=0;
             }
         }
     }
-    p=self;
+    p=this;
     v=((u8 *)p->f514)[0x3b];
     if(p->f47c != v) {
         if(p->f488 >= p->f48c) p->f484=p->f47c;
-        else { b=p->f480; p->f484=(int)((float)(p->f47c-b)*(p->f488/p->f48c))+b; }
-        self->f488 += dt;
+        else { b=p->f480; p->f484=(int)((float)(p->f47c-b)*(p->f488/p->f48c))+b;
+        this->f488 = dt+this->f488; }
     }
 
-    p=self;
+    p=this;
     if (p->f78c) {
         if (p->f784) {
-            self->f28c=m->func_000BDF30(0);
-            self->f288=m->func_000BE020(0);
+            this->f28c=m->func_000BDF30(0);
+            this->f288=m->func_000BE020(0);
             m->f150->f484->f2c->v14();
             m->f150->f484->f2c->v18();
-            Item_0E9180 *item=m->f150->f484->f2c->items[self->f28c];
+            Item_0E9180 *item=m->f150->f484->f2c->items[this->f28c];
             item->model->interfacePtr()->v1c();
             char *camera=*(char **)((char *)D_002EFDB8+4);
             Vec_0E9180 pos=*(Vec_0E9180 *)(camera+0x170);
             Vec_0E9180 dir=*(Vec_0E9180 *)(camera+0x180);
-            volatile Vec_0E9180 cross={0,0,0,1};
-            item->model->transform->func_00197E70(&self->f4f0);
+            Vec_0E9180 cross;
+            cross.z=0; cross.y=0; cross.x=0; cross.w=1;
+            item->model->transform->func_00197E70(&this->f4f0);
             Vec_0E9180 scaled;
-            scaled.x=dir.x*D_00276524;
-            scaled.y=dir.y*D_00276524;
-            scaled.z=dir.z*D_00276524;
+            scaled.x=dir.x*17.0f;
+            scaled.y=dir.y*17.0f;
+            scaled.z=dir.z*17.0f;
             Vec_0E9180 result;
-            result.x=scaled.x+pos.x; result.y=scaled.y+pos.y; result.z=scaled.z+pos.z; result.w=1;
+            result.x=scaled.x+pos.x;
+            result.y=pos.y+scaled.y;
+            result.z=pos.z+scaled.z;
+            result.w=1;
             pos=result;
-            cross_scalar_0E9180((Vec_0E9180 *)&cross,&dir,&D_002A33B8);
+            AsmVec3Cross(&cross.x,&dir.x,&D_002A33B8);
             Vec_0E9180 up,side;
-            up.x=D_002A33B8*D_00281A60; up.y=D_002A33BC*D_00281A60; up.z=D_002A33C0*D_00281A60;
-            side.x=cross.x*D_00281A5C; side.y=cross.y*D_00281A5C; side.z=cross.z*D_00281A5C;
-            side.x+=up.x; side.y+=up.y; side.z+=up.z;
-            pos.x+=side.x; pos.y+=side.y; pos.z+=side.z;
+            up.x=D_002A33B8*-3.0f; up.y=D_002A33BC*-3.0f; up.z=D_002A33C0*-3.0f;
+            side.x=cross.x*-4.0f; side.y=cross.y*-4.0f; side.z=cross.z*-4.0f;
+            Vec_0E9180 offset(side.x+up.x,side.y+up.y,side.z+up.z,1);
+            pos.x+=offset.x; pos.y+=offset.y; pos.z+=offset.z;
             item->model->transform->func_001996A0(0,pos);
             m->f150->f484->func_0001B910(item);
-            item=m->f150->f484->f2c->items[self->f288];
+            item=m->f150->f484->f2c->items[this->f288];
             item->model->interfacePtr()->v1c();
-            item->model->transform->func_001996A0(0,pos);
+            Vec_0E9180 secondPos=pos;
+            item->model->transform->func_001996A0(0,secondPos);
             m->f150->f484->func_0001B910(item);
-            m->f150->f484->func_0001BC00(self->f28c,&D_0027EB58);
-            m->f150->f484->func_0001BB00(self->f28c,&D_00281A64,0);
-            m->f150->f484->func_0001BC00(self->f288,&D_0027EB58);
-            m->f150->f484->func_0001BB00(self->f288,&D_00281A64,0);
+            m->f150->f484->func_0001BC00(this->f28c,&D_0027EB58);
+            m->f150->f484->func_0001BB00(this->f28c,&D_00281A64,0);
+            m->f150->f484->func_0001BC00(this->f288,&D_0027EB58);
+            m->f150->f484->func_0001BB00(this->f288,&D_00281A64,0);
             (*m->f150->f3a8)->v14();
-            self->func_000E8630();
-            self->f490=255; self->f494=0; self->f498=self->f480; self->f49c=0; self->f4a0=0.25f;
-            self->f4a4=1; self->f4ac=1; self->f4b4=1; self->f784=0;
+            this->func_000E8630();
+            this->f490=255; this->f494=0; this->f498=this->f480; this->f49c=0; this->f4a0=0.25f;
+            this->f4a4=1; this->f4ac=1; this->f4b4=1; this->f784=0;
         }
-        if (self->f788) {
-            m->f150->f484->f2c->items[self->f28c]->model->transform->func_001996A0(0,self->f4f0);
-            m->f150->f484->f2c->items[self->f288]->model->transform->func_001996A0(0,self->f4f0);
-            m->f150->f484->func_0001C1E0(self->f28c,0,1,1);
-            m->f150->f484->func_0001BC00(self->f28c,&D_00281A64);
-            m->f150->f484->func_0001BB00(self->f28c,&D_0027EB58,0);
-            m->f150->f484->func_0001C1E0(self->f288,0,1,1);
-            m->f150->f484->func_0001BC00(self->f288,&D_00281A64);
-            m->f150->f484->func_0001BB00(self->f288,&D_0027EB58,0);
+        if (this->f788) {
+            m->f150->f484->f2c->items[this->f28c]->model->transform->func_001996A0(0,this->f4f0);
+            m->f150->f484->f2c->items[this->f288]->model->transform->func_001996A0(0,this->f4f0);
+            m->f150->f484->func_0001C1E0(this->f28c,0,1,1);
+            m->f150->f484->func_0001BC00(this->f28c,&D_00281A64);
+            m->f150->f484->func_0001BB00(this->f28c,&D_0027EB58,0);
+            m->f150->f484->func_0001C1E0(this->f288,0,1,1);
+            m->f150->f484->func_0001BC00(this->f288,&D_00281A64);
+            m->f150->f484->func_0001BB00(this->f288,&D_0027EB58,0);
             m->f150->f484->f2c->v1c();
             (*m->f150->f3a8)->v1c();
-            if (self->f124->f134==0x1b) {
+            if (this->f124->f134==0x1b) {
                 int i,off;
                 for(i=0,off=0;off<0x1a80;off+=0x1a8,++i) {
-                    char *global=*(char **)((char *)D_002A8490+0x2e0);
-                    int active=(*(Query_0E9180 **)(global+0x2c0))->func_0005C1D0(i);
+                    Query_0E9180 *query=*(Query_0E9180 **)(*(char **)((char *)D_002A8490+0x2e0)+0x2c0);
+                    int active=query->func_0005C1D0(i);
                     if (!active) {
                         if(off==0x1a8||off==0x4f8||off==0x9f0||off==0xd40||off==0x13e0||off==0x18d8) {
-                            int id=m->f150->f484->func_0001B3C0(m->f27c+off);
+                            S_0E9180_Manager *manager=m->f150->f484;
+                            char *entry=m->f27c+off;
+                            int id=manager->func_0001B3C0(entry);
                             m->f150->f484->f2c->items[id]->model->interfacePtr()->v14();
                         }
                     } else {
@@ -383,34 +398,42 @@ void C_000E9180::func_000E9180(float dt)
                 }
             }
             if (*(int *)(*(char **)((char *)D_002A8490+0x2e0)+0x324)==1) {
-                m->f150->f484->f2c->items[self->f28c]->model->interfacePtr()->v14();
-                m->f150->f484->f2c->items[self->f288]->model->interfacePtr()->v14();
+                m->f150->f484->f2c->items[this->f28c]->model->interfacePtr()->v14();
+                Model_0E9180 *model=m->f150->f484->f2c->items[this->f288]->model;
+                V_0E9180 *iface=model->interfacePtr();
+                iface->v14();
             }
-            self->f788=0;
-            self->func_001BEB00();
+            this->f788=0;
+            this->func_001BEB00();
             char *rider=(char *)m->func_000BA9D0(3);
             *(int *)(rider+0x59c)=1; *(int *)(rider+0x5a0)=0;
             if (*(int *)(*(char **)((char *)D_002A8490+0x2e0)+0x324)==1) {
-                self->f124->f138=7; self->f124->f134=2;
-            } else if (self->f124->f134!=0x1b) {
+                this->f124->f138=7; this->f124->f134=2;
+            } else if (this->f124->f134!=0x1b) {
                 switch(m->f264) {
-                case 0: case 3: case 6: self->f124->f138=7; p=self; p->f124->f134=3; break;
-                case 1: case 4: case 7: p=self; p->f124->f138=7; self->f124->f134=3; break;
-                case 2: case 5: case 8: self->f124->f138=7; self->f124->f134=3; break;
+                case 0: this->f124->f138=7; p=this; p->f124->f134=3; break;
+                case 1: p=this; p->f124->f138=7; this->f124->f134=3; break;
+                case 2: this->f124->f138=7; this->f124->f134=3; break;
+                case 3: this->f124->f138=7; p=this; p->f124->f134=3; break;
+                case 4: p=this; p->f124->f138=7; this->f124->f134=3; break;
+                case 5: this->f124->f138=7; this->f124->f134=3; break;
+                case 6: this->f124->f138=7; p=this; p->f124->f134=3; break;
+                case 7: p=this; p->f124->f138=7; this->f124->f134=3; break;
+                case 8: this->f124->f138=7; this->f124->f134=3; break;
                 }
             }
         }
     }
-    p=self;
+    p=this;
     if ((p->f784 || p->f788) && !p->f78c && !p->f468 && p->f124->f134!=0x1b) {
         ((Timer_0E9180 *)m->f268)->func_001C4B60(500,1);
-        self->f468=1;
+        this->f468=1;
     }
-    if (!((Timer_0E9180 *)m->f268)->func_001C3F10() && self->f124->f134!=0x1b) self->f78c=0;
-    else { self->f78c=1; self->f468=0; }
-    self->func_001BED00(dt);
+    if (!((Timer_0E9180 *)m->f268)->func_001C3F10() && this->f124->f134!=0x1b) this->f78c=0;
+    else { this->f78c=1; this->f468=0; }
+    this->func_001BED00(dt);
 }
-
+#pragma optimize("a", off)
 void C_000E9FD0::func_000E9FD0(void) {
     int func_001BF220(...);
     unk784 = 1;

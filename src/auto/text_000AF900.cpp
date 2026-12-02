@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include "asm_helpers.h"
 struct Config_AF900 {
- char data[0x4d0];
+ char data[0x4cc];
  void func_00168280(); void func_001691E0();
  int func_00169490(const char *, int); int func_00169710(const char *);
  void func_00168C20(const char *, int, int *);
@@ -16,6 +16,17 @@ struct Config_AF900 {
 };
 struct Entry_AF900 { char name[0x34]; int count,a,b,c,start; };
 struct Item_AF900 { char data[0x378]; };
+void *func_001E8A44(int);
+struct V4_AF900 { float x, y, z, w; V4_AF900() { x = y = z = 0; w = 1.0f; } };
+struct Obj_AF900 {
+ char name[0xff], desc[0xff], extra[0x102];
+ V4_AF900 v300;
+ int f310;
+ char model[0x34];
+ V4_AF900 v348;
+ int f358, f35C, f360, f364, f368, f36C, f370, f374;
+};
+static void *operator new(unsigned int size) { return func_001E8A44(size); }
 struct Array_AF900 { int count; Item_AF900 **items; int grow,capacity; int func_0015ACA0(int); };
 struct C_AF900 { char pad[0x5a0]; int count; Entry_AF900 *entries; Array_AF900 objects; int func_000AF900(int * volatile); };
 int func_001ADCC0(char *, int, const char *, ...);
@@ -118,33 +129,130 @@ struct C_000B0300 {
 };
 
 
-#pragma optimize("g", on)
-int C_AF900::func_000AF900(int * volatile out) {
- C_AF900 * volatile self=this; Config_AF900 cfg; char path[260],section[50],key[50]; int n;volatile int a,b;
- cfg.func_00168280();func_001ADCC0(path,260,D_00275678,D_002A5870,D_0027CDF0);if(!cfg.func_00169490(path,0)){cfg.func_001691E0();return 0;}
- if(out){if(!cfg.func_00169710(D_0027A150))goto fail;
- cfg.func_00168C20(D_0027CDE8,0,out);cfg.func_00168C20(D_0027CDE0,0,out+1);cfg.func_00168C20(D_0027CDD8,0,out+2);cfg.func_00168C20(D_0027CDD0,0,out+3);cfg.func_00168C20(D_0027CDC8,0,out+4);cfg.func_00168C20(D_0027CDC0,0,out+5);cfg.func_00168C50(D_0027CDB8,0,(float*)(out+6));cfg.func_00168C50(D_0027CDA4,15,(float*)(out+15));cfg.func_00168C50(D_0027CD90,40,(float*)(out+16));cfg.func_00168C50(D_0027CD7C,40,(float*)(out+17));cfg.func_00168C50(D_0027CD68,120,(float*)(out+18));
- int*q=out;q[7]=q[0]+120;q=out;q[8]=q[2]+120;q=out;if(q[0]<0){a=q[0]/10;int v=a;b=v>0?-v:v;out[9]=b;}q=out;if(q[1]<0){b=q[1]/5;int v=b;a=v>0?-v:v;out[10]=a;}q=out;if(q[2]<0){b=q[2]/10;int v=b;a=v>0?-v:v;out[11]=a;}
- q=out;q[12]=(q[3]-q[0])/10+1;q=out;q[13]=(q[4]-q[1])/5+1;q=out;q[14]=(q[5]-q[2])/10+1;}
- if(!cfg.func_00169710(D_0027CD50))goto fail;cfg.func_00168C20(D_0027CD40,0,&n);if(!n){fail:cfg.func_001691E0();return 0;}self->count=n;self->entries=(Entry_AF900*)func_001E8A44(n*72);
- for(int i=1;i-1<n;i++){func_001ADCC0(section,50,D_0027CD34,i);if(cfg.func_00169710(section)){
- cfg.func_00168BE0(D_0027CD24,D_00275630,self->entries[i-1].name,-1);cfg.func_00168C20(D_0027CD18,0,&self->entries[i-1].count);cfg.func_00168C20(D_0027CD0C,0,&self->entries[i-1].a);cfg.func_00168C20(D_0027CD00,0,&self->entries[i-1].b);cfg.func_00168C20(D_0027CCF4,0,&self->entries[i-1].c);
- C_AF900*s=self;int c=s->objects.count;if(!c)s->entries[i-1].start=0;else s->entries[i-1].start=c;
- for(int j=0;j<self->entries[i-1].count;){++j;func_001ADCC0(key,50,D_0027CCE0,i,j);if(cfg.func_00169710(key)){
- Item_AF900*p=(Item_AF900*)func_001E8A44(0x378);if(p){*(int*)(p->data+0x308)=0;*(int*)(p->data+0x304)=0;*(int*)(p->data+0x300)=0;*(float*)(p->data+0x30c)=1;*(int*)(p->data+0x350)=0;*(int*)(p->data+0x34c)=0;*(int*)(p->data+0x348)=0;*(float*)(p->data+0x354)=1;}
- cfg.func_00168BE0(D_00276980,D_00275630,p->data+0x314,-1);cfg.func_00168BE0(D_00276310,D_00275630,p->data,-1);cfg.func_00168BE0(D_0027ADEC,D_00275630,p->data+0xff,-1);cfg.func_00168BE0(D_0027ADDC,D_00275630,p->data+0x1fe,-1);if(memcmp(self->entries[i-1].name,D_0027CCDC,4))cfg.func_00168CB0(D_0027CCD8,D_002A2734,p->data+0x348);
- cfg.func_00168C20(D_0027CCC8,0,(int*)(p->data+0x358));cfg.func_00168C20(D_0027CCB8,0,(int*)(p->data+0x35c));cfg.func_00168C20(D_0027CCA8,0,(int*)(p->data+0x360));cfg.func_00168C20(D_0027CC9C,0,(int*)(p->data+0x364));cfg.func_00168C20(D_0027CC90,0,(int*)(p->data+0x368));cfg.func_00168C20(D_0027CC80,0,(int*)(p->data+0x36c));cfg.func_00168C20(D_0027CC74,0,(int*)(p->data+0x370));cfg.func_00168C20(D_0027CC64,0,(int*)(p->data+0x374));*(int*)(p->data+0x310)=0;Array_AF900*l=&self->objects;if(l->count<l->capacity||l->func_0015ACA0(l->count+l->grow)){l->items[l->count]=p;++l->count;}
- }}}}cfg.func_001691E0();return 1;}
+#pragma optimize("p", on)
+int C_AF900::func_000AF900(int * out)
+{
+    Config_AF900 cfg;
+    char path[260], section[50], key[50];
+    int n;
 
-#pragma optimize("g", on)
-int C_000B0060::func_000B0060(volatile int a, char b, const char * volatile name, void *x, void *y, void *z, int unused, volatile int mode, List_B0060 * volatile list) {
+    cfg.func_00168280();
+    func_001ADCC0(path, 260, D_00275678, D_002A5870, D_0027CDF0);
+    if (!cfg.func_00169490(path, 0)) {
+        cfg.func_001691E0();
+        return 0;
+    }
+    if (out) {
+        if (!cfg.func_00169710(D_0027A150)) {
+            cfg.func_001691E0(); return 0;
+        }
+        cfg.func_00168C20(D_0027CDE8, 0, out);
+        cfg.func_00168C20(D_0027CDE0, 0, out + 1);
+        cfg.func_00168C20(D_0027CDD8, 0, out + 2);
+        cfg.func_00168C20(D_0027CDD0, 0, out + 3);
+        cfg.func_00168C20(D_0027CDC8, 0, out + 4);
+        cfg.func_00168C20(D_0027CDC0, 0, out + 5);
+        cfg.func_00168C50(D_0027CDB8, 0, (float *)(out + 6));
+        cfg.func_00168C50(D_0027CDA4, 15, (float *)(out + 15));
+        cfg.func_00168C50(D_0027CD90, 40, (float *)(out + 16));
+        cfg.func_00168C50(D_0027CD7C, 40, (float *)(out + 17));
+        cfg.func_00168C50(D_0027CD68, 120, (float *)(out + 18));
+        int *q = out;
+        q[7] = q[0] + 120;
+        q = out;
+        q[8] = q[2] + 120;
+        q = out;
+        if (q[0] < 0) {
+            int v = q[0] / 10;
+            out[9] = AsmMinI(v, -v);
+        }
+        q = out;
+        if (q[1] < 0) {
+            int v = q[1] / 5;
+            out[10] = AsmMinI(v, -v);
+        }
+        q = out;
+        if (q[2] < 0) {
+            int v = q[2] / 10;
+            out[11] = AsmMinI(v, -v);
+        }
+        q = out;
+        q[12] = (q[3] - q[0]) / 10 + 1;
+        q = out;
+        q[13] = (q[4] - q[1]) / 5 + 1;
+        q = out;
+        q[14] = (q[5] - q[2]) / 10 + 1;
+    }
+    if (!cfg.func_00169710(D_0027CD50))
+        goto fail;
+    cfg.func_00168C20(D_0027CD40, 0, &n);
+    if (!n) {
+    fail:
+        cfg.func_001691E0();
+        return 0;
+    }
+    this->count = n;
+    this->entries = (Entry_AF900 *)func_001E8A44(n * 72);
+    int off;
+    if (n > 0) {
+    int i = 1;
+    off = 0;
+    do {
+        func_001ADCC0(section, 50, D_0027CD34, i);
+        if (cfg.func_00169710(section)) {
+            cfg.func_00168BE0(D_0027CD24, D_00275630, (*(Entry_AF900 *)((char *)this->entries + off)).name, -1);
+            cfg.func_00168C20(D_0027CD18, 0, &(*(Entry_AF900 *)((char *)this->entries + off)).count);
+            cfg.func_00168C20(D_0027CD0C, 0, &(*(Entry_AF900 *)((char *)this->entries + off)).a);
+            cfg.func_00168C20(D_0027CD00, 0, &(*(Entry_AF900 *)((char *)this->entries + off)).b);
+            cfg.func_00168C20(D_0027CCF4, 0, &(*(Entry_AF900 *)((char *)this->entries + off)).c);
+            C_AF900 *s = this;
+            int c = s->objects.count;
+            if (!c)
+                (*(Entry_AF900 *)((char *)s->entries + off)).start = 0;
+            else
+                (*(Entry_AF900 *)((char *)s->entries + off)).start = c;
+            for (int j = 0; j < (*(Entry_AF900 *)((char *)this->entries + off)).count;) {
+                ++j;
+                func_001ADCC0(key, 50, D_0027CCE0, i, j);
+                if (cfg.func_00169710(key)) {
+                    Obj_AF900 *p = new Obj_AF900;
+                    cfg.func_00168BE0(D_00276980, D_00275630, p->model, -1);
+                    cfg.func_00168BE0(D_00276310, D_00275630, p->name, -1);
+                    cfg.func_00168BE0(D_0027ADEC, D_00275630, p->desc, -1);
+                    cfg.func_00168BE0(D_0027ADDC, D_00275630, p->extra, -1);
+                    if (strcmp((*(Entry_AF900 *)((char *)this->entries + off)).name, "Gap"))
+                        cfg.func_00168CB0(D_0027CCD8, D_002A2734, &p->v348);
+                    cfg.func_00168C20(D_0027CCC8, 0, &p->f358);
+                    cfg.func_00168C20(D_0027CCB8, 0, &p->f35C);
+                    cfg.func_00168C20(D_0027CCA8, 0, &p->f360);
+                    cfg.func_00168C20(D_0027CC9C, 0, &p->f364);
+                    cfg.func_00168C20(D_0027CC90, 0, &p->f368);
+                    cfg.func_00168C20(D_0027CC80, 0, &p->f36C);
+                    cfg.func_00168C20(D_0027CC74, 0, &p->f370);
+                    cfg.func_00168C20(D_0027CC64, 0, &p->f374);
+                    p->f310 = 0;
+                    Array_AF900 *l = &this->objects;
+                    if (l->count < l->capacity || l->func_0015ACA0(l->count + l->grow)) {
+                        l->items[l->count] = (Item_AF900 *)p;
+                        ++l->count;
+                    }
+                }
+            }
+        }
+        ++i;
+        off += 72;
+    } while (i - 1 < n);
+    }
+    cfg.func_001691E0();
+    return 1;
+}
+#pragma optimize("", on)
+int C_000B0060::func_000B0060(int a, char b, const char * name, void *x, void *y, void *z, int unused, int mode, List_B0060 * list) {
  char buf[50];
  Mat_B0060 mat;
- const char *str=name;
- int len=strlen(str);
- int n;
- int lim=49;
- n=AsmMinI(lim,len);
+ int len=strlen(name);
+ int limit=49;
+ int n=AsmMinI(limit, len);
  func_001E8920(buf,name,n); buf[n]=0;
  char *p=buf;
  while (*p) { *p=(char)func_001E8D25(*p); ++p; }
@@ -176,12 +284,13 @@ int C_000B0060::func_000B0060(volatile int a, char b, const char * volatile name
  List_B0060 *q=list;
  if (q) {
  if ((q->count<q->capacity) || q->func_0015ACA0(q->count+q->grow)) {
- List_B0060 *r=list;
- r->items[r->count]=obj; ++list->count;
+ q=list;
+ q->items[q->count]=obj; ++list->count;
  }
  }
  return 1;
 }
+
 undefined4 C_000B0300::func_000B0300(byte param_1)
 {
   int func_000AE6E0(...);

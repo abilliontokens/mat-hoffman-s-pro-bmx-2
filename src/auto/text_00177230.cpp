@@ -1,9 +1,11 @@
 /* 17 functions from 0x00177230 to 0x00178210, found by Ghidra. */
 #include "common.h"
+extern unsigned char D_0000FFE0;
 
 extern char D_0000F800;
 extern char D_0000FFF8;
 extern char D_0000FFFC;
+
 
 /* palette lookup table object: its table lives at +0x8710 */
 struct C_00135420 {
@@ -271,7 +273,6 @@ u32 func_001779C0(u8 *dst, u8 *src, int width, int height, int dstPitch, int src
  return 1;
 }
 
-int func_00176630(unsigned char*, int, int, int, int, int, int, int, unsigned short*, int, int);
 int func_00177AB0(unsigned short* dst, unsigned char* src, int width, int height, int dstPitch, int srcPitch, int useBlit)
 {
     if (useBlit) {
@@ -295,34 +296,18 @@ int func_00177AB0(unsigned short* dst, unsigned char* src, int width, int height
 
 u32 func_00177BA0(u8 *dst, u8 *src, int width, int height, int dstPitch, int srcPitch, int a7, C_00135410 *pal)
 {
-    u8 *d;
-    u8 *s;
-    u8 *p;
-    u8 *q;
-    u8 *tbl;
-    int x;
-    int y;
-    if (a7 != 0 && pal != 0) {
-        func_00176630(src, 0x378, width, height, srcPitch, dstPitch, 0, 0, 0, dst, (int)pal);
-        return 1;
-    }
-    s = src;
-    d = dst;
-    tbl = (u8 *)pal->func_00135410();
-    for (y = height; y > 0; y--) {
-        for (q = s, p = d, x = width; x > 0; x--) {
-            u16 r = q[2];
-            u16 g = q[1];
-            u16 b = q[0];
-            u16 t = (((r & (u16)0xFFF8) << 5) | g) & 0xFFF8;
-            *p = tbl[(u16)(t << 2) | (b >> 3)];
-            p++;
-            q += 3;
-        }
-        s += srcPitch * 3;
-        d += dstPitch;
-    }
-    return 1;
+ u8 *d; u8 *s; u8 *p; u8 *q; u8 *tbl; int x; int y;
+ if (a7 != 0 && pal != 0) {func_00176630(src,0x378,width,height,srcPitch,dstPitch,0,0,0,dst,(int)pal); return 1;}
+ s=src; d=dst; tbl=(u8*)pal->func_00135410();
+ for(y=height;y>0;y--) {
+  for(q=s,p=d,x=width;x>0;x--) {
+   u16 r=q[2]; u16 g=q[1]; u16 b=q[0];
+   u16 t = (((r & 0xFFF8) << 5) | g) & 0xFFF8; *p = tbl[(u16)(t << 2) | (b >> 3)];
+   p++; q+=3;
+  }
+  s+=srcPitch*3; d+=dstPitch;
+ }
+ return 1;
 }
 
 u32 func_00177CA0(u8 *dst, u8 *src, int width, int height, int dstPitch, int srcPitch, int a6, C_00135420 *pal)
@@ -376,10 +361,8 @@ u32 func_00177E50(u8 *dst, u8 *src, int width, int height, int dstPitch, int src
 {
  u8 *d; u8 *s; u8 *p; u8 *q; int x; int y; u8 *tbl;
  if (a7 && pal) { func_00176630(src, 0x22b, width, height, srcPitch, dstPitch, 0, 0, 0, dst, (int)pal); return 1; }
- if (srcPitch == width && srcPitch % 8 == 0) {
-  func_00177D60(width, (u16 *)dst, (u32 *)src, dstPitch, height, (u8 *)pal->func_00135410());
-  return 1;
- }
+ if (srcPitch == width && srcPitch % 8 == 0) goto fast;
+
  s = src; d = dst;
  tbl = (u8 *)pal->func_00135410();
  for(y = height; y > 0; y--) {
@@ -387,6 +370,11 @@ u32 func_00177E50(u8 *dst, u8 *src, int width, int height, int dstPitch, int src
   s += srcPitch*2; d += dstPitch;
  }
  return 1;
+fast:
+ {
+  func_00177D60(width, (u16 *)dst, (u32 *)src, dstPitch, height, (u8 *)pal->func_00135410());
+  return 1;
+ }
 }
 
 u32 func_00177F50(u8 *dst, u8 *src, int width, int height, int dstPitch, int srcPitch, u32 key)
@@ -476,12 +464,13 @@ u32 func_00178180(u8 *dst, u8 *src, int width, int height, int dstPitch, int src
 {
     u16 *s = (u16 *)src;
     u16 *d = (u16 *)dst;
-    int x;
-    int y;
-    for (y = height; y > 0; y--) {
+    for (int y = height; y > 0; --y) {
+        u16 *q = s;
         if (width > 0) {
-            for (x = 0; x < width; x++) {
-                d[x] = (u16)(((s[x] >> 1) & 0x7fe0) | (s[x] & 0x1f));
+            int offset = (char *)d - (char *)s;
+            for (int x = width; x > 0; --x) {
+                unsigned short v = *q++;
+                *(u16 *)((char *)q + offset - 2) = (u16)(((v >> 1) & 0x7fe0) | (v & 0x1f));
             }
         }
         s += srcPitch;
@@ -489,4 +478,4 @@ u32 func_00178180(u8 *dst, u8 *src, int width, int height, int dstPitch, int src
     }
     return 1;
 }
-
+extern unsigned char D_0000FFE0;

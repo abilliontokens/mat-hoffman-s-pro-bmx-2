@@ -1,5 +1,7 @@
 /* 8 functions from 0x00055380 to 0x000562C0, found by Ghidra. */
 #include "common.h"
+#include <string.h>
+#pragma intrinsic(memcpy)
 
 extern const float D_00277D04;
 
@@ -106,10 +108,11 @@ struct C_00056080 {
 
 struct S_00056100_Quat {
     float x, y, z, w;
-    S_00056100_Quat() { z = 0; y = 0; x = 0; w = 1.0f; }
- S_00056100_Quat operator*(float s) const { S_00056100_Quat r; r.x=x*s;r.y=y*s;r.z=z*s;return r; }
-   S_00056100_Quat operator+(const S_00056100_Quat &b) const { S_00056100_Quat r; r.x=x+b.x;r.y=y+b.y;r.z=z+b.z;return r; }
- S_00056100_Quat operator-(const S_00056100_Quat &b) const { S_00056100_Quat r; r.x=x-b.x;r.y=y-b.y;r.z=z-b.z;return r; }
+        S_00056100_Quat() { z = 0; y = 0; x = 0; w = 1.0f; }
+    S_00056100_Quat(float x_, float y_, float z_) { x = x_; y = y_; z = z_; w = 1.0f; }
+ S_00056100_Quat operator*(float s) const { return S_00056100_Quat(x*s, y*s, z*s); }
+    S_00056100_Quat operator+(const S_00056100_Quat &b) const { return S_00056100_Quat(x+b.x, y+b.y, z+b.z); }
+ S_00056100_Quat operator-(const S_00056100_Quat &b) const { return S_00056100_Quat(x-b.x, y-b.y, z-b.z); }
 };
 static inline S_00056100_Quat operator*(float s, const S_00056100_Quat &v) { S_00056100_Quat r; r.x=s*v.x;r.y=s*v.y;r.z=s*v.z;return r; }
 
@@ -281,6 +284,7 @@ static __forceinline void CopyQ_00055380(S_00056100_Quat *q, const void *src, u3
 struct VtblStore_00055380 {
     void * volatile p;
     VtblStore_00055380() { p = &D_00277CF4; }
+    void operator=(void *v) { p = v; }
 };
 
 extern "C" void _ReadWriteBarrier(void);
@@ -339,15 +343,19 @@ struct func_00055380 : CameraBehavior_00055380 {
 #include <math.h>
 #include "asm_helpers.h"
 struct C_00055A10_Filter { float func_00026A10(float,float); void func_000269B0(float,float,float); };
-void func_00055140(S_00056100_Quat *,S_00056100_Quat *);
-void C_000559E0_unused();
-func_00055380::func_00055380()
+static inline void func_00055140(S_00056100_Quat *out, S_00056100_Quat *in) { AsmVec3Normalize((float *)out, (const float *)in); }
+static inline float Length_00055A10(const S_00056100_Quat &v)
 {
-    vtbl_dummy_unused_pad = &D_00277CF4;
-    unkC = 0;
-    unk10 = 0;
-    unk14 = 0;
-    unk18 = 0;
+ return AsmSqrtF(v.z*v.z+v.y*v.y+v.x*v.x);
+}
+
+void C_000559E0_unused();
+func_00055380::func_00055380() : vtbl_dummy_unused_pad(&D_00277CF4)
+{
+    *(volatile u32 *)&unkC = 0;
+    *(volatile u32 *)&unk10 = 0;
+    *(volatile u32 *)&unk14 = 0;
+    *(volatile u32 *)&unk18 = 0;
     *(u32 *)&q1C.x = *(u32 *)&D_002A1A64;
     *(u32 *)&q1C.y = D_002A1A68;
     *(u32 *)&q1C.z = D_002A1A6C;
@@ -356,62 +364,62 @@ func_00055380::func_00055380()
     *(u32 *)&q2C.y = D_002A1A68;
     *(u32 *)&q2C.z = D_002A1A6C;
     *(u32 *)&q2C.w = D_002A1A70;
-    unk178 = 0x44c80000;
-    unk180 = 0x44c80000;
-    unk148 = 0x44c80000;
-    unk40 = 0;
-    unk44 = 0x42a00000;
-    unk48 = 0x42a00000;
-    unk4C = 0;
-    unk50 = 0;
-    unk64 = 0;
-    unk68 = 0;
-    unk54 = 0;
-    unk58 = 0;
-    unk8 = 0;
-    unk13C = 0;
-    unk60 = 0x3f800000;
-    unk14C = 0x3eb2b8c1;
-    unk150 = 0x3eb2b8c1;
-    unk140 = 0x3f860a91;
-    unk158 = 0x40400000;
-    unk154 = 0x3f800000;
-    unk15C = 0x3e32b8c1;
-    unk160 = 0;
-    unk138 = 0;
-    unk164 = 0x3f800000;
-    unk168 = 0x3f800000;
-    unk16C = 0;
-    unk170 = 0;
-    unk174 = 0x3f800000;
-    unk17C = 0;
-    unk184 = 0;
-    unk188 = 0;
-    unk18C = 0;
-    unk190 = 0;
-    unk144 = 0x44480000;
-    unk19C = 0x459c4000;
-    unk194 = 0x3f5f66f1;
-    unk198 = 0;
-    unk1A8 = 0;
-    unk1AC = 0;
-    unk1B0 = 0x3fbde44d;
-    unk1B4 = 0x3eb2b8c1;
-    unk1B8 = 0x42700000;
-    unk1BC = 0x42a00000;
-    unk1C0 = 0x3f490fd9;
-    unk1C4 = 0x3f800000;
-    unk1C8 = 0;
-    unk1CC = 0;
-    unk1D0 = 0;
-    unk1D4 = 0;
-    unk1D8 = 0;
-    unk1DC = 0;
-    unk1E0 = 0;
-    unk1E4 = 0;
-    unk1E8 = 0;
-    unk1A0 = 0x3f000000;
-    unk1A4 = 0x3f000000;
+    *(volatile u32 *)&unk40 = 0;
+    *(volatile u32 *)&unk44 = 0x42a00000;
+    *(volatile u32 *)&unk48 = 0x42a00000;
+    *(volatile u32 *)&unk4C = 0;
+    *(volatile u32 *)&unk50 = 0;
+    *(volatile u32 *)&unk64 = 0;
+    *(volatile u32 *)&unk68 = 0;
+    *(volatile u32 *)&unk54 = 0;
+    *(volatile u32 *)&unk58 = 0;
+    *(volatile u32 *)&unk8 = 0;
+    *(volatile u32 *)&unk13C = 0;
+    *(volatile u32 *)&unk60 = 0x3f800000;
+    *(volatile u32 *)&unk148 = 0x44c80000;
+    *(volatile u32 *)&unk14C = 0x3eb2b8c1;
+    *(volatile u32 *)&unk150 = 0x3eb2b8c1;
+    *(volatile u32 *)&unk140 = 0x3f860a91;
+    *(volatile u32 *)&unk158 = 0x40400000;
+    *(volatile u32 *)&unk154 = 0x3f800000;
+    *(volatile u32 *)&unk15C = 0x3e32b8c1;
+    *(volatile u32 *)&unk160 = 0;
+    *(volatile u32 *)&unk138 = 0;
+    *(volatile u32 *)&unk164 = 0x3f800000;
+    *(volatile u32 *)&unk168 = 0x3f800000;
+    *(volatile u32 *)&unk16C = 0;
+    *(volatile u32 *)&unk170 = 0;
+    *(volatile u32 *)&unk174 = 0x3f800000;
+    *(volatile u32 *)&unk178 = 0x44c80000;
+    *(volatile u32 *)&unk17C = 0;
+    *(volatile u32 *)&unk180 = 0x44c80000;
+    *(volatile u32 *)&unk184 = 0;
+    *(volatile u32 *)&unk188 = 0;
+    *(volatile u32 *)&unk18C = 0;
+    *(volatile u32 *)&unk190 = 0;
+    *(volatile u32 *)&unk144 = 0x44480000;
+    *(volatile u32 *)&unk19C = 0x459c4000;
+    *(volatile u32 *)&unk194 = 0x3f5f66f1;
+    *(volatile u32 *)&unk198 = 0;
+    *(volatile u32 *)&unk1A8 = 0;
+    *(volatile u32 *)&unk1AC = 0;
+    *(volatile u32 *)&unk1B0 = 0x3fbde44d;
+    *(volatile u32 *)&unk1B4 = 0x3eb2b8c1;
+    *(volatile u32 *)&unk1B8 = 0x42700000;
+    *(volatile u32 *)&unk1BC = 0x42a00000;
+    *(volatile u32 *)&unk1C0 = 0x3f490fd9;
+    *(volatile u32 *)&unk1C4 = 0x3f800000;
+    *(volatile u32 *)&unk1C8 = 0;
+    *(volatile u32 *)&unk1CC = 0;
+    *(volatile u32 *)&unk1D0 = 0;
+    *(volatile u32 *)&unk1D4 = 0;
+    *(volatile u32 *)&unk1D8 = 0;
+    *(volatile u32 *)&unk1DC = 0;
+    *(volatile u32 *)&unk1E0 = 0;
+    *(volatile u32 *)&unk1E4 = 0;
+    *(volatile u32 *)&unk1E8 = 0;
+    *(volatile u32 *)&unk1A0 = 0x3f000000;
+    *(volatile u32 *)&unk1A4 = 0x3f000000;
     *(u32 *)&q1EC.x = *(u32 *)&D_002A1A64;
     *(u32 *)&q1EC.y = D_002A1A68;
     *(u32 *)&q1EC.z = D_002A1A6C;
@@ -440,7 +448,7 @@ func_00055380::func_00055380()
     *(u32 *)&qAC.y = D_002A1A68;
     *(u32 *)&qAC.z = D_002A1A6C;
     *(u32 *)&qAC.w = D_002A1A70;
-    unk3C = 0;
+    *(volatile u32 *)&unk3C = 0;
     *(u32 *)&qDC.x = *(u32 *)&D_002A1A64;
     *(u32 *)&qDC.y = D_002A1A68;
     *(u32 *)&qDC.z = D_002A1A6C;
@@ -453,11 +461,11 @@ func_00055380::func_00055380()
     *(u32 *)&q1FC.y = D_002A1A68;
     *(u32 *)&q1FC.z = D_002A1A6C;
     *(u32 *)&q1FC.w = D_002A1A70;
-    unk20C = 0;
-    unk210 = 0;
-    unk214 = 0;
-    unk218 = 0;
-    unk21C = 0x3f400000;
+    *(volatile u32 *)&unk20C = 0;
+    *(volatile u32 *)&unk210 = 0;
+    *(volatile u32 *)&unk214 = 0;
+    *(volatile u32 *)&unk218 = 0;
+    *(volatile u32 *)&unk21C = 0x3f400000;
     *(u32 *)&qCC.x = *(u32 *)&D_002A1A64;
     *(u32 *)&qCC.y = D_002A1A68;
     *(u32 *)&qCC.z = D_002A1A6C;
@@ -518,6 +526,8 @@ void C_000560A0::func_000559E0(int a0, int a1, float a2)
     unk68 = a1;
 }
 
+void func_00055140(float *dst, const float *src);
+void func_00055140(S_00056100_Quat &dst, const S_00056100_Quat &src);
 int C_00055380::func_00055A10(S_00056100_Quat a,S_00056100_Quat b,S_00056100_Quat c,S_00056100_Quat d,float dt)
 {
  S_00056100_Quat points[2];
@@ -538,8 +548,7 @@ int C_00055380::func_00055A10(S_00056100_Quat a,S_00056100_Quat b,S_00056100_Qua
   this->q6C=hit;
  }
  dir=b-this->q6C;
- float squared=dir.z*dir.z+dir.y*dir.y+dir.x*dir.x;
- float distance=AsmSqrtF(squared);
+ float distance=Length_00055A10(dir);
  func_00055140(&dir,&dir);
  if(*(int*)this->pad12C) {
  distance=((C_00055A10_Filter*)*(int*)(this->pad12C+4))->func_00026A10(distance,dt);
@@ -649,9 +658,9 @@ void C_00056100::func_00056100(S_00056100_Quat a0, int a1)
         unk14->unkA7 |= 1;
         unk14->func_001A57E0(D_002A1A64, unk21C, 0);
         unk14->func_00133ED0();
-        unk14->func_001332A0();
-        unk14->func_00133140(a1, 2);
     }
+    unk14->func_001332A0();
+    unk14->func_00133140(a1, 2);
     if (unk18 == 0) {
         void *m = func_001E8A44(0xf4);
         unk18 = m ? ((S_00056100_Node *)m)->func_0014AB30(1) : 0;
@@ -666,8 +675,8 @@ void C_00056100::func_00056100(S_00056100_Quat a0, int a1)
         q[0] = a0;
         unk18->func_0014AC30(q, 0);
         unk18->func_00133ED0();
-        unk18->func_001332A0();
-        unk18->func_00133140(a1, 2);
     }
+    unk18->func_001332A0();
+    unk18->func_00133140(a1, 2);
 }
 

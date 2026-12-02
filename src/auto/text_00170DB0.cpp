@@ -123,7 +123,7 @@ struct V3_00171BA0 {
     float x, y, z, w;
     V3_00171BA0() {}
     V3_00171BA0(float a, float b, float c) : x(a), y(b), z(c) {}
-    V3_00171BA0 operator*(const float &s) const { return V3_00171BA0(x * s, y * s, z * s); }
+    V3_00171BA0 operator*(float s) const { return V3_00171BA0(x * s, y * s, z * s); }
     V3_00171BA0 operator+(const V3_00171BA0 &o) const { return V3_00171BA0(x + o.x, y + o.y, z + o.z); }
     V3_00171BA0 operator-(const V3_00171BA0 &o) const { return V3_00171BA0(x - o.x, y - o.y, z - o.z); }
     void operator+=(const V3_00171BA0 &o) { x += o.x; y += o.y; z += o.z; }
@@ -194,7 +194,8 @@ struct PhysicsAnimatedBody {
 V4_170DB0 PhysicsAnimatedBody::func_00170DB0()
 {
     local = getLocal();
-    world = model->func_00198040(&local);
+    V4_170DB0 input = local;
+    world = model->func_00198040(&input);
     return world;
 }
 
@@ -323,19 +324,24 @@ void C_00171A00::func_00171A00(void *param_1)
     func_00162210(&fF0, &fB0);
 }
 
-void C_00171BA0::func_00171BA0(float x,float y,float z,float w)
+void C_00171BA0::func_00171BA0(float x, float y, float z, float w)
 {
- float v[4];
- v[2]=0.0f; v[1]=0.0f; v[0]=0.0f; v[3]=1.0f;
- func_001712D0(v,(char *)this+0x150);
- V3_00171BA0 &up=*(V3_00171BA0 *)v;
- float d=y*v[1]+x*v[0]+z*v[2];
- V3_00171BA0 r=V3_00171BA0(x,y,z)-up*d;
- float *f=(float *)((char *)this+0x150);
- float len2=f[0]*f[0]+f[1]*f[1]+f[2]*f[2];
- float len=AsmSqrtF(len2);
- float zero=0.0f;
- float t=AsmMaxF(d-len, zero);
- *(V3_00171BA0 *)f+=up*t+r;
+    float v[4];
+    v[2]=0.0f; v[1]=0.0f; v[0]=0.0f; v[3]=1.0f;
+    func_001712D0(v, &f150);
+    V3_00171BA0 &up = *(V3_00171BA0 *)v;
+    double dy = y;
+    dy *= v[1];
+    float dx = x;
+    dx *= v[0];
+    float d = dy + dx;
+    float dz = z;
+    dz *= v[2];
+    d += dz;
+    V3_00171BA0 r=V3_00171BA0(x,y,z)-up*d;
+    float len2=f150*f150+f154*f154+f158*f158;
+    float len=AsmSqrtF(len2);
+    float t=AsmMaxF(d-len,0.0f);
+    *(V3_00171BA0 *)&f150 += up*t+r;
 }
 

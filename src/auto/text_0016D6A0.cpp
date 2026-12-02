@@ -1,6 +1,8 @@
 /* 8 functions from 0x0016D6A0 to 0x0016E320, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern int D_00288084;
 extern int D_00288894;
@@ -223,7 +225,7 @@ struct S_0016D8D0_Elem {
 struct S_0016D8D0_Owner {
     char pad0[0x134];
     S_0016D8D0_Elem *f134;
-    __forceinline S_0016D8D0_Elem *GetElem(int i)
+    __forceinline S_0016D8D0_Elem *GetElem(const int &i)
     {
         S_0016D8D0_Elem *p = f134;
         if (p == 0) {
@@ -234,7 +236,7 @@ struct S_0016D8D0_Owner {
 };
 
 struct C_0016A1D0 {
-    void func_0016A3A0(S_0016D8D0_Stream *stream);
+    int func_0016A3A0(S_0016D8D0_Stream *stream);
 };
 
 /* FireworkParticleEmitter (virtual slot 34: load from stream) */
@@ -266,10 +268,6 @@ struct C_0016D8D0 {
             return 0;
         }
         return &p[f1B0];
-    }
-    __forceinline S_0016D8D0_Owner *Owner(void)
-    {
-        return f64;
     }
     int func_0016D8D0(S_0016D8D0_Stream *stream);
 };
@@ -336,6 +334,7 @@ struct C_0016DAC0 {
     C_0016DAC0 *func_0016DAC0(void *a, char *name, C_0016DAC0_Ref *b, V4u_0016D6A0 *c);
 };
 
+#pragma optimize("a", on)
 C_0016D6A0 *C_0016D6A0::func_0016D6A0(void *a, char *name, void *b, u32 *c)
 {
     ((C_001D3F50 *)this)->func_001D3F50();
@@ -345,9 +344,7 @@ C_0016D6A0 *C_0016D6A0::func_0016D6A0(void *a, char *name, void *b, u32 *c)
         if (c) *(V4u_0016D6A0 *)&f44 = *(V4u_0016D6A0 *)c;
     }
     if (!a) {
-        f1AC = 0x68;
-        f1A8 = 0x68;
-        f188 = 0x68;
+        f188 = f1A8 = f1AC = 0x68;
         f210 = V4f(-1.0f, 0.0f, -1.0f, 1.0f);
         f220 = V4f(1.0f, 0.0f, 1.0f, 1.0f);
     } else {
@@ -362,14 +359,13 @@ C_0016D6A0 *C_0016D6A0::func_0016D6A0(void *a, char *name, void *b, u32 *c)
         f210 = V4f(-1.0f, 0.0f, -1.0f, 1.0f);
         f220 = V4f(1.0f, 0.0f, 1.0f, 1.0f);
     }
-    C_0016D6A0 *s = this;
-    s->f170 = 5000.0f;
-    s->f174 = 0.0f;
-    s->f17C = 500.0f;
-    s->f190 = 0x2005;
-    return s;
+    f170 = 5000.0f;
+    f174 = 0.0f;
+    f17C = 500.0f;
+    f190 = 0x2005;
+    return this;
 }
-
+#pragma optimize("a", off)
 void C_0016D8A0::func_0016D8A0(C_IntQuad v)
 {
     f54 = v;
@@ -377,35 +373,24 @@ void C_0016D8A0::func_0016D8A0(C_IntQuad v)
 
 int C_0016D8D0::func_0016D8D0(S_0016D8D0_Stream *stream)
 {
-    S_0016D8D0_Elem *e;
-    int v;
-
-    if (stream != 0) {
-        stream->func_00169710(D_00277298);
-        stream->func_00168C50(D_00288880, 3.0f, &f1F0);
-        stream->func_00168C50(D_00288870, 5.0f, &f1F4);
-        stream->func_00168C50(D_00288860, 1.0f, &f200);
-        stream->func_00168C50(D_00288850, 2.0f, &f204);
-        stream->func_00168C50(D_00288834, 1.5f, &f1F8);
-        stream->func_00168C50(D_00288820, 0.6f, &f1FC);
-        stream->func_00168C20(D_00288810, 1, &f208);
-        stream->func_00168CB0(D_0028860C, D_002A8754, f210);
-        stream->func_00168CB0(D_00288600, D_002A8754, f220);
-        stream->func_00168C20(D_00288618, 0, &f20C);
-        ((C_0016A1D0 *)this)->func_0016A3A0(stream);
-        S_0016D8D0_Owner &o = *(S_0016D8D0_Owner *)f64;
-        e = o.f134;
-        if (e != 0 && (e = &e[f1B0]) != 0) {
-            f1AC = e->f8;
-            v = e->f4;
-        } else {
-            f1AC = 0x2f;
-            v = 0x20;
-        }
-        f188 = f1A8 = v;
-        return 1;
-    }
-    return 0;
+ register S_0016D8D0_Elem *e; unsigned int v;
+ if(stream!=0) {
+ stream->func_00169710(D_00277298);
+ stream->func_00168C50(D_00288880,3.0f,&f1F0);
+ stream->func_00168C50(D_00288870,5.0f,&f1F4);
+ stream->func_00168C50(D_00288860,1.0f,&f200);
+ stream->func_00168C50(D_00288850,2.0f,&f204);
+ stream->func_00168C50(D_00288834,1.5f,&f1F8);
+ stream->func_00168C50(D_00288820,0.6f,&f1FC);
+ stream->func_00168C20(D_00288810,1,&f208);
+ stream->func_00168CB0(D_0028860C,D_002A8754,f210);
+ stream->func_00168CB0(D_00288600,D_002A8754,f220);
+ stream->func_00168C20(D_00288618,0,&f20C);
+ ((C_0016A1D0*)this)->func_0016A3A0(stream);
+ if((e=f64->f134)!=0) { e=(S_0016D8D0_Elem *)(&e[f1B0].f0); }
+ if(e!=0) {f1AC=e->f8; v=e->f4;}else{f1AC=0x2f;v=0x20;}
+ f188=f1A8=v; return 1;
+ }return 0;
 }
 
 C_0016DA40 *C_0016DA40::func_0016DA40(void *param)
@@ -428,43 +413,33 @@ C_0016DA40 *C_0016DA40::func_0016DA40(void *param)
     return this;
 }
 
-C_0016DAC0 *C_0016DAC0::func_0016DAC0(void *a,char *name,C_0016DAC0_Ref *b,V4u_0016D6A0 *c){((C_001D3F50*)this)->func_001D3F50();f64=a;if(b){f68=b;if(c){C_Quad t;Copy_0016DAC0(&f44,c);b->func_00199A70(0,&f24);AddTo_0016DAC0(&f24,f68->func_00197EC0(&t,&f44));Copy_0016DAC0(&f34,&f24);}else{Copy_0016DAC0(&f24,c);Copy_0016DAC0(&f34,c);}}if(!a){f1A8=0x55;f188=0x55;f1F0=V4(-1,0,-1,1);f1AC=100;f200=V4(1,0,1,1);}else{f64=a;strcpy(&f6C,D_002A5558);if(!name){((ParticleEmitterResetVT*)this)->v2();return 0;}strcat(&f6C,name);if(((C_0016A330*)this)->func_0016A330(&f6C))return this;f1F0=V4(-1,0,-1,1);f200=V4(1,0,1,1);}f170=750;f178=1;f17C=350;f1C4=1;f1C8=1;f218=40000;f21C=-1;f220=100;return this;}
+C_0016DAC0 *C_0016DAC0::func_0016DAC0(void *a,char *name,C_0016DAC0_Ref *b,V4u_0016D6A0 *c){((C_001D3F50*)this)->func_001D3F50();f64=a;if(b){f68=b;if(c){Copy_0016DAC0(&f44,c);}C_Quad t;b->func_00199A70(0,&f24);AddTo_0016DAC0(&f24,f68->func_00197EC0(&t,&f44));Copy_0016DAC0(&f34,&f24);}else{Copy_0016DAC0(&f24,c);Copy_0016DAC0(&f34,c);}if(!a){f1A8=0x55;f188=0x55;f1F0=V4(-1,0,-1,1);f1AC=100;f200=V4(1,0,1,1);}else{f64=a;strcpy(&f6C,D_002A5558);if(!name){((ParticleEmitterResetVT*)this)->v2();return 0;}strcat(&f6C,name);if(((C_0016A330*)this)->func_0016A330(&f6C))return this;f1F0=V4(-1,0,-1,1);f200=V4(1,0,1,1);}f170=750;f178=1;f17C=350;f1C4=1;f1C8=1;f218=40000;f21C=-1;f220=100;return this;}
 
 int C_0016DD70::func_0016DD70(float dt)
 {
-    u8 flags;
-    float t;
-
     if (f224 != -1.0f) {
-        flags = f234;
-        if (flags & 1) {
-            f228 = dt + f228;
-        } else {
-            f228 = f228 - dt;
-        }
-        t = D_00275460 / f224;
-        t = t * f228;
-        f230 = t;
-        if (f228 >= D_00275544) {
-            if (t > D_00275460) {
-                flags &= 0xfe;
-                f228 = f224 - *(volatile float *)&f224 * D_00276098;
-                f234 = flags;
+        if (f234 & 1)
+            f228 += dt;
+        else
+            f228 -= dt;
+        f230 = (1.0f / f224) * f228;
+        if (f228 >= 0.0f) {
+            if (f230 > 1.0f) {
+                f234 &= 0xfe;
+                f228 = f224 - f224 * 0.001f;
             }
-        } else if (t < D_00275F58) {
-            flags |= 1;
-            f228 = *(volatile float *)&f224 * D_00276098 - f224;
-            f234 = flags;
+        } else if (f230 < -1.0f) {
+            f234 |= 1;
+            f228 = f224 * 0.001f - f224;
         }
     }
     func_00169E10(dt);
     return 1;
 }
 
-extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
 void C_0016DEA0::func_0016DEA0(void)
 {
+    float base[4];
     int i;
     int count;
     float r1, r2, r3;
@@ -478,7 +453,6 @@ void C_0016DEA0::func_0016DEA0(void)
     }
     f220[0] = AsmMaxF(f180, f220[0]);
     for (count = 0; (float)count < f220[0]; count++) {
-        float base[3];
         if (f64->count >= f64->max) {
             break;
         }
@@ -491,36 +465,36 @@ void C_0016DEA0::func_0016DEA0(void)
         base[2] = (f208 - f1F8) * r3 + f1F8;
         p->pos = V4f_0016D6A0(base[0] + f24, base[1] + f28, base[2] + f2c, 1.0f);
         if (f220[1] != -1.0f) {
-            float *rate = &f220[3];
             float a = Rand01_0016DEA0();
             float b = Rand01_0016DEA0();
+            float *rate = &f220[3];
             float c = Rand01_0016DEA0();
-            float vx = b * *rate;
-            float vy = a * *rate;
             float vz = c * *rate;
+            V4f_0016D6A0 velocity(b * *rate, a * *rate, vz, 1.0f);
             if (Rand01_0016DEA0() > D_002755E8) {
-                vx = vx * D_00275F58;
+                velocity.x *= -1.0f;
             }
             if (Rand01_0016DEA0() > D_002755E8) {
-                vy = vy * D_00275F58;
+                velocity.y *= -1.0f;
             }
             if (Rand01_0016DEA0() > D_002755E8) {
-                vz = vz * D_00275F58;
+                velocity.z = vz * -1.0f;
             }
-            p->vel = V4f_0016D6A0(vx, vy, vz, 1.0f);
+            p->vel = velocity;
         }
         {
             float life = (f210[1] - f210[0]) * Rand01_0016DEA0() + f210[0];
             p->f38 = life;
             p->f3C = life;
         }
+        float one = D_00275460;
         p->f48 = this;
-        p->f30 = f170;
-        _ReadWriteBarrier();
-        p->f34 = D_00275460 / p->f30;
+        *(int *)&p->f30 = *(int *)&f170;
+        float invLife = one / p->f30;
         p->f2C = f198;
         p->f28 = f188;
         p->f40 = 0;
+        p->f34 = invLife;
         p->f4C = f18C;
         p->f44 = f190;
         {
@@ -541,6 +515,7 @@ void C_0016DEA0::func_0016DEA0(void)
         f188 = func_00011260(f1A8, f1AC);
     }
 }
+
 void *C_0016E2E0::func_0016E2E0(unsigned int flags)
 {
     vtbl = (void *)&D_00288084;

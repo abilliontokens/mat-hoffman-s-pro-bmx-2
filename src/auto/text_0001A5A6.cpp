@@ -151,29 +151,95 @@ struct C_0001B3C0 {
 
 extern "C" int strcmp(const char *, const char *);
 
+/* ---- the Tiki's per-frame movement (the function at 0x0001A730) ---- */
+struct V4_1A730 {
+    float x, y, z, w;
+    V4_1A730() {}
+    V4_1A730(float x_, float y_, float z_) { x = x_; y = y_; z = z_; w = 1.0f; }
+};
+struct S_1A730_Anim { void func_00133ED0(void); };
+struct S_1A730_Target { V4_1A730 func_00016E40(void); };
+struct S_1A730_Cam { void func_00199600(V4_1A730 v); void func_00199B00(V4_1A730 v); };
+struct S_1A730_F3C { char pad0[4]; S_1A730_Cam *f4; };
+struct S_1A730_Spot { float f0; V4_1A730 pos; };
+struct S_1A730_Game {
+    char pad0[0x124];
+    int f124;
+    char pad128[0x238 - 0x128];
+    unsigned int f238;
+};
+extern S_1A730_Game *D_002A8490;
+extern float D_002757FC, D_002757F8, D_00275804, D_00275AF8, D_00275998, D_00275AE8, D_00275600, D_00275AF4, D_00275AF0;
+
+struct C_0001A730 {
+    char pad0[0x3c];
+    S_1A730_F3C *f3c;
+    char pad40[0x398 - 0x40];
+    S_1A730_Target *f398;
+    char pad39c[0x49c - 0x39c];
+    S_1A730_Spot *f49c;
+    S_1A730_Anim *f4a0;
+    int f4a4;
+    char pad4a8[0x4c4 - 0x4a8];
+    float f4c4;
+    float f4c8;
+    float f4cc;
+    char pad4d0[4];
+    int f4d4;
+    char pad4d8[4];
+    int f4dc;
+    char pad4e0[4];
+    int f4e4;
+    unsigned int f4e8;
+    char pad4ec[4];
+    int f4f0;
+    char pad4f4[0x508 - 0x4f4];
+    V4_1A730 f508;
+    V4_1A730 f518;
+    void func_0001A5A6(float dt);
+    void func_001C7EB0(float dt);
+    V4_1A730 func_00017A40(void);
+    int func_000192D0(int a, int b);
+};
+
+float func_00011240(void);
+int func_00011260(int lo, int hi);
+float func_00016D60(float x);
+float func_0014F510(float x);
+float func_0014F550(float x);
+void func_00016DD0(float *out, float *in);
+void func_00011060(void);
+void __stdcall func_00011FF0(void *p, int stride, int count, void (*ctor)(void));
+int func_00133B90(V4_1A730 *seg, float r, int a, int b, int c);
+
 
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
-C_0001AE60* C_0001AE60::func_0001AE60(const Vec3* volatile v) {
-    int tmp;
-
-    AsmFloatToIntRound(D_00275AFC * v->x, &tmp);
-    this->r = tmp;
-    AsmFloatToIntRound(D_00275AFC * v->y, &tmp);
-    this->g = tmp;
-    AsmFloatToIntRound(D_00275AFC * v->z, &tmp);
-    this->b = tmp;
+C_0001AE60* C_0001AE60::func_0001AE60(const Vec3* v)
+{
+    volatile int tmp;
+    AsmFloatToIntRound(D_00275AFC*v->x,(int *)&tmp);
+    float scale=*(volatile const float *)&D_00275AFC;
+    r=(s8)tmp;
+    AsmFloatToIntRound(scale*v->y,(int *)&tmp);
+    scale=*(volatile const float *)&D_00275AFC;
+    g=(s8)tmp;
+    AsmFloatToIntRound(scale*v->z,(int *)&tmp);
+    b=(s8)*(int *)&tmp;
     return this;
 }
-C_0001AF00* C_0001AF00::func_0001AF00(const Vec3* volatile v) {
-    int tmp;
-
-    AsmFloatToIntRound(D_00275B00 * v->x, &tmp);
-    this->r = *(s16 *)&tmp;
-    AsmFloatToIntRound(D_00275B00 * v->y, &tmp);
-    this->g = *(s16 *)&tmp;
-    AsmFloatToIntRound(D_00275B00 * v->z, &tmp);
-    this->b = *(s16 *)&tmp;
+C_0001AF00* C_0001AF00::func_0001AF00(const Vec3* v)
+{
+    union { int i; short s; } tmp;
+    AsmFloatToIntRound(D_00275B00*v->x,&tmp.i);
+    float scale=*(volatile const float *)&D_00275B00;
+    r=tmp.s;
+    AsmFloatToIntRound(scale*v->y,&tmp.i);
+    scale=*(volatile const float *)&D_00275B00;
+    _ReadWriteBarrier();
+    g=tmp.s;
+    AsmFloatToIntRound(scale*v->z,&tmp.i);
+    b=tmp.s;
     return this;
 }
 
@@ -219,19 +285,18 @@ C_0001B0A0 *C_0001B0A0::func_0001B0A0(void) {
     return this;
 }
 
-void func_0001AFB0(Vec4 *a, Vec4 *b);
-void func_0001B130(u8 *dst, Quat *q) {
-    float angle;
+void func_0001B130(u8 *dst, Quat *q)
+{
     int tmp;
+    float angle;
     Vec4 v;
-
     v.z = 0.0f;
     v.y = 0.0f;
     v.x = 0.0f;
     v.w = 1.0f;
     func_0001B020(q, &angle, (Vec3 *)&v);
-    func_0001AFB0(&v, &v);
-    AsmFloatToIntRound(*(volatile float *)&angle * D_00275B44, &tmp);
+    func_0001AFB0((float *)&v, (float *)&v.x);
+    AsmFloatToIntRound(angle * 40.5845108f, &tmp);
     *dst++ = (u8)tmp;
     *(C_0001AE60 *)dst = *C_0001AE60().func_0001AE60((Vec3 *)&v);
 }
@@ -257,7 +322,7 @@ void func_0001B250(S_0001B250_Out *out, Quat *q)
     v.x = 0;
     v.w = 1.0f;
     func_0001B020(q, &angle, (Vec3 *)&v);
-    func_0001AFB0((Vec3 *)(char *)&v, (Vec3 *)(char *)&v);
+    func_0001AFB0((float *)&v, (float *)&v.x);
     AsmFloatToInt(D_002B7C80 * angle, (int *)out);
     *(C_0001AF00 *)((char *)out + 2) = *C_0001AF00().func_0001AF00((Vec3 *)&v);
 }

@@ -46,58 +46,52 @@ static inline void Cross_00120FF0(S_0011F4B0_V4 *a, S_0011F4B0_V4 *b, S_0011F4B0
                    _mm_mul_ps(_mm_loadu_ps(&b->x), _mm_shuffle_ps(_mm_loadu_ps(&a->x), _mm_loadu_ps(&a->x), 0xc9))), 0xc9));
 }
 static __forceinline float Abs_00120FF0(float f) { int i = *(int *)&f & 0x7fffffff; return *(float *)&i; }
-static __forceinline float Dot_00120FF0(S_0011F4B0_V4 *a, S_0011F4B0_V4 *b) { return a->y * b->y + a->x * b->x + a->z * b->z; }
+static __forceinline float Dot_00120FF0(S_0011F4B0_V4 *a, S_0011F4B0_V4 *b) { return (float)((float)(a->y * b->y) + (float)(a->x * b->x)) + (float)(a->z * b->z); }
 
 int func_00120B20(S_001206E0_Tri *tri, S_00120B20_Seg *seg, float radius, int unused, float *m)
 {
-    S_0011F4B0_V4 tmp;
-    S_0011F4B0_V4 e;
     S_0011F4B0_V4 n;
     S_0011F4B0_V4 d;
     S_0011F4B0_V4 v0;
     S_0011F4B0_V4 p;
     S_0011F4B0_V4 v1;
     S_0011F4B0_V4 v2;
-    S_0011F4B0_V4 hit;
-    float t, dist;
+    S_0011F4B0_V4 tmp;
+    S_0011F4B0_V4 proj;
+    S_0011F4B0_V4 e;
+    float hx, hy, hz, t, dist;
     int adist;
 
     n.x = tri->x * D_002B9348;
     n.y = tri->y * D_002B9348;
     n.z = tri->z * D_002B9348;
-    p.x = p.y = p.z = 0.0f;
-    p.w = 1.0f;
-    d.x = d.y = d.z = 0.0f;
-    d.w = 1.0f;
-    v0.x = v0.y = v0.z = 0.0f;
-    v0.w = 1.0f;
-    v1.x = v1.y = v1.z = 0.0f;
-    v1.w = 1.0f;
-    v2.x = v2.y = v2.z = 0.0f;
-    v2.w = 1.0f;
+    d.x = 0.0f; d.y = 0.0f; d.z = 0.0f; d.w = 1.0f;
+    v0.x = 0.0f; v0.y = 0.0f; v0.z = 0.0f; v0.w = 1.0f;
+    p.x = 0.0f; p.y = 0.0f; p.z = 0.0f; p.w = 1.0f;
+    v1.x = 0.0f; v1.y = 0.0f; v1.z = 0.0f; v1.w = 1.0f;
+    v2.x = 0.0f; v2.y = 0.0f; v2.z = 0.0f; v2.w = 1.0f;
     func_0011F0E0(&v0, &v1, &v2, tri, D_002B92F4);
     func_0011F540(&p, seg->a, m);
-    tmp.w = 1.0f;
     tmp.x = seg->b.x - seg->a.x;
     tmp.y = seg->b.y - seg->a.y;
     tmp.z = seg->b.z - seg->a.z;
+    tmp.w = 1.0f;
     func_00030A30(&d, tmp, m);
     t = -((n.x * p.x + n.y * p.y + n.z * p.z + tri->t) / (n.x * d.x + n.y * d.y + n.z * d.z));
-    t = AsmMaxF(AsmMinF(t, 1.0f), 0.0f);
-    hit.x = d.x * t + p.x;
-    hit.y = d.y * t + p.y;
-    hit.z = d.z * t + p.z;
-    hit.w = 1.0f;
-    dist = (hit.x - v0.x) * n.x + (hit.y - v0.y) * n.y + (hit.z - v0.z) * n.z;
+    t = Max_00120B20(Min_00120B20(t, 1.0f), 0.0f);
+    hx = d.x * t + p.x;
+    hy = d.y * t + p.y;
+    hz = d.z * t + p.z;
+    dist = (hx - v0.x) * n.x + (hy - v0.y) * n.y + (hz - v0.z) * n.z;
     adist = *(int *)&dist & 0x7fffffff;
     if (*(float *)&adist < radius) {
         return 0;
     }
-    n.x = hit.x - n.x * dist;
-    n.y = hit.y - n.y * dist;
-    n.z = hit.z - n.z * dist;
-    n.w = 1.0f;
-    if (func_0011FF30(&n, tri) != 0) {
+    proj.x = hx - n.x * dist;
+    proj.y = hy - n.y * dist;
+    proj.z = hz - n.z * dist;
+    proj.w = 1.0f;
+    if (func_0011FF30(&proj, tri) != 0) {
         return 1;
     }
     e.x = v1.x - v0.x;
@@ -124,7 +118,6 @@ int func_00120B20(S_001206E0_Tri *tri, S_00120B20_Seg *seg, float radius, int un
     return 1;
 }
 
-extern S_0011F4B0_V4 D_002B9380, D_002B9390, D_002B93A0;
 int func_00120FF0(float *p0, float *extA, float *p1, float *extB, float *m)
 {
     int i;
@@ -132,7 +125,6 @@ int func_00120FF0(float *p0, float *extA, float *p1, float *extB, float *m)
     S_0011F4B0_V4 rows[3];
     S_0011F4B0_V4 d;
     S_0011F4B0_V4 e0, e1, e2;
-    S_0011F4B0_V4 *ax;
     float dist, rA0, rA1, rA2, rB0, rB1, rB2;
     float sumA, sumB;
 
@@ -149,9 +141,9 @@ int func_00120FF0(float *p0, float *extA, float *p1, float *extB, float *m)
         rows[i].x = 0.0f;
         rows[i].w = 1.0f;
     }
-    e0 = V4p_00120FF0(extA[0], D_00275544, D_00275544);
-    e1 = V4p_00120FF0(D_00275544, extA[1], D_00275544);
-    e2 = V4p_00120FF0(D_00275544, D_00275544, extA[2]);
+    e0 = V4p_00120FF0(extA[0], 0.0f, 0.0f);
+    e1 = V4p_00120FF0(0.0f, extA[1], 0.0f);
+    e2 = V4p_00120FF0(0.0f, 0.0f, extA[2]);
     rows[0] = V4p_00120FF0(extB[0], 0.0f, 0.0f);
     rows[1] = V4p_00120FF0(0.0f, extB[1], 0.0f);
     rows[2] = V4p_00120FF0(0.0f, 0.0f, extB[2]);
@@ -161,7 +153,8 @@ int func_00120FF0(float *p0, float *extA, float *p1, float *extB, float *m)
     d.x = p1[0] - p0[0];
     d.y = p1[1] - p0[1];
     d.z = p1[2] - p0[2];
-    for (j = 0; j < 15; j++) {
+    j = 0;
+    do {
         switch (j) {
         case 0:
             D_002B9350[0] = D_002A3C3C[0];
@@ -209,19 +202,19 @@ int func_00120FF0(float *p0, float *extA, float *p1, float *extB, float *m)
             AsmVec3Cross(&D_002B9350[14].x, &D_002B9350[2].x, &D_002B9350[5].x);
             break;
         }
-        ax = &D_002B9350[j];
-        dist = Abs_00120FF0(Dot_00120FF0(&d, ax));
-        rA0 = Abs_00120FF0(e0.x * ax->x + ax->y * D_00275544 + ax->z * D_00275544);
-        rA1 = Abs_00120FF0(e1.y * ax->y + ax->x * D_00275544 + ax->z * D_00275544);
-        rA2 = Abs_00120FF0(ax->y * D_00275544 + ax->x * D_00275544 + e2.z * ax->z);
-        rB0 = Abs_00120FF0(Dot_00120FF0(&rows[0], ax));
-        rB1 = Abs_00120FF0(Dot_00120FF0(&rows[1], ax));
-        rB2 = Abs_00120FF0(Dot_00120FF0(&rows[2], ax));
+        dist = AsmAbsF(Dot_00120FF0(&d, &D_002B9350[j]));
+        rA0 = AsmAbsF(Dot_00120FF0(&e0, &D_002B9350[j]));
+        rA1 = AsmAbsF(Dot_00120FF0(&e1, &D_002B9350[j]));
+        rA2 = AsmAbsF(Dot_00120FF0(&e2, &D_002B9350[j]));
+        rB0 = AsmAbsF(Dot_00120FF0(&rows[0], &D_002B9350[j]));
+        rB1 = AsmAbsF(Dot_00120FF0(&rows[1], &D_002B9350[j]));
+        rB2 = AsmAbsF(Dot_00120FF0(&rows[2], &D_002B9350[j]));
         sumA = rA2 + rA1 + rA0;
         sumB = rB2 + rB1 + rB0;
         if (sumB + sumA < dist)
             return 0;
-    }
+        j++;
+    } while (j < 15);
     return 1;
 }
 

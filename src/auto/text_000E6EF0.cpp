@@ -132,7 +132,7 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
         f4C8 = 1;
         f4CC = 1;
         f4C4 = f4C4 == 0;
-        return 1;
+        goto handled;
     }
     if (b == D_002A8490->p8->func_00136170(2, 2, 0)) {
         if (f2AC || f508) return 0;
@@ -141,7 +141,7 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
         f4C8 = 1;
         f4CC = 1;
         f4C4 = f4C4 == 0;
-        return 1;
+        goto handled;
     }
     if (b == D_002A8490->p8->func_00136170(1, 2, 0)) {
         if (f2AC || f508) return 0;
@@ -173,7 +173,7 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
         f4EC = 0;
         f470 = 1;
         s->func_000B9A80(2, 1);
-        return 1;
+        goto handled;
     }
     if (b == D_002A8490->p8->func_00136170(7, 2, 0)) {
         if (f508) return 0;
@@ -189,7 +189,7 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
         if (f2A8 == 0) return 0;
         if (f2AC) func_000E6D00();
         f2A8 = 0;
-        return 1;
+        goto handled;
     }
     if (b == D_002A8490->p8->func_00136170(0, 2, 0)) {
         if (f2AC || f508) return 0;
@@ -208,7 +208,7 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
             s->func_000B9A80(2, 1);
             f4DC = 1;
             f4EC = 0;
-            return 1;
+            goto handled;
         } else {
             if (D_002A8490->p2E0->i4 == 0) {
                 do {
@@ -224,7 +224,7 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
             s->func_000B9A80(2, 1);
             f4E8 = 1;
             f4EC = 0;
-            return 1;
+            goto handled;
         }
     }
     if (b == D_002A8490->p8->func_00136170(6, 2, 0)) {
@@ -243,14 +243,14 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
             func_000E5FF0();
             f2A4 = 0;
             f2A8 = 0;
-            return 1;
+            goto handled;
         }
         f2AC = 0;
         f508 = 0;
         f2A4 = 0;
         f2A8 = 0;
         f4D8 = 1;
-        return 1;
+        goto handled;
     }
     if (b == D_002A8490->p8->func_00136170(4, 2, 0) || b == D_002A8490->p8->func_00136170(0x17, 2, 0)) {
         if (f29C == 0) {
@@ -267,7 +267,7 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
         }
         f3E8[c->i284] = c->func_000BC050();
         f428[c->i284] = c->func_000BC130();
-        return 1;
+        goto handled;
     }
     if (b == D_002A8490->p8->func_00136170(5, 2, 0) || b == D_002A8490->p8->func_00136170(0x18, 2, 0)) {
         if (f2A0 == 0) {
@@ -289,9 +289,11 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
         if (v == c->i288) return 0;
         c->i288 = v;
         f288 = c->func_000BE020(1);
-        return 1;
+        goto handled;
     }
     return 0;
+handled:
+    return 1;
 }
 
 void BmxUIPageRiderOps::func_000E7820()

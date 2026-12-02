@@ -63,8 +63,10 @@ struct C_00157660 {
     void func_00157660(void);
 };
 
+struct S_001A9430_V3;
 struct V4_001A8B80 {
     float x, y, z, w;
+    V4_001A8B80 &operator=(const S_001A9430_V3 &v);
 };
 
 /* first of the four consecutive floats (D_002AA248..D_002AA254) copied by func_001A9680 */
@@ -124,6 +126,10 @@ static __forceinline int Match_001A9240(const S_001A9240_Item *it, const V4_001A
 struct S_001A9430_V3 {
     float x, y, z;
 };
+inline V4_001A8B80 &V4_001A8B80::operator=(const S_001A9430_V3 &v)
+{
+    x=v.x; y=v.y; z=v.z; w=1.0f; return *this;
+}
 
 /* decoded-points block hanging off the effect object at +0x1D4 */
 struct S_001A9430_Elem {
@@ -182,6 +188,7 @@ struct C_001A8B80 {
     void *func_001A8B80(int flags);
     void func_001A9070(int count);
     void func_001A9110(int a, float b, float c, float d, float e, float f, float g, float h);
+    float func_001A90B0(float a, float b, float c);
     void func_001A9220(int idx, f32 v);
     void func_001D3F50(void);
     void func_001A9680(void);
@@ -303,35 +310,33 @@ void C_001A8B80::func_001A9070(int count)
     func_001D3F50();
 }
 
-float __stdcall func_001A90B0(float a, float b, float c)
+__declspec(noinline) float C_001A8B80::func_001A90B0(float a, float b, float c)
 {
     if (b > D_00275544 && c > D_00275544) {
-        volatile float temp[2];
-        temp[0] = b * c;
-        *(float *)&temp[1] = AsmSqrtF(*(float *)&temp[0]);
-        float s = *(float *)&temp[1] * a;
-        return s + s;
+        float root=AsmSqrtF(b*c);
+        float r=root*a;
+        return r + r;
     }
     return D_00275544;
 }
 
 void C_001A8B80::func_001A9110(int a, float b, float c, float d, float e, float f, float g, float h)
 {
- float t;
- C_001A8B80 *self = this;
- C_001A8B80 * volatile vself = this;
- C_001A8B80 **pself = &self;
- if (*(void **)((char *)*pself + 0x24)) {
-  *(int *)((char *)*pself + 0x94) = a;
-  t = *(float *)(*(char **)((char *)*pself + 0x24) + 0x210) * b;
-  *(float *)((char *)*(C_001A8B80 * volatile *)&vself + 0xA0) = Abs_001A9110(t * D_00275BF8);
-  *(float *)((char *)*pself + 0xA4) = func_001A90B0(c, *(float *)(*(char **)((char *)*pself + 0x24) + 0x210), *(float *)((char *)*pself + 0xA0));
-  t = *(float *)(*(char **)((char *)*pself + 0x24) + 0x210) * d;
-  *(float *)((char *)*(C_001A8B80 * volatile *)&vself + 0xA8) = Abs_001A9110(t * D_00275BF8);
-  *(float *)((char *)*pself + 0xAC) = func_001A90B0(e, *(float *)(*(char **)((char *)*pself + 0x24) + 0x210), *(float *)((char *)*pself + 0xA8));
-  *(float *)((char *)*pself + 0xBC) = f;
-  *(float *)((char *)*pself + 0xC0) = g;
-  *(float *)((char *)*pself + 0xC4) = h;
+ if (*(void **)((char *)this + 0x24)) {
+  *(int *)((char *)this + 0x94) = a;
+  float first = *(float *)(*(char **)((char *)this + 0x24) + 0x210);
+  first *= b;
+  first *= 32.2f;
+  *(float *)((char *)this + 0xA0) = AsmAbsF(first);
+  *(float *)((char *)this + 0xA4) = func_001A90B0(c, *(float *)(*(char **)((char *)this + 0x24) + 0x210), *(float *)((char *)this + 0xA0));
+  float second = *(float *)(*(char **)((char *)this + 0x24) + 0x210);
+  second *= d;
+  second *= 32.2f;
+  *(float *)((char *)this + 0xA8) = AsmAbsF(second);
+  *(float *)((char *)this + 0xAC) = func_001A90B0(e, *(float *)(*(char **)((char *)this + 0x24) + 0x210), *(float *)((char *)this + 0xA8));
+  *(float *)((char *)this + 0xBC) = f;
+  *(float *)((char *)this + 0xC0) = g;
+  *(float *)((char *)this + 0xC4) = h;
  }
 }
 
@@ -385,10 +390,7 @@ void C_001A8B80::func_001A93A0(unsigned short idx, S_001A8B80_Tree *tree, int a2
 void C_001A8B80::func_001A9430(S_001A9430_Obj *obj, int a, int b)
 {
     int i;
-
-    if (obj == 0) {
-        return;
-    }
+    if (obj == 0) return;
     switch (obj->f50) {
     case 0:
         for (i = 0; i < obj->f1CC; i++) {
@@ -400,10 +402,7 @@ void C_001A8B80::func_001A9430(S_001A9430_Obj *obj, int a, int b)
                 v = *(V4_001A8B80 *)&t;
             } else {
                 S_001A9430_V3 *p = (S_001A9430_V3 *)(e->f14 + i * 12);
-                v.x = p->x;
-                v.y = p->y;
-                v.z = p->z;
-                v.w = 1.0f;
+                v = *p;
             }
             func_001A9240(v, a, b, 0.0f);
         }

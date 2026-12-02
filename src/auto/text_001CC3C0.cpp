@@ -184,6 +184,9 @@ struct C_001CC3C0_140 {
     int f0;
     char pad4[0x8];
     int fC;
+    __forceinline int SetConeAngles(int inside,int outside);
+    __forceinline int SetConeVolume(int volume);
+    __forceinline int SetMode(int mode);
 };
 
 struct C_001CC3C0_144 {
@@ -206,10 +209,7 @@ struct C_001CC3C0_154 {
 };
 
 struct S_Vec_001CC4B0;
-struct S_V4_001CCE10 {
-    int x, y, z, w;
-    void Set(int a, int b, int c, int d) { x = a; y = b; z = c; w = d; }
-};
+struct S_V4_001CCE10;
 struct C_001CC3C0 {
     virtual void v0();
     virtual void v1();
@@ -252,12 +252,19 @@ struct C_001CC3C0 {
     int func_001CC460(int param_1);
     int func_001CCA10(void);
     int func_001CC4B0(int *a, int *b, int *c, int *d);
-     int func_001CCE10(S_V4_001CCE10 v);
+    int func_001CCE10(int a, int b, int c, int d);
+    int func_001CCE10(S_Vec_001CC4B0 v, int d);
+    int func_001CCE10(S_V4_001CCE10 v);
 };
 int __stdcall func_00221A71(int h, int a, int b, int c, int d);
 #include <xmmintrin.h>
+#include "asm_helpers.h"
 static __forceinline float Max_001CC4B0(float a, float b) { return _mm_max_ss(_mm_set_ss(a), _mm_set_ss(b)).m128_f32[0]; }
 struct S_Vec_001CC4B0 { int x, y, z; };
+struct S_V4_001CCE10 {
+    int x, y, z, w;
+    void Set(int a, int b, int c, int d) { x = a; y = b; z = c; w = d; }
+};
 int __stdcall func_00221A71(int h, S_Vec_001CC4B0 v, int d);
 int __stdcall func_00221B90(int h, S_Vec_001CC4B0 v, int d);
 int __stdcall func_00221BB9(int h, S_Vec_001CC4B0 v, int d);
@@ -270,9 +277,9 @@ struct S_3DParams_001CC4B0 {
     float minDist;      /* 0x0C */
     float maxDist;      /* 0x10 */
     int mode;           /* 0x14 */
-    int f18;            /* 0x18 */
-    int f1C;            /* 0x1C */
-    int f20;            /* 0x20 */
+    float f18;          /* 0x18 */
+    float f1C;          /* 0x1C */
+    float f20;          /* 0x20 */
 };
 extern float D_0028EF4C;
 int __stdcall func_00221BB9(int h, int a, int b, int c, int d);
@@ -296,6 +303,50 @@ int __stdcall func_00221AFF(int h, int a, int d);
 int __stdcall func_00221A51(int h, int a, int d);
 int __stdcall func_00221B90(int h, int a, int b, int c, int d);
 
+static __forceinline int Call_00221B90(int h, float x, float y, float z) { return func_00221B90(h, *(int *)&x, *(int *)&y, *(int *)&z, 1); }
+static __forceinline int Call_00221BB9(int h, float x, float y, float z) { return func_00221BB9(h, *(int *)&x, *(int *)&y, *(int *)&z, 1); }
+static __forceinline int Call_00221A71(int h, float x, float y, float z) { return func_00221A71(h, *(int *)&x, *(int *)&y, *(int *)&z, 1); }
+static __forceinline int Call_00221AA6(int h, float x, float y, float z) { return func_00221AA6(h, *(int *)&x, *(int *)&y, *(int *)&z, 1); }
+static __forceinline int Call_002219B4(int h, float x, float y, float z) { return func_002219B4(h, *(int *)&x, *(int *)&y, *(int *)&z, 1); }
+int __stdcall func_00221B73(int h, int a, int d);
+static __forceinline int Call_00221B73(int h, float x, int apply = 1) { return func_00221B73(h, *(int *)&x, apply); }
+int __stdcall func_00221B5B(int h, int a, int d);
+static __forceinline int Call_00221B5B(int h, float x, int apply = 1) { return func_00221B5B(h, *(int *)&x, apply); }
+int __stdcall func_00221BE2(int h, int a, int d);
+static __forceinline int Call_00221BE2(int h, volatile float x, int apply = 1) { return func_00221BE2(h, *(volatile int *)&x, apply); }
+int __stdcall func_00221C12(int h, int a, int d);
+static __forceinline int Call_00221C12(int h, float x, int apply = 1) { return func_00221C12(h, *(int *)&x, apply); }
+int __stdcall func_00221BFA(int h, int a, int d);
+static __forceinline int Call_00221BFA(int h, float x, int apply = 1) { return func_00221BFA(h, *(int *)&x, apply); }
+int __stdcall func_00221A2D(int h, int a, int d);
+static __forceinline int Call_00221A2D(int h, float x, int apply = 1) { return func_00221A2D(h, *(int *)&x, apply); }
+int __stdcall func_00221A09(int h, int a, int d);
+static __forceinline int Call_00221A09(int h, float x, int apply = 1) { return func_00221A09(h, *(int *)&x, apply); }
+int __stdcall func_00221ADB(int h, int a, int d);
+static __forceinline int Call_00221ADB(int h, volatile float x, int apply = 1) { return func_00221ADB(h, *(volatile int *)&x, apply); }
+int __stdcall func_00221B23(int h, int a, int d);
+static __forceinline int Call_00221B23(int h, float x, int apply = 1) { return func_00221B23(h, *(int *)&x, apply); }
+int __stdcall func_00221AFF(int h, int a, int d);
+static __forceinline int Call_00221AFF(int h, float x, int apply = 1) { return func_00221AFF(h, *(int *)&x, apply); }
+
+static __forceinline int ConeAngles_001CC4B0(C_001CC3C0_140 *buffer, int inside, int outside) { return D_00221B51(buffer->fC,inside,outside,1); }
+static __forceinline int ConeVolume_001CC4B0(C_001CC3C0_140 *buffer, int volume) { return D_00221B56(buffer->fC,volume,1); }
+static __forceinline int Mode_001CC4B0(C_001CC3C0_140 *buffer, int mode) { return func_00221B8B(buffer->fC,mode,1); }
+
+static __forceinline int Call_00221B73(C_001CC3C0_140 *buffer, float x) { return func_00221B73(buffer->fC, *(int *)&x, 1); }
+static __forceinline int Call_00221B5B(C_001CC3C0_140 *buffer, float x) { return func_00221B5B(buffer->fC, *(int *)&x, 1); }
+static __forceinline int Call_00221BE2(C_001CC3C0_140 *buffer, float x) { return func_00221BE2(buffer->fC, *(int *)&x, 1); }
+static __forceinline int Call_00221C12(C_001CC3C0_140 *buffer, float x) { return func_00221C12(buffer->fC, *(int *)&x, 1); }
+static __forceinline int Call_00221BFA(C_001CC3C0_140 *buffer, float x) { return func_00221BFA(buffer->fC, *(int *)&x, 1); }
+
+__forceinline int C_001CC3C0_140::SetConeAngles(int inside,int outside) { return D_00221B51(fC,inside,outside,1); }
+__forceinline int C_001CC3C0_140::SetConeVolume(int volume) { return D_00221B56(fC,volume,1); }
+__forceinline int C_001CC3C0_140::SetMode(int mode) { return func_00221B8B(fC,mode,1); }
+static __forceinline void ClampDistance_001CC4B0(S_3DParams_001CC4B0 *p) {
+ p->maxDist=AsmMaxF(p->maxDist,p->minDist*17.78f);
+}
+static __forceinline int ApplyFactor_001CC4B0(volatile float x, int h) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int FloatBits_001CC4B0(float value) { return *(int *)&value; }
 int C_001CC3C0::func_001CC3C0(int param_1)
 {
     int v;
@@ -341,82 +392,95 @@ int C_001CC3C0::func_001CC460(int param_1)
     return 1;
 }
 
+#pragma optimize("a", on)
 int C_001CC3C0::func_001CC4B0(int *a, int *b, int *c, int *d)
 {
-    S_3DParams_001CC4B0 *p = (S_3DParams_001CC4B0 *)a;
     int e;
-    if (!(f10C & 8))
-        return 1;
-    p->minDist = Max_001CC4B0(p->minDist, 1.0f);
-    p->maxDist = Max_001CC4B0(p->maxDist, p->minDist * D_0028EF4C);
+    if (f10C & 8) {
+    ((S_3DParams_001CC4B0 *)a)->minDist = AsmMaxF(((S_3DParams_001CC4B0 *)a)->minDist, 1.0f);
+    ((S_3DParams_001CC4B0 *)a)->maxDist = AsmMaxF(((S_3DParams_001CC4B0 *)a)->maxDist, ((S_3DParams_001CC4B0 *)a)->minDist * 17.78f);
     if (f140 != 0) {
         if (b != 0) {
-            S_Vec_001CC4B0 v = *(S_Vec_001CC4B0 *)b;
-            e = func_00221B90(f140->fC, v.x, v.y, v.z, 1);
+            S_Vec_001CC4B0 *v = (S_Vec_001CC4B0 *)b;
+            e = Call_00221B90(f140->fC, *(float *)&v->x, *(float *)&v->y, *(float *)&v->z);
             if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8a4); return 0; }
         }
         if (c != 0) {
-            S_Vec_001CC4B0 v = *(S_Vec_001CC4B0 *)c;
-            e = func_00221BB9(f140->fC, v.x, v.y, v.z, 1);
+            S_Vec_001CC4B0 *v = (S_Vec_001CC4B0 *)c;
+            e = Call_00221BB9(f140->fC, *(float *)&v->x, *(float *)&v->y, *(float *)&v->z);
             if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8ad); return 0; }
         }
-        e = func_00221B73(f140->fC, p->minDist, 1);
+        e = Call_00221B73(f140->fC, ((S_3DParams_001CC4B0 *)a)->minDist);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8b2); return 0; }
-        e = func_00221B5B(f140->fC, p->maxDist, 1);
+        e = Call_00221B5B(f140->fC, ((S_3DParams_001CC4B0 *)a)->maxDist);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8b3); return 0; }
-        if ((f10C & 0x10) && p->insideCone != 0x168) {
-            e = D_00221B51(f140->fC, p->insideCone, p->outsideCone, 1);
-            if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8b6); return 0; }
-            e = D_00221B56(f140->fC, p->coneVolume, 1);
+        if ((f10C & 0x10) && ((S_3DParams_001CC4B0 *)a)->insideCone != 0x168) {
+            int outside = ((S_3DParams_001CC4B0 *)a)->outsideCone;
+            int handle = f140->fC;
+            e = D_00221B51(handle, ((S_3DParams_001CC4B0 *)a)->insideCone, outside, 1);
+            if (e >= 0) return 0;
+            func_001CBC10(e, &D_0028EECC, 0x8b6);
+            { int volume=((S_3DParams_001CC4B0 *)a)->coneVolume; int handle=f140->fC;
+            e = D_00221B56(handle, volume, 1); }
             if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8b7); return 0; }
-            return 1;
+            return 0;
         }
-        e = func_00221BE2(f140->fC, p->f18, 1);
+        e = Call_00221BE2(f140->fC, ((S_3DParams_001CC4B0 *)a)->f18);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8c5); return 0; }
-        e = func_00221C12(f140->fC, p->f1C, 1);
+        e = Call_00221C12(f140->fC, ((S_3DParams_001CC4B0 *)a)->f1C);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8c6); return 0; }
-        e = func_00221BFA(f140->fC, p->f20, 1);
+        e = Call_00221BFA(f140->fC, ((S_3DParams_001CC4B0 *)a)->f20);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8c7); return 0; }
-        e = func_00221B8B(f140->fC, p->mode, 1);
+        { int mode=((S_3DParams_001CC4B0 *)a)->mode; int handle=f140->fC;
+        e = func_00221B8B(handle,mode,1); }
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8c8); return 0; }
     } else if (f13C != 0) {
         if (b != 0) {
-            S_Vec_001CC4B0 v = *(S_Vec_001CC4B0 *)b;
-            e = func_00221A71(f13C, v.x, v.y, v.z, 1);
+            S_Vec_001CC4B0 *v = (S_Vec_001CC4B0 *)b;
+            e = Call_00221A71(f13C, *(float *)&v->x, *(float *)&v->y, *(float *)&v->z);
             if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8d1); return 0; }
         }
         if (c != 0) {
-            S_Vec_001CC4B0 v = *(S_Vec_001CC4B0 *)c;
-            e = func_00221AA6(f13C, v.x, v.y, v.z, 1);
+            S_Vec_001CC4B0 *v = (S_Vec_001CC4B0 *)c;
+            e = Call_00221AA6(f13C, *(float *)&v->x, *(float *)&v->y, *(float *)&v->z);
             if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8da); return 0; }
         }
-        e = func_00221A2D(f13C, Max_001CC4B0(p->minDist, 1.0f), 1);
+        float minimum = AsmMaxF(((S_3DParams_001CC4B0 *)a)->minDist, 1.0f);
+        int handle = f13C;
+        e = func_00221A2D(handle, minimum, 1);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8e0); return 0; }
-        e = func_00221A09(f13C, p->maxDist, 1);
+        e = Call_00221A09(f13C, ((S_3DParams_001CC4B0 *)a)->maxDist);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8e1); return 0; }
-        if ((f10C & 0x10) && p->insideCone != 0x168) {
-            e = func_00221990(f13C, p->insideCone, p->outsideCone, 1);
+        if ((f10C & 0x10) && ((S_3DParams_001CC4B0 *)a)->insideCone != 0x168) {
+            int outside = ((S_3DParams_001CC4B0 *)a)->outsideCone;
+            int handle = f13C;
+            e = func_00221990(handle, ((S_3DParams_001CC4B0 *)a)->insideCone, outside, 1);
             if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8e4); return 0; }
-            e = func_002219E9(f13C, p->coneVolume, 1);
+            { int volume=((S_3DParams_001CC4B0 *)a)->coneVolume; int handle=f13C;
+            e = func_002219E9(handle, volume, 1); }
             if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8e8); return 0; }
-            if (d != 0) {
-                S_Vec_001CC4B0 v = *(S_Vec_001CC4B0 *)d;
-                e = func_002219B4(f13C, v.x, v.y, v.z, 1);
+            if (d == 0) goto apply_factors;
+            {
+                S_Vec_001CC4B0 *v = (S_Vec_001CC4B0 *)d;
+                e = Call_002219B4(f13C, *(float *)&v->x, *(float *)&v->y, *(float *)&v->z);
                 if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8ed); return 0; }
             }
         }
-        e = func_00221ADB(f13C, p->f18, 1);
+        apply_factors:
+        e = ApplyFactor_001CC4B0(((S_3DParams_001CC4B0 *)a)->f18, this->f13C);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8f3); return 0; }
-        e = func_00221B23(f13C, p->f1C, 1);
+        e = Call_00221B23(f13C, ((S_3DParams_001CC4B0 *)a)->f1C);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8f4); return 0; }
-        e = func_00221AFF(f13C, p->f20, 1);
+        e = Call_00221AFF(f13C, ((S_3DParams_001CC4B0 *)a)->f20);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8f5); return 0; }
-        e = func_00221A51(f13C, p->mode, 1);
+        { int mode=((S_3DParams_001CC4B0 *)a)->mode; int handle=f13C;
+        e = func_00221A51(handle,mode,1); }
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8f6); return 0; }
+    }
     }
     return 1;
 }
-
+#pragma optimize("", on)
 int C_001CC3C0::func_001CCA10(void)
 {
     if ((int)f154 != -1 && f154->v7() != 0)
@@ -535,19 +599,13 @@ int C_001CCC50::func_001CCC50(int *out, u32 bytes, u32 rate, u16 bits, u32 align
 
 int C_001CC3C0::func_001CCE10(S_V4_001CCE10 v)
 {
-    if (*(u8 *)((char *)this + 0x10c) & 8) {
-        if (f13C != 0) {
+    if (f10C & 8) {
+        if (f13C) {
             int e = func_00221A71(f13C, v.x, v.y, v.z, 1);
-            if (e < 0) {
-                func_001CBC10(e, &D_0028EECC, 0xa89);
-                return 0;
-            }
-        } else if (f140 != 0) {
+            if (e < 0) { func_001CBC10(e, &D_0028EECC, 0xa89); return 0; }
+        } else if (f140) {
             int e = func_00221B90(f140->fC, v.x, v.y, v.z, 1);
-            if (e < 0) {
-                func_001CBC10(e, &D_0028EECC, 0xa8f);
-                return 0;
-            }
+            if (e < 0) { func_001CBC10(e, &D_0028EECC, 0xa8f); return 0; }
         }
         *(S_V4_001CCE10 *)&f1E8 = v;
     }

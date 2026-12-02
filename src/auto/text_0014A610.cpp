@@ -8,7 +8,11 @@ struct Vec4 {
     float y;
     float z;
     float w;
-    Vec4() {}
+    Vec4() { z = 0; y = 0; x = 0; w = 1.0f; }
+    Vec4 operator+(const Vec4 &v) const { return Vec4(x+v.x, y+v.y, z+v.z, 1.0f); }
+    Vec4 operator-(const Vec4 &v) const { return Vec4(x-v.x, y-v.y, z-v.z, 1.0f); }
+    Vec4 operator*(float f) const { return Vec4(f*x, f*y, f*z, 1.0f); }
+    Vec4 operator/(float f) const { float inv=1.0f/f; return Vec4(x*inv, y*inv, z*inv, 1.0f); }
     Vec4(float x_, float y_, float z_, float w_) {
         x = x_;
         y = y_;
@@ -58,6 +62,14 @@ extern u32 D_002B92F0;
 Vec4 *func_0011EEE0(Vec4 *out, Vec4 *a, Vec4 *b);
 Vec4 *func_0014AA70(Vec4 *out, Vec4 *a, Vec4 *b);
 void func_00133D80(void *p);
+static __forceinline Vec4 MinBounds_0014ACB0(const Vec4 &a, const Vec4 &b)
+{
+    Vec4 r; func_0011EEE0(&r, (Vec4 *)&a, (Vec4 *)&b); return r;
+}
+static __forceinline Vec4 MaxBounds_0014ACB0(const Vec4 &a, const Vec4 &b)
+{
+    Vec4 r; func_0014AA70(&r, (Vec4 *)&a, (Vec4 *)&b); return r;
+}
 
 static __forceinline void Xform_0014ACB0(Vec4 *out, const M44_0014ACB0 *mat, const float *v)
 {
@@ -187,6 +199,10 @@ extern u32 D_002A75A8;
 extern u32 D_002A75AC;
 extern u32 D_002A75B0;
 extern u32 D_002A75B4;
+static __forceinline void Reset_0014ACB0(Vec4 &v)
+{
+    v = *(Vec4 *)&D_002A75A8;
+}
 
 struct C_00132EB0 {
     void func_00132EB0(int a);
@@ -432,15 +448,14 @@ void *C_0014AA40::func_0014AA40(int flags) {
     return this;
 }
 
-Vec4 *func_0014AA70(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 func_0014AA70(const Vec4 &a, const Vec4 &b)
 {
     Vec4 t;
     t.w = 1.0f;
-    t.x = AsmMaxF(a->x, b->x);
-    t.y = AsmMaxF(a->y, b->y);
-    t.z = AsmMaxF(a->z, b->z);
-    *out = t;
-    return out;
+    t.x = AsmMaxF(a.x, b.x);
+    t.y = AsmMaxF(a.y, b.y);
+    t.z = AsmMaxF(a.z, b.z);
+    return t;
 }
 
 C_0014AB30 *C_0014AB30::func_0014AB30(int a)
@@ -494,12 +509,11 @@ void C_0014AC30::func_0014AC30(Vec4 *vecs, int *ints)
     }
 }
 
+Vec4 func_0011EEE0(const Vec4 &a, const Vec4 &b);
 void C_0014ACB0::func_0014ACB0(void)
 {
     VecInit_0014ACB0 a;
     VecInit_0014ACB0 b;
-    Vec4 mn(3.4028235e+38f, 3.4028235e+38f, 3.4028235e+38f, 1.0f);
-    Vec4 mx(-3.4028235e+38f, -3.4028235e+38f, -3.4028235e+38f, 1.0f);
     Vec4 t1, t2, t3, t4;
     Vec4 *r;
     int i;
@@ -509,60 +523,50 @@ void C_0014ACB0::func_0014ACB0(void)
     fA7 &= 0xdf;
     D_002B92E0 = 0;
     D_002B92F0 = 0;
-    *(u32 *)&f28.x = D_002A75A8;
-    *(u32 *)&f28.y = D_002A75AC;
-    *(u32 *)&f28.z = D_002A75B0;
-    *(u32 *)&f28.w = D_002A75B4;
+    Reset_0014ACB0(f28);
     f48 = 0;
+    VecInit_0014ACB0 mn, mx;
+    mn.x = 3.4028235e+38f; mn.y = 3.4028235e+38f; mn.z = 3.4028235e+38f;
+    mx.x = -3.4028235e+38f; mx.y = -3.4028235e+38f; mx.z = -3.4028235e+38f;
+    {
+    Vec4 d;
     for (i = 0; i < fA8; i++) {
         if (fAC[i].a != 0) {
-            Xform_0014ACB0(&a, &fAC[i].a->mat, &fB0[i * 2].x);
+            AsmTransformPoint(&a.x, &fB0[i * 2].x, (float *)&fAC[i].a->mat);
         } else {
             *(Vec4 *)&a = fB0[i * 2];
         }
         if (fAC[i].b != 0) {
-            Xform_0014ACB0(&b, &fAC[i].b->mat, &fB0[i * 2 + 1].x);
+            AsmTransformPoint(&b.x, &fB0[i * 2 + 1].x, (float *)&fAC[i].b->mat);
         } else {
             *(Vec4 *)&b = fB0[i * 2 + 1];
         }
-        Vec4 d(b.x - a.x, b.y - a.y, b.z - a.z, 1.0f);
-        _mm_store_ss(&len, _mm_sqrt_ss(_mm_set_ss(d.x * d.x + d.y * d.y + d.z * d.z)));
+        d = b - a;
+        len = AsmSqrtF(d.x * d.x + d.y * d.y + d.z * d.z);
         fC0[i] = a;
         fBC[i] = len;
-        if (len > D_00275544) {
-            float inv = D_00275460 / len;
-            fC4[i] = Vec4(d.x * inv, d.y * inv, d.z * inv, 1.0f);
+        if (len > 0.0f) {
+            fC4[i] = d / len;
         } else {
-            *(u32 *)&fC4[i].x = D_002A75A8;
-            *(u32 *)&fC4[i].y = D_002A75AC;
-            *(u32 *)&fC4[i].z = D_002A75B0;
-            *(u32 *)&fC4[i].w = D_002A75B4;
+            Reset_0014ACB0(fC4[i]);
         }
-        r = func_0011EEE0(&t1, &mn, &b);
-        r = func_0011EEE0(&t2, r, &a);
-        mn = *r;
-        r = func_0014AA70(&t3, &mx, &b);
-        r = func_0014AA70(&t4, r, &a);
-        mx = *r;
+        *(Vec4 *)&mn = func_0011EEE0(func_0011EEE0(mn, b), a);
+        *(Vec4 *)&mx = func_0014AA70(func_0014AA70(mx, b), a);
     }
-    fD8 = Vec4((mx.x + mn.x) * D_002755E8, (mx.y + mn.y) * D_002755E8, (mx.z + mn.z) * D_002755E8, 1.0f);
-    f28 = fD8;
+    }
+    fD8 = (mx + mn) * 0.5f;
     {
-        Vec4 h((mx.x - mn.x) * D_002755E8, (mx.y - mn.y) * D_002755E8, (mx.z - mn.z) * D_002755E8, 1.0f);
-        _mm_store_ss(&rad, _mm_sqrt_ss(_mm_set_ss(h.x * h.x + h.y * h.y + h.z * h.z)));
+        Vec4 h = (mx - mn) * 0.5f;
+        f28 = fD8;
+        rad = AsmSqrtF(h.x * h.x + h.y * h.y + h.z * h.z);
         fE8 = rad;
     }
     f48 = fE8;
     func_00133D80(f54);
-    *(u32 *)&f54->f0.x = D_002A75A8;
-    *(u32 *)&f54->f0.y = D_002A75AC;
-    *(u32 *)&f54->f0.z = D_002A75B0;
-    *(u32 *)&f54->f0.w = D_002A75B4;
-    *(u32 *)&f54->f10.x = D_002A75A8;
-    *(u32 *)&f54->f10.y = D_002A75AC;
-    *(u32 *)&f54->f10.z = D_002A75B0;
-    *(u32 *)&f54->f10.w = D_002A75B4;
-    f54->f80 = 0;
-    f54->f94 = 1.0f;
+    S_0014ACB0_Shape *shape = f54;
+    Reset_0014ACB0(shape->f0);
+    Reset_0014ACB0(shape->f10);
+    shape->f80 = 0;
+    shape->f94 = 1.0f;
 }
 

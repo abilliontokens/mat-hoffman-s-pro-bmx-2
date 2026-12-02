@@ -3,7 +3,9 @@
 #include "ghidra.h"
 #include "string.h"
 #include "asm_helpers.h"
+static __forceinline int vehicle_min_asm(int b, int a) { return AsmMinI(a, b); }
 static inline int vehicle_min(const int &a, const int &b) { return a > b ? b : a; }
+static __forceinline int vehicle_min_value(const int &a, const int &b) { return AsmMinI(a, b); }
 static inline const int &vehicle_min_ref(const int &a, const int &b) { return a > b ? b : a; }
 
 extern int D_0027CF8C;
@@ -21,6 +23,7 @@ struct S_2ED0_Own {
     char f384[1];
     void func_000B1A40(S_2ED0_Rd *rd);
 };
+void *func_001E8A44(int size);
 struct S_2ED0_Item {
     int f0;
     float f4;
@@ -28,6 +31,8 @@ struct S_2ED0_Item {
     int fC;
     int f10;
     float f14;
+    static void *operator new(unsigned int size) { return func_001E8A44(size); }
+    S_2ED0_Item() { f10=0; fC=0; f8=0; f14=1.0f; }
 };
 struct C_000B2ED0 {
     char pad0[0x3C];
@@ -205,6 +210,37 @@ void *func_001E8920(void *, const void *, unsigned int);
 extern char D_0027C588[], D_0027D170[], D_002A5EA0[], D_002A60B0[], D_002A4C10[], D_002A48F8[], D_002A46E8[], D_00275630[], D_002A45E0[], D_00275678[], D_002A47F0[], D_002A2DC4[];
 extern int D_0027D004;
 extern char *D_002B9120;
+struct V_000B3410_Finish {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void Finish();
+};
 struct C_000B3410 {
     char data[0x2a8];
     void func_000B3410(int a);
@@ -222,9 +258,11 @@ struct V_000B3410 {
     virtual void v49(); virtual void v50(); virtual void v51(); virtual void v52();
     virtual int v53(char *name, char *path, int a, char *b, char *c, char *d, int e, int f, int g, float h, float i, int j, int k, int l, int m, int n, int o, int p, int q, int r);
 };
-static inline void vehicle_strcpy(char *dst, const char *src)
+static __forceinline void vehicle_strcpy(char *dst, char *src)
 {
-    int n = vehicle_min(259, (int)strlen(src));
+    int len = strlen(src);
+    int limit = 259;
+    int n = AsmMinI(limit, len);
     func_001E8920(dst, src, n);
     dst[n] = 0;
 }
@@ -239,52 +277,49 @@ struct C_000B3DF0 {
 };
 
 
-void C_000B2ED0::func_000B2ED0(S_2ED0_Rd * volatile rd)
+void C_000B2ED0::func_000B2ED0(S_2ED0_Rd *rd)
 {
-    char bufB[0x104];
-    char bufA[0x104];
-    char bufC[0x104];
+    struct { char a[0x104], b[0x104], c[0x100]; } buffers;
     int i;
-    int len;
-
     f3C->func_000B1A40(rd);
-    rd->func_00168550(D_0027D160, bufA, 0x104);
-    func_001ADCC0(f64, 0x104, D_0027D158, f3C->f8 ? D_002A5348 : D_002A5870, D_002A5FA8, bufA);
-    rd->func_00168550(D_0027D14C, bufA, 0x104);
-    func_001ADCC0(f168, 0x104, D_0027D158, f3C->f8 ? D_002A5348 : D_002A5870, D_002A5FA8, bufA);
-    rd->func_00168BE0(D_0027D138, D_0027D144, bufB, 0x104);
-    len = AsmMinI(0x103, (int)strlen(bufB));
-    func_001E8920(f3C->f384, bufB, len);
-    f3C->f384[len] = 0;
-    rd->func_00168C20(D_0027D124, 0, &f58);
-    rd->func_00168C20(D_0027D114, 0, &f4C);
-    if (f48 != 0) {
-        for (i = 0; i < f4C; i++) {
-            func_001E891B(f48[i]);
-        }
+    rd->func_00168550(D_0027D160, buffers.a, 0x104);
+    if(f3C->f8)
+        func_001ADCC0(f64,0x104,D_0027D158,D_002A5348,D_002A5FA8,buffers.a);
+    else
+        func_001ADCC0(f64,0x104,D_0027D158,D_002A5870,D_002A5FA8,buffers.a);
+    rd->func_00168550(D_0027D14C,buffers.a,0x104);
+    if(f3C->f8)
+        func_001ADCC0(f168,0x104,D_0027D158,D_002A5348,D_002A5FA8,buffers.a);
+    else
+        func_001ADCC0(f168,0x104,D_0027D158,D_002A5870,D_002A5FA8,buffers.a);
+    rd->func_00168BE0(D_0027D138,D_0027D144,buffers.b,0x104);
+    int bounds[2];
+    bounds[0] = (int)strlen(buffers.b);
+    bounds[1] = 0x103;
+    int len = AsmMinI(bounds[1], bounds[0]);
+    func_001E8920(f3C->f384,buffers.b,len);
+    f3C->f384[len]=0;
+    rd->func_00168C20(D_0027D124,0,&f58);
+    rd->func_00168C20(D_0027D114,0,&f4C);
+    if(f48) {
+        for(i=0;i<f4C;++i) func_001E891B(f48[i]);
         func_001E891B(f48);
-        f48 = 0;
+        f48=0;
     }
-    if (f4C > 0) {
-        f48 = (S_2ED0_Item **)func_001E8A44(f4C * 4);
-        for (i = 0; i < f4C; i++) {
-            S_2ED0_Item *p = (S_2ED0_Item *)func_001E8A44(0x18);
-            if (p) {
-                p->f10 = 0;
-                p->fC = 0;
-                p->f8 = 0;
-                p->f14 = 1.0f;
-            }
-            f48[i] = p;
+    if(f4C>0) {
+        f48=(S_2ED0_Item**)func_001E8A44(f4C*4);
+        for(i=0;i<f4C;++i) {
+            S_2ED0_Item *p=new S_2ED0_Item;
+            f48[i]=p;
         }
     }
-    for (i = 0; i < f4C; i++) {
-        func_001ADCC0(bufC, 0x100, D_0027D104, i + 1);
-        rd->func_00168C20(bufC, 0, f48[i]);
+    for(i=0;i<f4C;++i) {
+        func_001ADCC0(buffers.c,0x100,D_0027D104,i+1);
+        rd->func_00168C20(buffers.c,0,f48[i]);
         f48[i]->f0--;
-        func_001ADCC0(bufC, 0x100, D_0027D0F4, i + 1);
-        rd->func_00168C50(bufC, 0, &f48[i]->f4);
-        f50 = 0;
+        func_001ADCC0(buffers.c,0x100,D_0027D0F4,i+1);
+        rd->func_00168C50(buffers.c,0,&f48[i]->f4);
+        f50=0;
     }
 }
 
@@ -344,8 +379,7 @@ void VehicleAI::func_000B3390(int param_1)
     f40->func_000B21B0(param_1);
 }
 
-extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
+#pragma optimize("a", on)
 void C_000B3410::func_000B3410(int a)
 {
     struct V {
@@ -363,49 +397,44 @@ void C_000B3410::func_000B3410(int a)
     struct Locals {
         char old3[260], old4[260], old5[260], old2[260], old1[260], name[260], path[260];
     } b;
-    func_001ADCC0(b.name, 260, D_0027C588, *(char **)((char *)this + 0x40) + 4);
-    func_001ADCC0(b.path, 260, D_0027D170, *(char **)((char *)this + 0x40) + 4);
+    func_001ADCC0(b.name, 260, D_0027C588, *(char **)(((char *)this) + 0x40) + 4);
+    func_001ADCC0(b.path, 260, D_0027D170, *(char **)(((char *)this) + 0x40) + 4);
     {
-        int n;
-        int len = strlen(D_002A5EA0);
-        int lim = 259;
-        n = AsmMinI(lim, len);
-        func_001E8920(b.old1, D_002A5EA0, n); b.old1[n] = 0;
+    int len1 = strlen(D_002A5EA0);
+    int limit1 = 259;
+    int n1 = AsmMinI(limit1, len1);
+    func_001E8920(b.old1, D_002A5EA0, n1); b.old1[n1] = 0;
     }
     {
-        int n;
-        int len = strlen(D_002A60B0);
-        int lim = 259;
-        n = AsmMinI(lim, len);
-        func_001E8920(b.old2, D_002A60B0, n); b.old2[n] = 0;
+    int len2 = strlen(D_002A60B0);
+    int limit2 = 259;
+    int n2 = AsmMinI(limit2, len2);
+    func_001E8920(b.old2, D_002A60B0, n2); b.old2[n2] = 0;
     }
     {
-        int n;
-        int len = strlen(D_002A4C10);
-        int lim = 259;
-        n = AsmMinI(lim, len);
-        func_001E8920(b.old3, D_002A4C10, n); b.old3[n] = 0;
+    int len3 = strlen(D_002A4C10);
+    int limit3 = 259;
+    int n3 = AsmMinI(limit3, len3);
+    func_001E8920(b.old3, D_002A4C10, n3); b.old3[n3] = 0;
     }
     {
-        int n;
-        int len = strlen(D_002A48F8);
-        int lim = 259;
-        n = AsmMinI(lim, len);
-        func_001E8920(b.old4, D_002A48F8, n); b.old4[n] = 0;
+    int len4 = strlen(D_002A48F8);
+    int limit4 = 259;
+    int n4 = AsmMinI(limit4, len4);
+    func_001E8920(b.old4, D_002A48F8, n4); b.old4[n4] = 0;
     }
     {
-        int n;
-        int len = strlen(D_002A46E8);
-        int lim = 259;
-        n = AsmMinI(lim, len);
-        func_001E8920(b.old5, D_002A46E8, n); b.old5[n] = 0;
+    int len5 = strlen(D_002A46E8);
+    int limit5 = 259;
+    int n5 = AsmMinI(limit5, len5);
+    func_001E8920(b.old5, D_002A46E8, n5); b.old5[n5] = 0;
     }
     {
-        int lim = 259;
-        int n = AsmMinI(lim, 0);
-        func_001E8920(D_002A46E8, D_00275630, n); D_002A46E8[n] = 0;
+    int limit6 = 259;
+    int n6 = AsmMinI(limit6, 0);
+    func_001E8920(D_002A46E8, D_00275630, n6); D_002A46E8[n6] = 0;
     }
-    if (*(int *)(*(char **)((char *)this + 0x40) + 0x108)) {
+    if (*(int *)(*(char **)(((char *)this) + 0x40) + 0x108)) {
         func_001ADCC0(D_002A5EA0, 260, D_00275678, D_002A5348, D_002A45E0);
         func_001ADCC0(D_002A60B0, 260, D_00275678, D_002A5348, D_002A5FA8);
         func_001ADCC0(D_002A4C10, 260, D_00275678, D_002A5348, D_002A45E0);
@@ -417,84 +446,88 @@ void C_000B3410::func_000B3410(int a)
         func_001ADCC0(D_002A48F8, 260, D_00275678, D_002A5870, D_002A47F0);
     }
     void *mem = func_001E8A44(0x520);
-    *(void **)((char *)this + 0x3c) = mem ? ((C_0012EF30 *)mem)->func_0012EF30(1) : 0;
-    char *t = *(char **)((char *)this + 0x40);
-    if (!(*(V **)((char *)this + 0x3c))->v53(b.name, b.path, 0, t + 0x250, t + 0x354, D_002A2DC4,
+    *(void **)(((char *)this) + 0x3c) = mem ? ((C_0012EF30 *)mem)->func_0012EF30(1) : 0;
+    V *vehicle = *(V **)(((char *)this) + 0x3c);
+    char *t = *(char **)(((char *)this) + 0x40);
+    if (!vehicle->v53(b.name, b.path, 0, t + 0x250, t + 0x354, D_002A2DC4,
             *(int *)(t + 0x114), *(int *)(t + 0x130), *(int *)(t + 0x12c), (float)*(int *)(t + 0x124), 1.0f,
             *(int *)(t + 0x128), 0, 0, 0, *(int *)(t + 0x134), *(int *)(t + 0x138), *(int *)(t + 0x13c), *(int *)(t + 0x140), a)) {
-        (*(V **)((char *)this + 0x3c))->v2();
-        *(void **)((char *)this + 0x3c) = 0;
-        t = *(char **)((char *)this + 0x40);
+        (*(V **)(((char *)this) + 0x3c))->v2();
+        *(void **)(((char *)this) + 0x3c) = 0;
+        t = *(char **)(((char *)this) + 0x40);
         if (t) {
             *(void **)t = &D_0027D004;
             ((C_001B4B70 *)t)->func_001B4B70();
             func_001E891B(t);
         }
-        *(void **)((char *)this + 0x40) = 0;
+        *(void **)(((char *)this) + 0x40) = 0;
         return;
     }
-    ((C_0019ABA0 *)*(void **)(*(char **)((char *)this + 0x3c) + 0x400))->func_0019ABA0(**(int **)(D_002B9120 + 0x4a8), 2);
-    (*(V **)(*(char **)((char *)this + 0x3c) + 0x40c))->v32();
-    ((C_00133140 *)*(void **)(*(char **)((char *)this + 0x3c) + 0x40c))->func_00133140(**(int **)(D_002B9120 + 0x4ac), 2);
-    V *o = *(V **)(*(char **)((char *)this + 0x3c) + 0x410);
+    ((C_0019ABA0 *)*(void **)(*(char **)(((char *)this) + 0x3c) + 0x400))->func_0019ABA0(**(int **)(D_002B9120 + 0x4a8), 2);
+    (*(V **)(*(char **)(((char *)this) + 0x3c) + 0x40c))->v32();
+    ((C_00133140 *)*(void **)(*(char **)(((char *)this) + 0x3c) + 0x40c))->func_00133140(**(int **)(D_002B9120 + 0x4ac), 2);
+    V *o = *(V **)(*(char **)(((char *)this) + 0x3c) + 0x410);
     if (o) {
         o->v32();
-        ((C_00133140 *)*(void **)(*(char **)((char *)this + 0x3c) + 0x410))->func_00133140(**(int **)(D_002B9120 + 0x4ac), 2);
+        ((C_00133140 *)*(void **)(*(char **)(((char *)this) + 0x3c) + 0x410))->func_00133140(**(int **)(D_002B9120 + 0x4ac), 2);
     }
-    ((C_001577A0 *)D_002B9120)->func_001577A0(*(void **)((char *)this + 0x3c), 0);
-    char *q = *(char **)((char *)this + 0x44);
+    ((C_001577A0 *)D_002B9120)->func_001577A0(*(void **)(((char *)this) + 0x3c), 0);
+    char *q = *(char **)(((char *)this) + 0x44);
     if (q) {
+        void *p400 = *(void **)(*(char **)(((char *)this) + 0x3c) + 0x400);
         int flag = (*(char **)(*(char **)(q + 0x28) + 0xc))[0x26c] != 0;
-        ((V *)q)->v28(D_002B9120, *(void **)(*(char **)((char *)this + 0x3c) + 0x400), D_00275630, *(int *)(D_002B9120 + 0x4c0));
-        if (*(C_001A2A10 **)(*(char **)(*(char **)((char *)this + 0x44) + 0x28) + 8) && flag == 1)
-            (*(C_001A2A10 **)(*(char **)(*(char **)((char *)this + 0x44) + 0x28) + 8))->func_001A2A10(flag);
-        *(int *)((char *)this + 0x78) = flag;
+        ((V *)q)->v28(D_002B9120, p400, D_00275630, *(int *)(D_002B9120 + 0x4c0));
+        if (*(C_001A2A10 **)(*(char **)(*(char **)(((char *)this) + 0x44) + 0x28) + 8) && flag == 1)
+            (*(C_001A2A10 **)(*(char **)(*(char **)(((char *)this) + 0x44) + 0x28) + 8))->func_001A2A10(flag);
+        *(int *)(((char *)this) + 0x78) = flag;
     }
-    *(int *)((char *)this + 0x50) = *(int *)(*(char **)((char *)this + 0x40) + 0x11c) - 1;
-    *(int *)((char *)this + 0x4c) = *(int *)((char *)this + 0x50);
-    *(int *)((char *)this + 0x54) = *(int *)(*(char **)((char *)this + 0x40) + 0x120) - 1;
-    if (*(int *)((char *)this + 0x54) < 0 || *(int *)((char *)this + 0x54) >= *(int *)((char *)D_002B9134 + 0x3c))
-        *(int *)((char *)this + 0x54) = -1;
-    ((char *)this)[0x2a7] = (*(char **)((char *)this + 0x40))[0x148];
-    ((C_000B3410 *)this)->func_000B1F70();
-    t = *(char **)((char *)this + 0x40);
+    *(int *)(((char *)this) + 0x50) = *(int *)(*(char **)(((char *)this) + 0x40) + 0x11c) - 1;
+    *(int *)(((char *)this) + 0x4c) = *(int *)(((char *)this) + 0x50);
+    *(int *)(((char *)this) + 0x54) = *(int *)(*(char **)(((char *)this) + 0x40) + 0x120) - 1;
+    if (*(int *)(((char *)this) + 0x54) < 0 || *(int *)(((char *)this) + 0x54) >= *(int *)((char *)D_002B9134 + 0x3c))
+        *(int *)(((char *)this) + 0x54) = -1;
+    ((char *)this)[0x2a7] = (*(char **)(((char *)this) + 0x40))[0x148];
+    ((C_000B3410 *)((char *)this))->func_000B1F70();
+    t = *(char **)(((char *)this) + 0x40);
     if (t) {
         *(void **)t = &D_0027D004;
         ((C_001B4B70 *)t)->func_001B4B70();
         func_001E891B(t);
     }
-    *(void **)((char *)this + 0x40) = 0;
+    *(void **)(((char *)this) + 0x40) = 0;
     {
-        int len = strlen(b.old1);
-        int lim = 259;
-        int n = AsmMinI(lim, len);
-        func_001E8920(D_002A5EA0, b.old1, n); D_002A5EA0[n] = 0;
+    int len7 = strlen(b.old1);
+    int limit7 = 259;
+    int n7 = AsmMinI(limit7, len7);
+    func_001E8920(D_002A5EA0, b.old1, n7); D_002A5EA0[n7] = 0;
     }
     {
-        int len = strlen(b.old2);
-        int lim = 259;
-        int n = AsmMinI(lim, len);
-        func_001E8920(D_002A60B0, b.old2, n); D_002A60B0[n] = 0;
+    int len8 = strlen(b.old2);
+    int limit8 = 259;
+    int n8 = AsmMinI(limit8, len8);
+    func_001E8920(D_002A60B0, b.old2, n8); D_002A60B0[n8] = 0;
     }
     {
-        int len = strlen(b.old3);
-        int lim = 259;
-        int n = AsmMinI(lim, len);
-        func_001E8920(D_002A4C10, b.old3, n); D_002A4C10[n] = 0;
+    int len9 = strlen(b.old3);
+    int limit9 = 259;
+    int n9 = AsmMinI(limit9, len9);
+    func_001E8920(D_002A4C10, b.old3, n9); D_002A4C10[n9] = 0;
     }
     {
-        int len = strlen(b.old4);
-        int lim = 259;
-        int n = AsmMinI(lim, len);
-        func_001E8920(D_002A48F8, b.old4, n); D_002A48F8[n] = 0;
+    int len10 = strlen(b.old4);
+    int limit10 = 259;
+    int n10 = AsmMinI(limit10, len10);
+    func_001E8920(D_002A48F8, b.old4, n10); D_002A48F8[n10] = 0;
     }
     {
-        int len = strlen(b.old5);
-        int lim = 259;
-        int n = AsmMinI(lim, len);
-        func_001E8920(D_002A46E8, b.old5, n); D_002A46E8[n] = 0;
+    int len11 = strlen(b.old5);
+    int limit11 = 259;
+    int n11 = AsmMinI(limit11, len11);
+    func_001E8920(D_002A46E8, b.old5, n11); D_002A46E8[n11] = 0;
     }
+    ((V_000B3410_Finish *)this)->Finish();
 }
+#pragma optimize("", on)
 void VehicleAI::func_000B3B40()
 {
     int i, j;

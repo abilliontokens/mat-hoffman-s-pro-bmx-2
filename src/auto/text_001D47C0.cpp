@@ -138,7 +138,8 @@ __forceinline void C_001D5660::alloc(int count)
     int i;
     f8 = count;
     fC = count;
-    f14 = func_001FF3C0(f8 * 0x18);
+    void **slot = &f14;
+    *slot = func_001FF3C0(f8 * 0x18);
     f64 = (short *)func_001E8A44(fC * 2);
     for (i = 0; i < fC; i++) {
         f64[i] = (short)i;
@@ -485,9 +486,10 @@ int func_001D4B20(void)
 
 int XboxRenderTarget::func_001D4B40(int *rect, int *src, int *dst, int unused)
 {
-    XboxRenderTarget * volatile p = this;
+    
     S_001D5660_Mat mat;
-    S_001D5660_Mat * volatile pm = &mat;
+    
+    int *texture;
     int v[4];
     int r[4];
     float u0, u1, v0, v1;
@@ -496,7 +498,8 @@ int XboxRenderTarget::func_001D4B40(int *rect, int *src, int *dst, int unused)
     int w, h;
     S_001D4B40_Vtx *vt;
 
-    pm->identity();
+    AsmIdentityMatrix(&mat);
+    texture=src;
     if (dst) {
         v[0] = dst[0];
         v[2] = dst[2];
@@ -504,9 +507,9 @@ int XboxRenderTarget::func_001D4B40(int *rect, int *src, int *dst, int unused)
         v[3] = dst[3];
     } else {
         v[0] = 0;
-        v[2] = src[2];
+        v[2] = texture[2];
         v[1] = 0;
-        v[3] = src[3];
+        v[3] = texture[3];
     }
     if (rect) {
         r[0] = (int)((float)rect[0] * D_002ABD1C);
@@ -532,20 +535,22 @@ int XboxRenderTarget::func_001D4B40(int *rect, int *src, int *dst, int unused)
     D_0020CA50 = 0;
     func_001FD020((int)D_00040300, 0);
     func_001FE490(0);
-    D_0020C6DC |= 0x800;
+    int state=D_0020C6DC | 0x800;
     D_0020C710 = 4;
     D_0020C718 = 2;
     D_0020C71C = 0;
+    D_0020C6DC=state;
     D_0020C720 = 1;
-    func_00200390(0, *(int *)((char *)src + 0xb8));
+    func_00200390(0, *(int *)((char *)texture + 0xb8));
 
+    int format=*(int *)((char *)texture+0xa4);
     f0 = (float)r[0];
     f2 = (float)r[2];
     f1 = (float)r[1];
     f3 = (float)r[3];
 
     flag = 1;
-    switch (*(int *)((char *)src + 0xa4)) {
+    switch (format) {
     case 6:
     case 12:
     case 14:
@@ -558,11 +563,11 @@ int XboxRenderTarget::func_001D4B40(int *rect, int *src, int *dst, int unused)
         break;
     }
 
-    w = (int)D_0028F570;
     h = 0;
-    if (p->f4) {
-        h = ((S_001D4B40_Dev *)p->f4)->f1e0;
-        w = ((S_001D4B40_Dev *)p->f4)->f1e4;
+    w = (int)D_0028F570;
+    if (this->f4) {
+        h = ((S_001D4B40_Dev *)this->f4)->f1e0;
+        w = ((S_001D4B40_Dev *)this->f4)->f1e4;
     }
     mat.m[3] = (float)h;
     mat.m[7] = (float)w;
@@ -579,16 +584,17 @@ int XboxRenderTarget::func_001D4B40(int *rect, int *src, int *dst, int unused)
         v1 = (float)v[3] / (float)src[3];
     }
 
-    vt = (S_001D4B40_Vtx *)func_001FF410(p->f8C, 0);
+    void *buffer = this->f8C;
+    vt = (S_001D4B40_Vtx *)func_001FF410(buffer, 0);
     vt[0].x = f0; vt[0].y = f3; vt[0].z = 0.5f; vt[0].color = 0xffffffff; vt[0].u = u0; vt[0].v = v1;
     vt[1].x = f0; vt[1].y = f1; vt[1].z = 0.5f; vt[1].color = 0xffffffff; vt[1].u = u0; vt[1].v = v0;
     vt[2].x = f2; vt[2].y = f3; vt[2].z = 0.5f; vt[2].color = 0xffffffff; vt[2].u = u1; vt[2].v = v1;
     vt[3].x = f2; vt[3].y = f1; vt[3].z = 0.5f; vt[3].color = 0xffffffff; vt[3].u = u1; vt[3].v = v0;
 
-    ((C_0014A650 *)p->f6C)->func_0014A650((int)p->f84);
-    ((C_00142D00 *)p->f70)->func_00142D00((int)p->f88);
+    ((C_0014A650 *)this->f6C)->func_0014A650((int)this->f84);
+    ((C_00142D00 *)this->f70)->func_00142D00((int)this->f88);
     func_001FEC30(0x22, &mat);
-    func_001FEE00(0, (int)p->f8C, 0x18);
+    func_001FEE00(0, (int)this->f8C, 0x18);
     func_00200A90(6, 0, 4);
     func_001FE490(1);
     return 1;
@@ -672,14 +678,13 @@ void __stdcall func_001D5190(int surface)
 
 void C_001D52F0::func_001D52F0(float a, float b)
 {
-    float r;
-
-    unk50 = b;
-    unk4C = a;
-    r = D_00275460 / (b - a);
-    unk74 = D_00275F58 * r;
-    unk78 = r * b;
-    unk28 = D_00275460 - D_00275460 / b;
+ float r;
+ unk50=b; unk4C=a;
+ r=D_00275460/(b-a);
+ unk74=D_00275F58*r;
+ unk78=r*b;
+ float q=D_00275460/b;
+ unk28=D_00275460-q;
 }
 
 C_001D5350* C_001D5350::func_001D5350(void) {
@@ -814,23 +819,23 @@ int C_001D5640::func_001D5640(u8 param_1)
 
 void C_001D5660::func_001D5660(int count, int arg2)
 {
-    void *__stdcall func_001FF3C0(int size);
-    void *func_001E8A44(int size);
     void **slot;
-    S_001D5660_Mat *q;
     int i;
-
     f8 = count;
     fC = count;
     slot = &f14;
     *slot = func_001FF3C0(f8 * 0x18);
-    f64 = (short *)func_001E8A44(fC * 2);
+    const int &indexCount = fC;
+    int size = indexCount * sizeof(short);
+    short *indices = (short *)func_001E8A44(size);
+    f64 = indices;
     for (i = 0; i < fC; i++) {
-        f64[i] = (short)i;
+        short *indices = f64;
+        indices[i] = (short)i;
     }
     f10 = arg2;
-    q = &f20;
-    AsmIdentityMatrix(q);
+    S_001D5660_Mat *matrix = &f20;
+    AsmIdentityMatrix(matrix);
 }
 
 void C_001D5660::func_001D5720(void)

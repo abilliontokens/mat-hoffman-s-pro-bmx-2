@@ -408,10 +408,14 @@ void *C_0014CA80::func_0014CA80(int index) {
     C_0014C720 *obj = *(C_0014C720 **)(D_002BF250 + 0x54 + bE * 4);
     C_0014CA80_Obj *p = ((C_0014CA80_Obj **)obj->f1F4)[index];
     if (!p) return 0;
-    float px = x * *(float *)(D_002BF250 + 0x578);
-    float py = y * *(float *)(D_002BF250 + 0x578);
-    float pz = z * *(float *)(D_002BF250 + 0x578);
-    float sy = ((obj->f194 - obj->f18C) * (int)b11 * D_0027A094 + obj->f18C) / obj->f18C;
+    float px = (float)x;
+    px *=  *(float *)(D_002BF250 + 0x578);
+    float py = (float)y;
+    py *=  *(float *)(D_002BF250 + 0x578);
+    float pz = (float)z;
+    pz *=  *(float *)(D_002BF250 + 0x578);
+    float sy = obj->f194 - obj->f18C;
+    sy = (sy * (int)b11 * D_0027A094 + obj->f18C) / obj->f18C;
     float sx = ((obj->f180 - obj->f184) * (int)b10 * D_0027A094 + obj->f180) / obj->f180;
     if (p->type == 5) {
         p->f108=sy;

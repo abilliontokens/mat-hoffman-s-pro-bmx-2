@@ -252,9 +252,9 @@ int BmxScene::func_00183DD0(int param_1)
     C_00168280 *obj = mem != 0 ? ((C_00168280 *)mem)->func_00168280() : 0;
     f2c = obj;
     if (((C_00169490 *)obj)->func_00169490(buf, 0) == 0) {
-        void *p = f2c;
+        C_001691E0 *p = (C_001691E0 *)f2c;
         if (p != 0) {
-            ((C_001691E0 *)p)->func_001691E0();
+            p->func_001691E0();
             func_001E891B(p);
         }
         f2c = 0;
@@ -276,28 +276,35 @@ void BmxScene::func_00183E90(void)
 int BmxScene::func_00183EC0()
 {
     int i;
+    int so;
     void *m=func_001E8A44(0x24);
     f4a4=m?((SceneNode*)m)->func_00157600(1):0;
     f4a8=(SceneNode**)func_001E8A44(f340*4);
     f4ac=(SceneNode**)func_001E8A44(f340*4);
     D_002E2930->func_0015D850(f340,0,0,0,0,0,0,0,0);
-    for(i=0;i<f340;i++){
-        m=func_001E8A44(0xa0);
-        f4a8[i]=m?((SceneNode*)m)->func_00192900(1):0;
-        m=func_001E8A44(0xa0);
-        f4ac[i]=m?((SceneNode*)m)->func_00192900(1):0;
-        f4a8[i]->f3c=i;
-        f4ac[i]->f3c=i;
-        int *r=f344+i*0x58;
-        if(r[0x128/4]>0) f4a8[i]->func_00192AF0(r[0x124/4],r[0x128/4]);
+    i=0;
+    if(f340>0){
+        so=0;
+        do{
+            m=func_001E8A44(0xa0);
+            f4a8[i]=m?((SceneNode*)m)->func_00192900(1):0;
+            m=func_001E8A44(0xa0);
+            f4ac[i]=m?((SceneNode*)m)->func_00192900(1):0;
+            f4a8[i]->f3c=i;
+            f4ac[i]->f3c=i;
+            if(((SceneRecord*)((char*)f344+so))->f128>0) f4a8[i]->func_00192AF0(((SceneRecord*)((char*)f344+so))->f124,((SceneRecord*)((char*)f344+so))->f128);
+            i++;
+            so+=sizeof(SceneRecord);
+        }while(i<f340);
     }
     if(f34c>0){
     for(i=0;i<f34c;i++){
         m=func_001E8A44(0xb8);
         SceneNode *n=m?((SceneNode*)m)->func_00179820(1):0;
         f4a4->func_001577A0(n->func_0017A310(f384+i*19+1),0);
-        int a=f384[i*19+17];
-        int b=f384[i*19+18];
+        int *rec=f384+i*19;
+        int b=rec[18];
+        int a=rec[17];
         --a;--b;
         f4a8[a]->func_00192A50(f4a8[b],n);
         f4ac[a]->func_00192A50(f4ac[b],n);
@@ -346,10 +353,13 @@ int BmxScene::func_00183EC0()
 
 int BmxScene::func_00184880(void)
 {
-    int i;
-    for (i = 0; i < f38c->count; i++) {
-        f38c->objs2[i].dummy1(i, this);
-        func_001577A0(f38c->objs2[i].f4, 2);
+    int i = 0;
+    if (f38c->count > 0) {
+        do {
+            f38c->objs2[i].dummy1(i, this);
+            func_001577A0(f38c->objs2[i].f4, 2);
+            i++;
+        } while (i < f38c->count);
     }
     for (i = 0; i < f340; i++) {
         float *f = f38c->floats;

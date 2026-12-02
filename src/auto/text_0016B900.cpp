@@ -26,6 +26,7 @@ struct ParticleEmitterResetVT {
 
 struct V4f {
     float x, y, z, w;
+    V4f() {}
     V4f(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
 };
 
@@ -97,7 +98,8 @@ struct S_0016B900_This {
     int f1B0;
     char pad1B4[0x3c];
     float f1F0;
-    int f1F4;
+    float f1F4;
+    int func_0016B900(float a);
 };
 static __forceinline float Sqrt_0016B900(float x) { float r; _mm_store_ss(&r, _mm_sqrt_ss(_mm_load_ss(&x))); return r; }
 static __forceinline float Max_0016B900(float a, float b) { float r; _mm_store_ss(&r, _mm_max_ss(_mm_load_ss(&a), _mm_load_ss(&b))); return r; }
@@ -232,49 +234,56 @@ struct C_0016C5B0 {
     C_0016C5B0 *func_0016C5B0(void *param);
 };
 
-int __fastcall func_0016B900(S_0016B900_This *self, int unused, float a)
+int S_0016B900_This::func_0016B900(float a)
 {
-    float dx, dy, dz, len, inv, x, t, rate, acc;
+    float len, inv, x, t, rate;
+    double acc;
+    V4f delta, step;
     int count, i;
 
-    if (func_00169E10(a)) return 1;
-    if (self->f68 != 0) {
-        void *q = self->f68->f18C;
-        if (q != 0) {
-            if (D_002EFE50 != *(u16 *)(*(int *)((char *)q + 4) + 0x90)) return 1;
-        }
+    if (((C_00169E10*)this)->func_00169E10(a)) return 1;
+    void *q = 0;
+    if (this->f68) {
+        q = this->f68->f18C;
+        if (q && D_002EFE50 == *(u16 *)(*(int *)((char *)q + 4) + 0x90)) q = 0;
     }
-    dx = self->f24.x - self->f34.x;
-    dy = self->f24.y - self->f34.y;
-    dz = self->f24.z - self->f34.z;
-    len = AsmSqrtF(dx * dx + dy * dy + dz * dz);
+    if (q) return 1;
+    delta.x = this->f24.x - this->f34.x;
+    delta.y = this->f24.y - this->f34.y;
+    delta.z = this->f24.z - this->f34.z;
+    len = AsmSqrtF(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
     inv = len / a;
-    if (len < D_002A8734) {
-        if (self->f1F0 == D_00275544)
-            self->f178 = inv * D_0027AA24;
+    if (!(len < D_002A8734)) {
+        if (this->f1F0 == D_00275544)
+            this->f178 = inv * D_0027AA24;
         else
-            self->f178 = self->f1F0 * D_0027AA24 * inv;
-        if (self->f178 < D_002756DC) self->f178 = 0.1f;
-        if (self->f178 > D_002A8730) self->f178 = D_002A8730;
-        x = self->f178 * self->f170 * len * 2.0f;
+            { float amount = this->f1F0 * D_0027AA24; this->f178 = amount * inv; }
+        if (this->f178 < D_002756DC) this->f178 = 0.1f;
+        if (this->f178 > D_002A8730) this->f178 = D_002A8730;
+        x = this->f178 * this->f170 * len;
+        x += x;
         if (x < D_00275F5C) x = 500.0f;
-        if (x > self->f170 && D_002A8734 * D_002755E8 < len) x = self->f170;
-        t = len * len / ((self->f184 + self->f178) * D_002A8738);
+        else if (x > this->f170 && D_002A8734 * D_002755E8 < len) x = this->f170;
+        t = len * len / ((this->f184 + this->f178) * D_002A8738);
         t = AsmMaxF(t, 0.05f);
-        rate = (self->f178 - self->f184) / (t * D_002A8744);
-        self->f184 = self->f178;
-        dx = dx * rate + self->f34.x;
-        dy = dy * rate + self->f34.y;
-        dz = dz * rate + self->f34.z;
-        acc = rate + self->f178;
-        if (acc > D_00275460) {
-            AsmFloatToInt(acc, &count);
-            self->f1F4 = 0;
+        float n = t * D_002A8744;
+        double scale = 1.0f / n;
+        rate = (this->f178 - this->f184) * scale;
+        this->f184 = this->f178;
+        step.x = (float)(delta.x * scale); step.y = (float)(delta.y * scale); step.z = (float)(delta.z * scale);
+        delta.w = 1.0f;
+        delta.x = step.x + this->f34.x;
+        delta.y = step.y + this->f34.y;
+        delta.z = step.z + this->f34.z;
+        acc = rate + this->f178;
+        if (n > 1.0f) {
+            AsmFloatToInt((float)n, &count);
+            this->f1F4 = 0;
         } else {
-            *(float *)&self->f1F4 = *(float *)&self->f1F4 + acc;
-            if (*(float *)&self->f1F4 > D_00275460) {
-                AsmFloatToInt(*(float *)&self->f1F4, &count);
-                self->f1F4 = 0;
+            this->f1F4 = this->f1F4 + (float)n;
+            if (this->f1F4 > 1.0f) {
+                AsmFloatToInt(this->f1F4, &count);
+                this->f1F4 = 0;
             } else {
                 count = 0;
             }
@@ -282,39 +291,37 @@ int __fastcall func_0016B900(S_0016B900_This *self, int unused, float a)
         count = AsmMinI(count, 4);
         {
             float fc = (float)count;
-            AsmFloatToInt(AsmMaxF(*(float *)&self->f180, fc), &count);
+            AsmFloatToInt(AsmMaxF(this->f180, fc), &count);
         }
         if (count > 0) {
             i = 0;
             int idx = D_002EFB64;
             do {
-                C_Pool *pool = self->f64;
+                C_Pool *pool = this->f64;
                 C_Particle *p;
                 if (pool->f11C >= pool->f124) break;
                 p = pool->f12C[pool->f11C];
-                p->f0.x = dx;
-                p->f0.y = dy;
-                p->f0.z = dz;
-                p->f0.w = 1.0f;
                 *(float *)&p->f2C = D_002A873C * x;
-                p->f28 = self->f188;
-                *(float *)&p->f3C = D_002A873C * x;
-                *(float *)&p->f38 = D_002A873C * x;
-                p->f48 = self;
+                p->f0 = delta;
+                p->f28 = this->f188;
+                *(float *)&p->f3C = acc;
+                *(float *)&p->f38 = acc;
+                p->f48 = this;
                 idx++;
                 p->f30 = x - (float)((idx & 3) + 2) * D_002A8748 * x;
-                p->f34 = D_00275460 / p->f30;
-                p->f44 = self->f190;
-                p->f40 = D_002A8740 * p->f30;
+                p->f34 = 1.0f / p->f30;
+                p->f44 = this->f190;
+                p->f40 = (float)(D_002A8740 * acc);
                 if (p->f40 == D_00275544) p->f44 &= ~8;
-                p->f4C = *(u32 *)&self->f18C;
-                p->f10 = *(V4f *)((char *)self + 0x54);
-                dx += rate;
-                dy += rate;
-                dz += rate;
-                pool->f11C++;
-                self->f188++;
-                if (self->f188 >= self->f1AC) self->f188 = self->f1A8;
+                p->f4C = *(u32 *)&this->f18C;
+                p->f10 = *(V4f *)((char *)this + 0x54);
+                delta.x += step.x;
+                delta.y += step.y;
+                delta.z += step.z;
+                acc += rate;
+                this->f64->f11C++;
+                this->f188++;
+                if (this->f188 >= this->f1AC) this->f188 = this->f1A8;
                 i++;
             } while (i < count);
             D_002EFB64 = idx;

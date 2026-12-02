@@ -36,10 +36,13 @@ extern float D_00275600;
 
 struct S_0012B950_Vec4 {
     float x, y, z, w;
+    S_0012B950_Vec4() {}
+    S_0012B950_Vec4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
 };
 
 struct S_0012B950_V3 {
     float x, y, z, w;
+
 };
 
 static inline S_0012B950_V3 V3Sub_0012B950(const S_0012B950_V3 &a, const S_0012B950_V3 &b)
@@ -77,6 +80,16 @@ static inline S_0012B950_V3 V3Scale_0012B950(const S_0012B950_V3 &v, float s)
     return r;
 }
 
+static __forceinline S_0012B950_V3 V3ScaleInit_0012B950(const S_0012B950_V3 *v, float scale, S_0012B950_Vec4 *out) {
+    S_0012B950_V3 r;
+    r.x=v->x*scale; r.y=v->y*scale; r.z=v->z*scale;
+    out->w=1.0f;
+    return r;
+}
+
+static __forceinline void V3AddXYZ_0012B950(S_0012B950_Vec4 *o,const S_0012B950_V3 &a,const S_0012B950_V3 &b) {
+    o->x=a.x+b.x; o->y=a.y+b.y; o->z=a.z+b.z;
+}
 void func_001E891B(void *p);
 extern "C" void *__cdecl memset(void *dst, int val, unsigned int size);
 
@@ -190,6 +203,7 @@ C_0012B8F0 *C_0012B8F0::func_0012B8F0(void) {
 void __stdcall func_0012B950(S_0012B950_Vec4 *out, float t, S_0012B950_Vec4 p0, S_0012B950_Vec4 p1, S_0012B950_Vec4 p2, S_0012B950_Vec4 p3) {
     float t2;
     float t3;
+    double dt3;
     float u;
     float b;
     float a;
@@ -197,21 +211,24 @@ void __stdcall func_0012B950(S_0012B950_Vec4 *out, float t, S_0012B950_Vec4 p0, 
     float d;
     S_0012B950_V3 m0;
     S_0012B950_V3 m1;
+    S_0012B950_V3 s;
 
     t2 = t * t;
     t3 = t * t2;
-    u = t3 + t3;
+    dt3 = t3;
+    u = dt3 + dt3;
     a = (u - t2 * 3.0f) + D_00275460;
     b = 3.0f * t2 - u;
     c = (t3 - D_00275600 * t2) + t;
     d = t3 - t2;
     m0 = V3Scale_0012B950(V3Sub_0012B950(*(S_0012B950_V3 *)&p2, *(S_0012B950_V3 *)&p0), D_002755E8);
     m1 = V3Scale_0012B950(V3Sub_0012B950(*(S_0012B950_V3 *)&p3, *(S_0012B950_V3 *)&p1), D_002755E8);
+    s = V3Scale_0012B950(m1, d);
     V3AddInto_0012B950(out,
             V3Add_0012B950(
                 V3Add_0012B950(V3Scale_0012B950(*(S_0012B950_V3 *)&p1, a), V3Scale_0012B950(*(S_0012B950_V3 *)&p2, b)),
                 V3Scale_0012B950(m0, c)),
-            V3Scale_0012B950(m1, d));
+            s);
 }
 #pragma optimize("a", off)
 float __stdcall func_0012BAE0(float t, float p0, float p1, float p2, float p3) {

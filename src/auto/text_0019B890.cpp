@@ -2,8 +2,11 @@
 #include "common.h"
 #include "ghidra.h"
 #include <math.h>
+#include <string.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+struct ExtentComponent_0019C350 { float value; };
+static __forceinline void StoreExtent_0019C350(float *out, float value) { *out=value; }
 
 static __forceinline float Sqrt_0019C0E0(float x)
 {
@@ -45,6 +48,9 @@ struct S_0019BBD0_Tree { char *nodes; char *leaves; };
 struct S_0019BBD0_Vec { float x, y, z, w; };
 struct S_0019BBD0_V4 {
     float x, y, z, w;
+    S_0019BBD0_V4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
+    S_0019BBD0_V4 operator*(float s) const { return S_0019BBD0_V4(s*x,s*y,s*z,1.0f); }
+    S_0019BBD0_V4 &operator+=(const S_0019BBD0_V4 &b) { x+=b.x; y+=b.y; z+=b.z; return *this; }
     S_0019BBD0_V4()
     {
         z = 0.0f;
@@ -53,6 +59,13 @@ struct S_0019BBD0_V4 {
         w = 1.0f;
     }
 };
+struct S_0019BD20_Triangle { S_0019BBD0_V4 a, b, c; };
+static inline S_0019BBD0_V4 Add_0019BD20(const S_0019BBD0_V4 &a, const S_0019BBD0_V4 &b)
+{
+    return S_0019BBD0_V4(a.x+b.x, a.y+b.y, a.z+b.z, 1.0f);
+}
+/* the contact normals D_002B92F0..D_002B92E0 index (D_002B9448 is its first z) */
+extern S_0019BBD0_Vec D_002B9440[];
 void func_00030AC0(float *out, float *v, float *m);
 void func_0011F0E0(S_0019BBD0_Vec *a, S_0019BBD0_Vec *b, S_0019BBD0_Vec *c, void *leaf, void *p);
 void __stdcall func_00011FF0(void *base, int count, int size, void *cmp);
@@ -180,6 +193,10 @@ struct S_0019C350_V4 {
         x = 0.0f;
         w = 1.0f;
     }
+    S_0019C350_V4(const float *p)
+    {
+        x = p[0]; y = p[1]; z = p[2]; w = 1.0f;
+    }
     S_0019C350_V4(float a, float b, float c, float d)
     {
         x = a;
@@ -238,49 +255,36 @@ void C_0019BA70::func_0019B890(void)
 {
 float *obj=(float*)f54;
 float *sum=obj+4;
-volatile S_0019BBD0_Vec iv;
-iv.x=0.0f; iv.y=0.0f; iv.z=0.0f; iv.w=1.0f;
-sum[0]=iv.x;
-sum[1]=iv.y;
-sum[2]=iv.z;
-sum[3]=iv.w;
+*(S_0019BBD0_V4*)sum=S_0019BBD0_V4();
 if(D_002B92E0>0) {
-const char *base=(const char*)D_002B9448;
-int off=0;
-for(int i=0;i<D_002B92E0;++i) {
-sum[0]=*(const float*)(base+off-8)+sum[0];
-sum[1]=*(const float*)(base+off-4)+sum[1];
-sum[2]=sum[2]+*(const float*)(base+off);
-off+=0x10;
-}
-float *in=sum;
-float *out=sum;
-AsmVec3Normalize(out,in);
+const S_0019BBD0_V4 *p=(const S_0019BBD0_V4*)D_002B9440;
+for(int i=0;i<D_002B92E0;++i,++p)
+*(S_0019BBD0_V4*)sum += *p;
+AsmVec3Normalize(obj+4,obj+4);
 }
 S_0019BBD0_V4 t;
 AsmVec3Normalize(&t.x,obj);
-float x=*(volatile float *)&t.x*D_0028B248;
-float y=*(volatile float *)&t.y*D_0028B248;
-float z=*(volatile float *)&t.z*D_0028B248;
-obj[0]+=x;obj[1]+=y;obj[2]+=z;
+*(S_0019BBD0_V4*)obj += t*0.075f;
 }
 
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 void C_0019BA70::func_0019BA70()
 {
-    register float *v = (float *)f54 + 4;
+    char *obj = f54;
     S_0019BBD0_V4 t;
-    *(S_0019BBD0_V4 *)v = t;
+    *(S_0019BBD0_V4 *)(obj + 0x10) = t;
     for (int i = D_002B92F0; i < D_002B92E0; ++i) {
+        float *v = (float *)(obj + 0x10);
         float *p = D_002B9448 + i * 4;
-        p += 4;
         v[0] = p[-2] + v[0];
-        v[2] = p[-4] + v[2];
-        v[1] = p[-5] + v[1];
+        float *r = p + 4;
+        v[1] = r[-5] + v[1];
+        float z = *(volatile float *)&r[-4];
+        v[2] += z;
     }
-    register float *in = v;
-    register float *out = v;
+    float *in = (float *)(obj + 0x10);
+    float *out = (float *)(obj + 0x10);
     AsmVec3Normalize(out, in);
     D_002B92F0 = D_002B92E0;
 }
@@ -324,74 +328,59 @@ void C_0019BBD0::func_0019BBD0(unsigned short idx, S_0019BBD0_Tree *tree, int de
 
 extern float D_002EFF1C, D_00283F50, D_002755EC;
 void func_0011F210(void *a, void *b, float *v1, float *v2, float *v3);
+void func_0001C680(S_0019C350_V4 *out, S_0019C350_V4 v, const float *m);
 void C_0019BBD0::func_0019BD20(unsigned short idx, S_0019BBD0_Tree *tree, void *p, float *m, int depth)
 {
     char *node;
 
-    if (idx & 0x8000)
-        return;
-    do {
+    while (!(idx & 0x8000)) {
         node = tree->nodes + idx * 36;
         func_0019BD20(*(unsigned short *)(node + 8), tree, p, m, depth);
         idx = *(unsigned short *)(node + 0xa);
-    } while (!(idx & 0x8000));
+    }
 
     char *leaf = tree->leaves + (idx & 0x7fff) * 20;
-    S_0019BBD0_V4 a;
-    S_0019BBD0_V4 v1, v2, v3;
+    {
+    S_0019BBD0_Vec a;
     a.x = (float)*(short *)(leaf + 0xc) * D_002EFF1C;
     a.y = (float)*(short *)(leaf + 0xe) * D_002EFF1C;
     a.z = (float)*(short *)(leaf + 0x10) * D_002EFF1C;
+    S_0019BBD0_V4 v3, v2, v1;
     func_0011F0E0((S_0019BBD0_Vec *)&v3, (S_0019BBD0_Vec *)&v2, (S_0019BBD0_Vec *)&v1, leaf, p);
-    S_0019BBD0_Vec centre;
-    centre.x = (v2.x + v3.x + v1.x) * D_00283F50;
-    centre.y = (v2.y + v3.y + v1.y) * D_00283F50;
-    centre.z = (v2.z + v3.z + v1.z) * D_00283F50;
-    centre.w = 1.0f;
-    S_0019BBD0_Vec v;
-    v.x = a.x * D_002755EC;
-    v.y = a.y * D_002755EC;
-    v.z = a.z * D_002755EC;
-    v.w = 1.0f;
-    func_0001C680((S_0019C350_V4 *)&v, *(S_0019C350_V4 *)&v, m);
+    const S_0019BBD0_V4 &sum = Add_0019BD20(Add_0019BD20(v2,v3),v1);
+    S_0019BBD0_V4 centre = sum * 0.333333343f;
+    S_0019BBD0_V4 v = *(S_0019BBD0_V4 *)&a * 3.0f;
+    func_0001C680((S_0019C350_V4 *)&v, *(S_0019C350_V4 *)&v, (const float *)m);
     func_00030AC0((float *)&v3, (float *)&v3, m);
     func_00030AC0((float *)&v2, (float *)&v2, m);
     func_00030AC0((float *)&v1, (float *)&v1, m);
     func_00030AC0((float *)&centre, (float *)&centre, m);
+    }
     if (*(int *)((char *)p + 4) != 0) {
         S_0019BBD0_V4 d, c, b;
         S_0019BBD0_Vec t;
         func_0011F210(&d, &c, (float *)&b, (float *)leaf, (float *)p);
         t = *(S_0019BBD0_Vec *)&d;
-        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&d, m);
+        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&d, (const float *)m);
         t = *(S_0019BBD0_Vec *)&c;
-        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&c, m);
+        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&c, (const float *)m);
         t = *(S_0019BBD0_Vec *)&b;
-        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&b, m);
+        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&b, (const float *)m);
     }
 }
 
 void SoultreeCollisionObject::func_0019C0E0(S_Matrix16 *m)
 {
-    S_Matrix16 *mm;
-    S_0019BBD0_Vec v;
-    float *d;
-    float x, y, z;
-
     ((C_000264C0 *)((char *)this + 0x170))->func_000264C0(m);
     ((C_000264C0 *)((char *)this + 0x130))->func_000264C0(m);
-    func_0011ACC0((char *)this + 0xb0, (char *)this + 0xf0, m);
-    mm = m;
-    v.x = mm->m[3];
-    v.y = mm->m[7];
-    v.z = mm->m[11];
-    v.w = 1.0f;
+    func_0011ACC0((char *)this + 0xB0, (char *)this + 0xF0, m);
+    S_0019BBD0_Vec v;
+    v.x = m->m[3]; v.y = m->m[7]; v.z = m->m[11]; v.w = 1.0f;
     *(S_0019BBD0_Vec *)((char *)this + 0x28) = v;
-    d = (float *)((char *)f1C4 + 0x18);
-    x = d[0];
-    y = d[1];
-    z = d[2];
-    *(float *)((char *)this + 0x48) = AsmSqrtF(z * z + y * y + x * x);
+    float *d = (float *)((char *)f1C4 + 0x18);
+    float x = d[0], y = d[1], z = d[2];
+    float r = AsmSqrtF(z * z + y * y + x * x);
+    *(float *)((char *)this + 0x48) = r;
     func_00030AC0((float *)((char *)this + 0x28), (float *)((char *)this + 0x28), (float *)m);
     ((C_0019C2F0_VT *)this)->v31(m);
 }
@@ -414,15 +403,17 @@ static __forceinline void SetPoint_0019C210(float *d, const float *s)
 
 void SoultreeCollisionObject::func_0019C210(S_Matrix16 *m)
 {
- float *src,*dst,*v; float x,y,z;
- ((C_000264C0*)((char*)this+0x170))->func_000264C0((char*)this+0x130);
- ((C_000264C0*)((char*)this+0x130))->func_000264C0(m);
- func_0011ACC0((float*)((char*)this+0xb0),(float*)((char*)this+0xf0),m);
- src=(float*)((char*)this->f1C4+0xc); dst=(float*)((char*)this+0x28);
- dst[0]=src[0]; dst[1]=src[1]; dst[2]=src[2]; dst[3]=1.0f;
- v=(float*)((char*)this->f1C4+0x18); x=v[0]; y=v[1]; z=v[2];
- *(float*)((char*)this+0x48)=AsmSqrtF(x*x+y*y+z*z);
- func_00030AC0((float*)((char*)this+0x28),(float*)((char*)this+0x28),(float*)m);
+    ((C_000264C0 *)((char *)this + 0x170))->func_000264C0((char *)this + 0x130);
+    ((C_000264C0 *)((char *)this + 0x130))->func_000264C0(m);
+    func_0011ACC0((char *)this + 0xB0, (char *)this + 0xF0, m);
+    float *src = (float *)((char *)f1C4 + 0xc);
+    S_0019BBD0_Vec *dst = (S_0019BBD0_Vec *)((char *)this + 0x28);
+    dst->x = src[0]; dst->y = src[1]; dst->z = src[2]; dst->w = 1.0f;
+    float *d = (float *)((char *)f1C4 + 0x18);
+    float x = d[0], y = d[1], z = d[2];
+    float r = AsmSqrtF(z * z + y * y + x * x);
+    *(float *)((char *)this + 0x48) = r;
+    func_00030AC0((float *)((char *)this + 0x28), (float *)((char *)this + 0x28), (float *)m);
 }
 
 void SoultreeCollisionObject::func_0019C2F0(void)
@@ -447,23 +438,22 @@ void C_0019C320::func_0019C320(undefined4 *param_1)
 void SoultreeCollisionObject::func_0019C350(S_0019C350_V4 *centre, float *extent)
 {
     S_0019C350_Shape *s = (S_0019C350_Shape *)f1C4;
-    float ex = s->ex, ey = s->ey;
-    S_0019C350_V4 c(s->cx, s->cy, s->cz, 1.0f);
+    S_0019C350_V4 e(&s->ex);
+    S_0019C350_V4 c(&s->cx);
     S_0019C350_V4 axes[3];
-    S_0019C350_V4 a0(ex, 0.0f, 0.0f, 1.0f);
-    S_0019C350_V4 a1(0.0f, ey, 0.0f, 1.0f);
-    S_0019C350_V4 a2(0.0f, 0.0f, s->ez, 1.0f);
-
-    axes[0] = a0;
-    axes[1] = a1;
-    axes[2] = a2;
+    axes[0] = S_0019C350_V4(e.x,0.0f,0.0f,1.0f);
+    axes[1] = S_0019C350_V4(0.0f,e.y,0.0f,1.0f);
+    axes[2] = S_0019C350_V4(0.0f,0.0f,e.z,1.0f);
+    S_0019C350_V4 a0=axes[0];
     AsmTransformPoint((float *)centre, &c.x, (float *)fB0);
-    func_0001C680(&axes[0], axes[0], (float *)fB0);
+    func_0001C680(&axes[0], a0, (float *)fB0);
     func_0001C680(&axes[1], axes[1], (float *)fB0);
     func_0001C680(&axes[2], axes[2], (float *)fB0);
-    extent[0] = Abs_0019C350(axes[2].x) + Abs_0019C350(axes[1].x) + Abs_0019C350(axes[0].x);
-    extent[1] = Abs_0019C350(axes[2].y) + Abs_0019C350(axes[1].y) + Abs_0019C350(axes[0].y);
-    extent[2] = Abs_0019C350(axes[2].z) + Abs_0019C350(axes[1].z) + Abs_0019C350(axes[0].z);
+    unsigned int y0;
+    { float a=AsmAbsF(axes[0].x); float b=AsmAbsF(axes[1].x); float c=AsmAbsF(axes[2].x); y0=*(unsigned int *)&axes[0].y; extent[0]=c+b+a; }
+    unsigned int z0;
+    { float a=AsmAbsF(*(float *)&y0); float b=AsmAbsF(axes[1].y); float c=AsmAbsF(axes[2].y); z0=*(unsigned int *)&axes[0].z; extent[1]=c+b+a; }
+    { float a=AsmAbsF(*(float *)&z0); float b=AsmAbsF(axes[1].z); float c=AsmAbsF(axes[2].z); extent[2]=c+b+a; }
 }
 #pragma auto_inline(off)
 void SoultreeCollisionObject::func_0019C690(int a1, S_0019C690_Arg *a2)

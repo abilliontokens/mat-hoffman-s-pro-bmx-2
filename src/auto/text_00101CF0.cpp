@@ -119,6 +119,7 @@ extern "C" int func_001ADCC0(char *buf, int n, char *fmt, ...);
 extern "C" char *func_001E8920(char *dst, const char *src, unsigned int n);
 extern "C" void *func_001E8A44(unsigned int size);
 int func_00011260(int a, int b);
+struct Obj102370_Entry { char pad0[0x104]; char name[0x1c]; int *index; int active; char pad128[0x80]; };
 struct Obj102370_Byte { char pad0[0x3B]; unsigned char b3B; };
 struct Obj102370_344 {
     int func_00092A10();
@@ -164,6 +165,10 @@ struct Obj102370_124 {
     void func_000BC3E0(int);
 };
 struct Obj102370_7E050 { Obj102370_7E050 *func_0007E050(); };
+struct UIPage102370 {
+virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26();
+virtual void UpdatePage();
+};
 struct C_00102370 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void func_000EBE90();
     char pad4[0x120];
@@ -212,6 +217,12 @@ struct C_00102370 {
     void func_000ECD90();
     void func_000EC320();
     void func_001BED00(float);
+    __forceinline void BeginTransition() {
+        func_000EC6F0();
+        f380 = 0; f384 = 0xff; f388 = f364;
+        f38C = 0.0f; f390 = 0.25f;
+        func_000EBE90(); f328 = 0.0f;
+    }
     void func_00102370(float dt);
 };
 
@@ -425,12 +436,12 @@ void C_00102370::func_00102370(float dt)
             f388 = f364;
             f38C = 0.0f;
             f390 = 0.25f;
-            {
-                volatile int seq = 0;
-                func_000EBE90();
-                f328 = 0.0f;
+            func_000EBE90();
+            { unsigned char *timer = (unsigned char *)&f328;
+              int k = 0;
+              do { timer[k++] = 0; } while (k < sizeof(f328));
             }
-        } else if (f344->func_00092A10() == 0 && f348 == 1) {
+        } else if (!f344->func_00092A10() && ((volatile C_00102370 *)this)->f348 == 1) {
             func_000EC6F0();
             func_000ECD90();
             func_000EBE90();
@@ -440,9 +451,10 @@ void C_00102370::func_00102370(float dt)
     if (f380 != f2A0->b3B) {
         if (f38C >= f390)
             f388 = f380;
-        else
+        else {
             f388 = (int)((f380 - f384) * (f38C / f390)) + f384;
-        f38C += dt;
+            f38C += dt;
+        }
     }
     if (f334) {
         f340 += dt;
@@ -482,18 +494,18 @@ void C_00102370::func_00102370(float dt)
                     f124->f134 = 8;
                 } else {
                     Obj102370_124 *p = f124;
-                    int a = p->f27C;
+                    Obj102370_Entry *a = (Obj102370_Entry *)p->f27C;
                     int b = p->f280;
                     int r;
                     do {
                         r = func_00011260(0, 0xe);
                     } while (!D_002A8490->f2E0->f2C0->func_0005C1D0(r));
-                    char *e = (char *)a + r * 0x1a8;
-                    int x = **(int **)(e + 0x120);
+                    int x = *a[r].index;
+                    Obj102370_Entry *e = a + r;
                     D_002A8490->f2E0->f1F0 = D_002A8490->f2E0->f190;
                     D_002A8490->f2E0->f190 = r;
-                    *(int *)(e + 0x124) = 0;
-                    char *s = e + 0x104;
+                    e->active = 0;
+                    char *s = e->name;
                     {
                         int len = strlen(s);
                         int lim = 7;
@@ -539,8 +551,8 @@ void C_00102370::func_00102370(float dt)
                         f124->f138 = 8;
                         break;
                     }
+                    f30C = 0;
                 }
-                f30C = 0;
             }
             if (f310) {
                 f32C = 1;
@@ -555,9 +567,10 @@ void C_00102370::func_00102370(float dt)
     if (f360 != f320->b3B) {
         if (f36C >= f370)
             f368 = f360;
-        else
+        else {
             f368 = (int)((f360 - f364) * (f36C / f370)) + f364;
-        f36C += dt;
+            f36C += dt;
+        }
     }
     f398 += dt;
     if (f39C && !f358) {

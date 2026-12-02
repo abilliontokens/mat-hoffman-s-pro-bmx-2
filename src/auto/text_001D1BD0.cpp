@@ -4,6 +4,7 @@
 #include <xmmintrin.h>
 #include "asm_helpers.h"
 /* 0x54-byte keyframe track: frame, x, y, w, h and alpha channels (see C_001D2A40) */
+void *func_001E8A44(int);
 struct LoadingRecord {
     char *name;
     short frameLo, frameHi;
@@ -25,6 +26,8 @@ struct LoadingRecord {
     unsigned short done;
     float step[6];
     float val[6];
+    int PosSpan(int axis) const { return posHi[axis]-posLo[axis]; }
+    int SizeSpan(int axis) const { return sizeHi[axis]-sizeLo[axis]; }
 };
 extern float D_002ABC38, D_002ABC3C, D_00275544, D_00275460, D_0028F3DC;
 extern char D_0028F430[], D_002769F8[], D_0028F420[], D_0028D1DC[], D_0028F410[], D_0028D1D0[];
@@ -48,6 +51,15 @@ struct Reader1D1BD0 {
     int func_00168C50(const char *, float, float *);
     void func_00168BE0(const char *, const char *, char *, int);
 };
+
+static __forceinline bool OpenReader_1D1BD0(Reader1D1BD0 &r)
+{
+    if (!r.func_00169490(D_0028F430, 0) || !r.func_00169710(D_002769F8)) {
+        r.func_001691E0();
+        return 0;
+    }
+    return 1;
+}
 
 static __forceinline int Min_1D1BD0(int a, int b) { return a > b ? b : a; }
 static __forceinline int Max_1D1BD0(int a, int b) { return a < b ? b : a; }
@@ -90,6 +102,7 @@ int C_001D27F0::func_001D1BD0(void)
 {
     Reader1D1BD0 r;
     int i;
+    int offset;
     int v14, v18, v1c;
     float f24, a28, a2c;
     int u30, u34, u38, u3c, u40;
@@ -97,10 +110,7 @@ int C_001D27F0::func_001D1BD0(void)
     char name[0x104];
 
     r.func_00168280();
-    if (!r.func_00169490(D_0028F430, 0))
-        goto fail;
-    if (!r.func_00169710(D_002769F8))
-        goto fail;
+    if (!OpenReader_1D1BD0(r)) return 0;
     r.func_00168C20(D_0028F420, 0, &unk4);
     r.func_00168C20(D_0028D1DC, 0, &count);
     r.func_00168C20(D_0028F410, 1, &v1c);
@@ -115,138 +125,152 @@ int C_001D27F0::func_001D1BD0(void)
         }
         records = (LoadingRecord *)p;
     }
-    for (i = 0; i < count; i++) {
+    i = 0;
+    if (count > 0) {
+        offset = 0;
+        do {
+        volatile int next = i + 1;
         func_001ADCC0(buf, 0x104, D_0028D1D0, i + 1);
         if (r.func_00169710(buf)) {
-            records[i].done = 0;
+            (*(LoadingRecord *)((char *)records + offset)).done = 0;
             r.func_00168BE0(D_002769A8, D_002764F0, name, -1);
-            if (memcmp(D_002764F0, name, 5) == 0) {
-                records[i].name = 0;
+            if (strcmp(name, "none") == 0) {
+                (*(LoadingRecord *)((char *)records + offset)).name = 0;
             } else {
-                records[i].name = (char *)func_001E8A44(0x104);
-                memcpy(records[i].name, name, 0x104);
+                (*(LoadingRecord *)((char *)records + offset)).name = (char *)func_001E8A44(0x104);
+                memcpy((*(LoadingRecord *)((char *)records + offset)).name, name, 0x104);
             }
-            r.func_00168C20(D_00276974, 1, &v18);
-            r.func_00168C20(D_00276968, 1, &v14);
-            records[i].frameLo = AsmMinI(v18 - 1, v14 - 1);
-            records[i].frameHi = AsmMaxI(v18 - 1, v14 - 1);
-            if (v18 <= v14) {
-                records[i].dir &= ~1;
+            r.func_00168C20(D_00276974, 1, &v14);
+            r.func_00168C20(D_00276968, 1, &v18);
+            (*(LoadingRecord *)((char *)records + offset)).frameLo = AsmMinI(v14 - 1, v18 - 1);
+            (*(LoadingRecord *)((char *)records + offset)).frameHi = AsmMaxI(v14 - 1, v18 - 1);
+            if (v14 <= v18) {
+                (*(LoadingRecord *)((char *)records + offset)).dir &= ~1;
             } else {
-                records[i].dir |= 1;
+                (*(LoadingRecord *)((char *)records + offset)).dir |= 1;
             }
-            records[i].val[0] = (float)records[i].frameLo;
+            (*(LoadingRecord *)((char *)records + offset)).val[0] = (float)(*(LoadingRecord *)((char *)records + offset)).frameLo;
             r.func_00168C50(D_0028F404, 0, &f24);
             r.func_00168C20(D_0028F3F4, 0, &v1c);
-            records[i].rep0 = v1c;
+            (*(LoadingRecord *)((char *)records + offset)).rep0 = v1c;
             r.func_00168C20(D_0028F3E0, 0, &v1c);
-            records[i].pong0 = v1c;
-            records[i].step[0] = (float)(records[i].frameHi - records[i].frameLo) / (f24 * D_0028F3DC);
-            r.func_00168C20(D_0028F3D0, 0, &v18);
-            r.func_00168C20(D_0028F3C8, 0, &v14);
-            records[i].posLo[0] = (short)AsmMinF(v18 * D_002ABC38, v14 * D_002ABC38);
-            records[i].posHi[0] = (short)AsmMaxF(v18 * D_002ABC38, v14 * D_002ABC38);
-            if (v18 <= v14) {
-                records[i].dir &= ~2;
+            (*(LoadingRecord *)((char *)records + offset)).pong0 = v1c;
+            (*(LoadingRecord *)((char *)records + offset)).step[0] = (float)((*(LoadingRecord *)((char *)records + offset)).frameHi - (*(LoadingRecord *)((char *)records + offset)).frameLo) / (f24 * 58.823528289794921875f);
+            r.func_00168C20(D_0028F3D0, 0, &v14);
+            r.func_00168C20(D_0028F3C8, 0, &v18);
+            (*(LoadingRecord *)((char *)records + offset)).posLo[0] = (short)AsmMinF(v14 * D_002ABC38, v18 * D_002ABC38);
+            (*(LoadingRecord *)((char *)records + offset)).posHi[0] = (short)AsmMaxF(v14 * D_002ABC38, v18 * D_002ABC38);
+            if (v14 <= v18) {
+                (*(LoadingRecord *)((char *)records + offset)).dir &= ~2;
             } else {
-                records[i].dir |= 2;
+                (*(LoadingRecord *)((char *)records + offset)).dir |= 2;
             }
-            records[i].val[1] = (float)records[i].posLo[0];
-            r.func_00168C20(D_0028F3BC, 0, &v18);
-            r.func_00168C20(D_0028F3B4, 0, &v14);
-            records[i].posLo[1] = (short)AsmMinF(v18 * D_002ABC3C, v14 * D_002ABC3C);
-            records[i].posHi[1] = (short)AsmMaxF(v18 * D_002ABC3C, v14 * D_002ABC3C);
-            if (v18 <= v14) {
-                records[i].dir &= ~4;
+            (*(LoadingRecord *)((char *)records + offset)).val[1] = (float)(*(LoadingRecord *)((char *)records + offset)).posLo[0];
+            r.func_00168C20(D_0028F3BC, 0, &v14);
+            r.func_00168C20(D_0028F3B4, 0, &v18);
+            (*(LoadingRecord *)((char *)records + offset)).posLo[1] = (short)AsmMinF(v14 * D_002ABC3C, v18 * D_002ABC3C);
+            (*(LoadingRecord *)((char *)records + offset)).posHi[1] = (short)AsmMaxF(v14 * D_002ABC3C, v18 * D_002ABC3C);
+            if (v14 <= v18) {
+                (*(LoadingRecord *)((char *)records + offset)).dir &= ~4;
             } else {
-                records[i].dir |= 4;
+                (*(LoadingRecord *)((char *)records + offset)).dir |= 4;
             }
-            records[i].val[2] = (float)records[i].posLo[1];
+            (*(LoadingRecord *)((char *)records + offset)).val[2] = (float)(*(LoadingRecord *)((char *)records + offset)).posLo[1];
             r.func_00168C50(D_0028F3A8, 0, &f24);
             r.func_00168C20(D_0028F398, 0, &v1c);
-            records[i].rep1 = v1c;
+            (*(LoadingRecord *)((char *)records + offset)).rep1 = v1c;
             r.func_00168C20(D_0028F384, 0, &v1c);
-            records[i].pong1 = v1c;
+            (*(LoadingRecord *)((char *)records + offset)).pong1 = v1c;
             if (f24 > D_00275544) {
-                float k = D_00275460 / (f24 * D_0028F3DC);
-                records[i].step[1] = (float)(records[i].posHi[0] - records[i].posLo[0]) * k;
-                records[i].step[2] = (float)(records[i].posHi[1] - records[i].posLo[1]) * k;
+                int delta = (*(LoadingRecord *)((char *)records + offset)).posHi[0];
+                float duration = f24;
+                duration *= 58.823528289794921875f;
+                int low = (*(LoadingRecord *)((char *)records + offset)).posLo[0];
+                float k = D_00275460 / duration;
+                delta -= low;
+                (*(LoadingRecord *)((char *)records + offset)).step[1] = (float)delta * k;
+                (*(LoadingRecord *)((char *)records + offset)).step[2] = (float)((*(LoadingRecord *)((char *)records + offset)).posHi[1] - (*(LoadingRecord *)((char *)records + offset)).posLo[1]) * k;
             } else {
-                records[i].step[1] = 0;
-                records[i].step[2] = 0;
+                (*(LoadingRecord *)((char *)records + offset)).step[1] = 0;
+                (*(LoadingRecord *)((char *)records + offset)).step[2] = 0;
+                (*(LoadingRecord *)((char *)records + offset)).done |= 6;
             }
-            records[i].done |= 6;
-            r.func_00168C20(D_0028F378, 0x20, &v18);
-            r.func_00168C20(D_0028F36C, 0x20, &v14);
-            records[i].sizeLo[0] = (short)AsmMinF(v18 * D_002ABC38, v14 * D_002ABC38);
-            records[i].sizeHi[0] = (short)AsmMaxF(v18 * D_002ABC38, v14 * D_002ABC38);
-            if (v18 <= v14) {
-                records[i].dir &= ~8;
+            r.func_00168C20(D_0028F378, 0x20, &v14);
+            r.func_00168C20(D_0028F36C, 0x20, &v18);
+            (*(LoadingRecord *)((char *)records + offset)).sizeLo[0] = (short)AsmMinF(v14 * D_002ABC38, v18 * D_002ABC38);
+            (*(LoadingRecord *)((char *)records + offset)).sizeHi[0] = (short)AsmMaxF(v14 * D_002ABC38, v18 * D_002ABC38);
+            if (v14 <= v18) {
+                (*(LoadingRecord *)((char *)records + offset)).dir &= ~8;
             } else {
-                records[i].dir |= 8;
+                (*(LoadingRecord *)((char *)records + offset)).dir |= 8;
             }
-            records[i].val[3] = (float)records[i].sizeLo[0];
-            r.func_00168C20(D_0028F360, 0x20, &v18);
-            r.func_00168C20(D_0028F354, 0x20, &v14);
-            records[i].sizeLo[1] = (short)AsmMinF(v18 * D_002ABC3C, v14 * D_002ABC3C);
-            records[i].sizeHi[1] = (short)AsmMaxF(v18 * D_002ABC3C, v14 * D_002ABC3C);
-            if (v18 <= v14) {
-                records[i].dir &= ~0x10;
+            (*(LoadingRecord *)((char *)records + offset)).val[3] = (float)(*(LoadingRecord *)((char *)records + offset)).sizeLo[0];
+            r.func_00168C20(D_0028F360, 0x20, &v14);
+            r.func_00168C20(D_0028F354, 0x20, &v18);
+            (*(LoadingRecord *)((char *)records + offset)).sizeLo[1] = (short)AsmMinF(v14 * D_002ABC3C, v18 * D_002ABC3C);
+            (*(LoadingRecord *)((char *)records + offset)).sizeHi[1] = (short)AsmMaxF(v14 * D_002ABC3C, v18 * D_002ABC3C);
+            if (v14 <= v18) {
+                (*(LoadingRecord *)((char *)records + offset)).dir &= ~0x10;
             } else {
-                records[i].dir |= 0x10;
+                (*(LoadingRecord *)((char *)records + offset)).dir |= 0x10;
             }
-            records[i].val[4] = (float)records[i].sizeLo[1];
+            (*(LoadingRecord *)((char *)records + offset)).val[4] = (float)(*(LoadingRecord *)((char *)records + offset)).sizeLo[1];
             r.func_00168C50(D_0028F348, 0, &f24);
             r.func_00168C20(D_0028F33C, 0, &v1c);
-            records[i].rep2 = v1c;
+            (*(LoadingRecord *)((char *)records + offset)).rep2 = v1c;
             r.func_00168C20(D_0028F328, 0, &v1c);
-            records[i].pong2 = v1c;
+            (*(LoadingRecord *)((char *)records + offset)).pong2 = v1c;
             if (f24 > D_00275544) {
-                float k = D_00275460 / (f24 * D_0028F3DC);
-                records[i].step[3] = (float)(records[i].sizeHi[0] - records[i].sizeLo[0]) * k;
-                records[i].step[4] = (float)(records[i].sizeHi[1] - records[i].sizeLo[1]) * k;
+                int delta = (*(LoadingRecord *)((char *)records + offset)).sizeHi[0];
+                float duration = f24;
+                duration *= 58.823528289794921875f;
+                int low = (*(LoadingRecord *)((char *)records + offset)).sizeLo[0];
+                float k = D_00275460 / duration;
+                delta -= low;
+                (*(LoadingRecord *)((char *)records + offset)).step[3] = (float)delta * k;
+                (*(LoadingRecord *)((char *)records + offset)).step[4] = (float)((*(LoadingRecord *)((char *)records + offset)).sizeHi[1] - (*(LoadingRecord *)((char *)records + offset)).sizeLo[1]) * k;
             } else {
-                records[i].step[3] = 0;
-                records[i].step[4] = 0;
+                (*(LoadingRecord *)((char *)records + offset)).step[3] = 0;
+                (*(LoadingRecord *)((char *)records + offset)).step[4] = 0;
+                (*(LoadingRecord *)((char *)records + offset)).done |= 0x18;
             }
-            records[i].done |= 0x18;
             r.func_00168C50(D_0028F318, 100.0f, &a28);
             r.func_00168C50(D_0028F30C, 100.0f, &a2c);
-            a28 *= D_002755E0;
-            a2c *= D_002755E0;
-            records[i].alphaLo = AsmMinF(a28, a2c);
-            records[i].alphaHi = AsmMaxF(a28, a2c);
+            a28 *= 0.01f;
+            a2c *= 0.01f;
+            (*(LoadingRecord *)((char *)records + offset)).alphaLo = AsmMinF(a28, a2c);
+            (*(LoadingRecord *)((char *)records + offset)).alphaHi = AsmMaxF(a28, a2c);
             if (a28 <= a2c) {
-                records[i].dir &= ~0x20;
+                (*(LoadingRecord *)((char *)records + offset)).dir &= ~0x20;
             } else {
-                records[i].dir |= 0x20;
+                (*(LoadingRecord *)((char *)records + offset)).dir |= 0x20;
             }
-            records[i].val[5] = a28;
+            (*(LoadingRecord *)((char *)records + offset)).val[5] = a28;
             r.func_00168C50(D_0028F300, 0, &f24);
             r.func_00168C20(D_0028F2F4, 0, &v1c);
-            records[i].rep3 = v1c;
+            (*(LoadingRecord *)((char *)records + offset)).rep3 = v1c;
             r.func_00168C20(D_0028F2E0, 0, &v1c);
-            records[i].pong3 = v1c;
+            (*(LoadingRecord *)((char *)records + offset)).pong3 = v1c;
             if (f24 > D_00275544) {
-                records[i].step[5] = (records[i].alphaHi - records[i].alphaLo) / (f24 * D_0028F3DC);
+                (*(LoadingRecord *)((char *)records + offset)).step[5] = ((*(LoadingRecord *)((char *)records + offset)).alphaHi - (*(LoadingRecord *)((char *)records + offset)).alphaLo) / (f24 * 58.823528289794921875f);
             } else {
-                records[i].step[5] = 0;
+                (*(LoadingRecord *)((char *)records + offset)).step[5] = 0;
+                (*(LoadingRecord *)((char *)records + offset)).done |= 0x20;
             }
-            records[i].done |= 0x20;
             r.func_00168C20(D_0028F2D0, 1, &v1c);
-            records[i].loop = v1c;
+            (*(LoadingRecord *)((char *)records + offset)).loop = v1c;
             r.func_00168C20(D_0028F2C4, 0, &u3c);
             r.func_00168C20(D_0028F2B8, 1, &u40);
             r.func_00168C20(D_0028F2AC, 0, &u38);
             r.func_00168C20(D_0028F2A0, 1, &u30);
             r.func_00168C20(D_0028F290, 0x80, &u34);
-        }
+        } else { r.func_001691E0(); return 0; }
+        i = next;
+        offset += sizeof(LoadingRecord);
+        } while (i < count);
     }
     r.func_001691E0();
     return 1;
-fail:
-    r.func_001691E0();
-    return 0;
 }
 
 void C_001D27F0::func_001D27F0(void)
@@ -267,15 +291,15 @@ void C_001D27F0::func_001D27F0(void)
 
 void C_001D27F0::func_001D2840(const char *name, int x, int y)
 {
-    int i;
-    if (unk18) RtlEnterCriticalSection(pad30);
-    for (i = 0; i < count; i++) {
-        if (records[i].name && strcmp(name, records[i].name) == 0) {
-            records[i].val[1] = x * D_002ABC38;
-            records[i].val[2] = y * D_002ABC3C;
+    if (unk18 != 0) RtlEnterCriticalSection(pad30);
+    int i=0;
+    if(count>0) do {
+        if (records[i].name) if (0 == strcmp(name, records[i].name)) {
+            records[i].val[1] = (float)x * D_002ABC38;
+            records[i].val[2] = (float)y * D_002ABC3C;
             break;
         }
-    }
-    if (unk18) RtlLeaveCriticalSection(pad30);
+    } while(++i<count);
+    if (unk18 != 0) RtlLeaveCriticalSection(pad30);
 }
 

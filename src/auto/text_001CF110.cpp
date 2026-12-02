@@ -480,23 +480,25 @@ int C_001CF1B0::func_001CF1B0(int block, S_001CF1B0_Packet *packet)
 
 void XboxSoundGroup::func_001CF2A0()
 {
-    int i;
-    int count = 0;
-    SoundElem_001CF2A0 **items = 0;
     PlainElemList_001CF2A0 copy;
+    int i;
+    int n = list.count;
+    SoundElem_001CF2A0 **items = 0;
     copy.count = 0;
     copy.growBy = 0;
     copy.capacity = 0;
     copy.flags &= 0xfe;
-    if (list.count > 0) {
-        int n = list.count;
+    if (n > 0) {
         items = (SoundElem_001CF2A0 **)func_001E8A44(n * 4);
         copy.items = items;
         copy.growBy = 16;
         copy.capacity = n;
         copy.flags |= 1;
+        int count = copy.count;
         for (i = 0; i < list.count; i++) {
-            SoundElem_001CF2A0 *elem = list.at(i);
+            SoundElem_001CF2A0 *elem;
+            if (list.count <= 0 || !list.items || i >= list.count) elem=0;
+            else elem=list.items[i];
             int ok = 1;
             if (count >= copy.capacity) {
                 ok = copy.func_0015ACA0(count + copy.growBy);
@@ -787,8 +789,6 @@ int XboxMusic::func_001CFB00(int arg)
     return cur;
 }
 
-extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
 int SoundThread_001CFDC0::func_001CFC00(void)
 {
     S_001CF1B0_Packet pkt;
@@ -845,20 +845,20 @@ int SoundThread_001CFDC0::func_001CFC00(void)
     if (want != 2) return 0;
     while (fB4 != 0) {
         if (func_001CB780(&block, fB0) == 0) return 0;
-        int index = block;
+        __assume((unsigned int)(short)block == block);
+        int index = (short)block;
         r = func_001CF1B0(index, &pkt);
         if (r < 0) return r;
         if (pkt.size != 0) {
-            int channel = *(volatile int *)&fB0;
             pkt.rest[0] = (u32)&fD0[index];
             pkt.completed = 0;
-            _ReadWriteBarrier();
-            r = fB8[channel]->Process(&pkt, 0);
+            r = fB8[fB0]->Process(&pkt, 0);
             if (r < 0) return r;
         }
     }
     return 0;
 }
+
 int __stdcall func_001CFDC0(SoundThread_001CFDC0 *p)
 {
     int r;

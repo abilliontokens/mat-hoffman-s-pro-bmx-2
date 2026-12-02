@@ -231,12 +231,41 @@ struct S_001611C0_BitReader {
     void func_0001E460();
     u32 func_0001E550(int bits);
 };
+struct ScopedBitReader_001611C0 : S_001611C0_BitReader { ScopedBitReader_001611C0() {} ScopedBitReader_001611C0(u32 *p,u32 size,int flags) { func_0001E3F0(p,size,flags); } ~ScopedBitReader_001611C0() { func_0001E460(); } };
 extern char D_002E2980[];
 extern char D_002E297F[];
 
 struct S_001611C0_State {
     unsigned int prev;
     char *out;
+};
+static __forceinline unsigned int DecodeString_001611C0(S_00161170 *table, unsigned int c, unsigned int len) {
+ while(c>0xff) {
+  unsigned int hi=c>>8, lo=c&0xff;
+  unsigned int idx=(hi<<8)+lo;
+  D_002E2980[len]=table[idx].unk8;
+  c=table[idx].unk4;
+  ++len;
+ }
+ D_002E2980[len]=(char)c;
+ return len+1;
+}
+static __forceinline unsigned int DecodeStringB_001611C0(unsigned int len, S_00161170 *table, unsigned int c) {
+ while(c>0xff) {
+  unsigned int hi=c>>8, lo=c&0xff;
+  unsigned int idx=(hi<<8)+lo;
+  D_002E2980[len]=table[idx].unk8;
+  c=table[idx].unk4;
+  ++len;
+ }
+ D_002E2980[len]=(char)c;
+ return len+1;
+}
+struct DecodeContext_001611C0 {
+ unsigned int prev;
+ char *out;
+ S_001611C0_BitReader br;
+ S_00161170 table[0x8900];
 };
 
 struct S_001B2340_Elem {
@@ -424,6 +453,7 @@ void __fastcall func_00161170(int unused, S_00161170 *table)
     D_002EB250 = 0x1ff;
 }
 
+#pragma optimize("a", off)
 void func_001611C0(char *out, void *data, int size)
 {
     S_001611C0_State state;
@@ -436,50 +466,42 @@ void func_001611C0(char *out, void *data, int size)
     br.func_0001E550(0x20);
     func_00161170(0, table);
     state.prev = br.func_0001E550(D_002E2978);
-    while (state.prev != 0x100) {
-        *state.out++ = (char)state.prev;
+    if(state.prev==0x100) goto done;
+    do {
+        char *write = state.out;
+        *write++ = (char)state.prev;
         first = state.prev;
+        state.out=write;
         for (;;) {
             code = br.func_0001E550(D_002E2978);
             if (code == 0x100) goto done;
             if (code == 0x102) break;
             if (code == 0x101) { D_002E2978++; continue; }
+            unsigned int previous = state.prev;
             if (code >= D_002EB254) {
                 D_002E2980[0] = (char)first;
+                c = previous;
                 len = 1;
-                c = state.prev;
-                while (c > 0xff) {
-                    hi = c >> 8; lo = c & 0xff; idx = (hi << 8) + lo;
-                    D_002E2980[len] = table[idx].unk8;
-                    c = table[idx].unk4;
-                    len++;
-                }
+                n=DecodeStringB_001611C0(len,table,c);
             } else {
                 len = 0; c = code;
-                while (c > 0xff) {
-                    hi = c >> 8; lo = c & 0xff; idx = (hi << 8) + lo;
-                    D_002E2980[len] = table[idx].unk8;
-                    c = table[idx].unk4;
-                    len++;
-                }
+                n=DecodeStringB_001611C0(len,table,c);
             }
-            D_002E2980[len] = (char)c;
-            n = len + 1;
-            first = D_002E297F[n];
-            for (; n > 0; n--) *state.out++ = D_002E297F[n];
+            first = D_002E2980[n-1];
+            while(n > 0) { --n; *state.out++ = D_002E2980[n]; }
             hi = D_002EB254 >> 8; lo = D_002EB254 & 0xff; idx = (hi << 8) + lo;
-            table[idx].unk4 = state.prev;
+            table[idx].unk4 = previous;
             table[idx].unk8 = (char)first;
             D_002EB254++;
             state.prev = code;
         }
         func_00161170(0, table);
         state.prev = br.func_0001E550(D_002E2978);
-    }
+    } while(state.prev!=0x100);
 done:
     br.func_0001E460();
 }
-
+#pragma optimize("", on)
 void func_001613B0(void)
 {
     char *dst;
@@ -680,11 +702,9 @@ void func_001618A0(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }
 
-void func_00161910(float a, float *s, float *c)
+void func_00161910(float angle, float *sine, float *cosine)
 {
-    double x = a;
-    *s = (float)sin(x);
-    *c = (float)cos(x);
+    AsmSinCos(angle, sine, cosine);
 }
 
 void func_00161930(V3_00161930 *a, V3_00161930 *n, V4_00161930 *out)
@@ -716,15 +736,31 @@ void func_00161930(V3_00161930 *a, V3_00161930 *n, V4_00161930 *out)
 #pragma optimize("y", on)
 void func_001619D0(V3_00161930 *a, V3_00161930 *b, V3_00161930 *c, V4_00161930 *out, float *d)
 {
- V4_00161930 v1, v2;
- V4_00161930 *n;
- v1.w=1.0f;
- v1.x=c->x-a->x; v1.y=c->y-a->y; v1.z=c->z-a->z;
- v2.w=1.0f;
- v2.x=b->x-a->x; v2.y=b->y-a->y; v2.z=b->z-a->z;
- AsmVec3Cross((float*)out,(float*)&v2,(float*)&v1);
- n=func_001618A0(out,out);
- if(d) *d=-((*(volatile float*)&n->y*a->y+*(volatile float*)&a->x*n->x)+n->z*a->z);
+  V3_00161930 *new_var2;
+  V4_00161930 v1;
+  V4_00161930 v2;
+  V4_00161930 *n;
+  V3_00161930 *new_var;
+  v1.w = 1.0f;
+  v1.x = c->x - a->x;
+  v1.y = c->y - a->y;
+  new_var = c;
+  new_var2 = a;
+  v1.z = new_var->z - a->z;
+  v2.w = 1.0f;
+  v2.x = b->x - new_var2->x;
+  v2.y = b->y - a->y;
+  v2.z = b->z - new_var2->z;
+  AsmVec3Cross((float *) out, (float *) (&v2), (float *) (&v1));
+  n = func_001618A0(out, out);
+  if (d)
+  {
+    float p0 = new_var2->x * n->x;
+    float p1 = n->y * new_var2->y;
+    float sum = p0 + p1;
+    float p2 = n->z * new_var2->z;
+    *d = -(sum + p2);
+  }
 }
 #pragma optimize("", on)
 S_Matrix16_00161AA0 func_00161AA0(float a1, float a2, float a3, float a4)

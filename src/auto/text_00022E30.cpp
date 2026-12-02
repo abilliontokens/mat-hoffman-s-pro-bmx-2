@@ -20,8 +20,14 @@ struct V4_00023340 {
     float x, y, z, w;
     V4_00023340() { x = y = z = 0; w = 1.0f; }
     V4_00023340(float a, float b, float c) { x=a; y=b; z=c; w=1.0f; }
+         V4_00023340(const float *p) { x=p[0]; y=p[1]; z=p[2]; w=1.0f; }
+     V4_00023340(const volatile float *p) { *(volatile float *)&x=p[0]; *(volatile float *)&y=p[1]; *(volatile float *)&z=p[2]; w=1.0f; }
+    V4_00023340 operator-(const V4_00023340 &b) const { return V4_00023340(x-b.x,y-b.y,z-b.z); }
+    V4_00023340 operator+(const V4_00023340 &b) const { return V4_00023340(b.x+x,b.y+y,b.z+z); }
+    V4_00023340 operator*(float s) const { return V4_00023340(s*x,s*y,s*z); }
 };
 
+static __forceinline V4_00023340 Step_239F0(V4_00023340 &v,const V4_00023340 &p,double s) {v.x*=s;v.y*=s;v.z*=s;return V4_00023340(v.x+p.x,v.y+p.y,v.z+p.z);}
 /* ---- C_00022E30: path follower variant at 0x22E30 ---- */
 struct S_000235C0_Tbl;
 struct S_000235C0_Cam;
@@ -29,11 +35,13 @@ void func_001ADCC0(char *buf, int size, const char *fmt, ...);
 extern char D_002A45E0[], D_002A5348[], D_00275678[], D_002A5FA8[], D_002A47F0[], D_002A5870[];
 extern int D_002B9120;
 
+static __forceinline int min_22E30(int limit, int length) { return AsmMinI(limit, length); }
+
 __forceinline void copy_22E30(char *dst, const char *src, int max)
 {
-    int length = strlen(src);
+    int n = strlen(src);
     int limit = max;
-    int n = AsmMinI(limit, length);
+    n = AsmMinI(limit, n);
     func_001E8920(dst, src, n);
     dst[n] = 0;
 }
@@ -93,13 +101,10 @@ static __forceinline float Min_239F0(float a,float b) { return _mm_min_ss(_mm_se
 
 inline void cross_00023340(float *out, float *a, float *b)
 {
-    _mm_storeu_ps(out, _mm_shuffle_ps(
-        _mm_sub_ps(_mm_mul_ps(_mm_loadu_ps(a), _mm_shuffle_ps(_mm_loadu_ps(b), _mm_loadu_ps(b), 0xc9)),
-                   _mm_mul_ps(_mm_loadu_ps(b), _mm_shuffle_ps(_mm_loadu_ps(a), _mm_loadu_ps(a), 0xc9))),
-        _mm_sub_ps(_mm_mul_ps(_mm_loadu_ps(a), _mm_shuffle_ps(_mm_loadu_ps(b), _mm_loadu_ps(b), 0xc9)),
-                   _mm_mul_ps(_mm_loadu_ps(b), _mm_shuffle_ps(_mm_loadu_ps(a), _mm_loadu_ps(a), 0xc9))), 0xc9));
+    AsmVec3Cross(out, a, b);
 }
 
+static __forceinline void crossref_00023340(V4_00023340 &out, const V4_00023340 &a, const V4_00023340 &b) { AsmVec3Cross(&out.x, &a.x, &b.x); }
 struct C_00023340_Sub {
     void func_00198F50(V4_00023340 *a, V4_00023340 *b, int c, int d, int e);
 };
@@ -309,120 +314,67 @@ struct C_00023BE0 {
 
 void C_00022E30::func_00022E30(void)
 {
-    char a[0x104], c[0x104], b[0x104], d[0x104];
-
-    copy_22E30(c, D_002A5EA0, 0x103);
-    copy_22E30(b, D_002A60B0, 0x103);
-    copy_22E30(a, D_002A48F8, 0x103);
-    copy_22E30(d, D_002A46E8, 0x103);
-
-    if (f28->f1a8->f108) {
-        func_001ADCC0(D_002A5EA0, 0x104, D_00275678, D_002A5348, D_002A45E0);
-        func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5348, D_002A5FA8);
-        func_001ADCC0(D_002A48F8, 0x104, D_00275678, D_002A5348, D_002A47F0);
-        func_001ADCC0(D_002A46E8, 0x104, D_00275678, D_002A5348, D_002A45E0);
-    } else {
-        func_001ADCC0(D_002A5EA0, 0x104, D_00275678, D_002A5870, D_002A45E0);
-        func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
-        func_001ADCC0(D_002A48F8, 0x104, D_00275678, D_002A5870, D_002A47F0);
-        func_001ADCC0(D_002A46E8, 0x104, D_00275678, D_002A5870, D_002A45E0);
-    }
-
-    f28->v2(D_002B9120);
-    f28->f1a4->f4->func_00199600(*(V4_00023340 *)((char *)f24 + 0x10));
-    f5c = *(V4_00023340 *)((char *)f24 + 0x10);
-    f79 = f24->f8;
-    f44 = f24->fc;
-    f78 = 0;
-    if (f7a == 0) {
-        f30 = f24->f0;
-        f3c = f30;
-        f2c = D_002B7E18->f64[f30];
-        f34 = f24->f4;
-        f40 = f34;
-        f38 = f34 + 1;
-        if (f79 == 1) {
-            S_000235C0_Elem *e = &f2c->elems[f38];
-            V4_00023340 *v = &f4c;
-            v->x = e->p.x;
-            v->y = e->p.y;
-            v->z = e->p.z;
-            v->w = 1.0f;
-            func_000219E0(2);
-        } else {
-            if (f2c->f2c == 0) {
-                f2c->f2d = 1;
-                f28->f1a4->f4->func_00199110(0, &f2c->f1c, &D_002A0F94, 0, 1, 1);
-            }
-            f4c = *(V4_00023340 *)((char *)f24 + 0x10);
-            func_000219E0(0);
-        }
-    }
-    {
-        C_00022E30_Cfg *cfg = f24;
-        if (cfg != 0) {
-            func_001E891B(cfg);
-            f24 = 0;
-        }
-    }
-    copy_22E30(D_002A5EA0, c, 0x103);
-    copy_22E30(D_002A60B0, b, 0x103);
-    copy_22E30(D_002A48F8, a, 0x103);
-    copy_22E30(D_002A46E8, d, 0x103);
+  char *new_var;
+  char a[0x104];
+  char b[0x104];
+  char (*new_var2)[0x104];
+  char c[0x104];
+  char d[0x104];
+  int n;
+  n = strlen(D_002A5EA0);
+  if (n > 0x103)
+  {
+    n = 0x103;
+  }
+  new_var = a;
+  func_001E8920(new_var, D_002A5EA0, n);
+  a[n] = 0;
+  n = strlen(D_002A60B0);
+  if (n > 0x103)
+  {
+    n = 0x103;
+  }
+  func_001E8920(b, D_002A60B0, n);
+  new_var2 = &c;
+  b[n] = 0;
+  n = strlen(D_002A48F8);
+  if (n > 0x103)
+  {
+    n = 0x103;
+  }
+  func_001E8920(*new_var2, D_002A48F8, n);
+  c[n] = 0;
+  n = strlen(D_002A46E8);
+  if (n > 0x103)
+  {
+    n = 0x103;
+  }
+  func_001E8920(d, D_002A46E8, n);
+  d[n] = 0;
 }
 
 void C_00023340::func_00023340()
 {
-    C_00023340 *volatile self = this;
-
-    self->f34++;
-    self->Wrap();
-    if (self->f2c->f2c == 1 || self->f2c->f2f == 1) {
-        C_00023340_Elem *e = &self->f2c->elems[self->f38];
-        V4_00023340 p;
-        V4_00023340 dir;
-        V4_00023340 cr;
-        V4_00023340 up;
-        V4_00023340 t;
-
-        p.x = e->px;
-        p.y = e->py + self->f70;
-        p.z = e->pz;
-        dir.x = p.x - self->f5c.x;
-        dir.y = p.y - self->f5c.y;
-        dir.z = p.z - self->f5c.z;
-        func_000212C0(&dir, &dir);
-        e = &self->f2c->elems[self->f38];
-        up.x = e->dx;
-        up.y = e->dy;
-        up.z = e->dz;
-        cross_00023340(&cr.x, &up.x, &dir.x);
-        t.x = cr.x * self->f6c + p.x;
-        t.y = cr.y * self->f6c + p.y;
-        t.z = cr.z * self->f6c + p.z;
-        self->f4c = t;
-    } else {
-        C_00023340_Elem *e = &self->f2c->elems[self->f38];
-        self->f4c.x = e->px;
-        self->f4c.y = e->py;
-        self->f4c.z = e->pz;
-        self->f4c.w = 1.0f;
-    }
-    {
-        V4_00023340 v;
-        V4_00023340 up2;
-        C_00023340_Elem *e2;
-
-        v.x = self->f4c.x - self->f5c.x;
-        v.y = self->f4c.y - self->f5c.y;
-        v.z = self->f4c.z - self->f5c.z;
-        e2 = &self->f2c->elems[self->f34];
-        up2.x = e2->dx;
-        up2.y = e2->dy;
-        up2.z = e2->dz;
-        func_000212C0(&v, &v);
-        self->f28->f1a4->f4->func_00198F50(&v, &up2, 0, 1, 0);
-    }
+ f34++;
+ Wrap();
+ if (f2c->f2c == 1 || f2c->f2f == 1) {
+  C_00023340_Elem *e = &f2c->elems[f38];
+  V4_00023340 p(&e->px); p.y+=f70;
+  V4_00023340 cr;
+  V4_00023340 dir(p.x-f5c.x,p.y-f5c.y,p.z-f5c.z);
+  func_000212C0(&dir,&dir);
+  e=&f2c->elems[f38];
+  crossref_00023340(cr,V4_00023340((const volatile float *)&e->dx),dir);
+  f4c = p + cr * f6c;
+ } else {
+  C_00023340_Elem *e=&f2c->elems[f38];
+  V4_00023340 &dst=f4c; dst.x=e->px; dst.y=e->py; dst.z=e->pz; dst.w=1.0f;
+ }
+ V4_00023340 v(f4c.x-f5c.x,f4c.y-f5c.y,f4c.z-f5c.z);
+ C_00023340_Elem *e=&f2c->elems[f34];
+ V4_00023340 up(&e->dx);
+ func_000212C0(&v,&v);
+ f28->f1a4->f4->func_00198F50(&v,&up,0,1,0);
 }
 
 void C_000235C0::func_000235C0()
@@ -532,31 +484,26 @@ void C_000235C0::func_000235C0()
     }
 }
 
-extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
 void C_000235C0::func_000239F0(float dt)
 {
-    V4_00023340 v(*(float *)&f4c.x - f5c.x, *(float *)&f4c.y - f5c.y, *(float *)&f4c.z - f5c.z), out;
+    V4_00023340 v(*(float*)&f4c.x - f5c.x, *(float*)&f4c.y - f5c.y, *(float*)&f4c.z - f5c.z );
     func_000212C0(&v, &v);
     if (f78) {
-        float lim = 0.65f;
-        float ratio = (float)(f2c->count - f34) / (float)f2c->count;
-        _ReadWriteBarrier();
-        float s = AsmMinF(lim, ratio);
-        s = s + D_0027627C;
-        s = s * *(float *)&f2c->f0;
-        s = s * dt;
-        v.x = s * v.x; v.y = s * v.y; v.z = s * v.z;
-        out.x = v.x + f5c.x; out.y = v.y + f5c.y; out.z = v.z + f5c.z; out.w = 1.0f;
-        f28->f1a4->f4->func_00199600(out);
+        int total=f2c->count;
+        float numerator=(float)(total-f34);
+        float s=AsmMinF(0.65f,numerator/(float)total);
+        s+=0.35f;
+        s*=*(float*)&f2c->f0;
+        s*=dt;
+        f28->f1a4->f4->func_00199600(Step_239F0(v,*(V4_00023340*)&f5c,s));
         if (f34 == f2c->count - 3 && *(int *)((char *)f28->f1a4 + 0x18) != *(int *)(*(char **)((char *)f28 + 0x1ac) + 0xc)) func_000219E0(3);
     } else {
-        float s = dt * *(float *)&f2c->f0;
-        v.x = s * v.x; v.y = s * v.y; v.z = s * v.z;
-        out.x = v.x + f5c.x; out.y = v.y + f5c.y; out.z = v.z + f5c.z; out.w = 1.0f;
-        f28->f1a4->f4->func_00199600(out);
+        float s=dt;
+        s*=*(float*)&f2c->f0;
+        f28->f1a4->f4->func_00199600(Step_239F0(v,*(V4_00023340*)&f5c,s));
     }
 }
+
 void *C_00023BE0::func_00023BE0(int flags)
 {
     vtbl = &D_00276218;

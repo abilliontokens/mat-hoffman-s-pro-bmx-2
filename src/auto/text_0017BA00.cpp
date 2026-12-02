@@ -2,8 +2,8 @@
 #include "common.h"
 #include "ghidra.h"
 #include "ghidra.h"
-#include "asm_helpers.h"
 #include <xmmintrin.h>
+#include "asm_helpers.h"
 
 extern f32 D_00275544;
 extern f32 D_00275460;
@@ -124,6 +124,34 @@ static inline f32 QuadCross(f32 a, f32 b, f32 c, f32 d) {
 static inline void QuadSetPt(f32 *dst, f32 x, f32 y) {
     dst[0] = x;
     dst[1] = y;
+}
+
+/* out = in rotated by 90 degrees (safe when out and in are the same) */
+static inline QuadV2 &QuadPerp(QuadV2 &out, const QuadV2 &in) {
+    f32 t = in.x;
+    out.x = -in.y;
+    out.y = t;
+    return out;
+}
+
+/* dst (x,y) = in rotated by 90 degrees */
+static inline void QuadSet(QuadV2 &dst, f32 x, f32 y) {
+    dst.x = x;
+    dst.y = y;
+}
+
+static inline void QuadPerpPt(f32 *dst, const QuadV2 &in) {
+    f32 t = in.x;
+    dst[0] = -in.y;
+    dst[1] = t;
+}
+
+static inline void QuadPerpSet(QuadV2 &dst, const QuadV2 &in) {
+    QuadSet(dst, -in.y, in.x);
+}
+
+static inline f32 QuadDot(const QuadV2 &a, const QuadV2 &b) {
+    return a.y * b.y + a.x * b.x;
 }
 
 /* 4 points of a 2D quad, stored x,y */
@@ -322,6 +350,7 @@ int C_0017BDE0::func_0017BDE0(f32 x, f32 y) {
  return 1;
 }
 
+#pragma optimize("a", off)
 void C_0017BDE0::func_0017BE40(void) {
     struct { int x0, y0, x1, y1, x2, y2, x3, y3; } t;
     int *w = (int *)v;
@@ -334,11 +363,18 @@ void C_0017BDE0::func_0017BE40(void) {
     f32 d01 = v[1] - v[3];
     f32 d20 = v[5] - v[1];
 
-    if ((v[3] - v[5]) * v[0] + d01 * v[4] + d20 * v[2] < D_00275544) {
-        if ((v[1] - v[5]) * v[6] + (v[7] - v[1]) * v[4] + (v[5] - v[7]) * v[0] < D_00275544) {
+    if ((v[3] - v[5]) * v[0] + d01 * v[4] + d20 * v[2] < 0.0f) {
+        if ((v[1] - v[5]) * v[6] + (v[7] - v[1]) * v[4] + (v[5] - v[7]) * v[0] < 0.0f) {
             return;
         }
-        if ((v[3] - v[7]) * v[4] + (v[5] - v[3]) * v[6] + (v[7] - v[5]) * v[2] < D_00275544) {
+        f32 s3 = (v[3] - v[7]) * v[4];
+        s3 += (v[5] - v[3]) * v[6];
+        double tail = v[7];
+        tail -= v[5];
+        tail *= v[2];
+        s3 += tail;
+        s3 = (float)s3;
+        if (s3 < 0.0f) {
             w[6] = t.x2;
             w[7] = t.y2;
             w[4] = t.x3;
@@ -352,7 +388,7 @@ void C_0017BDE0::func_0017BE40(void) {
             w[5] = t.y1;
         }
     } else {
-        if ((v[1] - v[7]) * v[4] + (v[7] - v[5]) * v[0] + d20 * v[6] < D_00275544) {
+        if ((v[1] - v[7]) * v[4] + (v[7] - v[5]) * v[0] + d20 * v[6] < 0.0f) {
             w[2] = t.x3;
             w[3] = t.y3;
             w[6] = t.x1;
@@ -360,8 +396,11 @@ void C_0017BDE0::func_0017BE40(void) {
         } else {
             f32 s = (v[3] - v[7]) * v[0];
             s += (v[7] - v[1]) * v[2];
-            s += d01 * v[6];
-            if (s < D_00275544) {
+            double tail = d01;
+            tail *= v[6];
+            s += tail;
+            s = (float)s;
+            if (s < 0.0f) {
                 w[2] = t.x2;
                 w[3] = t.y2;
                 w[4] = t.x1;
@@ -377,7 +416,7 @@ void C_0017BDE0::func_0017BE40(void) {
         }
     }
 }
-
+#pragma optimize("", on)
 int C_0017BDE0::func_0017BFB0(void) {
  f32 e[8][2]; int k; int off;
  e[0][0]=v[2]-v[0]; e[0][1]=v[3]-v[1];
@@ -389,7 +428,7 @@ int C_0017BDE0::func_0017BFB0(void) {
  *(f32*)((char*)(e+4)+off)=-*(f32*)((char*)e+off+4);
  ++k;
  f32 *q=e[k&3];
- if(D_00275544 < q[1] * *(f32*)((char*)(e+4)+off+4) + q[0] * *(f32*)((char*)(e+4)+off)) return 0;
+ if(D_00275544 < QuadDot(*(QuadV2*)q, *(QuadV2*)((char*)(e+4)+off))) return 0;
  off+=8;
  }while(off<32);
  return 1;
@@ -430,33 +469,32 @@ void C_0017C300::func_0017C300(void) {
     unk8B0 = 0;
 }
 
-#pragma optimize("t", on)
 void C_0017C300::func_0017C360(volatile f32 a, volatile f32 b, volatile f32 c, volatile f32 d, volatile f32 e)
 {
- C_0017C300 * volatile self=this;
+
  C_0017C300 *p;
  Pool_0017C360 *pool;
  int limit,idx,step;
  f32 x,y,m;
- self->f8C=((QuadTreeVt*)this)->v17();
- self->f28=a; self->f2C=c; self->f30=b; self->f34=d;
- self->f40=c-a; self->f44=d-b;
- *(f32*)&self->unk8B0=e;
- y=self->f44; x=self->f40;
- _mm_store_ss(&m, _mm_max_ss(_mm_set_ss(x), _mm_set_ss(y)));
- self->f54=D_00289094/m;
- p=self; D_002EFD7C=D_00275460/p->f54;
+ this->f8C=((QuadTreeVt*)this)->v17();
+ this->f28=a; this->f2C=c; this->f30=b; this->f34=d;
+ this->f40=c-a; this->f44=d-b;
+ *(f32*)&this->unk8B0=e;
+ m=AsmMaxF(this->f40,this->f44);
+ this->f54=D_00289094/m;
+ p=this; D_002EFD7C=D_00275460/p->f54;
  limit=(int)(e*p->f54);
- p->f4C=0; idx=self->f4C; step=0x8000;
- do {step>>=1; self->f58[idx]=step; self->f4C++; idx=self->f4C; if(idx>=12)break;}while(step>limit);
- self->f4C--; self->f50=self->f58[self->f4C];
- self->fE&=0xfe; self->fC=0; self->fA0=0;self->f9C=0;self->fA4=0;self->fAC=0;
+ step=0x8000;
+ p->f4C=0; idx=this->f4C;
+ do {step>>=1; this->f58[idx]=step; this->f4C++; idx=this->f4C; if(idx>=12)break;}while(step>limit);
+ this->f4C--; this->f50=this->f58[this->f4C];
+ this->fE&=0xfe; this->fC=0; this->fA0=0;this->f9C=0;this->fA4=0;this->fAC=0;
  pool=(Pool_0017C360*)func_001E8A44(0x30);
- self->f94=(QuadTreeRes*)(pool?pool->func_0001E740(8,0x1000):0);
+ this->f94=(QuadTreeRes*)(pool?pool->func_0001E740(8,0x1000):0);
  pool=(Pool_0017C360*)func_001E8A44(0x30);
- self->f90=(QuadTreeRes*)(pool?pool->func_0001E740(0x14,0x1000):0);
+ this->f90=(QuadTreeRes*)(pool?pool->func_0001E740(0x14,0x1000):0);
 }
-#pragma optimize("", on)
+
 void C_0017C300::func_0017C520(void) {
     vtbl = (void *)&D_0028909C;
     D_002EFD80 = this;

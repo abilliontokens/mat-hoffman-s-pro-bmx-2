@@ -1,5 +1,6 @@
 /* 19 functions from 0x0015FF80 to 0x00160D30, found by Ghidra. */
 #include "common.h"
+#include "asm_helpers.h"
 extern float D_002879B8, D_00275544, D_002756D4, D_00286AC4, D_002756D0;
 extern float D_002879B4, D_002879B0, D_002879AC, D_002879A8;
 #pragma optimize("g", off)
@@ -67,7 +68,30 @@ struct C_00160C40 {
     C_00160C40 *func_00160C40(int n, int a, int b);
 };
 
-struct V4_00160310 { float x, y, z, w; };
+struct V4_00160310 {
+    float x, y, z, w;
+    V4_00160310() { z = 0; y = 0; x = 0; w = 1; }
+    V4_00160310(float a, float b, float c) { w = 1; x = a; y = b; z = c; }
+    V4_00160310(const float &a, const float &b, const float &c, float d) { double vz = c; double vy = b; x = a; y = vy; w = d; z = vz; }
+};
+static __forceinline V4_00160310 VecPrecise_00160310(double x,float y,float z);
+static __forceinline V4_00160310 Add_160310(const V4_00160310 &a, const V4_00160310 &b) {
+    return VecPrecise_00160310(a.x+b.x,a.y+b.y,a.z+b.z);
+}
+static __forceinline V4_00160310 Sub_160310(const V4_00160310 &a, const V4_00160310 &b) {
+    return V4_00160310(a.x-b.x,a.y-b.y,a.z-b.z);
+}
+static __forceinline V4_00160310 Scale_160310(const V4_00160310 &a, float s) {
+    return V4_00160310(a.x*s,a.y*s,a.z*s);
+}
+#include <xmmintrin.h>
+struct Mat160310 { __m128 m[4]; };
+struct Object160310 { void func_001B07A0(); };
+struct ObjectEntry160310 { int unk0; Object160310 *object; int unk8, unkC; };
+struct ObjectTable160310 { char pad0[0x14]; ObjectEntry160310 *entries;
+    Object160310 *GetObject(int index) const { return entries[index].object; }
+};
+
 struct S_Cam_00160310 {
     char pad0[0xB0];
     float b0, b4, b8;
@@ -85,8 +109,8 @@ extern S_Holder_00160310 *D_002EFDB8;
 extern int D_002E2944;
 extern float D_002A8110, D_002A810C, D_00275460;
 extern int D_002A829C;
-void __stdcall func_00030AC0(void *out, void *v, void *m);
-void __stdcall func_0011F460(void *a, void *b, void *c, void *d, void *e);
+void func_00030AC0(void *out, void *v, void *m);
+void func_0011F460(void *out, float a, float b, float c, float d);
 float func_0015FF80(float y, float x);
 void func_001B07A0(void *p);
 void func_001578D0(void);
@@ -94,6 +118,7 @@ void func_001578D0(void);
 static __forceinline float Sqrt_00160310(float x) { float r; _mm_store_ss(&r, _mm_sqrt_ss(_mm_load_ss(&x))); return r; }
 static __forceinline float Max_00160310(float a, float b) { float r; _mm_store_ss(&r, _mm_max_ss(_mm_load_ss(&a), _mm_load_ss(&b))); return r; }
 static __forceinline V4_00160310 Vec_00160310(float x,float y,float z) { V4_00160310 v; v.x=x;v.y=y;v.z=z;v.w=1.0f;return v; }
+static __forceinline V4_00160310 VecPrecise_00160310(double x,float y,float z) { V4_00160310 v; v.x=x;v.y=y;v.z=z;return v; }
 static __forceinline void Cross_00160310(V4_00160310 *out, const V4_00160310 *a, const V4_00160310 *b)
 {
     __m128 va = _mm_loadu_ps(&a->x);
@@ -112,6 +137,7 @@ struct C_00160310 {
     float scale;
     int f84;
     int func_00160310(void);
+    void func_001578D0();
 };
 void *func_001E8A44(int size);
 void func_001E891B(void *p);
@@ -250,14 +276,11 @@ struct C_00160860 {
 };
 
 
-float func_0015FF80(volatile float y, volatile float x)
+float func_0015FF80(float y, float x)
 {
-    volatile float ax, ay;
-    volatile unsigned int tmp[2];
+    float ax = AsmAbsF(x);
+    float ay = AsmAbsF(y);
     float t, s;
-    unsigned int bits;
-    bits = *(volatile unsigned int *)&x; tmp[0] = bits; bits = tmp[0]; bits &= 0x7fffffff; *(volatile unsigned int *)&ax = bits;
-    bits = *(volatile unsigned int *)&y; tmp[1] = bits; bits = tmp[1]; bits &= 0x7fffffff; *(volatile unsigned int *)&ay = bits;
     if (ax < D_002879B8) {
     if (ay < D_002879B8) return y / x;
     if (ax < D_002879B8 && ay > D_002879B8) {
@@ -292,97 +315,59 @@ float func_0015FF80(volatile float y, volatile float x)
 
 int C_00160310::func_00160310(void)
 {
-    void __stdcall func_0011F460(void *out, float a, float b, float c, float d);
-    C_00160310 *volatile self = this;
-    V4_00160310 q, dir, t0, t1, o84, o88, o74, o64;
-    V4_00160310 *o38, *o48, *o58, *o68;
-    S_Cam_00160310 *cam;
-    float dx, dy, dz, inv, d2, dist, m;
-    float a, b, c;
-    int idx;
-
-    if (D_002A80C0 == 0)
-        return 1;
-    cam = D_002EFDB8->cam;
-    q.x = 0.0f;
-    q.y = 0.0f;
-    q.z = 0.0f;
-    q.w = 1.0f;
-    dir.x = cam->c0 * self->scale;
-    dir.y = cam->c4 * self->scale;
-    dir.z = cam->c8 * self->scale;
-    dir.w = 1.0f;
-    dx = self->x - cam->p.x;
-    dy = self->y - cam->p.y;
-    dz = self->z - cam->p.z;
-    inv = 1.0f;
-    if (D_002E2944) {
-        d2 = dx * dx + dy * dy + dz * dz;
-        dist = Sqrt_00160310(d2);
-        m = dist * D_002A810C;
-        inv = D_00275460 / Max_00160310(D_002A8110, m);
+    if (D_002A80C0) {
+        V4_00160310 q;
+        V4_00160310 diff;
+        float inv = 1.0f;
+        V4_00160310 dir(D_002EFDB8->cam->c0 * scale,
+                        D_002EFDB8->cam->c4 * scale,
+                        D_002EFDB8->cam->c8 * scale);
+        diff = Sub_160310(*(V4_00160310 *)&x, D_002EFDB8->cam->p);
+        if (D_002E2944) {
+            float sum = diff.x * diff.x;
+            sum += diff.y * diff.y;
+            sum += diff.z * diff.z;
+            float dist = AsmSqrtF(sum);
+            float m = dist * D_002A810C;
+            inv = 1.0f / AsmMaxF(D_002A8110, m);
+        }
+        if (f84) {
+            V4_00160310 t1(D_002EFDB8->cam->d0, D_002EFDB8->cam->d4, D_002EFDB8->cam->d8, 1.0f);
+            V4_00160310 t0;
+            Mat160310 mat;
+            func_00030AC0(&t0, &x, &D_002EFDB8->cam->mat);
+            float angle = func_0015FF80(t0.y, t0.x);
+            func_0011F460(&mat, diff.x, diff.y, diff.z, angle);
+            func_00030AC0(&dir, &dir, &mat);
+            AsmVec3Cross(&q.x, &t1.x, &dir.x);
+        } else {
+            q = Vec_00160310(D_002EFDB8->cam->b0 * scale,
+                              D_002EFDB8->cam->b4 * scale,
+                              D_002EFDB8->cam->b8 * scale);
+        }
+        float dx = q.x - dir.x;
+        float dy = q.y - dir.y;
+        diff.z = q.z - dir.z;
+        if (D_002E2944) { dx *= inv; dy *= inv; diff.z *= inv; }
+        v38 = VecPrecise_00160310(x - dx, y - dy, z - diff.z);
+        v68 = Vec_00160310(x + dx, y + dy, z + diff.z);
+        diff = Add_160310(dir, q);
+        if (D_002E2944) { diff.x *= inv; diff.y *= inv; diff.z *= inv; }
+        v48 = VecPrecise_00160310(x - diff.x, y - diff.y, z - diff.z);
+        { V4_00160310 corner;
+          corner.x = x + diff.x;
+          corner.y = y + diff.y;
+          corner.z = z + diff.z;
+          v58 = corner; }
+        int idx = *(int *)(*(int *)(f78 + 0x24) + 4);
+        if (idx != -1)
+            {
+                ObjectTable160310 *table = (ObjectTable160310 *)D_002A829C;
+                Object160310 *object = table->entries[idx].object;
+                object->func_001B07A0();
+            }
+        func_001578D0();
     }
-    if (self->f84) {
-        t0.x = 0.0f;
-        t0.y = 0.0f;
-        t0.z = 0.0f;
-        t0.w = 1.0f;
-        t1.x = cam->d0;
-        t1.y = cam->d4;
-        t1.z = cam->d8;
-        t1.w = 1.0f;
-        func_00030AC0(&t0, &self->x, &cam->mat);
-        dir.x = func_0015FF80(t0.y, t0.x);
-        func_0011F460(&o84, m, q.x, q.y, dir.x);
-        func_00030AC0(&o88, &o74, &o88);
-        Cross_00160310(&o64, &o88, &o74);
-    } else {
-        q.x = cam->b0 * self->scale;
-        q.y = cam->b4 * self->scale;
-        q.z = cam->b8 * self->scale;
-        q.w = 1.0f;
-    }
-    dx = q.x - dir.x;
-    dy = q.y - dir.y;
-    dz = q.z - dir.z;
-    if (D_002E2944) {
-        dx = dx * inv;
-        dy = dy * inv;
-        dz = dz * inv;
-    }
-    a = dir.x + q.x;
-    b = dir.y + q.y;
-    c = dir.z + q.z;
-    if (D_002E2944) {
-        a = a * inv;
-        b = b * inv;
-        c = c * inv;
-    }
-    o38 = (V4_00160310 *)((char *)self + 0x38);
-    o38->x = self->x - dx;
-    o38->y = self->y - dy;
-    o38->z = self->z - dz;
-    o38->w = 1.0f;
-    o68 = (V4_00160310 *)((char *)self + 0x68);
-    o68->x = self->x + dx;
-    o68->y = self->y + dy;
-    o68->z = self->z + dz;
-    o68->w = 1.0f;
-    o48 = (V4_00160310 *)((char *)self + 0x48);
-    o48->x = self->x - a;
-    o48->y = self->y - b;
-    o48->z = self->z - c;
-    o48->w = 1.0f;
-    o58 = (V4_00160310 *)((char *)self + 0x58);
-    o58->x = self->x + a;
-    o58->y = self->y + b;
-    o58->z = self->z + c;
-    o58->w = 1.0f;
-    idx = *(int *)(*(int *)(self->f78 + 0x24) + 4);
-    if (idx != -1) {
-        func_001B07A0(*(void **)(*(int *)(D_002A829C + 0x14) + (idx << 4) + 4));
-    }
-    func_001578D0();
     return 1;
 }
 

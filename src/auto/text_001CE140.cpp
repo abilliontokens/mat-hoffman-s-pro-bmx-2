@@ -267,12 +267,13 @@ int Voice::func_001CE140(int arg)
 {
     RtlEnterCriticalSection(D_002F08EC->f138->Lock());
     if (!(flags & 8)) {
+        LockOwner *owner = D_002F08EC->f138;
         if (flags & 4) {
-            if (!D_002F08EC->f138->l38.func_001CDED0((int)this)) {
+            if (!owner->l38.func_001CDED0((int)this)) {
                 RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
                 return 0;
             }
-            flags = (flags & 0xef) | 0x20;
+            flags = (flags & ~0x10) | 0x20;
             RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
             return 1;
         }
@@ -284,24 +285,21 @@ int Voice::func_001CE140(int arg)
         v20(f1a0);
         v24(f1ac);
         if (f154) {
-            flags = (flags & 0xef) | 0x20;
+            flags = (flags & ~0x10) | 0x20;
             return 1;
         }
-        int mode;
+        int result;
         if (flags & 1) {
-            if (arg & 1)
-                mode = 3;
-            else
-                mode = 1;
+            if (arg & 1) result = func_00220A12(f13c, 0, 0, 3);
+            else result = func_00220A12(f13c, 0, 0, 1);
         } else {
-            if (arg & 1)
-                mode = 2;
-            else
-                mode = 0;
+            if (arg & 1) result = func_00220A12(f13c, 0, 0, 2);
+            else result = func_00220A12(f13c, 0, 0, 0);
         }
-        if (func_00220A12(f13c, 0, 0, mode))
+        if (result) {
             return 0;
-        flags &= 0xef;
+        }
+        flags &= ~0x10;
         f120 = 0;
         return 1;
     }
@@ -367,62 +365,63 @@ int Voice::func_001CE4C0()
 
 int XboxSound::func_001CE660(float dt)
 {
-    int x;
-    float m;
-    float t;
-    if (f154 != 0)
-        func_001CCA10();
-    if (v07() != 0)
-        f120 += dt;
-    if (f12c > D_00275544) {
-        f130 += dt;
-        m = AsmMinF(f130, f12c);
-        t = m * f134;
-        AsmFloatToInt(t, &x);
-        v09(f128 + x);
-        if (f130 >= f12c) {
-            f12c = 0;
-            f130 = f12c;
-        }
-    }
-    return 1;
+ int x;
+ if(f154) func_001CCA10();
+ if(v07()) f120 += dt;
+ if(f12c > D_00275544) {
+  f130 += dt;
+  float t=AsmMinF(f130,f12c);
+  AsmFloatToInt(t*f134,&x);
+  v09(f128+x);
+  if(f130 >= f12c) { f12c=0; f130=f12c; }
+ }
+ return 1;
 }
 
 int Voice::func_001CE770(int buf)
 {
- int handle=-1;
- if (!f144) {
-  handle=D_002BEAAC->func_0013C9F0(path,&D_00275FB4);
-  if(handle==-1) return 0;
-  if(D_002BEAAC->func_0013C8A0(handle,f158,0x2c,1)!=1 ||
-     (f16c==0x69 && D_002BEAAC->func_0013C8A0(handle,f184,0x10,1)!=1)) {
-   D_002BEAAC->func_0013C110(handle); return 0;
-  }
- }
- short format=f16c;
- if(format==0x69) f118=f190; else f118=f180;
- f11c=(float)f118/(float)f174;
- volatile int buffer;
- if((f10c&0x100)&&f150) {
-  buffer=buf;
-  f19c=f170; f1a0=f170;
-  if(func_001CCAC0(buffer,handle,0,f118)) {
-   if(handle!=-1) D_002BEAAC->func_0013C110(handle);
-   return 1;
-  }
-  goto fail;
- } else {
-  if(!func_001CCC50(&f13c,0,f170,f17a,f178,format,(flags>>1)&1,(f10c&8)==8,1,f110))
-   goto fail;
-  buffer=f13c;
- }
- if(func_001CCAC0(buffer,handle,0,f118)) {
-  if(handle!=-1) D_002BEAAC->func_0013C110(handle);
-  return 1;
- }
-fail:
- if(handle!=-1) D_002BEAAC->func_0013C110(handle);
- return 0;
+    int handle = -1;
+
+    if (f144 == 0) {
+        handle = D_002BEAAC->func_0013C9F0(path, &D_00275FB4);
+        if (handle == -1) {
+            return 0;
+        }
+        if (D_002BEAAC->func_0013C8A0(handle, f158, 0x2c, 1) != 1 ||
+            (f16c == 0x69 && D_002BEAAC->func_0013C8A0(handle, f184, 0x10, 1) != 1)) {
+            D_002BEAAC->func_0013C110(handle);
+            return 0;
+        }
+    }
+    if (f16c == 0x69) {
+        f118 = f190;
+    } else {
+        f118 = f180;
+    }
+    f11c = (float)f118 / (float)f174;
+    if ((f10c & 0x100) && f150) {
+        f19c = f170;
+        f1a0 = f170;
+        if (func_001CCAC0(buf, handle, 0, *(volatile unsigned int *)&f118)) {
+            if (handle != -1) {
+                D_002BEAAC->func_0013C110(handle);
+            }
+            return 1;
+        }
+    } else if (func_001CCC50(&f13c, 0, f170, f17a, f178, f16c, (flags >> 1) & 1,
+                             (f10c & 8) == 8, 1, f110)) {
+        buf = *(volatile int *)&f13c;
+        if (func_001CCAC0(buf, handle, 0, *(volatile unsigned int *)&f118)) {
+            if (handle != -1) {
+                D_002BEAAC->func_0013C110(handle);
+            }
+            return 1;
+        }
+    }
+    if (handle != -1) {
+        D_002BEAAC->func_0013C110(handle);
+    }
+    return 0;
 }
 
 void XboxMusic::func_001CE920()
@@ -456,17 +455,15 @@ void XboxMusic::func_001CE920()
     func_0001C9B0();
 }
 
-void TrackDB::func_001CE9F0(volatile int idx, volatile int set)
+void TrackDB::func_001CE9F0(int idx, int set)
 {
-    TrackDB *volatile self = this;
+    int tmp;
     int len;
     int n;
     char name[0x20];
     char wname[0x40];
     sets[set].recs[idx].f0 = 0;
-    TrackSet *current = &self->sets[set];
-    int index = idx;
-    func_001DD8C5(current->handle, index, current->recs[index].f10, &len, (unsigned short *)wname, 0x20);
+    func_001DD8C5(sets[set].handle, idx, sets[set].recs[idx].f10, &tmp, (unsigned short *)wname, 0x20);
     len = func_001EA410((unsigned short *)wname);
     n = AsmMinI(len, 0x20);
     for (int i = 1; i < n * 2; i += 2) {
@@ -476,9 +473,9 @@ void TrackDB::func_001CE9F0(volatile int idx, volatile int set)
         }
     }
     func_001DDE51(name, D_0028F0A8, wname);
-    self->sets[set].recs[idx].name = (char *)func_001E8AA5(strlen(name) + 3);
-    func_001ADCC0(self->sets[set].recs[idx].name, 0x20, D_002843B0, name);
-    IntList *l = &self->sets[set].ids;
+    sets[set].recs[idx].name = (char *)func_001E8AA5(strlen(name) + 3);
+    func_001ADCC0(sets[set].recs[idx].name, 0x20, D_002843B0, name);
+    IntList *l = &sets[set].ids;
     if (l->count < l->cap || l->func_0015ACA0(l->count + l->grow)) {
         l->data[l->count] = idx;
         l->count++;

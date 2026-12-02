@@ -1,20 +1,23 @@
 /* 1 function from 0x000363E0 to 0x000377E0, found by Ghidra. */
 #include "common.h"
-#include <xmmintrin.h>
 #include "asm_helpers.h"
-static __forceinline float Max_363E0(float a, float b) { return a > b ? a : b; }
-static __forceinline float Min_363E0(float a, float b) { return a < b ? a : b; }
-static __forceinline float Abs_363E0(float a) { unsigned int i = *(volatile unsigned int *)&a & 0x7fffffff; return *(float *)&i; }
-static __forceinline void Round_363E0(int *volatile out, float a) { *out = _mm_cvtss_si32(*(__m128 *)&a); }
-static __forceinline int MinI_363E0(int a, int b) { return a < b ? a : b; }
-static __forceinline int MaxI_363E0(int a, int b) { return a > b ? a : b; }
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+static __forceinline float Abs_363E0(float a) { _ReadWriteBarrier(); volatile unsigned int i = *(volatile unsigned int *)&a & 0x7fffffff; _ReadWriteBarrier(); return *(float *)&i; }
+static __forceinline void Round_363E0(int *out, float a) { AsmFloatToIntRound(a, out); }
 
 struct S_Vec4 {
     float x, y, z, w;
+    S_Vec4() {}
+    S_Vec4(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; }
+    S_Vec4 operator-() const { return S_Vec4(-x, -y, -z, 1.0f); }
+    bool operator==(const S_Vec4 &b) const { return x == b.x && y == b.y && z == b.z; }
 };
 
+static __forceinline bool IsNegative_363E0(const S_Vec4 &a, const S_Vec4 &b) { return a == -b; }
+
 struct S_DefaultVec4 : S_Vec4 {
-    S_DefaultVec4() { z = y = x = 0.0f; w = 1.0f; }
+    S_DefaultVec4() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
 };
 
 struct S_Vec4Int {
@@ -71,198 +74,210 @@ extern const float D_002A14E8;
 extern const float D_002A14EC;
 extern const float D_002A14F8;
 extern const float D_002A150C;
-extern const float D_002A14F0;
-extern const float D_002A1504;
-extern const float D_002A1508;
+extern const float D_002A1504, D_002A1508, D_002A14F4;
+int func_000262C0(const S_Vec4 *, const S_Vec4 *);
+S_Vec4 *func_000110B0(S_Vec4 *, const S_Vec4 *);
 
-extern const float D_002A1504, D_002A1508, D_002A14F4, D_002A14F0;
-int func_000262C0(S_Vec4 *, S_Vec4 *);
-S_Vec4 *func_000110B0(S_Vec4 *, S_Vec4 *);
-extern const float D_002A14F4, D_002A14F0, D_002A1504, D_002A1508;
 void C_000363E0::func_000363E0(S_Vec4 target)
 {
-    C_000363E0 *self = this;
     float &x = target.x, &y = target.y, &z = target.z, &w = target.w;
+    int iy, ix, iz;
     S_Vec4 current;
-    current.z = current.y = current.x = 0.0f;
+    current.z = 0.0f;
+    current.y = 0.0f;
+    current.x = 0.0f;
     current.w = 1.0f;
-    volatile S_Vec4 delta;
-    S_Vec4 direction = *(const S_Vec4 *)&D_002A14D4;
-    self->f44->f5C->func_00194E90((S_Vec4Int *)&current);
-    x += D_002755E8;
-    z += D_002755E8;
-    x = AsmMaxF(x, (float)self->f428 - D_00276DD4);
-    x = AsmMinF(x, (float)self->f434 + D_00276DD4);
-    z = AsmMaxF(z, (float)self->f430 - D_00276DD4);
-    z = AsmMinF(z, (float)self->f43C + D_00276DD4);
+    S_Vec4 direction(D_002A14D4, D_002A14D8, D_002A14DC, D_002A14E0);
+    this->f44->f5C->func_00194E90((S_Vec4Int *)&current);
+    x += 0.5f;
+    z += 0.5f;
+    x = AsmMaxF(x, (float)this->f428 - 4.0f);
+    x = AsmMinF(x, (float)this->f434 + 4.0f);
+    z = AsmMaxF(z, (float)this->f430 - 4.0f);
+    z = AsmMinF(z, (float)this->f43C + 4.0f);
+    S_Vec4 delta;
     delta.x = x - current.x;
     delta.y = y - current.y;
     delta.z = z - current.z;
-    if (Abs_363E0(delta.x) < D_00275AEC && Abs_363E0(delta.y) < D_00275AEC && Abs_363E0(delta.z) < D_00275AEC) {
-        self->f914 = 0;
-        path[self->f914] = current;
-        ++self->f914;
-        path[self->f914] = target;
-        ++self->f914;
-        self->f920 = 1;
+    if (AsmAbsF(delta.x) < 10.0f && AsmAbsF(delta.y) < 10.0f && AsmAbsF(delta.z) < 10.0f) {
+        this->f914 = 0;
+        path[this->f914] = current;
+        ++this->f914;
+        path[this->f914] = target;
+        ++this->f914;
+        this->f920 = 1;
         return;
     }
-    self->f914 = 0;
-    if (Abs_363E0(delta.x) >= Abs_363E0(delta.z) && Abs_363E0(delta.x) >= D_00275AEC)
-        direction.x = delta.x >= D_00275544 ? D_002A14E4 : -D_002A14E4;
-    else if (Abs_363E0(delta.z) > Abs_363E0(delta.x) && Abs_363E0(delta.z) >= D_00275AEC)
-        direction.z = delta.z >= D_00275544 ? D_002A150C : -D_002A150C;
+    if (AsmAbsF(delta.x) >= AsmAbsF(delta.z) && AsmAbsF(delta.x) >= 10.0f)
+        direction.x = delta.x >= 0.0f ? D_002A14E4 : -D_002A14E4;
+    else if (AsmAbsF(delta.z) > AsmAbsF(delta.x) && AsmAbsF(delta.z) >= 10.0f)
+        direction.z = delta.z >= 0.0f ? D_002A150C : -D_002A150C;
     else
-        direction.y = delta.y >= D_00275544 ? D_002A14F8 : -D_002A14F8;
+        direction.y = delta.y >= 0.0f ? D_002A14F8 : -D_002A14F8;
+    this->f914 = 0;
     if (direction.x == D_002A14E4 && direction.y == D_002A14E8 && direction.z == D_002A14EC) {
-        while (current.x - D_002756DC <= x) {
-            delta.x = current.x - (float)self->f428;
-            if (self->f914 > 0) current.y = y;
-            delta.y = current.y - (float)self->f42c - self->f464;
-            delta.z = current.z - (float)self->f430;
-            int ix, iy, iz;
-            ix = (int)(delta.x * D_002756DC);
-            iy = (int)(delta.y * D_00275F64);
-            iz = (int)(delta.z * D_002756DC);
-            ix += self->f44c; iy += self->f450; iz += self->f454;
-            ix = AsmMinI(ix, self->f458 + self->f44c); ix = AsmMaxI(ix, self->f44c);
-            iy = AsmMinI(iy, self->f45c + self->f450); iy = AsmMaxI(iy, self->f450);
-            iz = AsmMinI(iz, self->f460 + self->f454); iz = AsmMaxI(iz, self->f454);
+        while (current.x - 0.1f <= x) {
+            float offsetX = current.x - (float)this->f428;
+            if (this->f914 > 0) current.y = y;
+            direction.y = current.y - (float)this->f42c - this->f464;
+            direction.z = current.z - (float)this->f430;
+            Round_363E0(&ix, offsetX * 0.1f);
+            Round_363E0(&iy, direction.y * 0.2f);
+            Round_363E0(&iz, direction.z * 0.1f);
+            ix += this->f44c;
+            iy += this->f450;
+            iz += this->f454;
+            ix = AsmMinI(ix, this->f458 + this->f44c);
+            ix = AsmMaxI(ix, this->f44c);
+            iy = AsmMinI(iy, this->f45c + this->f450);
+            iy = AsmMaxI(iy, this->f450);
+            iz = AsmMinI(iz, this->f460 + this->f454);
+            iz = AsmMaxI(iz, this->f454);
             float height = 0.0f;
-            while (self->f49c[(ix * self->f45c + iy) * self->f460 + iz]) {
+            while (this->f49c[(ix * this->f45c + iy) * this->f460 + iz]) {
                 ++iy;
-                if (iy > self->f450 + self->f45c) break;
-                height += D_00275548;
+                if (iy > this->f450 + this->f45c) break;
+                height += 5.0f;
             }
-            path[self->f914] = current;
-            path[self->f914].y += height;
+            path[this->f914] = current;
+            path[this->f914].y += height;
             current.x += 10.0f;
-            ++self->f914;
+            ++this->f914;
         }
-    }
-    else if (direction.x == -D_002A14E4 && direction.y == -D_002A14E8 && direction.z == -D_002A14EC) {
-        while (current.x + D_002756DC >= x) {
-            delta.x = current.x - (float)self->f428;
-            if (self->f914 > 0) current.y = y;
-            delta.y = current.y - (float)self->f42c - self->f464;
-            delta.z = current.z - (float)self->f430;
-            int ix, iy, iz;
-            ix = (int)(delta.x * D_002756DC);
-            iy = (int)(delta.y * D_00275F64);
-            iz = (int)(delta.z * D_002756DC);
-            ix += self->f44c; iy += self->f450; iz += self->f454;
-            ix = AsmMinI(ix, self->f458 + self->f44c); ix = AsmMaxI(ix, self->f44c);
-            iy = AsmMinI(iy, self->f45c + self->f450); iy = AsmMaxI(iy, self->f450);
-            iz = AsmMinI(iz, self->f460 + self->f454); iz = AsmMaxI(iz, self->f454);
+    } else if (direction == -*(const S_Vec4 *)&D_002A14E4) {
+        while (current.x + 0.1f >= x) {
+            float offsetX = current.x - (float)this->f428;
+            if (this->f914 > 0) current.y = y;
+            direction.y = current.y - (float)this->f42c - this->f464;
+            direction.z = current.z - (float)this->f430;
+            Round_363E0(&ix, offsetX * 0.1f);
+            Round_363E0(&iy, direction.y * 0.2f);
+            Round_363E0(&iz, direction.z * 0.1f);
+            ix += this->f44c;
+            iy += this->f450;
+            iz += this->f454;
+            ix = AsmMinI(ix, this->f458 + this->f44c);
+            ix = AsmMaxI(ix, this->f44c);
+            iy = AsmMinI(iy, this->f45c + this->f450);
+            iy = AsmMaxI(iy, this->f450);
+            iz = AsmMinI(iz, this->f460 + this->f454);
+            iz = AsmMaxI(iz, this->f454);
             float height = 0.0f;
-            while (self->f49c[(ix * self->f45c + iy) * self->f460 + iz]) {
+            while (this->f49c[(ix * this->f45c + iy) * this->f460 + iz]) {
                 ++iy;
-                if (iy > self->f450 + self->f45c) break;
-                height += D_00275548;
+                if (iy > this->f450 + this->f45c) break;
+                height += 5.0f;
             }
-            path[self->f914] = current;
-            path[self->f914].y += height;
+            path[this->f914] = current;
+            path[this->f914].y += height;
             current.x -= 10.0f;
-            ++self->f914;
+            ++this->f914;
         }
-    }
-    else if (direction.x == D_002A14F0 && direction.y == D_002A14F4 && direction.z == D_002A150C) {
-        while (current.z - D_002756DC <= z) {
-            delta.x = current.x - (float)self->f428;
-            if (self->f914 > 0) current.y = y;
-            delta.y = current.y - (float)self->f42c - self->f464;
-            delta.z = current.z - (float)self->f430;
-            int ix, iy, iz;
-            ix = (int)(delta.x * D_002756DC);
-            iy = (int)(delta.y * D_00275F64);
-            iz = (int)(delta.z * D_002756DC);
-            ix += self->f44c; iy += self->f450; iz += self->f454;
-            ix = AsmMinI(ix, self->f458 + self->f44c); ix = AsmMaxI(ix, self->f44c);
-            iy = AsmMinI(iy, self->f45c + self->f450); iy = AsmMaxI(iy, self->f450);
-            iz = AsmMinI(iz, self->f460 + self->f454); iz = AsmMaxI(iz, self->f454);
+    } else if (direction.x == D_002A1504 && direction.y == D_002A1508 && direction.z == D_002A150C) {
+        while (current.z - 0.1f <= z) {
+            float offsetX = current.x - (float)this->f428;
+            if (this->f914 > 0) current.y = y;
+            direction.y = current.y - (float)this->f42c - this->f464;
+            direction.z = current.z - (float)this->f430;
+            Round_363E0(&ix, offsetX * 0.1f);
+            Round_363E0(&iy, direction.y * 0.2f);
+            Round_363E0(&iz, direction.z * 0.1f);
+            ix += this->f44c;
+            iy += this->f450;
+            iz += this->f454;
+            ix = AsmMinI(ix, this->f458 + this->f44c);
+            ix = AsmMaxI(ix, this->f44c);
+            iy = AsmMinI(iy, this->f45c + this->f450);
+            iy = AsmMaxI(iy, this->f450);
+            iz = AsmMinI(iz, this->f460 + this->f454);
+            iz = AsmMaxI(iz, this->f454);
             float height = 0.0f;
-            while (self->f49c[(ix * self->f45c + iy) * self->f460 + iz]) {
+            while (this->f49c[(ix * this->f45c + iy) * this->f460 + iz]) {
                 ++iy;
-                if (iy > self->f450 + self->f45c) break;
-                height += D_00275548;
+                if (iy > this->f450 + this->f45c) break;
+                height += 5.0f;
             }
-            path[self->f914] = current;
-            path[self->f914].y += height;
+            path[this->f914] = current;
+            path[this->f914].y += height;
             current.z += 10.0f;
-            ++self->f914;
+            ++this->f914;
         }
-    }
-    else {
-        S_Vec4 negativeZ = {D_002A14E8, D_002A14EC, D_002A1508, 1.0f};
-        if (func_000262C0(&direction, &negativeZ)) {
-            while (current.z + D_002756DC >= z) {
-                delta.x = current.x - (float)self->f428;
-                if (self->f914 > 0) current.y = y;
-                delta.y = current.y - (float)self->f42c - self->f464;
-                delta.z = current.z - (float)self->f430;
-                int ix, iy, iz;
-                ix = (int)(delta.x * D_002756DC);
-                iy = (int)(delta.y * D_00275F64);
-                iz = (int)(delta.z * D_002756DC);
-                ix += self->f44c; iy += self->f450; iz += self->f454;
-                ix = AsmMinI(ix, self->f458 + self->f44c); ix = AsmMaxI(ix, self->f44c);
-                iy = AsmMinI(iy, self->f45c + self->f450); iy = AsmMaxI(iy, self->f450);
-                iz = AsmMinI(iz, self->f460 + self->f454); iz = AsmMaxI(iz, self->f454);
-                float height = 0.0f;
-                while (self->f49c[(ix * self->f45c + iy) * self->f460 + iz]) {
-                    ++iy;
-                    if (iy > self->f450 + self->f45c) break;
-                    height += D_00275548;
-                }
-                path[self->f914] = current;
-                path[self->f914].y += height;
-                current.z -= 10.0f;
-                ++self->f914;
+    } else {
+        S_Vec4 negative(-D_002A1504, -D_002A1508, -D_002A150C, 1.0f);
+        if (func_000262C0(&direction, &negative)) {
+            while (current.z + 0.1f >= z) {
+            float offsetX = current.x - (float)this->f428;
+            if (this->f914 > 0) current.y = y;
+            direction.y = current.y - (float)this->f42c - this->f464;
+            direction.z = current.z - (float)this->f430;
+            Round_363E0(&ix, offsetX * 0.1f);
+            Round_363E0(&iy, direction.y * 0.2f);
+            Round_363E0(&iz, direction.z * 0.1f);
+            ix += this->f44c;
+            iy += this->f450;
+            iz += this->f454;
+            ix = AsmMinI(ix, this->f458 + this->f44c);
+            ix = AsmMaxI(ix, this->f44c);
+            iy = AsmMinI(iy, this->f45c + this->f450);
+            iy = AsmMaxI(iy, this->f450);
+            iz = AsmMinI(iz, this->f460 + this->f454);
+            iz = AsmMaxI(iz, this->f454);
+            float height = 0.0f;
+            while (this->f49c[(ix * this->f45c + iy) * this->f460 + iz]) {
+                ++iy;
+                if (iy > this->f450 + this->f45c) break;
+                height += 5.0f;
             }
-        }
-        else if (func_000262C0(&direction, (S_Vec4 *)&D_002A14F4)) {
-            while (current.y - D_002756DC <= y) {
-                path[self->f914] = current;
-                current.y += D_00275548;
-                ++self->f914;
+            path[this->f914] = current;
+            path[this->f914].y += height;
+                current.z -= 10.0f;
+                ++this->f914;
+            }
+        } else if (func_000262C0(&direction, (S_Vec4 *)&D_002A14F4)) {
+            while (current.y - 0.1f <= y) {
+                path[this->f914] = current;
+                current.y += 5.0f;
+                ++this->f914;
             }
         } else {
-            S_Vec4 negative;
             if (func_000262C0(&direction, func_000110B0(&negative, (S_Vec4 *)&D_002A14F4))) {
-                while (current.y + D_002756DC >= y) {
-                    path[self->f914] = current;
-                    current.y -= D_00275548;
-                    ++self->f914;
+                while (current.y + 0.1f >= y) {
+                    path[this->f914] = current;
+                    current.y -= 5.0f;
+                    ++this->f914;
                 }
             }
         }
     }
-    if (self->f914 >= 2) {
-        path[self->f914 - 1].y = AsmMaxF(path[self->f914 - 1].y, y);
-        path[self->f914 - 1].x = x;
-        path[self->f914 - 1].z = z;
-        self->f920 = 1;
+    if (this->f914 >= 2) {
+        path[this->f914 - 1].y = AsmMaxF(path[this->f914 - 1].y, y);
+        path[this->f914 - 1].x = x;
+        path[this->f914 - 1].z = z;
+        this->f920 = 1;
     } else
-        self->f914 = 0;
-    if (self->f914 > 2) {
+        this->f914 = 0;
+    if (this->f914 > 2) {
+        float rise;
         float anchorHeight = path[0].y;
+        int i = 1;
         int anchor = 0;
-        for (int i = 1; i < self->f914; ++i) {
+        while (i < this->f914) {
             if (path[i].y > path[i - 1].y && i > anchor) {
-                float rise = (path[i].y - anchorHeight) / (float)(i - anchor);
+                rise = (path[i].y - anchorHeight) / (i - anchor);
                 for (int j = 1; j < i - anchor; ++j)
-                    path[anchor + j].y = path[anchor].y + j * rise;
+                    path[anchor + j].y = j * rise + path[anchor].y;
                 anchorHeight = path[i].y;
                 anchor = i;
             }
+            ++i;
         }
-        anchorHeight = path[self->f914 - 1].y;
-        int end = self->f914 - 1;
-        for (int i = self->f914 - 2; i >= anchor; --i) {
+        anchorHeight = path[this->f914 - 1].y;
+        int end = this->f914 - 1;
+        for (i = this->f914 - 2; i >= anchor; --i) {
             if (path[i].y > path[i + 1].y && i < end) {
-                float rise = (path[i].y - anchorHeight) / (float)(end - i);
+                rise = (path[i].y - anchorHeight) / (end - i);
                 for (int j = 1; j < end - i; ++j)
-                    path[end - j].y = path[end].y + j * rise;
+                    path[end - j].y = j * rise + path[end].y;
                 anchorHeight = path[i].y;
                 end = i;
             }

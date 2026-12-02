@@ -1,5 +1,6 @@
 /* 6 functions from 0x0011BBB0 to 0x0011CB40, found by Ghidra. */
 #include "common.h"
+#include <string.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
 
@@ -21,14 +22,16 @@ struct C_001334E0 {
 
 struct V4_0011C3F0 {
     float x, y, z, w;
+    enum InitMode { NoInit };
+    V4_0011C3F0(InitMode) {}
+    void Reset() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
     V4_0011C3F0() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
     V4_0011C3F0(float x0, float y0, float z0, float w0) { x = x0; y = y0; z = z0; w = w0; }
+    V4_0011C3F0(const V4_0011C3F0 *v) { *this = *v; }
 };
 
 extern float D_00275548, D_00276278, D_00275460;
 extern V4_0011C3F0 D_002A3BDC;
-
-static __forceinline float SmootherUpdate_0011C3F0(struct S_0011C3F0_Smoother *s, float target, float dt);
 
 struct S_0011C3F0_Smoother {
     float f0;
@@ -38,19 +41,16 @@ struct S_0011C3F0_Smoother {
     float f10;
     __forceinline float Update(float target, float dt)
     {
-        return SmootherUpdate_0011C3F0(this, target, dt);
+        float step = AsmMinF(dt, f4);
+        f8 = step * (D_00275460 / f4);
+        f0 = (target - f0) * f8 + f0;
+        return f0;
     }
 };
 
-static __forceinline float SmootherUpdate_0011C3F0(S_0011C3F0_Smoother *s, float target, float dt)
-{
-    float step = AsmMinF(dt, s->f4);
-    s->f8 = step * (D_00275460 / s->f4);
-    return s->f0 = (target - s->f0) * s->f8 + s->f0;
-}
-
 struct S_0011C3F0_Obj54 {
-    char pad0[0x40];
+    char pad0[0x30];
+    V4_0011C3F0 f30;
     float f40;
     float f44;
     float f48;
@@ -101,9 +101,19 @@ struct S_0011C3F0_80 {
 };
 
 int func_00134DE0(V4_0011C3F0 *seg, V4_0011C3F0 *out, V4_0011C3F0 *hit, int noSub, int count, void **skip, int mask, int a7, int mode);
-void func_0011ABC0(V4_0011C3F0 *out, V4_0011C3F0 *in);
+static inline void func_0011ABC0(V4_0011C3F0 *out, V4_0011C3F0 *in) { AsmVec3Normalize((float *)out, (float *)in); }
 V4_0011C3F0 func_0011B1B0(float angle);
 V4_0011C3F0 func_0001C610(const V4_0011C3F0 &a, const V4_0011C3F0 &b);
+V4_0011C3F0 *func_0011B1B0(V4_0011C3F0 *out, float angle);
+V4_0011C3F0 *func_0001C610(V4_0011C3F0 *out, const V4_0011C3F0 *a, const V4_0011C3F0 *b);
+static __forceinline V4_0011C3F0 Angle_0011C3F0(float angle) {
+    V4_0011C3F0 t(V4_0011C3F0::NoInit);
+    return *func_0011B1B0(&t, angle);
+}
+static __forceinline V4_0011C3F0 Cross_0011C3F0(const V4_0011C3F0 &a, const V4_0011C3F0 &b) {
+    V4_0011C3F0 t(V4_0011C3F0::NoInit);
+    return *func_0001C610(&t, &a, &b);
+}
 void func_000265C0(float *out, const V4_0011C3F0 *a, const V4_0011C3F0 *b, const V4_0011C3F0 *c, int d, int e);
 
 struct C_0011C3F0 {
@@ -191,13 +201,17 @@ struct C_0011C900 {
 
 extern float D_002756DC, D_002755E8, D_00278C48;
 extern V4_0011C3F0 D_002A3BCC;
-static __forceinline V4_0011C3F0 VScale_0011BBB0(const V4_0011C3F0 &a, float k)
+static __forceinline V4_0011C3F0 VScale_0011BBB0(const V4_0011C3F0 &a, const float &k)
 {
     return V4_0011C3F0(a.x * k, a.y * k, a.z * k, 1.0f);
 }
 static __forceinline V4_0011C3F0 VAdd_0011BBB0(const V4_0011C3F0 &a, const V4_0011C3F0 &b)
 {
     return V4_0011C3F0(a.x + b.x, a.y + b.y, a.z + b.z, 1.0f);
+}
+static __forceinline void VCopy_0011BBB0(V4_0011C3F0 &out, const V4_0011C3F0 &in)
+{
+    out = in;
 }
 static inline void Cross_0011BBB0(V4_0011C3F0 *out, const V4_0011C3F0 *a, const V4_0011C3F0 *b)
 {
@@ -262,14 +276,17 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
     V4_0011C3F0 up;
     if (a.y >= D_002756DC) {
         AsmVec3Cross((float *)&up, (const float *)&D_002A3BCC, (const float *)&a);
+        func_0011ABC0(&up, &up);
     } else {
         AsmVec3Cross((float *)&up, (const float *)&D_002A3BDC, (const float *)&a);
+        func_0011ABC0(&up, &up);
     }
-    func_0011ABC0(&up, &up);
     __declspec(align(16)) float m[16];
     func_000265C0(m, (const V4_0011C3F0 *)&D_002A3BBC, &up, &a, 0, 1);
     f124 = 0;
     V4_0011C3F0 pos;
+    V4_0011C3F0 t;
+    V4_0011C3F0 u;
     f11C->func_00199A70(0, &pos);
     m[3] = pos.x;
     m[7] = pos.y;
@@ -278,13 +295,12 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
     fA4->v31(m);
     fA4->func_00133F10(0);
     if (fA4->fA7 & 0x20) {
-        V4_0011C3F0 t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
-        V4_0011C3F0 u = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x20);
+        t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
+        u = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x20);
         f1B4 = f1A8;
         f1C0 = t;
         f1F0 = u;
-        V4_0011C3F0 p = VAdd_0011BBB0(VScale_0011BBB0(a, D_002755E8), t);
-        f108->func_001A0C90(p);
+        f108->func_001A0C90(VAdd_0011BBB0(VScale_0011BBB0(a, 0.5f), t));
         if (f120 == 0) {
             f120 = 1;
             f124 = 1;
@@ -301,15 +317,14 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
     fA4->v31(m);
     fA4->func_00133F10(0);
     if (fA4->fA7 & 0x20) {
-        V4_0011C3F0 t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
-        V4_0011C3F0 u = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x20);
+        t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
+        u = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x20);
         if (f1B0 == 0) {
             f1B8 = f1A8;
             f1D0 = t;
             f200 = u;
         }
-        V4_0011C3F0 p = VAdd_0011BBB0(VScale_0011BBB0(a, D_00278C48), t);
-        fF8->func_001A0C90(p);
+        fF8->func_001A0C90(VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t));
     } else {
         f1B8 = 0;
     }
@@ -321,15 +336,14 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
     fA4->v31(m);
     fA4->func_00133F10(0);
     if (fA4->fA7 & 0x20) {
-        V4_0011C3F0 t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
-        V4_0011C3F0 u = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x20);
+        t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
+        u = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x20);
         if (f1B0 == 0) {
             f1BC = f1A8;
             f1E0 = t;
             f210 = u;
         }
-        V4_0011C3F0 p = VAdd_0011BBB0(VScale_0011BBB0(a, D_00278C48), t);
-        fFC->func_001A0C90(p);
+        fFC->func_001A0C90(VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t));
     } else {
         f1BC = 0;
     }
@@ -341,9 +355,8 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
     fA4->v31(m);
     fA4->func_00133F10(0);
     if (fA4->fA7 & 0x20) {
-        V4_0011C3F0 t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
-        V4_0011C3F0 p = VAdd_0011BBB0(VScale_0011BBB0(a, D_00278C48), t);
-        f100->func_001A0C90(p);
+        t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
+        f100->func_001A0C90(VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t));
     }
     f118->func_00199A70(0, &pos);
     m[3] = pos.x;
@@ -353,9 +366,9 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
     fA4->v31(m);
     fA4->func_00133F10(0);
     if (fA4->fA7 & 0x20) {
-        V4_0011C3F0 t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
-        V4_0011C3F0 p = VAdd_0011BBB0(VScale_0011BBB0(a, D_00278C48), t);
-        f104->func_001A0C90(p);
+        V4_0011C3F0 *destination = &t;
+        *destination = fA4->f54->f30;
+        f104->func_001A0C90(VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t));
     }
 }
 
@@ -363,14 +376,14 @@ void C_0011C3F0::func_0011C3F0(float *m, float dt)
 {
     if (this->f80 != 0) {
         V4_0011C3F0 dir;
-        V4_0011C3F0 pos = this->f24;
-        this->f80->func_000BA430(&pos, &dir, 0, 0);
+        this->f80->func_000BA430(&V4_0011C3F0(this->f24), &dir, 0, 0);
     }
     V4_0011C3F0 seg[2];
+    V4_0011C3F0 buffer(V4_0011C3F0::NoInit);
     seg[0] = this->f24;
-    seg[0].y = *(float volatile *)&seg[0].y + D_00275548;
+    seg[0].y = seg[0].y + 5.0f;
     seg[1] = this->f24;
-    seg[1].y = seg[1].y - D_00276278;
+    seg[1].y = seg[1].y - 1000.0f;
     V4_0011C3F0 hit;
     V4_0011C3F0 nrm;
     if (func_00134DE0(seg, &hit, &nrm, 0, this->fF4, this->fF0, -1, 0, 1) == 0) {
@@ -383,9 +396,15 @@ void C_0011C3F0::func_0011C3F0(float *m, float dt)
     sm.z = this->fB0->Update(nrm.z, dt);
     func_0011ABC0(&sm, &sm);
     V4_0011C3F0 q;
-    q = func_0001C610(sm, func_0011B1B0(this->f58));
+    {
+    V4_0011C3F0 dir = *func_0011B1B0(&buffer, this->f58);
+    q = *func_0001C610(&buffer, &sm, &dir);
+    }
     func_0011ABC0(&q, &q);
-    func_000265C0(m, &hit, &func_0001C610(q, sm), &sm, 0, 1);
+    {
+    nrm = *func_0001C610(&buffer, &q, &sm);
+    func_000265C0(m, &hit, &nrm, &sm, 0, 1);
+    }
     this->fA0->v31(m);
     this->fA0->func_00133F10(0);
     if (this->fA0->fA7 & 0x20) {

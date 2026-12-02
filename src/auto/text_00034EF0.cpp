@@ -9,6 +9,12 @@ struct S_34EF0_V4 {
     S_34EF0_V4() { x = y = z = 0.0f; w = 1.0f; }
     S_34EF0_V4(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
 };
+static __forceinline S_34EF0_V4 Scale_34EF0(const S_34EF0_V4 &a, double s) {
+ return S_34EF0_V4(a.x*s,a.y*s,a.z*s,1.0f);
+}
+static __forceinline S_34EF0_V4 Add_34EF0(const S_34EF0_V4 &a, const S_34EF0_V4 &b) {
+ S_34EF0_V4 r; r.x=a.x+b.x; r.y=a.y+b.y; r.z=a.z+b.z; return r;
+}
 struct S_34EF0_Cam { void func_0019A8C0(S_34EF0_V4 *a, S_34EF0_V4 *b); };
 struct S_34EF0_Hold {
     char pad0[4];
@@ -473,7 +479,7 @@ void PreviewPane::func_00034EF0(float dt)
     func_00034820(&dir.x, &dir.x);
     func_00158390(0.025f, D_002A14F4, dir, &dir);
     f34->f5c->func_00194EB0(S_34EF0_V4(-dir.x, -dir.y, -dir.z, 1.0f));
-    S_34EF0_V4 p(dir.x * f38 + from.x, dir.y * f38 + from.y, dir.z * f38 + from.z, 1.0f);
+    S_34EF0_V4 p=Add_34EF0(Scale_34EF0(dir,f38),from);
     Cross_34EF0(&side, &dir, &D_002A14F4);
     func_00034820(&side.x, &side.x);
     Cross_34EF0(&side, &side, &dir);
@@ -508,7 +514,7 @@ void C_00035360::func_00035360(void)
 
 void C_000353F0::func_000353F0(void)
 {
-    if (!(D_002B8F24 & 1)) {
+    if ((D_002B8F24 & 1) == 0) {
         D_002B8F24 |= 1;
         D_002B8F20 = D_002EFDB8->f2c;
     }
@@ -517,8 +523,7 @@ void C_000353F0::func_000353F0(void)
             f540->v6();
             f64->v4();
             D_002EFDB8->f2c = 0xffc8c8c8;
-            func_001578D0();
-            return;
+
         }
     } else {
         f540->v4();
@@ -703,18 +708,15 @@ int C_00035C10::func_00035C10(void *a1, char a2, char * volatile name, void *a4,
 {
     char buf[0x34];
     S_35C10_Mat mat;
-    struct { C_00035C10 * volatile self; volatile int limit; volatile int cnt; volatile int len; } t;
+    int len, limit, cnt;
     char *p;
     S_35C10_Obj *o;
     void *mem;
     int mode;
 
-    t.self = this;
-    t.len = strlen(name);
-    t.limit = 0x31;
-    int a = t.limit, b = t.len;
-    t.cnt = a > b ? b : a;
-    int cnt = t.cnt;
+    len = strlen(name);
+    limit = 0x31;
+    cnt = AsmMinI(limit, len);
     func_001E8920(buf, name, cnt);
     buf[cnt] = 0;
     for (p = buf; *p != 0; p++) {
@@ -750,22 +752,22 @@ int C_00035C10::func_00035C10(void *a1, char a2, char * volatile name, void *a4,
     }
     if (o != 0) {
         o->f6d = a2;
-        if (a8) (*t.self->f64->f3a8)->func_001577A0(o, 2);
-        else (*t.self->f64->f3a8)->func_001577A0(o, 0);
+        if (a8) (*this->f64->f3a8)->func_001577A0(o, 2);
+        else (*this->f64->f3a8)->func_001577A0(o, 0);
         func_000265C0(&mat, a4, a5, a6, 0, 1);
         o->func_00133EF0(&mat);
-        o->func_00133140(*t.self->f64->f4ac, 2);
+        o->func_00133140(*this->f64->f4ac, 2);
         o->func_00133210();
         if (a7 == 0) {
             if (a8 == 0) {
-                t.self->f568 = o;
+                this->f568 = o;
                 return 1;
             }
         } else if (a8 == 0) {
-            t.self->f56c = o;
+            this->f56c = o;
             return 1;
         }
-        t.self->f570 = o;
+        this->f570 = o;
     }
     return 1;
 }

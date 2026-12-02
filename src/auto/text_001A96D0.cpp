@@ -6,15 +6,23 @@
 struct V4_001A96D0 {
 float x, y, z, w;
 V4_001A96D0() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+V4_001A96D0(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; }
+V4_001A96D0 operator*(float s) const { return V4_001A96D0(s*x, s*y, s*z, 1.0f); }
+V4_001A96D0 operator-() const { return V4_001A96D0(-x, -y, -z, 1.0f); }
+float Length() const { return AsmSqrtF(x*x + y*y + z*z); }
+V4_001A96D0 operator-(const V4_001A96D0 &b) const { return V4_001A96D0(x-b.x, y-b.y, z-b.z, 1.0f); }
+V4_001A96D0 operator+(const V4_001A96D0 &b) const { return V4_001A96D0(x+b.x, y+b.y, z+b.z, 1.0f); }
+V4_001A96D0 &operator+=(const V4_001A96D0 &b) { x+=b.x; y+=b.y; z+=b.z; return *this; }
+void Cross(const V4_001A96D0 &a, const V4_001A96D0 &b) { AsmVec3Cross(&x, &a.x, &b.x); }
+operator float *() { return &x; }
+operator const float *() const { return &x; }
 };
 inline V4_001A96D0 operator*(float s, const V4_001A96D0 &v)
 {
-    V4_001A96D0 r;
-    r.x = s * v.x;
-    r.y = s * v.y;
-    r.z = s * v.z;
-    return r;
+    return V4_001A96D0(s * v.x, s * v.y, s * v.z, 1.0f);
 }
+
+struct Vectors_001A9990 { V4_001A96D0 a, b, c, t, d; };
 
 struct Pivot_001A96D0 {
     char pad0[0x190];
@@ -30,10 +38,10 @@ struct Body_001A96D0 {
     char *f22c;
     void AddPos(V4_001A96D0 v)
     {
-        float *f = &f130;
-        f[0] += v.x;
-        f[1] += v.y;
-        f[2] += v.z;
+        V4_001A96D0 &pos = *(V4_001A96D0 *)&f130;
+        pos.x += v.x;
+        pos.y += v.y;
+        pos.z += v.z;
     }
 };
 
@@ -52,6 +60,13 @@ struct Frame_001A9990 {
     char pad244[0x268 - 0x244];
     float f268[4];
 };
+
+
+
+static __forceinline void Cross_001A9990(V4_001A96D0 &out, const V4_001A96D0 &a, const V4_001A96D0 &b)
+{
+    AsmVec3Cross(&out.x, &a.x, &b.x);
+}
 
 /* body passed to func_001A9990 (virtual slots 42 and 44 return a V4) */
 struct Other_001A9990 {
@@ -92,6 +107,10 @@ struct This_001A96D0 {
 };
 
 void func_00030AC0(V4_001A96D0 *out, V4_001A96D0 *in, float *m);
+static __forceinline void Transform_001A9990(V4_001A96D0 &out, V4_001A96D0 &in, float *m)
+{
+    func_00030AC0(&out, &in, m);
+}
 
 extern float D_002AA248, D_002AA24C, D_002AA250;
 void func_00030A30(V4_001A96D0 *out, V4_001A96D0 v, float *m);
@@ -139,11 +158,18 @@ struct This_001A9FA0 {
     void func_001A9FA0(float s, V4_001A96D0 v, V4_001A96D0 q, Obj_001A9FA0 *other, unsigned mask);
 };
 
+static __forceinline float Dot_001A9FA0(const V4_001A96D0 &a, const V4_001A96D0 &b)
+{
+    return a.y * b.y + a.x * b.x + a.z * b.z;
+}
+
 void func_001A8DC0(V4_001A96D0 *out, V4_001A96D0 *in);
 extern float D_002755E8, D_00275BF8;
 
 /* the two vectors func_001A9FA0 passes by address, next to the object they
    belong to, so all three live on the stack together */
+struct Pair_001A9FA0 { V4_001A96D0 a, b; };
+
 struct Home_001A9FA0 {
     This_001A9FA0 *self;
     V4_001A96D0 a;
@@ -198,152 +224,114 @@ void This_001A96D0::func_001A96D0(Body_001A96D0 *body, V4_001A96D0 p, V4_001A96D
         V4_001A96D0 a;
         func_00030A30(&b, p, (float *)(body->f22c + 0xf0));
         func_0011F540(&a, q, (float *)(body->f22c + 0xf0));
-        V4_001A96D0 t;
         if (f6c) {
-            t.x = a.x - f104;
-            t.y = a.y - f108;
-            t.z = a.z - f10c;
-            a = t;
+            a = V4_001A96D0(a.x-f104, a.y-f108, a.z-f10c, 1.0f);
         } else {
-            float *pv = &f24->f190;
-            t.x = a.x - pv[0];
-            t.y = a.y - pv[1];
-            t.z = a.z - pv[2];
-            a = t;
+            V4_001A96D0 &pivot = *(V4_001A96D0 *)&f24->f190;
+            a = V4_001A96D0(a.x-pivot.x, a.y-pivot.y, a.z-pivot.z, 1.0f);
         }
         V4_001A96D0 c;
         AsmVec3Cross(&c.x, &a.x, &b.x);
-        if (f68) {
-            c.x = 0.0f;
-            c.z = 0.0f;
-        }
-        body->f140 += c.x * s;
-        body->f144 += c.y * s;
-        body->f148 += c.z * s;
+        if (f68) { c.x=0.0f; c.z=0.0f; }
+        V4_001A96D0 &force = *(V4_001A96D0 *)&body->f140;
+        force += V4_001A96D0(s*c.x, s*c.y, s*c.z, 1.0f);
     }
 }
 
+extern "C" void *memcpy(void *, const void *, unsigned int);
+#pragma intrinsic(memcpy)
 void This_001A96D0::func_001A9990(V4_001A96D0 p, Other_001A9990 *other)
 {
-    This_001A96D0 * volatile self = this;
+    V4_001A96D0 t;
     V4_001A96D0 a;
     V4_001A96D0 b;
     V4_001A96D0 d;
     V4_001A96D0 c;
-    V4_001A96D0 t;
-    Frame_001A9990 *fr;
-
-    t.x = p.x - f114;
-    t.y = p.y - f118;
-    t.z = p.z - f11c;
+    t = p - *(V4_001A96D0 *)&f114;
     a = t;
     a = ((Frame_001A9990 *)f24)->f22c->func_00198040(&a);
-    cross_001A96D0(&b.x, &((Frame_001A9990 *)self->f24)->f268[0], &a.x);
-    t = ((Frame_001A9990 *)self->f24)->f22c->func_00197EC0(&b);
-    fr = (Frame_001A9990 *)self->f24;
-    t.x = t.x + fr->f238;
-    t.y = t.y + fr->f23c;
-    t.z = t.z + fr->f240;
-    if (other == 0) {
-        d = *(V4_001A96D0 *)&D_002AA248;
-    } else {
-        V4_001A96D0 u;
-        V4_001A96D0 r;
-        V4_001A96D0 s;
-
+    AsmVec3Cross(&b.x, ((Frame_001A9990 *)f24)->f268, &a.x);
+    t = ((Frame_001A9990 *)f24)->f22c->func_00197EC0(&b);
+    t += *(V4_001A96D0 *)&((Frame_001A9990 *)f24)->f238;
+    if (other == 0) d = *(V4_001A96D0 *)&D_002AA248;
+    else {
         func_00030AC0(&d, &other->f190, (float *)(other->f22c + 0xf0));
-        u.x = p.x - d.x;
-        u.y = p.y - d.y;
-        u.z = p.z - d.z;
-        c = u;
-        r = other->v44();
-        cross_001A96D0(&b.x, &r.x, &c.x);
-        s = other->v42();
-        u.x = b.x + s.x;
-        u.y = b.y + s.y;
-        u.z = b.z + s.z;
-        d = u;
+        c = p - d;
+        const float *src = &c.x;
+        const float *rhs;
+        memcpy(&rhs, &src, sizeof(rhs));
+        AsmVec3Cross(&b.x, (const float *)other->v44(), rhs);
+        d = b + other->v42();
     }
-    {
-        V4_001A96D0 f;
-
-        f.x = t.x - d.x;
-        f.y = t.y - d.y;
-        f.z = t.z - d.z;
-        self->f124 = f;
-    }
+    f124 = t - d;
 }
-
 void This_001A9D20::func_001A9D20(float s, V4_001A96D0 v, V4_001A96D0 q, Obj_001A9D20 *other, unsigned mask)
 {
-    float a, b;
-    if (f4c && (other == 0 || f50 == 0)) { a = fA8; b = fAC; }
-    else { a = fA0; b = fA4; }
-    float f8;
-    if (other)
-        f8 = f24->f210 > other->f210 ? f24->f214 * other->f210 : other->f214 * f24->f210;
-    else
-        f8 = 1.0f;
-    float m = AsmMinF(s, f94);
-    float d = v.y * f128;
-    d = d + v.x * f124;
-    d = d + v.z * f12c;
-    float nf = -f98;
-    float dd = AsmMaxF(d, nf);
-    dd = AsmMinF(dd, f98);
-    float k = AsmMaxF(m * a - dd * b, 0.0f);
-    k = k * f8;
-    V4_001A96D0 w;
-    w.x = k * v.x;
-    w.y = k * v.y;
-    w.z = k * v.z;
-    if (!(f24->f204 & mask))
-        func_001A96D0(f24, w, q, fb8);
-    if (other && !(f7c & other->f204)) {
-        V4_001A96D0 nw;
-        nw.x = -w.x;
-        nw.y = -w.y;
-        nw.z = -w.z;
-        func_001A96D0(other, nw, q, fb8);
-    }
+  float a;
+  float b;
+  if ((f4c && ((other == 0) || (f50 == 0))) != 0)
+  {
+    a = fA8;
+    b = fAC;
+  }
+  else
+  {
+    a = fA0;
+    b = fA4;
+  }
+  float f8;
+  if (other)
+  {
+    f8 = (f24->f210 > other->f210) ? (f24->f214 * other->f210) : (other->f214 * f24->f210);
+  }
+  else
+  {
+    f8 = 1.0f;
+  }
+  float m = AsmMinF(s, f94);
+  float d = v.y * f128;
+  d += v.x * f124;
+  d = d + (v.z * f12c);
+  float nf = -f98;
+  float dd = AsmMaxF(d, nf);
+  dd = AsmMinF(dd, f98);
+  double k = AsmMaxF((m * a) - (dd * b), 0.0f) * f8;
+  unsigned hit = f24->f204 & mask;
+  V4_001A96D0 w;
+  w.x = v.x * k;
+  w.y = v.y * k;
+  w.z = v.z * k;
+  if (!hit)
+  {
+    func_001A96D0(f24, w, q, fb8);
+  }
+  if (other && (!(f7c & other->f204)))
+  {
+    func_001A96D0(other, -w, q, fb8);
+  }
 }
 
 extern "C" double __cdecl sqrt(double);
 void This_001A9FA0::func_001A9FA0(float s, V4_001A96D0 v, V4_001A96D0 q, Obj_001A9FA0 *other, unsigned mask)
 {
-    Home_001A9FA0 h;
-    float p[3];
-
-    h.self = this;
-    float d = v.x * h.self->f124 + v.z * h.self->f12c + v.y * h.self->f128;
-    p[0] = v.x * d;
-    p[1] = v.y * d;
-    p[2] = v.z * d;
-    V4_001A96D0 t;
-    t.x = h.self->f124 - p[0];
-    t.y = h.self->f128 - p[1];
-    t.z = h.self->f12c - p[2];
-    h.a = t;
-    func_001A8DC0(&h.b, &h.a);
-    V4_001A96D0 nb;
-    nb.x = -h.b.x;
-    nb.y = -h.b.y;
-    nb.z = -h.b.z;
-    h.b = nb;
-    float len = AsmSqrtF(h.a.y * h.a.y + h.a.z * h.a.z + h.a.x * h.a.x) * D_002755E8;
-    float m = AsmMinF(len, 1.0f);
-    float k = m * h.self->f24->f210 * s * D_00275BF8;
-    V4_001A96D0 w;
-    w.x = h.b.x * k;
-    w.y = h.b.y * k;
-    w.z = h.b.z * k;
-    if (!(h.self->f24->f204 & mask))
-        h.self->func_001A96D0(h.self->f24, w, q, h.self->fc8);
-    if (other && !(h.self->f7c & other->f204)) {
-        V4_001A96D0 nw;
-        nw.x = -w.x;
-        nw.y = -w.y;
-        nw.z = -w.z;
-        h.self->func_001A96D0(other, nw, q, h.self->fc8);
-    }
+  V4_001A96D0 a;
+  V4_001A96D0 b;
+  float d = (v.x * f124) + (v.y * f128);
+  d += v.z * f12c;
+  a = (*((V4_001A96D0 *) (&f124))) - (v * d);
+  func_001A8DC0(&b, &a);
+  b = -b;
+  double y = a.y;
+  float m = AsmMinF(AsmSqrtF(y*a.y+a.x*a.x+a.z*a.z) * 0.5f, 1.0f);
+  float k = ((m * this->f24->f210) * s) * 32.2f;
+  V4_001A96D0 w = b * k;
+  if (!(this->f24->f204 & mask))
+  {
+    this->func_001A96D0(this->f24, w, q, this->fc8);
+  }
+  if (other && (!(this->f7c & other->f204)))
+  {
+    V4_001A96D0 nw = -w;
+    this->func_001A96D0(other, nw, q, this->fc8);
+  }
 }

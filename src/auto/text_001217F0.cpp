@@ -4,6 +4,8 @@
 #include "asm_helpers.h"
 struct V4_001225C0 {
     float x, y, z, w;
+    V4_001225C0() {}
+    V4_001225C0(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; }
 };
 
 struct V4s_001217F0 : V4_001225C0 {
@@ -13,6 +15,7 @@ struct V4s_001217F0 : V4_001225C0 {
 struct V4t_001217F0 {
     float x, y, z, w;
     V4t_001217F0(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    V4t_001217F0 operator-(const V4_001225C0 &b) const { return V4t_001217F0(x-b.x, y-b.y, z-b.z, 1.0f); }
 };
 
 extern float D_002B9348;
@@ -22,6 +25,29 @@ extern V4_001225C0 D_002A3C3C[3];
 void func_0011F0E0(void *a, void *b, void *c, void *indices, void **data);
 void func_0001C680(V4_001225C0 *out, V4_001225C0 v, float *m);
 void func_0001C680(V4_001225C0 *out, V4t_001217F0 v, float *m);
+struct V4u_001217F0 {
+    float x, y, z, w;
+    V4u_001217F0(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    V4u_001217F0(const short *p)
+    {
+        x = (float)p[0] * D_002B9348;
+        y = (float)p[1] * D_002B9348;
+        int iz = p[2];
+        w = 1.0f;
+        z = (float)iz * D_002B9348;
+    }
+    V4u_001217F0(const V4u_001217F0 &o) { x = o.x; y = o.y; z = o.z; w = o.w; }
+};
+void func_0001C680(V4_001225C0 *out, V4u_001217F0 v, float *m);
+static __forceinline V4_001225C0 MakeV4_001217F0(float x, float y, float z)
+{
+    V4_001225C0 r;
+    r.x = x;
+    r.y = y;
+    r.z = z;
+    r.w = 1.0f;
+    return r;
+}
 void func_0011EFA0(float *out, float *in);
 
 extern float D_00275544;
@@ -62,6 +88,20 @@ static __forceinline V4c_001225C0 subc_001225C0(const V4_001225C0 *a, const V4_0
     return t;
 }
 
+static __forceinline V4_001225C0 subref_00122400(const V4_001225C0 &a, const V4_001225C0 &b)
+{
+    V4_001225C0 t;
+    t.w=1.0f; t.x=a.x-b.x; t.y=a.y-b.y; t.z=a.z-b.z;
+    return t;
+}
+
+static __forceinline V4_001225C0 subvalue_00122400(const V4_001225C0 *a, const V4_001225C0 *b)
+{
+    V4s_001217F0 t;
+    t.x=a->x-b->x; t.y=a->y-b->y; t.z=a->z-b->z;
+    return t;
+}
+
 static __forceinline V4_001225C0 &subs_001225C0(V4_001225C0 &a, float f)
 {
     a.x -= f;
@@ -95,6 +135,17 @@ static __forceinline void xform_00122090(float *out, const float *in, const floa
     r0 = _mm_add_ps(r0, t);
     _mm_storeu_ps(out, r0);
     out[3] = 1.0f;
+}
+struct Work_00122090 { V4s_001217F0 a, b; V4_001225C0 e, mid, ad, d, temp; };
+V4_001225C0 *func_00104A00(V4_001225C0 *out, const V4_001225C0 *in);
+extern "C" void *__cdecl memcpy(void *, const void *, unsigned int);
+static __forceinline V4_001225C0 Add_00122090(const V4_001225C0 &a, const V4_001225C0 &b)
+{
+    return V4_001225C0(a.x+b.x,a.y+b.y,a.z+b.z,1.0f);
+}
+static __forceinline V4_001225C0 Scale_00122090(const V4_001225C0 &a, float s)
+{
+    return V4_001225C0(a.x*s,a.y*s,a.z*s,1.0f);
 }
 V4_001225C0 func_00104A00(const V4_001225C0 &v);
 extern "C" V4_001225C0 *func_0011EE50(V4_001225C0 *out, V4_001225C0 *in);
@@ -196,12 +247,12 @@ extern "C" int func_001217F0(int a0, int a1, short *tri, float *m, int a4, int a
     AsmTransformPoint(&D_002B9CD4.x, &D_002B9C94.x, m);
     AsmTransformPoint(&D_002B9CC4.x, &D_002B9C84.x, m);
     AsmTransformPoint(&D_002B9CB4.x, &D_002B9C74.x, m);
-    func_0001C680(&D_002B9CA4, V4t_001217F0((float)tri[6] * D_002B9348, (float)tri[7] * D_002B9348, (float)tri[8] * D_002B9348, 1.0f), m);
+    func_0001C680(&D_002B9CA4, V4u_001217F0(&tri[6]), m);
     dx = D_002B9CD4.x - pos[0];
     dy = D_002B9CD4.y - pos[1];
     dz = D_002B9CD4.z - pos[2];
     ax = D_002B9350;
-    for (i = 0; i < 13; i++, ax++) {
+    for (i = 0; i < 13; ax++, i++) {
         switch (i) {
         case 0:
             *ax = D_002B9CA4;
@@ -268,7 +319,8 @@ extern "C" int func_001217F0(int a0, int a1, short *tri, float *m, int a4, int a
         d = dx * ax->x + dy * ax->y + dz * ax->z;
         if (i == 0) {
             int bits = *(int *)&d & 0x7fffffff;
-            if (*(float *)&bits > proj)
+            float ad = *(float *)&bits;
+            if (ad > proj)
                 return 0;
             V4_001225C0 e1;
             e1.x = D_002B9CD4.x - D_002B9CC4.x;
@@ -298,8 +350,7 @@ extern "C" int func_001217F0(int a0, int a1, short *tri, float *m, int a4, int a
 
 extern "C" int func_00122090(float *center, float *ext, float *p0, float *p1, float *m)
 {
-    float f;
-    int i;
+    float f, af;
     V4s_001217F0 a, b;
     V4_001225C0 e, mid, ad, d;
     float sx, sy, sz;
@@ -314,69 +365,60 @@ extern "C" int func_00122090(float *center, float *ext, float *p0, float *p1, fl
     b.x -= center[0];
     b.y -= center[1];
     b.z -= center[2];
-    sx = b.x + a.x;
-    sy = b.y + a.y;
-    sz = b.z + a.z;
-    mid.x = sx * D_002755E8;
-    mid.y = sy * D_002755E8;
-    mid.z = sz * D_002755E8;
+    {
+        V4_001225C0 sum = Add_00122090(b,a);
+        mid.x = sum.x * 0.5f;
+        mid.y = sum.y * 0.5f;
+        mid.z = sum.z * 0.5f;
+    }
     d.x = mid.x - a.x;
     d.y = mid.y - a.y;
     d.z = mid.z - a.z;
     ad = func_00104A00(d);
     e = func_00104A00(mid);
     e.x -= ext[0];
-    e.y -= ext[1];
-    e.z -= ext[2];
+    *(volatile float *)&e.y -= ext[1];
+    *(volatile float *)&e.z -= ext[2];
     e.x -= ad.x;
-    e.y -= ad.y;
-    e.z -= ad.z;
+    *(volatile float *)&e.y -= ad.y;
+    *(volatile float *)&e.z -= ad.z;
     if (e.x > D_00275544 || e.y > D_00275544 || e.z > D_00275544)
         return 0;
-    f = d.z * mid.y - d.y * mid.z;
-    i = *(int *)&f & 0x7fffffff;
-    if (ad.y * ext[2] + ad.z * ext[1] < *(float *)&i)
+    { double dz = d.z; double dy = d.y; f = dz * mid.y - dy * mid.z; }
+    af = AsmAbsF(f);
+    float t0 = ad.y * ext[2];
+    if (t0 + ad.z * ext[1] < af)
         return 0;
-    f = mid.x * d.z - d.x * mid.z;
-    i = *(int *)&f & 0x7fffffff;
-    if (ad.x * ext[2] + ad.z * ext[0] < *(float *)&i)
+    { double dx = d.x; f = mid.x * d.z - dx * mid.z; }
+    af = AsmAbsF(f);
+    float t1 = ad.x * ext[2];
+    if (t1 + ad.z * ext[0] < af)
         return 0;
-    f = mid.x * d.y - d.x * mid.y;
-    i = *(int *)&f & 0x7fffffff;
-    if (ad.x * ext[1] + ad.y * ext[0] < *(float *)&i)
+    { double dx = d.x; f = mid.x * d.y - dx * mid.y; }
+    af = AsmAbsF(f);
+    float t2 = ad.x * ext[1];
+    if (t2 + ad.y * ext[0] < af)
         return 0;
     return 1;
 }
 
 extern "C" int func_00122400(float *pa, float *pb, V4_001225C0 *pos, float f, float radius, float *m)
 {
-    V4_001225C0 v = { 0.0f, 0.0f, 0.0f, 1.0f };
-
-    v.x = m[0] * pos->x + m[1] * pos->y + m[2] * pos->z + m[3];
-    v.y = m[4] * pos->x + m[5] * pos->y + m[6] * pos->z + m[7];
-    v.z = m[8] * pos->x + m[9] * pos->y + m[10] * pos->z + m[11];
-    v.x -= pa[0];
-    v.y -= pa[1];
-    v.z -= pa[2];
-
-    V4_001225C0 t;
-    t.w = 1.0f;
-    func_0011EE50(&t, &v);
-    t.x -= pb[0];
-    t.y -= pb[1];
-    t.z -= pb[2];
-
-    V4_001225C0 u = t;
-    u.x -= f;
-    u.y -= f;
-    u.z -= f;
-    if (u.x <= D_00275544 && u.y <= D_00275544 && u.z <= D_00275544) {
-        func_0011EEE0(&t, &v, (V4_001225C0 *)pb);
-        v.x -= t.x;
-        v.y -= t.y;
-        v.z -= t.z;
-        if (v.x * v.x + v.y * v.y + v.z * v.z < radius)
-            return 1;
+    V4s_001217F0 v;
+    AsmTransformPoint(&v.x, &pos->x, m);
+    v.x -= pa[0]; v.y -= pa[1]; v.z -= pa[2];
+    { V4_001225C0 t; func_0011EE50(&t, &v); }
+    V4_001225C0 u = sub_001225C0(&v, (V4_001225C0 *)pb);
+    u.x -= f; u.y -= f; u.z -= f;
+    if (u.x > 0.0f || u.y > 0.0f || u.z > 0.0f) return 0;
+    {
+        V4_001225C0 *r;
+        { V4_001225C0 t; r = func_0011EEE0(&t, &v, (V4_001225C0 *)pb); }
+        v.x -= r->x; v.y -= r->y; v.z -= r->z;
+        float lenSq = v.y*v.y;
+        lenSq += v.z*v.z;
+        lenSq += v.x*v.x;
+        if (radius > lenSq) return 1;
     }
     return 0;
 }

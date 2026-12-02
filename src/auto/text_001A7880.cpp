@@ -9,11 +9,12 @@ extern float D_002AA148;
 extern float D_002AA14C;
 struct V4_001A7FE0 { float x,y,z,w; __forceinline V4_001A7FE0() { z=0; y=0; x=0; w=1; }
     __forceinline V4_001A7FE0(int) {}
+    __forceinline V4_001A7FE0(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
 
     __forceinline void Clear() { x=y=z=0; w=1; }
-    __forceinline V4_001A7FE0 operator*(float s) const { V4_001A7FE0 r; r.x=s*x; r.y=s*y; r.z=s*z; return r; }
-    __forceinline V4_001A7FE0 operator-(const V4_001A7FE0 &b) const { V4_001A7FE0 r; r.x=x-b.x; r.y=y-b.y; r.z=z-b.z; return r; }
-    __forceinline V4_001A7FE0 operator+(const V4_001A7FE0 &b) const { V4_001A7FE0 r; r.x=b.x+x; r.y=b.y+y; r.z=b.z+z; return r; } };
+    __forceinline V4_001A7FE0 operator*(float s) const { return V4_001A7FE0(s*x, s*y, s*z, 1.0f); }
+    __forceinline V4_001A7FE0 operator-(const V4_001A7FE0 &b) const { return V4_001A7FE0(x-b.x, y-b.y, z-b.z, 1.0f); }
+    __forceinline V4_001A7FE0 operator+(const V4_001A7FE0 &b) const { return V4_001A7FE0(b.x+x, b.y+y, b.z+z, 1.0f); } };
 struct Body_001A7FE0 {
     virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
     virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();
@@ -75,15 +76,31 @@ struct State_001A7FE0 {
 };
 extern unsigned D_002BA154, D_002BA15C, D_002BA160;
 void func_0011F540(V4_001A7FE0 *, V4_001A7FE0, float *);
-static __forceinline V4_001A7FE0 xform_001A7FE0(V4_001A7FE0 v, float *m)
-{
-    V4_001A7FE0 r;
-    func_0011F540(&r, v, m);
-    return r;
-}
 char *func_001E9260(const char *, int);
 extern "C" unsigned int __cdecl strlen(const char *);
 void func_001A7FE0(State_001A7FE0 *, Contact_001A7FE0 *);
+static __forceinline void AddShapeContacts_001A7FE0(Model_001A7FE0 *model, Body_001A7FE0 *body, Shape_001A7FE0 *shape, State_001A7FE0 *state, unsigned flags, Body_001A7FE0 *other, int frame)
+{
+    V4_001A7FE0 a, b;
+    func_0011F540(&a, shape->f14, (float *)(body->f22c + 0xf0));
+    for (int i = 0; i < shape->f4; ++i) {
+        V4_001A7FE0 t = shape->f14 - shape->f24[i] * state->f100;
+        func_0011F540(&b, t, (float *)(body->f22c + 0xf0));
+        model->func_001A95B0(a, b, shape->f24[i], shape->f24[i + 3], flags, other, state->f110, frame);
+    }
+}
+static __forceinline void AddRayContacts_001A7FE0(Model_001A7FE0 *model, Body_001A7FE0 *body, Mesh_001A7FE0 *mesh, State_001A7FE0 *state, unsigned flags, Body_001A7FE0 *other, int frame)
+{
+    int count = mesh->f7c;
+    V4_001A7FE0 a, b;
+    for (int i = 0; i < count; ++i, count = mesh->f7c) {
+        if (!mesh->f88[i]) continue;
+        V4_001A7FE0 t = state->fc0[i] + state->fc4[i] * state->fbc[i];
+        func_0011F540(&b, t, (float *)(body->f22c + 0xf0));
+        func_0011F540(&a, state->fc0[i], (float *)(body->f22c + 0xf0));
+        model->func_001A95B0(a, b, mesh->f74[i], mesh->f78[i], flags, other, state->fac[i], frame);
+    }
+}
 
 struct Obj_001A7880;
 struct Dev_001A7880 {
@@ -223,31 +240,12 @@ void func_001A7FE0(State_001A7FE0 *state, Contact_001A7FE0 *contact)
     }
     if (!proceed) return;
     switch (state->f50) {
-    case 5: {
-        Shape_001A7FE0 *shape = (Shape_001A7FE0 *)state->f54;
-        V4_001A7FE0 b(0);
-        V4_001A7FE0 a = xform_001A7FE0(shape->f14, (float *)(body->f22c + 0xf0));
-        b.z = 0; b.y = 0; b.x = 0; b.w = 1;
-        for (int i=0; i<shape->f4; ++i) {
-            V4_001A7FE0 t = shape->f14 - shape->f24[i] * state->f100;
-            func_0011F540(&b, t, (float *)(body->f22c + 0xf0));
-            model->func_001A95B0(a,b,shape->f24[i],shape->f24[i+3],flags,other,state->f110,frame);
-        }
+    case 5:
+        AddShapeContacts_001A7FE0(model, body, (Shape_001A7FE0 *)state->f54, state, flags, other, frame);
         break;
-    }
-    case 3: {
-        Mesh_001A7FE0 *mesh = (Mesh_001A7FE0 *)state->f54;
-        int count = mesh->f7c;
-        V4_001A7FE0 a, b;
-        for (int i=0; i<count; ++i, count=mesh->f7c) {
-            if (!mesh->f88[i]) continue;
-            V4_001A7FE0 t = state->fc0[i] + state->fc4[i] * state->fbc[i];
-            func_0011F540(&b, t,(float *)(body->f22c+0xf0));
-            func_0011F540(&a, state->fc0[i],(float *)(body->f22c+0xf0));
-            model->func_001A95B0(a,b,mesh->f74[i],mesh->f78[i],flags,other,state->fac[i],frame);
-        }
+    case 3:
+        AddRayContacts_001A7FE0(model, body, (Mesh_001A7FE0 *)state->f54, state, flags, other, frame);
         break;
-    }
     case 2: {
         Mesh_001A7FE0 *mesh = (Mesh_001A7FE0 *)state->f54;
         for(int i=0;i<mesh->f80;++i)

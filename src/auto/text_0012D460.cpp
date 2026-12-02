@@ -13,11 +13,6 @@ struct V4_0012D620 {
     V4_0012D620() { x = y = z = 0.0f; w = 1.0f; }
 };
 
-// ctor-less twin: same layout, no default-init stores
-struct V4P_0012D620 {
-    float x, y, z, w;
-};
-
 static __forceinline V4_0012D620 operator*(const V4_0012D620 &a, float s)
 {
     V4_0012D620 r;
@@ -42,9 +37,31 @@ static __forceinline V4_0012D620 operator-(const V4_0012D620 &a, const V4_0012D6
     r.z = a.z - b.z;
     return r;
 }
+static __forceinline V4_0012D620 HorizontalDelta_0012D620(const V4_0012D620 &a, const V4_0012D620 &b)
+{
+    V4_0012D620 r;
+    r.x = a.x - b.x;
+    r.y = 0.0f;
+    r.z = a.z - b.z;
+    return r;
+}
+static __forceinline void HorizontalDelta_0012D620(V4_0012D620 &r, const V4_0012D620 &a, const V4_0012D620 &b)
+{
+    r.x = a.x - b.x;
+    r.y = 0.0f;
+    r.z = a.z - b.z;
+    r.w = 1.0f;
+}
 static __forceinline float Dot_0012D620(const V4_0012D620 &a, const V4_0012D620 &b)
 {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
+    double y = a.y;
+    y *= b.y;
+    float x = a.x;
+    x *= b.x;
+    float xy = y + x;
+    float z = a.z;
+    z *= b.z;
+    return xy + z;
 }
 
 extern V4_0012D620 D_002A3FD8;
@@ -111,6 +128,15 @@ struct Attach_0012D620 {
 void __stdcall func_00011FF0(void *arr, int size, int count, void *ctor);
 void func_00011060();
 void func_00030A30(V4_0012D620 *out, V4_0012D620 v, void *m);
+static __forceinline V4_0012D620 Transform_0012D620(V4_0012D620 v, void *m, bool clearX)
+{
+    float data[4];
+    V4_0012D620 &out = *(V4_0012D620 *)data;
+    out.z = 0.0f;
+    if (clearX) out.x = 0.0f;
+    func_00030A30(&out, v, m);
+    return out;
+}
 void func_0001C680(V4_0012D620 *out, V4_0012D620 v, void *m);
 float func_0014FBA0(float a, float b);
 void func_000265C0(float *m, V4_0012D620 *a, V4_0012D620 *b, V4_0012D620 *c, int d, int e);
@@ -181,11 +207,11 @@ struct C_0012D620 {
 
 S_0012D460 *S_0012D460::func_0012D460()
 {
-    f10 = 0;
-    fC = 0;
-    f8 = 0;
-    f14 = 1.0f;
-    return this;
+ f10 = 0;
+ fC = 0;
+ f8 = 0;
+ f14 = 1.0f;
+ return this;
 }
 
 #pragma optimize("y", on)
@@ -193,7 +219,6 @@ int C_0012D620::func_0012D620(float dt)
 {
     int ret = func_00171230(dt);
     V4_0012D620 a;
-    float vv[8];
     V4_0012D620 b;
     float t;
 
@@ -205,6 +230,7 @@ int C_0012D620::func_0012D620(float dt)
             an->fC = (float)fmod((double)(dt + an->fC), (double)(an->arr[an->count - 1].time * f4c4));
         }
         if (f4a4 == 0) {
+            float vv[8];
             V4_0012D620 *p = (V4_0012D620 *)vv;
             unsigned int i;
 
@@ -230,15 +256,12 @@ int C_0012D620::func_0012D620(float dt)
             t = f414->fC;
         }
         f438 = v52(t);
+        {
         V4_0012D620 d;
-        d.x = f438.x - f428.x;
-        d.y = 0.0f;
-        d.z = f438.z - f428.z;
+        HorizontalDelta_0012D620(d, f438, f428);
         f428 = f438;
         if (f4b4 > 0) {
-            V4_0012D620 &o1 = a;
-            func_00030A30(&o1, d, (char *)f400 + 0xf0);
-            f4dc += o1.z * f4d4 * dt;
+            f4dc += Transform_0012D620(d, (char *)f400 + 0xf0, false).z * f4d4 * dt;
             f4dc = (float)fmod((double)f4dc, D_002843A0);
         }
         V4_0012D620 buf = d;
@@ -248,17 +271,16 @@ int C_0012D620::func_0012D620(float dt)
         } else {
             f458 = f458 * f4f0 + buf * (D_00275460 - f4f0);
         }
+        }
         if (f4a0 != 0 && f4b4 > 0) {
             float t2 = v51(t, -f4e4);
-            const V4_0012D620 &rr = v52(t2);
-            V4_0012D620 d2;
-            d2.x = rr.x - f438.x;
-            d2.y = rr.y - f438.y;
-            d2.z = rr.z - f438.z;
-            V4_0012D620 &o2 = a;
+            V4_0012D620 d2 = v52(t2) - f438;
+            float o2data[4];
+            V4_0012D620 &o2 = *(V4_0012D620 *)o2data;
+            o2.x = o2.z = 0.0f;
             func_00030A30(&o2, d2, (char *)f400 + 0xf0);
             f4e0 = func_0014FBA0(o2.x, o2.z);
-            f4e0 = AsmMinF(AsmMaxF(f4e0, -0.52359877f), 0.52359877f);
+            f4e0 = AsmMinF(AsmMaxF(f4e0, -0.52359873f), 0.52359873f);
         }
         V4_0012D620 o;
         f400->func_00199A70(0, &o);
@@ -275,7 +297,7 @@ int C_0012D620::func_0012D620(float dt)
                 func_000265C0(m, &o, &D_002A4008, &D_002A3FF8, 1, 1);
                 f408->v31(m);
                 f408->func_00133F10(0);
-                if (((unsigned char *)f408)[0xa7] & 0x20) {
+                if (((unsigned char *)&f408->fA4)[3] & 0x20) {
                     CamData_0012D620 *cd = f408->f54;
                     float s = (D_00275460 - cd->f94) * f4d8;
                     s = s + s - f4d8;
@@ -313,8 +335,8 @@ int C_0012D620::func_0012D620(float dt)
         }
         V4_0012D620 g;
         g.x = f448.x + f438.x;
-        g.y = e.y;
         g.z = f448.z + f438.z;
+        g.y = e.y;
         V4_0012D620 h;
         if (f190.x == D_002A3FD8.x && f190.y == D_002A3FD8.y && f190.z == D_002A3FD8.z) {
             f400->func_00199790(0, &g);

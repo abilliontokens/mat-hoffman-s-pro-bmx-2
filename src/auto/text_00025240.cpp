@@ -7,9 +7,11 @@ struct S_25240_V3 { float x, y, z; };
 struct S_25240_V4 {
     float x, y, z, w;
     S_25240_V4() {}
+    S_25240_V4(const S_25240_V4 &v) { *(int *)&x = *(const int *)&v.x; *(int *)&y = *(const int *)&v.y; *(int *)&z = *(const int *)&v.z; *(int *)&w = *(const int *)&v.w; }
     S_25240_V4(const S_25240_Pt *p) { x = p->x; y = p->y; z = p->z; w = 1.0f; }
     S_25240_V4(float a, float b, float c) { x = a; y = b; z = c; w = 1.0f; }
-    S_25240_V4(const S_25240_Pt &p) { *(S_25240_V3 *)this = *(const S_25240_V3 *)&p; w = 1.0f; }
+    S_25240_V4 &operator=(const S_25240_Pt &p) { *(int *)&x = *(const int *)&p.x; *(int *)&y = *(const int *)&p.y; *(int *)&z = *(const int *)&p.z; w = 1.0f; return *this; }
+    S_25240_V4(const S_25240_Pt &p) { *this = p; }
 };
 static __forceinline void SetV4_25240(S_25240_V4 *d, const S_25240_Pt *p)
 {
@@ -119,7 +121,16 @@ struct C_000260F0 {
     float func_000260F0(void);
 };
 
-struct Vec4_257E0 { float x, y, z, w; };
+struct Vec4_257E0 { float x, y, z, w; Vec4_257E0() {} Vec4_257E0(float a, float b, float c) { x=a; y=b; z=c; w=1.0f; } };
+static __forceinline Vec4_257E0 Scale_25980(const Vec4_257E0 &n, float a)
+{
+    Vec4_257E0 v;
+    v.w = 1.0f;
+    v.x = n.x * a;
+    v.y = n.y * a;
+    v.z = n.z * a;
+    return v;
+}
 struct C_00199B00 { void func_00199B00(Vec4_257E0 *out, int a1); };
 struct C_257E0_1A4 { char pad0[4]; C_00199B00 *unk4; };
 struct C_257E0_28 { char pad0[0x1A4]; C_257E0_1A4 *unk1A4; };
@@ -361,6 +372,10 @@ struct C_00025980 {
     int func_00025980(float dt);
 };
 
+static __forceinline int Delay_25980(float seconds, int count)
+{
+    return (int)(seconds * 1000.0f / count);
+}
 extern double D_00276088;
 extern float D_002755E8, D_00276278, D_002755EC, D_00276524, D_00276098, D_002756C8, D_002756B8;
 extern float D_00275994, D_0027599C, D_002760D0, D_002760C0, D_002760B0, D_002B7E1C;
@@ -391,9 +406,13 @@ static __forceinline void Normalize_00025980(float *volatile outArg, const float
     _mm_storeu_ps(out, _mm_mul_ps(scale, v));
 }
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 int C_00025240::func_00025240(void)
 {
-    int n2, n1, lim, m, cnt, i, j;
+    int n2, n1, lim, m, i;
+    int cnt;
+    int j;
     int acc, k;
     S_25240_Pt *pt;
 
@@ -407,18 +426,16 @@ int C_00025240::func_00025240(void)
         n1 = (int)((float)f64[f6c[i].f0]->f4 / ((float)f6c[i].f4 * D_0027651C));
         n2 = (int)((float)f6c[i].f4 * D_0027651C + D_00275460);
         j = 0;
-        for (m = 0, acc = 0; m < n2; m++, acc += n1) {
+        acc = 0;
+        m = 0;
+        if (acc < n2) do {
             if (j >= f6c[i].f4)
                 break;
-            cnt = 0;
             k = 0;
+            cnt = k;
             lim = func_00011260(3, 4);
-            if (f30 > 0) {
-                do {
-                    if (cnt >= lim)
-                        break;
-                    if (j >= f6c[i].f4)
-                        break;
+            {
+                for (; k < f30 && cnt < lim && j < f6c[i].f4; k++) {
                     if (f60[k]->f7a == 1) {
                         f60[k]->f30 = f6c[i].f0;
                         f60[k]->f3c = f60[k]->f30;
@@ -426,24 +443,38 @@ int C_00025240::func_00025240(void)
                         f60[k]->f34 = acc;
                         f60[k]->f40 = f60[k]->f34;
                         f60[k]->f38 = f60[k]->f34 + 1;
-                        pt = &f60[k]->f2c->f18[f60[k]->f38];
-                        SetV4_25240(&f60[k]->f4c, pt);
+                        {
+                        S_25240_Item *item = f60[k];
+                        pt = &item->f2c->f18[item->f38];
+                        *(int *)&item->f4c.x = *(const int *)&pt->x;
+                        *(int *)&item->f4c.y = *(const int *)&pt->y;
+                        *(int *)&item->f4c.z = *(const int *)&pt->z;
+                        item->f4c.w = 1.0f;
+                        }
                         pt = &f60[k]->f2c->f18[f60[k]->f34];
                         f60[k]->f28->f1a4->f4->func_00199600(S_25240_V4(*pt));
-                        if (f60[k]->f28->f1a4->f10 == 0)
-                            func_00166C80(f60[k]->f28->f1ac->f8, 1);
+                        S_25240_Own &owner = *f60[k]->f28;
+                        S_25240_Hold *hold = owner.f1a4;
+                        if (hold->f10 == 0)
+                            func_00166C80(owner.f1ac->f8, 1);
                         else
-                            f60[k]->f28->f1a4->func_00164820((int)f60[k]->f28->f1ac->f8);
+                            hold->func_00164820((int)owner.f1ac->f8);
+                        f60[k]->f7a = 0;
+                        cnt++;
+                        j++;
                     }
-                    f60[k]->f7a = 0;
-                    cnt++;
-                    j++;
-                    k++;
-                } while (k < f30);
+                }
             }
-        }
+            m++;
+            acc += n1;
+        } while (m < n2);
     }
-    *(S_25240_V3 *)&f60[0]->f6c = *(S_25240_V3 *)D_002A0F74;
+    {
+        S_25240_V3 *dst = (S_25240_V3 *)&f60[0]->f6c;
+        *(int *)&dst->x = *(int *)D_002A0F74;
+        *(int *)&dst->y = *(int *)&D_002A0F78;
+        *(int *)&dst->z = *(int *)&D_002A0F7C;
+    }
     {
         int cx = 0;
         int cz = 1;
@@ -451,19 +482,22 @@ int C_00025240::func_00025240(void)
             int q = i % 8;
             int g = (q >= 2);
             int m2 = i % 2;
-            int a = g ? m2 : 0;
+            if (!g) m2 = 0;
             float v1 = (float)(g * cx);
-            if (a == 1)
+            if (m2 == 1)
                 v1 *= D_00275F58;
-            int b = (q < 2 || q >= 4);
+            int sign = 0;
+            if (q > 5 || q == 1) sign = 1;
+            int b = (q <= 1 || q >= 4);
             float v2 = (float)(b * cz);
-            if (q == 1)
+            if (sign == 1)
                 v2 *= D_00275F58;
             f60[i + 1]->f6c = v1;
             f60[i + 1]->f70 = v2;
             f60[i + 1]->f74 = 0;
             if (q == 0)
                 cx++;
+            _ReadWriteBarrier();
             if (q == 7)
                 cz++;
         }
@@ -474,7 +508,6 @@ int C_00025240::func_00025240(void)
     }
     return 1;
 }
-
 void C_000255D0::func_000255D0(Vec4_257E0 * volatile pos, float radius, float t, int chance)
 {
  int hits,id,i,n,k,idx[6];
@@ -575,49 +608,48 @@ void *AmbientDebris::func_00025920(unsigned int flags)
 }
 
 extern float D_002A0F80;
-extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
 int C_00025980::func_00025980(float dt)
 {
     Vec4_257E0 n;
-    Vec4_257E0 v;
-    Vec4_257E0 w;
-    Vec4_257E0 pos;
     int i;
     int j;
     int idx;
     int count;
-    float a;
     float b;
+    float a;
 
     if (D_002A8490->unk124 == 0) {
         if (f58 != 0 && f58 < D_002A8490->unk238) {
             func_000255D0(&f74, f24, 0.0f, 1);
             f58 = 0;
         }
-        f2c = (int)(f2c * D_002755E8);
+        f2c = (int)(f2c * 0.5f);
         if (f54 < D_002A8490->unk238) {
-            count = f34;
             idx = f48;
-            for (i = 0; i < count; i++) {
+            for (i = 0; i < f34; i++) {
                 if (f64[idx]->f2c == 0 && f64[idx]->f2e == 0) {
-                    S_00025980_Pt *pt = &f64[idx]->f18[f64[idx]->f4 - 1];
-                    pos.x = pt->x;
-                    pos.y = pt->y;
-                    pos.z = pt->z;
-                    pos.w = 1.0f;
-                    func_000255D0(&pos, 32.0f, 0.0f, 1);
-                    idx++;
+                    S_00025980_Track *track = f64[idx];
+                    S_00025980_Pt *pt = &track->f18[track->f4 - 1];
+                    Vec4_257E0 v;
+                    v.x = pt->x;
+                    v.y = pt->y;
+                    v.z = pt->z;
+                    v.w = 1.0f;
+                    func_000255D0(&v, 32.0f, 0.0f, 1);
+                    ++idx;
                     if (idx >= f34) {
                         idx -= f34;
                     }
                     f48 = idx;
-                    f54 = (int)(D_002A8490->unk2e0->f10 * D_00276278 / f34) + D_002A8490->unk238;
+                    int delay = (int)(D_002A8490->unk2e0->f10 * 1000.0f / f34);
+                    u32 time = D_002A8490->unk238;
+                    time += (short)delay;
+                    f54 = time;
                     break;
                 }
                 idx++;
-                if (idx >= count) {
-                    idx -= count;
+                if (idx >= f34) {
+                    idx -= f34;
                 }
             }
         }
@@ -625,6 +657,7 @@ int C_00025980::func_00025980(float dt)
             for (j = 0; j < f70[i]->f14; j++) {
                 if (f70[i]->f18[j]->f24 == 0) {
                     if (Rand01_00025980() < D_00276088) {
+                        Vec4_257E0 v, w;
                         float ang;
                         D_002B9120->unk4e0->f1a8[D_002A8490->unk2a4->f120]->f1e0->f22c->func_00199B00(&v, 0);
                         w = *(Vec4_257E0 *)D_002A0F74;
@@ -633,11 +666,12 @@ int C_00025980::func_00025980(float dt)
                         } else {
                             w.x = Rand01_00025980() * D_0027599C + D_00275994;
                         }
-                        ang = Rand01_00025980() * D_002756B8;
+                        ang = Rand01_00025980();
+                        ang *= 6.28318548f;
                         func_00158390(ang, D_002A0F94, w, &w);
                         v.x = v.x + w.x;
-                        v.y = w.y + v.y;
-                        v.z = w.z + v.z;
+                        v.y = v.y + w.y;
+                        v.z = v.z + w.z;
                         f70[i]->f18[j]->func_000223B0(v, 0.0f);
                     }
                 }
@@ -658,15 +692,12 @@ int C_00025980::func_00025980(float dt)
         n.z = b;
         n.w = 1.0f;
         AsmVec3Normalize(&n.x, &n.x);
-        v.x = n.x * a;
-        v.y = n.y * a;
-        v.z = n.z * a;
-        v.w = 1.0f;
-        f84 = v;
+        f84 = Vec4_257E0(n.x*a, n.y*a, n.z*a);
         func_00157A00(dt);
     }
     return 1;
 }
+
 C_00025E10* C_00025E10::func_00025E10(void) {
     extern int D_00276534;
     unk0 = (int)&D_00276534;

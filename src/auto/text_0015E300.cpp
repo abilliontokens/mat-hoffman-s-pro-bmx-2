@@ -119,6 +119,7 @@ struct LightEmitter {
     void func_0015E800(float v);
     void func_0015E920(float *p);
     void func_0015EB90(float dt);
+    unsigned int func_0015CF60();
     float func_0015E4B0(float a1, S_0015E4B0_V4 v, LightEmitter *e);
 };
 
@@ -160,6 +161,24 @@ struct LS_Vec4 {
     float x, y, z, w;
     void func_0015FF60(unsigned int *color);
 };
+struct LightWorkVec : LS_Vec4 {
+    __forceinline void Cross(const LightWorkVec &v, const S_0015E4B0_V4 &b) { AsmVec3Cross(&x, &v.x, &b.x); }
+    __forceinline void Normalize() { func_0015CD90(&x, &x); }
+    void Set(float a, float b, float c) { x=a; y=b; z=c; w=1.0f; }
+    LightWorkVec &operator=(const LS_Vec4 &v) {
+        ((unsigned int*)this)[0] = ((const unsigned int*)&v)[0];
+        ((unsigned int*)this)[1] = ((const unsigned int*)&v)[1];
+        ((unsigned int*)this)[2] = ((const unsigned int*)&v)[2];
+        ((unsigned int*)this)[3] = ((const unsigned int*)&v)[3];
+        return *this;
+    }
+};
+static __forceinline LS_Vec4 SubLightVec(const LS_Vec4 &a, const LS_Vec4 &b)
+{
+    LS_Vec4 r;
+    r.w = 1.0f; r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z;
+    return r;
+}
 extern float D_0027A060, D_00284758, D_00287928, D_00287924, D_00287920;
 
 struct LS_Sub193950 {
@@ -281,8 +300,10 @@ void LightEmitter::func_0015E420(float *dir, float *mat, int unk)
 
 float LightEmitter::func_0015E4B0(float a1, S_0015E4B0_V4 v, LightEmitter *e)
 {
- S_0015E4B0_V4 n = { -e->f6C, -e->f70, -e->f74, 0.0f };
- func_0015CD90(&v.x,&v.x);
+ S_0015E4B0_V4 n;
+ n.x=-e->f6C; n.y=-e->f70; n.z=-e->f74;
+ float *p=&v.x; float *q=&v.x;
+ func_0015CD90(p,q);
  float dot=v.x*n.x;
  dot+=v.y*n.y;
  dot+=v.z*n.z;
@@ -290,9 +311,9 @@ float LightEmitter::func_0015E4B0(float a1, S_0015E4B0_V4 v, LightEmitter *e)
  if(dot<t1) return D_002A80A4*a1;
  float t2=func_0014F510(e->f8C * 0.5f);
  if(dot>t2) return D_00275460*a1;
- float ratio=(t2-dot)/(t2-t1);
- float result=ratio;
- result*=D_002A80A4;
+ double ratio=(t2-dot)/(t2-t1);
+ float result=D_002A80A4;
+ result*=ratio;
  result+=D_00275460-ratio;
  return result*a1;
 }
@@ -454,67 +475,60 @@ C_0015E990 *C_0015E990::func_0015E990(int a1, float x, float y, float z, float w
 
 void LightEmitter::func_0015EB90(float dt)
 {
-    if (fCC == 0)
-        return;
-    if (*(int *)fCC == -1)
-        return;
-    ((S_0015EB90_Blink *)fCC)->f0c += dt;
-    while (((S_0015EB90_Blink *)fCC)->f0c > ((S_0015EB90_Blink *)fCC)->f08)
-        ((S_0015EB90_Blink *)fCC)->f0c -= ((S_0015EB90_Blink *)fCC)->f08;
-
-    unsigned int a = (unsigned int)func_0015CF60();
-    int idx = (int)(((S_0015EB90_Blink *)fCC)->f0c / ((S_0015EB90_Blink *)fCC)->f08 * D_002756C0);
-    unsigned int b = ((((S_0015EB90_Blink *)fCC)->f00 >> idx) & 1) ? ((S_0015EB90_Blink *)fCC)->f04 : 0;
-    float t = ((S_0015EB90_Blink *)fCC)->f10;
-    float it = D_00275460 - t;
-    LS_Vec4 col;
-    col.x = (float)((a >> 16) & 0xff) * t + (float)((b >> 16) & 0xff) * it;
-    col.y = (float)((a >> 8) & 0xff) * t + (float)((b >> 8) & 0xff) * it;
-    col.z = (float)(a & 0xff) * t + (float)(b & 0xff) * it;
-    col.w = (float)(a >> 24) * t + (float)(b >> 24) * it;
-    ((LightSource *)this)->func_0015E650(col);
-
-    if (D_002E2940 != 0) {
-        float dx = D_002EFDB8->f4->f170 - f94;
-        float dy = D_002EFDB8->f4->f174 - f98;
-        float dz = D_002EFDB8->f4->f178 - f9c;
-        float dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        if (f28 == 3) {
-            float v = func_0014F600(f90 * D_002755E8);
-            LS_Vec4 dir;
-            dir.x = f6C;
-            dir.y = f70;
-            dir.z = f74;
-            dir.w = D_00275460;
-            func_0015CD90(&dir.y, &dir.x);
-            LS_Vec4 m;
-            m.x = dir.x * f78;
-            m.y = dir.y * f78;
-            m.z = dir.z * f78;
-            m.w = D_00275460;
-            LS_Vec4 pos;
-            pos.x = m.x + f94;
-            pos.y = m.y + f98;
-            pos.z = m.z + f9c;
-            pos.w = v * f78;
-            LS_Vec4 q;
-            AsmVec3Cross(&q.x, &m.x, &D_002A802C.x);
-            q.w = 0.0f;
-            if (func_000262C0(&q, D_002A801C)) {
-                AsmVec3Cross(&q.x, &m.x, &D_002A803C.x);
-                func_0015CD90(&q.x, &q.x);
-                LS_Vec4 d;
-                d.x = pos.x - q.x;
-                d.y = pos.y - q.y;
-                d.z = pos.z - q.z;
-                AsmVec3Cross(&q.x, &m.x, &D_002A804C.x);
-                if (func_000262C0(&q, D_002A801C)) {
-                    AsmVec3Cross(&q.x, &m.x, &D_002A803C.x);
-                    func_0015CD90(&q.y, &q.x);
-                }
-            }
+    struct { LightWorkVec q, dir, col, d, pos; } work;
+    LS_Vec4 &col = work.col;
+    if (fCC && *(int *)fCC != -1) {
+        ((S_0015EB90_Blink *)fCC)->f0c += dt;
+        float *time;
+        while (*(time = &((S_0015EB90_Blink *)fCC)->f0c) > ((S_0015EB90_Blink *)fCC)->f08)
+            *time -= ((S_0015EB90_Blink *)fCC)->f08;
+        unsigned int a = func_0015CF60();
+        S_0015EB90_Blink *blink = (S_0015EB90_Blink *)fCC;
+        int idx = (int)(*time / blink->f08 * 32.0f);
+        unsigned int b = ((blink->f00 >> idx) & 1) ? blink->f04 : 0;
+        float it = 1.0f - blink->f10;
+        float x0 = (float)((a >> 16) & 255) * blink->f10;
+        col.x = x0 + (float)((b >> 16) & 255) * it;
+        float y0 = (float)((a >> 8) & 255) * blink->f10;
+        col.y = y0 + (float)((b >> 8) & 255) * it;
+        float z0 = (float)(a & 255) * blink->f10;
+        col.z = z0 + (float)(b & 255) * it;
+        float w0 = (float)(a >> 24) * blink->f10;
+        col.w = w0 + (float)(b >> 24) * it;
+        ((LightSource *)this)->func_0015E650(col);
+    }
+    if (D_002E2940) {
+        float *p = &D_002EFDB8->f4->f170;
+        float dx = p[0] - f94;
+        float dy = p[1] - f98;
+        float dz = p[2] - f9c;
+        float dist = AsmSqrtF(dz*dz + dy*dy + dx*dx);
+        if (f28 != 1 && f28 == 3) {
+            float radius = func_0014F600(f90 * 0.5f) * f78;
+            LS_Vec4 &dir = work.dir;
+            work.dir.Set(f6C, f70, f74);
+            func_0015CD90(&dir.x, &dir.x);
+            double scale = f78;
+            dir.x *= scale; dir.y *= scale; dir.z *= scale;
+            LS_Vec4 &pos = work.pos;
+            pos.x = dir.x + f94; pos.y = dir.y + f98; pos.z = dir.z + f9c;
+            LS_Vec4 &q = work.q;
+            q.z = 0; q.y = 0; q.x = 0; q.w = 1.0f;
+            work.q.Cross(work.dir, D_002A802C);
+            if (func_000262C0(&q, D_002A801C))
+                work.q.Cross(work.dir, D_002A803C);
+            func_0015CD90(&q.x, &q.x);
+            q.x *= radius; q.y *= radius; q.z *= radius;
+            work.d.w = 1.0f;
+            work.d.x = pos.x-q.x; work.d.y=pos.y-q.y; work.d.z=pos.z-q.z;
+            work.col = (const LS_Vec4 &)work.d;
+            work.q.Cross(work.dir, D_002A804C);
+            if (func_000262C0(&q, D_002A801C))
+                work.q.Cross(work.dir, D_002A803C);
+            func_0015CD90(&q.x, &q.x);
         }
     }
+    ((LightSource *)this)->func_00157A00(dt);
 }
 
 void LightManager::func_0015F080()

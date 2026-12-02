@@ -390,33 +390,54 @@ void C_0008CC50::func_0008CC50()
     unk2c->Set3C(0x40a00000);
 }
 
+extern "C" void * __cdecl memset(void *, int, unsigned int);
+#pragma intrinsic(memset)
 void S_0008D290::func_0008D290()
 {
-    char a[15] = {0};
-    char out[15] = {0};
-
+    char a[15];
+    char out[15];
+    memset(a,0,15); memset(out,0,15);
+    int i, j, k, r;
     u48->func_001D5AD0();
     u4c->func_001D5AD0();
     u70 = u64->u584;
     func_001ADCC0(a, 15, D_00277038, u70);
-    S_0008D290_Fmt(a, out);
+    r = strlen(a) % 3;
+    k = 0;
+    for (i = 0; i < (int)strlen(a); i++) {
+        if (i > r - 1 && i != 0 && ((i-r) == 0 || (i-r) % 3 == 0)) { out[k++] = ','; out[k++] = a[i]; }
+        else out[k++] = a[i];
+        
+    }
     u28->func_0005E840(out);
     u28->func_001D6600();
     u74 = u64->u574 + u64->u578 * 10;
     func_001ADCC0(a, 15, D_00277038, u74);
-    S_0008D290_FmtIdx(a, out);
+    r = strlen(a) % 3;
+    k = 0;
+    for (i = 0; i < (int)strlen(a); i++) {
+        if (i > r - 1 && i != 0 && ((i-r) == 0 || (i-r) % 3 == 0)) { out[k++] = ','; out[k++] = a[i]; }
+        else out[k++] = a[i];
+        
+    }
+    out[k] = 0;
     u2c->func_0005E840(out);
     u2c->func_001D6600();
     if (u68) {
-        for (int i = 0; i < 15; i++) out[i] = 0;
+        memset(out, 0, sizeof(out));
         u78 = u68->u4d4;
         func_001ADCC0(a, 15, D_00277038, u78);
-        S_0008D290_Fmt(a, out);
+        r = strlen(a) % 3;
+        k = 0;
+        for (i = 0; i < (int)strlen(a); i++) {
+            if (i > r - 1 && i != 0 && ((i-r) == 0 || (i-r) % 3 == 0)) { out[k++] = ','; out[k++] = a[i]; }
+            else out[k++] = a[i];
+            
+        }
         u34->func_0005E840(out);
         u34->func_001D6600();
     }
 }
-
 void C_0008D550::func_0008D550(void)
 {
     unk70 = 1000;
@@ -435,28 +456,19 @@ void C_0008D590::func_0008D590()
     S_0008D590_Obj *a;
     S_0008D590_Obj *b;
     S_0008D590_Vals *v;
-
     pa = D_002A8490->f2ec->func_0018C160(D_00278690);
     a = pa ? *pa : 0;
     pb = D_002A8490->f2ec->func_0018C160(D_0027958C);
     b = pb ? *pb : 0;
     if (a != 0) {
         v = a->func_0018C070();
-        if (D_00275AEC > v->f10) {
-            v->f10 = 10.0f;
-        }
-        if (D_00275AEC < v->f14 || v->f14 > v->f10) {
-            v->f14 = 10.0f;
-        }
+        if (D_00275AEC > v->f10) v->f10 = 10.0f;
+        if (D_00275AEC < v->f14 || v->f14 > v->f10) v->f14 = 10.0f;
     }
     if (b != 0) {
         v = b->func_0018C070();
-        if (D_00275AEC > v->f10) {
-            v->f10 = 10.0f;
-        }
-        if (D_00275AEC < v->f14 || v->f14 > v->f10) {
-            v->f14 = 10.0f;
-        }
+        if (D_00275AEC > v->f10) v->f10 = 10.0f;
+        if (D_00275AEC < v->f14 || v->f14 > v->f10) v->f14 = 10.0f;
     }
     func_001578D0();
 }

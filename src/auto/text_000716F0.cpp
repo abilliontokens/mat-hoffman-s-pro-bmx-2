@@ -271,6 +271,13 @@ struct C_00072590 {
 };
 
 
+static __forceinline void UV_71880(Sprite_724E0 *);
+static __forceinline void Width_71880(Sprite_724E0 *,int);
+static __forceinline void Height_71880(Sprite_724E0 *,int);
+static __forceinline void Position_71880(Resource_716F0 *,int,int);
+static __forceinline void Color_71880(Resource_716F0 *,unsigned int);
+static __forceinline void Font_71880(Resource_716F0 *,int);
+
 void C_000724E0::func_000716F0()
 {
     int i;
@@ -318,186 +325,101 @@ void C_000717E0::func_000717E0(void)
 
 C_000724E0 *C_000724E0::func_00071880(int a0)
 {
-    ObjB_71880 **slot;
-    int edi;
     int ids[2];
+    int font, titleFont;
     int *r;
-    int saved;
-    int ebxval;
-    void *mem;
-    int i;
-
-    ids[0] = (int)&D_00278678;
-    ids[1] = (int)&D_00278690;
-    D_002A8490->p2EC->func_0018C780(2, ids, 0);
-    r = D_002A8490->p2EC->func_0018C160((int)&D_00278690);
-    saved = r ? *r : 0;
-    r = D_002A8490->p2EC->func_0018C160((int)&D_00278678);
-    ebxval = r ? *r : 0;
-    fA4 = a0;
-    edi = 0x75;
-    slot = arrCC;
-    do {
-        mem = func_001E8A44(0x184);
-        *slot = mem ? ((ObjB_71880 *)mem)->func_001B12C0(1) : 0;
-        (*slot)->func_001B13A0((int)&D_00278690, (int)&D_00278690, 0, 0x28);
-        ((int *)slot)[4] = edi;
-        (*slot)->func_001B19C0(0x140, edi, 0);
-        (*slot)->func_001B2270(0xffcccccc);
-        (*slot)->func_001B19A0(D_0028F5E0);
-        func_001577A0(*slot, -1);
-        edi += 0x28;
-        slot++;
-    } while (edi < 0x115);
-
-    mem = func_001E8A44(0x60);
-    unk70 = (Resource_716F0 *)(mem ? ((ObjD5_71880 *)mem)->func_001D5E90() : 0);
-    ((ObjD5_71880 *)unk70)->func_001D5FA0(ebxval, (int)&D_00278678, 0x32, (int)D_002A8490->p2E8->p4->fEA0);
-    if (((ObjD5_71880 *)unk70)->f4 != 0x43a00000 || ((ObjD5_71880 *)unk70)->f8 != 0x42280000) {
-        ((ObjD5_71880 *)unk70)->f4 = 0x43a00000;
-        ((ObjD5_71880 *)unk70)->f8 = 0x42280000;
-        ((ObjD5_71880 *)unk70)->b4E |= 6;
+    ObjB_71880 *b;
+    ObjD5_71880 *label;
+    ObjD57_71880 *o;
+    ids[0]=(int)&D_00278678;
+    ids[1]=(int)&D_00278690;
+    D_002A8490->p2EC->func_0018C780(2,ids,0);
+    r=D_002A8490->p2EC->func_0018C160((int)&D_00278690);
+    font=r?*r:0;
+    r=D_002A8490->p2EC->func_0018C160((int)&D_00278678);
+    titleFont=r?*r:0;
+    fA4=a0;
+    for(int i=0;i<4;i++){
+        b=(ObjB_71880 *)func_001E8A44(0x184);
+        arrCC[i]=b?b->func_001B12C0(1):0;
+        arrCC[i]->func_001B13A0((int)&D_00278690,(int)&D_00278690,0,40);
+        arrDC[i]=117+i*40;
+        arrCC[i]->func_001B19C0(320,arrDC[i],0);
+        arrCC[i]->func_001B2270(0xffcccccc);
+        arrCC[i]->func_001B19A0(D_0028F5E0);
+        func_001577A0(arrCC[i],-1);
     }
-    if (((ObjD5_71880 *)unk70)->f48 != 0xaaaaaaaa) {
-        ((ObjD5_71880 *)unk70)->b4E |= 8;
-        ((ObjD5_71880 *)unk70)->f48 = (((ObjD5_71880 *)unk70)->f48 & 0xffaaaaaa) | 0x00aaaaaa;
-    }
-    if (((ObjD5_71880 *)unk70)->f44 != D_0028F5E0) {
-        ((ObjD5_71880 *)unk70)->f44 = D_0028F5E0;
-        ((ObjD5_71880 *)unk70)->b4E |= 6;
-    }
-
-    mem = func_001E8A44(0x60);
-    unk74 = (Resource_716F0 *)(mem ? ((ObjD5_71880 *)mem)->func_001D5E90() : 0);
-    ((ObjD5_71880 *)unk74)->func_001D5FA0(saved, (int)&D_00278690, 4, 0);
-    if (((ObjD5_71880 *)unk74)->f48 != -0x333334) {
-        ((ObjD5_71880 *)unk74)->b4E |= 8;
-        ((ObjD5_71880 *)unk74)->f48 = (((ObjD5_71880 *)unk74)->f48 & -0x333334) | 0x00cccccc;
-    }
+    label=(ObjD5_71880 *)func_001E8A44(0x60);
+    unk70=(Resource_716F0 *)(label?label->func_001D5E90():0);
+    ((ObjD5_71880 *)unk70)->func_001D5FA0(titleFont,(int)&D_00278678,50,(int)D_002A8490->p2E8->p4->fEA0);
+    Position_71880(unk70,0x43a00000,0x42280000);
+    Color_71880(unk70,0xaaaaaaaa);
+    Font_71880(unk70,D_0028F5E0);
+    label=(ObjD5_71880 *)func_001E8A44(0x60);
+    unk74=(Resource_716F0 *)(label?label->func_001D5E90():0);
+    ((ObjD5_71880 *)unk74)->func_001D5FA0(font,(int)&D_00278690,4,0);
+    Color_71880(unk74,0xffcccccc);
     ((ObjD5_71880 *)unk74)->func_0005E840(D_002A8490->p2E8->p4->f838);
-    if (((ObjD5_71880 *)unk74)->f4 != 0x43d08000 || ((ObjD5_71880 *)unk74)->f8 != 0x43c48000) {
-        ((ObjD5_71880 *)unk74)->f8 = 0x43c48000;
-        ((ObjD5_71880 *)unk74)->f4 = 0x43d08000;
-        ((ObjD5_71880 *)unk74)->b4E |= 6;
+    Position_71880(unk74,0x43d08000,0x43c48000);
+    D_002A60B0=D_00278664;
+    D_002A60B4=D_00278668;
+    D_002A60B8=D_0027866C;
+    D_002A60BC=D_00278670;
+    D_002A60C0=D_00278674;
+    o=(ObjD57_71880 *)func_001E8A44(0x64);
+    unk134=(Sprite_724E0 *)(o?o->func_001D5760():0);
+    ((ObjD57_71880 *)unk134)->func_001D5810((int)D_00278658,0,0,0);
+    UV_71880(unk134);
+    Height_71880(unk134,0x42480000);
+    Width_71880(unk134,0x44200000);
+    o=(ObjD57_71880 *)func_001E8A44(0x64);
+    unk138=(Sprite_724E0 *)(o?o->func_001D5760():0);
+    ((ObjD57_71880 *)unk138)->func_001D5810((int)D_00278658,0,398.0f,0);
+    Width_71880(unk138,0x44200000);
+    Height_71880(unk138,0x42480000);
+    UV_71880(unk138);
+    for(int j=0;j<5;j++){
+        float x;
+        ObjD57_71880 *n;
+        o=(ObjD57_71880 *)func_001E8A44(0x64);
+        n=o?o->func_001D5760():0;
+        x=j*D_00278650;
+        arr10C[j]=(Sprite_724E0 *)n;
+        n->func_001D5810((int)D_00278658,x,50.0f,0);
+        o=(ObjD57_71880 *)func_001E8A44(0x64);
+        arr120[j]=(Sprite_724E0 *)(o?o->func_001D5760():0);
+        ((ObjD57_71880 *)arr120[j])->func_001D5810((int)D_00278658,x,366.0f,0);
+        o=(ObjD57_71880 *)arr120[j];
+        o->f3c=0; o->f40=1; o->f44=0.99f; o->f48=0; o->b58|=4;
     }
-
-    D_002A60B0 = D_00278664;
-    D_002A60B4 = D_00278668;
-    D_002A60B8 = D_0027866C;
-    D_002A60BC = D_00278670;
-    D_002A60C0 = D_00278674;
-
-    mem = func_001E8A44(0x64);
-    unk134 = (Sprite_724E0 *)(mem ? ((ObjD57_71880 *)mem)->func_001D5760() : 0);
-    ((ObjD57_71880 *)unk134)->func_001D5810((int)&D_00278658, 0.0f, 0.0f, 0);
-    ((ObjD57_71880 *)unk134)->f3c = ((ObjD57_71880 *)unk134)->f4c * D_00278654;
-    ((ObjD57_71880 *)unk134)->b58 |= 4;
-    ((ObjD57_71880 *)unk134)->f40 = ((ObjD57_71880 *)unk134)->f4c * D_00275544;
-    ((ObjD57_71880 *)unk134)->f44 = ((ObjD57_71880 *)unk134)->f50 * D_0027653C;
-    ((ObjD57_71880 *)unk134)->f48 = ((ObjD57_71880 *)unk134)->f50 * D_00275544;
-    if (((ObjD57_71880 *)unk134)->f2c != 0x42480000) {
-        ((ObjD57_71880 *)unk134)->f2c = 0x42480000;
-        ((ObjD57_71880 *)unk134)->b58 |= 1;
+    for(int k=0;k<8;k++){
+        o=(ObjD57_71880 *)func_001E8A44(0x64);
+        arrEC[k]=(Sprite_724E0 *)(o?o->func_001D5760():0);
+        if(k%2==0)
+            ((ObjD57_71880 *)arrEC[k])->func_001D5810((int)D_002786B0,100.0f,k*D_002755E8*D_002757F0+D_002786B8,0);
+        else {
+            ((ObjD57_71880 *)arrEC[k])->func_001D5810((int)D_002786B0,321.0f,(k-1)*D_002755E8*D_002757F0+D_002786B8,0);
+            o=(ObjD57_71880 *)arrEC[k];o->f3c=1; o->f40=0; o->f44=0; o->f48=1; o->b58|=4;
+        }
+        Width_71880(arrEC[k],0x435d0000);
     }
-    if (((ObjD57_71880 *)unk134)->f28 != 0x44200000) {
-        ((ObjD57_71880 *)unk134)->f28 = 0x44200000;
-        ((ObjD57_71880 *)unk134)->b58 |= 1;
-    }
-
-    mem = func_001E8A44(0x64);
-    unk138 = (Sprite_724E0 *)(mem ? ((ObjD57_71880 *)mem)->func_001D5760() : 0);
-    ((ObjD57_71880 *)unk138)->func_001D5810((int)&D_00278658, 0.0f, 398.0f, 0);
-    if (((ObjD57_71880 *)unk138)->f28 != 0x44200000) {
-        ((ObjD57_71880 *)unk138)->f28 = 0x44200000;
-        ((ObjD57_71880 *)unk138)->b58 |= 1;
-    }
-    if (((ObjD57_71880 *)unk138)->f2c != 0x42480000) {
-        ((ObjD57_71880 *)unk138)->f2c = 0x42480000;
-        ((ObjD57_71880 *)unk138)->b58 |= 1;
-    }
-    ((ObjD57_71880 *)unk138)->f3c = ((ObjD57_71880 *)unk138)->f4c * D_00278654;
-    ((ObjD57_71880 *)unk138)->b58 |= 4;
-    ((ObjD57_71880 *)unk138)->f40 = ((ObjD57_71880 *)unk138)->f4c * D_00275544;
-    ((ObjD57_71880 *)unk138)->f44 = ((ObjD57_71880 *)unk138)->f50 * D_0027653C;
-    ((ObjD57_71880 *)unk138)->f48 = ((ObjD57_71880 *)unk138)->f50 * D_00275544;
-
-    i = 0;
-    {
-        Sprite_724E0 **sp = arr120;
-        do {
-            float fv;
-            mem = func_001E8A44(0x64);
-            sp[-5] = (Sprite_724E0 *)(mem ? ((ObjD57_71880 *)mem)->func_001D5760() : 0);
-            fv = (float)i * D_00278650;
-            ((ObjD57_71880 *)sp[-5])->func_001D5810((int)&D_00278658, fv, 50.0f, 0);
-            mem = func_001E8A44(0x64);
-            *sp = (Sprite_724E0 *)(mem ? ((ObjD57_71880 *)mem)->func_001D5760() : 0);
-            ((ObjD57_71880 *)*sp)->func_001D5810((int)&D_00278658, fv, 366.0f, 0);
-            ((ObjD57_71880 *)*sp)->f3c = 0.0f;
-            ((ObjD57_71880 *)*sp)->f48 = 0.0f;
-            ((ObjD57_71880 *)*sp)->b58 |= 4;
-            ((ObjD57_71880 *)*sp)->f40 = 1.0f;
-            ((ObjD57_71880 *)*sp)->f44 = 0.99f;
-            i++;
-            sp++;
-        } while (i < 5);
-    }
-
-    i = 0;
-    {
-        Sprite_724E0 **sp = arrEC;
-        do {
-            mem = func_001E8A44(0x64);
-            *sp = (Sprite_724E0 *)(mem ? ((ObjD57_71880 *)mem)->func_001D5760() : 0);
-            if (i % 2 == 0) {
-                float fv = (float)i * D_002755E8 * D_002757F0 + D_002786B8;
-                ((ObjD57_71880 *)*sp)->func_001D5810((int)&D_002786B0, 100.0f, fv, 0);
-            } else {
-                float fv = (float)(i - 1) * D_002755E8 * D_002757F0 + D_002786B8;
-                ((ObjD57_71880 *)*sp)->func_001D5810((int)&D_002786B0, 321.0f, fv, 0);
-                ((ObjD57_71880 *)*sp)->f3c = 1.0f;
-                ((ObjD57_71880 *)*sp)->f48 = 1.0f;
-                ((ObjD57_71880 *)*sp)->b58 |= 4;
-                ((ObjD57_71880 *)*sp)->f40 = 0.0f;
-                ((ObjD57_71880 *)*sp)->f44 = 0.0f;
-            }
-            if (((ObjD57_71880 *)*sp)->f28 != 0x435d0000) {
-                ((ObjD57_71880 *)*sp)->f28 = 0x435d0000;
-                ((ObjD57_71880 *)*sp)->b58 |= 1;
-            }
-            i++;
-            sp++;
-        } while (i < 8);
-    }
-
-    mem = func_001E8A44(0x64);
-    unk80 = (Sprite_724E0 *)(mem ? ((ObjD57_71880 *)mem)->func_001D5760() : 0);
-    ((ObjD57_71880 *)unk80)->func_001D5810((int)&D_00278600, 0.0f, 0.0f, 0);
-    ((ObjD57_71880 *)unk80)->f38 &= 0xff000000;
-    ((ObjD57_71880 *)unk80)->b58 |= 2;
-    ((ObjD57_71880 *)unk80)->b58 |= 2;
-    ((char *)&((ObjD57_71880 *)unk80)->f38)[3] = (char)0x80;
-    if (((ObjD57_71880 *)unk80)->f2c != 0x43e00000) {
-        ((ObjD57_71880 *)unk80)->f2c = 0x43e00000;
-        ((ObjD57_71880 *)unk80)->b58 |= 1;
-    }
-    if (((ObjD57_71880 *)unk80)->f28 != 0x44200000) {
-        ((ObjD57_71880 *)unk80)->f28 = 0x44200000;
-        ((ObjD57_71880 *)unk80)->b58 |= 1;
-    }
-
-    mem = func_001E8A44(0x64);
-    unk78 = (Sprite_724E0 *)(mem ? ((ObjD57_71880 *)mem)->func_001D5760() : 0);
-    ((ObjD57_71880 *)unk78)->func_001D5810((int)&D_00278638, 379.0f, 388.0f, 0);
-
-    mem = func_001E8A44(0x64);
-    unk7C = (Sprite_724E0 *)(mem ? ((ObjD57_71880 *)mem)->func_001D5760() : 0);
-    ((ObjD57_71880 *)unk7C)->func_001D5810((int)&D_00278608, 379.0f, 388.0f, 0);
-
-    func_001ADCC0((char *)&D_002A60B0, 0x104, D_00275678, (char *)&D_002A5870, (char *)&D_002A5FA8);
-    f88 = ((C_00094890 *)D_002A8490->f2E0->f2FC)->func_00094890();
-    f8C = ((C_00094870 *)D_002A8490->f2E0->f2FC)->func_00094870();
-    f94 = 1;
+    o=(ObjD57_71880 *)func_001E8A44(0x64);
+    unk80=(Sprite_724E0 *)(o?o->func_001D5760():0);
+    ((ObjD57_71880 *)unk80)->func_001D5810((int)D_00278600,0,0,0);
+    { Sprite_724E0 *p=unk80; p->f38 &= 0xff000000; p->b58 |= 2; }
+    { Sprite_724E0 *p=unk80; p->b58 |= 2; *((unsigned char *)&p->f38+3)=0x80; }
+    Height_71880(unk80,0x43e00000);
+    Width_71880(unk80,0x44200000);
+    o=(ObjD57_71880 *)func_001E8A44(0x64);
+    unk78=(Sprite_724E0 *)(o?o->func_001D5760():0);
+    ((ObjD57_71880 *)unk78)->func_001D5810((int)D_00278638,379.0f,388.0f,0);
+    o=(ObjD57_71880 *)func_001E8A44(0x64);
+    unk7C=(Sprite_724E0 *)(o?o->func_001D5760():0);
+    ((ObjD57_71880 *)unk7C)->func_001D5810((int)D_00278608,379.0f,388.0f,0);
+    func_001ADCC0((char *)&D_002A60B0,0x104,D_00275678,&D_002A5870,&D_002A5FA8);
+    f88=((C_00094890 *)D_002A8490->f2E0->f2FC)->func_00094890();
+    f8C=((C_00094870 *)D_002A8490->f2E0->f2FC)->func_00094870();
+    f94=1;
     return this;
 }
 
@@ -634,4 +556,29 @@ void C_00072590::func_00072590(int a0) {
     unkC4 = a0;
     unkC0 = 1;
     unkC8 = 1;
+}
+static __forceinline void UV_71880(Sprite_724E0 *s) {
+    ObjD57_71880 *p=(ObjD57_71880 *)s;
+    p->f3c=p->f4c*127.0f; p->b58|=4;
+    p->f40=p->f4c*0.0f; p->f44=p->f50*15.0f; p->f48=p->f50*0.0f;
+}
+static __forceinline void Width_71880(Sprite_724E0 *s,int v) {
+    ObjD57_71880 *p=(ObjD57_71880 *)s;
+    if(p->f28!=v){p->f28=v;p->b58|=1;}
+}
+static __forceinline void Height_71880(Sprite_724E0 *s,int v) {
+    ObjD57_71880 *p=(ObjD57_71880 *)s;
+    if(p->f2c!=v){p->f2c=v;p->b58|=1;}
+}
+static __forceinline void Position_71880(Resource_716F0 *s,int x,int y) {
+    ObjD5_71880 *p=(ObjD5_71880 *)s;
+    if(p->f4!=x||p->f8!=y){p->f4=x;p->f8=y;p->b4E|=6;}
+}
+static __forceinline void Color_71880(Resource_716F0 *s,unsigned int c) {
+    ObjD5_71880 *p=(ObjD5_71880 *)s;
+    if((unsigned int)p->f48!=c){p->b4E|=8; p->f48=(p->f48&(c|0xff000000))|(c&0xffffff);}
+}
+static __forceinline void Font_71880(Resource_716F0 *s,int f) {
+    ObjD5_71880 *p=(ObjD5_71880 *)s;
+    if(p->f44!=f){p->f44=f;p->b4E|=6;}
 }

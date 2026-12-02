@@ -1,5 +1,6 @@
 /* 6 functions from 0x0016B900 to 0x0016C870, found by Ghidra. */
 #include "common.h"
+#include "asm_helpers.h"
 
 extern int D_0028856C;
 extern int D_0028862C;
@@ -31,7 +32,6 @@ struct V4f {
 
 #include <xmmintrin.h>
 #include <math.h>
-#include "asm_helpers.h"
 
 extern float D_00278C48;
 extern u16 D_002EFE50;
@@ -256,9 +256,10 @@ C_0016BEC0 *C_0016BEC0::func_0016BEC0(void *a, char *name, void *b, u32 *c)
             return 0;
         }
         strcat(&f6C, name);
-        if (((C_0016A330 *)this)->func_0016A330(&f6C)) return this;
-        f1F4 = V4f(-1.0f, 0.0f, -1.0f, 1.0f);
-        f204 = V4f(1.0f, 0.0f, 1.0f, 1.0f);
+        if (!((C_0016A330 *)this)->func_0016A330(&f6C)) {
+            f1F4 = V4f(-1.0f, 0.0f, -1.0f, 1.0f);
+            f204 = V4f(1.0f, 0.0f, 1.0f, 1.0f);
+        } else return this;
     }
     f170 = 325.0f;
     f174 = 0.0f;
@@ -271,12 +272,12 @@ int C_0016C0D0::func_0016C0D0(float dt)
 {
     C_Particle *p;
     float r1, r2, r3;
-    float px, py, pz;
-    float sq, len, f, maxv, v;
+    V4f offset(0.0f, 0.0f, 0.0f, 1.0f);
+    float sq, len, f, fv, maxv, v;
     int i;
 
     if (((C_00169E10 *)this)->func_00169E10(dt)) return 1;
-    if (f194 > D_00278C48) {
+    if (f194 > 0.25f) {
         f34 = f24;
         return 1;
     }
@@ -284,52 +285,58 @@ int C_0016C0D0::func_0016C0D0(float dt)
         void *o = *(void **)((char *)f68 + 0x18C);
         if (o) {
             if (D_002EFE50 != *(u16 *)(*(char **)((char *)o + 4) + 0x90)) {
-                if (*(void **)((char *)f68 + 0x18C)) goto done;
+                if ((unsigned int)o > 0) goto done;
             }
         }
     }
     sq = f5C * f5C + f58 * f58 + f54 * f54;
     len = AsmSqrtF(sq);
     f = dt * f17C;
-    if (len < D_00275548 && f1F0) {
-        if (len < D_002755E8)
-            f = D_00275544;
+    if (len < 5.0f && f1F0) {
+        if (len < 0.5f)
+            f = 0.0f;
         else
-            f = (len * D_00275F64) * f;
+            f = f * (len * 0.2f);
     }
     maxv = AsmMaxF(*(float *)&f180, f);
     i = 0;
-    if (D_00275544 < maxv) {
+    if (0.0f < maxv) {
         do {
-            r1 = func_001E8833() * D_002754B0;
-            r2 = func_001E8833() * D_002754B0;
-            r3 = func_001E8833() * D_002754B0;
-            px = (f204.x - f1F4.x) * r1 + f1F4.x;
-            py = (f204.y - f1F4.y) * r2 + f1F4.y;
-            pz = (f204.z - f1F4.z) * r3 + f1F4.z;
-            if (f64->f11C == f64->f124) goto done;
+            r1 = func_001E8833() * 0.000030517578125f;
+            r2 = func_001E8833() * 0.000030517578125f;
+            r3 = func_001E8833() * 0.000030517578125f;
+            offset.x = (f204.x - f1F4.x) * r1 + f1F4.x;
+            offset.y = (f204.y - f1F4.y) * r2 + f1F4.y;
+            offset.z = (f204.z - f1F4.z) * r3 + f1F4.z;
+            if (f64->f11C == f64->f124) {
+                f184 = f178;
+                f194 = 0;
+                return 1;
+            }
             p = f64->f12C[f64->f11C];
             p->f2C = 0;
             p->f0 = f24;
             p->f28 = f188;
-            v = func_001E8833() * D_002754B0 * f174;
+            v = (float)(func_001E8833() * 0.000030517578125f) * f174;
             p->f40 = v;
-            if (v <= D_00275544) {
-                p->f44 &= ~8;
+            if (v == 0.0f) p->f44 &= ~8;
+            {
                 p->f38 = f178;
                 p->f48 = this;
                 p->f3C = f178;
             }
-            v = func_001E8833() * D_002754B0 * f170;
+            v = (float)(func_001E8833() * 0.000030517578125f) * f170;
             p->f30 = v;
-            p->f34 = D_00275460 / v;
-            p->f10 = V4f(px + f54, py + f58, pz + f5C, 1.0f);
+            p->f34 = 1.0f / v;
+            p->f10 = V4f(offset.x + f54, offset.y + f58, offset.z + f5C, 1.0f);
             p->f44 = f190;
-            if (r1 != D_002755E8 && f1C4) p->f44 |= 0x4000; else p->f44 &= ~0x4000;
-            if (r2 != D_002755E8 && f1C8) p->f44 |= 0x8000; else p->f44 &= ~0x8000;
+            int flip1 = r1 > 0.5f;
+            int flip2 = r2 > 0.5f;
+            if (flip1 && f1C4) p->f44 |= 0x4000; else p->f44 &= ~0x4000;
+            if (flip2 && f1C8) p->f44 |= 0x8000; else p->f44 &= ~0x8000;
             f64->f11C++;
             f188++;
-            if (f188 > f1AC) f188 = f1A8;
+            if ((int)f188 > (int)f1AC) f188 = f1A8;
             i++;
         } while (i < maxv);
     }

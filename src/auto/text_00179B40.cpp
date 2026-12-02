@@ -21,8 +21,12 @@ struct C_0017A700 {
     int fF4, fF8;
     void func_0017A700(DXRenderableObject *owner, int index);
 };
+struct V4_0017A8F0;
 struct C_0017B9E0 {
-    int unk0, unk4;
+    union { int unk0; float x; };
+    union { int unk4; float y; };
+    C_0017B9E0 &operator=(const V4_0017A8F0 &v);
+    C_0017B9E0 &operator=(const C_0017B9E0 &v) { unk0 = v.unk0; unk4 = v.unk4; return *this; }
     void func_001D3F50();
     C_0017B9E0 *func_0017B9E0(int a0, int a1);
 };
@@ -45,9 +49,16 @@ struct C_0017A850 {
 };
 
 struct V4_0017A8F0 { float x, y, z, w; };
+inline C_0017B9E0 &C_0017B9E0::operator=(const V4_0017A8F0 &v) { x = v.x; y = v.y; return *this; }
+struct V4_Init_00179B40 : V4_0017A8F0 {
+    V4_Init_00179B40() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+};
+struct C_0012AB70R {
+    void func_0012AB70(V4_0017A8F0 *, V4_0017A8F0 *, V4_0017A8F0 *, int *, float *);
+};
 struct C_0017A8F0 {
     char pad0[0xfc];
-    void *fFC;
+    C_0012AB70R *fFC;
     char pad100[0x18];
     int f118;
     int func_0017A8F0(V4_0017A8F0 *a0, V4_0017A8F0 *a1, int mode);
@@ -216,26 +227,24 @@ struct C_0017A860 {
 };
 
 
-int C_00179B40::func_00179B40(C_0017BB10 * volatile a0, char *a1)
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+int C_00179B40::func_00179B40(C_0017BB10 *volatile a0, char *a1)
 {
-    V4_0017A8F0 v[10];
+    V4_Init_00179B40 v[10];
     C_0017B9E0 t[4];
-    C_00179B40 *volatile selfp[2];
     C_00179B40 *p;
     V4_0017A8F0 *q;
     int i, n, all, any;
     float d;
-    int ad;
-    selfp[1] = this;
-    for (i = 0; i < 10; i++) { v[i].z = 0; v[i].y = 0; v[i].x = 0; v[i].w = 1.0f; }
-    p = selfp[1];
-    d = (p->f68 * p->f28 + p->f64 * p->f24 + p->f6c * p->f2c) - (p->f68 * *(float *)(a1 + 0x174) + p->f64 * *(float *)(a1 + 0x170) + p->f6c * *(float *)(a1 + 0x178));
-    ad = *(int *)&d & 0x7fffffff;
-    if (*(float *)&ad < *(float *)(a1 + 0x1fc)) {
+    p = this;
+    d = V3Dot_0017A010(*(V3_0017A010 *)&p->f64, *(V3_0017A010 *)&p->f24) - V3Dot_0017A010(*(V3_0017A010 *)&p->f64, *(V3_0017A010 *)(a1+0x170));
+
+    if (AsmAbsF(d) < *(float *)(a1 + 0x1fc)) {
         a0->func_0017BB10((C_0017B9E0 *)&D_002EFD38);
         return 1;
     }
-    p = selfp[1];
+    p = this;
     func_00161BE0(&v[0], &p->f24, a1 + 0xf0, 4, 16, 16);
     all = -1;
     q = v;
@@ -261,15 +270,15 @@ int C_00179B40::func_00179B40(C_0017BB10 * volatile a0, char *a1)
     }
     for (i = 0; i < 4; i++) t[i].func_001D3F50();
     if (n == 3) {
-        t[0].unk0 = *(int *)&v[0].x; t[0].unk4 = *(int *)&v[0].y;
-        t[1].unk0 = *(int *)&v[1].x; t[1].unk4 = *(int *)&v[1].y;
-        t[2].unk0 = *(int *)&v[2].x; t[2].unk4 = *(int *)&v[2].y;
+        t[0] = v[0];
+        t[1] = v[1];
+        t[2] = v[2];
         t[3] = t[2];
         a0->func_0017BB10(t);
         a0->func_0017BE40();
         return 1;
     }
-    float miny = v[0].y, minx = v[0].x, maxx = v[0].x, maxy = v[0].y;
+    float maxx = v[0].x, minx = v[0].x, miny = v[0].y, maxy = v[0].y;
     q = &v[1];
     for (i = 1; i < n; i++) {
         if (q->x < minx) minx = q->x;
@@ -285,7 +294,7 @@ int C_00179B40::func_00179B40(C_0017BB10 * volatile a0, char *a1)
     a0->func_0017BB10(t);
     return 1;
 }
-
+#pragma optimize("a", on)
 int C_0017A010::func_0017A010(V3_0017A010 *a, V3_0017A010 *b, C_0017A1D0_Vec4 *out)
 {
     V3_0017A010 va;
@@ -316,32 +325,28 @@ int C_0017A010::func_0017A010(V3_0017A010 *a, V3_0017A010 *b, C_0017A1D0_Vec4 *o
     }
     return 0;
 }
-
+#pragma optimize("a", off)
 int C_0017A1D0::func_0017A1D0(float *p, float r, float *out)
 {
     C_0017A1D0_Vec4 v;
-    volatile float d;
-    volatile float scratch[2];
+    float d;
     int i;
     v.x = p[0] - pts[0].x;
     v.y = p[1] - pts[0].y;
     v.z = p[2] - pts[0].z;
     d = C_0017A1D0_Dot(v, normals[0]);
     if (out) {
-        int bits;
-        scratch[0] = d;
-        bits = *(volatile int *)&scratch[0];
-        bits &= 0x7fffffff;
-        *(volatile int *)&scratch[1] = bits;
-        *out = *(volatile float *)&scratch[1];
+        *out = AsmAbsF(d);
     }
     if (d > r || -r > d) return 0;
     if (C_0017A1D0_Dot(v, normals[1]) > r) return 0;
     for (i = 1; i < 4; i++) {
-        v.x = p[0] - pts[i].x;
-        v.y = p[1] - pts[i].y;
-        v.z = p[2] - pts[i].z;
-        if (C_0017A1D0_Dot(v, normals[i + 1]) > r) return 0;
+        const C_0017A1D0_Vec4 &n = normals[i + 1];
+        const C_0017A1D0_Vec4 &pt = pts[i];
+        v.x = p[0] - pt.x;
+        v.y = p[1] - pt.y;
+        v.z = p[2] - pt.z;
+        if (C_0017A1D0_Dot(v, n) > r) return 0;
     }
     return 1;
 }
@@ -442,34 +447,25 @@ void C_0017A700::func_0017A700(DXRenderableObject *owner, int index)
     void *func_001E8AA5(int);
     void *func_001E83E8(void *, int);
     void *func_001E8A44(int);
-    DXShadowCaster **f0 = ((volatile C_0017A700 *)this)->fF0;
-    if (!f0) {
-        ((volatile C_0017A700 *)this)->fF0 = (DXShadowCaster **)func_001E8AA5(4);
-        ((volatile C_0017A700 *)this)->fF8 = 1;
-        volatile C_0017A700 *s = this;
-        s->fF0[s->fF4] = 0;
+    if (!fF0) {
+        fF0 = (DXShadowCaster **)func_001E8AA5(4);
+        fF8 = 1;
+        fF0[fF4] = 0;
     } else if (fF8 < fF4 + 1) {
-        ((volatile C_0017A700 *)this)->fF0 = (DXShadowCaster **)func_001E83E8(f0, fF4 * 4 + 4);
-        volatile C_0017A700 *s1 = this;
-        s1->fF8 = s1->fF4 + 1;
-        volatile C_0017A700 *s2 = this;
-        s2->fF0[s2->fF4] = 0;
+        fF0 = (DXShadowCaster **)func_001E83E8(fF0, fF4 * 4 + 4);
+        fF8 = fF4 + 1;
+        fF0[fF4] = 0;
     }
-    volatile C_0017A700 *s3 = this;
-    DXShadowCaster *e = s3->fF0[s3->fF4];
-    if (e) e->v2(owner);
+    if (fF0[fF4]) fF0[fF4]->v2(owner);
     else {
         DXShadowCaster *p = (DXShadowCaster *)func_001E8A44(16);
         if (p) p = p->func_00143820(owner);
         else p = 0;
-        volatile C_0017A700 *s4 = this;
-        s4->fF0[s4->fF4] = p;
+        fF0[fF4] = p;
     }
-    volatile C_0017A700 *s5 = this;
-    DXShadowCaster *c = s5->fF0[s5->fF4];
-    int max = c->f4->f1a4->count - 1;
-    c->f8 = AsmMinI(index, max);
-    this->fF4++;
+    DXShadowCaster *c = fF0[fF4];
+    c->f8 = AsmMinI(index, c->f4->f1a4->count - 1);
+    fF4++;
 }
 
 void C_0017A850::func_0017A850(void) {
@@ -494,30 +490,55 @@ void C_0017A860::func_0017A860(int value)
 
 int C_0017A8F0::func_0017A8F0(V4_0017A8F0 *out, V4_0017A8F0 *a0, int mode)
 {
- V4_0017A8F0 up, t1;
- {
- V4_0017A8F0 t0;
- *a0 = *func_0001E9E0(&t0,a0);
- up.x=D_002A8D0C; up.y=D_002A8D10; up.z=D_002A8D14; up.w=D_002A8D18;
- func_0001C610(&t1,&up,a0);
- func_0017A460(&t1,&t1);
- up=*func_0001C610(&t0,a0,&t1);
- }
- if(mode==1) {
-  if(D_002EFD6C) {
-   out->x=*(float *)(D_002EFDB8->p+0x170);
-   out->y=*(float *)(D_002EFDB8->p+0x174);
-   out->z=*(float *)(D_002EFDB8->p+0x178)-D_00275800;
+  V4_0017A8F0 t3;
+  float new_var2;
+  float new_var;
+  {
+    V4_0017A8F0 t0;
+    V4_0017A8F0 up;
+    V4_0017A8F0 t1;
+    *a0 = *func_0001E9E0(&t0, a0);
+    up.x = D_002A8D0C;
+    up.y = D_002A8D10;
+    up.z = D_002A8D14;
+    up.w = D_002A8D18;
+    func_0001C610(&t1, &up, a0);
+    func_0017A460(&t1, &t1);
+    t3 = *func_0001C610(&t0, a0, &t1);
   }
- } else if(mode==3) {
-  float xyz[4];
-  V4_0017A8F0 v;
-  xyz[0]=D_002A8CE0*a0->x; xyz[1]=D_002A8CE0*a0->y; xyz[2]=D_002A8CE0*a0->z;
-  v.w=1.0f;v.x=-xyz[0];v.y=-xyz[1];v.z=-xyz[2];
-  *out=v;
- } else return 0;
- if(fFC) func_0012AB70(out,a0,&up,0,0);
- f118=mode;
- return 1;
+  if (mode == 1)
+  {
+    out->x = *((float *) (D_002EFDB8->p + 0x170));
+    {
+      out->y = *((float *) (D_002EFDB8->p + 0x174));
+      out->z = (*((float *) (D_002EFDB8->p + 0x178))) - D_00275800;
+    }
+  }
+  else
+    if (mode == 3)
+  {
+    V4_0017A8F0 v;
+    float xyz[4];
+    xyz[0] = D_002A8CE0 * a0->x;
+    xyz[1] = D_002A8CE0 * a0->y;
+    new_var = -xyz[1];
+    xyz[2] = D_002A8CE0 * a0->z;
+    v.w = 1.0f;
+    new_var2 = -xyz[2];
+    v.x = -xyz[0];
+    v.y = new_var;
+    v.z = new_var2;
+    *out = v;
+  }
+  else
+  {
+    return 0;
+  }
+  if (fFC)
+  {
+    func_0012AB70(out, a0, &t3, 0, 0);
+  }
+  f118 = mode;
+  return 1;
 }
 

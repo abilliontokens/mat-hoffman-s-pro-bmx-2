@@ -144,7 +144,7 @@ struct C_000A2620 {
 struct V4_26B0 {
     float x, y, z, w;
     V4_26B0() { x = y = z = 0.0f; w = 1.0f; }
-    V4_26B0(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    V4_26B0(const float &a, const float &b, const float &c, const float &d) { *(int *)&y=*(const int *)&b; *(int *)&x=*(const int *)&a; *(int *)&w=*(const int *)&d; *(int *)&z=*(const int *)&c; }
 };
 static __forceinline V4_26B0 MakeV4_26B0(float a, float b, float c, float d)
 {
@@ -162,7 +162,15 @@ struct C_26B0_Ped {
     C_26B0_Ped *func_000112E0(int a);
     void func_00014170(char *name, int b, int c, char *d, char *e, char *f, float g, int h, int i, int j, V4_26B0 *k);
 };
-struct S_26B0_Trk { int f0; V4_26B0 *f4; int f8; };
+struct Params_26B0 { float v5c; int v60, n3, v68, v6c; V4_26B0 v70; };
+struct ParseWork_26B0 { float tmp[9]; int vc4; };
+struct ParseLocals_26B0 { int m, indexBase, n1, count, first, X; float ax, ay, az, aw; };
+struct Buffers_26B0 {
+ char name[0x78], buf2[0x78], name2[0x78];
+ char buf4[0x104], buf1[0x104], buf5[0x104], buf0[0x104];
+ char line[0x400], s1[0x100], buf3[0x104], s2[0x100];
+};
+struct S_26B0_Trk { int f0; V4_26B0 *f4; float f8; };
 struct S_26B0_Mark { int f0, f4, f8; };
 struct S_26B0_File {
     int func_0013C9F0(const char *name, const char *mode);
@@ -341,15 +349,18 @@ void C_000A2620::func_000A2620(void)
     }
 }
 
+extern "C" void * __cdecl memcpy(void *, const void *, unsigned int);
 void C_000A26B0::func_000A26B0(void)
 {
-    V4_26B0 v70;
-    int n1, m, X, v6c, v60, v68, n3, h, first, start, end, count, j, i, adj;
+    Buffers_26B0 buffers;
+    ParseWork_26B0 work;
+    Params_26B0 params;
+    int n1, m, X, h, first, start, i, j, count;
+    float v48;
 
     if (f28->func_00169710(D_0027B110)) {
-        char buf1[0x104];
         f28->func_00168C20(D_0027B0FC, 0, &n1);
-        f28->func_00168BE0(D_0027B0EC, D_00275630, buf1, 0x104);
+        f28->func_00168BE0(D_0027B0EC, D_00275630, buffers.buf1, 0x104);
         if (n1 == 0) {
             return;
         }
@@ -377,114 +388,104 @@ void C_000A26B0::func_000A26B0(void)
             f57C = (C_26B0_Ped **)func_001E83E8(f57C, f578 * 4);
         }
         if (start < m) {
-            adj = 1 - start;
-            for (i = start; i < m; i++) {
-                char name[0x78];
-                func_001ADCC0(name, 0x78, D_0027B0BC, i + adj);
-                void *mem = func_001E8A44(0x44c);
-                f57C[i] = mem ? ((C_26B0_Ped *)mem)->func_000112E0(1) : 0;
-                if (f28->func_00169710(name)) {
-                    char buf0[0x104];
-                    char buf2[0x78];
-                    char buf3[0x104];
-                    char buf4[0x104];
-                    char buf5[0x104];
-                    int vc4;
-                    float v48, v5c;
-                    f28->func_00168C20(D_0027B0AC, 1, &v6c);
-                    f28->func_00168C20(D_00275680, 1, &v60);
-                    f28->func_00168550(D_00275AE4, buf0, 0x104);
-                    f28->func_00168550(D_00276980, buf2, 0x78);
-                    f28->func_00168550(D_00276310, buf3, 0x104);
-                    f28->func_00168CB0(D_00275AD4, &D_002A2734, &v70);
-                    f28->func_00168C20(D_0027B0A0, 0, &X);
-                    f28->func_00168C20(D_0027B090, 0, &v68);
-                    f28->func_00168550(D_0027B084, buf4, 0x104);
-                    f28->func_00168C50(D_0027B078, 12.0f, &v5c);
-                    f28->func_00168C20(D_0027B070, 1, &vc4);
-                    f28->func_00168BE0(D_0027B064, D_002764F0, buf5, 0x104);
-                    f28->func_00168C50(D_0027B058, 100.0f, &v48);
-                    f57C[i]->func_00014170(buf2, v6c, v60, buf0, buf1, buf5, v48, first + X - 1, v68 - 1, 0, &v70);
-                    V4_26B0 fwd = MakeV4_26B0(0.0f, 0.0f, 1.0f, 1.0f);
-                    V4_26B0 up = MakeV4_26B0(0.0f, 1.0f, 0.0f, 1.0f);
-                    f57C[i]->f3C->f4->func_00199110(0, &fwd, &up, 0, 1, 0);
-                    if (f584 < f580 && first + X - 1 >= f584) {
-                        h = D_002BEAAC->func_0013C9F0(buf4, D_00276274);
-                        if (h != -1) {
-                            char line[0x400];
-                            count = 0;
-                            while (!D_002BEAAC->func_0013AFB0(h)) {
-                                D_002BEAAC->func_0013C6E0(h, line, 0x400);
-                                if (func_001E8BB0(line, D_0027626C, 5) == 0) {
-                                    count++;
-                                }
+        i = start;
+        const int indexBase = 1 - start;
+        do {
+            func_001ADCC0(buffers.name, 0x78, D_0027B0BC, indexBase + i);
+            void *mem = func_001E8A44(0x44c);
+            f57C[i] = mem ? ((C_26B0_Ped *)mem)->func_000112E0(1) : 0;
+            if (f28->func_00169710(buffers.name)) {
+                f28->func_00168C20(D_0027B0AC, 1, &params.v6c);
+                f28->func_00168C20(D_00275680, 1, &params.v60);
+                f28->func_00168550(D_00275AE4, buffers.buf0, 0x104);
+                f28->func_00168550(D_00276980, buffers.buf2, 0x78);
+                f28->func_00168550(D_00276310, buffers.buf3, 0x104);
+                f28->func_00168CB0(D_00275AD4, &D_002A2734, &params.v70);
+                f28->func_00168C20(D_0027B0A0, 0, &X);
+                f28->func_00168C20(D_0027B090, 0, &params.v68);
+                f28->func_00168550(D_0027B084, buffers.buf4, 0x104);
+                f28->func_00168C50(D_0027B078, 12.0f, &params.v5c);
+                f28->func_00168C20(D_0027B070, 1, &work.vc4);
+                f28->func_00168BE0(D_0027B064, D_002764F0, buffers.buf5, 0x104);
+                f28->func_00168C50(D_0027B058, 100.0f, &v48);
+                f57C[i]->func_00014170(buffers.buf2, params.v6c, params.v60, buffers.buf0, buffers.buf1, buffers.buf5, v48, first + X - 1, params.v68 - 1, 0, &params.v70);
+                float px=0.0f, py=0.0f, pz=1.0f, pw=1.0f;
+                float dx=0.0f, dy=1.0f, dz=0.0f, dw=1.0f;
+                const V4_26B0 &pos=V4_26B0(px,py,pz,pw);
+                const V4_26B0 &dir=V4_26B0(dx,dy,dz,dw);
+                f57C[i]->f3C->f4->func_00199110(0,pos,dir,0,1,0);
+                if (f584 < f580 && first + X - 1 >= f584) {
+                    h = D_002BEAAC->func_0013C9F0(buffers.buf4, D_00276274);
+                    if (h != -1) {
+                        count = 0;
+                        while (!D_002BEAAC->func_0013AFB0(h)) {
+                            D_002BEAAC->func_0013C6E0(h, buffers.line, 0x400);
+                            if (func_001E8BB0(buffers.line, D_0027626C, 5) == 0) {
+                                count++;
                             }
-                            if (count > 0) {
-                                f588[f584] = (S_26B0_Trk *)func_001E8A44(0xc);
-                                f588[f584]->f0 = count;
-                                f588[f584]->f8 = v60;
-                                V4_26B0 *arr = (V4_26B0 *)func_001E8A44(count << 4);
-                                if (arr != 0) {
-                                    func_00011FF0(arr, 0x10, count, (void *)func_00011060);
-                                } else {
-                                    arr = 0;
-                                }
-                                f588[f584]->f4 = arr;
-                                D_002BEAAC->func_0013AFF0(h, 0, 0);
-                                j = -1;
-                                while (!D_002BEAAC->func_0013AFB0(h)) {
-                                    D_002BEAAC->func_0013C6E0(h, line, 0x400);
-                                    if (func_001E8BB0(line, D_0027626C, 5) == 0) {
-                                        j++;
-                                        if (j >= count) {
-                                            j = count - 1;
-                                        }
-                                    } else if (func_001E8BB0(line, D_00276260, 9) == 0) {
-                                        char s1[0x100];
-                                        char s2[0x100];
-                                        float tmp[9];
-                                        V4_26B0 a;
-                                        func_001E8B76(line, D_00276234, s1, s2, &tmp[0], &tmp[1], &tmp[2], &tmp[3], &tmp[4], &tmp[5], &tmp[6], &tmp[7], &tmp[8], &a.x, &a.z, &a.y);
-                                        f588[f584]->f4[j] = a;
-                                    }
-                                }
-                                f584++;
-                            }
-                            D_002BEAAC->func_0013C110(h);
                         }
+                        if (count > 0) {
+                            f588[f584] = (S_26B0_Trk *)func_001E8A44(0xc);
+                            f588[f584]->f0 = count;
+                            f588[f584]->f8 = params.v5c;
+                            V4_26B0 *arr = (V4_26B0 *)func_001E8A44(count << 4);
+                            if (arr != 0) {
+                                func_00011FF0(arr, 0x10, count, (void *)func_00011060);
+                            } else {
+                                arr = 0;
+                            }
+                            f588[f584]->f4 = arr;
+                            D_002BEAAC->func_0013AFF0(h, 0, 0);
+                            j = -1;
+                            while (!D_002BEAAC->func_0013AFB0(h)) {
+                                D_002BEAAC->func_0013C6E0(h, buffers.line, 0x400);
+                                if (func_001E8BB0(buffers.line, D_0027626C, 5) == 0) {
+                                    j++;
+                                    if (j >= count) {
+                                        j = count - 1;
+                                    }
+                                } else if (func_001E8BB0(buffers.line, D_00276260, 9) == 0) {
+                                    V4_26B0 a;
+                                    func_001E8B76(buffers.line, D_00276234, buffers.s1, buffers.s2, &work.tmp[0], &work.tmp[1], &work.tmp[2], &work.tmp[3], &work.tmp[4], &work.tmp[5], &work.tmp[6], &work.tmp[7], &work.tmp[8], &a.x, &a.z, &a.y);
+                                    f588[f584]->f4[j] = a;
+                                }
+                            }
+                            f584++;
+                        }
+                        D_002BEAAC->func_0013C110(h);
                     }
                 }
             }
-        }
+        } while (++i < m);
+    }
     }
     if (f28->func_00169710(D_0027B048)) {
-        f28->func_00168A10(D_0027B030, &n3);
-        if (n3 != 0) {
+        f28->func_00168A10(D_0027B030, &params.n3);
+        if (params.n3 != 0) {
+            int end, markerStart, markerIndex;
             if (f590 == 0) {
-                start = 0;
-                f58C = n3;
-                end = n3;
-                f590 = (S_26B0_Mark **)func_001E8A44(n3 * 4);
+                markerStart = 0;
+                f58C = params.n3;
+                end = params.n3;
+                f590 = (S_26B0_Mark **)func_001E8A44(params.n3 * 4);
             } else {
-                start = f58C;
-                n3 += start;
-                f58C = n3;
-                end = n3;
-                f590 = (S_26B0_Mark **)func_001E83E8(f590, n3 * 4);
+                markerStart = f58C;
+                f58C += params.n3;
+                end = f58C;
+                f590 = (S_26B0_Mark **)func_001E83E8(f590, f58C * 4);
             }
-            if (start < end) {
-                for (i = start; i < end; i++) {
-                    char name2[0x78];
+            if (markerStart < end) {
+                for (markerIndex = markerStart; markerIndex < end; markerIndex++) {
                     int q1, q2, q3;
-                    func_001ADCC0(name2, 0x78, D_0027B020, i - start + 1);
-                    f590[i] = (S_26B0_Mark *)func_001E8A44(0xc);
-                    if (f28->func_00169710(name2)) {
+                    func_001ADCC0(buffers.name2, 0x78, D_0027B020, markerIndex + (1 - markerStart));
+                    f590[markerIndex] = (S_26B0_Mark *)func_001E8A44(0xc);
+                    if (f28->func_00169710(buffers.name2)) {
                         f28->func_00168C20(D_0027B014, 0, &q1);
                         f28->func_00168C20(D_0027B008, 0, &q2);
                         f28->func_00168C20(D_0027AFFC, 0, &q3);
-                        f590[i]->f8 = q1 - 1;
-                        f590[i]->f0 = q2 - 1;
-                        f590[i]->f4 = q3 - 1;
+                        f590[markerIndex]->f8 = q1 - 1;
+                        f590[markerIndex]->f0 = q2 - 1;
+                        f590[markerIndex]->f4 = q3 - 1;
                     }
                 }
             }

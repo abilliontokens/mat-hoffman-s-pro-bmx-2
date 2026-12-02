@@ -1,6 +1,7 @@
 /* 13 functions from 0x00173B00 to 0x001747F0, found by Ghidra. */
 #include "common.h"
 #include <math.h>
+#include <string.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
 
@@ -56,11 +57,9 @@ struct S_00173B00_Rig {
 
 static inline float Min_00173B00(float a, float b) { return AsmMinF(a, b); }
 static inline float Max_00173B00(float a, float b) { return AsmMaxF(a, b); }
-static inline float Abs_00173B00(float x) { int i = *(int *)&x & 0x7fffffff; return *(float *)&i; }
-static __forceinline float AbsV_00173B00(volatile float x) { int i = *(volatile int *)&x & 0x7fffffff; return *(float *)&i; }
-static __forceinline float MinV_00173B00(volatile float a, volatile float b) { return AsmMinF(a, b); }
-static __forceinline float MaxV_00173B00(volatile float a, volatile float b) { return AsmMaxF(a, b); }
-static __forceinline float AbsR_00173B00(float &x) { int i = *(int *)&x & 0x7fffffff; return *(float *)&i; }
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+static inline float Abs_00173B00(volatile float x) { volatile int i = *(volatile int *)&x & 0x7fffffff; _ReadWriteBarrier(); return *(float *)&i; }
 float func_00011170(float *v);
 
 extern Vec4 D_002EF740;
@@ -135,6 +134,7 @@ static __forceinline float LengthSq(float x, float y, float z, float w) {
     return x * x + y * y + z * z + w * w;
 }
 static __forceinline float Sqrt_001743A0(float x) { return AsmSqrtF(x); }
+static __forceinline float Length_00173B00(const Vec4 *v) { float z=v->z, y=v->y, x=v->x; return AsmSqrtF(x*x+y*y+z*z); }
 struct C_00174550 {
     char pad0[0x28C];
     int unk28C;
@@ -144,6 +144,7 @@ struct C_00174550 {
 };
 
 
+#pragma optimize("a", on)
 int PhObj::func_00173B00(float dt)
 {
     if (D_002A8490->f124 != 0)
@@ -158,29 +159,21 @@ int PhObj::func_00173B00(float dt)
         } else if (f30 == 0 || f34 == 0) {
             ((S_00173B00_Obj *)fcc)->v13(dt);
             float total = 0.0f;
-            float step = Min_00173B00(dt, D_002A8BEC);
+            float step = AsmMinF(dt, D_002A8BEC);
+            float zero = D_00275544;
             *(Vec4 *)&fb4 = D_002A8BA0;
-            if (D_00275544 < dt) {
+            if (zero < dt) {
                 do {
-                    float a170, a174, a178, ab4, ab8, abc;
-                    float len1, len2, ma, mb, mc, md;
                     ((S_00173B00_Obj *)this)->v28(step);
                     ((S_00173B00_Obj *)fd0)->v13(step);
-                    a170 = AbsV_00173B00(fc4->f170); ab4 = AbsV_00173B00(fb4);
-                    if (a170 > ab4) fb4 = fc4->f170;
-                    a174 = AbsV_00173B00(fc4->f174); ab8 = AbsV_00173B00(fb8);
-                    if (a174 > ab8) fb8 = fc4->f174;
-                    a178 = AbsV_00173B00(fc4->f178); abc = AbsV_00173B00(fbc);
-                    if (a178 > abc) fbc = fc4->f178;
+                    if (AsmAbsF(fc4->f170) > AsmAbsF(fb4)) fb4=fc4->f170;
+                    if (AsmAbsF(fc4->f174) > AsmAbsF(fb8)) fb8=fc4->f174;
+                    if (AsmAbsF(fc4->f178) > AsmAbsF(fbc)) fbc=fc4->f178;
                     ((S_00173B00_Obj *)fc4)->v13(step);
-                    len1 = Sqrt_001743A0(fc4->f6c.x * fc4->f6c.x + fc4->f6c.y * fc4->f6c.y + fc4->f6c.z * fc4->f6c.z);
-                    ma = f124; mb = len1;
-                    f124 = Max_00173B00(ma, mb);
-                    len2 = Sqrt_001743A0(fc4->f7c.x * fc4->f7c.x + fc4->f7c.y * fc4->f7c.y + fc4->f7c.z * fc4->f7c.z);
-                    mc = f128; md = len2;
-                    f128 = Max_00173B00(mc, md);
-                    total += step;
-                    step = Min_00173B00(D_002A8BEC, dt - total);
+                    f124 = AsmMaxF(f124, Length_00173B00(&fc4->f6c));
+                    f128 = AsmMaxF(f128, Length_00173B00(&fc4->f7c));
+                    total = step + total;
+                    step = AsmMinF(D_002A8BEC, dt - total);
                 } while (total < dt);
             }
             func_001729D0();
@@ -198,7 +191,7 @@ int PhObj::func_00173B00(float dt)
     f38 = 0;
     return func_00157A00(dt);
 }
-
+#pragma optimize("", on)
 PhysicsRigidBody *PhysicsRigidBody::func_00173F70(Vec4 a, Vec4 b, Vec4 c, int a12, int a13, int a14, int a15, int a16)
 {
     Vec4 *p = &f44;
@@ -227,21 +220,20 @@ PhysicsRigidBody *PhysicsRigidBody::func_001740B0(C_00198330 *a0, int a1, int a2
 }
 
 Vec4 func_00174110(Vec4 *src) {
-Vec4 r;
-Vec4 *dst=&r;
-int w,z,y,x;
-float sum=LengthSq(src->x,src->y,src->z,src->w);
-if(sum!=D_00275544) {
-float root=AsmSqrtF(sum);
-float inv=D_00275460/root;
-float p[4];
-p[0]=inv*src->x; x=*(int*)&p[0];
-p[1]=inv*src->y; y=*(int*)&p[1];
-p[2]=inv*src->z; z=*(int*)&p[2];
-p[3]=inv*src->w; w=*(int*)&p[3];
-} else { w=0; x=w; y=w; z=w; }
-((int*)dst)[0]=x; ((int*)dst)[1]=y; ((int*)dst)[2]=z; ((int*)dst)[3]=w;
-return r;
+ Vec4 r;
+ Vec4 *dst = &r;
+ int w,z,y,x;
+ volatile Vec4 t;
+ float sum = LengthSq(src->x,src->y,src->z,src->w);
+ if(sum != D_00275544) {
+ float inv = D_00275460 / AsmSqrtF(sum);
+ t.x=inv*src->x; x=((volatile int*)&t)[0];
+ t.y=inv*src->y; y=((volatile int*)&t)[1];
+ t.z=inv*src->z; z=((volatile int*)&t)[2];
+ t.w=inv*src->w; w=((volatile int*)&t)[3];
+ } else { memset(&w,0,sizeof(w));x=w;y=w;z=w; }
+ ((int*)dst)[0]=x;((int*)dst)[1]=y;((int*)dst)[2]=z;((int*)dst)[3]=w;
+ return r;
 }
 
 Mat4_001741C0 func_001741C0(const float *q)
@@ -282,10 +274,11 @@ Vec4 *func_001742F0(Vec4 *dst, Vec4 *a, Vec4 *b)
 {
     Vec4 r;
     r.x = (a->z * b->y + b->z * a->w + a->y * b->x) * D_00277FBC;
-    r.y = (a->x * b->x + a->z * b->z - a->w * b->y) * D_002755E8;
-    r.z = (a->x * b->y + b->x * a->w - a->y * b->z) * D_002755E8;
-    r.w = (a->y * b->y + b->z * a->x - a->z * b->x) * D_002755E8;
-    return *dst = r, dst;
+    r.y = (a->x * b->x + a->z * b->z - a->w * b->y) * 0.5f;
+    r.z = (a->x * b->y + b->x * a->w - a->y * b->z) * 0.5f;
+    r.w = (a->y * b->y + b->z * a->x - a->z * b->x) * 0.5f;
+    *dst = r;
+    return dst;
 }
 
 float func_0014FBA0(float a0, float a1);
@@ -313,10 +306,11 @@ void *PhysicsRigidBody::func_001744B0(void *a0)
     return a0;
 }
 
-Vec4 *PhysicsRigidBody::func_001744D0(Vec4 *out)
+Vec4 *PhysicsRigidBody::func_001744D0(Vec4 *destination)
 {
-    *out = f238;
-    return out;
+    Vec4 *result = destination;
+    *result = f238;
+    return result;
 }
 
 void *PhysicsRigidBody::func_00174530(void *a0)
@@ -347,9 +341,7 @@ void PhysicsRigidBody::func_00174580()
 
 void PhysicsRigidBody::func_001746D0()
 {
-    int i;
-
-    for (i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; i++) {
         ZeroVec3(f298[i]);
         f2C8[i] = D_002EF740;
         ZeroVec3(f2B0[i]);
