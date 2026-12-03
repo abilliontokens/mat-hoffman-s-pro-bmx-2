@@ -9,6 +9,11 @@ struct C_00188700 {
     void func_00188720(void);
     void func_00188750(void);
     void func_001888F0(void);
+    int func_001888F0(void *stream);
+};
+
+struct C_00188VT_Load {
+    virtual int v0(void *stream);
 };
 
 extern void *D_002895E8;
@@ -414,12 +419,11 @@ int C_001887A0::func_001887A0(S_001887A0_Arg *p) {
     return 1;
 }
 
-void C_00188700::func_001888F0(void)
+int C_00188700::func_001888F0(void *stream)
 {
-    void *mem = func_001E8A44(0x280);
-    C_001888F0_Obj *p = mem ? ((C_001888F0_Obj *)mem)->func_00188250() : 0;
-    unkC = (int)p;
-    ((void (__fastcall *)(void *))(*(void ***)p)[0])(p);
+    C_001888F0_Obj *p = (C_001888F0_Obj *)func_001E8A44(0x280);
+    unkC = (int)(p ? p->func_00188250() : 0);
+    return ((C_00188VT_Load *)unkC)->v0(stream);
 }
 
 void C_00188920::func_00188920(void)

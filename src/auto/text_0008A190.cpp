@@ -509,8 +509,7 @@ C_0008AC10 *C_0008AC10::func_0008AC10()
     int name = r ? *r : 0;
     void *mem = func_001E8A44(0x60);
     NodeObj *o;
-    if (mem) o = ((AllocObj8 *)mem)->func_001D5E90();
-    else o = 0;
+    o = mem ? ((AllocObj8 *)mem)->func_001D5E90() : 0;
     unk24 = o;
     o->func_001D5FA0(name, (int)&D_0027958C, 0x4b, (int)&D_00275630);
     o = unk24;

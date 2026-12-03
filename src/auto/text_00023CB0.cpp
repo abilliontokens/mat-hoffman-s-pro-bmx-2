@@ -156,91 +156,81 @@ float func_00011170(S_00024210_Vec *a);
 void func_00021330(C_00023C30 *a, C_00023C30 *b, S_00024210_Vec *c);
 S_00024210_Vec *func_00011140(S_00024210_Vec *a, C_00023C30 *b, float c);
 
+struct V4_23CB0 {
+    float x, y, z, w;
+    V4_23CB0() {}
+    V4_23CB0(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
+    V4_23CB0 operator*(float s) const { return V4_23CB0(x * s, y * s, z * s, 1.0f); }
+    V4_23CB0 operator+(const V4_23CB0 &o) const { return V4_23CB0(x + o.x, y + o.y, z + o.z, 1.0f); }
+    V4_23CB0 operator-(const V4_23CB0 &o) const { return V4_23CB0(x - o.x, y - o.y, z - o.z, 1.0f); }
+};
+static __forceinline V4_23CB0 operator*(float s, const V4_23CB0 &v) { return V4_23CB0(s * v.x, s * v.y, s * v.z, 1.0f); }
 int C_00023C30::func_00023CB0(float a, S_00024210_Vec v, float len)
 {
-    S_00024210_Vec out;
-    S_00024210_Vec t;
-    S_00024210_Vec pair[2];
-    S_00024210_Vec *r;
-    int n;
-    int flags;
-    float k;
-
     if (D_002A8490->f124 != 0) return 1;
     f14 = f14 || func_00021B90(a, v, len);
     f4C->func_00199B00(&v, 0);
+    V4_23CB0 &vel = *(V4_23CB0 *)this;
+    V4_23CB0 &vr = *(V4_23CB0 *)&v;
     if (f14 != 0) {
-    f14 = 0;
-    n = f44 + 1;
-    t.x = f0 * 0.06f; t.y = f4 * 0.06f; t.z = f8 * 0.06f;
-    len = (float)n;
-    out.x = t.x * len; out.y = t.y * len; out.z = t.z * len;
-    t.x = out.x * 1.5f; t.y = out.y * 1.5f; t.z = out.z * 1.5f;
-    out.x = t.x + v.x; out.y = t.y + v.y; out.z = t.z + v.z; out.w = 1.0f;
-    func_00011FF0(&pair[0], 0x10, 2, _func_00011060);
-    pair[0] = v;
-    pair[1] = out;
-    flags = D_002B9114 | D_002B9108 | D_002B9118 | D_002BA160;
-    if (func_00134DE0(&pair[0], &f20, &f30, 1, 0, 0, flags, 0, 1)) {
-        out.x = v.x - f20.x;
-        out.y = v.y - f20.y;
-        out.z = v.z - f20.z;
-        out.w = 1.0f;
-        if (func_00011170(&out) < 0.08f) {
-            f20 = v;
-            f1C = 0;
-            f10 = 1;
-            r = func_0001E9E0(&t, &f30);
-            f18 = (D_002A0F9C * r->z + D_002A0F94 * r->x + D_002A0F98 * r->y > 0.96f) ? 1 : 0;
+        S_00024210_Vec pair[2];
+        V4_23CB0 tmp;
+        V4_23CB0 v1 = vel * 0.06f;
+        len = (float)(f44 + 1);
+        f14 = 0;
+        V4_23CB0 end = vr + (v1 * len) * 1.5f;
+        func_00011FF0(&pair[0], 0x10, 2, _func_00011060);
+        pair[0] = v;
+        *(V4_23CB0 *)&pair[1] = end;
+        int flags = D_002B9114 | D_002B9108 | D_002B9118 | D_002BA160;
+        V4_23CB0 *hitPos = (V4_23CB0 *)&f20;
+        S_00024210_Vec *hitNorm = &f30;
+        if (func_00134DE0(&pair[0], (S_00024210_Vec *)hitPos, hitNorm, 1, 0, 0, flags, 0, 1)) {
+            V4_23CB0 diff = vr - *hitPos;
+            if (func_00011170((S_00024210_Vec *)&diff) < 0.08f) {
+                *hitPos = vr;
+                f1C = 0;
+                f10 = 1;
+                S_00024210_Vec *r = func_0001E9E0((S_00024210_Vec *)&tmp, hitNorm);
+                f18 = ((D_002A0F98 * r->y + D_002A0F94 * r->x) + D_002A0F9C * r->z > 0.96f) ? 1 : 0;
+            } else {
+                V4_23CB0 diff2 = vr - *hitPos;
+                func_0001E9E0((S_00024210_Vec *)&tmp, (S_00024210_Vec *)&diff2);
+                *hitPos = (diff2 * 0.08f) + *hitPos;
+                f1C = 2;
+            }
         } else {
-            out.x = v.x - f20.x; out.y = v.y - f20.y; out.z = v.z - f20.z; out.w = 1.0f;
-            func_0001E9E0(&t, &out);
-            t.x = out.x * 0.08f; t.y = out.y * 0.08f; t.z = out.z * 0.08f;
-            out.x = t.x + f20.x; out.y = t.y + f20.y; out.z = t.z + f20.z; out.w = 1.0f;
-            f20 = out;
-            f1C = 2;
+            f1C = 1;
+            f10 = 0;
+            f18 = 0;
         }
-    } else {
-        f1C = 1;
-        f10 = 0;
-        f18 = 0;
     }
-    }
+    V4_23CB0 out;
     out.z = 0; out.y = 0; out.x = 0; out.w = 1.0f;
     switch (f1C) {
+    case 0:
+        f4C->func_00199600(v);
+        return 1;
     case 1:
-        out.x = v.x + a * f0;
-        out.y = v.y + a * f4;
-        out.z = v.z + a * f8;
-        out.w = 1.0f;
+        out = (a * vel) + vr;
         break;
-    case 2:
-        out.x = a * f0;
-        out.y = a * f4;
-        out.z = a * f8;
-        out.w = 1.0f;
-        t.x = v.x - f20.x;
-        t.y = v.y - f20.y;
-        t.z = v.z - f20.z;
-        t.w = 1.0f;
-        if (func_00011170(&t) < func_00011170(&out)) {
+    case 2: {
+        V4_23CB0 move = a * vel;
+        V4_23CB0 diff = vr - *(V4_23CB0 *)&f20;
+        if (func_00011170((S_00024210_Vec *)&move) > func_00011170((S_00024210_Vec *)&diff)) {
             func_00021330(this, this, &f30);
-            out = f20;
             f14 = 1;
+            f4C->func_00199600(f20);
+            return 1;
         } else {
-            r = func_00011140(&pair[0], this, a);
-            out.x = v.x + r->x;
-            out.y = v.y + r->y;
-            out.z = v.z + r->z;
-            out.w = 1.0f;
+            S_00024210_Vec tmp2;
+            S_00024210_Vec *r = func_00011140(&tmp2, this, a);
+            out = vr + *(V4_23CB0 *)r;
         }
         break;
-    case 0:
-        out = v;
-        break;
     }
-done:
-    f4C->func_00199600(out);
+    }
+    f4C->func_00199600(*(S_00024210_Vec *)&out);
     return 1;
 }
 

@@ -64,12 +64,13 @@ float func_00011220(AirVec*,AirVec*);
 float func_00011020(float,float);
 float func_00011040(float,float);
 
-static __forceinline float AirDot(const AirVec &a,const AirVec &b) {
- double z=a.z; z*=b.z;
- float y=a.y; y*=b.y;
- float x=b.x; x*=a.x;
- float d=y+x;
- return d+z;
+static __forceinline double AirDot(const AirVec &a,const AirVec &b) {
+ double z=a.z*b.z;
+ return (a.y*b.y+b.x*a.x)+z;
+}
+static __forceinline float AirAngle(const AirVec &a,const AirVec &b) {
+ double z=a.z*b.z;
+ return func_0014F7E0((a.y*b.y+b.x*a.x)+z);
 }
 
 int BmxAirborneControlModel::func_0001EFA0(float dt) {
@@ -121,8 +122,8 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
  if(fe0) { fdc=1; fec=0; }
  rider->f490=0;
  if(ff8) { rider->func_00027C50(0.5f);ff8=0; }
- AirVec src=*(AirVec*)(rider->matrix+0x190),out;
- AirVec direction; func_0001E9E0(&direction,&src);
+ AirVec src=*(AirVec*)(rider->matrix+0x190),t0;
+ AirVec direction=*func_0001E9E0(&t0,&src);
  if(direction.y<D_002755F4 && direction.y>D_00275F64) { D_002B7DF8=direction;ff4=1; }
  } else {
  if(!(D_002B7E08&2)) { D_002B7E08|=2;D_002B7DE8.x=D_002B7DE8.y=D_002B7DE8.z=0;D_002B7DE8.w=1; }
@@ -143,7 +144,7 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
  float dot=velocity.y*D_002B7DE8.y+velocity.x*D_002B7DE8.x+velocity.z*D_002B7DE8.z;
  velocity.func_0001C5B0(func_0001C5E0(&t0,dot,&D_002B7DE8));
  AirVec dir; func_0001E9E0(&dir,&velocity);
- float angle=func_0014F7E0(AirDot(D_002A0EA4,dir));
+ float angle=AirAngle(D_002A0EA4,dir);
  if(angle<D_002A0E6C) {
  AirVec b,c;
  b.z=0;b.y=0;b.x=0;b.w=1;
@@ -152,7 +153,7 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
  b=*func_0001E9E0(&t1,&b);
  dot=b.y*D_002B7DE8.y+b.x*D_002B7DE8.x+b.z*D_002B7DE8.z;
  b.func_0001C5B0(func_0001C5E0(&t0,dot,&D_002B7DE8));
- angle=func_0014F7E0(AirDot(D_002A0EA4,b));
+ angle=AirAngle(D_002A0EA4,b);
  if(angle<D_002A0E68) {
  D_002B7DC4=func_00011170(&velocity);
  if(D_002B7DC4<D_002A0E64) D_002B7DC4=D_002A0E64;
@@ -160,7 +161,7 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
  D_002B7DC8=*func_000110E0(&t2,func_0001C5E0(&t0,func_0014F510(D_002A0E5C),&D_002B7DD8),func_0001C5E0(&t1,func_0014F550(D_002A0E5C),&D_002A0EA4));
  AirVec redirected=*func_0001C5E0(&t3,D_002B7DC4,&D_002B7DC8);
  body->direction=redirected;
- D_002B7DC0=func_0014F7E0(AirDot(D_002A0EA4,velocity));
+ D_002B7DC0=AirAngle(D_002A0EA4,velocity);
  float g=rider->physics->f2c;
  float side=redirected.y*D_002B7DD8.y+redirected.x*D_002B7DD8.x;
  float back=redirected.z*D_002B7DD8.z;
@@ -178,7 +179,7 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
  if(ff8) {
      if(f100>D_002A0E50) rider->f490=0;
      if(f100<D_002B7DBC) {
-         AirVec t0,t1,t2,t3,first,want,axis;
+         AirVec t0,t1,t2,first,want,axis;
          body->func_0001C710(*func_0001C5E0(&t0,(f100-D_002B7DBC)*D_002B7DB8,&D_002B7DD8));
          first.z=0;first.y=0;first.x=0;first.w=1;
          w.z=0;w.y=0;w.x=0;w.w=1;
@@ -202,7 +203,7 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
          func_0001E9E0(&want,func_00011110(&t2,
              func_0001C5E0(&t0,func_0014F510(angle),&D_002A0EA4),
              func_0001C5E0(&t1,func_0014F550(angle),&D_002B7DD8)));
-         float rotation=func_0014F7E0(AirDot(want,w));
+         float rotation=AirAngle(want,w);
          func_0001E9E0(&axis,func_0001C610(&t2,&w,&want));
          AirVec local=body->motion->func_00198040(&axis);
          body->motion->func_00199CF0(local,rotation);
@@ -215,7 +216,7 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
          if(fe0 && fdc) {
              body->motion->func_00197B40(&first,&w);
              first=*func_0001E9E0(&t0,&first);
-             rotation=func_0014F7E0(AirDot(want,first));
+             rotation=AirAngle(want,first);
              func_0001E9E0(&axis,func_0001C610(&t1,&first,&want));
              body->func_0001EAF0(*func_0001C5E0(&t0,rotation*D_00275818,&axis));
              if(AsmAbsF(f58)>D_002756DC) fec+=dt; else fec=0;
@@ -232,7 +233,7 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
  }
 
  else if(fac || fb0) {
-     AirVec delta,t0,t1,correction,axis;
+     AirVec delta,t0,t1,correction;
      func_00011110(&delta,&body->f4c,&fbc);
      float spring=(fb4-(delta.y*fcc.y+delta.x*fcc.x+delta.z*fcc.z))*D_002A0E48;
      float damping=(body->direction.y*fcc.y+body->direction.x*fcc.x+body->direction.z*fcc.z)*D_002A0E44;
@@ -270,12 +271,12 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
      if(!(D_002B7E08&64)) { D_002B7E08|=64;D_002B7D94.z=0;D_002B7D94.y=0;D_002B7D94.x=0;D_002B7D94.w=1; }
      if(!(D_002B7E08&128)) { D_002B7E08|=128;D_002B7D90=func_0014F510(0.174532905f); }
      if(!f118) {
-         AirVec src=*(AirVec*)(rider->matrix+0x190),t0,t1,t2;
+         AirVec src=*(AirVec*)(rider->matrix+0x190),t0,t1;
          AirVec side; func_0001E9E0(&side,func_0001C610(&t0,&D_002A0EA4,&src));
          AirVec velocity=body->direction;
          D_002B7DA4=*func_0001E9E0(&t0,&velocity);
          float dot=D_002B7DA4.y*D_002A0EA4.y+D_002B7DA4.x*D_002A0EA4.x+D_002B7DA4.z*D_002A0EA4.z;
-         fe8=dot<D_002B7D90;
+         if(dot<D_002B7D90) fe8=1; else fe8=0;
          f134=func_0014F7E0(dot);
          AirVec position;
          position.z=0;position.y=0;position.x=0;position.w=1;
@@ -302,7 +303,7 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
      if(fe0 && fdc) {
 
          if(f118) {
-             AirVec first,t0,t1,t2,t3,velocity;
+             AirVec first,t0,t1,t2,velocity;
              float height;
              {
              AirVec position;
@@ -341,13 +342,14 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
              float phase=1;
              if(D_002B7D88>D_002755E0) phase=D_00275460-time/D_002B7D88;
              if(phase<D_00275544) phase=D_00275544;
-             if(phase>D_00275460) phase=D_00275460;
-             phase=(phase-D_002755E8)*2;
+             else if(phase>D_00275460) phase=D_00275460;
+             if(phase<D_002755E8) phase=0;
+             else phase=(phase-D_002755E8)*2;
              func_0001E9E0(&desired,func_000110E0(&t2,
                  func_0001C5E0(&t0,phase*currentLength,&current),
                  func_0001C5E0(&t1,(D_00275460-phase)*goalLength,&goal)));
              }
-             float angle=func_0014F7E0(AirDot(desired,first));
+             float angle=AirAngle(desired,first);
              AirVec axis; func_0001E9E0(&axis,func_0001C610(&t1,&first,&desired));
              if(axis.z*right.z+axis.x*right.x+axis.y*right.y<D_00275544) angle*=D_00275F58;
              float rotation=angle*fraction;
@@ -376,7 +378,7 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
          projected=w;
          projected.y=0;
          projected=*func_0001E9E0(&t0,&projected);
-         float angle=func_0014F7E0(AirDot(projected,w));
+         float angle=AirAngle(projected,w);
          if(angle>D_00276084) angle=0.0175f;
          func_0001E9E0(&axis,func_0001C610(&t1,&w,&projected));
          AirVec local=body->motion->func_00198040(&axis);
@@ -413,16 +415,15 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
  }
 
  float scale=multiplier*((f4c||f50)&&!fdc?f74:f70);
- AirVec velocity;
- velocity.x=scale*body->velocity.x;velocity.y=scale*body->velocity.y;velocity.z=scale*body->velocity.z;
- force.x+=velocity.x;force.y+=velocity.y;force.z+=velocity.z;
- body->position.x+=force.x;body->position.y+=force.y;body->position.z+=force.z;
- float abs58=AsmAbsF(f58);
- float absX=AsmAbsF(v.x);
- if(((abs58<D_002756DC&&absX<D_00276080)&&(f4c||ff8))||f48||fac) {
  AirBody *p=body;
- float z=(p->f94*f78-p->velocity.z)*f7c*D_00275994;
- p->position.z+=z;
+ AirVec velocity;
+ velocity.x=scale*p->velocity.x;velocity.y=scale*p->velocity.y;velocity.z=scale*p->velocity.z;
+ force.x+=velocity.x;force.y+=velocity.y;force.z+=velocity.z;
+ p->position.x+=force.x;p->position.y+=force.y;p->position.z+=force.z;
+ if(((AsmAbsF(f58)<D_002756DC&&AsmAbsF(v.x)<D_00276080)&&!f4c&&!ff8)||f48||fac) {
+ AirBody *p2=body;
+ float z=(p2->f94*f78-p2->velocity.z)*f7c*D_00275994;
+ p2->position.z+=z;
  }
  }
  return 1;

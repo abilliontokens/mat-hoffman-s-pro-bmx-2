@@ -207,27 +207,20 @@ u32 _func_00176630(u8 *src, int fmt, int width, int height, int srcWidth, int ds
     int bpp;
     u8 *tbl;
     Rgb3 *colors;
-    int pitch;
-    u8 *srcRow;
-    int rowBytes;
-    u16 *p555;
-    int off565;
-    u8 *rgbRow;
-    u8 *palRow;
     int *cur;
     int *nxt;
     u8 *p888;
     u8 *p8;
     u16 *p565;
-    u16 *p555w;
+    u16 *p555;
     int x;
     int y;
     int qR, qG, qB;
+    int r, g, b;
     int eR, eG, eB;
     int idx;
     int cR, cG, cB;
     int iR, iG, iB;
-    int t7;
 
     bpp = func_001B2910(fmt);
     if (pal != 0) {
@@ -250,24 +243,16 @@ u32 _func_00176630(u8 *src, int fmt, int width, int height, int srcWidth, int ds
         func_001751D0((u16 *)src, width);
     else
         func_001751A0(src, width);
-    y = 0;
-    if (height > 0) {
-    pitch = bpp * srcWidth >> 3;
-    palRow = outPal;
-    rgbRow = out888;
-    rowBytes = dstWidth * 3;
-    p555 = out555;
-    srcRow = src + pitch;
-    off565 = (int)((u8 *)out565 - (u8 *)p555);
-    do {
-        int currentRow = y % 2;
-        unsigned int nextRow = 1u - currentRow;
-        cur = D_002EFD1C[currentRow];
-        nxt = D_002EFD1C[nextRow];
-        p888 = rgbRow;
-        p8 = palRow;
-        p565 = (u16 *)((u8 *)p555 + off565);
-        p555w = p555;
+    for (y = 0; y < height; y++) {
+        int curIdx = y % 2;
+        unsigned int nxtIdx = 1u - curIdx;
+        cur = D_002EFD1C[curIdx];
+        nxt = D_002EFD1C[nxtIdx];
+        p888 = out888 + y * dstWidth * 3;
+        p565 = out565 + y * dstWidth;
+        p555 = out555 + y * dstWidth;
+        p8 = outPal + y * dstWidth;
+        u8 *srcRow = src + (y + 1) * ((bpp * srcWidth) >> 3);
         if (y != height - 1) {
             if (fmt == 0x22b)
                 func_00175210((u16 *)srcRow, width, nxt);
@@ -277,41 +262,45 @@ u32 _func_00176630(u8 *src, int fmt, int width, int height, int srcWidth, int ds
                 func_001751A0(srcRow, width, nxt);
         }
         for (x = 0; x < width; x++) {
-            eR = cur[2];
-            if (eR < 0) qR = 0;
-            else if (eR >= 0x1000000) qR = 0xffffff;
-            else { qR = eR / 0x80000 * 0x80000; if (eR - qR > 0x40000) qR += 0x80000; }
-            eG = cur[1];
-            if (eG < 0) qG = 0;
-            else if (eG >= 0x1000000) qG = 0xffffff;
-            else { qG = eG / 0x80000 * 0x80000; if (eG - qG > 0x40000) qG += 0x80000; }
-            eB = cur[0];
-            if (eB < 0) qB = 0;
-            else if (eB >= 0x1000000) qB = 0xffffff;
-            else { qB = eB / 0x80000 * 0x80000; if (eB - qB > 0x40000) qB += 0x80000; }
+            r = cur[2];
+            if (r < 0) qR = 0;
+            else if (r >= 0x1000000) qR = 0xffffff;
+            else { qR = r / 0x80000 * 0x80000; if (r - qR > 0x40000) qR += 0x80000; }
+            g = cur[1];
+            if (g < 0) qG = 0;
+            else if (g >= 0x1000000) qG = 0xffffff;
+            else { qG = g / 0x80000 * 0x80000; if (g - qG > 0x40000) qG += 0x80000; }
+            b = cur[0];
+            if (b < 0) qB = 0;
+            else if (b >= 0x1000000) qB = 0xffffff;
+            else { qB = b / 0x80000 * 0x80000; if (b - qB > 0x40000) qB += 0x80000; }
             if (pal != 0) {
+                u16 p;
                 iR = Upper_00176630(qR);
                 iG = Upper_00176630(qG);
                 iB = Upper_00176630(qB);
-                idx = tbl[(((iR >> 9) & 0xfffffc1f | iG >> 14) & 0x0000FFE0) | (u16)(iB >> 19)];
+                p = (u16)(iR >> 9);
+                p = (u16)((p & ~0x3e0) | (iG >> 14));
+                p = (u16)((p & ~0x1f) | (iB >> 19));
+                idx = tbl[p];
                 cR = colors[idx].r << 16;
                 cG = colors[idx].g << 16;
                 cB = colors[idx].b << 16;
-                if (abs(eR - cR) <= 0 && abs(eG - cG) <= 0 && abs(eB - cB) <= 0) {
+                if (abs(r - cR) <= 0 && abs(g - cG) <= 0 && abs(b - cB) <= 0) {
                     qR = cR;
                     qG = cG;
                     qB = cB;
                 }
             }
-            eR -= qR;
-            eG -= qG;
-            eB -= qB;
+            eR = r - qR;
+            eG = g - qG;
+            eB = b - qB;
             cur[2] = Upper_00176630(qR);
             cur[1] = Upper_00176630(qG);
             cur[0] = Upper_00176630(qB);
-            cur[2] = Lower_00176630(cur[2]);
-            cur[1] = Lower_00176630(cur[1]);
-            cur[0] = Lower_00176630(cur[0]);
+            cur[2] = cur[2] >= 0 ? cur[2] : 0;
+            cur[1] = cur[1] >= 0 ? cur[1] : 0;
+            cur[0] = cur[0] >= 0 ? cur[0] : 0;
             if (out888 != 0) {
                 p888[2] = cur[2] >> 16;
                 p888[1] = cur[1] >> 16;
@@ -321,36 +310,28 @@ u32 _func_00176630(u8 *src, int fmt, int width, int height, int srcWidth, int ds
             if (out565 != 0)
                 *p565++ = ((cur[2] >> 8) & 0x0000F81F | cur[1] >> 13) & 0x0000FFE0 | cur[0] >> 19;
             if (out555 != 0)
-                *p555w++ = ((cur[2] >> 9) & 0x0000FC1F | cur[1] >> 14) & 0x0000FFE0 | (u16)(cur[0] >> 19);
+                *p555++ = ((cur[2] >> 9) & 0x0000FC1F | cur[1] >> 14) & 0x0000FFE0 | (u16)(cur[0] >> 19);
             if (outPal != 0)
                 *p8++ = idx;
             if (x < width - 1) {
-                t7 = eR * 7 / 16;
-                cur[5] += t7;
-                nxt[5] += Divide16_00176630(eR * -3) - 5 * eR / 16 - t7 + eR;
-                t7 = eG * 7 / 16;
-                cur[4] += t7;
-                nxt[4] += Divide16_00176630(eG * -3) - 5 * eG / 16 - t7 + eG;
-                t7 = eB * 7 / 16;
-                cur[3] += t7;
-                nxt[3] += Divide16_00176630(eB * -3) - 5 * eB / 16 - t7 + eB;
-                nxt[2] += 5 * eR / 16;
-                nxt[1] += 5 * eG / 16;
-                nxt[0] += 5 * eB / 16;
-                if (x > 0) {
-                    nxt[-1] += 3 * eR / 16;
-                    nxt[-2] += 3 * eG / 16;
-                    nxt[-3] += 3 * eB / 16;
-                }
+                cur[5] += (eR * 7) / 16;
+                nxt[5] += eR - (eR * 7) / 16 - (eR * 5) / 16 - (eR * 3) / 16;
+                cur[4] += (eG * 7) / 16;
+                nxt[4] += eG - (eG * 7) / 16 - (eG * 5) / 16 - (eG * 3) / 16;
+                cur[3] += (eB * 7) / 16;
+                nxt[3] += eB - (eB * 7) / 16 - (eB * 5) / 16 - (eB * 3) / 16;
+            }
+            nxt[2] += (eR * 5) / 16;
+            nxt[1] += (eG * 5) / 16;
+            nxt[0] += (eB * 5) / 16;
+            if (x > 0) {
+                nxt[-1] += (eR * 3) / 16;
+                nxt[-2] += (eG * 3) / 16;
+                nxt[-3] += (eB * 3) / 16;
             }
             cur += 3;
             nxt += 3;
         }
-        srcRow += pitch;
-        rgbRow += rowBytes;
-        p555 += dstWidth;
-        palRow += dstWidth;
-    } while (++y < height);
     }
     return 1;
 }

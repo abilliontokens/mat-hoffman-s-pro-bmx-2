@@ -37,12 +37,12 @@ extern float D_00275600;
 struct S_0012B950_Vec4 {
     float x, y, z, w;
     S_0012B950_Vec4() {}
-    S_0012B950_Vec4(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
-    S_0012B950_Vec4(float a, float b, float c) { x = a; y = b; z = c; w = 1.0f; }
-    S_0012B950_Vec4 operator+(const S_0012B950_Vec4 &b) const { return S_0012B950_Vec4(x + b.x, y + b.y, z + b.z); }
-    S_0012B950_Vec4 operator-(const S_0012B950_Vec4 &b) const { return S_0012B950_Vec4(x - b.x, y - b.y, z - b.z); }
-    S_0012B950_Vec4 operator*(const float &s) const { return S_0012B950_Vec4(x * s, y * s, z * s); }
+    S_0012B950_Vec4(float a, float b, float c, float d) { w = d; x = a; y = b; z = c; }
+    S_0012B950_Vec4(float a, float b, float c) { x = a; y = b; z = c; }
 };
+static inline S_0012B950_Vec4 operator+(const S_0012B950_Vec4 &a, const S_0012B950_Vec4 &b) { return S_0012B950_Vec4(a.x + b.x, a.y + b.y, a.z + b.z, 1.0f); }
+static inline S_0012B950_Vec4 operator-(const S_0012B950_Vec4 &a, const S_0012B950_Vec4 &b) { return S_0012B950_Vec4(a.x - b.x, a.y - b.y, a.z - b.z); }
+static inline S_0012B950_Vec4 operator*(const S_0012B950_Vec4 &a, float s) { return S_0012B950_Vec4(a.x * s, a.y * s, a.z * s); }
 
 struct S_0012B950_V3 {
     float x, y, z, w;
@@ -223,10 +223,7 @@ S_0012B950_Vec4 __stdcall func_0012B950(float t, S_0012B950_Vec4 p0, S_0012B950_
     d = t3 - t2;
     S_0012B950_Vec4 m0 = (p2 - p0) * D_002755E8;
     S_0012B950_Vec4 m1 = (p3 - p1) * D_002755E8;
-    S_0012B950_Vec4 n1 = m1 * d;
-    S_0012B950_Vec4 n0 = m0 * c;
-    S_0012B950_Vec4 q2 = p2 * b;
-    return p1 * a + q2 + n0 + n1;
+    return p1 * a + p2 * b + m0 * c + m1 * d;
 }
 float __stdcall func_0012BAE0(float t, float p0, float p1, float p2, float p3) {
     float three = 3.0f;

@@ -244,7 +244,7 @@ void BmxUIPageHOF2::func_000D5E00()
     func_001BE3F0();
 }
 
-BmxUIPageHOF2 *BmxUIPageHOF2::func_000D5E80(register int a, register int b, register int c)
+BmxUIPageHOF2 *BmxUIPageHOF2::func_000D5E80(int a, int b, int c)
 {
     void *mem;
     char buf[8];

@@ -209,25 +209,27 @@ struct C_00088F60 {
 
 void C_00088B60::func_00088B60()
 {
- if (*(u32*)((char*)D_002A8490+0x10)==f44) {
- float v[4]; v[2]=0;v[1]=0;v[0]=0;v[3]=1;
- S_00088B60_Player *p=D_002EFDB8->f4;
- f30=D_002AB66C->func_001C5C50(p,p->fF0,f34,v,0);
- float h=(float)(u32)D_002EFDB8->f4->f1EC-v[1]-D_002756C4;
- float w=v[0]-D_002756C4;
- S_00088B60_Sprite *s=f2C;
- if(w!=s->f4 || s->f8!=h) {s->f4=w;s->f8=h;s->b58|=1;}
- float *pos=D_002EFDB8->f4->f170;
- float dx=pos[0]-f34[0],dy=pos[1]-f34[1],dz=pos[2]-f34[2];
- float sq=dx*dx+dy*dy+dz*dz;
- float root=AsmSqrtF(sq); float len=AsmAbsF(root);
+    if (*(u32*)((char*)D_002A8490 + 0x10) == f44) {
+        float v[4];
+        v[2] = 0; v[1] = 0; v[0] = 0; v[3] = 1;
+        S_00088B60_Player *p = D_002EFDB8->f4;
+        f30 = D_002AB66C->func_001C5C50(p, p->fF0, f34, v, 0);
+        float h = (float)(u32)D_002EFDB8->f4->f1EC - v[1] - D_002756C4;
+        float w = v[0] - D_002756C4;
+        S_00088B60_Sprite *s = f2C;
+        if (w != s->f4 || s->f8 != h) { s->f4 = w; s->f8 = h; s->b58 |= 1; }
+        float *pos = D_002EFDB8->f4->f170;
+        float dx = pos[0] - f34[0], dy = pos[1] - f34[1], dz = pos[2] - f34[2];
+        float sq = dx * dx + dy * dy + dz * dz;
+        float root = AsmSqrtF(sq);
+        float len = AsmAbsF(root);
 
- if(len>f4C) f48=1;
- else {float z=0;float t=(len+f50-f4C)/f50;float r=AsmMaxF(t,z);f48=r;}
- S_00088B60_Ent *e=D_002B9120->f4E4[f44];
- if(e && e->f5C)f48*=0.5f;
- }
- func_001578D0();
+        if (len > f4C) f48 = 1;
+        else { float z = 0; float t = (len + f50 - f4C) / f50; float r = AsmMaxF(t, z); f48 = r; }
+        S_00088B60_Ent *e = D_002B9120->f4E4[f44];
+        if (e && e->f5C) f48 *= 0.5f;
+    }
+    func_001578D0();
 }
 
 C_00088F70 *C_00088F70::func_00088DA0(int a0)

@@ -606,7 +606,7 @@ void __stdcall func_0013B660(S_BufSet *set, void *dst, volatile unsigned int off
         char *out=buf;
         int left=0x6000;
         int j=idx;
-        while(left>0) {
+        do {
             int n=AsmMinI((*(S_BufSet*volatile*)&set)->sizes[j]-position,left);
             memcpy(out,(char*)(*(S_BufSet*volatile*)&set)->bufs[j]+*(unsigned int*)&off,n);
             out+=n;
@@ -614,7 +614,7 @@ void __stdcall func_0013B660(S_BufSet *set, void *dst, volatile unsigned int off
             position=0;
             off=position;
             j++;
-        }
+        } while(left>0);
         memcpy(dst,buf,0x6000);
     } else {
         memcpy(dst,(char*)set->bufs[idx]+position,0x6000);

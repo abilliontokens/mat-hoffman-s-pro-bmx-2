@@ -289,7 +289,7 @@ struct C_00113F00 {
     void func_00113F00(float dt);
 };
 
-#pragma optimize("a", on)
+#pragma optimize("a", off)
 void C_00113F00::func_00113F00(float dt)
 {
     int i125c = 0, i1260 = 0, i1268 = 0, i127c = 0;
@@ -297,7 +297,6 @@ void C_00113F00::func_00113F00(float dt)
     int s18 = 0;
     float s38 = 0.0f;
     int s2c = 0, s28 = 0, s14 = 0, s34 = 0, s30 = 0, s20 = 0;
-    int one;
     char *q;
     int mag;
     float step;
@@ -393,7 +392,7 @@ void C_00113F00::func_00113F00(float dt)
     case 3:
         i125c = unk169C;
         i127c = unk1838;
-        { unk15F4 = ClipStep(*(float *)(i125c + 0x38), dt) + unk15F4; }
+        { double d = *(float *)(i125c + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
         goto Lflags0;
     case 17:
         i125c = unk16D0;
@@ -405,21 +404,21 @@ void C_00113F00::func_00113F00(float dt)
     case 5:
         i125c = unk16A0;
         i127c = unk183C;
-        { unk15F4 = ClipStep(*(float *)(i125c + 0x38), dt) + unk15F4; }
+        { double d = *(float *)(i125c + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
         unk2084 = 1;
         unk2088 = 0;
         goto Lend;
     case 6:
         i125c = unk16A4;
         i127c = unk1840;
-        {  unk15F4 = D_00275460 / *(float *)(i125c + 0x38) * dt + unk15F4; }
+        { double d = *(float *)(i125c + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
         unk2084 = 1;
         unk2088 = 0;
         goto Lend;
     case 7:
         i125c = unk16A8;
         i127c = unk1844;
-        { unk15F4 = ClipStep(*(float *)(i125c + 0x38), dt) + unk15F4; }
+        { double d = *(float *)(i125c + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
         unk2084 = 1;
         unk2088 = 0;
         goto Lend;
@@ -435,8 +434,7 @@ void C_00113F00::func_00113F00(float dt)
             i1260 = unk16B0;
             unk15E8 = v + 1.0f;
         }
-        unk15F4 = D_00275460 / *(float *)(unk16AC + 0x38) * dt +
-                                    unk15F4;
+        { double d = *(float *)(unk16AC + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
 Lflags0:
     unk2084 = 1;
     unk2088 = 0;
@@ -453,18 +451,17 @@ Lcommon:
             *(int *)&unk1600 = *(int *)(q + 0x54);
         }
     }
-    one = 0x3f800000;
-    if (unk9A8 == one && unk9AC == one) {
+    if (unk9A8 == 0x3f800000 && unk9AC == 0x3f800000) {
         *(int *)&unk1600 = 0;
-    } else if (unk9A8 == one) {
+    } else if (unk9A8 == 0x3f800000) {
             {  unk1600 = unk1600 - dt * 3.0f; }
             if (unk1600 < -1.0f) {
                 *(int *)&unk1600 = 0xbf800000;
             }
-    } else if (unk9AC == one) {
+    } else if (unk9AC == 0x3f800000) {
         {  unk1600 = dt * 3.0f + unk1600; }
         if (unk1600 > 1.0f) {
-            *(int *)&unk1600 = one;
+            *(int *)&unk1600 = 0x3f800000;
         }
     } else {
         s38 = unk9F8 - unk1600;
@@ -480,14 +477,17 @@ Lcommon:
     }
     i125c = unk1690;
     i127c = unk182C;
-    if (unk1600 >= 0.0f) {
-        s14 = unk1830;
-        i1260 = unk1694;
-        {  unk15E8 = 1.0f - unk1600; }
-    } else {
-        s14 = unk1834;
-        i1260 = unk1698;
-        {  unk15E8 = unk1600 + 1.0f; }
+    {
+        float t = unk1600;
+        if (t >= 0.0f) {
+            s14 = unk1830;
+            i1260 = unk1694;
+            unk15E8 = 1.0f - t;
+        } else {
+            s14 = unk1834;
+            i1260 = unk1698;
+            unk15E8 = t + 1.0f;
+        }
     }
     if (unk838 < unk2048) {
         {  unk15F4 = dt + unk15F4; }
@@ -872,7 +872,7 @@ Lcommon:
             {  *(int *)&unk1650=*(int*)(unk170C+0x38); }
         }
         s18=0;
-        {  unk15F4=D_00275460 / unk1650 * (dt*0.8f) + unk15F4; }
+        {  double inv = D_00275460 / unk1650; unk15F4 = inv * (dt * 0.8f) + unk15F4; }
         if (unk15E0) unk2094=1;
         else unk2098=1;
         goto Lactive;
@@ -964,12 +964,9 @@ Lend:
     i1268 = s28;
 Lfinal:
     if (unk15EC > 0.0f)
-        unk15EC -= dt * D_00276DD4;
-    if (!(unk15F4 > 1.0f)) {
-        if (unk15F4 < 0.0f) unk15F4 = 0.0f;
-    } else {
-        unk15F4 = 1.0f;
-    }
+        unk15EC -= dt * 4.0f;
+    if (unk15F4 > 1.0f) unk15F4 = 1.0f;
+    else if (unk15F4 < 0.0f) unk15F4 = 0.0f;
     {  unk798 = *(int *)&unk15F4; }
     if (unk15E4 > 1.0f) unk15E4 = 1.0f;
     else if (unk15E4 < 0.0f) unk15E4 = 0.0f;

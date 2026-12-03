@@ -517,9 +517,7 @@ MaterialSoundEmitter::MaterialSoundEmitter(int arg0, int arg1, int arg2, int arg
 int MaterialSoundEmitter::func_001A33A0(int idx, S_001A33A0_Vec3 pos, int a4, int vol)
 {
     if (idx >= 1 && idx <= list1c0.count) {
-        int v = AsmMaxI(0, vol);
-        v = v;
-        vol = AsmMinI(v, 100);
+        vol = AsmMinI(AsmMaxI(0, vol), 100);
         S_001A33A0_Elem *e = list1c0.at(idx - 1);
         if (e->snd->v7() == 0) {
             e->snd->v12(vol * 100 / 100);
