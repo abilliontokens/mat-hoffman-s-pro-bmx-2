@@ -19,6 +19,7 @@ struct Vec4 {
     Vec4() {}
     Vec4& operator=(const Vec4& v) { x=v.x;y=v.y;z=v.z;w=v.w;return *this; }
     void Set(float a,float b,float c,float d) { x=a;y=b;z=c;w=d; }
+    void Assign(Vec4 v) { x=v.x;y=v.y;z=v.z;w=v.w; }
     Vec4(f32 a,f32 b,f32 c) { x=a;y=b;z=c;w=1.0f; }
     Vec4(f32 x_, f32 y_, f32 z_, f32 w_) {
         x = x_;
@@ -84,22 +85,25 @@ static __forceinline Vec4 Normalize11A590(const Vec4 &v) { return func_0001E9E0(
 static __forceinline Vec4 Scale11A590(const Vec4 &v,float k) { return Vec4(v.x*k,v.y*k,v.z*k); }
 static __forceinline float DotPlain11A590(const Vec4 &a,const Vec4 &b) { return a.x*b.x+a.y*b.y+a.z*b.z; }
 static __forceinline float Dot11A590(const Vec4 &a,const Vec4 &b) { float z=a.z*b.z; return a.x*b.x+a.y*b.y+z; }
+static __forceinline float DotB11A590(const Vec4 &a,const Vec4 &b) { float z=b.z*a.z; return a.x*b.x+a.y*b.y+z; }
 static __forceinline void SubTo11A590(Vec4 &r,const Vec4 &a,const Vec4 &b) { r.x=a.x-b.x;r.w=1;r.y=a.y-b.y;r.z=a.z-b.z; }
 static __forceinline float Length11A590(const Vec4& v) { float x=v.x,y=v.y,z=v.z; return AsmSqrtF(z*z+y*y+x*x); }
 static __forceinline Vec4 Sub11A590(const Vec4 &a,const Vec4 &b) { return Vec4(a.x-b.x,a.y-b.y,a.z-b.z); }
+struct Vectors11A590 { Vec4 a,b,axis,up,local; };
+
 
 int BmxWallPlantConstraint::func_0011A590(float dt)
 {
-    Vec4 local;
-    ((C_0011A590_f28*)f28)->func_00197F70(&local,pad2c);
+    Vectors11A590 q;
+    ((C_0011A590_f28*)f28)->func_00197F70(&q.local,pad2c);
     Vec4 d;
     double dx=f3c;
-    dx-=local.x;
+    dx-=q.local.x;
     d.w=1.0f;
-    VecBits11 upBits={0,1,0,1};
-    Vec4 &up=*(Vec4*)&upBits;
-    d.x=dx; d.y=f40-local.y; d.z=f44-local.z;
-    InitVec11 a,b;
+    q.up.x=0; q.up.y=1.0f; q.up.z=0; q.up.w=1.0f;
+    d.x=dx; d.y=f40-q.local.y; d.z=f44-q.local.z;
+    q.a.z=0;q.a.y=0;q.a.x=0;q.a.w=1.0f;
+    q.b.z=0;q.b.y=0;q.b.x=0;q.b.w=1.0f;
     double dz = d.z;
     dz *= d.z;
     float dy = d.y;
@@ -114,23 +118,23 @@ int BmxWallPlantConstraint::func_0011A590(float dt)
         Vec4 scaled=Scale11A590(func_0001E9E0(&d),step);
         ((C_0011A590_f28*)f28)->func_00199900(&scaled);
     }
-    ((C_0011A590_f28*)f28)->func_00197B40(&a,&b);
+    ((C_0011A590_f28*)f28)->func_00197B40(&q.a,&q.b);
     *(VecBits11*)&d=*(VecBits11*)f4c;
     float dotY = d.y;
-    dotY *= a.y;
+    dotY *= q.a.y;
     double dotX = d.x;
-    dotX *= a.x;
+    dotX *= q.a.x;
     float dot = dotY + dotX;
     float dotZ = d.z;
-    dotZ *= a.z;
+    dotZ *= q.a.z;
     dot += dotZ;
-    if(dot<D_00275544) {
+    if(dot<0.0f) {
         d.x*=-1.0f;d.y*=-1.0f;d.z*=-1.0f;
     }
-    (Vec4&)a=func_0001E9E0(&a);
+    q.a=func_0001E9E0(&q.a);
     d=func_0001E9E0(&d);
-    Vec4 axis=func_0001E9E0(&func_0001C610(&a.x,&d.x));
-    float angle=func_0014F7E0(Dot11A590(a,d));
+    func_0001E9E0(&q.axis.x,(float*)&func_0001C610(&q.a.x,&d.x));
+    float angle=func_0014F7E0(Dot11A590(d,q.a));
     if(AsmAbsF(angle)>f68) {
         float step;
         if(AsmAbsF(angle)<f60) step=angle;
@@ -140,25 +144,25 @@ int BmxWallPlantConstraint::func_0011A590(float dt)
             double direction=sign;
             step=direction*amount;
         }
-        ((C_0011A590_f28*)f28)->func_00198040(&d,&axis);
+        ((C_0011A590_f28*)f28)->func_00198040(&d,&q.axis);
         ((C_0011A590_f28*)f28)->func_00199CF0(d,step);
     }
-    ((C_0011A590_f28*)f28)->func_00197B40(&a,&b);
-    (Vec4&)b=func_0001E9E0(&b);
-    up=func_0001E9E0(&up);
-    axis=func_0001E9E0(&func_0001C610(&b.x,&up.x));
-    angle=func_0014F7E0(Dot11A590(b,up));
+    ((C_0011A590_f28*)f28)->func_00197B40(&q.a,&q.b);
+    q.b=func_0001E9E0(&q.b);
+    q.up=func_0001E9E0(&q.up);
+    q.axis=*(Vec4*)func_0001E9E0(&d.x,(float*)&func_0001C610(&q.b.x,&q.up.x));
+    angle=func_0014F7E0(Dot11A590(q.up,q.b));
     if(AsmAbsF(angle)>f68) {
         float step;
         if(AsmAbsF(angle)<f60) step=angle;
         else {
-            float sign=angle<0.0f?-1.0f:1.0f;
+            register float sign=angle<0.0f?-1.0f:1.0f;
             float amount=AsmMinF(AsmAbsF(angle),dt*f70);
             double direction=sign;
             step=direction*amount;
         }
-        ((C_0011A590_f28*)f28)->func_00198040(&up,&axis);
-        ((C_0011A590_f28*)f28)->func_00199CF0(up,step);
+        ((C_0011A590_f28*)f28)->func_00198040(&q.up,&q.axis);
+        ((C_0011A590_f28*)f28)->func_00199CF0(q.up,step);
     }
     return 1;
 }

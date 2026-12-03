@@ -2,7 +2,8 @@
 #include "common.h"
 #include "ghidra.h"
 extern float D_00275544;
-extern const float D_00277924;
+int func_001361E0(int a, int b, int c, unsigned int d);
+static const float D_00277924 = 64.0f;
 extern float D_002A8F40;
 extern float D_002756B8, D_002756D0, D_002756E8;
 extern const float D_00277928, D_0027792C, D_002779FC, D_00277A00;
@@ -49,6 +50,7 @@ struct Img_51F {
     };
     Img_51F *func_001D5760(void);
     void func_001D5810(const char *name, float x, float y, int z);
+    
     void SetX(float x) { if (f28 != x) { f28 = x; f58_0 = 1; } }
     void SetY(float y) { if (f2C != y) { f2C = y; f58_0 = 1; } }
     void SetAngle(float a) { if (f30 != a) { f30 = a; f58_0 = 1; } }
@@ -141,6 +143,8 @@ struct C_00051CF0_64 {
 struct C_00051CF0;
 
 struct C_00052AE0_1C0 {
+    int func_00097700();
+    void func_0009A100(void *a, int b);
     void func_00099750(C_00051CF0 *owner, float a);
     void func_00099600(float lo, float hi);
 };
@@ -201,7 +205,9 @@ struct C_00051CF0 {
     C_000529D0_1C4 *unk1C4;           /* 0x1C4 */
     int unk1C8;                       /* 0x1C8 */
     int unk1CC;                       /* 0x1CC */
-    char pad1D0[0xD8];
+    char pad1D0[0xC0];
+    void *unk290;
+    char pad294[0x14];
     Img_51F *unk2A8;                  /* 0x2A8 */
     Img_51F *unk2AC;                  /* 0x2AC */
     Img_51F *unk2B0;                  /* 0x2B0 */
@@ -213,6 +219,8 @@ struct C_00051CF0 {
     float m1[4][4];                   /* 0x2D8 */
     float m2[4][4];                   /* 0x318 */
     int unk358;                       /* 0x358 */
+    int func_00052360(int a, int b);
+    int func_00033320(int a, int b);
     void func_00031450();
     void func_00032860();
     void func_00051F10();
@@ -399,9 +407,10 @@ void C_00051CF0::func_00051F10()
     func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5348, D_002A5FA8);
     p = func_001E8A44(0x64);
     Img_51F *image = p ? ((Img_51F *)p)->func_001D5760() : 0;
-    double height = D_002779FC - D_0027792C;
+    double top = D_0027792C;
+    double height = D_002779FC - top;
     unk2A8 = image;
-    unk2A8->func_001D5810(D_00277A38, D_00277A00 - D_00277928, height, 0);
+    image->func_001D5810(D_00277A38, D_00277A00 - D_00277928, height, 0);
     unk2A8->SetX(D_00277928);
     unk2A8->SetY(D_0027792C);
     unk2A8->SetDepth(0.0f);
@@ -426,6 +435,15 @@ void C_00051CF0::func_00051F10()
     unk2B4->func_001D5810(D_00277A24, 427.0f, 285.0f, 0);
     unk2B4->SetDepth(0.0f);
     
+}
+
+int C_00051CF0::func_00052360(int a, int b)
+{
+    if (func_001361E0(0x17, 2, a, 0x80000000) && unk1C0 && !unk1C0->func_00097700()) {
+        void *state = *(void **)((char *)D_002A8490 + 0x2E0);
+        unk1C0->func_0009A100(unk290, *(int *)((char *)state + 0x48));
+    }
+    return func_00033320(a, b);
 }
 
 int C_00051CF0::func_00052590(int idx)

@@ -318,7 +318,7 @@ void SoultreeCollisionObject::func_0019CCE0(int file)
     RD_19CCE0(&hasColor, 4);
     this->unk1B8 = hasColor;
     if (hasColor != 0) {
-        int n = this->unk1CC;
+        long n = this->unk1CC;
         mem = func_001E8A44(n * 6);
         if (mem != 0) {
             func_00011FF0(mem, 6, n, func_0019B6F0);
@@ -337,7 +337,7 @@ void SoultreeCollisionObject::func_0019CCE0(int file)
             ((S_19CCE0_Raw16 *)this->unk1B0p)[i] = s;
         }
     } else {
-        int n = this->unk1CC;
+        long n = this->unk1CC;
         mem = func_001E8A44(n * 12);
         if (mem != 0) {
             func_00011FF0(mem, 12, n, D_00021290);
@@ -401,8 +401,7 @@ void SoultreeCollisionObject::func_0019CCE0(int file)
     }
     this->unk1CE = (short)nRec;
     this->unk1C8 = (int)func_001E8A44(nRec * 0x14);
-    i = 0;
-    while (i < nRec) {
+    for (i = 0; i < nRec; i++) {
         S_19CCE0_Rec *rec = &((S_19CCE0_Rec *)this->unk1C8)[i];
         RD_19CCE0(&rec->f8, 4);
         RD_19CCE0(&vx, 4);
@@ -413,9 +412,9 @@ void SoultreeCollisionObject::func_0019CCE0(int file)
         RD_19CCE0(&rec->f0, 2);
         RD_19CCE0(&rec->f2, 2);
         RD_19CCE0(&rec->f4, 2);
-        ++i;
     }
-    this->unk1BC = 0;
+    unsigned short &flags = this->unk1BC;
+    flags = 0;
 }
 void *SoultreeCollisionObject::func_0019D650(int flags)
 {

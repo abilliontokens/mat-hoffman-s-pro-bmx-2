@@ -7,9 +7,33 @@ struct S_0008FCB0_Font { void func_001B1980(); void func_001B2270(unsigned int);
 extern char *D_002A8490;
 extern float D_0027912C, D_00279128, D_002B90A4;
 extern int D_002B90A8;
-float *func_00011110(float *,float *,float *);
-float *func_00011140(float *,float *,float);
-float *func_000110E0(float *,float *,float *);
+struct V4_0008FCB0 { float x, y, z, w; };
+/* the vector helpers' bodies, visible here as in the original build: the compiler sees that they keep no
+   pointer they get, which lets the score-colour copies below be scheduled as in the game */
+__declspec(noinline) float *func_00011110(float *out, float *a, float *b)
+{
+    out[3] = 1.0f;
+    out[0] = a[0] - b[0];
+    out[1] = a[1] - b[1];
+    out[2] = a[2] - b[2];
+    return out;
+}
+__declspec(noinline) float *func_00011140(float *out, float *in, float s)
+{
+    out[3] = 1.0f;
+    out[0] = s * in[0];
+    out[1] = s * in[1];
+    out[2] = s * in[2];
+    return out;
+}
+__declspec(noinline) float *func_000110E0(float *out, float *a, float *b)
+{
+    out[3] = 1.0f;
+    out[0] = a[0] + b[0];
+    out[1] = a[1] + b[1];
+    out[2] = a[2] + b[2];
+    return out;
+}
 int C_0008FCB0::func_0008FCB0()
 {
     S_0008FCB0_Rect saved, view;
@@ -87,8 +111,8 @@ int C_0008FCB0::func_0008FCB0()
         for (int i = 0; i < fC28; i++) {
             if (fC30 == 1) {
                 a24[i]->func_0005E840(s818[i]);
-                S_0008FCB0_Text *t = a24[i];
                 float size = fC38;
+                S_0008FCB0_Text *t = a24[i];
                 if (size != t->f34) { t->f34 = size; t->f4E |= 6; }
                 a24[i]->func_00082400((int)fC3C);
                 a24[i]->func_0005E960(f38, f3C + i * 20);
@@ -149,25 +173,29 @@ int C_0008FCB0::func_0008FCB0()
             }
             int score = f134;
             if (score <= 1000) {
+                float delta[4];
                 float color[4];
                 float f = score * 0.001f;
-                float delta[4]; delta[0] = -95.0f*f; delta[1] = 11.0f*f; delta[2] = -35.0f*f;
+                delta[0] = -95.0f*f; delta[1] = 11.0f*f; delta[2] = -35.0f*f;
                 color[0] = delta[0]+143.0f; color[1] = delta[1]+61.0f; color[2] = delta[2]+173.0f;
                 f178->func_0005E9A0(0xff000000 | ((unsigned char)(int)color[0] << 16) | ((unsigned char)(int)color[1] << 8) | (unsigned char)(int)color[2]);
             } else if (score <= 2500) {
+                float delta[4];
                 float color[4];
                 float f = (score - 1000.0f) * 0.00066666666f;
-                float delta[4]; delta[0] = 0.0f*f; delta[1] = 65.0f*f; delta[2] = -15.0f*f;
+                delta[0] = 0.0f*f; delta[1] = 65.0f*f; delta[2] = -15.0f*f;
                 color[0] = delta[0]+48.0f; color[1] = delta[1]+72.0f; color[2] = delta[2]+138.0f;
                 f178->func_0005E9A0(0xff000000 | ((unsigned char)(int)color[0] << 16) | ((unsigned char)(int)color[1] << 8) | (unsigned char)(int)color[2]);
             } else if (score <= 5000) {
-                float color[4];
-                float first[4] = {48.0f,137.0f,123.0f,255.0f};
-                float last[4] = {48.0f,137.0f,48.0f,255.0f};
+                V4_0008FCB0 color, first, last;
                 float scaled[4];
-                memcpy(last, func_00011110(color,last,first),16);
-                memcpy(color,func_000110E0(color,first,func_00011140(scaled,last,(f134-2500.0f)*0.0004f)),16);
-                f178->func_0005E9A0(0xff000000 | ((unsigned char)(int)color[0] << 16) | ((unsigned char)(int)color[1] << 8) | (unsigned char)(int)color[2]);
+                color.x = 48.0f; color.y = 137.0f; color.z = 123.0f; color.w = 255.0f;
+                first = color;
+                color.x = 48.0f; color.y = 137.0f; color.z = 48.0f; color.w = 255.0f;
+                last = color;
+                last = *(V4_0008FCB0 *)func_00011110(&color.x, &last.x, &first.x);
+                color = *(V4_0008FCB0 *)func_000110E0(&last.x, &first.x, func_00011140(scaled, &last.x, (f134-2500.0f)*0.0004f));
+                f178->func_0005E9A0(0xff000000 | ((unsigned char)(int)color.x << 16) | ((unsigned char)(int)color.y << 8) | (unsigned char)(int)color.z);
             } else if (!f158) {
                 f158 = 1;
                 f178->func_0005E9A0(0xff308930);
@@ -190,9 +218,10 @@ int C_0008FCB0::func_0008FCB0()
                 fD14->func_0005E800(fD24,fD28);
                 t = f178;
                 float scale = t->f34;
-                float px = t->f4, py = t->f8 - 1.0f;
+                float px = t->f4, py = t->f8;
                 short alpha = t->f4C;
                 if (alpha >= 4) alpha -= 4; else alpha = 0;
+                py -= 1.0f;
                 if (!fD90 && !fD94 &&
                     ((fD98 == 0 && alpha <= 64) ||
                      (fD98 == 1 && alpha <= 100) ||

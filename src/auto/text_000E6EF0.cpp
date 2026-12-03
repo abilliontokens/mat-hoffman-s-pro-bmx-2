@@ -126,7 +126,8 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
     if ((f29C || f2A4 || f2A0) && f2A8 == 0) return 0;
     if (a != D_002A8490->p2E0->a300[f280]) return 0;
     if (b == D_002A8490->p8->func_00136170(3, 2, 0)) {
-        if (f2AC || f508) return 0;
+        if (f2AC) return 0;
+        if (f508) return 0;
         f470 = 1;
         s->func_000B9A80(2, 1);
         f4C8 = 1;
@@ -135,7 +136,8 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
         goto handled;
     }
     if (b == D_002A8490->p8->func_00136170(2, 2, 0)) {
-        if (f2AC || f508) return 0;
+        if (f2AC) return 0;
+        if (f508) return 0;
         f470 = 1;
         s->func_000B9A80(2, 1);
         f4C8 = 1;
@@ -144,7 +146,8 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
         goto handled;
     }
     if (b == D_002A8490->p8->func_00136170(1, 2, 0)) {
-        if (f2AC || f508) return 0;
+        if (f2AC) return 0;
+        if (f508) return 0;
         if (f4C4 == 0) {
             if (D_002A8490->p2E0->i4 == 0) {
                 do {
@@ -157,6 +160,11 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
             }
             if (f4D4 == c->i288) return 0;
             f4E0 = 1;
+        f4EC = 0;
+        f470 = 1;
+        s->func_000B9A80(2, 1);
+        goto handled;
+
         } else {
             if (D_002A8490->p2E0->i4 == 0) {
                 do {
@@ -169,11 +177,12 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
             }
             if (f4D0 == c->i28C) return 0;
             f4E4 = 1;
-        }
         f4EC = 0;
         f470 = 1;
         s->func_000B9A80(2, 1);
         goto handled;
+
+        }
     }
     if (b == D_002A8490->p8->func_00136170(7, 2, 0)) {
         if (f508) return 0;
@@ -192,7 +201,8 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
         goto handled;
     }
     if (b == D_002A8490->p8->func_00136170(0, 2, 0)) {
-        if (f2AC || f508) return 0;
+        if (f2AC) return 0;
+        if (f508) return 0;
         if (f4C4 == 0) {
             if (D_002A8490->p2E0->i4 == 0) {
                 do {

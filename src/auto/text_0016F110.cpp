@@ -330,8 +330,7 @@ next:
 
     r = (S_16F800_Range *)D_002EFDB8->obj;
     V4_16F800 v1;
-    v1 = Add_16F800(Scale_16F800(&r->f180, 100.0f), &r->f170);
-    func_000265C0(m, &v1, &V4_16F800(-r->f180,-r->f184,-r->f188,1.0f), (char *)r + 0x190, 1, 1);
+    func_000265C0(m, &(v1 = Add_16F800(Scale_16F800(&r->f180, 100.0f), &r->f170)), &V4_16F800(-r->f180,-r->f184,-r->f188,1.0f), (char *)r + 0x190, 1, 1);
     D_002E2930->func_0015DD80(m, 4, (char *)this + 0x44, (char *)this + 0x84, 0x10);
     this->f97 = 0;
     this->fB7 = 0;

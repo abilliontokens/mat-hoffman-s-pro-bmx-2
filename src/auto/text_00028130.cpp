@@ -8,7 +8,7 @@ struct V4 {
     V4() { z=0; y=0; x=0; w=1; }
     V4(float ax,float ay,float az,float aw=1.0f) { x=ax; y=ay; z=az; w=aw; }
     V4 operator-(const V4 &v) const { return V4(x-v.x,y-v.y,z-v.z); }
-    V4 operator*(float s) const { return V4(x*s,y*s,z*s); }
+    V4 operator*(double s) const { double sy=y; sy*=s; return V4(x*s,sy,z*s); }
     float Dot(const V4 &v) const { return z*v.z+(x*v.x+y*v.y); }
     float DotComponents(const V4 &v) const { float zProduct = v.z*z; return v.x*x+v.y*y+zProduct; }
     __forceinline void Normalize() { AsmVec3Normalize((float*)this,(float*)this); }
@@ -177,7 +177,15 @@ int C_00028130::func_00028130(int *param1, int param2, int *param3)
         nrm = original;
         nrm.y = 0.0f;
         nrm.Normalize();
-        float ang = func_0014F7E0(v1.DotComponents(nrm));
+        float ang;
+        {
+            double vz = v1.z;
+            float z = vz * nrm.z;
+            double vx = v1.x;
+            vx *= nrm.x;
+            float xy = vx + nrm.y*v1.y;
+            ang = func_0014F7E0(xy + z);
+        }
         float angAbs;
         if (ang > 1.57079637f) {
             angAbs = AsmAbsF(3.14159274f - ang);
@@ -187,7 +195,13 @@ int C_00028130::func_00028130(int *param1, int param2, int *param3)
             ang2 = AsmAbsF(3.14159274f - ang2);
         }
         diff = *(V4 *)&cand->p20 - resF;
-        point = *(V4 *)&cand->p20 - original * diff.Dot(original);
+        {
+            double y = diff.y; y *= original.y;
+            float x = diff.x; x *= original.x;
+            float dot = y + x;
+            { double z = diff.z; z *= original.z; dot += z; }
+            point = *(V4 *)&cand->p20 - original * dot;
+        }
         V4 distance = point - resF;
         float dist = AsmSqrtF(distance.y*distance.y+(distance.z*distance.z+distance.x*distance.x));
         diff = *(V4 *)&cand->p20 - point;
@@ -226,7 +240,14 @@ int C_00028130::func_00028130(int *param1, int param2, int *param3)
     int candF10 = best->f10;
     if (param2) {
         if (candF10 != 0) {
-            if (!(((V4*)&best->v40)->Dot(*(V4*)((char*)this+0x10c)) > 0.0f)) {
+            float facing;
+            {
+                double y = f110; y *= best->v44;
+                float x = f10C; x *= best->v40;
+                facing = y + x;
+                { double z = f114; z *= best->v48; facing += z; }
+            }
+            if (!(facing > 0.0f)) {
                 if (candF10 != 1) goto even_to_odd;
             } else if (candF10 == 1) {
 even_to_odd:
@@ -244,7 +265,14 @@ even_to_odd:
         }
     } else {
         if (candF10 != 0) {
-            if (!(((V4*)&best->v40)->Dot(*(V4*)((char*)this+0x10c)) > 0.0f)) {
+            float facing;
+            {
+                double y = f110; y *= best->v44;
+                float x = f10C; x *= best->v40;
+                facing = y + x;
+                { double z = f114; z *= best->v48; facing += z; }
+            }
+            if (!(facing > 0.0f)) {
                 if (candF10 != 1) goto reject_even;
             } else if (candF10 == 1) {
 reject_even:

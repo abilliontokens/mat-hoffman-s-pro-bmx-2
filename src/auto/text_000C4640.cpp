@@ -10,10 +10,26 @@ struct S_000C4FD0_Owner {
     S_000C4FD0_Svc *f74;
 };
 
-struct S_000C4FD0_Mgr {
-    char pad0[0x25C];
-    S_000C4FD0_Owner *f25C;
+struct S_000C51E0_Item { void func_00103260(int); void func_00103350(); };
+struct S_000C51E0_Control { void func_000B9A80(int, int); };
+struct S_000C51E0_Unlock { int func_0005C0E0(); };
+struct S_000C51E0_Service { void func_00094E40(int, int, int); };
+struct S_000C51E0_Sub {
+    char pad0[0x2c0];
+    S_000C51E0_Unlock *f2c0;
+    char pad2c4[0x38];
+    S_000C51E0_Service *f2fc;
 };
+struct S_000C4FD0_Mgr {
+    char pad0[0x24];
+    S_000C51E0_Control *f24;
+    char pad28[0x10c];
+    int f134, f138;
+    char pad13c[0x120];
+    S_000C4FD0_Owner *f25C;
+    S_000C51E0_Item *func_000BA9B0(int);
+};
+extern float D_00278C48, D_00275460, D_0027DE74, D_0027E144;
 
 /* a text label / sprite node of the HUD */
 struct S_000C4FD0_Label {
@@ -74,7 +90,9 @@ struct S_000C50E0_Widget {
 };
 
 struct S_000C4FD0_Root {
-    char pad0[0x2E8];
+    char pad0[0x2E0];
+    S_000C51E0_Sub *f2E0;
+    int f2E4;
     S_000C4FD0_Mid *f2E8;
     S_000C50E0_Lookup *f2EC;
 };
@@ -143,12 +161,23 @@ struct C_000C4EB0 {
     virtual void v25();
     virtual void v26();
     virtual void v27();
-    char pad4[0x288 - 4];
-
-    int f288;
-    char pad28C[0x2C4 - 0x28C];
+    virtual void v28(int, int);
+    char pad4[0x124 - 4];
+    S_000C4FD0_Mgr *f124;
+    char pad128[0x20];
+    int a148[8];
+    char pad168[0x118];
+    int f280;
+    float f284;
+    int f288, f28C, f290, f294, f298, f29C, f2A0, f2A4, f2A8, f2AC;
+    float f2B0;
+    int f2B4;
+    float f2B8;
+    int f2BC, f2C0;
     Text_000C4640 *f2C4;
-    char pad2C8[0x2E0 - 0x2C8];
+    int f2C8, f2CC, f2D0;
+    float f2D4, f2D8;
+    int f2DC;
     int f2E0;
     int f2E4;
     int f2E8;
@@ -161,8 +190,12 @@ struct C_000C4EB0 {
     S_000C4EB0_Obj *a338[3];
     S_000C4EB0_Obj *a344[3];
     S_000C4EB0_Obj *a350[3];
-    char pad35C[0x364 - 0x35C];
+    float f35C;
+    int f360;
     int f364;
+    void func_000C51E0(float dt);
+    void func_001BED00(float);
+    void func_001BEE50(int, int, int);
     void func_001BEF50(int a, int b);
     void func_000C4EB0();
     void func_000C4CE0();
@@ -388,5 +421,70 @@ void C_000C50E0::func_000C50E0()
         i--;
     } while (i);
     func_001578D0();
+}
+
+void C_000C4EB0::func_000C51E0(float dt)
+{
+    S_000C4FD0_Mgr *owner = f124;
+    if (f2A0 || f2A4) {
+        for (int i = 0; i < 8; ++i) a148[i] = 0;
+    }
+    if (f2F4) {
+        f124->f24->func_000B9A80(6, 1);
+        f2F4 = 0;
+    }
+    if (f2B4 && !f2AC) {
+        f2B0 += dt;
+        if (f2B0 >= D_00278C48) { f2AC = 1; f2B4 = 0; }
+    }
+    if (f298) D_002A8490->f2E0->f2fc->func_00094E40(2, 1, 500);
+    f35C += dt;
+    if (f298 && !owner->f25C->f74->func_000301D0() && f35C >= D_00275460) {
+        f2B4 = 1; f2B0 = 0.0f;
+        f2C8 = 255; f2CC = 0; f2D0 = 0; f2D4 = 0.0f; f2D8 = 0.25f;
+        owner->func_000BA9B0(1)->func_00103260(0);
+        owner->func_000BA9B0(2)->func_00103260(0);
+        owner->func_000BA9B0(3)->func_00103260(0);
+        owner->func_000BA9B0(4)->func_00103260(0);
+        if (D_002A8490->f2E0->f2c0->func_0005C0E0()) {
+            func_001BEF50(1,5);
+            owner->func_000BA9B0(5)->func_00103260(0);
+        }
+        func_001BEE50(1, f280, 0);
+        f298 = 0;
+    }
+    if (f29C) {
+        owner->func_000BA9B0(1)->func_00103350();
+        owner->func_000BA9B0(2)->func_00103350();
+        owner->func_000BA9B0(3)->func_00103350();
+        owner->func_000BA9B0(4)->func_00103350();
+        if (D_002A8490->f2E0->f2c0->func_0005C0E0()) owner->func_000BA9B0(5)->func_00103350();
+        f2C8 = 0; f2CC = 255; f2D0 = 255; f2D4 = 0.0f; f2D8 = 0.25f;
+        f29C = 0;
+    }
+    if (f288 || f2A4 || f2A0) {
+        f284 += dt;
+        if (f284 >= D_0027DE74) {
+            f28C = 1; f2DC = 0;
+            v28(f290, f294);
+            f284 = 0.0f;
+        }
+    }
+    if (f2C8 != *((unsigned char *)a2F8[0] + 0x3b)) {
+        if (f2D4 >= f2D8) f2D0 = f2C8;
+        else {
+            float delta = (float)(f2C8 - f2CC);
+            f2D0 = (int)(delta * (f2D4 / f2D8)) + f2CC;
+            f2D4 += dt;
+        }
+    }
+    f2B8 += dt;
+    if (f2B8 >= D_0027E144 && f2BC) {
+        f29C = 1;
+        f124->f138 = 7;
+        f124->f134 = 30;
+        f2BC = 0;
+    }
+    func_001BED00(dt);
 }
 

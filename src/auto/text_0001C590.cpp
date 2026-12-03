@@ -440,7 +440,10 @@ struct C_0001C4C0 {
     void func_0001C4C0(int *);
 };
 
-float func_0001C590(float x) {
- return AsmAbsF(x);
+float func_0001C590(float x)
+{
+    volatile unsigned bits = *(unsigned *)&x & 0x7fffffff;
+    (void)*(volatile unsigned *)&x;
+    return *(float *)&bits;
 }
 

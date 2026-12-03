@@ -327,7 +327,7 @@ void BmxEvent::func_00032A60(void)
                 ((V_32A60 *)*(char **)(*(char **)(self + 0x64) + 0x4c0))->v31(1, 1);
                 ((V_32A60 *)*(char **)(MGR + 0x2fc))->v18(1);
                 ((O_33320 *)*(char **)(self + 0x15c))->func_000602B0();
-                ((O_33320 *)*(char **)(self + 0x15c))->func_00060350(0);
+                ((O_33320 *)*(char **)(self + 0x15c))->func_00060350(i);
             } else if (*(int *)(self + 0x90) == 2) {
                 char *o = *(char **)(self + 0x1a8);
                 if (o == 0) {
@@ -344,7 +344,7 @@ void BmxEvent::func_00032A60(void)
                 ((V_32A60 *)*(char **)(*(char **)(self + 0x64) + 0x4c0))->v31(1, 1);
                 ((V_32A60 *)*(char **)(MGR + 0x2fc))->v18(1);
                 ((O_33320 *)*(char **)(self + 0x15c))->func_000602B0();
-                ((O_33320 *)*(char **)(self + 0x15c))->func_00060350(0);
+                ((O_33320 *)*(char **)(self + 0x15c))->func_00060350(i);
             }
         } else if (mode != 0) {
             if (*(int *)(*(char **)(self + 0x15c) + 0xfc) != 0) {
@@ -464,16 +464,15 @@ void BmxEvent::func_00033090(const char *name, V4_00032E50 v, int flag)
                 if (flag) {
                     obj->f8->func_001824E0(v.x, v.y, v.z);
                 } else {
-                    int offset = 0;
-                    for (j = 0; j < 2; j++, offset += 16) {
+                    for (j = 0; j < 2; j++) {
                         if (found) break;
                         if (f234[j] == 0) {
-                            *(V4_00032E50 *)((char *)f25C + offset - 32) = v;
-                            f234[j] = obj;
-                            ((V4_00032E50 *)((char *)f25C + offset))->x = obj->f8->f1c0;
-                            ((V4_00032E50 *)((char *)f25C + offset))->y = obj->f8->f1c4;
-                            ((V4_00032E50 *)((char *)f25C + offset))->z = obj->f8->f1c8;
                             found = true;
+                            f23C[j] = v;
+                            f234[j] = obj;
+                            f25C[j].x = obj->f8->f1c0;
+                            f25C[j].y = obj->f8->f1c4;
+                            f25C[j].z = obj->f8->f1c8;
                             f27C[j] = 0.0f;
                         }
                     }

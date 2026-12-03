@@ -305,7 +305,7 @@ int BmxGrindConstraint::func_0005DAB0(int unused)
   v68=(f2C)->f22C->func_00197F70(v48);
   node=f34;
   { Vec4_5DAB0 d = *(Vec4_5DAB0 *)&node->f20 - v68;
-    line = (*(Vec4_5DAB0 *)&node->f20 - *(Vec4_5DAB0 *)&node->f40 * d.Dot(*(Vec4_5DAB0 *)&node->f40)) - v58; }
+    Vec4_5DAB0 scaled=*(Vec4_5DAB0 *)&node->f40 * d.Dot(*(Vec4_5DAB0 *)&node->f40); { double x=node->f20; double y=node->f24; double z=node->f28; line = Vec4_5DAB0(x-scaled.x,y-scaled.y,z-scaled.z) - v58; } }
   projected = v68 - v58;
   func_0005D9C0(&projected.x,&projected.x); func_0005D9C0(&line.x,&line.x);
   AsmVec3Cross(&cross.x,&projected.x,&line.x);
@@ -333,8 +333,6 @@ int BmxGrindConstraint::func_0005DAB0(int unused)
    (f2C)->f22C->func_00199CF0(axis,len* fC4);
   }
  }
-
-
  node=f30;
  float *direction=&node->f40;
  float *movement=&f2C->movement.x;
@@ -345,14 +343,12 @@ int BmxGrindConstraint::func_0005DAB0(int unused)
  normal = *(Vec4_5DAB0 *)&f30->f40 * amount;
  if(!flag && !f28) normal.y=f2C->movement.y;
  f2C->movement=normal;
-
  node=f30;
  { dot = f2C->velocity.Dot(*(Vec4_5DAB0 *)&node->f40);
    Vec4_5DAB0 scaled = *(Vec4_5DAB0 *)&node->f40 * dot;
    scratch = -Vec4_5DAB0(f2C->velocity.x-scaled.x, f2C->velocity.y-scaled.y, f2C->velocity.z-scaled.z); }
  if(!flag && !f28) scratch.y=AsmMinF(scratch.y,0.0f);
  f2C->velocity += scratch;
-
  node=f34;
  { dot = (*(Vec4_5DAB0 *)&node->f40).Dot(f2C->velocity);
    Vec4_5DAB0 scaled = *(Vec4_5DAB0 *)&node->f40 * dot;

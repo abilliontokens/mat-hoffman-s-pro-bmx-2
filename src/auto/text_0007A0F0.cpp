@@ -524,7 +524,7 @@ void *BmxObjectivesMenu::func_0007A0F0(int a)
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2a8/4]); if(p->f4!=0x43a00000 || p->f8!=0x42ea0000) { p->f4=0x43a00000; p->f8=0x42ea0000; p->f4E|=6; } }
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2a8/4]); unsigned c=p->f48; if(c!=0xffcccccc) { p->f4E|=8; p->f48=(c&0xffcccccc)|0xcccccc; } }
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2a8/4]); if(p->f44!=D_0028F5E0) { p->f44=D_0028F5E0; p->f4E|=6; } }
-    for(counter=0;counter<5;++counter) {
+    counter=0; do {
     w[0x2c8/4+counter]=(int)CreateLabel7();
     ((C_0007A0F0_L *)w[0x2c8/4+counter])->func_001D5FA0(font,(int)D_00278690,45,0);
     SetLabelPosition7((C_0007A0F0_L *)w[0x2c8/4+counter], LabelPosition7(320.0f, counter*((C_0007A0F0_L *)font)->func_0018C210()+D_00278D40));
@@ -535,6 +535,6 @@ void *BmxObjectivesMenu::func_0007A0F0(int a)
     SetLabelPosition7((C_0007A0F0_L *)w[0x2dc/4+counter], LabelPosition7(320.0f, counter*((C_0007A0F0_L *)font)->func_0018C210()+D_00278F60));
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2dc/4+counter]); unsigned c=p->f48; if(c!=0xffcccccc) { p->f4E|=8; p->f48=(c&0xffcccccc)|0xcccccc; } }
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2dc/4+counter]); if(p->f44!=D_0028F5E0) { p->f44=D_0028F5E0; p->f4E|=6; } }
-    }
+    } while (++counter < 5);
     return this;
 }

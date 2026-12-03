@@ -226,7 +226,7 @@ void C_001AB670::func_001AB670(float *v, int a, int b)
     float dot;
     float t;
     float *fv;
-    V4P_001AB670 p;
+    { V4P_001AB670 p;
 
     dot = Dot2_001AB670(field_24->n, v);
     t = -AsmMinF(dot, zero);
@@ -235,6 +235,8 @@ void C_001AB670::func_001AB670(float *v, int a, int b)
     p.z = t * v[2];
     p.w = 1.0f;
     field_24->func_00030B20(*(V4_001AB670 *)&p);
+    }
+    V4P_001AB670 p;
     fv = field_24->vel;
     dot = ((V4_001AB670 *)v)->Dot(*(V4_001AB670 *)fv);
     float t2 = -AsmMinF(dot, zero2);

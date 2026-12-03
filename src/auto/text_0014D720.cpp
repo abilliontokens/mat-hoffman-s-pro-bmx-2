@@ -109,6 +109,8 @@ struct EcoSystem {
     void func_0013ECF0(void *a1, void *a2, EcoVirt *a3, EcoVirt *a4, void *a5);
     void func_0014E1C0(void *a1, int a2);
     int func_0014E200(void);
+    int func_0014E390(int a, int b);
+    int func_00157BF0(int a, int b);
     EcoSystem *func_0014E3E0(int param_1);
     void func_0014E4E0(void);
     void func_00157660(void);
@@ -156,6 +158,7 @@ struct Ent14 {
 extern EcoSystem *D_002BF250;
 extern int D_002BF27C;
 extern int D_002A7690;
+int func_00135C70(int a, int b, int c, int d);
 extern int D_002A7694;
 extern int D_002A7698;
 extern int D_002A769C;
@@ -198,7 +201,8 @@ int EcoSystem::func_0014D720(void)
     int *outp;
     float lb, la, lc;
     int edi;
-    int fade;
+    int fade; 
+    int posX;
     if (D_002A7690 == 0 || unk3C == 0) {
         return 1;
     }
@@ -258,7 +262,7 @@ int EcoSystem::func_0014D720(void)
             else if (dist < D_002BF260) fade = 0;
             else AsmFloatToInt((AsmSqrtF((float)dist) - D_002BF25C) * D_002BF270, &fade);
             char *model = (char *)arr54[ent->fE];
-            int posX = ent->f8;
+            posX = ent->f8;
             EcoVec4 pos;
             EcoVec4 end;
             float px = posX * D_002BF250->f578;
@@ -456,6 +460,17 @@ int EcoSystem::func_0014E200(void)
         }
     }
     return 1;
+}
+
+int EcoSystem::func_0014E390(int a, int b)
+{
+    if (func_00157BF0(a, b))
+        return 1;
+    if (func_00135C70(4, 0, a, 0x80)) {
+        D_002A7690 = 1 - D_002A7690;
+        return 1;
+    }
+    return 0;
 }
 
 extern "C" void *__cdecl memset(void *dst, int val, unsigned int size);

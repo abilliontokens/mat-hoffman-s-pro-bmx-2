@@ -1,5 +1,7 @@
 /* 2 functions from 0x00079800 to 0x0007A0F0, found by Ghidra. */
 #include "common.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 #include "ghidra.h"
 struct S_SelectObj {
     virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
@@ -221,6 +223,7 @@ int BmxSinglePlayerInGameMenu::func_00079800(float dt)
                 D_002A8490->f124 = 0;
                 unk104->f16C->func_00064A40();
                 unk104->v39();
+                _ReadWriteBarrier();
                 return 1;
             fail1:
                 unk104->f164->fFC = 1;

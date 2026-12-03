@@ -2,6 +2,33 @@
 #include "common.h"
 
 extern float D_00275AEC;
+extern "C" void *func_001E8A44(unsigned int);
+extern "C" int func_001ADCC0(char *, int, const char *, ...);
+extern char D_002786A0[], D_00278690[], D_002786B0[];
+extern char D_002A60B0[], D_002A5FA8[], D_002A5870[], D_00275678[];
+extern float D_002755E8, D_002757F0, D_002786B8;
+extern int D_0028F5E0;
+struct Path17_605 { char c[17]; };
+extern Path17_605 D_00278664;
+struct Resource_605 { int *func_0018C160(char *); };
+struct Strings_605 { int f0; int *f4; };
+struct App_605 { char pad0[0x2e8]; Strings_605 *f2e8; Resource_605 *f2ec; };
+extern App_605 *D_002A8490;
+struct Text_605 {
+    int f0, x, y;
+    char padC[0x28];
+    int f34;
+    char pad38[0x10];
+    unsigned int color;
+    char pad4C[2];
+    unsigned char flags;
+    Text_605 *func_001D5E90();
+    void func_001D6190(int font, int text, char *name);
+    void SetPosition(int a, int b) { if (x != a || y != b) { x = a; y = b; flags |= 6; } }
+    void SetColor(unsigned int c) { if (color != c) { flags |= 8; color = (color & (c | 0xff000000)) | (c & 0xffffff); } }
+    void SetScale(int s) { if (f34 != s) { f34 = s; flags |= 6; } }
+};
+
 
 struct S_00060D80_Obj {
     char pad0[0x10];
@@ -10,7 +37,18 @@ struct S_00060D80_Obj {
 };
 
 struct C_001D5AA0 {
+    char pad0[0x28];
+    int width;
+    float height;
+    char pad30[0xc];
+    float u0, v0, u1, v1;
+    char pad4c[0xc];
+    unsigned char flags;
     S_00060D80_Obj *func_001D5AA0(void);
+    C_001D5AA0 *func_001D5760();
+    void func_001D5810(char *, float, float, int);
+    void SetWidth(int w) { if (width != w) { width = w; flags |= 1; } }
+    void SetUV(float a, float b, float c, float d) { u0=a;v0=b;u1=c;v1=d;flags|=4; }
 };
 
 struct C_001D5AD0 {
@@ -22,6 +60,11 @@ extern int D_002B9014;
 int func_001361E0(int a, int b, int *c, unsigned int d);
 struct C_00031610 { void func_00031610(int a, int b); };
 struct Item_60D {
+ Item_60D *func_001B12C0(int);
+ void func_001B1580(char *, char *, int, int);
+ void func_001B13A0(char *, char *, int, int);
+ void func_001B17D0(int);
+ void func_001B19A0(int);
  void func_001B1980();
  void func_001B2270(unsigned int);
  void func_001B19C0(int,int,int);
@@ -73,7 +116,9 @@ struct BmxSinglePlayerInGameMenu {
     C_001D5AD0 *unkD8;
     C_001D5AD0 *unkDC;
     C_001D5AD0 *unkE0;
-    char padE4[0xC];
+    Text_605 *unkE4;
+    Text_605 *unkE8;
+    char padEC[4];
     int unkF0;
     int unkF4;
     int unkF8;
@@ -94,8 +139,11 @@ struct BmxSinglePlayerInGameMenu {
     Item_60D *items[5];
     int positions[5];
     void func_00060DE0();
+    void func_00060ED0();
     C_001D5AA0 *unk15c[10];
     void func_00060D80(void);
+    void func_000605B0();
+    void func_001577A0(void *, int);
     int func_00061030(void);
     int func_00157BF0(int *a, int b);
     int func_000610D0(int *a, int b);
@@ -133,6 +181,81 @@ int BmxSinglePlayerInGameMenu::func_00060370(int *a, int b) {
  }
  return func_00157BF0(a,b);
 }
+
+void BmxSinglePlayerInGameMenu::func_000605B0()
+{
+    D_002A8490->f2ec->func_0018C160(D_002786A0);
+    int *r = D_002A8490->f2ec->func_0018C160(D_00278690);
+    int font = r ? *r : 0;
+    *(Path17_605 *)D_002A60B0 = D_00278664;
+    for (int i = 0; i < 10; ++i) {
+        C_001D5AA0 *p = (C_001D5AA0 *)func_001E8A44(0x64);
+        unk15c[i] = p ? p->func_001D5760() : 0;
+        if (i % 2 == 0) {
+            unk15c[i]->func_001D5810(D_002786B0, 100.0f, i * D_002755E8 * D_002757F0 + D_002786B8, 0);
+        } else {
+            unk15c[i]->func_001D5810(D_002786B0, 321.0f, (i-1) * D_002755E8 * D_002757F0 + D_002786B8, 0);
+            unk15c[i]->SetUV(1.0f, 0.0f, 0.0f, 1.0f);
+        }
+        unk15c[i]->SetWidth(0x435d0000);
+    }
+    func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
+    Item_60D *p;
+    p = (Item_60D *)func_001E8A44(0x184);
+    items[0] = p ? p->func_001B12C0(1) : 0;
+    items[0]->func_001B1580(D_00278690, D_00278690, D_002A8490->f2e8->f4[488], 0);
+    positions[0] = 117;
+    items[0]->func_001B19C0(320, 117, 0);
+    items[0]->func_001B2270(0xffcccccc);
+    items[0]->func_001B19A0(D_0028F5E0);
+    func_001577A0(items[0], -1);
+    p = (Item_60D *)func_001E8A44(0x184);
+    items[2] = p ? p->func_001B12C0(1) : 0;
+    items[2]->func_001B1580(D_00278690, D_00278690, D_002A8490->f2e8->f4[520], 0);
+    positions[2] = 197;
+    items[2]->func_001B19C0(320, 197, 0);
+    items[2]->func_001B2270(0xffcccccc);
+    items[2]->func_001B19A0(D_0028F5E0);
+    func_001577A0(items[2], -1);
+    p = (Item_60D *)func_001E8A44(0x184);
+    items[3] = p ? p->func_001B12C0(1) : 0;
+    items[3]->func_001B13A0(D_00278690, D_00278690, 0, 40);
+    positions[3] = 237;
+    items[3]->func_001B19C0(320, 237, 0);
+    items[3]->func_001B2270(0xffcccccc);
+    items[3]->func_001B19A0(D_0028F5E0);
+    items[3]->func_001B17D0(D_002A8490->f2e8->f4[936]);
+    func_001577A0(items[3], -1);
+    p = (Item_60D *)func_001E8A44(0x184);
+    items[1] = p ? p->func_001B12C0(1) : 0;
+    items[1]->func_001B1580(D_00278690, D_00278690, D_002A8490->f2e8->f4[502], 0);
+    positions[1] = 157;
+    items[1]->func_001B19C0(320, 157, 0);
+    items[1]->func_001B2270(0xffcccccc);
+    items[1]->func_001B19A0(D_0028F5E0);
+    func_001577A0(items[1], -1);
+    p = (Item_60D *)func_001E8A44(0x184);
+    items[4] = p ? p->func_001B12C0(1) : 0;
+    items[4]->func_001B1580(D_00278690, D_00278690, D_002A8490->f2e8->f4[688], 0);
+    positions[4] = 277;
+    items[4]->func_001B19C0(320, 277, 0);
+    items[4]->func_001B2270(0xffcccccc);
+    items[4]->func_001B19A0(D_0028F5E0);
+    func_001577A0(items[4], -1);
+    Text_605 *t = (Text_605 *)func_001E8A44(0x60);
+    unkE4 = t ? t->func_001D5E90() : 0;
+    unkE4->func_001D6190(font, D_002A8490->f2e8->f4[0x7c8/4], D_00278690);
+    unkE4->SetPosition(0x44048000, 0x43c48000);
+    unkE4->SetColor(0xffcccccc);
+    t = (Text_605 *)func_001E8A44(0x60);
+    unkE8 = t ? t->func_001D5E90() : 0;
+    unkE8->func_001D6190(font, D_002A8490->f2e8->f4[0x808/4], D_00278690);
+    unkE8->SetPosition(0x43cc0000, 0x43c48000);
+    unkE8->SetColor(0xffcccccc);
+    unkE8->SetScale(0x3f800000);
+    func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
+}
+
 void BmxSinglePlayerInGameMenu::func_00060D80(void) {
     int i;
     for (i = 0; i < 10; i++) {
@@ -165,6 +288,26 @@ void BmxSinglePlayerInGameMenu::func_00060DE0()
   }
   unk118=0;
  }
+}
+
+void BmxSinglePlayerInGameMenu::func_00060ED0()
+{
+    for (int i = 0; i < 5; ++i) {
+        items[i]->func_001B1980();
+        if (i == unk100) {
+            items[i]->func_001B2270(0xFFBFA35A);
+            items[i]->func_001B1A30(320.0f, positions[i] + 1.0f, 0.0f);
+            items[i]->func_001B1860(0.0f, -1.0f, 255, 1.0f, 0.0f, 0.0f, 0.0f, 255, 1.3f, 0.0f, 0.0f, 0.2f, 0.0f);
+        } else if (i == unk114) {
+            items[i]->func_001B2270(0xFFCCCCCC);
+            items[i]->func_001B19C0(320, positions[i], 0);
+            items[i]->func_001B1860(0.0f, -1.0f, 255, 1.3f, 0.0f, 0.0f, 0.0f, 255, 1.0f, 0.0f, 0.0f, 0.2f, 0.0f);
+        } else {
+            items[i]->func_001B2270(0xFFCCCCCC);
+            items[i]->func_001B19C0(320, positions[i], 0);
+            items[i]->func_001B1860(0.0f, -1.0f, 255, 1.0f, 0.0f, 0.0f, -1.0f, 255, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        }
+    }
 }
 
 int BmxSinglePlayerInGameMenu::func_00061030(void) {

@@ -283,22 +283,11 @@ void func_00191C50(C_00191C50_Node *a, C_00191C50_Node *b, int op, C_0018F390 *o
     unsigned int x = a->unk130;
     unsigned int y = b->unk130;
     unsigned int r = 0;
-
     switch (op) {
-    case 0x16:
-        r = y + x;
-        break;
-    case 0x17:
-        r = x - y;
-        break;
-    case 0x18:
-        r = y * x;
-        break;
-    case 0x19:
-        if (y != 0) {
-            r = x / y;
-        }
-        break;
+    case 0x16: r = y + x; break;
+    case 0x17: r = x - y; break;
+    case 0x18: r = y * x; break;
+    case 0x19: if (y != 0) r = x / y; break;
     }
     obj->func_0018F390(&D_00275630, 0x700, (int *)&r);
 }

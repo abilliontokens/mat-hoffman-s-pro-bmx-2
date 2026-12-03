@@ -46,7 +46,7 @@ struct C_00145290 {
 };
 
 struct C_00144D30_V { float v[4]; };
-struct C_00144D30_E { int obj; C_00144D30_V m; void Apply(); };
+struct C_00144D30_E { int obj; C_00144D30_V m; C_00144D30_E(); void Apply(); };
 struct C_00144D30_Cnt { char pad[0x40]; int n; };
 struct C_00144D30 {
     char pad0[4];
@@ -231,6 +231,26 @@ int func_00144BF0(const char *a0, int a1, int a2, int a3)
         D_002A71C4->unk14[idx].unk4 = result;
     }
     return -idx;
+}
+
+void *__fastcall func_00144CD0(void *self)
+{
+    float *p=(float *)self;
+    const float zero=0.0f;
+    p[3]=zero;
+    p[2]=zero;
+    p[1]=zero;
+    p[4]=1.0f;
+    return self;
+}
+
+C_00144D30_E::C_00144D30_E()
+{
+    const float zero=0.0f;
+    m.v[2]=zero;
+    m.v[1]=zero;
+    m.v[0]=zero;
+    m.v[3]=1.0f;
 }
 
 void C_00144CF0::func_00144CF0(void)

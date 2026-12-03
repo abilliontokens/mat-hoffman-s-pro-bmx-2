@@ -326,11 +326,10 @@ ParticleEmitter *ParticleEmitter::func_0016A1D0(void *a, void *b, u32 *c) {
     return this;
 }
 
-void ParticleEmitter::func_0016A220(void *a, u32 *b) {
+void ParticleEmitter::func_0016A220(void *a, u32 *b)
+{
     f68 = a;
-    if (b != 0) {
-        *(V4u *)&f44 = *(V4u *)b;
-    }
+    if (b) { V4u *d=(V4u *)&f44; *d=*(V4u *)b; }
 }
 
 int ParticleEmitter::func_0016A330(char *buf) {

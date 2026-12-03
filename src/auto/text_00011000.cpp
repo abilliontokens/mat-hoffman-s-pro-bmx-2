@@ -359,6 +359,17 @@ int C_00011410::func_00011410(void)
     return unk4;
 }
 
+int __stdcall func_00011420(int arg)
+{
+    return 1;
+}
+
+#pragma optimize("y", off)
+int __stdcall func_00011414(int arg)
+{
+    return 1;
+}
+#pragma optimize("", on)
 void __stdcall func_00011430(int a0, int a1) {
 }
 
@@ -594,9 +605,9 @@ C_00017680_Vec C_00011E30::func_00011E30(void)
  if(actor->state->fBC) a=*D_002B9120->list->actors[L.idx]->mid->f4->func_00199B00(&tmp,0);
  else a=actor->pos;
  int c=((C_000115F0*)this)->func_000115F0((float*)&a,33.0f,f3B8,1);
- float *points=D_002B9120->paths[f3B4]->pts;
+ C_00017680_Vec *points=(C_00017680_Vec*)D_002B9120->paths[f3B4]->pts;
  L.cur=c;
- ret=*(C_00017680_Vec *)(points+c*4);
+ ret=*(C_00017680_Vec *)((unsigned int)points + ((unsigned int)c << 4));
  _ReadWriteBarrier();
  }
  f3C->f4->func_00199600(ret); f3B0=L.cur;

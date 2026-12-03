@@ -29,9 +29,16 @@ struct S_15980_Elem {
     void *f1194;
 };
 
+struct C_00015980;
+struct S_15CB0_Route { int count; Vec4_15980 *points; };
 struct S_15980_World {
     char pad0[0x4e0];
     S_15980_Elem **f4e0;
+    char pad4e4[0x94];
+    int f578;
+    C_00015980 **f57c;
+    char pad580[8];
+    S_15CB0_Route **f588;
 };
 
 struct S_15980_State {
@@ -65,6 +72,15 @@ struct S_15980_Obj {
     void func_000149A0(int a, float b);
 };
 
+struct C_00015980;
+struct C_00015CB0 {
+    char pad0[8];
+    C_00015980 *f8;
+    int func_00015CB0(float dt);
+    int IsPointTaken(int index);
+    int NextIndex(int index);
+};
+
 struct C_00015980 {
     char pad0[0x384];
     void *f384;
@@ -73,11 +89,16 @@ struct C_00015980 {
     int f394;
     int f398;
     int f39c;
-    char pad3a0[0x1c];
+    char pad3a0[0x10];
+    int f3b0;
+    int f3b4;
+    char pad3b8[4];
     int f3bc;
     char pad3c0[0x18];
     float f3d8;
-    char pad3dc[6];
+    unsigned char f3dc;
+    unsigned char f3dd;
+    char pad3de[4];
     unsigned char f3e2;
     char pad3e3;
     float f3e4;
@@ -89,7 +110,37 @@ struct C_00015980 {
     void func_0008AB90(void *a);
     void func_000149A0(int a, float b);
     int func_00015980(void);
+    void func_001C6B30(Vec4_15980 point, float angle);
+    __forceinline void SetIdleAnim() {
+        if (D_002A8490->f2a4 && !D_002A8490->f2a4->f1c8) f3bc = 1;
+        ((S_15980_Obj *)f384)->func_0008AB90((void *)f394);
+    }
 };
+
+__forceinline int C_00015CB0::NextIndex(int index)
+{
+    index++;
+    if (index >= D_002B9120->f588[f8->f3b4]->count) index = 0;
+    return index;
+}
+
+__forceinline int C_00015CB0::IsPointTaken(int index)
+{
+    for (int i = 0; i < D_002B9120->f578; i++) {
+        C_00015980 *other = D_002B9120->f57c[i];
+        if (other != f8 && f8->f3b4 == other->f3b4 && index == other->f3b0) return 1;
+    }
+    return 0;
+}
+
+inline int IsPointTaken_15CB0(C_00015980 *actor, int index)
+{
+    for (int i = 0; i < D_002B9120->f578; i++) {
+        C_00015980 *other = D_002B9120->f57c[i];
+        if (other != actor && actor->f3b4 == other->f3b4 && index == other->f3b0) return 1;
+    }
+    return 0;
+}
 
 int C_00015980::func_00015980() {
 float distance; int index; float value; Vec4_15980 pos, delta, temp;
@@ -101,7 +152,7 @@ if(e->f950->fbc) {
 pos=((S_15980_Obj*)(*(S_15980_Elem **)((char*)(*(S_15980_Elem ** volatile *)((char*)D_002B9120+0x4e0))+index*4+0x1a8))->fa00->f4)->func_00199B00(0);
 } else pos=e->v834;
 delta.x=f3e4-pos.x; delta.y=f3e8-pos.y; delta.z=f3ec-pos.z; delta.w=1;
-func_000111B0(&delta,&delta);
+func_000111B0((Vec4_15980*)&delta.x,(Vec4_15980*)&delta.x);
 Vec4_15980_Init a, b;
 ((S_15980_Obj*)(*(S_15980_Elem **)((char*)(*(S_15980_Elem ** volatile *)((char*)D_002B9120+0x4e0))+index*4+0x1a8))->f230)->func_00197B40(&a,&b);
 double dy = a.y; dy *= delta.y;
@@ -127,3 +178,29 @@ f3d8-=D_002755E0; if(f3d8<D_00275544) f3d8=0;
 if(f3e2!=2) { f3d8-=D_002755E0; if(f3d8<D_00275544) f3d8=0; }
 return 0;
 }
+
+int C_00015CB0::func_00015CB0(float dt)
+{
+    if (D_002A8490->f2a4->f1c8 == 1) return 1;
+    int next = f8->f3b0;
+    int changed = 0;
+    if (f8->f3dc == 1) {
+        changed = 1;
+        next++;
+        if (next >= D_002B9120->f588[f8->f3b4]->count) next = 0;
+    }
+    if (f8->f3dd == 1) {
+        next++;
+        changed = 1;
+        if (!IsPointTaken(NextIndex(f8->f3b0))) {
+            f8->f3dd = 0;
+            f8->SetIdleAnim();
+        }
+    }
+    f8->func_001C6B30(D_002B9120->f588[f8->f3b4]->points[next], dt * 3.14159274f);
+    if (!f8->func_00015980() && !changed) {
+        f8->SetIdleAnim();
+    }
+    return 1;
+}
+

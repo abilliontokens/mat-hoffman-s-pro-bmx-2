@@ -81,7 +81,29 @@ struct S_000E4BC0_Lookup {
     int *func_0018C160(int name);
 };
 
+struct S_000E4650_Device {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual int v16();
+};
+
 struct S_000E4220_Input {
+    char pad0[0x14];
+    S_000E4650_Device *f14[8];
     int func_000301D0();
     int func_00136170(int a, int b, int c);
 };
@@ -235,17 +257,47 @@ struct C_000E4BC0 {
 
 /* BmxUIPageHorseController, virtual slot 28 */
 struct C_000E4220 {
-    char pad0[0x124];
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual int v28(int a, int b);
+    char pad4[0x120];
     S_000E4220_Mgr *f124;
     char pad128[0x280 - 0x128];
     int f280;
     int f284;
-    char pad288[0x28C - 0x288];
+    int f288;
     int f28C;
-    char pad290[0x298 - 0x290];
+    int f290;
+    float f294;
     int f298;
     int f29C;
-    int f2A0;
+    float f2A0;
     int f2A4;
     int f2A8;
     int f2AC;
@@ -254,11 +306,19 @@ struct C_000E4220 {
     int f2B8;
     int f2BC;
     int f2C0;
-    char pad2C4[0x420 - 0x2C4];
+    int f2C4, f2C8, f2CC;
+    float f2D0, f2D4, f2D8;
+    int f2DC;
+    char pad2E0[0x320 - 0x2E0];
+    unsigned char *a320[64];
     int a420[8];
     int func_000E4220(int a, int b);
     void func_000E40F0();
     void func_000E3FC0();
+    void func_000E35E0(int index);
+    void func_000E3640();
+    void func_001BED00(float dt);
+    void func_000E4650(float dt);
 };
 
 extern int D_002A3398, D_002A339C, D_002A33A0, D_002A33A4;
@@ -342,6 +402,54 @@ done:
     return 1;
 }
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+void C_000E4220::func_000E4650(float dt)
+{
+    f294 += dt;
+    int count = 0;
+    int i;
+    for (i = 0; i < 8; ++i) {
+        S_000E4650_Device *dev = D_002A8490->f8->f14[i];
+        if (dev && dev->v16() == 1) ++count;
+    }
+    if (D_002A8490->f2E0->f4 == 10) {
+        for (i = 0; i < 2; ++i) {
+            int pad = a420[i];
+            if (D_002A8490->f8->f14[pad] && D_002A8490->f8->f14[pad]->v16() == 0) func_000E35E0(i);
+        }
+    } else if (count != f290) {
+        f288 = 1;
+        func_000E3640();
+        f288 = 0;
+    }
+    f294 = 0;
+    if (f2A4 || f2A8) {
+        f2A0 += dt;
+        if (f2A0 >= 0.25f) {
+            f2AC = 1;
+            v28(f29C, f298);
+            f2A0 = 0;
+        }
+    }
+    if (f2DC && !f2BC) {
+        f2D8 += dt;
+        if (f2D8 >= 0.25f) {
+            f2BC = 1;
+            f2DC = 0;
+        }
+    }
+    if (f2C4 != a320[a420[0]][0x3b]) {
+        if (f2D0 >= f2D4) {
+            f2CC = f2C4;
+        } else {
+            float delta = (float)(f2C4 - f2C8);
+            f2CC = f2C8 + (int)(delta * (f2D0 / f2D4));
+            f2D0 += dt;
+        }
+    }
+    func_001BED00(dt);
+}
 C_000E4AB0 *C_000E4AB0::func_000E4830(int a0)
 {
  int *w = (int *)this;

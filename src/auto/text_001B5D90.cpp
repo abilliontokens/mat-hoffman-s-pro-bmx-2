@@ -32,6 +32,7 @@ struct C_001BBAA0 {
     void func_001BBAA0(void *owner, void *fn);
 };
 extern char D_0001C0B0;
+extern char D_0001B360;
 struct S_001B5D90_Item {
     char pad0[4];
     int f4;
@@ -145,6 +146,7 @@ struct C_001B5EA0 {
     int unk10C;
     char unk110;
     C_001B5EA0* func_001B5EA0(void);
+    int func_001B5F20(S_001B5D90_Param *param, C_001BBAA0 *obj);
 };
 
 struct C_001B65E0 {
@@ -295,7 +297,9 @@ struct C_001B6300 {
     char f8[0x104];
     char f10c[0x104];
     int func_001B6300(S_001B6130_Stream *stream, int a1);
+    int func_001B6350(void *param, C_001BBAA0 *obj);
 };
+extern char D_00182950;
 
 struct C_001B6570 {
     int f0;
@@ -362,6 +366,26 @@ int C_001B5ED0::func_001B5ED0(S_001B5ED0_Cfg *cfg, int unused)
  cfg->func_00168BE0(&D_0028CC30, &D_00275630, f8, 0x103);
    return 1;
 }
+
+int C_001B5EA0::func_001B5F20(S_001B5D90_Param *param, C_001BBAA0 *obj)
+{
+    int idx = -1;
+    if (unk10C == -1) {
+        S_001B5D90_List *list = param->f3ac;
+        int n = list->f24;
+        for (int i = 0; i < n; i++) {
+            S_001B5D90_Item *it = list->f28[i];
+            if (it->f4 == 1 && strcmp(&unk110, it->fa0) == 0)
+                idx = i;
+        }
+    }
+    S_001B5D90_Item *item = param->f3ac->f28[idx];
+    unk10C = idx;
+    if (obj)
+        obj->func_001BBAA0(item, &D_0001B360);
+    return 1;
+}
+
 C_001B6100* C_001B6100::func_001B6100(void) {
     extern int D_0028CCB4;
     unk4 = 0;
@@ -426,6 +450,13 @@ int C_001B6300::func_001B6300(S_001B6130_Stream *stream, int a1)
 {
     stream->func_00168550(&D_0028B7F4, f10c, 0x103);
     stream->func_00168BE0(&D_0028CC30, &D_00275630, f8, 0x103);
+    return 1;
+}
+
+int C_001B6300::func_001B6350(void *param, C_001BBAA0 *obj)
+{
+    if (obj)
+        obj->func_001BBAA0(f10c, &D_00182950);
     return 1;
 }
 

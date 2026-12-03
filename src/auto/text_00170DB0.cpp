@@ -124,6 +124,15 @@ struct V3_00171BA0 {
     V3_00171BA0() {}
     V3_00171BA0(float a, float b, float c) : x(a), y(b), z(c) {}
     V3_00171BA0 operator*(float s) const { return V3_00171BA0(x * s, y * s, z * s); }
+    V3_00171BA0 ScaleFirst(float s) const {
+        double a=x;
+        return V3_00171BA0(a*s,y*s,z*s);
+    }
+    V3_00171BA0 ScaleNext(float s) const {
+        double b=y;
+        double c=z;
+        return V3_00171BA0(s*x,b*s,c*s);
+    }
     V3_00171BA0 operator+(const V3_00171BA0 &o) const { return V3_00171BA0(x + o.x, y + o.y, z + o.z); }
     V3_00171BA0 operator-(const V3_00171BA0 &o) const { return V3_00171BA0(x - o.x, y - o.y, z - o.z); }
     void operator+=(const V3_00171BA0 &o) { x += o.x; y += o.y; z += o.z; }
@@ -135,6 +144,7 @@ struct C_00171BA0 {
     float f154;
     float f158;
     void func_00171BA0(float x, float y, float z, float w);
+    void func_00171BA0(V3_00171BA0 arg);
 };
 
 
@@ -327,21 +337,22 @@ void C_00171A00::func_00171A00(void *param_1)
 void C_00171BA0::func_00171BA0(float x, float y, float z, float w)
 {
     float v[4];
-    v[2]=0.0f; v[1]=0.0f; v[0]=0.0f; v[3]=1.0f;
-    func_001712D0(v, &f150);
-    V3_00171BA0 &up = *(V3_00171BA0 *)v;
-    double dy = y;
-    dy *= v[1];
-    float dx = x;
-    dx *= v[0];
-    float d = dy + dx;
-    float dz = z;
-    dz *= v[2];
-    d += dz;
+    v[2]=0.0f;v[1]=0.0f;v[0]=0.0f;v[3]=1.0f;
+    func_001712D0(v,&f150);
+    V3_00171BA0 &up=*(V3_00171BA0*)v;
+    double dy=y;
+    dy*=v[1];
+    float dx=x;
+    dx*=v[0];
+    float d=dy+dx;
+    float dz=z;
+    dz*=v[2];
+    d+=dz;
     V3_00171BA0 r=V3_00171BA0(x,y,z)-up*d;
     float len2=f150*f150+f154*f154+f158*f158;
     float len=AsmSqrtF(len2);
     float t=AsmMaxF(d-len,0.0f);
-    *(V3_00171BA0 *)&f150 += up*t+r;
+    V3_00171BA0 add=up.ScaleNext(t)+r;
+    *(V3_00171BA0*)&f150 += add;
 }
 

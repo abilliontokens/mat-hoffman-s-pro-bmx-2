@@ -126,8 +126,14 @@ struct SearchEntryList {
 struct C_00192470 : C_0001DFE0 {
     int f8;
     char padC[2];
-    unsigned char fE;
-    char padF;
+    union {
+        struct {
+            unsigned char fE;
+            char padF;
+        };
+        unsigned short flags;
+        unsigned short reset : 1;
+    };
     union {
         SearchEntryList list;
         struct {
@@ -164,6 +170,11 @@ struct C_00192470 : C_0001DFE0 {
       int *func_00192710(int a, int b, int c);
     int *func_00192470(int *param_1);
     void func_001924E0(int a1, int *a2, int a3, int a4);
+    void SetFlags(unsigned short f) { flags |= f; }
+    void func_00192510(int a1, int *a2);
+    void func_00192530(int a1, int a2, int a3, int a4);
+    int func_00192530(int a1, int a2, int a3, void *a4);
+    int func_00192550(int a1, int a2, int a3, int a4, void *a5);
     int func_00192570();
     void func_00192610();
     void func_00192630();
@@ -381,6 +392,20 @@ void C_00192470::func_001924E0(int a1, int *a2, int a3, int a4)
     }
 }
 
+void C_00192470::func_00192510(int a1, int *a2)
+{
+    *a2 = (int)f38 | 2;
+    f38 = a2;
+}
+
+int C_00192470::func_00192530(int a1, int a2, int a3, void *a4)
+{
+    f3C = 0;
+    f40 = 0;
+    flags |= 1;
+    return 1;
+}
+
 int C_00192470::func_00192570()
 {
     int *row;
@@ -413,7 +438,8 @@ int C_00192470::func_00192570()
 
 void C_00192470::func_00192610()
 {
-    fE |= 1;
+    unsigned char flags = fE;
+    fE = flags | 1;
     f3C = 0;
     f40 = 0;
 }
@@ -463,6 +489,11 @@ int *C_00192470::func_001926F0(int a, int b)
 int *C_00192470::func_00192700(int a, int b, int c, int d)
 {
     return func_00192470((int*)d);
+}
+
+int *C_00192470::func_00192710(int a, int b, int c)
+{
+    return func_00192470((int *)c);
 }
 
 int *__stdcall func_001926FD(int a, int b, int *c)

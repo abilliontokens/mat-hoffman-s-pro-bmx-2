@@ -190,67 +190,73 @@ int func_00125F00(S_00125F00_A0 *a0, unsigned short idx, int *a2, S_00125F00_A3 
                     d[0] = c.f[0] - b4->f[0];
                     ((volatile float *)d)[1] = c.f[1] - b4->f[1];
                     ((volatile float *)d)[2] = c.f[2] - b4->f[2];
-                    AbsStore_00125F00(&adx, d[0]);
-                    AbsStore_00125F00(&ady, d[1]);
-                    AbsStore_00125F00(&adz, d[2]);
+                    adx = AsmAbsF(d[0]);
+                    ady = AsmAbsF(d[1]);
+                    adz = AsmAbsF(d[2]);
                     if (adx <= r.f[0] && ady <= r.f[1] && adz <= r.f[2]) goto hit;
                     {
-                    float center = c.f[0];
-                    _ReadWriteBarrier();
-                    t = (center + r.f[0] - b4->f[0]) / ((volatile float *)b8->f)[0];
+                    double center = c.f[0];
+                    center += r.f[0];
+                    center -= b4->f[0];
+                    center /= ((volatile float *)b8->f)[0];
+                    t = center;
                     }
                     if (t >= 0.0f && t <= *bc) {
-                        AbsStore_00125F00(&ay1, t * b8->f[1] + b4->f[1] - c.f[1]);
+                        ay1 = AsmAbsF(t * b8->f[1] + b4->f[1] - c.f[1]);
                         if (ay1 <= r.f[1]) {
-                            AbsStore_00125F00(&az1, t * b8->f[2] + b4->f[2] - c.f[2]);
+                            az1 = AsmAbsF(t * b8->f[2] + b4->f[2] - c.f[2]);
                             if (az1 <= r.f[2]) goto hit;
                         }
                     }
                     t = ((c.f[0] - r.f[0]) - b4->f[0]) / ((volatile float *)b8->f)[0];
                     if (t >= 0.0f && t <= *bc) {
-                        AbsStore_00125F00(&ay2, t * b8->f[1] + b4->f[1] - c.f[1]);
+                        ay2 = AsmAbsF(t * b8->f[1] + b4->f[1] - c.f[1]);
                         if (ay2 <= r.f[1]) {
-                            AbsStore_00125F00(&az2, t * b8->f[2] + b4->f[2] - c.f[2]);
+                            az2 = AsmAbsF(t * b8->f[2] + b4->f[2] - c.f[2]);
                             if (az2 <= r.f[2]) goto hit;
                         }
                     }
                     {
-                    float center = c.f[2];
-                    _ReadWriteBarrier();
-                    t = (center + r.f[2] - b4->f[2]) / ((volatile float *)b8->f)[2];
+                    double center = c.f[2];
+                    center += r.f[2];
+                    center -= b4->f[2];
+                    center /= ((volatile float *)b8->f)[2];
+                    t = center;
                     }
                     if (t >= 0.0f && t <= *bc) {
-                        AbsStore_00125F00(&ay3, t * b8->f[1] + b4->f[1] - c.f[1]);
+                        ay3 = AsmAbsF(t * b8->f[1] + b4->f[1] - c.f[1]);
                         if (ay3 <= r.f[1]) {
-                            AbsStore_00125F00(&ax3, t * b8->f[0] + b4->f[0] - c.f[0]);
+                            ax3 = AsmAbsF(t * b8->f[0] + b4->f[0] - c.f[0]);
                             if (ax3 <= r.f[0]) goto hit;
                         }
                     }
                     t = ((c.f[2] - r.f[2]) - b4->f[2]) / ((volatile float *)b8->f)[2];
                     if (t >= 0.0f && t <= *bc) {
-                        AbsStore_00125F00(&ay4, t * b8->f[1] + b4->f[1] - c.f[1]);
+                        ay4 = AsmAbsF(t * b8->f[1] + b4->f[1] - c.f[1]);
                         if (ay4 <= r.f[1]) {
-                            AbsStore_00125F00(&ax4, t * b8->f[0] + b4->f[0] - c.f[0]);
+                            ax4 = AsmAbsF(t * b8->f[0] + b4->f[0] - c.f[0]);
                             if (ax4 <= r.f[0]) goto hit;
                         }
                     }
                     {
-                    float center = c.f[1];
-                    _ReadWriteBarrier();
-                    t = (center + r.f[1] - b4->f[1]) / ((volatile float *)b8->f)[1];
+                    double center = c.f[1];
+                    center += r.f[1];
+                    center -= b4->f[1];
+                    center /= ((volatile float *)b8->f)[1];
+                    t = center;
                     }
                     if (t >= 0.0f && t <= *bc) {
-                        AbsStore_00125F00(&az5, t * b8->f[2] + b4->f[2] - c.f[2]);
+                        az5 = AsmAbsF(t * b8->f[2] + b4->f[2] - c.f[2]);
                         if (az5 <= r.f[2]) {
-                            AbsStore_00125F00(&ax5, t * b8->f[0] + b4->f[0] - c.f[0]);
+                            ax5 = AsmAbsF(t * b8->f[0] + b4->f[0] - c.f[0]);
                             if (ax5 <= r.f[0]) goto hit;
                         }
                     }
                     t = ((c.f[1] - r.f[1]) - b4->f[1]) / ((volatile float *)b8->f)[1];
                     if (t >= 0.0f && t <= *bc) {
-                        AbsStore_00125F00(&az6, t * b8->f[2] + b4->f[2] - c.f[2]);
+                        az6 = AsmAbsF(t * b8->f[2] + b4->f[2] - c.f[2]);
                         if (az6 <= r.f[2]) {
-                            AbsStore_00125F00(&ax6, t * b8->f[0] + b4->f[0] - c.f[0]);
+                            ax6 = AsmAbsF(t * b8->f[0] + b4->f[0] - c.f[0]);
                             if (ax6 <= r.f[0]) goto hit;
                         }
                     }

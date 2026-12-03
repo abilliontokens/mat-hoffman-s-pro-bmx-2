@@ -21,6 +21,12 @@ struct Vec4 {
         z = (f32)z_;
         w = w_;
     }
+    Vec4(f32 x_, f32 y_, double z_, f32 w_) {
+        x = x_;
+        y = y_;
+        z = (f32)z_;
+        w = w_;
+    }
 };
 
 static inline void SetVec4(Vec4 *d, f32 x, f32 y, f32 z, f32 w)
@@ -451,7 +457,8 @@ BmxStallConstraint *BmxStallConstraint::func_000B50B0(int param_1)
     return this;
 }
 
-#pragma optimize("a", on)
+extern "C" void *__cdecl memcpy(void *, const void *, unsigned int);
+#pragma intrinsic(memcpy)
 void BmxStallConstraint::func_000B5120(void)
 {
     Vec4 v;
@@ -462,9 +469,8 @@ void BmxStallConstraint::func_000B5120(void)
     C_00198330 *obj = f30->func_00198330(&D_0027D3F0);
     obj->func_00199A70(f30, &v);
     f32 neg = -obj->f144;
-    f34 = Vec4(0.0f, (double)(neg + v.y), (double)v.z, 1.0f);
+    f34 = Vec4(0.0f, (double)neg + v.y, (double)v.z, 1.0f);
 }
-#pragma optimize("", on)
 void BmxStallConstraint::func_000B51C0(void)
 {
     Vec4 v;
@@ -475,8 +481,6 @@ void BmxStallConstraint::func_000B51C0(void)
     C_00198330 *obj = f30->func_00198330(&D_0027D3FC);
     obj->func_00199A70(f30, &v);
     double neg = -obj->f144;
-    neg += v.y;
-    f32 x0 = 0.0f;
-    f44 = Vec4(x0, neg, (double)v.z, 1.0f);
+    f44 = Vec4(0.0f, neg + v.y, (double)v.z, 1.0f);
 }
-
+#pragma optimize("", on)

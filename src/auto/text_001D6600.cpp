@@ -229,6 +229,7 @@ struct XboxTextureMap {
     void func_001D6B00(void);
     void func_001D6C50(void *param);
     int func_001D6CB0(int param);
+    int func_001D6C70(int a, int *out, int c);
     XboxTextureMap *func_001D6B70(void);
     XboxTextureMap() { func_001B1200((void *)1); ((void **)this)[0] = (void *)&D_0028F644; fB8 = 0; fBC = 0; }
 };
@@ -290,8 +291,8 @@ void C_001D6600::func_001D6600(void)
             x = x * r;
             y = y * r;
         }
-        float baseY = y;
         float pen = x;
+        float baseY = y;
         z = this->f3C;
         float *v = &verts->z;
         for (int i = 0; i < this->f50; i++, v += 36) {
@@ -443,6 +444,14 @@ int __stdcall func_001D6C40(int a0, int a1) {
 
 void XboxTextureMap::func_001D6C50(void *param) { if (!fB8) goto done; func_00200390(param, fB8); done: return; }
 
+int XboxTextureMap::func_001D6C70(int a, int *out, int c)
+{
+    int pair[2];
+    func_001FCEA0(fB8, 0, pair, a, c);
+    if (out) *out = pair[0];
+    return pair[1];
+}
+
 int XboxTextureMap::func_001D6CB0(int param)
 {
     int v = f8;
@@ -496,6 +505,8 @@ void XboxTextureMap::func_001D6D00(Img_001D6D00 *img, Sz_001D6D00 *sz, char *nam
     func_001E8390(mem);
 }
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 void *func_001D6E20(char *name, int arg2, unsigned int flags)
 {
     char buf[0x104];
@@ -539,6 +550,7 @@ void *func_001D6E20(char *name, int arg2, unsigned int flags)
             D_002BEAAC->func_0013AC40(buf, 0, -1, 0, &key, 0);
             D_002BEAAC->func_0013B1F0(key, obj);
             D_002BEAAC->func_0013C110(key);
+            _ReadWriteBarrier();
             return obj;
         }
         ((S_001D6E20_Res *)obj)->slot2();
@@ -569,45 +581,41 @@ void *func_001D6E20(char *name, int arg2, unsigned int flags)
         S_001D6E20_Obj20 *p = (S_001D6E20_Obj20 *)func_001E8A44(0x20);
         obj = p ? p->func_0001C520() : 0;
         ((S_001D6E20_Obj20 *)obj)->func_0001C2E0(buf, key);
-        ok = 1;
-    } else {
-        if (hasB) {
-            info = func_001B3560(key, 0);
-            if (info == 0)
-                return 0;
-            width = info->w;
-            height = info->h;
-        }
-        XboxTextureMap *p = (XboxTextureMap *)func_001E8A44(0x110);
-        obj = p ? p->func_001D6AD0((void *)1) : 0;
-        func_001E8920((char *)obj + 0x18, buf, 0x7f);
-        ((char *)obj)[0x97] = 0;
-        mips = (flags & 2) ? 1 : width;
-        if (hasB) {
-            unsigned char bpp = info->bpp;
-            int fmt;
-            if (bpp == 0x10)
-                fmt = 0x22b;
-            else
-                fmt = bpp == 0x18 ? 0x378 : 0x22b8;
-            ok = ((XboxTextureMap *)obj)->slot8((int)info->data, width, height, width, mips, fmt,
-                bpp == 0x20 ? 6 : 3, flags, 0);
-            func_001B3970(info);
-        }
-        if (hasA)
-            ok = ((XboxTextureMap *)obj)->func_001D7190(key, (int)name, flags);
+        D_002BEAAC->func_0013B1F0(key, obj);
+        D_002BEAAC->func_0013C110(key);
+        return obj;
     }
+    if (hasB) {
+        info = func_001B3560(key, 0);
+        if (info == 0)
+            return 0;
+        width = info->w;
+        height = info->h;
+    }
+    XboxTextureMap *p = (XboxTextureMap *)func_001E8A44(0x110);
+    obj = p ? p->func_001D6AD0((void *)1) : 0;
+    func_001E8920((char *)obj + 0x18, buf, 0x7f);
+    ((char *)obj)[0x97] = 0;
+    mips = (flags & 2) ? 1 : width;
+    if (hasB) {
+        unsigned char bpp = info->bpp;
+        int fmt;
+        if (bpp == 0x10)
+            fmt = 0x22b;
+        else
+            fmt = bpp == 0x18 ? 0x378 : 0x22b8;
+        ok = ((XboxTextureMap *)obj)->slot8((int)info->data, width, height, width, mips, fmt,
+            bpp == 0x20 ? 6 : 3, flags, 0);
+        func_001B3970(info);
+    }
+    if (hasA)
+        ok = ((XboxTextureMap *)obj)->func_001D7190(key, (int)name, flags);
     if (ok) {
-        S_001D7190_Pack *mgr = D_002BEAAC;
-        mgr->func_0013B1F0(key, obj);
+        D_002BEAAC->func_0013B1F0(key, obj);
     }
-    {
-        S_001D7190_Pack *mgr = D_002BEAAC;
-        mgr->func_0013C110(key);
-    }
+    D_002BEAAC->func_0013C110(key);
     return obj;
 }
-
 int XboxTextureMap::func_001D7190(int a1, int a2, int a3)
 {
     S_001D7190_Tex t;

@@ -578,16 +578,18 @@ int __stdcall func_0013B530(S_BufSet *set, char *dst, int size, unsigned int off
     char buf[0x6000];
     int idx = off / set->sizes[0];
     int i;
-    for (i = 0; i < idx; i++)
-        off -= set->sizes[i];
+    int *sizes=set->sizes;
+    for (int left = idx; left > 0; --left)
+        off -= *sizes++;
     if (size + off > (unsigned int)set->sizes[idx]) {
-        int copied = 0;
+        int copied=0;
         for (i = idx; size > 0; i++) {
-            int n = AsmMinI(set->sizes[i] - off, size);
-            memcpy(buf + copied, (char *)set->bufs[i] + off, n);
-            size -= n;
+            int n = AsmMinI((*(S_BufSet *volatile *)&set)->sizes[i] - off, size);
+            memcpy(buf+copied, (char *)(*(S_BufSet *volatile *)&set)->bufs[i] + off, n);
+            int remaining = size - n;
+            *(volatile int *)&size = remaining;
             copied += n;
-            off = 0;
+            *(volatile unsigned *)&off = 0;
         }
         return func_001DC8A0(dst, buf, 0x6000);
     }
@@ -601,18 +603,17 @@ void __stdcall func_0013B660(S_BufSet *set, void *dst, volatile unsigned int off
     int idx=position/set->sizes[0];
     for(int i=0;i<idx;++i) {position-=set->sizes[i];off=position;}
     if(position+0x6000>(unsigned int)set->sizes[idx]) {
-        int byteIndex=idx*4;
-        int left=0x6000;
         char *out=buf;
-        for(;;) {
-            int n=AsmMinI(*(int*)((char*)(*(S_BufSet*volatile*)&set)+byteIndex+0x20)-position,left);
-            memcpy(out,*(char**)((char*)(*(S_BufSet*volatile*)&set)+byteIndex)+off,n);
+        int left=0x6000;
+        int j=idx;
+        while(left>0) {
+            int n=AsmMinI((*(S_BufSet*volatile*)&set)->sizes[j]-position,left);
+            memcpy(out,(char*)(*(S_BufSet*volatile*)&set)->bufs[j]+*(unsigned int*)&off,n);
             out+=n;
             left-=n;
             position=0;
             off=position;
-            byteIndex+=4;
-            if(left<=0)break;
+            j++;
         }
         memcpy(dst,buf,0x6000);
     } else {

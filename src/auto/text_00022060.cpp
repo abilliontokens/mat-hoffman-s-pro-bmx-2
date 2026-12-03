@@ -521,12 +521,9 @@ void C_B70::func_00022B70()
     int i, j;
     f2c = 0;
     f48 = 0;
-    G_B70 *g = D_002A8490;
-    double t = g->f2e0->f10;
-    t *= D_00276278;
+    float t = D_002A8490->f2e0->f10;
     int n = f34;
-    t /= n;
-    f54 = (int)t + g->f238;
+    f54 = (int)(t * D_00276278 / n) + D_002A8490->f238;
     for (i = 0; i < f34; i++) ((char *)f64[i])[0x2d] = 0;
     for (i = 0; i < f38; i++) {
         rows[i]->f4 = 0;
@@ -565,10 +562,8 @@ void C_B70::func_00022B70()
             e = ents[i];
             e->a = e->b;
             Own_B70 *o = ents[i]->own;
-            Hold_B70 *h = o->h;
-            Y_B70 *y = o->y;
-            if (h->f10 == 0) func_00166C80(y->f0, 1);
-            else func_00164820(y->f0);
+            if (o->h->f10 == 0) func_00166C80(o->y->f0, 1);
+            else func_00164820(o->y->f0);
         }
         e = ents[i];
         P_B70 *p = &e->t->pts[e->f34];

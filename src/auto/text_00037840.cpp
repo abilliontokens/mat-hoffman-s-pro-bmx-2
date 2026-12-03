@@ -117,14 +117,14 @@ struct S_00037840_A {
 };
 
 struct S_00037840_Owner { char pad0[0x1E0]; int f1E0; };
-struct S_00037840_Rider { char pad0[0x1A8]; S_00037840_Owner *f1A8; };
+struct S_00037840_Rider { char pad0[0x1A8]; S_00037840_Owner *f1A8[1]; };
 struct S_00037840_Bike { char pad0[0x4E0]; S_00037840_Rider *f4E0; };
 struct S_00037840_Player { char pad0[0x64]; S_00037840_Bike *f64; };
 struct S_00037840_State { char pad0[0x2A4]; S_00037840_Player *f2A4; };
 
-static __forceinline int CurrentOwner(void)
+static inline bool IsFirstRider_37840(S_00037840_A *a)
 {
-    return ((S_00037840_State *)D_002A8490)->f2A4->f64->f4E0->f1A8->f1E0;
+    return ((S_00037840_State *)D_002A8490)->f2A4->f64->f4E0->f1A8[0]->f1E0 == a->f64;
 }
 
 struct S_00037840_B {
@@ -137,11 +137,11 @@ struct S_00037840_B {
 
 void func_00037840(S_00037840_A *a1, S_00037840_B *a2, int a3, int a4)
 {
-    if (a4 != 0 &&
-        *(int *)(*(int *)(*(int *)(*(int *)(*(int *)(D_002A8490 + 0x2a4) + 0x64) + 0x4e0) + 0x1a8) + 0x1e0) == a1->f64) {
-        int *p = &a2->f24;
-
-        func_00035300(p, a2->fDC);
+    if (a4 != 0) {
+        if (!IsFirstRider_37840(a1)) {
+            return;
+        }
+        func_00035300(&a2->f24, a2->fDC);
         a2->func_001BB4D0(0);
     }
 }

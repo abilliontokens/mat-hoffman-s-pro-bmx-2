@@ -2,6 +2,7 @@
 #include "common.h"
 
 extern int D_00281B34;
+extern int D_00281BD8, D_00281BC4, D_00278084;
 
 struct C_NumHorse_Lookup { int *func_0018C160(int a); };
 /* string table of the settings record */
@@ -38,7 +39,7 @@ struct S_EAC_Action { void func_000B9A80(int, int); };
 struct S_EAC_Input { int func_00136170(int, int, int); };
 struct S_EAC_Sound { void func_00094E40(int, int, int); };
 extern int D_00281B18, D_00281B04;
-struct S_000EB1F0_Mgr { char pad0[0x24]; S_EAC_Action *f24; char pad28[0x134-0x28]; int f134, f138; char pad13C[0x25C-0x13C]; S_000EB1F0_Owner *f25C; void func_000BB380(int *); };
+struct S_000EB1F0_Mgr { char pad0[0x24]; S_EAC_Action *f24; char pad28[0x134-0x28]; int f134, f138; char pad13C[0x25C-0x13C]; S_000EB1F0_Owner *f25C; void func_000BB380(int *); void func_000BB3B0(void *, void *); };
 struct S_000EB1F0_Page { int f0; int pad4[11]; int f30; void func_001BDE90(int); void func_001BDF00(int); };
 struct S_000EB1F0_Sel { int f0; S_000EB1F0_Page *f4; };
 extern C_NumHorse_Root *D_002A8490;
@@ -114,7 +115,11 @@ extern float D_0027E140;
 
 struct BmxUIPageMedia {
     void *vtbl;
-    char pad_4[0x280 - 4];
+    char pad_4[0x124 - 4];
+    S_000EB1F0_Mgr *f124;
+    char pad128[0x140 - 0x128];
+    S_000EB1F0_Sel *f140;
+    char pad144[0x280 - 0x144];
     S_000EB420_Obj *unk280[4];
     int unk290;
     char pad_294[4];
@@ -138,6 +143,9 @@ struct BmxUIPageMedia {
     BmxUIPageMedia *func_000EB370(void *param_1);
     void func_000EB460(void);
     void func_000EB6B0(void);
+    int func_000EB7B0(int a, int b);
+    int GetSelection() { return f140->f4->f30; }
+    int func_001BF050(int a);
     void func_001578D0(void);
     void func_000EB420(void);
     void func_001BE360(void *param_1);
@@ -398,5 +406,67 @@ void BmxUIPageMedia::func_000EB6B0()
  if(D_00275AEC<o->f14 || o->f14>o->f10) *(int *)&o->f14=0x41200000;
  } e++; i--; }while(i);
  func_001578D0();
+}
+
+int BmxUIPageMedia::func_000EB7B0(int a, int b)
+{
+    S_000EB1F0_Mgr *mgr = f124;
+    S_EAC_Action *action = mgr->f24;
+    if (mgr->f138 == 4 || mgr->f138 == 3 || !unk2BC || mgr->f25C->f74->func_000301D0()) return 0;
+    if ((unk29C || unk2AC || unk2B0) && !unk2A0) return 0;
+    if (b == (*(S_EAC_Input **)((char *)D_002A8490+8))->func_00136170(4,2,0) ||
+        b == (*(S_EAC_Input **)((char *)D_002A8490+8))->func_00136170(23,2,0)) {
+        if (!unk29C) {
+            if (!((BmxUIPageMedia *)mgr)->unk2A4) unk2B8 = 1;
+            action->func_000B9A80(4,1);
+        }
+        int ready = unk2A0;
+        unk29C = 1; unk298 = 0; unk2A8 = b; unk2A4 = a;
+        if (!ready) return 0;
+        goto confirm;
+    } else if (b == (*(S_EAC_Input **)((char *)D_002A8490+8))->func_00136170(0,2,0)) {
+        if (!unk2AC) { unk2B8 = 1; action->func_000B9A80(2,1); }
+        int ready = unk2A0;
+        unk2AC = 1; unk298 = 0; unk2A8 = b; unk2A4 = a;
+        if (!ready) return 0;
+        unk2AC = 0; unk2A0 = 0;
+        f124->f138 = 7; f124->f134 = 8;
+        mgr->func_000BB3B0(&D_00278084, &D_00281BD8);
+        unk290 = f140->f4->f30;
+        goto done;
+    } else if (b == (*(S_EAC_Input **)((char *)D_002A8490+8))->func_00136170(1,2,0)) {
+        if (!unk2B0) { unk2B8 = 1; action->func_000B9A80(2,1); }
+        int ready = unk2A0;
+        unk2B0 = 1; unk298 = 0; unk2A8 = b; unk2A4 = a;
+        if (!ready) return 0;
+        unk2B0 = 0; unk2A0 = 0;
+        f124->f138 = 7; f124->f134 = 12;
+        mgr->func_000BB3B0(&D_00278084, &D_00281BC4);
+        unk290 = f140->f4->f30;
+        goto done;
+    } else if (b == (*(S_EAC_Input **)((char *)D_002A8490+8))->func_00136170(2,2,0)) {
+        action->func_000B9A80(2,1);
+        f140->f4->func_001BDF00(0);
+        unk290 = GetSelection();
+        goto done;
+    } else if (b == (*(S_EAC_Input **)((char *)D_002A8490+8))->func_00136170(3,2,0)) {
+        action->func_000B9A80(2,1);
+        f140->f4->func_001BDE90(0);
+    } else goto done;
+    unk290 = f140->f4->f30;
+    goto done;
+confirm:
+        switch (func_001BF050(1)) {
+        case 1:
+            unk290 = 1; f124->f138 = 7; f124->f134 = 11;
+            (*(S_EAC_Sound **)(*(char **)((char *)D_002A8490+0x2E0)+0x2FC))->func_00094E40(2,100,500);
+            break;
+        case 2:
+            unk290 = 2; f124->f138 = 7; f124->f134 = 14;
+            (*(S_EAC_Sound **)(*(char **)((char *)D_002A8490+0x2E0)+0x2FC))->func_00094E40(2,100,500);
+            break;
+        }
+done:
+    return 1;
 }
 

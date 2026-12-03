@@ -312,6 +312,11 @@ struct SphereCollisionObject {
     void func_001A4AE0(u32 *pos, float *radius);
 };
 
+struct Vec4_001A4790 {
+    float x, y, z, w;
+    Vec4_001A4790 &operator=(const Vec4_001A4790 &o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
+};
+
 struct VT_001A4790;
 
 struct Shape_001A4790 {
@@ -659,30 +664,29 @@ int C_001A4640::func_001A4640(int a1, int a2, int a3)
 
 void C_001A4790::func_001A4790(void *a1, u32 flags, u32 *a3, u32 *a4, int a5, int a6, int a7)
 {
-    V4_001A3BF0 *d;
+    Mat_001A4790 *m;
 
     f3C = a7;
-    if (a1 == 0) {
-        a1 = D_002EFE78;
+    m = (Mat_001A4790 *)a1;
+    if (m == 0) {
+        m = (Mat_001A4790 *)D_002EFE78;
     }
-    *(void *volatile *)&f2C = a1;
-    f30 = (Mat_001A4790 *)a1;
-    d = (V4_001A3BF0 *)&vec0[0];
-    *d = *(V4_001A3BF0 *)a3;
-    d = (V4_001A3BF0 *)&vec10[0];
-    *d = *(V4_001A3BF0 *)a4;
+    f2C = m;
+    f30 = m;
+    *(V4_001A3BF0 *)vec0 = *(V4_001A3BF0 *)a3;
+    *(V4_001A3BF0 *)vec10 = *(V4_001A3BF0 *)a4;
     f34 = a5;
     f38 = a6;
     f20 = flags;
-    f24 = ((Mat_001A4790 *)a1)->f4;
+    f24 = m->f4;
     f28 = 0;
     if (flags & 1) {
-        f28 = ((Shape_001A4790 *)f24)->f28;
+        f28 = f24->f28;
     }
     if (f28 == 0 && (flags & 2)) {
-        f28 = ((Shape_001A4790 *)f24)->f2C;
+        f28 = f24->f2C;
     }
-    ((VT_001A4790 *)f28)->v11(this, d, a5, a6);
+    f28->v11(this, vec10, f34, f38);
 }
 
 int C_001A4790::func_001A4840(void)

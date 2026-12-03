@@ -5,6 +5,12 @@
 #include <xmmintrin.h>
 #include "asm_helpers.h"
 
+struct XboxSound {
+    char pad0[0x1AC];
+    int f1AC;
+    int func_001CB410();
+};
+
 static __forceinline float Sqrt_001CA480(float x) { float r; _mm_store_ss(&r, _mm_sqrt_ss(_mm_load_ss(&x))); return r; }
 
 struct S_Vec4Int_1CB320 {
@@ -23,6 +29,10 @@ extern int D_0028ED78;
 extern int D_002ABA44, D_002ABA48, D_002ABA4C, D_002ABA50;
 extern int D_002ABA64, D_002ABA68, D_002ABA6C, D_002ABA70;
 extern int D_002ABA74, D_002ABA78, D_002ABA7C, D_002ABA80;
+
+struct XboxSoundInterface {
+    int func_001CB280(int a, int b, int c, int d);
+};
 
 struct C_001CB120 {
     bool func_001CB120(void);
@@ -448,6 +458,11 @@ int Loader_1CB170::func_001CB170(const char *name, int a1)
 
 void func_001CB270(void) { func_0021FC46(0); }
 
+int XboxSoundInterface::func_001CB280(int a, int b, int c, int d)
+{
+    return 0;
+}
+
 void XboxSndIf_1CB290::func_001CB290(void)
 {
     if (f13C != 0) {
@@ -461,7 +476,7 @@ void XboxSndIf_1CB290::func_001CB290(void)
         p = 0;
     }
     f13C = p;
-    f13C->v4();
+    p->v4();
 }
 
 void XboxSndIf_1CB290::func_001CB2D0(void)
@@ -510,5 +525,10 @@ Listener *Listener::func_001CB320(void)
 int __stdcall func_001CB400(int a, int b, int c, int d, int e, int f, int g)
 {
     return D_002F08EC != 0;
+}
+
+int XboxSound::func_001CB410()
+{
+    return f1AC;
 }
 

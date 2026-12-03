@@ -4,6 +4,18 @@
 
 extern int D_0028877C;
 extern int D_002886E4;
+extern char D_00277298[], D_0028860C[], D_00288600[], D_002886C4[], D_002A8754[];
+
+struct Stream_0016CDB0 {
+    int func_00169710(void *name);
+    void func_00168CB0(void *key, void *def, void *out);
+    void func_00168C20(void *key, int def, void *out);
+};
+struct Entry_0016CDB0 { int f0, f4, f8; };
+struct Info_0016CDB0 {
+    char pad0[0x134];
+    Entry_0016CDB0 *entries;
+};
 
 struct C_0016C870 {
     char pad0[0x24];
@@ -34,6 +46,8 @@ struct C_0016C870 {
     int unk218;
     int func_00169E10(float dt);
     int func_0016C870(float dt);
+    int func_0016CDB0(Stream_0016CDB0 *stream);
+    int func_0016A3A0(Stream_0016CDB0 *stream);
 };
 
 struct C_00169C50 {
@@ -250,10 +264,8 @@ struct C_0016D140 {
 
 int C_0016C870::func_0016C870(float dt)
 {
-    Parent_0016D140 *parent;
-    Ref_0016D140 *ref;
     Pool_0016D140 *pool;
-    float inv, t, len, sc, clamp, fv, r0, r1, r2;
+    float t, len, sc, clamp, fv, r0, r1, r2;
     int n, idx;
 
     if (func_00169E10(dt))
@@ -264,7 +276,7 @@ int C_0016C870::func_0016C870(float dt)
     v.b = unk28 - unk38;
     v.c = unk2c - unk3c;
     v.d = 1.0f;
-    inv = 1.0f / dt;
+    float inv = 1.0f / dt;
     *(C_Quad *)&unk54 = EmitterScale(v, inv);
     if (EmitterRef((Parent_0016D140 *)unk68)) return 1;
 
@@ -353,6 +365,33 @@ int C_0016C870::func_0016C870(float dt)
         ((Pool_0016D140 *)unk64)->count++;
     }
     return 1;
+}
+
+int C_0016C870::func_0016CDB0(Stream_0016CDB0 *stream)
+{
+    if (stream) {
+        stream->func_00169710(D_00277298);
+        stream->func_00168CB0(D_0028860C, D_002A8754, &unk1F0);
+        stream->func_00168CB0(D_00288600, D_002A8754, &unk200);
+        stream->func_00168C20(D_002886C4, 1, &unk218);
+        func_0016A3A0(stream);
+        unk210 = unk58;
+        Info_0016CDB0 *info = *(Info_0016CDB0 *volatile *)&unk64;
+        Entry_0016CDB0 *entry = info->entries;
+        if (entry) entry += unk1B0;
+        int value;
+        if (entry) {
+            unk1AC = entry->f8;
+            value = entry->f4;
+        } else {
+            unk1AC = 0x40;
+            value = 0x54;
+        }
+        unk1A8 = value;
+        unk188 = value;
+        return 1;
+    }
+    return 0;
 }
 
 C_0016CE80 *C_0016CE80::func_0016CE80(void *param)

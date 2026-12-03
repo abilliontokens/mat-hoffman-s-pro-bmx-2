@@ -14,12 +14,14 @@ struct S_00187670_Owner {
     char name[1];
 };
 
+extern "C" int strlen(const char *s);
 struct S_00187670_Elem {
     virtual void v0(void *stream);
     virtual void v1(int a, int b);
     virtual void v2(int a, int b, int c, int d);
     char pad4[0x8];
     S_00187670_Owner *fC;
+    __forceinline int NameLength() { return strlen(fC->name); }
 };
 
 struct C_00187670 {
@@ -28,6 +30,7 @@ struct C_00187670 {
     S_00187670_Elem *f28;
     int func_00187670(C_001877F0Param *stream);
     int func_00187774(int a, int b, int c, int d);
+ int func_00187773(int a, int b, int c, int d);
 };
 
 extern int D_00289BE0;
@@ -225,6 +228,8 @@ struct C_00187A40 {
 extern "C" int strlen(const char *s);
 char *func_001E8920(char *dst, const char *src, int n);
 extern int D_00289EA4;
+extern int D_00289EA8;
+extern int D_00275630;
 extern int D_00289ED0;
 extern int D_00289ED8;
 extern int D_002764F0;
@@ -233,6 +238,7 @@ struct C_00187F20 {
     void *vtbl;
     char f4;
     C_00187F20 *func_00187F20(void);
+    int func_00187F30(struct S_00188300_Stream *stream);
 };
 
 /* (0, 0, 0, 1) vector built by the temp-init constructor, stored x, y, z, w */
@@ -403,6 +409,19 @@ int C_00187670::func_00187670(C_001877F0Param *stream)
         f28[i].v0(stream);
     }
     stream->func_00169710(saved);
+    return 1;
+}
+
+int C_00187670::func_00187773(int a, int b, int c, int d)
+{
+    int i;
+    for (i = 0; i < f24; i++) {
+        if (strlen(f28[i].fC->name) != 0) {
+            f28[i].v2(a, b, c, d);
+        } else {
+            f28[i].v1(b, d);
+        }
+    }
     return 1;
 }
 
@@ -646,6 +665,12 @@ C_00187F20 *C_00187F20::func_00187F20(void)
     vtbl = (void *)&D_00289EA4;
     f4 = 0;
     return this;
+}
+
+int C_00187F20::func_00187F30(S_00188300_Stream *stream)
+{
+    stream->func_00168BE0(&D_00289EA8, &D_00275630, &f4, -1);
+    return 1;
 }
 
 StaticModelTempData *StaticModelTempData::func_00187F60()

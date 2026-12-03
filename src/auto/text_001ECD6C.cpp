@@ -39,8 +39,8 @@ void *func_001ECFEC(unsigned int size)
         __try {
             fSbh = 0;
         } __finally {
+            func_001ED03C();
         }
-        func_001ED03C();
         if (fSbh) goto done;
     }
     res = func_001E013E(func_001DF5B3(), 0, size);

@@ -257,6 +257,7 @@ void C_000363E0::func_000363E0(S_Vec4 target)
     } else
         this->f914 = 0;
     if (this->f914 > 2) {
+        int j;
         float rise;
         float anchorHeight = path[0].y;
         int i = 1;
@@ -264,7 +265,7 @@ void C_000363E0::func_000363E0(S_Vec4 target)
         while (i < this->f914) {
             if (path[i].y > path[i - 1].y && i > anchor) {
                 rise = (path[i].y - anchorHeight) / (i - anchor);
-                for (int j = 1; j < i - anchor; ++j)
+                for (j = 1; j < i - anchor; ++j)
                     path[anchor + j].y = j * rise + path[anchor].y;
                 anchorHeight = path[i].y;
                 anchor = i;
@@ -272,14 +273,15 @@ void C_000363E0::func_000363E0(S_Vec4 target)
             ++i;
         }
         anchorHeight = path[this->f914 - 1].y;
-        int end = this->f914 - 1;
-        for (i = this->f914 - 2; i >= anchor; --i) {
-            if (path[i].y > path[i + 1].y && i < end) {
-                rise = (path[i].y - anchorHeight) / (end - i);
-                for (int j = 1; j < end - i; ++j)
-                    path[end - j].y = j * rise + path[end].y;
+        int first = anchor;
+        anchor = this->f914 - 1;
+        for (i = this->f914 - 2; i >= first; --i) {
+            if (path[i].y > path[i + 1].y && i < anchor) {
+                rise = (path[i].y - anchorHeight) / (anchor - i);
+                for (j = 1; j < anchor - i; ++j)
+                    path[anchor - j].y = j * rise + path[anchor].y;
                 anchorHeight = path[i].y;
-                end = i;
+                anchor = i;
             }
         }
     }

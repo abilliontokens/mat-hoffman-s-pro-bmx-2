@@ -10,6 +10,8 @@ struct V4_0011D2F0 {
 struct M4_0011D2F0 {
     float m[16];
 };
+/* the two ends of a collision ray: the only 16-byte-aligned local of func_0011D2F0 */
+struct __declspec(align(16)) Ray_0011D2F0 : V4_0011D2F0 {};
 
 struct Node_0011D2F0 {
     void func_001996A0(int a, V4_0011D2F0 v);
@@ -61,7 +63,6 @@ M4_0011D2F0 *func_0011ADA0(M4_0011D2F0 *out, M4_0011D2F0 *a, M4_0011D2F0 *b);
 V4_0011D2F0 *func_00026910(V4_0011D2F0 *out, M4_0011D2F0 *m, int n);
 V4_0011D2F0 *func_0011ADD0(V4_0011D2F0 *out, M4_0011D2F0 *m);
 void func_00026960(M4_0011D2F0 *m);
-void __stdcall func_0011BBB0(V4_0011D2F0 v);
 
 struct Collision_0011D2F0 {
     virtual void v0();
@@ -149,6 +150,7 @@ struct C_0011D2F0 {
     void func_0011C3F0(M4_0011D2F0 *m, float dt);
     void func_00157A00(float dt);
     void func_0011D2F0(float dt);
+    void func_0011BBB0(V4_0011D2F0 v);
 };
 
 extern float D_00276288, D_00275548, D_00283F0C;
@@ -254,7 +256,7 @@ void C_0011D2F0::func_0011D2F0(float dt)
         v0.w = 1.0f;
         if (this->fBC == 1 || this->fBC == 2) {
             this->fB8 -= dt;
-            if (this->fB8 <= 0.0f) {
+            if (this->fB8 <= D_00275544) {
                 this->fBC = 3;
             }
         }
@@ -293,29 +295,38 @@ void C_0011D2F0::func_0011D2F0(float dt)
             this->f84->func_001670C0(dt, 0, 0);
             this->f84->node->func_001996A0(0, this->f24);
             this->f84->node->func_00199CF0(this->f6C, dt * this->f7C);
+            {
             M4_0011D2F0 collisionMatrix;
             func_000265C0(&collisionMatrix, &this->f24, &D_002A3BEC, &D_002A3BDC, 0, 1);
             this->f154 = D_002A3BBC;
             this->f164 = 0;
             this->f9C->v31(&collisionMatrix);
+            }
             this->f168 = D_002A3BBC;
             this->f178 = D_002A3BBC;
             this->f9C->func_00133F10(0);
-            if (this->f9C->fA7 & 0x20) {
+            Collision_0011D2F0 *collision = this->f9C;
+            if (collision->fA7 & 0x20) {
+                {
                 V4_0011D2F0 blend, direction;
                 blend.w = 1.0f;
-                blend.x = this->f178.x > 0.0f ? (this->f168.x < 0.0f ? this->f178.x + this->f168.x : this->f178.x) : this->f168.x;
-                blend.y = this->f178.y > 0.0f ? (this->f168.y < 0.0f ? this->f178.y + this->f168.y : this->f178.y) : this->f168.y;
-                blend.z = this->f178.z > 0.0f ? (this->f168.z < 0.0f ? this->f178.z + this->f168.z : this->f178.z) : this->f168.z;
-                char *shape = this->f9C->f54;
+                blend.x = this->f178.x > D_00275544 ? (this->f168.x < D_00275544 ? this->f178.x + this->f168.x : this->f178.x) : this->f168.x;
+                blend.y = this->f178.y > D_00275544 ? (this->f168.y < D_00275544 ? this->f178.y + this->f168.y : this->f178.y) : this->f168.y;
+                blend.z = this->f178.z > D_00275544 ? (this->f168.z < D_00275544 ? this->f178.z + this->f168.z : this->f178.z) : this->f168.z;
+                char *shape = collision->f54;
                 func_0001E9E0(&direction, (V4_0011D2F0 *)&this->f5C);
-                float scale = direction.x * *(float *)(shape+0x20) + direction.y * *(float *)(shape+0x24) + direction.z * *(float *)(shape+0x28) + 1.0f;
+                float dy = direction.y; dy *= *(float *)(shape+0x24);
+                float dx = direction.x; dx *= *(float *)(shape+0x20);
+                float scale = dy + dx;
+                float dz = direction.z; dz *= *(float *)(shape+0x28);
+                scale += dz; scale += 1.0f;
                 this->f5C *= scale;
                 this->f64 *= scale;
                 this->f5C += blend.x * D_002B9274 * dt;
                 this->f64 += blend.z * D_002B9274 * dt;
                 this->f24.Add(blend);
                 this->f84->node->func_001996A0(0, this->f24);
+                }
                 from = this->f24;
                 to = this->f24;
                 to.y -= D_00283F10;
@@ -325,6 +336,7 @@ void C_0011D2F0::func_0011D2F0(float dt)
                     this->f84->f18 = 0;
                     this->fBC = 2;
                     this->f12C = this->fBC;
+                    {
                     V4_0011D2F0 a, b, direction, tmp;
                     a.z = a.y = a.x = 0.0f; a.w = 1.0f;
                     b.z = b.y = b.x = 0.0f; b.w = 1.0f;
@@ -341,6 +353,7 @@ void C_0011D2F0::func_0011D2F0(float dt)
                     this->f58 = func_0011B180(direction.x, direction.z);
                     this->fB4->func_000269B0(this->f58, 3.402823466e38f, 3.402823466e38f);
                     this->fE0 = *func_0011B1B0(&tmp, this->f58);
+                    }
                     M4_0011D2F0 mTmp;
                     this->func_0011C3F0(&mTmp, dt);
                     V4_0011D2F0 va, vb, check;
@@ -352,9 +365,8 @@ void C_0011D2F0::func_0011D2F0(float dt)
                     else this->f1AC = 0;
                     this->f1B0 = 0;
                     int animation;
-                    float dot = va.y * nrm.y + va.x * nrm.x + va.z * nrm.z;
-                    if (speed < D_002A3C1C) animation = dot > 0.0f ? 0 : 1;
-                    else if (dot > 0.0f) { animation = 3; this->f1B0 = 1; }
+                    if (speed < D_002A3C1C) animation = (va.y * nrm.y + va.x * nrm.x + va.z * nrm.z) > D_00275544 ? 0 : 1;
+                    else if ((va.y * nrm.y + va.x * nrm.x + va.z * nrm.z) > D_00275544) { animation = 3; this->f1B0 = 1; }
                     else animation = 2;
                     this->f84->func_00166C80(this->fC8[animation], 0);
                     M4_0011D2F0 matB, matC;
@@ -380,11 +392,12 @@ void C_0011D2F0::func_0011D2F0(float dt)
             delta.z = dt * this->f64;
             this->f24.Add(delta);
             if (this->f80) {
-                V4_0011D2F0 direction, position = this->f24;
-                direction.z = direction.y = direction.x = 0.0f; direction.w = 1.0f;
+                V4_0011D2F0 direction;
+                direction.z = 0.0f; direction.y = 0.0f; direction.x = 0.0f; direction.w = 1.0f;
+                V4_0011D2F0 position = this->f24;
                 this->f80->func_000BA430(&position, &direction, 0, 0);
             }
-            func_00011FF0(&to, 0x10, 2, func_00011060);
+            func_00011FF0(segment, 0x10, 2, func_00011060);
             hit.z = hit.y = hit.x = 0.0f; hit.w = 1.0f;
             nrm.z = nrm.y = nrm.x = 0.0f; nrm.w = 1.0f;
             from = this->f34;
@@ -444,27 +457,26 @@ void C_0011D2F0::func_0011D2F0(float dt)
             this->fA0->func_00133F10(0);
             if (this->fA0->fA7 & 0x20) {
                 V4_0011D2F0 blend, transformed;
-                blend.x = this->f178.x > 0.0f ? (this->f168.x < 0.0f ? this->f178.x + this->f168.x : this->f178.x) : this->f168.x;
-                blend.y = this->f178.y > 0.0f ? (this->f168.y < 0.0f ? this->f178.y + this->f168.y : this->f178.y) : this->f168.y;
-                blend.z = this->f178.z > 0.0f ? (this->f168.z < 0.0f ? this->f178.z + this->f168.z : this->f178.z) : this->f168.z;
+                blend.x = this->f178.x > D_00275544 ? (this->f168.x < D_00275544 ? this->f178.x + this->f168.x : this->f178.x) : this->f168.x;
+                blend.y = this->f178.y > D_00275544 ? (this->f168.y < D_00275544 ? this->f178.y + this->f168.y : this->f178.y) : this->f168.y;
+                blend.z = this->f178.z > D_00275544 ? (this->f168.z < D_00275544 ? this->f178.z + this->f168.z : this->f178.z) : this->f168.z;
                 transformed = *func_000267F0(&tmp, &blend, &mTmp);
                 this->f24.func_00011080(&transformed);
                 V4_0011D2F0 p = this->f24;
                 mTmp.m[3] = p.x; mTmp.m[7] = p.y; mTmp.m[11] = p.z;
                 this->f84->node->func_0019AD60(0, &mTmp);
                 this->f84->node->func_0019AC50();
-                V4_0011D2F0 velocity, normal, reflected;
+                V4_0011D2F0 velocity, normal;
                 func_0001E9E0(&velocity, (V4_0011D2F0 *)&this->f5C);
                 func_0001E9E0(&normal, (V4_0011D2F0 *)&this->f5C);
                 float speed = func_00011170((V4_0011D2F0 *)&this->f5C);
-                func_00161930(&reflected, &smooth, &normal);
-                reflected.y = -AsmAbsF(reflected.y);
-                V4_0011D2F0 scaledStorage[1];
-                V4_0011D2F0 &scaled=scaledStorage[0];
-                scaled.x = reflected.x * speed; scaled.y = reflected.y * speed; scaled.z = reflected.z * speed; scaled.w = 1.0f;
-                this->velocity = scaled;
-                V4_0011D2F0 damped = *func_00011140(&tmp, &this->velocity, 1.0f - D_002A3C18 * dt);
-                this->velocity = damped;
+                func_00161930(&velocity, &smooth, &normal);
+                normal.y = -AsmAbsF(normal.y);
+                V4_0011D2F0 scaled;
+                V4_0011D2F0 &destination = this->velocity;
+                scaled.w = 1.0f; scaled.x = normal.x * speed; scaled.y = normal.y * speed; scaled.z = normal.z * speed;
+                destination = scaled;
+                destination = *func_00011140(&tmp, &destination, 1.0f - D_002A3C18 * dt);
             }
         }
         M4_0011D2F0 nodeMatrix;

@@ -113,6 +113,8 @@ struct C_0004FE30 {
     char pad2B4[4];
     int f2B8[1];
     void func_00033220(void);
+    void func_000317B0(int flag);
+    void func_0004F740(int flag);
     void func_000324E0(int id);
     void *func_0004FE30(int flags);
     void func_0004F7B0(void);
@@ -124,7 +126,12 @@ struct C_0004F6E0_Data {
     int unk0[6];
 };
 
+struct C_0001CC00 {
+    void func_0001CCE0(int id, void *a, void *b, void *c, void *extra);
+};
+
 struct C_0004F6E0_Mgr {
+    C_0001CC00 *f4;
     virtual void v0();
     virtual void v1();
     virtual void v2();
@@ -260,6 +267,24 @@ void C_0004F6E0::func_0004F6E0()
         return;
     }
     func_000318A0();
+}
+
+void C_0004FE30::func_0004F740(int flag)
+{
+    if (f284 == 9) {
+        int id = *(int *)((char *)this + 0x6c);
+        if (id != -1) {
+            void *p;
+            if (flag != 0) {
+                p = (void *)(*(int *)(*(int *)(*(int *)((char *)f64 + 0x4e0) + 0x1a8 + f120 * 4) + 0x1e0) + 0x238);
+            } else {
+                p = 0;
+            }
+            D_002A8490->f4->func_0001CCE0(id, (char *)f24 + 0x170, (char *)f24 + 0x180, (char *)f24 + 0x190, p);
+        }
+        return;
+    }
+    func_000317B0(flag);
 }
 
 void C_0004FE30::func_0004F7B0(void)

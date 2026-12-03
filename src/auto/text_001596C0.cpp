@@ -157,7 +157,7 @@ struct GL2 {
     V4 s1;
     Sh *sh;
 };
-void func_00159480(V4 *out, const V4 *in);
+__declspec(noinline) void func_00159480(V4 *out, const V4 *in) { AsmVec3Normalize((float*)out, (const float*)in); }
 static __forceinline float v3abs(volatile float x) { volatile unsigned int bits = *(volatile unsigned int *)&x & 0x7fffffff; return *(float *)&bits; }
 static __forceinline V4 v4(float x, float y, float z) { V4 r; r.x = x; r.y = y; r.z = z; r.w = 1.0f; return r; }
 static __forceinline V4 v4sub(const V4 &a, const V4 &b) { return v4(a.x - b.x, a.y - b.y, a.z - b.z); }
@@ -169,6 +169,7 @@ static inline V4 partialScale1596(const V4 &a,float s) { V4 r; r.w=1; r.x=a.x*s;
 static __forceinline V4 Mid_1596(GL2 *g) { V4 r; r.x=*(volatile float *)&g->p0.x+g->p1.x; r.y=g->p1.y+g->p0.y; r.z=g->p1.z+g->p0.z; r.w=1; return r; }
 static __forceinline V4 Delta_1596(GL2 *g) { return v4(g->p1.x-g->p0.x,g->p1.y-g->p0.y,g->p1.z-g->p0.z); }
 extern float D_002755E8;
+
 void func_001E891B(void *p);
 int func_001EA426(char *a, char *b);
 
@@ -186,13 +187,12 @@ struct L_001596C0 {
 
 
 #pragma optimize("", on)
-void GrindLineManager::func_001596C0(Scene_1596 * volatile scene) {
+void GrindLineManager::func_001596C0(Scene_1596 *scene) {
  int j=0;
- int kind;
  int i=0;
  if(unk28>0) do {
  VectorState_1596 l; l.skip=0;
- Scene_1596 *active=scene;
+ Scene_1596 *active=*(Scene_1596 *volatile *)&scene;
  if(active && this->unk34[i]->unk18) {
  char name[64]; strcpy(name,(*(GrindLine ** volatile *)&this->unk34)[i]->unk18);
  int found=0;
@@ -252,6 +252,8 @@ void GrindLineManager::func_001596C0(Scene_1596 * volatile scene) {
  l.ext.x=AsmAbsF(l.ext.x);
  l.ext.y=AsmAbsF(l.ext.y);
  l.ext.z=AsmAbsF(l.ext.z);
+ int kind;
+ 
  if(this->unk34[i]->unk4) { int n=*(int *)this->pad30; ++n; kind=2; *(int *)this->pad30=n; } else { int n=this->unk2C; ++n; kind=1; this->unk2C=n; }
  if(!l.skip) {  int id=this->unk38; GL2 *g=(GL2 *)this->unk34[i]; g->sh->func_001938C0(g,id,kind,&l.center,&l.ext,0); }
  }while(++i<this->unk28);
@@ -345,6 +347,7 @@ void GrindLineManager::func_0015A250(GrindLine *a)
         center=v4scale(tmp,0.5f);
     }
     ext = v4scale(q->d,0.5f);
+*(volatile float*)&ext.w=1.0f;
     func_00159480(&q->d,&q->d);
     ext.x=AsmAbsF(ext.x);
     ext.y=AsmAbsF(ext.y);
@@ -506,3 +509,4 @@ GrindLine *GrindLineManager::func_00159E90(char *name, GLV *p0, GLV *p1, char *s
     return e;
 }
 #pragma optimize("", on)
+

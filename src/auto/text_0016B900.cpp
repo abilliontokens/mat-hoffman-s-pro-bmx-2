@@ -70,6 +70,8 @@ struct C_Pool {
     int f124;
     char pad128[4];
     C_Particle **f12C;
+    int f130;
+    int (*f134)[3];
 };
 
 struct S_0016B900_68 { char pad0[0x18C]; void *f18C; };
@@ -100,6 +102,8 @@ struct S_0016B900_This {
     float f1F0;
     float f1F4;
     int func_0016B900(float a);
+    int func_0016A3A0(int a);
+    int func_0016BDE0(int a);
 };
 static __forceinline float Sqrt_0016B900(float x) { float r; _mm_store_ss(&r, _mm_sqrt_ss(_mm_load_ss(&x))); return r; }
 static __forceinline float Max_0016B900(float a, float b) { float r; _mm_store_ss(&r, _mm_max_ss(_mm_load_ss(&a), _mm_load_ss(&b))); return r; }
@@ -236,28 +240,29 @@ struct C_0016C5B0 {
 
 int S_0016B900_This::func_0016B900(float a)
 {
-    float len, inv, x, t, rate;
-    double acc;
+    float len, x, t, rate;
+    float inv;
+    float acc;
     V4f delta, step;
     int count, i;
-
     if (((C_00169E10*)this)->func_00169E10(a)) return 1;
-    void *q = 0;
     if (this->f68) {
-        q = this->f68->f18C;
-        if (q && D_002EFE50 == *(u16 *)(*(int *)((char *)q + 4) + 0x90)) q = 0;
+        void *q = this->f68->f18C;
+        if (q && D_002EFE50 == *(u16 *)(*(int *)((char *)q + 4) + 0x90)) goto emit;
+        if (q) return 1;
     }
-    if (q) return 1;
+emit:
     delta.x = this->f24.x - this->f34.x;
     delta.y = this->f24.y - this->f34.y;
     delta.z = this->f24.z - this->f34.z;
     len = AsmSqrtF(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
     inv = len / a;
-    if (!(len < D_002A8734)) {
+    if (len < D_002A8734) return 1;
+    {
         if (this->f1F0 == D_00275544)
-            this->f178 = inv * D_0027AA24;
+            this->f178 = inv * 0.013333f;
         else
-            { float amount = this->f1F0 * D_0027AA24; this->f178 = amount * inv; }
+            { float amount = this->f1F0 * 0.013333f; this->f178 = amount * inv; }
         if (this->f178 < D_002756DC) this->f178 = 0.1f;
         if (this->f178 > D_002A8730) this->f178 = D_002A8730;
         x = this->f178 * this->f170 * len;
@@ -267,7 +272,7 @@ int S_0016B900_This::func_0016B900(float a)
         t = len * len / ((this->f184 + this->f178) * D_002A8738);
         t = AsmMaxF(t, 0.05f);
         float n = t * D_002A8744;
-        double scale = 1.0f / n;
+        double scale = D_00275460 / n;
         rate = (this->f178 - this->f184) * scale;
         this->f184 = this->f178;
         step.x = (float)(delta.x * scale); step.y = (float)(delta.y * scale); step.z = (float)(delta.z * scale);
@@ -276,17 +281,15 @@ int S_0016B900_This::func_0016B900(float a)
         delta.y = step.y + this->f34.y;
         delta.z = step.z + this->f34.z;
         acc = rate + this->f178;
-        if (n > 1.0f) {
+        if (n > D_00275460) {
             AsmFloatToInt((float)n, &count);
             this->f1F4 = 0;
         } else {
             this->f1F4 = this->f1F4 + (float)n;
-            if (this->f1F4 > 1.0f) {
+            if (this->f1F4 > D_00275460) {
                 AsmFloatToInt(this->f1F4, &count);
                 this->f1F4 = 0;
-            } else {
-                count = 0;
-            }
+            } else count = 0;
         }
         count = AsmMinI(count, 4);
         {
@@ -327,6 +330,26 @@ int S_0016B900_This::func_0016B900(float a)
             D_002EFB64 = idx;
         }
     }
+    return 1;
+}
+
+int S_0016B900_This::func_0016BDE0(int a)
+{
+    func_0016A3A0(a);
+    C_Pool *pool = f64;
+    int *p = 0;
+    if (pool->f134)
+        p = pool->f134[f1B0];
+    int first;
+    if (p) {
+        f1AC = p[2];
+        first = p[1];
+    } else {
+        f1AC = 31;
+        first = 16;
+    }
+    f188 = first;
+    f1A8 = first;
     return 1;
 }
 

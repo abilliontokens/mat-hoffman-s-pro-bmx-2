@@ -47,6 +47,7 @@ __declspec(noinline) int C_0009CAD0_Calls::func_00109390(int i) { return I4(this
 __declspec(noinline) int C_0009CAD0_Calls::func_001093A0(int i) { return I4(this,0x358+i*4); }
 
 
+
 struct Manager_0009CAD0 {
     char pad0[0x484];
     float f484, f488;
@@ -212,7 +213,7 @@ int S_0009CAD0::func_0009CAD0(float dt, char *a, char *b)
                         accepted_requirement:
                             l28=1;
                             if(func_001EA426(((*(char ***)(list[j] + 0x1c8))[kk])+off+0x2b48,&D_0027A9D8)==0) {
-                                if(I4(P4(mgr,0x20c),0x30)==0 && F4(mgr,0x744)<F4(P4(mgr,0x1ec),0x3c)-D_00275548) l28=0;
+                                if(I4(P4(mgr,0x20c),0x30)==0 && F4(mgr,0x744)<(float)(F4(P4(mgr,0x1ec),0x3c)-D_00275548)) l28=0;
                             }
                             if(I4(((*(char ***)(list[j] + 0x1c8))[kk]),po+0x3e08)) {l34++;continue;}
                             if(!l28) {

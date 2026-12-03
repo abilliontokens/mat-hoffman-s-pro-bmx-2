@@ -363,7 +363,7 @@ int C_00160310::func_00160310(void)
         if (idx != -1)
             {
                 ObjectTable160310 *table = (ObjectTable160310 *)D_002A829C;
-                Object160310 *object = table->entries[idx].object;
+                Object160310 * const &object = table->entries[idx].object;
                 object->func_001B07A0();
             }
         func_001578D0();

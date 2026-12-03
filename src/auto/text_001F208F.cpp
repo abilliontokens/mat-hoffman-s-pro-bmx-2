@@ -391,6 +391,8 @@ T* func_001F2A1C(T* r, T* a, T* b, int c) {
 
 #pragma optimize("s", on)
 int func_001EB390(int);
+int func_001EB302(...);
+void func_001F2BC3();
 void __fastcall func_001EE9AB(AllocObj*);
 #pragma optimize("s", on)
 int func_001F2B32(int a, int b, int c, int d, int e, unsigned short f)
@@ -404,7 +406,9 @@ int func_001F2B32(int a, int b, int c, int d, int e, unsigned short f)
  ((Obj*)buf)->Obj::Obj(a,b,c,0,f);
  r=((Obj*)buf)->run();
  func_001EE9AB(&D_002F6A04);
- } __finally { }
+ goto done;
+ } __finally { func_001EB302(5); }
+done:
  return r;
 }
 #pragma optimize("", on)

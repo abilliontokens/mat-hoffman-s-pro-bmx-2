@@ -281,7 +281,6 @@ finish_score:
 
 #pragma warning(disable: 4700)
 extern "C" int __cdecl strcmp(const char *, const char *);
-#pragma optimize("a", on)
 void Rider_00117160::func_00117160(float dt)
 {
     int sign;
@@ -338,7 +337,7 @@ void Rider_00117160::func_00117160(float dt)
         RF(0x1248) = func_0001C870(*(int *)&av1, RI(0x4b8), RI(0x4c0), RI(0x4bc), RI(0x4c4));
 
         }
-        RF(0x4b0) = f9F8 * D_00276094;
+        RF(0x4b0) = f9F8 * 0.523598731f;
         RF(0x4b4) = RF(0x1248) * RF(0x4b0);
         *(int *)(RP(0x208) + 0x2c) = 0;
         return;
@@ -384,12 +383,12 @@ void Rider_00117160::func_00117160(float dt)
         *(int *)(RP(0x1ec) + 0x28) = 0;
         func_00027850(0);
     } else {
-        float t34 = *(float *)(RP(0x1ec) + 0x34) * D_002755E8;
+        float t34 = *(float *)(RP(0x1ec) + 0x34) * 0.5f;
         if (t34 > f760 && RI(0x9cc) == 0) {
             *(int *)(RP(0x1ec) + 0x24) = 0;
             func_00027850(0x3f800000);
         } else {
-            float sum = (*(float *)(RP(0x1ec) + 0x38) + *(float *)(RP(0x1ec) + 0x34)) * D_002755E8;
+            float sum = (*(float *)(RP(0x1ec) + 0x38) + *(float *)(RP(0x1ec) + 0x34)) * 0.5f;
             *(int *)(RP(0x1ec) + 0x24) = 1;
             if (sum > f760) {
                 *(int *)(RP(0x1ec) + 0x28) = 0;
@@ -415,9 +414,9 @@ void Rider_00117160::func_00117160(float dt)
     else
         *(int *)(RP(0x20c) + 0x30) = 0;
     if (RI(0x11f4) == 1)
-        RF(0x4b0) = D_002755F4 * RF(0x4b0);
+        RF(0x4b0) = RF(0x4b0) * 0.8f;
     else
-        RF(0x4b0) = f9F8 * D_00276094;
+        RF(0x4b0) = f9F8 * 0.523598731f;
     {
         float av760 = AsmAbsF(f760);
         { Rider_00117160 *rider = this;

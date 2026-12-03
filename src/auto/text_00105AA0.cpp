@@ -85,6 +85,8 @@ struct Vec4_00105B30 {
     float x, y, z, w;
 };
 
+
+
 extern float D_002A3A3C;
 extern float D_002A3A40;
 extern float D_002A3A44;

@@ -27,6 +27,8 @@ static __forceinline void Cross_19FD20(Vec_19FD20 * volatile out, Vec_19FD20 * v
 
 static __forceinline void Sqrt_19FD20(float *d, float square) { _mm_store_ss(d, _mm_sqrt_ss(_mm_load_ss(&square))); }
 struct Projection_19FD20 { Vec_19FD20 p; float absolute; };
+__declspec(noinline) void func_0019FBD0(Vec_19FD20 *out, Vec_19FD20 *in) { AsmVec3Normalize(&out->x, &in->x); }
+static __forceinline void Normalize_19FD20(Vec_19FD20 &out, Vec_19FD20 &in) { func_0019FBD0(&out, &in); }
 static __forceinline Vec_19FD20 Sub_19FD20(const Vec_19FD20 &a, const Vec_19FD20 &b) { Vec_19FD20 r; r.z=0; r.y=0; r.x=0; r.w=1; r.x=a.x-b.x; r.y=a.y-b.y; { double z=a.z; r.z=z-b.z; } return r; }
 static __forceinline Vec_19FD20 Add_19FD20(const Vec_19FD20 &a, const Vec_19FD20 &b) { Vec_19FD20 r; r.w=1; r.x=a.x+b.x; { double y=a.y; r.y=y+b.y; } { double z=a.z; r.z=z+b.z; } return r; }
 static __forceinline Vec_19FD20 Scale_19FD20(const Vec_19FD20 &a, float s) { Vec_19FD20 r; r.z=0; r.y=0; r.x=0; r.w=1; r.x=a.x*s; r.y=a.y*s; r.z=a.z*s; return r; }
@@ -105,6 +107,7 @@ static __forceinline float CrossDot_19FD20(Vec_19FD20 *v, Vec_19FD20 *t, C_0019F
 static __forceinline float DotOwner_19FD20(const Vec_19FD20 &a, C_0019FD20 *b) { float s = a.y*b->f44.y; s += a.x*b->f44.x; s += a.z*b->f44.z; return s; }
 extern float D_00275460;
 extern float D_00275544;
+extern float D_00275F58;
 
 extern int D_002A9D7C;
 extern int D_002A9D78;
@@ -161,7 +164,7 @@ C_0019FD20 *C_0019FD20::func_0019FD20(Node_19FD20 *a, Node_19FD20 *b, Node_19FD2
     float l2 = AsmSqrtF(v2.x * v2.x + v2.y * v2.y + v2.z * v2.z);
     int s1 = (Dot_19FD20(q1,this->f44) < D_00275544) ? -1 : 1;
     int s2 = (Dot_19FD20(q2,this->f44) < D_00275544) ? -1 : 1;
-    float k = (s1 != s2) ? (fa2 + fa1) : (fa1 - fa2);
+    double k = (s1 != s2) ? (fa2 + fa1) : (fa1 - fa2);
     double total = l2 * l2;
     total += l1 * l1;
     total += k * k;
@@ -213,30 +216,33 @@ void C_001A0510::func_001A0510(Vec_19FD20 target)
     f32 s = d.z * d.z + d.y * d.y + d.x * d.x;
     f32 len = AsmSqrtF(s);
     f32 cosA = (f14 - len * len) * f18;
-    if (cosA > 1.0f)
+    if (cosA > D_00275460)
         cosA = 1.0f;
-    else if (cosA < -1.0f)
+    else if (cosA < D_00275F58)
         cosA = -1.0f;
-    s = 1.0f - cosA * cosA;
+    s = D_00275460 - cosA * cosA;
     f32 sinA = AsmSqrtF(s);
 
-    Vec_19FD20 e(a.x - b.x, a.y - b.y, a.z - b.z);
-    Vec_19FD20 f(c.x - b.x, c.y - b.y, c.z - b.z);
-    Vec_19FD20 g, h;
-    g.z = 0; g.y = 0; g.x = 0; g.w = 1.0f;
-    h.z = 0; h.y = 0; h.x = 0; h.w = 1.0f;
-    func_0019FBD0(&g, &e);
+    Vec_19FD20 f(a.x - b.x, a.y - b.y, a.z - b.z);
+    Vec_19FD20 e(c.x - b.x, c.y - b.y, c.z - b.z);
+    Vec_19FD20 h, g;
+    h.x = h.y = h.z = 0; h.w = 1.0f;
+    g.x = g.y = g.z = 0; g.w = 1.0f;
     func_0019FBD0(&h, &f);
-    f32 dot = h.y * g.y + h.x * g.x + h.z * g.z;
-    s = 1.0f - dot * dot;
+    func_0019FBD0(&g, &e);
+    f32 dot;
+    { double y = g.y; dot = y * h.y; }
+    { double x = g.x; dot += x * h.x; }
+    { double z = g.z; dot += z * h.z; }
+    s = D_00275460 - dot * dot;
     f32 sinD = AsmSqrtF(s);
-    Vec_19FD20 q = func_0001C610(&g, &h);
+    Vec_19FD20 q = func_0001C610(&h, &g);
     func_0019FBD0(&q, &q);
     f32 cs = sinD * sinA + dot * cosA;
-    s = 1.0f - cs * cs;
+    s = D_00275460 - cs * cs;
     f32 sn = AsmSqrtF(s);
     if (dot < cosA)
-        q = Vec_19FD20(q.x * -1.0f, q.y * -1.0f, q.z * -1.0f);
+        q = Vec_19FD20(q.x * D_00275F58, q.y * D_00275F58, q.z * D_00275F58);
     q = f4->func_00198040(&q);
     f4->func_00199C90(q, cs, sn);
 
@@ -247,8 +253,11 @@ void C_001A0510::func_001A0510(Vec_19FD20 target)
     AsmVec3Cross(&q.x, &i.x, &d.x);
     func_0019FBD0(&q, &q);
     q = f0->func_00198040(&q);
-    f32 dot2 = i.y * d.y + i.x * d.x + i.z * d.z;
-    s = 1.0f - dot2 * dot2;
+    f32 dot2;
+    { double y = i.y; dot2 = y * d.y; }
+    { double x = i.x; dot2 += x * d.x; }
+    { double z = i.z; dot2 += z * d.z; }
+    s = D_00275460 - dot2 * dot2;
     f32 s2 = AsmSqrtF(s);
     f0->func_00199C90(q, dot2, s2);
 

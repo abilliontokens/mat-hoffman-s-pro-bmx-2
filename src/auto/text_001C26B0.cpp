@@ -233,8 +233,11 @@ struct DXVertexBuffer {
     int f10;
     int f14;
     DXVertexBuffer *func_001C3550(int type, int count);
+    unsigned int func_001C35B0(void *src, int index, unsigned int count); /* slot 2 */
     void *func_001C35F0(S_001C35F0_Src *src, int b, int c, int d);
     char *func_001C3650(int index, int count, int flags);
+    int func_001C3693();
+    int func_001C36A0();
 };
 
 struct UIWidgetMovementControl {
@@ -551,12 +554,13 @@ DXVertexBuffer *DXVertexBuffer::func_001C3550(int type, int count)
 }
 
 #pragma optimize("s", on)
-void C_001C35B0::func_001C35B0(void *src, int index, unsigned int count)
+unsigned int DXVertexBuffer::func_001C35B0(void *src, int index, unsigned int count)
 {
- int offset = fC * index;
- void *buffer = *(void *volatile *)&f14;
- char *dst = (char *)func_001FF410(buffer, 0) + offset;
- CopyMem(dst, src, count);
+    int offset = fC * index;
+    void *buffer = (void *)f14;
+    char *dst = (char *)func_001FF410(buffer, 0) + offset;
+    memcpy(dst, src, count);
+    return count;
 }
 #pragma optimize("", on)
 void *DXVertexBuffer::func_001C35F0(S_001C35F0_Src *src, int b, int c, int d)
@@ -581,3 +585,14 @@ char *DXVertexBuffer::func_001C3650(int index, int count, int flags)
     return 0;
 }
 
+int DXVertexBuffer::func_001C36A0()
+{
+    return f14;
+}
+
+#pragma optimize("s", on)
+int DXVertexBuffer::func_001C3693()
+{
+    return *(int *)((char *)this + 0x14);
+}
+#pragma optimize("", on)

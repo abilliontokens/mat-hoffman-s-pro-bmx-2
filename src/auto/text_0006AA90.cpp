@@ -55,11 +55,11 @@ if(!unk164&&!unk168) {
  if(state<16){
  int id=D_00278978[state]; if(!id)id=0x118;else if(id>0x11d)id=0x117;
  int len=(int)strlen(D_002A8490->res->entries[id].s);
- int n=LimitText_6AA90(len);
+ int max=259; int n=AsmMinI(max,len);
  func_001E8920(buf,D_002A8490->res->entries[id].s,n);buf[n]=0;
  }else{
  int len=(int)strlen(D_002A8490->res->entries[0x117].s);
- int n=LimitText_6AA90(len);
+ int max=259;int n=AsmMinI(max,len);
  func_001E8920(buf,D_002A8490->res->entries[0x117].s,n);buf[n]=0;
  }
 }else{

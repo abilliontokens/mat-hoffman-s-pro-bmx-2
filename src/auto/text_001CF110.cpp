@@ -241,6 +241,8 @@ struct C_001CF3C0 {
     int func_001CDD50(SoundVoiceList *list, int x, SoundVoice **out, int *outIndex, SoundVoice **out2);
     void func_001CDE40(SoundVoiceList *list, SoundVoice *voice);
     int func_001CF3C0(SoundVoice *voice);
+    int StartVoice(SoundVoiceList *list, SoundVoice *voice, SoundVoice *sound, int index);
+    void ReleaseVoice(SoundVoiceList *list, SoundVoice *voice);
 };
 
 struct SoundPending_001CF450 {
@@ -441,6 +443,113 @@ struct XboxSoundGroup {
     void func_001CF2A0();
 };
 
+/* the list's grow method (out-of-line at 0x0015ACA0); its body has to be visible here for
+   XboxSoundGroup::func_001CF2A0's code (MSVC then knows the temporary list never escapes) */
+__declspec(noinline) int SoundElemList_001CF2A0::func_0015ACA0(int n)
+{
+    SoundElem_001CF2A0 **p;
+    SoundElem_001CF2A0 **old;
+
+    if (n <= capacity) {
+        return 0;
+    }
+    p = (SoundElem_001CF2A0 **)func_001E8A44(n * 4);
+    if (p == 0) {
+        return 0;
+    }
+    memcpy(p, items, capacity * 4);
+    old = items;
+    items = p;
+    func_001E891B(old);
+    capacity = n;
+    return 1;
+}
+
+struct S_001CF3C0_Slot {
+    int f0;
+    int f4;
+    int f8;
+    int fC;
+    int f10;
+    int f14;
+    int f18;
+    int f1C;
+    u8 f20;
+    char pad21[3];
+};
+
+struct S_001CF3C0_SlotList {
+    int count;
+    S_001CF3C0_Slot **items;
+    S_001CF3C0_Slot *at(int i)
+    {
+        if (count > 0 && items != 0 && i < count) {
+            return items[i];
+        }
+        return 0;
+    }
+};
+
+/* finds a free voice slot or makes one (out-of-line at 0x001CDD50); visible here for
+   C_001CF3C0::func_001CF3C0, which keeps the slot it returns in a register across later calls */
+__declspec(noinline) int C_001CF3C0::func_001CDD50(SoundVoiceList *voices, int max, SoundVoice **out, int *outIndex, SoundVoice **out2)
+{
+    S_001CF3C0_SlotList *list = (S_001CF3C0_SlotList *)voices;
+    S_001CF3C0_Slot **outSlot = (S_001CF3C0_Slot **)out;
+    S_001CF3C0_Slot *s;
+    int i;
+
+    for (i = 0; i < list->count; i++) {
+        s = list->at(i);
+        if (!(s->f20 & 8)) {
+            *outSlot = s;
+            *outIndex = i;
+            return 1;
+        }
+    }
+    if (list->count < max) {
+        s = (S_001CF3C0_Slot *)func_001E8A44(0x24);
+        if (s != 0) {
+            s->f8 = 0;
+            s->fC = 0;
+            s->f10 = 0;
+            RtlEnterCriticalSection((char *)D_002F08EC->f138 + 0x50);
+            s->f4 = 0;
+            RtlLeaveCriticalSection((char *)D_002F08EC->f138 + 0x50);
+            s->f14 = 0;
+            s->f18 = 0;
+            s->f1C = 0;
+            s->f20 &= 0xf0;
+            s->f0 = -1;
+            *outSlot = s;
+            *outIndex = -1;
+            return 1;
+        }
+    }
+    *outSlot = 0;
+    *outIndex = -1;
+    return 0;
+}
+
+/* the tail of func_001CF3C0 as inline members: their parameters as separate variables give
+   the target's register choice (this in edi, the voice in esi) */
+__forceinline void C_001CF3C0::ReleaseVoice(SoundVoiceList *list, SoundVoice *voice)
+{
+    voice->flags &= 0xf7;
+    func_001CDE40(list, voice);
+}
+
+__forceinline int C_001CF3C0::StartVoice(SoundVoiceList *list, SoundVoice *voice, SoundVoice *sound, int index)
+{
+    if (!voice->func_001CD940(sound)) {
+        if (index >= 0 || list->func_001CDE90(voice)) {
+            return 1;
+        }
+    }
+    ReleaseVoice(list, voice);
+    return 0;
+}
+
 void XboxMusic::func_001CF110(IntArray *list)
 {
     int i;
@@ -480,55 +589,30 @@ int C_001CF1B0::func_001CF1B0(int block, S_001CF1B0_Packet *packet)
 
 void XboxSoundGroup::func_001CF2A0()
 {
-    PlainElemList_001CF2A0 copy;
+    FlatElemList_001CF2A0 copy;
     int i;
     int n = list.count;
-    SoundElem_001CF2A0 **items = 0;
-    copy.count = 0;
-    copy.growBy = 0;
-    copy.capacity = 0;
-    copy.flags &= 0xfe;
     if (n > 0) {
-        items = (SoundElem_001CF2A0 **)func_001E8A44(n * 4);
-        copy.items = items;
-        copy.growBy = 16;
-        copy.capacity = n;
-        copy.flags |= 1;
-        int count = copy.count;
+        copy.init(n);
         for (i = 0; i < list.count; i++) {
-            SoundElem_001CF2A0 *elem;
-            if (list.count <= 0 || !list.items || i >= list.count) elem=0;
-            else elem=list.items[i];
-            int ok = 1;
-            if (count >= copy.capacity) {
-                ok = copy.func_0015ACA0(count + copy.growBy);
-                items = copy.items;
-                count = copy.count;
-            }
-            if (ok) {
-                items[count++] = elem;
-                copy.count = count;
-            }
+            copy.add(list.at(i));
         }
-        for (i = 0; i < count; i++) {
-            (count > 0 && items && i < count ? items[i] : 0)->release();
+        for (i = 0; i < copy.count; i++) {
+            copy.at(i)->release();
         }
     }
     memset(list.items, 0, list.count * sizeof(int));
     list.count = 0;
-    func_001E891B(items);
+    func_001E891B(copy.items);
 }
 
 int C_001CF3C0::func_001CF3C0(SoundVoice *voice)
 {
-    SoundVoiceList *list;
-    SoundVoice *v;
-    int x;
-    int index;
     SoundVoice *found;
-
-    v = voice;
-    if (v->f10c & 8) {
+    int index;
+    SoundVoiceList *list;
+    int x;
+    if (voice->f10c & 8) {
         x = f8;
         list = (SoundVoiceList *)f10;
     } else {
@@ -536,13 +620,7 @@ int C_001CF3C0::func_001CF3C0(SoundVoice *voice)
         list = (SoundVoiceList *)f24;
     }
     if (func_001CDD50(list, x, &found, &index, &found)) {
-        if (!(v = found)->func_001CD940(v)) {
-            if (index >= 0 || list->func_001CDE90(v)) {
-                return 1;
-            }
-        }
-        v->flags &= ~8;
-        func_001CDE40(list, v);
+        return StartVoice(list, found, voice, index);
     }
     return 0;
 }
@@ -792,7 +870,7 @@ int XboxMusic::func_001CFB00(int arg)
 int SoundThread_001CFDC0::func_001CFC00(void)
 {
     S_001CF1B0_Packet pkt;
-    unsigned int block;
+    volatile unsigned int block;
     int r;
     int cur = fC8;
     int want = fCC;
@@ -844,9 +922,8 @@ int SoundThread_001CFDC0::func_001CFC00(void)
     }
     if (want != 2) return 0;
     while (fB4 != 0) {
-        if (func_001CB780(&block, fB0) == 0) return 0;
-        __assume((unsigned int)(short)block == block);
-        int index = (short)block;
+        if (func_001CB780((unsigned int *)&block, fB0) == 0) return 0;
+        int index = block;
         r = func_001CF1B0(index, &pkt);
         if (r < 0) return r;
         if (pkt.size != 0) {

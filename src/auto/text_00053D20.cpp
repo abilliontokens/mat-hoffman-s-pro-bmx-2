@@ -195,7 +195,24 @@ extern float D_002A197C;
 extern float D_00276288;
 extern float D_002755E8;
 
+struct C_00168280 {
+    char pad0[0x4cc];
+    C_00168280 *func_00168280();
+    int func_00169490(const char *path, int flags);
+    void func_00169710(const char *section);
+    int func_00168CB0(const char *key, const float *def, float *out);
+    int func_00168C50(const char *key, float def, float *out);
+};
+struct C_0013AEC0 { int func_0013B1A0(const char *key); };
+extern C_0013AEC0 *D_002BEAAC;
+extern char D_002A5870[], D_00277C90[], D_00277C8C[];
+extern char D_00277C7C[], D_00277C6C[], D_00277C5C[], D_00277C4C[];
+extern char D_00277C40[], D_00277C34[];
+extern float D_002A1988[], D_002A19B8[];
+int func_001ADCC0(char *dst, int size, const char *fmt, ...);
+
 struct C_00053D20 {
+    void func_00053E30();
     int unk0;
     char pad4[0x60];
     S_00054210_Ctx *f64;
@@ -263,6 +280,27 @@ C_00053DB0 *C_00053DB0::func_00053DB0()
     if (f1c0)
         f1c0->func_00099D40(-1);
     return this;
+}
+
+void C_00053D20::func_00053E30()
+{
+    char path[0x104];
+    func_001ADCC0(path, 0x104, D_00277C90, D_002A5870, (char *)f64 + 0x134);
+    if (D_002BEAAC->func_0013B1A0(path)) {
+        C_00168280 *ini = (C_00168280 *)func_001E8A44(0x4cc);
+        ini = ini ? ini->func_00168280() : 0;
+        ini->func_00169490(path, 0);
+        ini->func_00169710(D_00277C8C);
+        int mode = *(int *)((char *)D_002A8490->f2e0 + 0x48);
+        if (mode != 10 && mode != 8 && mode != 9) {
+            ini->func_00168CB0(D_00277C7C, D_002A1988, (float *)(*(char **)((char *)f64 + 0x4dc) + 0x24));
+            ini->func_00168CB0(D_00277C6C, D_002A19B8, (float *)(*(char **)((char *)f64 + 0x4dc) + 0xa4));
+            ini->func_00168CB0(D_00277C5C, D_002A1988, (float *)(*(char **)((char *)f64 + 0x4dc) + 0x34));
+            ini->func_00168CB0(D_00277C4C, D_002A19B8, (float *)(*(char **)((char *)f64 + 0x4dc) + 0xb4));
+        }
+        ini->func_00168C50(D_00277C40, 7.0f, &f2e0);
+        ini->func_00168C50(D_00277C34, 2.0f, &f2e4);
+    }
 }
 
 void C_00054430::func_00053F90()

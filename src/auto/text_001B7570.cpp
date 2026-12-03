@@ -1,5 +1,7 @@
 /* 2 functions from 0x001B7570 to 0x001B829F, found by Ghidra. */
 #include "common.h"
+void *func_001E8A44(unsigned int size);
+#pragma comment(linker, "/alternatename:??0C_001B7570@@QAE@XZ=_func_001B7480")
 
 #pragma intrinsic(memcmp)
 #pragma intrinsic(strcmp)
@@ -20,7 +22,9 @@ extern V4_1B7570 D_002AA9F4;
 
 /* ParticleEmitterTempData */
 struct C_001B7570 {
-    void *vtbl;
+    virtual int v0(Reader_1B7570 *r);
+    C_001B7570();
+    static void *operator new(unsigned int size) { return func_001E8A44(size); }
     int f4;
     int f8;
     char fC[0x104];
@@ -30,6 +34,13 @@ struct C_001B7570 {
     int f328;
     int f32C;
     int func_001B7570(Reader_1B7570 *r);
+};
+
+struct SceneParticleEmitter {
+    void *vtbl;
+    int f4;
+    C_001B7570 *f8;
+    int func_001B7670(Reader_1B7570 *r);
 };
 
 extern "C" int __cdecl strcmp(const char *, const char *);
@@ -50,6 +61,12 @@ int C_001B7570::func_001B7570(Reader_1B7570 *r)
     r->func_00168BE0(D_0028CF3C, D_00284A98, f214, -1);
     r->func_00168C20(D_0028CF34, 1, &f32C);
     return 1;
+}
+
+int SceneParticleEmitter::func_001B7670(Reader_1B7570 *r)
+{
+    f8 = new C_001B7570;
+    return f8->v0(r);
 }
 void func_001B826C(void)
 {

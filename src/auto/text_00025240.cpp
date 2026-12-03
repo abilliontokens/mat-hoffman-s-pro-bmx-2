@@ -77,6 +77,7 @@ extern char D_002A0F74[];
 int func_00011260(int a0, int a1);
 void func_001E891B(void *p);
 void __stdcall func_00166C80(void *p, int a);
+
 struct C_00025E10 {
     int unk0;
     int unk4;
@@ -453,12 +454,14 @@ int C_00025240::func_00025240(void)
                         }
                         pt = &f60[k]->f2c->f18[f60[k]->f34];
                         f60[k]->f28->f1a4->f4->func_00199600(S_25240_V4(*pt));
+                        {
                         S_25240_Own &owner = *f60[k]->f28;
                         S_25240_Hold *hold = owner.f1a4;
                         if (hold->f10 == 0)
                             func_00166C80(owner.f1ac->f8, 1);
                         else
                             hold->func_00164820((int)owner.f1ac->f8);
+                        }
                         f60[k]->f7a = 0;
                         cnt++;
                         j++;
@@ -641,9 +644,12 @@ int C_00025980::func_00025980(float dt)
                         idx -= f34;
                     }
                     f48 = idx;
-                    int delay = (int)(D_002A8490->unk2e0->f10 * 1000.0f / f34);
+                    double delayFloat = D_002A8490->unk2e0->f10;
+                    delayFloat *= D_00276278;
+                    delayFloat /= f34;
+                    int delay = (int)delayFloat;
                     u32 time = D_002A8490->unk238;
-                    time += (short)delay;
+                    time += delay;
                     f54 = time;
                     break;
                 }

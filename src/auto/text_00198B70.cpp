@@ -2,6 +2,8 @@
 #include "common.h"
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 extern float D_00275544;
 extern float D_00275600;
 extern float D_00275460;
@@ -116,6 +118,8 @@ struct C_00198B70 {
     void func_00197AA0(void);
     void func_001576D0(void);
     void func_00198EA0(void);
+    void func_00198EC0(void);
+    void func_001576C0(void);
     void func_001995B0(float a, float b, float c);
     void func_00199600(float a, float b, float c, float d);
     void func_00198B70(S_00198B70_V4 *out0, S_00198B70_V4 *out1);
@@ -228,6 +232,15 @@ void C_00198B70::func_00198E60(void)
 
 void C_00198B70::func_00198EA0(void) { if ((f21 & 1) == 0) { f27b.b2 = f180b.b1; } func_001576D0(); }
 
+void C_00198B70::func_00198EC0(void)
+{
+    if (f21 & 1) {
+        f180b.b1 = f27b.b2;
+        f27b.b2 = 1;
+    }
+    func_001576C0();
+}
+
 void func_00198EF0(void *a, C_00198B70 *obj, void *c)
 {
     __declspec(align(16)) float inv[16];
@@ -285,7 +298,7 @@ void C_00198B70::func_00199110(C_00198B70 *other, float *a, float *b, int c, int
  float t[4];
  __declspec(align(16)) float m[16];
  int y = ((int *)fB0.m)[7];
- t[0]=fB0.m[3]; t[2]=fB0.m[11]; t[3]=1.0f; ((int *)t)[1]=y;
+ _ReadWriteBarrier(); t[0]=fB0.m[3]; t[2]=fB0.m[11]; t[3]=1.0f; ((int *)t)[1]=y;
  if(!c && e) {
  float cross[4];
  cross[2]=0; cross[1]=0; cross[0]=0; cross[3]=1;

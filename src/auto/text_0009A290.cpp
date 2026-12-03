@@ -156,7 +156,10 @@ static __forceinline C_00168280 *CreateReader_0009A290()
 }
 
 struct C_00097A80 {
-    char data[0x48e4];
+    union {
+        char data[0x48e4];
+        struct { char pad290[0x290]; char strings[10][12][0x78]; };
+    };
     C_00097A80 *func_00097A80();
 };
 void func_0009A1F0(C_00168280 *, const char *, const char *, char *, int);
@@ -186,7 +189,7 @@ C_0009A290::C_0009A290(int a1, char *a2, int *a3)
     register int zero=0;
     char buf[0x104];
     char key[0x28], value[0x104];
-    C_00168280 *iniObj=0;
+    C_00168280 *iniObj;
     w[0x198/4] = a1;
     w[0x194/4] = zero;
     w[0]=zero; w[1]=zero; w[2]=zero; w[3]=zero; w[4]=zero; w[5]=zero;
@@ -199,8 +202,11 @@ C_0009A290::C_0009A290(int a1, char *a2, int *a3)
         w[0x194/4]=1;
         return;
     }
-    iniObj=(C_00168280 *)func_001E8A44(0x4cc);
-    iniObj=iniObj ? iniObj->func_00168280() : 0;
+    {
+        C_00168280 *readerMemory=(C_00168280 *)func_001E8A44(0x4cc);
+        if (!readerMemory) iniObj=0;
+        else iniObj=readerMemory->func_00168280();
+    }
     iniObj->func_00169490(buf,zero);
     iniObj->func_00169710(D_002769F8);
     w[6]=(int)a3; w[7]=(int)a3;

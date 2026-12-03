@@ -1,6 +1,12 @@
 /* 8 functions from 0x0004A360 to 0x0004AD10, found by Ghidra. */
 #include "common.h"
 
+extern int D_00277184;
+struct FPSPowerUp {
+    int unk0;
+    void *func_0004AC90(int flags);
+};
+
 extern int D_0027718C;
 void func_001E891B(void *p);
 void func_00011260(int a, int b);
@@ -417,6 +423,14 @@ void BmxEventFPS::func_0004AC70(int param_1, int param_2)
     if (f2d4 != 1 && f2d8 != 1) {
         func_00033320(param_1, param_2);
     }
+}
+
+void *FPSPowerUp::func_0004AC90(int flags)
+{
+    unk0 = (int)&D_00277184;
+    if (flags & 1)
+        func_001E891B(this);
+    return this;
 }
 
 void BmxEventFPS::func_0004ACB0(void)

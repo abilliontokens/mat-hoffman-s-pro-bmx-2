@@ -1,9 +1,9 @@
 #include <string.h>
 struct S_0008FCB0_Text {
- char pad0[4]; float f4,f8; char padC[0x24]; float f30,f34; unsigned int f38; float f3C; int f40; unsigned int f44; char pad48[4]; short f4C; unsigned char f4E; char pad4F[9]; unsigned char f58;
+ char pad0[4]; float f4,f8; char padC[0x24]; float f30,f34; unsigned int f38; float f3C; int f40; unsigned int f44; char pad48[4]; unsigned short f4C; unsigned char f4E; char pad4F[9]; unsigned char f58;
  void func_001D5AD0(); void func_001D6600();
  void func_0005E840(const char *); void func_0005E9A0(unsigned int);
- void func_00082430(float); void func_00082400(int); void func_0005E960(int,int);
+ void func_00082430(float); void func_00082400(short); void func_0005E960(int,int);
  void func_000823C0(int,int); void func_0005E800(int,int); void func_0005E920(float,float);
 };
 struct S_0008FCB0_Rider { char pad0[0x11f4]; int f11F4; };

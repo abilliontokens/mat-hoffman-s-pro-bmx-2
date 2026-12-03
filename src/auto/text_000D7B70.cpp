@@ -20,7 +20,11 @@ static inline int StrLen(const char *s)
 }
 
 /* a drawable the page owns: func_001D5AD0 draws it, f38/b58 are its colour and dirty flag */
+struct HOFRect { char pad0[0x10]; float f10, f14; };
+struct HOFFont { HOFRect *func_0018C070(); };
+extern float D_00275AEC;
 struct DelObjHOF4 {
+    HOFRect *func_001D5AA0();
     virtual void Destroy(int a0);
     char pad4[0x34];
     unsigned int f38;
@@ -67,7 +71,7 @@ struct S_000D8A40_Owner {
 extern char D_00278690[], D_002786A0[], D_00278678[], D_0027CEF0[], D_0027F2AC[], D_0027F29C[], D_00279B00[], D_00279AF0[], D_00279AE0[], D_00279AD0[];
 extern float D_00279F74, D_0027F2B4;
 extern "C" void *func_001E8A44(unsigned int);
-struct HOFResource { void func_0018C160(char *); };
+struct HOFResource { HOFFont **func_0018C160(char *); };
 struct HOFWidget {
     char pad[0x184];
     HOFWidget *func_001B12C0(int);
@@ -105,6 +109,8 @@ struct BmxUIPageHOF4D {
     void func_001577A0(void *p, int index);
     void func_001BE3F0();
     void func_000D7B70();
+    void func_000D7FD0();
+    void func_001578D0();
     void func_000D85C0();
     char *func_000D8700(int value, char *buf);
     void func_000D8820();
@@ -200,6 +206,44 @@ BmxUIPageHOF4D *BmxUIPageHOF4D::func_000D7BF0(int a, int b, int c)
     arr2FC[1]=(DelObjHOF4 *)s;
     s->func_001D5810(D_00279AD0,511,114,0);
     return this;
+}
+
+void BmxUIPageHOF4D::func_000D7FD0()
+{
+    char *ids[3];
+    ids[0] = D_00278690;
+    ids[1] = D_002786A0;
+    ids[2] = D_00278678;
+    int i;
+    for (i = 0; i < 3; i++) {
+        HOFResource *lookup = *(HOFResource **)((char *)D_002A8490 + 0x2ec);
+        HOFFont **resource = lookup->func_0018C160(ids[i]);
+        if (resource && *resource) {
+            HOFRect *rect = (*resource)->func_0018C070();
+            if (D_00275AEC > rect->f10) *(int *)&rect->f10 = 0x41200000;
+                if (D_00275AEC < rect->f14 || rect->f14 > rect->f10) *(int *)&rect->f14 = 0x41200000;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        if (arr2F4[i]) {
+            HOFRect *rect = arr2F4[i]->func_001D5AA0();
+            if (D_00275AEC > rect->f10) *(int *)&rect->f10 = 0x41200000;
+                if (D_00275AEC < rect->f14 || rect->f14 > rect->f10) *(int *)&rect->f14 = 0x41200000;
+        }
+        if (arr2FC[i]) {
+            HOFRect *rect = arr2FC[i]->func_001D5AA0();
+            if (D_00275AEC > rect->f10) *(int *)&rect->f10 = 0x41200000;
+                if (D_00275AEC < rect->f14 || rect->f14 > rect->f10) *(int *)&rect->f14 = 0x41200000;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        if (arr304[i]) {
+            HOFRect *rect = arr304[i]->func_001D5AA0();
+            if (D_00275AEC > rect->f10) *(int *)&rect->f10 = 0x41200000;
+                if (D_00275AEC < rect->f14 || rect->f14 > rect->f10) *(int *)&rect->f14 = 0x41200000;
+        }
+    }
+    func_001578D0();
 }
 
 void BmxUIPageHOF4D::func_000D85C0()

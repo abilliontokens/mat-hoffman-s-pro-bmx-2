@@ -1,6 +1,8 @@
 /* 1 function from 0x00024380 to 0x00025240, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 #include <string.h>
 extern char D_00276404[], D_00276398[], D_00276338[];
 extern void *D_002B9120;
@@ -209,8 +211,7 @@ void AmbientDebris::func_00024380(Ini_24380 *ini)
     
     for (i = start; i < n; i++) {
         int t, idx, toggle;
-        Debris_24380 *o = (Debris_24380 *)func_001E8A44(sizeof(Debris_24380));
-        if (o) { o->f1C.z=0.0f; o->f1C.y=0.0f; o->f1C.x=0.0f; o->f1C.w=1.0f; } else o=0;
+        Debris_24380 *o = new Debris_24380;
         this->f64[i] = o;
         func_001ADCC0(buf, 0x20, D_002764F8, i - start + 1);
         ini->func_00169710(buf);
@@ -243,7 +244,7 @@ void AmbientDebris::func_00024380(Ini_24380 *ini)
     if (ini->func_00169710(D_0027647C)) {
         ini->func_00168C20(D_00276470, 0, &cnt);
         if (cnt > 0 && base != -1) {
-            if (!this->f68) { this->f38=cnt; n=this->f38; start=0; this->f68=(Seg_24380**)func_001E8A44(n*4); }
+            if (!this->f68) { this->f38=cnt; start=0; n=this->f38; this->f68=(Seg_24380**)func_001E8A44(n*4); }
             else { start=this->f38; this->f38=start+cnt; n=this->f38; this->f68=(Seg_24380**)func_001E83E8(this->f68,n*4); }
             for(i=start;i<n;i++) {
                 int t, idx;

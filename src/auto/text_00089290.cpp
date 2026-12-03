@@ -527,7 +527,7 @@ C_00089290 *C_00089290::func_00089290(void)
       p->f38 = (p->f38 & 0xff00ff00) | (int)&D_0000FF00; p->flags |= 2;
     }
     { W_Widget *p = w9c;
-      unsigned char flags = p->flags | 2; int color = p->f38; *((unsigned char *)p + 0x58) = flags; color |= 0xff000000; p->f38 = color;
+      __int64 color = (unsigned int)p->f38; p->flags |= 2; p->f38 = (int)(color | 0xff000000ui64);
     }
     names[0] = (int)&D_002786A0;
     names[1] = (int)&D_0027958C;

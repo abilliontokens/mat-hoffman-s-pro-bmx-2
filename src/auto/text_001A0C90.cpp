@@ -260,6 +260,10 @@ extern int D_002EFF50;
 int __stdcall func_00157600(int a);
 
 struct V4I_001A1680 { int x, y, z, w; };
+struct V4F_001A1680 {
+    float x, y, z, w;
+    V4F_001A1680 &operator=(const V4F_001A1680 &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
+};
 
 /* SoundEmitter */
 struct C_001A1680 {
@@ -372,13 +376,13 @@ void C_001A0C90::func_001A0C90(V4_001A0C90 v)
     AsmVec3Cross(&c.x, &e.x, &b.x);
     func_0019FBD0(&c, &c);
     c = f0->func_00198040(&c);
-    dot = e.y * b.y;
-    dot += e.x * b.x;
-    dot += e.z * b.z;
-    if (dot * dot >= 1.0f) {
+    { double y = e.y; dot = y * b.y; }
+    { double x = e.x; dot += x * b.x; }
+    { double z = e.z; dot += z * b.z; }
+    if (dot * dot >= D_00275460) {
         s2 = 0.0f;
     } else {
-        s2 = AsmSqrtF(1.0f - dot * dot);
+        s2 = AsmSqrtF(D_00275460 - dot * dot);
     }
     f0->func_00199C90(c, dot, s2);
     if (f40 != 0) {
@@ -387,7 +391,7 @@ void C_001A0C90::func_001A0C90(V4_001A0C90 v)
         V4_001A0C90 f_;
         c = f4->func_00197EC0(&f44);
         f4->func_00199A70(0, &f_);
-        c = c.Scale(3.0f).Add(f_);
+        c = c.Scale(D_002755EC).Add(f_);
         f8->func_00199A70(0, &d);
         e = Sub_001A0C90(d,a);
         d1 = e.Length();
@@ -398,10 +402,10 @@ void C_001A0C90::func_001A0C90(V4_001A0C90 v)
         func_0013E260(D_002A8490->f18, D_002A9D84, &f8->f28);
         double difference = d1 - len;
         func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B334, difference);
-        func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B324, d2 - d1);
-        func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B37C, d3);
-        func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B368, dot);
-        func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B354, d3 - dot);
+        func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B324, d2 - len);
+        func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B37C, len);
+        func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B368, d3);
+        func_0013E1F0(D_002A8490->f18, D_002A9D84, D_0028B354, len - d3);
     }
 }
 

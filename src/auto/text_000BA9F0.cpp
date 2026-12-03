@@ -293,6 +293,9 @@ struct BmxUIManager {
     void func_000BB600(int type);
     void func_000BB340();
     void func_000BB360();
+    int func_000BB365(int a, int b);
+    int func_000BB370(int a, int b);
+    int func_00157BF0(int a, int b);
     void func_000BB380(const char *name);
     void func_000BB3B0(const char *a, const char *b);
     int func_000BB3F0(const char *a, const char *b);
@@ -505,6 +508,18 @@ void BmxUIManager::func_000BB340()
 void BmxUIManager::func_000BB360()
 {
     ((C_00157920 *)this)->func_00157920();
+}
+
+int BmxUIManager::func_000BB370(int a, int b)
+{
+    *(int *)((char *)this + 0x140) = 0;
+    return func_00157BF0(a, b);
+}
+
+int BmxUIManager::func_000BB365(int a, int b)
+{
+    *(int *)((char *)this + 0x140) = 0;
+    return func_00157BF0(a, b);
 }
 
 void BmxUIManager::func_000BB380(const char *name)

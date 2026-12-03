@@ -76,6 +76,9 @@ struct AiTikiGod {
 
 struct S_00017DA0_Vec {
     float x, y, z, w;
+    S_00017DA0_Vec() {}
+    S_00017DA0_Vec(float a,float b,float c) : x(a),y(b),z(c),w(1.0f) {}
+    S_00017DA0_Vec operator-(const S_00017DA0_Vec &v) const { return S_00017DA0_Vec(x-v.x,y-v.y,z-v.z); }
 };
 
 struct S_00017DA0_Dev {
@@ -148,20 +151,37 @@ struct S_00017DA0_Ref {
     void func_00199A70(int a, S_00017DA0_Vec *out);
 };
 
+struct C_00016E40 { S_00017DA0_Vec func_00016E40(); };
+struct S_TikiControl { char pad0[0x10]; int f10; };
+
 /* owner of the Tiki AI states: vtable-less game object */
 struct S_TikiOwner {
-    char pad0[0x4d4];
+    char pad0[0x3c];
+    S_TikiControl *f3c;
+    char pad40[0x398-0x40];
+    C_00016E40 *f398;
+    S_00017DA0_Item *f39c[2];
+    char pad3a4[0x498-0x3a4];
+    S_00017DA0_Ref *f498;
+    char pad49c[0x4cc-0x49c];
+    float f4cc;
+    int f4d0;
     int f4d4;
-    char pad4d8[0x4f0 - 0x4d8];
+    int f4d8;
+    int f4dc;
+    char pad4e0[0x4f0 - 0x4e0];
     int f4f0;
     int f4f4;
     char pad4f8[0x730 - 0x4f8];
     int f730;
-    char pad734[0x73c - 0x734];
+    int f734, f738;
     int f73c;
     int f740;
     int f744;
     void func_00017760();
+    void func_00017700();
+    void func_00017DA0();
+    void func_00017E90(S_00017DA0_Vec *, float *);
     void func_001C6DA0(int a, int b);
 };
 
@@ -186,6 +206,7 @@ struct TikiHuntState {
     int f14;
     int f18;
     void func_000180F0();
+    int func_00018140(float dt);
 };
 
 /* TikiBlockState */
@@ -197,6 +218,7 @@ struct TikiBlockState {
     void func_00018390();
 };
 
+extern float D_00275818;
 extern float D_00275804;
 extern float D_00275800;
 extern float D_002757FC;
@@ -331,6 +353,53 @@ void TikiHuntState::func_000180F0()
     } else {
         owner->func_001C6DA0(owner->f744, 1);
     }
+}
+
+int TikiHuntState::func_00018140(float dt)
+{
+    if(fc==1) {
+        if((unsigned)D_002A8490->f238>(unsigned)f18) {
+            if(owner->f3c->f10==1) {
+                owner->func_00017700();
+                return 1;
+            }
+        } else if(f10==0) {
+            S_00017DA0_Vec pos;
+            pos.z=0.0f;pos.y=0.0f;pos.x=0.0f;pos.w=1.0f;
+            owner->f498->func_00199A70(0,&pos);
+            if((unsigned)D_002A8490->f238>(unsigned)f14) {
+                S_00017DA0_Vec dir=owner->f398->func_00016E40()-pos;
+                owner->func_00017E90(&pos,&dir.x);
+                f10=1;
+            } else {
+                owner->f39c[owner->f4d0]->f24->func_0011CA60(pos);
+            }
+        }
+    }
+    if(owner->f4f0==1) {
+        if(fc!=1 && (unsigned)D_002A8490->f238>=(unsigned)f18) {
+            owner->f3c->f10=1;
+            owner->func_001C6DA0(owner->f738,1);
+            fc=1;
+            f14=D_002A8490->f238+700;
+            f18=f14+50;
+            owner->func_00017DA0();
+        }
+    } else if(owner->f4cc<=D_00275818) {
+        if(owner->f4d4<500 && owner->f4dc!=-1) {
+            owner->func_00017700();
+            return 1;
+        }
+        if(fc==0) {
+            owner->f3c->f10=1;
+            owner->func_001C6DA0(owner->f734,1);
+            fc=1;
+            f14=D_002A8490->f238+700;
+            f18=f14+100;
+            owner->func_00017DA0();
+        }
+    }
+    return 1;
 }
 
 void TikiEvadeState::func_00018340()

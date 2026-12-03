@@ -295,86 +295,83 @@ int BmxUIPageTwoPlayer::func_000F3F00(int a, int b)
         return 0;
     if (f2F8)
         return 0;
-    Obj136_000F3C70 *input = (Obj136_000F3C70 *)D_002A8490->arr;
-    if (b == input->func_00136170(4, 2, 0) ||
-        b == ((Obj136_000F3C70 *)D_002A8490->arr)->func_00136170(23, 2, 0))
-        goto select;
-    if (b == ((Obj136_000F3C70 *)D_002A8490->arr)->func_00136170(2, 2, 0)) {
-        if (f2DC == 0) {
-            f2F0 = 1;
-            return 1;
-        }
-        sound->func_000B9A80(2, 1);
-        f2E0 = f2DC;
-        f300 = 1;
-        if (f2B8 == 1) {
-            f2DC = 4 + (f2DC == 4);
-            return 0;
-        }
-        f2DC--;
-        f2A8 = f2DC;
-        if (f2E4 == f2DC) {
-            f2F4 = 0;
-            f2E4 = f2DC - 1;
-            f2E8--;
-            for (int i = 0; i < 9; ++i)
-                a368[i] += 40.0f;
-            f2EC = 1;
-            f2F8 = 1;
-            return 1;
-        }
-    } else if (b == ((Obj136_000F3C70 *)D_002A8490->arr)->func_00136170(3, 2, 0)) {
-        if (D_002A8490->p2E0->p2C0->func_0005C0F0()) {
-            if (f2DC != 8) goto scrollDown;
-        } else if (f2DC != 7) {
-            goto scrollDown;
-        }
-        f2F4 = 1;
-        return 1;
-    scrollDown:
-        sound->func_000B9A80(2, 1);
-        f2E0 = f2DC;
-        f300 = 1;
-        if (f2B8 == 1) {
-            f2DC = 4 + (f2DC == 4);
-            return 0;
-        }
-        f2DC++;
-        f2A8 = f2DC;
-        if (f2DC <= 8 && f2E8 == f2DC) {
-            f2E4++;
-            f2E8 = f2DC + 1;
-            f2F0 = 0;
-            if (!f2F4) {
-                f2EC = 1;
-                for (int i = 0; i < 9; ++i)
-                    a368[i] -= 40.0f;
+    if (b != ((Obj136_000F3C70 *)D_002A8490->arr)->func_00136170(4, 2, 0) &&
+        b != ((Obj136_000F3C70 *)D_002A8490->arr)->func_00136170(23, 2, 0)) {
+        if (b == ((Obj136_000F3C70 *)D_002A8490->arr)->func_00136170(2, 2, 0)) {
+            if (f2DC == 0) {
+                f2F0 = 1;
+                return 1;
             }
-            f2F8 = 1;
-            return 1;
+            sound->func_000B9A80(2, 1);
+            f2E0 = f2DC;
+            f300 = 1;
+            if (f2B8 == 1) {
+                f2DC = 4 + (f2DC == 4);
+                return 0;
+            }
+            f2DC--;
+            f2A8 = f2DC;
+            if (f2E4 == f2DC) {
+                f2F4 = 0;
+                f2E4 = f2DC - 1;
+                f2E8--;
+                for (int i = 0; i < 9; ++i)
+                    a368[i] += 40.0f;
+                f2EC = 1;
+                f2F8 = 1;
+                return 1;
+            }
+        } else if (b == ((Obj136_000F3C70 *)D_002A8490->arr)->func_00136170(3, 2, 0)) {
+            if (D_002A8490->p2E0->p2C0->func_0005C0F0()) {
+                if (f2DC == 8) {
+                    f2F4 = 1;
+                    return 1;
+                }
+            } else {
+                if (f2DC == 7) {
+                    f2F4 = 1;
+                    return 1;
+                }
+            }
+            sound->func_000B9A80(2, 1);
+            f2E0 = f2DC;
+            f300 = 1;
+            if (f2B8 == 1) {
+                f2DC = 4 + (f2DC == 4);
+                return 0;
+            }
+            f2DC++;
+            f2A8 = f2DC;
+            if (f2DC <= 8 && f2E8 == f2DC) {
+                f2E4++;
+                f2E8 = f2DC + 1;
+                f2F0 = 0;
+                if (!f2F4) {
+                    f2EC = 1;
+                    for (int i = 0; i < 9; ++i)
+                        a368[i] -= 40.0f;
+                }
+                f2F8 = 1;
+                return 1;
+            }
+        } else if (b == ((Obj136_000F3C70 *)D_002A8490->arr)->func_00136170(5, 2, 0) ||
+                   b == ((Obj136_000F3C70 *)D_002A8490->arr)->func_00136170(24, 2, 0)) {
+            if (!f280) {
+                f29C = 1;
+                sound->func_000B9A80(1, 1);
+            }
+            f280 = 1;
+            f288 = 0.0f;
+            f28C = b;
+            f294 = a;
+            if (!f290)
+                return 0;
+            owner->func_000BA9D0(1)->f360 = 10;
+            p124->f138 = 7;
+            p124->f134 = 1;
         }
-    } else if (b == ((Obj136_000F3C70 *)D_002A8490->arr)->func_00136170(5, 2, 0) ||
-               b == ((Obj136_000F3C70 *)D_002A8490->arr)->func_00136170(24, 2, 0)) {
-        if (!f280) {
-            f29C = 1;
-            sound->func_000B9A80(1, 1);
-        }
-        f280 = 1;
-        f288 = 0.0f;
-        f28C = b;
-        f294 = a;
-        if (!f290)
-            return 0;
-        owner->func_000BA9D0(1)->f360 = 10;
-        p124->f138 = 7;
-        p124->f134 = 1;
-        return 1;
-    }
-    goto done;
-select:
-    {
-        b = 7;
-        if (owner->f2A4 && f2DC != b)
+    } else {
+        if (owner->f2A4 && f2DC != 7)
             return 0;
         if (!f284) {
             f29C = 1;
@@ -383,7 +380,7 @@ select:
         if (!f290) {
             f288 = 0.0f;
             f284 = 1;
-            f28C = *(int *)((char *)&a + 4);
+            f28C = b;
             f294 = a;
             return 0;
         }
@@ -395,7 +392,10 @@ select:
             D_002A8490->p2E0->f20 = 0;
             D_002A8490->p2E0->f8 = D_002A8490->p2E0->fC;
             D_002A8490->p2E0->f4 = 2;
-            goto startGame;
+            p124->f138 = 7;
+            owner->func_000BA9D0(15)->f2CC = 1.0f;
+            p124->f134 = 15;
+            break;
         case 1:
             f2A8 = 1;
             D_002A8490->p2E0->f0 = 2;
@@ -403,12 +403,15 @@ select:
             D_002A8490->p2E0->f20 = 0;
             D_002A8490->p2E0->f8 = D_002A8490->p2E0->fC;
             D_002A8490->p2E0->f4 = 3;
-            goto startGame;
+            p124->f138 = 7;
+            owner->func_000BA9D0(15)->f2CC = 1.0f;
+            p124->f134 = 15;
+            break;
         case 4:
             f2A8 = 4;
             D_002A8490->p2E0->f8 = 0;
             D_002A8490->p2E0->f4 = 4;
-            p124->f138 = b;
+            p124->f138 = 7;
             p124->f134 = 13;
             break;
         case 2:
@@ -418,8 +421,7 @@ select:
             D_002A8490->p2E0->f8 = D_002A8490->p2E0->fC;
             D_002A8490->p2E0->f4 = 1;
             D_002A8490->p2E0->f20 = 1;
-        startGame:
-            p124->f138 = b;
+            p124->f138 = 7;
             p124->f134 = 3;
             D_002A8490->p2E0->func_0005B220();
             owner->func_000BB7C0(D_002A8490->p2E0->f190);
@@ -430,7 +432,7 @@ select:
             owner->f264 = 1;
             D_002A8490->p2E0->f8 = D_002A8490->p2E0->fC;
             D_002A8490->p2E0->f4 = 5;
-            p124->f138 = b;
+            p124->f138 = 7;
             owner->func_000BA9D0(15)->f2CC = 1.0f;
             p124->f134 = 15;
             break;
@@ -440,17 +442,17 @@ select:
             owner->f264 = 1;
             D_002A8490->p2E0->f8 = D_002A8490->p2E0->fC;
             D_002A8490->p2E0->f4 = 6;
-            p124->f138 = b;
+            p124->f138 = 7;
             owner->func_000BA9D0(15)->f2CC = 1.0f;
             p124->f134 = 15;
             break;
         case 7:
-            f2A8 = b;
+            f2A8 = 7;
             D_002A8490->p2E0->f0 = 2;
             owner->f264 = 1;
             D_002A8490->p2E0->f8 = 2;
-            D_002A8490->p2E0->f4 = b;
-            p124->f138 = b;
+            D_002A8490->p2E0->f4 = 7;
+            p124->f138 = 7;
             owner->func_000BA9D0(15)->f2CC = 1.0f;
             p124->f134 = 15;
             break;
@@ -462,10 +464,10 @@ select:
                 D_002A8490->p2E0->f4 = 9;
                 D_002A8490->p2E0->f20 = 0;
                 *(float *)&D_002A8490->p2E0->f10 = 60.0f;
-                p124->f138 = b;
+                p124->f138 = 7;
                 p124->f134 = 20;
             } else {
-                p124->f138 = b;
+                p124->f138 = 7;
                 p124->f134 = 31;
             }
             break;
@@ -475,16 +477,13 @@ select:
             D_002A8490->p2E0->f4 = 10;
             D_002A8490->p2E0->f0 = 2;
             D_002A8490->p2E0->f20 = 1;
-            D_002A8490->p2E0->f48 = b;
+            D_002A8490->p2E0->f48 = 7;
             D_002A8490->p2E0->f8 = D_002A8490->p2E0->fC;
-            p124->f138 = b;
+            p124->f138 = 7;
             p124->f134 = 21;
             break;
         }
-
     }
-
-done:
     return 1;
 }
 

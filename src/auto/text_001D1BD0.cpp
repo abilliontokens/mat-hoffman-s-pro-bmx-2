@@ -110,7 +110,8 @@ int C_001D27F0::func_001D1BD0(void)
     char name[0x104];
 
     r.func_00168280();
-    if (!OpenReader_1D1BD0(r)) return 0;
+    if (!r.func_00169490(D_0028F430, 0)) { r.func_001691E0(); return 0; }
+    if (!r.func_00169710(D_002769F8)) { r.func_001691E0(); return 0; }
     r.func_00168C20(D_0028F420, 0, &unk4);
     r.func_00168C20(D_0028D1DC, 0, &count);
     r.func_00168C20(D_0028F410, 1, &v1c);
@@ -182,12 +183,8 @@ int C_001D27F0::func_001D1BD0(void)
             r.func_00168C20(D_0028F384, 0, &v1c);
             (*(LoadingRecord *)((char *)records + offset)).pong1 = v1c;
             if (f24 > D_00275544) {
-                int delta = (*(LoadingRecord *)((char *)records + offset)).posHi[0];
-                float duration = f24;
-                duration *= 58.823528289794921875f;
-                int low = (*(LoadingRecord *)((char *)records + offset)).posLo[0];
-                float k = D_00275460 / duration;
-                delta -= low;
+                float delta = (float)((*(LoadingRecord *)((char *)records + offset)).posHi[0] - (*(LoadingRecord *)((char *)records + offset)).posLo[0]);
+                float k = 1.0f / (f24 * 58.823528289794921875f);
                 (*(LoadingRecord *)((char *)records + offset)).step[1] = (float)delta * k;
                 (*(LoadingRecord *)((char *)records + offset)).step[2] = (float)((*(LoadingRecord *)((char *)records + offset)).posHi[1] - (*(LoadingRecord *)((char *)records + offset)).posLo[1]) * k;
             } else {
@@ -221,12 +218,8 @@ int C_001D27F0::func_001D1BD0(void)
             r.func_00168C20(D_0028F328, 0, &v1c);
             (*(LoadingRecord *)((char *)records + offset)).pong2 = v1c;
             if (f24 > D_00275544) {
-                int delta = (*(LoadingRecord *)((char *)records + offset)).sizeHi[0];
-                float duration = f24;
-                duration *= 58.823528289794921875f;
-                int low = (*(LoadingRecord *)((char *)records + offset)).sizeLo[0];
-                float k = D_00275460 / duration;
-                delta -= low;
+                float delta = (float)((*(LoadingRecord *)((char *)records + offset)).sizeHi[0] - (*(LoadingRecord *)((char *)records + offset)).sizeLo[0]);
+                float k = 1.0f / (f24 * 58.823528289794921875f);
                 (*(LoadingRecord *)((char *)records + offset)).step[3] = (float)delta * k;
                 (*(LoadingRecord *)((char *)records + offset)).step[4] = (float)((*(LoadingRecord *)((char *)records + offset)).sizeHi[1] - (*(LoadingRecord *)((char *)records + offset)).sizeLo[1]) * k;
             } else {

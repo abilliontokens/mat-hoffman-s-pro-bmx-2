@@ -75,7 +75,7 @@ extern float D_00275544;
 extern float D_00275F60;
 extern float D_002A7870;
 extern float D_002A786C;
-extern "C" void func_00150890(S_151F80_Vec *out, S_151F80_Vec *in);
+extern "C" __declspec(noinline) void func_00150890(S_151F80_Vec *out, S_151F80_Vec *in) { AsmVec3Normalize((float *)out, (const float *)in); }
 extern float D_002756DC, D_00276288;
 float func_00011170(S_151F80_Vec *v);
 void func_00021330(S_151F80_Vec *out, void *src, S_151F80_Vec *tmp);
@@ -269,21 +269,22 @@ void C_00151F80::func_001528D0(float dt)
     if (fe8.y > D_002A786C) {
         fe8.y = D_002A786C;
     }
-    S_1528D0_Vec q;
-    if (f2c == 0) {
-        q.x = D_002A789C.x;
-        q.y = D_002A78A0;
-        q.z = D_002A78A4;
-        q.w = D_002A78A8;
-    } else {
-        f2c->f1a4->f4->func_00199B00(&q, 0);
+    {
+        S_1528D0_Vec tmp;
+        S_1528D0_Vec q;
+        if (f2c == 0) {
+            q = *(S_1528D0_Vec *)&D_002A789C;
+        } else {
+            f2c->f1a4->f4->func_00199B00(&tmp, 0);
+            q = tmp;
+        }
+        S_1528D0_Vec p = q;
+        S_151F80_Vec d = fe8 * dt;
+        p.x += d.x;
+        p.y += d.y;
+        p.z += d.z;
+        f2c->f1a4->f4->func_00199600(p);
     }
-    S_1528D0_Vec p = q;
-    S_151F80_Vec d = fe8 * dt;
-    p.x += d.x;
-    p.y += d.y;
-    p.z += d.z;
-    f2c->f1a4->f4->func_00199600(p);
     f2c->f1a4->func_00132D20();
 }
 

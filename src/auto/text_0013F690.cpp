@@ -361,6 +361,8 @@ struct C_00140390 {
     int f58;
     int f5C;
     C_00140390 *func_00140390(int a);
+    int func_001403E0(void);
+    int func_001578D0(void);
     int func_00140400(void);
     int func_00157960(void);
     void func_00140520(int i, int j, int *v);
@@ -845,6 +847,13 @@ C_00140390 *C_00140390::func_00140390(int a)
 
 void C_001403D0::func_001403D0(int a, int b, int c)
 {
+}
+
+int C_00140390::func_001403E0(void)
+{
+    if ((f39 & 2) == 0)
+        return func_001578D0();
+    return 1;
 }
 
 int C_00140390::func_00140400(void)

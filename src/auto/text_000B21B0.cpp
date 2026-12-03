@@ -2,8 +2,11 @@
 #include "common.h"
 #include "ghidra.h"
 #include <math.h>
+#include <string.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 extern char D_002764F0[];
 extern char D_00276310[];
 extern char D_0027CEF0[];

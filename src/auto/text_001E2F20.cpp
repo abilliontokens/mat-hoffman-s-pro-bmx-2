@@ -1,6 +1,8 @@
 /* 7 functions from 0x001E2F20 to 0x001E3A20, found by Ghidra. */
 #include "common.h"
 #include <string.h>
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern unsigned int D_002F47D8;
 extern unsigned int D_002F47DC;
@@ -41,8 +43,9 @@ void __stdcall func_001E2F20(int a, unsigned int b)
         D_002AE4F4 = m;
         D_002AE4F0 = n;
     }
-    unsigned int s = (b + 0x1f) & 0xffffffe0;
     unsigned int p = D_002F47D8;
+    unsigned int s = (b + 0x1f) & 0xffffffe0;
+    _ReadWriteBarrier();
     register unsigned int t = p >> 5;
     unsigned int u = s >> 5;
     t -= u;
@@ -60,26 +63,30 @@ int func_001E3000(void) {
 
 int __stdcall func_001E3010(int size)
 {
- int aligned = (size + 31) & ~31;
- unsigned long diff;
- int base = func_0025BBC0(D_002F47D8 + aligned);
- D_002F47D8 = 0;
- if (base) {
- unsigned count = D_002F47DC;
- size = base + aligned;
- if (count > 0) {
- int *sizes = D_002AE4F4;
- aligned = (char*)D_002AE4F0 - (char*)sizes;
- diff = aligned;
- do {
- int *dst = *(int**)(diff + (char*)sizes);
- *dst = size;
- size += *sizes++;
- } while (--count);
- }
- }
- D_002F47DC = 0;
- return base;
+  int aligned = (size + 31) & (~31);
+  unsigned long new_var;
+  int base = func_0025BBC0(D_002F47D8 + aligned);
+  D_002F47D8 = 0;
+  if (base)
+  {
+    unsigned count = D_002F47DC;
+    int addr = base + aligned;
+    if (count > 0)
+    {
+      int *sizes = D_002AE4F4;
+      aligned = ((char *) D_002AE4F0) - ((char *) sizes);
+      new_var = aligned;
+      do
+      {
+        int *dst = *((int **) (((char *) sizes) + new_var));
+        *dst = addr;
+        addr += *(sizes++);
+      }
+      while (--count);
+    }
+  }
+  D_002F47DC = 0;
+  return base;
 }
 
 extern int D_002AE520;
@@ -96,7 +103,6 @@ static __declspec(noinline) void func_001E30E0(int n, int *hdr, float *tab)
     int off;
     int off2;
     int j;
-    int k;
     float step;
     float c;
     float x;
@@ -132,16 +138,16 @@ static __declspec(noinline) void func_001E30E0(int n, int *hdr, float *tab)
                 float c6 = tab[off + 6];
                 tab[off2 + 2] = 0.5f / c4;
                 tab[off2 + 3] = 0.5f / c6;
-                for (k = 4; k < m; k += 4) {
-                    float a = tab[off + 2 * k];
-                    float b = tab[off + 2 * k + 1];
-                    float d = tab[off + 2 * k + 2];
-                    x = tab[off + 2 * k + 3];
-                    tab[off2 + k] = a;
-                    tab[off2 + k + 1] = b;
-                    tab[off2 + k + 2] = d;
-                    tab[off2 + k + 3] = x;
-                }
+            }
+            for (j = 4; j < m; j += 4) {
+                float a = tab[off + 2 * j];
+                float b = tab[off + 2 * j + 1];
+                float d = tab[off + 2 * j + 2];
+                x = tab[off + 2 * j + 3];
+                tab[off2 + j] = a;
+                tab[off2 + j + 1] = b;
+                tab[off2 + j + 2] = d;
+                tab[off2 + j + 3] = x;
             }
             off = off2;
         }
@@ -183,10 +189,8 @@ static __declspec(noinline) void func_001E32D0(int n, int *ip, float *a)
     if ((m << 3) == l) {
         for (k = 0; k < m; k++) {
             for (j = 0; j < k; j++) {
-                j1 = ip[k];
-                j1 += j << 1;
-                k1 = ip[j];
-                k1 += k << 1;
+                j1 = 2 * j + ip[k];
+                k1 = 2 * k + ip[j];
                 xr = a[j1];
                 xi = a[j1 + 1];
                 yr = a[k1];
@@ -240,10 +244,8 @@ static __declspec(noinline) void func_001E32D0(int n, int *ip, float *a)
     } else {
         for (k = 1; k < m; k++) {
             for (j = 0; j < k; j++) {
-                j1 = ip[k];
-                j1 += j << 1;
-                k1 = ip[j];
-                k1 += k << 1;
+                j1 = 2 * j + ip[k];
+                k1 = 2 * k + ip[j];
                 xr = a[j1];
                 xi = a[j1 + 1];
                 yr = a[k1];

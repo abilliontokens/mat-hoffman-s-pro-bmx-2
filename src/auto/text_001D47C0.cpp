@@ -29,6 +29,7 @@ struct XboxRenderTarget {
     void *f8C;
     XboxRenderTarget *func_001D4980(int);
     int func_001D4FF0(int a);
+    int func_001D4F00(int rect, int *pitch, int flags);
     int func_001D4B40(int *rect, int *src, int *dst, int unused);
 };
 int __stdcall func_001FFE40(int);
@@ -351,7 +352,10 @@ struct C_001D5170 {
 };
 
 struct C_001D52F0 {
-    char pad0[0x28];
+    int unk0;
+    int unk4;
+    char pad8[0x20];
+    void func_001D5340();
     float unk28;
     char pad2C[0x4c - 0x2c];
     float unk4C;
@@ -600,6 +604,19 @@ int XboxRenderTarget::func_001D4B40(int *rect, int *src, int *dst, int unused)
     return 1;
 }
 
+int XboxRenderTarget::func_001D4F00(int rect, int *pitch, int flags)
+{
+    S_001D5190_Lock lock;
+    func_00201210(f58, &lock, rect, flags);
+    *pitch = lock.Pitch;
+    return lock.pBits;
+}
+
+void func_001D4F30(void) {
+    int func_001FFBB0(...);
+    func_001FFBB0();
+}
+
 void C_001D4F40::func_001D4F40(void)
 {
     func_001FFBB0();
@@ -685,6 +702,11 @@ void C_001D52F0::func_001D52F0(float a, float b)
  unk78=r*b;
  float q=D_00275460/b;
  unk28=D_00275460-q;
+}
+
+void C_001D52F0::func_001D5340()
+{
+    func_00200230(unk4);
 }
 
 C_001D5350* C_001D5350::func_001D5350(void) {
@@ -825,8 +847,8 @@ void C_001D5660::func_001D5660(int count, int arg2)
     fC = count;
     slot = &f14;
     *slot = func_001FF3C0(f8 * 0x18);
-    const int &indexCount = fC;
-    int size = indexCount * sizeof(short);
+    int size = fC;
+    size += size;
     short *indices = (short *)func_001E8A44(size);
     f64 = indices;
     for (i = 0; i < fC; i++) {

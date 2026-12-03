@@ -269,20 +269,19 @@ void BmxInGameMenu::func_0005F3C0(void)
             ((Label_5F3 *)unk64[i])->func_001D5810(D_002786B0, 100.0f, i * D_002757F0 * D_002755E8 + D_002786B8, 0);
         } else {
             ((Label_5F3 *)unk64[i])->func_001D5810((const char *)D_002786B0, 321.0f, (i - 1) * D_002757F0 * D_002755E8 + D_002786B8, 0);
-        }
         Label_5F3 *l = (Label_5F3 *)unk64[i];
         l->a3C = 1.0f;
-        l->d48 = 1.0f;
-        int f = l->flags | 4;
         l->b40 = 0.0f;
         l->c44 = 0.0f;
-        l->flags = f;
+        l->d48 = 1.0f;
+        l->flags |= 4;
+        }
         Label_5F3 *y = (Label_5F3 *)unk64[i];
         int old = *(int *)&y->f28;
         int value = 0x435d0000;
         if (old != value) {
-            y->flags |= 1;
             *(int *)&y->f28 = value;
+            y->flags |= 1;
         }
     }
     func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
@@ -565,11 +564,12 @@ extern "C" void *memcpy(void *, const void *, unsigned int);
 #pragma intrinsic(memcpy)
 void BmxInGameMenu::func_000602B0(void)
 {
-    switch (unk130) {
-    case 0: break;
-    default:
-        D_002A8490->f2E0->f4;
-        unk100 = 0;
+    if (unk130 != 0) {
+        int mode = D_002A8490->f2E0->f4;
+        if (mode == 1 || mode == 10)
+            unk100 = 0;
+        else
+            unk100 = 0;
         unk110 = 1;
         unk130 = 0;
         unkF4 = 0;
@@ -581,7 +581,6 @@ void BmxInGameMenu::func_000602B0(void)
         unk104->unk21 &= 0xfb;
         unkFC = 1;
         unk128 = 1;
-        break;
     }
     unk118 = 0;
     unk114 = -1;

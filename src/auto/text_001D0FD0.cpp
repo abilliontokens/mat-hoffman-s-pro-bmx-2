@@ -48,7 +48,11 @@ struct V_002EFDB8 {
 extern V_002EFDB8 *D_002EFDB8;
 
 struct S_002F07B8 {
-    char pad0[0x6C];
+    virtual void v0();
+    virtual void v1();
+    virtual int v2(int width, int height, int bits, int mode, int a4, int a5, int a6);
+    int func_001D8970(int width, int height, int flags);
+    char pad4[0x68];
     int unk6C;
     void func_001D8AA0(int a0);
     int func_001D87A0(int a0, int a1, int a2, int a3);
@@ -117,6 +121,7 @@ struct XboxGame : Game {
     void func_00156FC0();
     int func_001D0FD0(int a0);
     int func_001D1060(void);
+    int func_001D12F0(void);
     void *func_001D1390(int flags);
     int func_001D13D0(int a0);
     V_002EFDB8 *func_001D1290();
@@ -340,6 +345,19 @@ V_002EFDB8 *XboxGame::func_001D1290()
     }
     ((V_XboxGame *)this)->v7();
     return D_002EFDB8;
+}
+
+int XboxGame::func_001D12F0(void)
+{
+    if (D_002F07B8->func_001D8970(640, 480, 0) == 0) {
+        return 0;
+    } else {
+        if (D_002F07B8->v2(640, 480, 32, 2, 0, 1, 1) == 0) {
+            return 0;
+        } else {
+            return ((V_XboxGame *)this)->v34() ? 1 : 0;
+        }
+    }
 }
 
 void __fastcall func_00156FC0(void *p);

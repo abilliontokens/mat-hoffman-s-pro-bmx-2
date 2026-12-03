@@ -76,7 +76,8 @@ S_V4_27860 func_000267F0(float *v, float *m);
 void func_000267F0(S_V4_27860 *out, float *v, float *m);
 void func_0014FD80(float *p);
 static __forceinline void Force_27860(S_V4_27860 *out,float force,float *m) {
- S_V4Id_27860 v(0,0,force,1);
+ S_V4_27860 v;
+ v.w=1; v.x=0; v.y=0; v.z=force;
  func_000267F0(out,&v.x,m);
 }
 static __forceinline void Basis_27860(float *out,S_V4_27860 *origin,float *b,float *c) {
@@ -294,10 +295,11 @@ void C_00027860::func_00027860(float dt)
     float neg;
     float tmp;
     AsmVec3Cross(&v1.x, this->f10C, this->f1E8->f1A0);
+    tmp = 1.0f;
     AsmVec3Cross(&v2.x, this->f1E8->f1A0, &v1.x);
     Basis_27860(m, &v2.x, this->f1E8->f1A0);
     t = func_00026880(this->f748, m);
-    s = AsmMinF(AsmMaxF(t.z * 0.1f, -1.0f), 1.0f);
+    s = AsmMinF(AsmMaxF(t.z * 0.1f, -1.0f), tmp);
     neg = -(AsmMaxF(this->f5CC, 0.0f) * this->f5D4);
     tmp = AsmMinF(this->f59C - this->f744, 0.0f);
     float force = ((((((tmp * D_002A1150) + neg) - this->f5D0) * this->f1E0->f210) * s) * 32.2f) * this->f1E8->f80;
@@ -342,6 +344,7 @@ void C_00027C30::func_00027C30(void) {
     unk698 = 0;
 }
 
+#pragma optimize("a", on)
 void C_00027C50::func_00027C50(float scale) {
     V4_00027C50 c;
     V4_00027C50 b;
@@ -358,7 +361,7 @@ void C_00027C50::func_00027C50(float scale) {
     unk56C = 1;
     unk588 = unk584;
 }
-
+#pragma optimize("", on)
 void C_00027D40::func_00027D40(void) {
     unk56C = 0;
     unk588 = 0;

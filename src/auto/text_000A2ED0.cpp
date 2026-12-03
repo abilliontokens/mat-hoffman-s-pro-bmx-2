@@ -1,5 +1,7 @@
 /* 10 functions from 0x000A2ED0 to 0x000A3DE0, found by Ghidra. */
 #include "common.h"
+extern char D_002A47F0[], D_002A5348[], D_00275678[], D_002A48F8[];
+struct BmxScene { int func_000A3450(); };
 #include <string.h>
 #include "ghidra.h"
 #include "asm_helpers.h"
@@ -390,6 +392,13 @@ void C_000A33F0::func_000A33F0(unsigned int a, int b)
     func_00157BF0(a, b);
 }
 
+#pragma optimize("", on)
+int BmxScene::func_000A3450()
+{
+    func_001ADCC0(D_002A48F8, 0x104, D_00275678, D_002A5348, D_002A47F0);
+    return 1;
+}
+#pragma optimize("", on)
 int C_000A3780::func_000A3780(int a1, const char *volatile path, S_000A3780_Out *out)
 {
     V4_000A3780 pos0;

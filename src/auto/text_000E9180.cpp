@@ -339,7 +339,7 @@ void C_000E9180::func_000E9180(float dt)
             scaled.y=dir.y*17.0f;
             scaled.z=dir.z*17.0f;
             Vec_0E9180 result;
-            result.x=scaled.x+pos.x;
+            { double x=scaled.x; x+=pos.x; result.x=x; }
             result.y=pos.y+scaled.y;
             result.z=pos.z+scaled.z;
             result.w=1;
@@ -354,8 +354,7 @@ void C_000E9180::func_000E9180(float dt)
             m->f150->f484->func_0001B910(item);
             item=m->f150->f484->f2c->items[this->f288];
             item->model->interfacePtr()->v1c();
-            Vec_0E9180 secondPos=pos;
-            item->model->transform->func_001996A0(0,secondPos);
+            item->model->transform->func_001996A0(0,pos);
             m->f150->f484->func_0001B910(item);
             m->f150->f484->func_0001BC00(this->f28c,&D_0027EB58);
             m->f150->f484->func_0001BB00(this->f28c,&D_00281A64,0);
@@ -384,9 +383,7 @@ void C_000E9180::func_000E9180(float dt)
                     int active=query->func_0005C1D0(i);
                     if (!active) {
                         if(off==0x1a8||off==0x4f8||off==0x9f0||off==0xd40||off==0x13e0||off==0x18d8) {
-                            S_0E9180_Manager *manager=m->f150->f484;
-                            char *entry=m->f27c+off;
-                            int id=manager->func_0001B3C0(entry);
+                            int id=m->f150->f484->func_0001B3C0(m->f27c+off);
                             m->f150->f484->f2c->items[id]->model->interfacePtr()->v14();
                         }
                     } else {
@@ -399,7 +396,8 @@ void C_000E9180::func_000E9180(float dt)
             }
             if (*(int *)(*(char **)((char *)D_002A8490+0x2e0)+0x324)==1) {
                 m->f150->f484->f2c->items[this->f28c]->model->interfacePtr()->v14();
-                Model_0E9180 *model=m->f150->f484->f2c->items[this->f288]->model;
+                Item_0E9180 *item=m->f150->f484->f2c->items[this->f288];
+                Model_0E9180 *model=item->model;
                 V_0E9180 *iface=model->interfacePtr();
                 iface->v14();
             }

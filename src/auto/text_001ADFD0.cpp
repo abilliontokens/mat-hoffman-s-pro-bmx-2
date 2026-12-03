@@ -453,12 +453,13 @@ void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4,
     if(a6) func_001FD020(&D_00040354, 0x203);
     else func_001FD020(&D_00040354, 0x207);
     func_00200390(0, t->fB8);
+    q0 = t->fA4;
     fx = (float)dest[0];
     fz = (float)dest[2];
     fy = (float)dest[1];
     fw = (float)dest[3];
     b = 1;
-    switch (t->Format()) {
+    switch (q0) {
     case 6:
     case 0xc:
     case 0xe:
@@ -492,9 +493,10 @@ void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4,
         v0 = (float)bounds[1] / (float)tex->fC;
         v1 = (float)bounds[3] / (float)tex->fC;
     }
-    p = (S_ADFD0_Vtx *)func_001FF410(this->f28, 0);
-    cg = this->f25;
+    void *buffer = this->f28;
+    p = (S_ADFD0_Vtx *)func_001FF410(buffer, 0);
     cb = this->f26;
+    cg = this->f25;
     cr = this->f24;
     p[0].x = fx;
     p[0].y = fw;
@@ -762,7 +764,8 @@ void C_001AE810::func_001AE810(void)
 }
 
 extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
+extern "C" void _WriteBarrier(void);
+#pragma intrinsic(_WriteBarrier)
 void C_001AE890::func_001AE890()
 {
     int desc[7];
@@ -773,33 +776,28 @@ void C_001AE890::func_001AE890()
     int bottom;
     int right;
     void *oldView;
-    int left, top, r, end;
+    C_001AE3E0_Vec4 b;
     int texA, texB;
     int *p;
     int i, x, y, v;
+    char *cam;
+    C_001AE890 *self;
 
     func_001ADD80(f18);
     AsmFloatToIntRound((float)f34 * f3C + (float)f2C, &right);
     AsmFloatToIntRound((float)f38 * f40 + (float)f30, &bottom);
     func_001FF940(f20, *(void **)((char *)D_002EFDB8 + 0x5c));
-    oldView = (char *)D_002EFDB8->cam + 0x1e0;
-    view = *(S_001AE890_View *)oldView;
+    cam = (char *)D_002EFDB8->cam;
+    view = *(S_001AE890_View *)(cam + 0x1e0);
+    oldView = cam + 0x1e0;
     func_00200230(&view);
-    {
-        const volatile int *b = (int *)((char *)f18 + 0x6c);
-        _ReadWriteBarrier();
-        left = b[0];
-        top = b[1];
-        r = b[2];
-        end = b[3];
-    }
-    _ReadWriteBarrier();
-    top += view.v[1];
-    end += view.v[1];
-    rect[0] = left;
-    rect[1] = top;
-    rect[2] = r;
-    rect[3] = end;
+    b = *(C_001AE3E0_Vec4 *)((char *)f18 + 0x6c);
+    b.y += view.v[1];
+    b.w += view.v[1];
+    rect[0] = b.x;
+    rect[2] = b.z;
+    rect[1] = b.y;
+    rect[3] = b.w;
     func_001FF4E0(1, rect, 240, 0, 0, 0);
     texA = f8;
     texB = fC;
@@ -808,35 +806,15 @@ void C_001AE890::func_001AE890()
     f64 = 255;
     f68 = 16758600.0f;
     f24 = 0xffffff;
+    self = this;
     _ReadWriteBarrier();
-    func_001ADFD0((char *)f18 + 0x6c, texB, 0, 0, 0, 1);
+    self->func_001ADFD0((char *)self->f18 + 0x6c, texB, 0, 0, 0, 1);
     func_00201210(f20, &lock, 0, 0);
     func_002011F0(f20, desc);
-    p = lock.bits + desc[5] * top + left;
+    p = lock.bits + desc[5] * b.y + b.x;
     i = 0;
-    for (y = top; y < end; y++) {
-        for (x = 0; x < 2; x++) {
-            v = (*p == 0);
-            f18->f64[i++] = v;
-            ++p;
-            v = (*p == 0);
-            f18->f64[i++] = v;
-            ++p;
-            v = (*p == 0);
-            f18->f64[i++] = v;
-            ++p;
-            v = (*p == 0);
-            f18->f64[i++] = v;
-            ++p;
-            v = (*p == 0);
-            f18->f64[i++] = v;
-            ++p;
-            v = (*p == 0);
-            f18->f64[i++] = v;
-            ++p;
-            v = (*p == 0);
-            f18->f64[i++] = v;
-            ++p;
+    for (y = b.y; y < b.w; y++) {
+        for (x = 0; x < 16; x++) {
             v = (*p == 0);
             f18->f64[i++] = v;
             ++p;
@@ -845,7 +823,7 @@ void C_001AE890::func_001AE890()
     }
     f18->func_001AE700();
     func_001FF940(*(void **)((char *)D_002EFDB8 + 0x58), *(void **)((char *)D_002EFDB8 + 0x5c));
-    func_00200230(*(void *volatile *)&oldView);
+    func_00200230(oldView);
     rect2[0] = f2C;
     rect2[1] = f30;
     rect2[2] = right;

@@ -196,11 +196,11 @@ struct C_00198330 {
 };
 
 struct C_001983E0_V4 {
-    int x;
-    int y;
-    int z;
-    int w;
-};
+      int x;
+      int y;
+      int z;
+      int w;
+  };
 
 struct C_001983E0 {
     virtual void v0();
@@ -328,10 +328,10 @@ C_00197EC0_Vec4 *C_00197EC0::func_00198040(C_00197EC0_Vec4 *out, C_00197EC0_Vec4
     AsmCopyMatrix(&m, &fF0);
     func_0011AC30(&m, &m);
     func_0001C680(&q, *v, (float *)&m);
-    C_001983E0_V4 *dst=(C_001983E0_V4*)out;
-    C_001983E0_V4 &src=*(C_001983E0_V4*)&q;
-    int x=src.x, y=src.y;
-    dst->x=x; x=src.z; dst->y=y; y=src.w; dst->z=x; dst->w=y;
+    int *dst=(int*)out;
+    const int *src=(const int*)&q;
+    int x=src[0], y=src[1];
+    dst[0]=x; x=src[2]; dst[1]=y; y=src[3]; dst[2]=x; dst[3]=y;
     return out;
 }
 #pragma optimize("", on)
@@ -480,7 +480,7 @@ void C_00197EC0::func_00198440(float *pos, float *maxDist, int recurse)
  }
  if(recurse) for(C_00197EC0 *c=this->f174;c;c=c->f178) c->func_00198440(pos,maxDist,1);
 }
-#pragma optimize("a", on)
+#pragma optimize("", on)
 void C_00197EC0::func_001985D0(int *flag, C_00197EC0_Vec4 *mn, C_00197EC0_Vec4 *mx, float *m, int n)
 {
     if (f180 & 4) {
@@ -526,4 +526,3 @@ void C_00197EC0::func_001985D0(int *flag, C_00197EC0_Vec4 *mn, C_00197EC0_Vec4 *
         }
     }
 }
-#pragma optimize("", on)

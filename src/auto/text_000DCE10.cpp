@@ -26,6 +26,7 @@ void func_001E891B(void *p);
 void *func_001E8A44(int size);
 int func_001ADCC0(char *buf, int size, const char *fmt, ...);
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int size);
+extern "C" void *__cdecl memset(void *dst, int value, unsigned int size);
 extern char D_00277A04;
 extern char D_00277A0C;
 extern int D_00080000;
@@ -214,12 +215,12 @@ int C_000DCC20::func_000DCE10(void)
         int r = D_002A8490->f2E0->f2CC->func_001D4590((char *)unk2BC->func_000928D0(), buf, (int)mem, (int)&D_00080000);
         if (r != 1) {
             if (r == -1) {
-                int *tmp = (int *)func_001E8A44((int)&D_00080000);
+                float *tmp = (float *)func_001E8A44((int)&D_00080000);
                 __assume(tmp != 0);
-                int *z = tmp;
+                float *z = tmp;
                 int n;
                 for (n = (int)&D_00020000; n > 0; n--) {
-                    *z++ = 0;
+                    *z++ = 0.0f;
                 }
                 D_002A8490->f2E0->f2CC->func_001D4440((char *)unk2BC->func_000928D0(), buf, (int)tmp, (int)&D_00080000);
                 func_001E891B(tmp);

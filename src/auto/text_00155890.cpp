@@ -320,7 +320,7 @@ C_1561 *C_1561::func_001561A0(S_1561_Stream *stream, S_1561_Arg1 *arg1)
     struct { char save1[0x104]; char save2[0x104]; char buf[0x104]; } L;
     S_1561_Vecs V;
     struct { int limit, length; } clamp;
-    unsigned int n;
+    int n;
     void *mem;
     C_1561 *p;
     S_1561_Arg1Sub *sub;
@@ -333,7 +333,7 @@ C_1561 *C_1561::func_001561A0(S_1561_Stream *stream, S_1561_Arg1 *arg1)
     }
     stream->func_00168BE0(D_00275AE4, D_00275630, L.buf, 0x104);
     this->unk39C = arg1;
-    { clamp.length = strlen(D_002A5EA0); clamp.limit = 0x103; func_001E8920(L.save1, D_002A5EA0, n = AsmMinI(clamp.limit, clamp.length)); L.save1[n] = 0; }
+    { clamp.length = strlen(D_002A5EA0); clamp.limit = 0x103; n = AsmMinI(clamp.limit, clamp.length); func_001E8920(L.save1, D_002A5EA0, n); L.save1[n] = 0; }
     { clamp.length = strlen(D_002A60B0); clamp.limit = 0x103; n = AsmMinI(clamp.limit, clamp.length); func_001E8920(L.save2, D_002A60B0, n); L.save2[n] = 0; }
     func_001ADCC0(D_002A5EA0, 0x104, D_00275678, D_002A5870, D_002A45E0);
     func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);

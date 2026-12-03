@@ -163,6 +163,34 @@ struct C_0016BEC0 {
     C_0016BEC0 *func_0016BEC0(void *a, char *name, void *b, u32 *c);
 };
 
+struct Emitter_0016BEC0 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    char pad4[0x40];
+    V4f f44;
+    char pad54[0x10];
+    void *f64;
+    void *f68;
+    char f6C[0x104];
+    float f170;
+    float f174;
+    char pad178[4];
+    float f17C;
+    char pad180[8];
+    u32 f188;
+    u32 f18C;
+    u32 f190;
+    char pad194[0x14];
+    u32 f1A8, f1AC;
+    char pad1B0[0x44];
+    V4f f1F4;
+    V4f f204;
+    void func_001D3F50(void);
+    int func_0016A330(char *buf);
+    Emitter_0016BEC0 *func_0016BEC0(void *a, char *name, void *b, V4f *c);
+};
+
 struct C_0016C640 {
     void *vtbl;
     char pad4[0x40];
@@ -243,11 +271,14 @@ C_0016BEC0 *C_0016BEC0::func_0016BEC0(void *a, char *name, void *b, u32 *c)
         if (c) *(V4u *)&f44 = *(V4u *)c;
     }
     if (!a) {
-        f1A8 = 0x20;
-        f188 = 0x20;
+        f188 = f1A8 = 0x20;
         f1F4 = V4f(-1.0f, 0.0f, -1.0f, 1.0f);
         f1AC = 0x2f;
         f204 = V4f(1.0f, 0.0f, 1.0f, 1.0f);
+        f170 = 325.0f;
+        f174 = 0.0f;
+        f17C = 2500.0f;
+        f190 = 0xc;
     } else {
         f64 = a;
         strcpy(&f6C, D_002A5558);
@@ -256,15 +287,14 @@ C_0016BEC0 *C_0016BEC0::func_0016BEC0(void *a, char *name, void *b, u32 *c)
             return 0;
         }
         strcat(&f6C, name);
-        if (!((C_0016A330 *)this)->func_0016A330(&f6C)) {
-            f1F4 = V4f(-1.0f, 0.0f, -1.0f, 1.0f);
-            f204 = V4f(1.0f, 0.0f, 1.0f, 1.0f);
-        } else return this;
+        if (((C_0016A330 *)this)->func_0016A330(&f6C)) return this;
+        f1F4 = V4f(-1.0f, 0.0f, -1.0f, 1.0f);
+        f204 = V4f(1.0f, 0.0f, 1.0f, 1.0f);
+        f170 = 325.0f;
+        f174 = 0.0f;
+        f17C = 2500.0f;
+        f190 = 0xc;
     }
-    f170 = 325.0f;
-    f174 = 0.0f;
-    f17C = 2500.0f;
-    f190 = 0xc;
     return this;
 }
 

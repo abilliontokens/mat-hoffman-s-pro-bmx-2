@@ -277,6 +277,7 @@ int S_000A4D30::func_000A4D30()
 {
     char *self = (char *)this;
     int hi, mid, group, rider, key, found, n;
+    int button1, button2, button3, button4;
     char buf[0x104];
     Ser_000A4D30 ser;
     int v34;
@@ -537,9 +538,9 @@ int S_000A4D30::func_000A4D30()
         ser.func_00169710(circle);
         for (hi = -1; hi < 8; ++hi) {
             for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) {
-                for (int low = 0; ; ++low) {
-                    if (low >= 8) break;
-                    int lowBits = 1 << low;
+                for (button1 = 0; ; ++button1) {
+                    if (button1 >= 8) break;
+                    int lowBits = 1 << button1;
                     int midBits = mid < 0 ? 0 : 0x100 << mid;
                     int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi;
                     key = highBits | midBits | lowBits;
@@ -564,9 +565,9 @@ int S_000A4D30::func_000A4D30()
         ser.func_00169710(circleSpecial);
         for (hi = -1; hi < 8; ++hi) {
             for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) {
-                for (int low = 0; ; ++low) {
-                    if (low >= 8) break;
-                    int lowBits = 1 << low;
+                for (button2 = 0; ; ++button2) {
+                    if (button2 >= 8) break;
+                    int lowBits = 1 << button2;
                     int midBits = mid < 0 ? 0 : 0x100 << mid;
                     int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi;
                     key = highBits | midBits | lowBits;
@@ -591,9 +592,9 @@ int S_000A4D30::func_000A4D30()
         ser.func_00169710(square);
         for (hi = -1; hi < 8; ++hi) {
             for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) {
-                for (int low = 0; ; ++low) {
-                    if (low >= 8) break;
-                    int lowBits = 1 << low;
+                for (button3 = 0; ; ++button3) {
+                    if (button3 >= 8) break;
+                    int lowBits = 1 << button3;
                     int midBits = mid < 0 ? 0 : 0x100 << mid;
                     int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi;
                     key = highBits | midBits | lowBits;
@@ -618,9 +619,9 @@ int S_000A4D30::func_000A4D30()
         ser.func_00169710(squareSpecial);
         for (hi = -1; hi < 8; ++hi) {
             for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) {
-                for (int low = 0; ; ++low) {
-                    if (low >= 8) break;
-                    int lowBits = 1 << low;
+                for (button4 = 0; ; ++button4) {
+                    if (button4 >= 8) break;
+                    int lowBits = 1 << button4;
                     int midBits = mid < 0 ? 0 : 0x100 << mid;
                     int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi;
                     key = highBits | midBits | lowBits;
