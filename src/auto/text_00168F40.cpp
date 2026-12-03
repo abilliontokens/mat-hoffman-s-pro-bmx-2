@@ -196,7 +196,7 @@ int C_00169010::func_00169090(int idx, void *p)
     return 1;
 }
 
-void __stdcall func_001690D0(char *src, char *dst)
+void C_00168F40::func_001690D0(char *src, char *dst)
 {
     int len;
     int i;
@@ -411,100 +411,81 @@ int C_00168F40::func_00169490(int name, int flag)
 
 int C_00168F40::func_00169710(char *name)
 {
-    C_00168F40 *q;
     int tmp;
     int idx;
+    int limit;
+    int n;
     int count;
     int i;
     int k;
-    int r;
-    int L;
     ParseBuffers_169710 buffers;
 
-    if (f8 == 0) {
+    if (!f8) {
         return 0;
     }
     if (fC != 0) {
         D_002BEAAC->func_0013AF80(f0);
     }
-    q = this;
-    idx = q->func_00168300((int)name);
+    idx = func_00168300((int)name);
     if (idx == -1) {
         return 0;
     }
-    q = this;
-    if (q->f4 != 0) {
+    if (f4 != 0) {
         int off;
         unsigned size;
-
         int len = strlen(name);
-        int limit = 0x3ff;
-        int n = AsmMinI(limit, len);
-        func_001E8920(this->pad24, name, n);
-        this->pad24[n] = 0;
-        q = this;
-        off = q->f4B8[idx].offset;
-        size = ((S_00168F40_Index *)((char *)q->f4B8 + idx * 8))->unk4;
-        if (q->f4C0 != 0) {
-            if (q->f4C4 < size) {
-                ((volatile C_00168F40 *)q)->f4C4 = size;
-                q = this;
-                this->f4C0 = func_001E83E8(q->f4C0, q->f4C4);
+        limit = 0x3ff;
+        n = AsmMinI(limit, len);
+        func_001E8920(pad24, name, n);
+        pad24[n] = 0;
+        off = f4B8[idx].offset;
+        size = f4B8[idx].unk4;
+        if (f4C0 != 0) {
+            if (f4C4 < size) {
+                f4C4 = size;
+                f4C0 = func_001E83E8(f4C0, f4C4);
             }
         } else {
-            ((volatile C_00168F40 *)q)->f4C4 = size;
-            q = this;
-            this->f4C0 = func_001E8AA5(q->f4C4);
+            f4C4 = size;
+            f4C0 = func_001E8AA5(f4C4);
         }
-        q = this;
-        D_002BEAAC->func_0013AFF0(q->f0, off, 0);
+        D_002BEAAC->func_0013AFF0(f0, off, 0);
         tmp = 0;
-        q = this;
-        D_002BEAAC->func_0013C8A0(q->f0, &tmp, 4, 1);
-        this->f1C = tmp;
-        q = this;
-        D_002BEAAC->func_0013C8A0(q->f0, q->f4C0, q->f4C4, 1);
+        D_002BEAAC->func_0013C8A0(f0, &tmp, 4, 1);
+        f1C = tmp;
+        D_002BEAAC->func_0013C8A0(f0, f4C0, f4C4, 1);
         goto done;
     }
     {
-    D_002BEAAC->func_0013AFF0(q->f0, q->f18[idx].offset, 0);
-    q = this;
-    if (q->f20 != 0) {
-        q->func_001684B0();
-    }
-    q = this;
-    count = q->f18[idx].size;
-    int len = strlen(name);
-        int limit = 0x3ff;
-        int n = AsmMinI(limit, len);
-    func_001E8920(this->pad24, name, n);
-    this->pad24[n] = 0;
-    q = this;
-    for (i = 0; i < count; i++) {
-        D_002BEAAC->func_0013C6E0(q->f0, buffers.line, 0x400);
-        q = this;
-        q->func_001690D0(buffers.line, buffers.clean);
-        if (buffers.clean[0] != 0 && buffers.clean[0] != ';') {
-            q->f1C++;
-            q = this;
+        D_002BEAAC->func_0013AFF0(f0, f18[idx].offset, 0);
+        if (f20 != 0) {
+            func_001684B0();
         }
-    }
-    D_002BEAAC->func_0013AFF0(q->f0, q->f18[idx].offset, 0);
-    q = this;
-    q->func_001684F0(q->f1C);
-    q = this;
-    k = 0;
-    for (i = 0; i < count; i++) {
-        D_002BEAAC->func_0013C6E0(q->f0, buffers.line, 0x400);
-        q = this;
-        q->func_001690D0(buffers.line, buffers.clean);
-        if (buffers.clean[0] != 0 && buffers.clean[0] != ';') {
-            strcpy((char *)q->f20[k], buffers.clean);
-            k++;
-            q = this;
+        count = f18[idx].size;
+        int len = strlen(name);
+        limit = 0x3ff;
+        n = AsmMinI(limit, len);
+        func_001E8920(pad24, name, n);
+        pad24[n] = 0;
+        for (i = 0; i < count; i++) {
+            D_002BEAAC->func_0013C6E0(f0, buffers.line, 0x400);
+            func_001690D0(buffers.line, buffers.clean);
+            if (buffers.clean[0] != 0 && buffers.clean[0] != ';') {
+                f1C++;
+            }
         }
-    }
-    q->f424 = 0;
+        D_002BEAAC->func_0013AFF0(f0, f18[idx].offset, 0);
+        func_001684F0(f1C);
+        k = 0;
+        for (i = 0; i < count; i++) {
+            D_002BEAAC->func_0013C6E0(f0, buffers.line, 0x400);
+            func_001690D0(buffers.line, buffers.clean);
+            if (buffers.clean[0] != 0 && buffers.clean[0] != ';') {
+                strcpy((char *)f20[k], buffers.clean);
+                k++;
+            }
+        }
+        f424 = 0;
     }
 done:
     return 1;

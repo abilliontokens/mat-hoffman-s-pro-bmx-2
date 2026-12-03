@@ -347,10 +347,9 @@ void C_0019BBD0::func_0019BD20(unsigned short idx, S_0019BBD0_Tree *tree, void *
     a.z = (float)*(short *)(leaf + 0x10) * D_002EFF1C;
     S_0019BBD0_V4 v3, v2, v1;
     func_0011F0E0((S_0019BBD0_Vec *)&v3, (S_0019BBD0_Vec *)&v2, (S_0019BBD0_Vec *)&v1, leaf, p);
-    const S_0019BBD0_V4 &sum = Add_0019BD20(Add_0019BD20(v2,v3),v1);
-    S_0019BBD0_V4 centre = sum * 0.333333343f;
+    S_0019BBD0_V4 centre = Add_0019BD20(Add_0019BD20(v2,v3),v1) * 0.333333343f;
     S_0019BBD0_V4 v = *(S_0019BBD0_V4 *)&a * 3.0f;
-    func_0001C680((S_0019C350_V4 *)&v, *(S_0019C350_V4 *)&v, (const float *)m);
+    func_0001C680((S_0019C350_V4 *)&v, *(S_0019C350_V4 *)&v, m);
     func_00030AC0((float *)&v3, (float *)&v3, m);
     func_00030AC0((float *)&v2, (float *)&v2, m);
     func_00030AC0((float *)&v1, (float *)&v1, m);
@@ -361,11 +360,11 @@ void C_0019BBD0::func_0019BD20(unsigned short idx, S_0019BBD0_Tree *tree, void *
         S_0019BBD0_Vec t;
         func_0011F210(&d, &c, (float *)&b, (float *)leaf, (float *)p);
         t = *(S_0019BBD0_Vec *)&d;
-        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&d, (const float *)m);
+        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&d, m);
         t = *(S_0019BBD0_Vec *)&c;
-        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&c, (const float *)m);
+        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&c, m);
         t = *(S_0019BBD0_Vec *)&b;
-        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&b, (const float *)m);
+        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&b, m);
     }
 }
 

@@ -2,6 +2,8 @@
 #include "common.h"
 #include "ghidra.h"
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 extern "C" char *strcpy(char *, const char *);
 struct R_Reader {
     int func_00168280(void);
@@ -379,8 +381,8 @@ int BmxGame::func_0005A8F0()
     default:
         return 1;
     }
-    S_ModeObj& mode=*obj;
-    f2A4 = f14->func_001577A0((void *)mode.v10(), -1);
+    f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
+    _ReadWriteBarrier();
     return 1;
 }
 

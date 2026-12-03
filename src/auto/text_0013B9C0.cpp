@@ -163,8 +163,7 @@ int C_0013B9C0::func_0013BBA0(S_0013B9C0_Ent28 *p, int a1, int a2, int a3)
     S_0013B9C0_Cache *entry;
     int dest = a2;
     int count;
-    int d,size,block,sum,extra,i;
-    unsigned short wl;
+    int n, d, size, block, sum, i;
 
     if (!(p->fC & 0x100)) {
     if (a1 == -1 || (unsigned int)a3 >= 0x6000) {
@@ -190,20 +189,20 @@ int C_0013B9C0::func_0013BBA0(S_0013B9C0_Ent28 *p, int a1, int a2, int a3)
     }
     d = 0;
 cached_copy:
-    count = AsmMinI(a3, 0x6000 - d);
-    memcpy((void *)dest, (char *)entry->f0 + d, count);
-    p->f8 += count;
-    if (count == a3) {
-        return count;
+    n = AsmMinI(a3, 0x6000 - d);
+    memcpy((void *)dest, (char *)entry->f0 + d, n);
+    p->f8 += n;
+    if (n == a3) {
+        return a3;
     }
     entry->f8 = p->f8;
-    dest += count;
+    dest += n;
     size = AsmMinI(0x6000, (int)p->f14 - (int)p->f18 - p->f8);
     func_0014FED0(p->f10, p->f18 + p->f8, 0);
     if (func_0014FE60(entry->f0, size, p->f10) != size) {
-        return count;
+        return n;
     }
-    int remaining = a3 - count;
+    int remaining = a3 - n;
     memcpy((void *)dest, entry->f0, remaining);
     p->f8 += remaining;
     return a3;
@@ -231,6 +230,8 @@ cached_copy:
 main_loop:
     d = p->f8 - entry->f8;
     if (d < 0 || d >= 0x6000) {
+        unsigned short wl;
+        int extra;
         block = p->f8 / 0x6000;
         if (block < f74 || block > f78) {
             func_0013B9C0(p, block);
@@ -279,7 +280,6 @@ main_loop:
                 }
             }
         }
-L617:
         entry->f8 = block * 0x6000;
         if ((p->fC & 0x40) && wl != 0x6000) {
             func_0013B530((char *)this + 0x2c, entry->f0, wl, sum);
@@ -308,7 +308,6 @@ L617:
     if (count != a3) {
         goto main_loop;
     }
-done:
     if (entry->f4 == -2) {
         func_001E8390(entry->f0);
         func_001E8390(entry);
@@ -487,51 +486,50 @@ int C_0013B9C0::func_0013C660(int arg)
 char *C_0013B9C0::func_0013C6E0(int idx, char *buf, int size)
 {
     S_0013B9C0_Ent20 *e = &fE8[idx];
-    const char *end = (const char *)e->f14;
-    const char *begin = (const char *)e->f10;
-    int remain = end - begin;
+    int remain = (int)e->f14 - (int)e->f10;
     S_0013B9C0_Ent28 *t;
-    int n, pos, bound, m;
+    int n, pos, bound;
     char *p;
     if (remain <= 0) {
         *buf = 0;
         return 0;
     }
     t = &fC[e->f0];
-    if (!func_0013B760(t, e->fC + (int)e->f10)) goto failure;
-    pos = (int)e->f10;
-    bound = (pos / 0x6000 + 1) * 0x6000 - pos;
-    n = AsmMinI(bound, AsmMinI(remain, size - 2));
-    int total = n;
-    if (!func_0013BBA0(t, e->f4, (int)buf, total)) {
-failure:
-        *buf = 0;
-        return 0;
-    }
-    buf[total] = 0;
-    p = func_001E9260(buf, 10);
-    if (!p && n != remain) {
-        char *next = buf + n;
-        total = AsmMinI(remain, size - 2);
-        total -= bound;
-        if (!func_0013BBA0(t, e->f4, (int)next, total)) {
+    if (func_0013B760(t, e->fC + (int)e->f10)) {
+        pos = (int)e->f10;
+        bound = (pos / 0x6000 + 1) * 0x6000 - pos;
+        n = AsmMinI(bound, AsmMinI(remain, size - 2));
+        int total = n;
+        if (!func_0013BBA0(t, e->f4, (int)buf, total)) {
             *buf = 0;
             return 0;
         }
-        next[total] = 0;
-        total += n;
+        buf[total] = 0;
         p = func_001E9260(buf, 10);
-    }
-    if (p) {
-        total = p - buf + 1;
-        if (p > buf && p[-1] == 13) {
-            p--;
-            *p = 10;
+        if (!p && n != remain) {
+            char *next = buf + n;
+            total = AsmMinI(remain, size - 2);
+            total -= bound;
+            if (!func_0013BBA0(t, e->f4, (int)next, total)) {
+                *buf = 0;
+                return 0;
+            }
+            next[total] = 0;
+            total += n;
+            p = func_001E9260(buf, 10);
         }
-        p[1] = 0;
+        if (p) {
+            total = p - buf + 1;
+            if (p > buf && p[-1] == 13) {
+                p--;
+                *p = 10;
+            }
+            p[1] = 0;
+        }
+        e->f10 = (void *)((int)e->f10 + total);
+        return buf;
     }
-    e->f10 = (void *)((int)e->f10 + total);
-    return buf;
+    return 0;
 }
 
 int C_0013B9C0::func_0013C8A0(int idx, int a2, int size, int count)

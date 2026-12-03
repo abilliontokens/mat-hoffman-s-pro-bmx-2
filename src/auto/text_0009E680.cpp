@@ -18,10 +18,84 @@ struct Vec4f {
     explicit Vec4f(int) {}
     Vec4f(float a, float b, float c) { x=a; y=b; z=c; w=1.0f; }
     Vec4f& operator+=(const Vec4f& b) { x+=b.x; y+=b.y; z+=b.z; return *this; }
+    Vec4f(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; }
+    __forceinline Vec4f operator+(const Vec4f &b) const { return Vec4f(x+b.x,y+b.y,z+b.z,1.0f); }
+    __forceinline Vec4f operator-(const Vec4f &b) const { return Vec4f(x-b.x,y-b.y,z-b.z,1.0f); }
+    __forceinline Vec4f operator*(float s) const { Vec4f r(0); r.x=x*s; r.y=y*s; r.z=z*s; r.w=1.0f; return r; }
+    __forceinline void SetX(float a) { x = a; }
+    __forceinline Vec4f AddF(const Vec4f &b) const { Vec4f r(0); r.x=x+b.x; r.y=y+b.y; r.z=z+b.z; r.w=1.0f; return r; }
 };
 static __forceinline Vec4f Sub9E(const Vec4f&a,const Vec4f&b) { return Vec4f(a.x-b.x,a.y-b.y,a.z-b.z); }
 static __forceinline Vec4f Add9E(const Vec4f&a,const Vec4f&b) { return Vec4f(a.x+b.x,a.y+b.y,a.z+b.z); }
 static __forceinline Vec4f Scale9E(const Vec4f&a,float s) { return Vec4f(a.x*s,a.y*s,a.z*s); }
+static __forceinline Vec4f Add9EF(const Vec4f &a, const Vec4f &b) {
+    double y = a.y;
+    return Vec4f(a.x + b.x, y + b.y, a.z + b.z);
+}
+static __forceinline Vec4f Over9E(const Vec4f &a, float s) {
+    double inv = 1.0f / s;
+    Vec4f r(0);
+    r.x = a.x * inv;
+    r.y = a.y * inv;
+    r.z = a.z * inv;
+    return r;
+}
+static __forceinline Vec4f ScaleR9E(const Vec4f &a, const float &s) {
+    Vec4f r(0);
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
+static __forceinline Vec4f Over9E_R(const Vec4f &a, float s) {
+    float inv = 1.0f / s;
+    return ScaleR9E(a, inv);
+}
+static __forceinline Vec4f Div9E(const Vec4f &a, float s) {
+    s = 1.0f / s;
+    Vec4f r(0);
+    r.x = s * a.x;
+    r.y = s * a.y;
+    r.z = s * a.z;
+    return r;
+}
+static __forceinline Vec4f Div9E2(const Vec4f &a, float s) {
+    s = 1.0f / s;
+    return Vec4f(a.x * s, a.y * s, a.z * s);
+}
+static __forceinline Vec4f ScaleV9E(const Vec4f &a, float s) {
+    Vec4f r(0);
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
+struct Vec4g : Vec4f {
+    Vec4g(float a, float b, float c, float d) : Vec4f(0) { x=a; y=b; z=c; w=d; }
+};
+static __forceinline Vec4f Add9EG(const Vec4f &a, const Vec4f &b) { return Vec4g(a.x+b.x,a.y+b.y,a.z+b.z,1.0f); }
+static __forceinline Vec4f AddC9E(const Vec4f &a, const Vec4f &b) {
+    Vec4f r(0);
+    { double x = b.x; r.x = (float)x + a.x; }
+    { double y = b.y; r.y = y + a.y; }
+    { double z = b.z; r.z = z + a.z; }
+    r.w = 1.0f;
+    return r;
+}
+static __forceinline Vec4f AddC9E_NoW(const Vec4f &a, const Vec4f &b) {
+    Vec4f r(0);
+    { double x = b.x; r.x = (float)x + a.x; }
+    { double y = b.y; r.y = y + a.y; }
+    { double z = b.z; r.z = z + a.z; }
+    return r;
+}
+static __forceinline Vec4f Sub9E_NoW(const Vec4f &a, const Vec4f &b) {
+    Vec4f r(0);
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
 struct Pool9E {
     char pad0[0x11C];
     int count11C;
@@ -45,11 +119,21 @@ struct Particle9E {
     int f48;
 };
 float func_00011170(float *v);
-void func_0009DA90(float *a, float *b);
+__declspec(noinline) void func_0009DA90(float *out, const float *in) { AsmVec3Normalize(out, in); }
+static __forceinline void Norm9E(Vec4f &out, const Vec4f &in) { func_0009DA90((float *)&out, (float *)&in); }
+static __forceinline int FloatToInt9E(float f) { int i; AsmFloatToInt(f, &i); return i; }
 float func_0014F7E0(float a);
 void func_0001EAB0(float *a, float *b, float *c);
 int func_001E8833();
-Vec4f *func_0009DA50(float *a, float *b, float c);
+__declspec(noinline) inline Vec4f *func_0009DA50(float *out, float *in, float s)
+{
+    s = D_00275460 / s;
+    out[3] = 1.0f;
+    out[0] = s * in[0];
+    out[1] = s * in[1];
+    out[2] = s * in[2];
+    return (Vec4f *)out;
+}
 void func_00158390(Vec4f a, Vec4f b, float c, void *d);
 void func_00158390(float angle, Vec4f axis, Vec4f v, void *dst);
 void func_001ADCC0(void *dst, int n, void *src, void *x);
@@ -72,7 +156,11 @@ struct C_0009EDF0 {
     int f1a8, f1ac;
     char pad1b0[0x1c];
     unsigned char f1cc;
-    char pad1cd[0x23];
+    char pad1cd[0xf];
+    float f1dc;
+    char pad1e0[4];
+    float f1e4;
+    char pad1e8[8];
     float f1f0;
     int f1f4, f1f8;
     f32 f1fc, f200, f204, f208;
@@ -83,6 +171,7 @@ struct C_0009EDF0 {
     float func_00011170(float *v);
     void func_00169C50(int a);
     C_0009EDF0 *func_0009EF00(int a, int b, int c);
+    int func_0009EF60(float dt);
     void func_0016A1D0(int a, int b, int c);
     void func_0016A330(void *a);
 };
@@ -179,14 +268,11 @@ int C_0009EDF0::func_0009E680(float dt)
             float r=(float)func_001E8833()*0.000030517578125f;
             vel=Scale9E(fwd,r*f218+f20c);
             r=(float)func_001E8833()*0.000030517578125f;
-            vel+=Scale9E(side,r*f210-f210*0.5f);
+            vel+=Scale9E(side,f210*0.5f-r*f210);
             vel+=Scale9E(diff,-(speed*f214));
             Particle9E *p=(Particle9E*)f64->arr12C[f64->count11C];
-            Vec4f displacement(0); displacement.x=vel.x*step; { double y=vel.y; displacement.y=y*step; } { double z=vel.z; displacement.z=z*step; } displacement.w=1.0f;
-            Vec4f position=Add9E(displacement,start);
-            delta.x=position.x*n;delta.y=position.y*n;delta.z=position.z*n;
-            r=(float)func_001E8833()*0.000030517578125f;
-            p->f2C=r*(f170*0.5f);
+            delta=Scale9E(Add9E(Scale9E(vel,step),start),n);
+            p->f2C=((float)func_001E8833()*0.000030517578125f)*(f170*0.5f);
             p->v0=Add9E(delta,v34);
             p->f28=f188;
             p->f38=((float)func_001E8833()*0.000030517578125f+1.0f)*f178;
@@ -259,6 +345,67 @@ C_0009EDF0 *C_0009EDF0::func_0009EF00(int a, int b, int c)
         func_0016A330(f6c);
     }
     return this;
+}
+
+int C_0009EDF0::func_0009EF60(float dt)
+{
+    if (D_002A8490->f124 != 0 || !(f1cc & 2)) return 1;
+    if (f1cc & 1) {
+        f1cc &= 0xfe;
+        v34 = v24;
+        return 1;
+    }
+    if (f1dc > f1e4) f1cc &= 0xfd;
+    f1dc += dt;
+    Vec4f delta(0);
+    Vec4f diff = Sub9E(v34, v24);
+    ::func_00011170((float *)&diff);
+    delta = diff;
+    func_0009DA90((float *)&diff, (float *)&diff);
+    float speed = f214;
+    f1f0 = speed * f17c;
+    int count;
+    AsmFloatToInt(dt * f1f0, &count);
+    if (count >= 1) {
+    int total = count;
+    float step = dt / (float)count;
+    Vec4f start(0);
+    {
+        Vec4f temp(0);
+        start = *func_0009DA50((float *)&temp, (float *)&delta, (float)count);
+    }
+    int i = 0;
+    if (total > 0) do {
+        if (f64->count11C < f64->cap124) {
+            Particle9E *p;
+            float n = (float)i;
+            Vec4f vel = *(Vec4f *)&f1fc;
+            vel.x += (((float)func_001E8833() * D_002754B0) * f210) * f1fc;
+            vel.y += (((float)func_001E8833() * D_002754B0) * f210) * f200;
+            vel.z += (((float)func_001E8833() * D_002754B0) * f210) * f204;
+            Vec4f velocity = Sub9E(vel * speed, Div9E(delta, dt));
+            Vec4f offset = Sub9E(AddC9E(start, Scale9E(velocity, step)) * n, (vel * speed) * dt);
+            Pool9E *pool = f64;
+            p = (Particle9E *)pool->arr12C[pool->count11C];
+            p->f2C = ((float)func_001E8833() * D_002754B0) * (f170 * 0.5f);
+            p->v0 = offset + v34;
+            p->f28 = f188;
+            p->f38 = ((float)func_001E8833() * D_002754B0 + 1.0f) * f178;
+            *(float *)&p->f40 = f174;
+            p->f48 = (int)this;
+            float lifetime = f170;
+            p->f30 = lifetime;
+            p->f34 = 1.0f / lifetime;
+            p->v10 = velocity;
+            p->f44 = f190;
+            ++f64->count11C;
+            f188++;
+            if (f188 >= f1ac) f188 = f1a8;
+        }
+    } while (++i < count);
+    *(float *)&f1f8 = speed;
+    }
+    return 1;
 }
 
 void C_0009EDB0::func_0009F4C0(char param_1) {

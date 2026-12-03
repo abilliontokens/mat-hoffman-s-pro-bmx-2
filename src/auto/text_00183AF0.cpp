@@ -174,6 +174,7 @@ struct SceneResult {
 };
 extern SceneBounds *D_002F07E8;
 extern SceneResult *D_002EFE78;
+extern SceneNode *D_002EFE4C;
 struct BmxScene {
     char pad0[0x28];
     int f28;
@@ -185,6 +186,7 @@ struct BmxScene {
     char pad354[0x384-0x354];
     int *f384; int *f388;
     BmxSceneMgr *f38c;
+
     char pad390[0x3ac - 0x390];
     BmxSceneMgr *f3ac;
     char pad3b0[0x3d4 - 0x3b0];
@@ -198,8 +200,10 @@ struct BmxScene {
     void func_00183E90(void);
     void func_00183D70(void *a0);
     int func_00183DD0(int param_1);
+    int func_00183E70();
     int func_00184880(void);
     int func_00183EC0();
+    int func_00184380();
 };
 
 void BmxScene::func_00183AF0(void)
@@ -260,6 +264,13 @@ int BmxScene::func_00183DD0(int param_1)
         f2c = 0;
         return 0;
     }
+    return 1;
+}
+
+int BmxScene::func_00183E70()
+{
+    if (f2c == 0) return 0;
+    ((SceneDispatch *)this)->slot59();
     return 1;
 }
 
@@ -348,6 +359,28 @@ int BmxScene::func_00183EC0()
     D_002EFE78=m?((SceneResult*)m)->func_00193490():0;
     D_002EFE78->f4=f4ac[0];
     D_002EFE78->f8=D_002F07E8;
+    return 1;
+}
+
+int BmxScene::func_00184380()
+{
+    int created = 0;
+    if (!D_002F07E8) {
+        SceneBounds *p = (SceneBounds *)func_001E8A44(0x8b8);
+        D_002F07E8 = p ? p->func_001C4F40() : 0;
+        D_002F07E8->func_001C4F70(f388[0x538/4], 0xff7fffff, f388[0x540/4], f388[0x53c/4], 0x7f7fffff, f388[0x544/4], 0x42c00000);
+        D_002F07E8->func_001C4FA0(5000);
+        created = 1;
+    }
+    if (!D_002EFE4C) {
+        SceneNode *p = (SceneNode *)func_001E8A44(0xa0);
+        D_002EFE4C = p ? p->func_00192900(1) : 0;
+        D_002EFE4C->f3c = 0;
+        f4a4->func_001577A0(D_002EFE4C, 0);
+    }
+    D_002EFE4C->func_00192A90(D_002F07E8);
+    D_002EFE4C->func_00192AC0(D_002F07E8);
+    if (created) D_002F07E8->slot2();
     return 1;
 }
 

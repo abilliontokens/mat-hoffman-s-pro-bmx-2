@@ -1,5 +1,10 @@
 /* 28 functions from 0x001358A0 to 0x00136860, found by Ghidra. */
 #include "common.h"
+extern int D_002847E4;
+struct C_00135BD0 {
+    void *vtbl;
+    void *func_00135BD0(unsigned int flags);
+};
 #include "ghidra.h"
 #include <string.h>
 #include <xmmintrin.h>
@@ -79,7 +84,7 @@ static inline V4_001358A0 Sub_001358A0(const S_Vec3_001358A0 &a, const S_Vec3_00
     r.x = a.x - b.x;
     r.y = a.y - b.y;
     r.w = 1.0f;
-    r.z = a.z - b.z;
+    { double z = a.z; z -= b.z; r.z = z; }
     return r;
 }
 static __forceinline float Sqrt_001358A0(const float &x) { float r; _mm_store_ss(&r, _mm_sqrt_ss(_mm_load_ss(&x))); return r; }
@@ -267,9 +272,11 @@ struct C_00135E00 {
     void func_00135E50(void);
     void func_00135E90(int a0, int a1, int a2, int a3);
     int func_00135FF0(int a0, int kind, int a2, int idx);
+    int func_00136050(int a0, int kind, int a2, int idx);
     int func_001360B0(int a0, int a1);
     C_00135E00 *func_00136320(unsigned int flags);
     int func_00136110(int a, int idx);
+    int func_00136140(int a, int idx);
     int func_00136170(int idx, int type, int row);
 };
 
@@ -278,9 +285,9 @@ void C_001358A0::func_001358A0()
     V4_001358A0 d;
     S_Vec3_001358A0 *c = fC;
     if (c) {
-        const V4_001358A0 &t = Sub_001358A0(f14->pos, *c); memcpy(&d, &t, sizeof(d));
+        d = Sub_001358A0(f14->pos, *c);
     } else {
-        const V4_001358A0 &t = Sub_001358A0(f14->pos, f10->pos); memcpy(&d, &t, sizeof(d));
+        d = Sub_001358A0(f14->pos, f10->pos);
     }
     float l2 = d.y*d.y; l2 += d.z*d.z; l2 += d.x*d.x;
     if (l2 != 0.0f) {
@@ -360,6 +367,13 @@ void *C_00135B70::func_00135B70(unsigned int flags)
     vtbl = &D_00284768;
     if (flags & 1)
         func_001E891B(this);
+    return this;
+}
+
+void *C_00135BD0::func_00135BD0(unsigned int flags)
+{
+    vtbl = &D_002847E4;
+    if (flags & 1) func_001E891B(this);
     return this;
 }
 
@@ -556,6 +570,30 @@ int C_00135E00::func_00135FF0(int a0, int kind, int a2, int idx)
  return 0;
 }
 
+int C_00135E00::func_00136050(int a0, int kind, int a2, int idx)
+{
+    S_00136110_Dev *dev;
+    int r;
+    switch (kind) {
+    case 2:
+        dev = f14[idx];
+        if (dev == 0) break;
+        r = dev->v2(a0, a2, 0);
+        goto check;
+    case 1:
+        dev = f34;
+        goto call;
+    case 0:
+        dev = f38;
+    call:
+        if (dev == 0) break;
+        r = dev->v4(a0, a2, 0);
+    check:
+        if (r != 0) return 1;
+    }
+    return 0;
+}
+
 int C_00135E00::func_001360B0(int a0, int a1)
 {
     S_00136110_Dev *dev;
@@ -579,6 +617,15 @@ int C_00135E00::func_00136110(int a, int idx)
  S_00136110_Dev *dev = f14[idx];
  if (dev != 0 && dev->v3(a, 0x3f, 0) != 0) return 1;
  return 0;
+}
+
+int C_00135E00::func_00136140(int a, int idx)
+{
+    S_00136110_Dev *dev = f14[idx];
+    if (dev != 0) {
+        if (dev->v2(a, 0x3f, 0) != 0) return 1;
+    }
+    return 0;
 }
 
 int C_00135E00::func_00136170(int idx, int type, int row)

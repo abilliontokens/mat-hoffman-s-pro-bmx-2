@@ -3,6 +3,8 @@
 
 extern int D_0027E49C;
 
+static __forceinline int &ToggleValue_CA(int &value) { value = !value; return value; }
+
 struct SetterObj_CA {
     void func_001B1980(void);
     void func_001B17D0(int v);
@@ -334,15 +336,17 @@ int BmxUIPageGameOptions::func_000CAB90(int a, int b)
             f2BC=1;
             f2E4=!f2E4;
             if (!f2E4) {
-                for(int off=0x14;off<0x34;off+=4) {
+                int off=0x14; do {
                     Obj15_CA *p=*(Obj15_CA **)((char *)D_002A8490->f8+off);
                     if(p) p->func_0015ABF0(0);
-                }
+                    off+=4;
+                } while(off<0x34);
             } else {
-                for(int off=0x14;off<0x34;off+=4) {
+                int off=0x14; do {
                     Obj15_CA *p=*(Obj15_CA **)((char *)D_002A8490->f8+off);
                     if(p) p->func_0015ABF0(1);
-                }
+                    off+=4;
+                } while(off<0x34);
             }
             goto saveToggle;
         case 4:
@@ -394,15 +398,17 @@ int BmxUIPageGameOptions::func_000CAB90(int a, int b)
             f2BC=1;
             f2E4=!f2E4;
             if (!f2E4) {
-                for(int off=0x14;off<0x34;off+=4) {
+                int off=0x14; do {
                     Obj15_CA *p=*(Obj15_CA **)((char *)D_002A8490->f8+off);
                     if(p) p->func_0015ABF0(0);
-                }
+                    off+=4;
+                } while(off<0x34);
             } else {
-                for(int off=0x14;off<0x34;off+=4) {
+                int off=0x14; do {
                     Obj15_CA *p=*(Obj15_CA **)((char *)D_002A8490->f8+off);
                     if(p) p->func_0015ABF0(1);
-                }
+                    off+=4;
+                } while(off<0x34);
             }
         saveToggle:
             D_002A8490->p2E0->f460=f2E4;

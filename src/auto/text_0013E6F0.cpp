@@ -55,6 +55,7 @@ struct C_0013E6F0 {
     int f12C[6];
     int func_0013E6F0(char *name, int b, int c);
 };
+static __forceinline int SurfaceValue_13E6F0(const volatile int &surface) { return surface; }
 char *func_001E8AC0(char *s, int ch);
 int func_001ADCC0(char *buf, int n, void *fmt, char *name, int idx);
 int func_001D6E20(char *buf, int b, int c);
@@ -281,9 +282,9 @@ int C_0013E6F0::func_0013E6F0(char *name, int b, int c)
         int desc[7];
         for (i = 0; i < 6; i++) {
             f12C[i] = func_001FCED0(f110, i, 0);
-            int surface = *(volatile int *)&f12C[i];
-            _ReadWriteBarrier();
-            func_00201210(surface, (int)lock, 0, 0);
+            int *lockResult = lock;
+            int surface = SurfaceValue_13E6F0(f12C[i]);
+            func_00201210(surface, (_ReadWriteBarrier(), (int)lockResult), 0, 0);
             func_001FCEA0((int)f114[i]->fB8, 0, (int)lr, 0, 0);
             func_001FCE40((int)f114[i]->fB8, 0, (int)desc);
             void *src = (void *)lr[1];

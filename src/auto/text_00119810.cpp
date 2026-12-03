@@ -480,15 +480,8 @@ void BmxWallPlantConstraint::func_0011A4B0()
     v.w = 1.0f;
     C_00198330 *obj = f28->func_00198330(&D_0027D3F0);
     obj->func_00199A70(f28, &v);
-    double h = obj->f144;
-    double y = v.y;
-    double z = v.z;
-    Vec4 t;
-    t.x = 0.0f;
-    t.y = y;
-    { double height = h; t.z = z + height; }
-    t.w = 1.0f;
-    f2C = t;
+    Vec4 a(0.0f, 0.0f, obj->f144, 1.0f);
+    f2C = Vec4(0.0f, a.y + v.y, a.z + v.z, 1.0f);
 }
 
 void BmxWallPlantConstraint::func_0011A550(Vec4 *a, Vec4 *b)

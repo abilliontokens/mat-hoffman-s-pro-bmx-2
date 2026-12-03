@@ -440,7 +440,7 @@ int C_00161040::func_00161040(int index)
     return count;
 }
 
-void __fastcall func_00161170(int unused, S_00161170 *table)
+static __declspec(noinline) void func_00161170(S_00161170 *table)
 {
     unsigned int i;
     for (i = 0; i < 0x88cf; i++) {
@@ -464,14 +464,14 @@ void func_001611C0(char *out, void *data, int size)
     state.out = out;
     br.func_0001E3F0((u32 *)data, size * 8, 0);
     br.func_0001E550(0x20);
-    func_00161170(0, table);
-    state.prev = br.func_0001E550(D_002E2978);
-    if(state.prev==0x100) goto done;
+    goto start;
     do {
-        char *write = state.out;
-        *write++ = (char)state.prev;
-        first = state.prev;
-        state.out=write;
+        {
+            char *write = state.out;
+            *write++ = (char)state.prev;
+            first = state.prev;
+            state.out=write;
+        }
         for (;;) {
             code = br.func_0001E550(D_002E2978);
             if (code == 0x100) goto done;
@@ -495,9 +495,10 @@ void func_001611C0(char *out, void *data, int size)
             D_002EB254++;
             state.prev = code;
         }
-        func_00161170(0, table);
+start:
+        func_00161170(table);
         state.prev = br.func_0001E550(D_002E2978);
-    } while(state.prev!=0x100);
+    } while (state.prev != 0x100);
 done:
     br.func_0001E460();
 }

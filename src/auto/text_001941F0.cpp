@@ -1,5 +1,7 @@
 /* 32 functions from 0x001941F0 to 0x00195190, found by Ghidra. */
 #include "common.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 #include "ghidra.h"
 #include <math.h>
 #include <xmmintrin.h>
@@ -448,7 +450,7 @@ f8C=a4*a6/(float)f28;
 f9C=a9; fA0=a10; fAC=a12; fBC=1.0f; fB8=1.0f;
 f50=0; f54=0; fA4=a11==0?3:1;
 fE4=a15; fD0=a13; fE8=a17; fDC=a16; fA8=a11;
-{ int last=a18; float duration=a14; fD8=duration; fEC=last; }
+fD8=(fEC=a18,a14);
 f90=a5*a7/(float)f28;
 fB0=inv4*256.0f; fB4=inv5*-256.0f;
 }
@@ -850,7 +852,13 @@ void C_00194F90::func_00194F90(int a0) {
     unk48 = a0;
 }
 
-void SimpleStillCamera::func_00194FA0(S_StillCamState *s,int a){ int value=s->f34; f8=s->p0; f18=s->p1; f38=s->p2; *(int*)&f48=value;}
+void SimpleStillCamera::func_00194FA0(S_StillCamState *s, int a)
+{
+    f8 = s->p0;
+    f18 = s->p1;
+    f38 = s->p2;
+    *(int *)&f48 = s->f34;
+}
 
 void SimpleStillCamera::func_00195010(S_StillCamState *out)
 {

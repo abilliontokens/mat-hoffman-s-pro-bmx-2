@@ -1,5 +1,6 @@
 /* 8 functions from 0x001E64D0 to 0x001E7480, found by Ghidra. */
 #include "common.h"
+extern "C" { static __declspec(noinline) float *func_001E7010(float *p); }
 static __declspec(noinline) void func_001E7230(int,float*,int,float*);
 void func_001E30E0(int,int*,float*);
 void func_001E3240(int,int*,float*);
@@ -220,6 +221,28 @@ static __declspec(noinline) float *func_001E6F70(float *p)
     p[3] = temp[4] + temp[3];
     p[6] = temp[1] + temp[2];
     p[7] = temp[3] - temp[4];
+    return p;
+}
+
+static __declspec(noinline) float *func_001E7010(float *p)
+{
+    float temp[5];
+    float a = p[0] + p[4];
+    float b = p[1] + p[5];
+    temp[1] = p[0] - p[4];
+    temp[4] = p[1] - p[5];
+    float c = p[6] + p[2];
+    temp[0] = p[3] + p[7];
+    temp[3] = p[2] - p[6];
+    temp[2] = p[3] - p[7];
+    p[0] = c + a;
+    p[1] = temp[0] + b;
+    p[4] = a - c;
+    p[5] = b - temp[0];
+    p[2] = temp[2] + temp[1];
+    p[3] = temp[4] - temp[3];
+    p[6] = temp[1] - temp[2];
+    p[7] = temp[3] + temp[4];
     return p;
 }
 
@@ -527,5 +550,46 @@ void func_001E7E60(float *input, float *w, int n, int *ip, int nw)
         x0=a[0]-a[2]; x1=a[1]-a[3];
         a[0]=a[0]+a[2]; a[1]=a[3]+a[1];
         a[2]=x0; a[3]=x1;
+    }
+}
+void func_001E4D60(int n, float *a, float *w);
+void func_001E3A20(int n, int *ip, float *a);
+extern "C" void D_001E4300(void);
+extern "C" void D_001E4480(void);
+void func_001E7F90(float *input, float *w, int n, int *ip, int nw)
+{
+    float *a = input;
+    float x0, x1;
+    if (n > 32) {
+        int m = n >> 2;
+        func_001E4D60(n, a, w + (nw - m));
+        if (n > 512) {
+            func_001E7D20(m, a, nw, w);
+            func_001E7DC0(m, a + m, nw, w);
+            func_001E7D20(m, a + 2*m, nw, w);
+            func_001E7D20(m, a + 3*m, nw, w);
+        } else if (m > 32) {
+            func_001E7480(n, a, nw, w);
+        } else {
+            func_001E7410(n, a, nw, w);
+        }
+        func_001E3A20(n, ip, a);
+        return;
+    }
+    if (n > 8) {
+        if (n == 32) {
+            func_001E5F20(w + nw - 8, a);
+            D_001E4300();
+        } else {
+            func_001E6B50(w, a);
+            D_001E4480();
+        }
+        return;
+    }
+    if (n == 8) { func_001E7010(a); return; }
+    if (n == 4) {
+        x0 = a[0] - a[2]; x1 = a[1] - a[3];
+        a[0] = a[0] + a[2]; a[1] = a[3] + a[1];
+        a[2] = x0; a[3] = x1;
     }
 }

@@ -1,5 +1,8 @@
 /* 9 functions from 0x000D8B20 to 0x000D9960, found by Ghidra. */
 #include "common.h"
+extern float D_00275AEC;
+struct Rect_D9150 { char pad0[0x10]; float f10, f14; };
+struct Resource_D9150 { Rect_D9150 *func_0018C070(); };
 extern int D_0027F49C;
 extern int D_0027F534;
 
@@ -95,7 +98,7 @@ struct BmxUIPageHOF6 {
 extern char D_00278690[], D_002786A0[], D_00278678[], D_0027F2AC[], D_0027CEF0[], D_0027F29C[], D_00279B00[], D_00279AF0[], D_00279AE0[], D_00279AD0[];
 extern float D_0027F2B4;
 extern "C" void *func_001E8A44(unsigned int size);
-struct Lookup_D8DB0 { int *func_0018C160(int); };
+struct Lookup_D8DB0 { int *func_0018C160(int); Resource_D9150 **func_0018C160(char *); };
 struct Mgr_D8DB0 { char pad0[0x2EC]; Lookup_D8DB0 *f2EC; };
 struct Widget_D8DB0 {
     Widget_D8DB0 *func_001B12C0(int);
@@ -113,6 +116,7 @@ struct Sprite_D8DB0 {
     char pad4C[0xC];
     unsigned char b58;
     Sprite_D8DB0 *func_001D5760();
+    Rect_D9150 *func_001D5AA0();
     void func_001D5810(char *, float, float, int);
     void depth(u32 v) { if (f28 != v) { f28 = v; b58 |= 1; } }
     void color() { f38 = (f38 & 0xffbfa35a) | 0xbfa35a; b58 |= 2; }
@@ -131,6 +135,8 @@ struct C_000D8DB0 {
     void func_001BE4F0(int, int, int);
     void func_001577A0(Widget_D8DB0 *, int);
     C_000D8DB0 *func_000D8DB0(int, int, int);
+    void func_000D9150();
+    void func_001578D0();
 };
 
 struct BmxUIPageHOF4 {
@@ -397,6 +403,41 @@ C_000D8DB0 *C_000D8DB0::func_000D8DB0(int a0, int a1, int a2)
     a2F4[1] = mem ? ((Sprite_D8DB0 *)mem)->func_001D5760() : 0;
     a2F4[1]->func_001D5810(D_00279AD0, 518.0f, 114.0f, 0);
     return this;
+}
+
+void C_000D8DB0::func_000D9150()
+{
+    char *names[3] = { D_002786A0, D_00278690, D_00278678 };
+    for (int i = 0; i < 3; ++i) {
+        Lookup_D8DB0 *lookup = ((Mgr_D8DB0 *)D_002A8490)->f2EC;
+        char *name = names[i];
+        Resource_D9150 **entry = lookup->func_0018C160(name);
+        if (entry && *entry) {
+            Rect_D9150 *r = (*entry)->func_0018C070();
+            if (D_00275AEC > r->f10) r->f10 = 10.0f;
+            if (D_00275AEC < r->f14 || r->f14 > r->f10) r->f14 = 10.0f;
+        }
+    }
+    for (int j = 0; j < 2; ++j) {
+        if (a2EC[j]) {
+            Rect_D9150 *r = a2EC[j]->func_001D5AA0();
+            if (D_00275AEC > r->f10) r->f10 = 10.0f;
+            if (D_00275AEC < r->f14 || r->f14 > r->f10) r->f14 = 10.0f;
+        }
+        if (a2F4[j]) {
+            Rect_D9150 *r = a2F4[j]->func_001D5AA0();
+            if (D_00275AEC > r->f10) r->f10 = 10.0f;
+            if (D_00275AEC < r->f14 || r->f14 > r->f10) r->f14 = 10.0f;
+        }
+    }
+    for (int k = 0; k < 2; ++k) {
+        if (a2FC[k]) {
+            Rect_D9150 *r = a2FC[k]->func_001D5AA0();
+            if (D_00275AEC > r->f10) r->f10 = 10.0f;
+            if (D_00275AEC < r->f14 || r->f14 > r->f10) r->f14 = 10.0f;
+        }
+    }
+    func_001578D0();
 }
 
 void C_000D9750::func_000D9530()

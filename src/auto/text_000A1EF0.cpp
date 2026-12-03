@@ -409,10 +409,8 @@ void C_000A26B0::func_000A26B0(void)
                 f28->func_00168BE0(D_0027B064, D_002764F0, buffers.buf5, 0x104);
                 f28->func_00168C50(D_0027B058, 100.0f, &v48);
                 f57C[i]->func_00014170(buffers.buf2, params.v6c, params.v60, buffers.buf0, buffers.buf1, buffers.buf5, v48, first + X - 1, params.v68 - 1, 0, &params.v70);
-                float px=0.0f, py=0.0f, pz=1.0f, pw=1.0f;
-                float dx=0.0f, dy=1.0f, dz=0.0f, dw=1.0f;
-                const V4_26B0 &pos=V4_26B0(px,py,pz,pw);
-                const V4_26B0 &dir=V4_26B0(dx,dy,dz,dw);
+                const V4_26B0 &pos=V4_26B0(0.0f,0.0f,1.0f,1.0f);
+                const V4_26B0 &dir=V4_26B0(0.0f,1.0f,0.0f,1.0f);
                 f57C[i]->f3C->f4->func_00199110(0,pos,dir,0,1,0);
                 if (f584 < f580 && first + X - 1 >= f584) {
                     h = D_002BEAAC->func_0013C9F0(buffers.buf4, D_00276274);
@@ -429,12 +427,7 @@ void C_000A26B0::func_000A26B0(void)
                             f588[f584]->f0 = count;
                             f588[f584]->f8 = params.v5c;
                             V4_26B0 *arr = (V4_26B0 *)func_001E8A44(count << 4);
-                            if (arr != 0) {
-                                func_00011FF0(arr, 0x10, count, (void *)func_00011060);
-                            } else {
-                                arr = 0;
-                            }
-                            f588[f584]->f4 = arr;
+                            f588[f584]->f4 = arr ? (func_00011FF0(arr, 0x10, count, (void *)func_00011060), arr) : 0;
                             D_002BEAAC->func_0013AFF0(h, 0, 0);
                             j = -1;
                             while (!D_002BEAAC->func_0013AFB0(h)) {

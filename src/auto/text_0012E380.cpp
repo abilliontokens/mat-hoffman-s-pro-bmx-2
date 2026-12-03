@@ -39,7 +39,7 @@ struct C_0012C940 {
 
 /* the 0x18-byte block CarProceduralExtended::f414 points to */
 struct S_0012E5F0 {
-    int count; /* number of 0x18-byte elements in arr */
+    u32 count; /* number of 0x18-byte elements in arr */
     u32 f4;
     void *arr;
     u32 fC;
@@ -61,6 +61,14 @@ struct VV_0012E710 {
     float z;
     float w;
 };
+
+#include <math.h>
+struct V4C_0012EB30 : VV_0012E710 {
+    V4C_0012EB30(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; }
+    V4C_0012EB30 operator*(float s) const { return V4C_0012EB30(x*s, y*s, z*s, 1.0f); }
+    V4C_0012EB30 operator+(const V4C_0012EB30 &b) const { return V4C_0012EB30(x+b.x, y+b.y, z+b.z, 1.0f); }
+};
+extern VV_0012E710 D_002A3FD8;
 
 /* 0x18-byte element of S_0012E5F0::arr */
 struct S_0012E5F0_Elem {
@@ -165,13 +173,14 @@ struct C_0012EF30 {
     void func_0012E6B0(int a);
     int func_0012E710(char *name, char *arg);
     float func_0012E380(float time, float dist);
+    V4C_0012EB30 func_0012EB30(float t);
 };
 
 /* S_0012E5F0_Elem read as a key: time, length */
 struct K_0012E380 {
     f32 t;
     f32 len;
-    u32 pad[4];
+    VV_0012E710 pos;
 };
 extern f32 D_00275544;
 
@@ -212,7 +221,7 @@ float C_0012EF30::func_0012E380(float time, float dist)
             return ((((K_0012E380 *)f414->arr)[(i + 1) % (u32)f414->count].t - kj->t) * ((v - dist) / kj->len) + kj->t) * f4c4;
         return D_00275544;
     } else {
-        float w = (((K_0012E380 *)f414->arr)[i].t - t) / (((K_0012E380 *)f414->arr)[i].t - ((K_0012E380 *)f414->arr)[f4b8].t) * ((K_0012E380 *)f414->arr)[f4b8].len;
+        float w = ((K_0012E380 *)f414->arr)[f4b8].len * ((((K_0012E380 *)f414->arr)[i].t - t) / (((K_0012E380 *)f414->arr)[i].t - ((K_0012E380 *)f414->arr)[f4b8].t));
         i=f4b8;
         while (w < AsmAbsF(dist)) {
             i = (i + 1) % (u32)f414->count;
@@ -289,61 +298,113 @@ int C_0012EF30::func_0012E710(char *name, char *arg)
     node = 0;
     if (D_002BEAAC->func_0013D310(name, D_00275FB4, &h, &node, 1)) {
         if (node != 0) {
-cached:
             f414 = (S_0012E5F0 *)node;
-            f414->f4 += (node != 0);
+            f414->f4++;
         } else {
-    ((C_0012EF30_Vtbl *)this)->v48(h);
-    D_002BEAAC->func_0013B1F0(h, f414);
-    D_002BEAAC->func_0013C110(h);
-    f404 = 1;
-
+            ((C_0012EF30_Vtbl *)this)->v48(h);
+            D_002BEAAC->func_0013B1F0(h, f414);
+            D_002BEAAC->func_0013C110(h);
+            f404 = 1;
         }
-        return 1;
-    }
-    func_00030F30(name, D_0028422C);
-    h = -1;
-    node = 0;
-    if (D_002BEAAC->func_0013D310(name, D_00276274, &h, &node, 1)) {
-        if (node == 0) goto allocate;
-        goto cached;
-allocate:
-        f414 = (S_0012E5F0 *)func_001E8A44(0x18);
-        f414->count = 0;
-        f414->f10 = 0;
-        f414->fC = 0;
-        while (!D_002BEAAC->func_0013AFB0(h)) {
-            D_002BEAAC->func_0013C6E0(h, line, 0x400);
-            if (func_001E8BB0(line, D_0027626C, 5) == 0) {
-                f414->count++;
-            }
-        }
-        D_002BEAAC->func_0013AFF0(h, 0, 0);
-        f414->arr = new S_0012E5F0_Elem[f414->count];
-        i = -1;
-        while (!D_002BEAAC->func_0013AFB0(h)) {
-            D_002BEAAC->func_0013C6E0(h, line, 0x400);
-            if (func_001E8BB0(line, D_0027626C, 5) == 0) {
-                i++;
-                func_001E8B76(line, D_00279058, big, &t0);
-                *(f32 *)&((S_0012E5F0_Elem *)f414->arr)[i].f0 = (f32)t0;
-            } else if (func_001E8BB0(line, D_00276260, 9) == 0) {
-                vec.x = vec.y = vec.z = 0;
-                vec.w = 1.0f;
-                func_001E8B76(line, D_00276234, s1, s2, &tmp[0], &tmp[1], &tmp[2], &tmp[3], &tmp[4], &tmp[5], &tmp[6], &tmp[7], &tmp[8], &vec.x, &vec.z, &vec.y);
-                if (func_001E8AF0(s2, buf) != 0 || func_001E8AF0(s2, D_00284398) != 0) {
-                    ((S_0012E5F0_Elem *)f414->arr)[i].v = *(V4_0012E5F0 *)&vec;
+    } else {
+        func_00030F30(name, D_0028422C);
+        h = -1;
+        node = 0;
+        if (D_002BEAAC->func_0013D310(name, D_00276274, &h, &node, 1)) {
+            if (node != 0) {
+                f414 = (S_0012E5F0 *)node;
+                f414->f4++;
+            } else {
+                f414 = (S_0012E5F0 *)func_001E8A44(0x18);
+                f414->count = 0;
+                f414->f10 = 0;
+                f414->fC = 0;
+                while (!D_002BEAAC->func_0013AFB0(h)) {
+                    D_002BEAAC->func_0013C6E0(h, line, 0x400);
+                    if (func_001E8BB0(line, D_0027626C, 5) == 0) {
+                        f414->count++;
+                    }
                 }
+                D_002BEAAC->func_0013AFF0(h, 0, 0);
+                f414->arr = new S_0012E5F0_Elem[f414->count];
+                i = -1;
+                while (!D_002BEAAC->func_0013AFB0(h)) {
+                    D_002BEAAC->func_0013C6E0(h, line, 0x400);
+                    if (func_001E8BB0(line, D_0027626C, 5) == 0) {
+                        i++;
+                        func_001E8B76(line, D_00279058, big, &t0);
+                        *(f32 *)&((S_0012E5F0_Elem *)f414->arr)[i].f0 = (f32)t0;
+                    } else if (func_001E8BB0(line, D_00276260, 9) == 0) {
+                        vec.x = vec.y = vec.z = 0;
+                        vec.w = 1.0f;
+                        func_001E8B76(line, D_00276234, s1, s2, &tmp[0], &tmp[1], &tmp[2], &tmp[3], &tmp[4], &tmp[5], &tmp[6], &tmp[7], &tmp[8], &vec.x, &vec.z, &vec.y);
+                        if (func_001E8AF0(s2, buf) != 0 || func_001E8AF0(s2, D_00284398) != 0) {
+                            ((S_0012E5F0_Elem *)f414->arr)[i].v = *(V4_0012E5F0 *)&vec;
+                        }
+                    }
+                }
+                ((C_0012EF30_Vtbl *)this)->v50();
+                f414->f4 = 1;
+                D_002BEAAC->func_0013B1F0(h, f414);
+                D_002BEAAC->func_0013C110(h);
+                *(int *)((char *)this + 0x404) = 1;
             }
+        } else {
+            return 0;
         }
-        ((C_0012EF30_Vtbl *)this)->v50();
-        f414->f4 = 1;
-        D_002BEAAC->func_0013B1F0(h, f414);
-        D_002BEAAC->func_0013C110(h);
-        *(int *)((char *)this + 0x404) = 1;
-        return 1;
     }
-    return 0;
+    return 1;
+}
+
+V4C_0012EB30 C_0012EF30::func_0012EB30(float t)
+{
+    S_0012E5F0 *ar = f414;
+    float r, x;
+    x = ((K_0012E380 *)ar->arr)[f414->count - 1].t * f4c4;
+    r = (float)fmod(t, x);
+    if (r < D_00275544) r += x;
+    if (f414->count > 0) {
+        K_0012E380 *k0, *k1;
+        float u, h00, h01, h10;
+        u32 j, cur;
+        r *= f4c0;
+        for (j = f4b8 + 1; j < f414->count; j++) {
+            if (!(r > ((K_0012E380 *)ar->arr)[j].t)) break;
+            f4b8++;
+        }
+        while (f4b8 > 0 && r < ((K_0012E380 *)ar->arr)[f4b8].t) {
+            f4b8--;
+            j--;
+        }
+        cur = f4b8;
+        k0 = &((K_0012E380 *)ar->arr)[cur];
+        u32 offset = j * sizeof(K_0012E380);
+        k1 = (K_0012E380 *)((char *)ar->arr + offset);
+        float duration = k1->t - k0->t;
+        u = (r - k0->t) / duration;
+        func_0012E5A0(u, &h00, &h01, &h10, &t);
+        const V4C_0012EB30 &P0 = (const V4C_0012EB30 &)k0->pos;
+        const V4C_0012EB30 &P1 = (const V4C_0012EB30 &)k1->pos;
+        V4C_0012EB30 d1(P1.x-P0.x, P1.y-P0.y, P1.z-P0.z, 1.0f);
+        VV_0012E710 t0;
+        if (cur == 0) {
+            t0 = d1;
+        } else {
+            float k = duration / (k1->t - k0[-1].t);
+            V4C_0012EB30 p(P0.x-k0[-1].pos.x, P0.y-k0[-1].pos.y, P0.z-k0[-1].pos.z, 1.0f);
+            t0 = (p + d1) * k;
+        }
+        VV_0012E710 t1;
+        if (j == (u32)ar->count - 1) {
+            t1 = d1;
+        } else {
+            float k = duration / (k1[1].t - k0->t);
+            V4C_0012EB30 p(k1[1].pos.x-P1.x, k1[1].pos.y-P1.y, k1[1].pos.z-P1.z, 1.0f);
+            t1 = (p + d1) * k;
+        }
+        return ((P0*h00 + P1*h01) + (const V4C_0012EB30 &)t0*h10) + (const V4C_0012EB30 &)t1*t;
+    }
+    return (const V4C_0012EB30 &)D_002A3FD8;
 }
 
 void func_0012EEC0(float *out, float *in) {

@@ -1,6 +1,7 @@
 /* 12 functions from 0x001C19D0 to 0x001C26B0, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+extern char D_00284A9C;
 extern char D_00275AD4[], D_00275AC8[], D_0027CEE4[];
 extern char D_00284A98[], D_0028E23C[], D_00277268[], D_0028E234[];
 extern char D_0028E220[], D_0028E210[], D_0028E1F8[], D_0028E1E8[];
@@ -327,16 +328,14 @@ UIWidgetSoultreeCharacter *UIWidgetSoultreeCharacter::func_001C22C0(int arg,char
  if(count>0){
  strings=(char**)func_001E8AA5(count*4);
  int i=0;
- for(;i<count;){
+ for(;i<count;i++) {
  strings[i]=(char*)func_001E8AA5(0x100);
- int next=i+1;
- func_001ADCC0(buf,0x100,D_0028E1E8,next);
+ func_001ADCC0(buf,0x100,D_0028E1E8,i+1);
  if(cfg->func_00168C20(buf,0,&id)){
  func_001ADCC0(buf,0x100,D_00277268,id);
  other->func_00169710(buf);
  other->func_00168550(D_0028E234,strings[i],0x100);
  }
- i=next;
  }
  }
  if(other){other->func_001691E0();func_001E891B(other);}

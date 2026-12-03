@@ -237,7 +237,7 @@ void Obj::func_001188F0(int arg)
         ((Self1188F0 *)this)->func_001138E0(arg);
     }
     {
-        unsigned int below;
+        int below;
         p1c = 0.0f;
         p18 = 0.0f;
         ((Node1188F0 *)f230)->func_00198040(&vectors[1], (Vec4 *)(((char *)this) + 0x9c));
@@ -453,7 +453,7 @@ void Obj::func_001188F0(int arg)
                         (*(int *)((char *)this + 0x15dc)) = 0xb;
                         break;
                     }
-                    unsigned int below = 0;
+                    int below = 0;
                     if (count > 0) {
                         double time = 1.0f - f15f4;
                         double limit = *(float *)(*(int *)(f24 + 0x52c) + 0x1ebc + pi[0xb] * 4);

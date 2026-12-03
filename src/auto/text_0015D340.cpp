@@ -303,12 +303,12 @@ void C_0015DA60::func_0015DCC0(C_0015DCC0_Item *item)
 
 void C_0015DA60::func_0015DD80(float *matrix, int count, char *in, char *out, int stride)
 {
-  float color[3];
+  float red, blue, green;
   V4_15D850 dir;
   __declspec(align(16)) float m[16];
-  color[0] = 0;
-  color[2] = 0;
-  color[1] = 0;
+  red = 0;
+  green = 0;
+  blue = 0;
   dir.z = 0;
   dir.y = 0;
   dir.x = 0;
@@ -320,9 +320,9 @@ void C_0015DA60::func_0015DD80(float *matrix, int count, char *in, char *out, in
     C_0015DCC0_Item *item = this->unk84[i];
     if (item->unk28 == 2)
     {
-      color[0] = *((float *) (&item->unk30));
-      color[2] = *((float *) (&item->unk34));
-      color[1] = *((float *) (&item->unk38));
+      red = *((float *) (&item->unk30));
+      green = *((float *) (&item->unk34));
+      blue = *((float *) (&item->unk38));
       AsmTransformPoint((float *) (&dir.x), (float *) (((char *) item) + 0x94), m);
       AsmVec3Normalize((float *) (&dir.x), (float *) (&dir.x));
     }
@@ -330,27 +330,35 @@ void C_0015DA60::func_0015DD80(float *matrix, int count, char *in, char *out, in
 
   for (int j = 0; j < count; ++j)
   {
-    float d = dir.y * (*((float *) (in + 4)));
-    d += dir.x * (*((float *) in));
-    d += dir.z * (*((float *) (in + 8)));
+    float dy = dir.y;
+    dy *= *(float *)(in + 4);
+    float dx = dir.x;
+    dx *= *(float *)in;
+    float d = dy + dx;
+    float dz = dir.z;
+    dz *= *(float *)(in + 8);
+    d += dz;
     d = -d;
     if (d > D_00275544)
     {
-      float cy = (d * color[2]) + this->unk40.y;
-      float cz = (d * color[1]) + this->unk40.z;
-      float fr = AsmMinF((d * color[0]) + this->unk40.x, 1.0f);
+      float cy = (d * green) + this->unk40.y;
+      float cz = (d * blue) + this->unk40.z;
+      float fr = AsmMinF((d * red) + this->unk40.x, 1.0f);
+      float fg = AsmMinF(cy, 1.0f);
       float fb = AsmMinF(cz, 1.0f);
       unsigned c = (((int) (fr * 255.0f)) | 0xffffff00) << 8;
-      float fg = AsmMinF(cy, 1.0f);
       c = (c | (((int) (fg * 255.0f)) & 255)) << 8;
       c |= ((int) (fb * 255.0f)) & 255;
       *((unsigned *) (out + 16)) = c;
     }
     else
     {
-      unsigned c = (((int) (this->unk40.x * 255.0f)) | 0xffffff00) << 8;
-      c = (c | (((int) (this->unk40.y * 255.0f)) & 255)) << 8;
-      c |= ((int) (this->unk40.z * 255.0f)) & 255;
+      float r = this->unk40.x; r *= D_0027A060;
+      unsigned c = (((int) r) | 0xffffff00) << 8;
+      float g = this->unk40.y; g *= D_0027A060;
+      c = (c | (((int) g) & 255)) << 8;
+      float b = this->unk40.z; b *= D_0027A060;
+      c |= ((int) b) & 255;
       *((unsigned *) (out + 16)) = c;
     }
     *((int *) (out + 20)) = 0;

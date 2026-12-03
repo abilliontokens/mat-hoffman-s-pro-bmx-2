@@ -33,6 +33,7 @@ struct S_6930_Lookup {
 };
 extern int D_0027958C;
 extern float D_00275AEC;
+extern float D_002755E8;
 struct S_6260_V { virtual void v0(int d); virtual void v1(); virtual void v2(); S_6930_Clamp *func_001D5AA0(); };
 struct S_6260_E { void func_001D6410(); };
 struct S_6260_H { virtual void v0(int d); };
@@ -167,10 +168,13 @@ struct S_001A5B10_Obj {
 struct C_001A5D50 {
     void *vtbl;
     char pad4[0x20];
-    int f24;
-    int f28;
-    int f2c;
+    C_001A5D80 *f24;
+    S_001A5D80_Obj *f28;
+    union { int f2c; float timer; };
     C_001A5D50 *func_001A5D50(void *param);
+    void func_001A5D00(float dt);
+    void func_00157810();
+    void func_00157A00(float dt);
 };
 
 struct C_001A5BF0 {
@@ -444,6 +448,20 @@ void C_001A5CD0::func_001A5CD0(void)
         unk34[i]->func_001D6600();
     }
     func_00157960();
+}
+
+void C_001A5D50::func_001A5D00(float dt)
+{
+    timer += dt;
+    if (timer > D_002755E8) {
+        if (f28) {
+            f28->v2();
+            f28 = 0;
+        }
+        f24->unk24 = 3;
+        func_00157810();
+    }
+    func_00157A00(dt);
 }
 
 C_001A5D50 *C_001A5D50::func_001A5D50(void *param)

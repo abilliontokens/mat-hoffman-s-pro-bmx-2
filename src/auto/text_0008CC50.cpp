@@ -44,7 +44,7 @@ struct C_0008D910 {
 };
 
 struct S_5E { void func_0005E840(char *s); void func_001D6600(); void func_001D5AD0(); };
-struct S_64 { char pad[0x574]; int u574; int u578; char pad2[8]; int u584; };
+struct S_64 { char pad[0x574]; int u574; int u578; char pad2[8]; int u584; int u588; };
 struct S_68 { char pad[0x4d4]; int u4d4; };
 extern char D_00277038[];
 int func_001ADCC0(char *buf, int n, char *fmt, int v);
@@ -253,9 +253,15 @@ struct C_0008CC50 {
     Elem_8CC50 *unk4c;
     Elem_8CC50 *unk50;
     Win_8CC50 *unk54;
-    char pad58[0x7c - 0x58];
+          float unk58;
+      int unk5c;
+      int unk60;
+      S_64 *unk64;
+      char pad68[0x7c - 0x68];
     int u7c;
     void func_0008CC50();
+    void func_0008D670(float dt);
+    void func_00157A00(float dt);
     void func_001577A0(Win_8CC50 *w, int a);
 };
 
@@ -397,7 +403,8 @@ void S_0008D290::func_0008D290()
     char a[15];
     char out[15];
     memset(a,0,15); memset(out,0,15);
-    int i, j, k, r;
+    int i, r;
+    unsigned int k;
     u48->func_001D5AD0();
     u4c->func_001D5AD0();
     u70 = u64->u584;
@@ -407,7 +414,6 @@ void S_0008D290::func_0008D290()
     for (i = 0; i < (int)strlen(a); i++) {
         if (i > r - 1 && i != 0 && ((i-r) == 0 || (i-r) % 3 == 0)) { out[k++] = ','; out[k++] = a[i]; }
         else out[k++] = a[i];
-        
     }
     u28->func_0005E840(out);
     u28->func_001D6600();
@@ -418,13 +424,12 @@ void S_0008D290::func_0008D290()
     for (i = 0; i < (int)strlen(a); i++) {
         if (i > r - 1 && i != 0 && ((i-r) == 0 || (i-r) % 3 == 0)) { out[k++] = ','; out[k++] = a[i]; }
         else out[k++] = a[i];
-        
     }
     out[k] = 0;
     u2c->func_0005E840(out);
     u2c->func_001D6600();
     if (u68) {
-        memset(out, 0, sizeof(out));
+        for (i = 0; i < 15; i++) out[i] = 0;
         u78 = u68->u4d4;
         func_001ADCC0(a, 15, D_00277038, u78);
         r = strlen(a) % 3;
@@ -432,7 +437,6 @@ void S_0008D290::func_0008D290()
         for (i = 0; i < (int)strlen(a); i++) {
             if (i > r - 1 && i != 0 && ((i-r) == 0 || (i-r) % 3 == 0)) { out[k++] = ','; out[k++] = a[i]; }
             else out[k++] = a[i];
-            
         }
         u34->func_0005E840(out);
         u34->func_001D6600();
@@ -471,6 +475,16 @@ void C_0008D590::func_0008D590()
         if (D_00275AEC < v->f14 || v->f14 > v->f10) v->f14 = 10.0f;
     }
     func_001578D0();
+}
+
+void __fastcall func_0008D670(C_0008CC50 *self, void *, float dt)
+{
+    if (self->unk5c > 0) self->unk58 += dt;
+    if (self->unk60 > 0) {
+        if (!self->unk64->u588) self->unk60 -= 5;
+        if (self->unk60 < 0) self->unk60 = 0;
+    }
+    self->func_00157A00(dt);
 }
 
 void C_0008D910::func_0008D910()

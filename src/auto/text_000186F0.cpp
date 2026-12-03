@@ -121,6 +121,7 @@ struct S_000192D0_Ent {
 struct S_000192D0_Slot {
     char pad0[0x2c];
     S_000192D0_Ent *f2c;
+    void Position(float *out);
 };
 extern float D_002A0718f[4];
 extern float D_002757FC;
@@ -138,6 +139,8 @@ struct C_000192D0 {
     int f4d8;
     int f4dc;
     int func_000192D0(int a, int b);
+    int func_00017AD0(void *a, void *b, void *c, int d);
+    int PickNearer(int i, Vec4_00018D40 pos, float *other, Vec4_00018D40 *out, int b, int best, float *bestd);
 };
 struct C_0001CE80 {
     void func_0001CE80(void *a, void *b, void *c, float d, float e);
@@ -153,6 +156,17 @@ struct S_002A8490 {
 extern S_002A8490 *D_002A8490;
 extern int D_002A0718;
 extern float D_002A071C, D_002A0720, D_002A0724;
+/* the player's position, or the origin while it has no bike */
+__forceinline void S_000192D0_Slot::Position(float *out)
+{
+    if (f2c == 0) {
+        *(int *)&out[0] = D_002A0718;
+        out[1] = D_002A071C;
+        out[2] = D_002A0720;
+        out[3] = D_002A0724;
+    } else
+        f2c->f1a4->f4->func_00199B00(out, 0);
+}
 struct S_00019520_Dev {
     virtual void v0();
     virtual void v1();
@@ -602,30 +616,41 @@ void C_00019070::func_00019070()
 
 extern "C" float __cdecl sqrtf(float);
 #pragma intrinsic(sqrtf)
+/* perch i, looked at from a little above its position: is it the nearest one to the player so far that the
+   player is outside the range of? gives the best perch after it */
+__forceinline int C_000192D0::PickNearer(int i, Vec4_00018D40 pos, float *other, Vec4_00018D40 *out, int b, int best, float *bestd)
+{
+    float d, sq;
+    pos.y += D_002757FC;
+    if (b == 0 && func_00017AD0(&pos, other, out, 0)) return best;
+    float x = other[0] - pos.x;
+    float y = other[1] - pos.y;
+    float z = other[2] - pos.z;
+    sq = z * z + y * y + x * x;
+    d = AsmSqrtF(sq);
+    C_000192D0 *self = this;
+    if (d < *bestd) {
+        if (d > self->f49c[i].f0) { best = i; *bestd = d; }
+    }
+    return best;
+}
 int C_000192D0::func_000192D0(int a, int b) {
-    int best;
-    float sq, bestd, d;
+    float d, bestd, sq;
     V4_00018EB0 vectors[3];
     float *other = &vectors[0].x;
     float *pos = &vectors[1].x;
     float *out = &vectors[2].x;
+    int best;
     out[0] = out[1] = out[2] = 0.0f;
     out[3] = 1.0f;
-    if (!f398->f2c) {
-        *(int *)&other[0] = D_002A0718;
-        other[1] = D_002A071C;
-        other[2] = D_002A0720;
-        other[3] = D_002A0724;
-    } else {
-        f398->f2c->f1a4->f4->func_00199B00(other, 0);
-    }
+    f398->Position(other);
     bestd = 10000.0f;
     best = -1;
     for (int i = 0; i < f4d8; i++) {
         if (a == 1 && i == f4dc) continue;
-        memcpy(pos, &f49c[i].f4, 16);
+        vectors[1] = *(V4_00018EB0 *)&f49c[i].f4;
         pos[1] += D_002757FC;
-        if (b == 0 && func_00017AD0(pos, other, out, 0)) continue;
+        if (b == 0 && this->func_00017AD0(pos, other, out, 0)) continue;
         float x = other[0] - pos[0];
         float y = other[1] - pos[1];
         float z = other[2] - pos[2];

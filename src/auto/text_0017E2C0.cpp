@@ -389,12 +389,13 @@ void C_0017E920::func_0017E920(V4C_0017E7C0 *centre, float *extent)
   if (a.z < b.z) { lo.z = a.z - r; hi.z = b.z + r; }
   else { lo.z = b.z - r; hi.z = a.z + r; }
   c = (hi + lo) * 0.5f;
-  V4C_0017E7C0 e = (hi - lo) * 0.5f;
+  V4C_0017E7C0 e;
+  e = (hi - lo) * 0.5f;
   v[0] = V4C_0017E7C0(e.x, 0.0f, 0.0f, 1.0f);
   v[1] = V4C_0017E7C0(0.0f, e.y, 0.0f, 1.0f);
   v[2] = V4C_0017E7C0(0.0f, 0.0f, e.z, 1.0f);
   V4C_0017E7C0 first = v[0];
-  Xform_0017E7C0(centre, mB0, &c.x);
+  AsmTransformPoint(&centre->x, &c.x, mB0);
   new_var = &v[1];
   func_0001C680(&v[0], first, mB0);
   func_0001C680(new_var, v[1], mB0);

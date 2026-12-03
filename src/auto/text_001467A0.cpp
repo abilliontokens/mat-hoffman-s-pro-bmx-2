@@ -34,6 +34,7 @@ struct C_00146E50 {
  int f30;
  void D_00011420(struct S_1472_Config *cfg);
  int func_00146E50(struct S_1472_Config *cfg);
+ void func_00147190();
 };
 struct S_1472_Object {
  char pad[0xec]; void *fEC;
@@ -49,6 +50,12 @@ extern int D_00286338, D_00286280, D_00286328, D_002862B0, D_0028629C;
 extern int D_00286318, D_00276F28, D_00275630, D_00286304;
 extern int D_002F0BB8;
 extern char *D_002A71C0;
+extern char *D_002A71C4;
+struct Viewport_147190 { int x,y,width,height; float minDepth,maxDepth; };
+struct Callback_147190 { virtual void v0(); virtual void v1(); };
+void __stdcall func_001FF940(int,int);
+void __stdcall func_001FF4E0(int,int,int,int,float,int);
+void __stdcall func_00200230(const Viewport_147190 *);
 void func_001ADCC0(char *,int,const void *,const void *);
 int func_00144AE0(char *,int,int,int);
 void *func_001E8A44(int);
@@ -373,6 +380,37 @@ int C_00146E50::func_00146E50(S_1472_Config *cfg)
     f24 = v.v1c;
     f30 = ((((v.v24 << 8) & 0xff00) | (v.v2c & 0xff)) << 8) | (v.v34 & 0xff);
     return true;
+}
+
+void C_00146E50::func_00147190()
+{
+    C_00146E50 *owner = (C_00146E50 *)((char *)this - 12);
+    int color = ((R146_Entry *)*(void **)(D_002A71C0 + 0x14))[-owner->f10].c;
+    int depth;
+    if (owner->f14)
+        depth = ((R146_Entry *)*(void **)(D_002A71C4 + 0x14))[-owner->f14].c;
+    else depth = 0;
+    func_001FF940(color, depth);
+    if (owner->f1C) {
+        double clearDepth = *(float *)&owner->f24;
+        func_001FF4E0(0, 0, owner->f1C, owner->f20, (float)clearDepth, owner->f28);
+    }
+    Viewport_147190 viewport;
+    viewport.maxDepth = 1.0f;
+    viewport.minDepth = 0.0f;
+    if (owner->rest2C & 1) {
+        viewport.x = 1; viewport.y = 1;
+        viewport.width = owner->f4 - 2;
+        viewport.height = owner->f8 - 2;
+    } else {
+        viewport.x = 0; viewport.y = 0;
+        viewport.width = owner->f4;
+        viewport.height = owner->f8;
+    }
+    func_00200230(&viewport);
+    if (owner->bit0) func_001FD400(owner->f30);
+    Callback_147190 *callback = *(Callback_147190 **)owner->pad18;
+    if (callback) callback->v1();
 }
 
 C_00147280 *C_00147280::func_00147280()

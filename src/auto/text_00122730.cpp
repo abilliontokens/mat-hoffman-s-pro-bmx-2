@@ -118,19 +118,13 @@ int func_00122810(float *p, float *half, S_00122810_Box *box, float eps, float u
     b.z -= p[2];
     S_00122810_V3 c = (b + a) * D_002755E8;
     S_00122810_V3 h = c - a;
-    float hx = AsmAbsF(h.x);
-    float cx = AsmAbsF(c.x);
-    if (hx + half[0] + eps < cx) {
+    if (AsmAbsF(h.x) + half[0] + eps < AsmAbsF(c.x)) {
         return 0;
     }
-    float hy = AsmAbsF(h.y);
-    float cy = AsmAbsF(c.y);
-    if (hy + half[1] + eps < cy) {
+    if (AsmAbsF(h.y) + half[1] + eps < AsmAbsF(c.y)) {
         return 0;
     }
-    float hz = AsmAbsF(h.z);
-    float cz = AsmAbsF(c.z);
-    if (hz + half[2] + eps < cz) {
+    if (AsmAbsF(h.z) + half[2] + eps < AsmAbsF(c.z)) {
         return 0;
     }
     const S_00122810_V3 x(half[0], 0.0f, 0.0f);

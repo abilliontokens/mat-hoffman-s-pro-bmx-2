@@ -194,6 +194,7 @@ struct GameObject {
     u8 f21;
     void func_00157680(void);
     void func_001576E0(void);
+    void func_00157710(void);
     void func_00157740(unsigned int flags);
     unsigned int func_00157770(void);
     GameObject *func_001577A0(GameObject *child, unsigned int b);
@@ -332,6 +333,18 @@ void GameObject::func_001576E0(void)
     while (child) {
         if ((child->f21 & 8) == 0) {
             child->v5();
+        }
+        child = child->fC;
+    }
+}
+
+void GameObject::func_00157710(void)
+{
+    f21 |= 3;
+    GameObject *child = f10;
+    while (child) {
+        if ((child->f21 & 8) == 0) {
+            child->v7();
         }
         child = child->fC;
     }

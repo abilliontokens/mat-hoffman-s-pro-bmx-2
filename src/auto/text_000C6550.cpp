@@ -1,6 +1,8 @@
 /* 9 functions from 0x000C6550 to 0x000C6E70, found by Ghidra. */
 #include "common.h"
 #include <string.h>
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern int D_0027E1F4;
 extern char D_00278690[], D_002786A0[], D_00278678[], D_002786B0[];
@@ -10,12 +12,15 @@ void *func_001E8A44(int);
 struct ParkStrings { char pad0[0xA80]; char *names[3][2]; };
 struct ParkData { int pad0; ParkStrings *strings; };
 struct ParkLookup { void *func_0018C160(const char *s); };
-struct ParkManager { char pad0[0x2E8]; ParkData *data; ParkLookup *lookup; };
+struct ParkManager { char pad0[0x2E8]; ParkData *data; ParkLookup *lookup;
+    ParkLookup *getLookup() { return lookup; }
+    void *find(const char *name) { return lookup->func_0018C160(name); }
+};
 extern ParkManager *D_002A8490;
 struct ParkDrawable {
  char pad0[0x28]; float f28; char pad2c[0x10];
  float f3c; volatile float f40, f44; float f48; char pad4c[0xC]; unsigned char f58; char pad59[0xB];
- ParkDrawable *func_001D5760();
+    ParkDrawable *func_001D5760();
  void func_001D5810(const char *, float, float, int);
 };
 extern const float D_00276DD4;
@@ -73,8 +78,17 @@ struct BmxUIPageParkEditor {
     void func_000C6600(void);
 };
 
+struct ParkClamp {
+    char pad0[0x10];
+    float f10;
+    float f14;
+};
+extern float D_00275AEC;
+
 struct PageObj {
     virtual void destroy(int flags);
+    ParkClamp *func_0018C070();
+    ParkClamp *func_001D5AA0();
 };
 
 struct C_000C6CA0_Widget {
@@ -136,6 +150,8 @@ struct BmxUIPageParkLevel {
     void func_000C66E0();
     void func_000C6CA0();
     void func_000C6AD0();
+    void func_000C69D0();
+    void func_001578D0();
     void func_000C6BA0();
     void func_000C6D70();
 };
@@ -257,8 +273,8 @@ BmxUIPageParkLevel *BmxUIPageParkLevel::func_000C6720(int a, int b, int c)
         d->f48 = 1.0f;
         unsigned char flags = d->f58 | 4;
         d->f40 = 0;
-        d->f58 = flags;
         d->f44 = 0;
+        d->f58 = flags;
         d = (ParkDrawable *)f2f0[j];
         if (*(int *)&d->f28 != 0x435d0000) {
             d->f28 = 221.0f;
@@ -266,6 +282,32 @@ BmxUIPageParkLevel *BmxUIPageParkLevel::func_000C6720(int a, int b, int c)
         }
     }
     return this;
+}
+
+void BmxUIPageParkLevel::func_000C69D0()
+{
+    const char *names[3] = { D_00278690, D_002786A0, D_00278678 };
+    for (int i = 0; i < 3; i++) {
+        ParkLookup *lookup = D_002A8490->getLookup();
+        const char *name = names[i];
+        PageObj **entry = (PageObj **)lookup->func_0018C160(name);
+        if (entry && *entry) {
+            ParkClamp *r = (*entry)->func_0018C070();
+            if (D_00275AEC > r->f10) r->f10 = 10.0f;
+            int lower = D_00275AEC < r->f14;
+            if (lower || r->f14 > r->f10) r->f14 = 10.0f;
+        }
+    }
+    PageObj **p = f2f0;
+    for (int n = 6; n != 0; n--, p++) {
+        if (*p) {
+            ParkClamp *r = (*p)->func_001D5AA0();
+            if (D_00275AEC > r->f10) r->f10 = 10.0f;
+            int lower = D_00275AEC < r->f14;
+            if (lower || r->f14 > r->f10) r->f14 = 10.0f;
+        }
+    }
+    func_001578D0();
 }
 
 void BmxUIPageParkLevel::func_000C6AD0()

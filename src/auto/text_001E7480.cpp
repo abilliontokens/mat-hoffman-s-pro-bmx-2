@@ -1034,8 +1034,7 @@ static __declspec(noinline) void func_001E30E0(int n, int *hdr, float *tab)
     int off;
     int off2;
     int j;
-    int k;
-    volatile float step;
+    float step;
     float c;
     float x;
 
@@ -1049,9 +1048,9 @@ static __declspec(noinline) void func_001E30E0(int n, int *hdr, float *tab)
         tab[1] = c;
         if (m >= 4) {
             tab[2] = (float)(D_0027F710 / cos(step + step));
-            tab[3] = (float)(D_0027F710 / cos(D_002756C8 * step));
+            tab[3] = (float)(D_0027F710 / cos(step * 6.0f));
         }
-        for (j = 4, k = (m - 1) >> 2; k > 0; --k, j += 4) {
+        for (j = 4; j < m; j += 4) {
             x = j * step;
             tab[j] = (float)cos(x);
             tab[j + 1] = (float)sin(x);
@@ -1066,18 +1065,20 @@ static __declspec(noinline) void func_001E30E0(int n, int *hdr, float *tab)
             tab[off2 + 1] = c;
             tab[off2] = 1.0f;
             if (m >= 4) {
-                tab[off2 + 2] = D_002755E8 / tab[off + 4];
-                tab[off2 + 3] = D_002755E8 / tab[off + 6];
-                for (k = 4; k < m; k += 4) {
-                    float a = tab[off + 2 * k];
-                    float b = tab[off + 2 * k + 1];
-                    float c = tab[off + 2 * k + 2];
-                    x = tab[off + 2 * k + 3];
-                    tab[off2 + k] = a;
-                    tab[off2 + k + 1] = b;
-                    tab[off2 + k + 2] = c;
-                    tab[off2 + k + 3] = x;
-                }
+                float c4 = tab[off + 4];
+                float c6 = tab[off + 6];
+                tab[off2 + 2] = 0.5f / c4;
+                tab[off2 + 3] = 0.5f / c6;
+            }
+            for (j = 4; j < m; j += 4) {
+                float a = tab[off + 2 * j];
+                float b = tab[off + 2 * j + 1];
+                float d = tab[off + 2 * j + 2];
+                x = tab[off + 2 * j + 3];
+                tab[off2 + j] = a;
+                tab[off2 + j + 1] = b;
+                tab[off2 + j + 2] = d;
+                tab[off2 + j + 3] = x;
             }
             off = off2;
         }
@@ -1100,7 +1101,9 @@ static __declspec(noinline) void func_001E3240(int n, int *ip, float *c)
  }
 }
 
-static __declspec(noinline) void func_001E70B0(float *a, float *b, int n, int step)
+static __declspec(noinline) void func_001E70B0(int n, float *b, int step, float *a);
+static __forceinline void func_001E70B0(float *a, float *b, int n, int step) { func_001E70B0(n, b, step, a); }
+static __declspec(noinline) void func_001E70B0(int n, float *b, int step, float *a)
 {
  int half=n>>1;
  int stride=(step*2)/half;
@@ -1121,7 +1124,9 @@ static __declspec(noinline) void func_001E70B0(float *a, float *b, int n, int st
  }
 }
 
-static __declspec(noinline) void func_001E7170(float *a, float *b, int n, int step)
+static __declspec(noinline) void func_001E7170(int n, float *b, int step, float *a);
+static __forceinline void func_001E7170(float *a, float *b, int n, int step) { func_001E7170(n, b, step, a); }
+static __declspec(noinline) void func_001E7170(int n, float *b, int step, float *a)
 {
     int half = n >> 1;
     int stride = step * 2 / half;
@@ -1183,6 +1188,9 @@ static __declspec(noinline) void func_001E7E60(float *input, float *w, int n, in
 
 void func_001E70B0(float *, int, int);
 void func_001E7170(float *, int, int);
+/* argument order of the original calls: the table pointer is evaluated before nc is pushed */
+static __forceinline void Cftfsub(int n, float *a, int *ip, int nw, float *w) { func_001E7E60(a, w, n, ip, nw); }
+static __forceinline void Cftbsub(int n, float *a, int *ip, int nw, float *w) { func_001E7F90(a, w, n, ip, nw); }
 void __stdcall func_001E80C0(int n, int sign, float *a, int *ip, float *w)
 {
     int nw, nc;
@@ -1199,7 +1207,7 @@ void __stdcall func_001E80C0(int n, int sign, float *a, int *ip, float *w)
     if (sign >= 0) {
         if (n > 4) {
             func_001E7E60(a, w, n, ip + 2, nw);
-            func_001E70B0(w + nw, a, n, nc);
+            func_001E70B0(n, a, nc, w + nw);
         } else if (n == 4) {
             func_001E7E60(a, w, 4, ip + 2, nw);
         }
@@ -1211,7 +1219,7 @@ void __stdcall func_001E80C0(int n, int sign, float *a, int *ip, float *w)
         a[1] = t;
         a[0] = a[0] - t;
         if (n > 4) {
-            func_001E7170(w + nw, a, n, nc);
+            func_001E7170(n, a, nc, w + nw);
             func_001E7F90(a, w, n, ip + 2, nw);
         } else if (n == 4) {
             func_001E7F90(a, w, 4, ip + 2, nw);
@@ -1343,14 +1351,18 @@ void __stdcall func_001E8200(int n, int isgn, float *a, int *ip, float *w)
 
 #pragma optimize("t", off)
 void func_001E83DF();
+#pragma optimize("t", off)
 void func_001E8390(void *p)
 {
-    unsigned int hdr;
+    int hdr;
     if (p == 0) return;
     if (D_002FB364 == 3) {
         func_001EB390(4);
-        __try { hdr = 0; }
-        __finally { func_001E83DF(); }
+        __try {
+            hdr = 0;
+        } __finally {
+            func_001EB302(4);
+        }
         if (hdr != 0) return;
     }
     func_001DF59C(func_001DF5B3(), 0, p);

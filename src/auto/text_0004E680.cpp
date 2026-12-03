@@ -462,12 +462,11 @@ void C_0004EBA0::func_0004EBE0(void)
 
 void C_0004EBA0::func_0004EC40(void)
 {
-    int i = 0;
-    if (f90 > 0) {
-        do {
-            if (fD58[i] != 0) ((C_0004EC40Item *)fD58[i])->func_0004EC40();
-            ++i;
-        } while (i < f90);
+    int i;
+    for (i = 0; i < f90; i++) {
+        if (fD58[i] != 0) {
+            ((C_0004EC40Item *)fD58[i])->func_0004EC40();
+        }
     }
     func_00031450();
 }

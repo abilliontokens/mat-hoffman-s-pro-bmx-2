@@ -1,5 +1,7 @@
 /* 11 functions from 0x001CE140 to 0x001CF110, found by Ghidra. */
 #include "common.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 #include "asm_helpers.h"
 #include <string.h>
 #include <xmmintrin.h>
@@ -107,9 +109,14 @@ extern "C" void (__stdcall *_imp__RtlEnterCriticalSection)(void *cs);
 extern "C" void (__stdcall *_imp__RtlLeaveCriticalSection)(void *cs);
 int __stdcall func_00220A12(int h, int a, int b, int c);
 
+struct C_001CB9A0 { void func_001CBBC0(); };
+int __stdcall func_00220A36(int handle);
+void func_001CBC10(int error, void *file, int line);
+extern char D_0028EECC[];
+
 struct Voice {
     virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
-    virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();
+    virtual void v04(); virtual void v05(); virtual void v06(); virtual int v07();
     virtual void v20(int a);
     virtual void v24(int a); virtual void v0A(); virtual void v0B();
     virtual void v0C(); virtual void v0D(); virtual void v0E(); virtual void v0F();
@@ -147,8 +154,10 @@ struct Voice {
     char pad1a4[8];
     int f1ac;
     char pad1b0[0x58];
-    unsigned char flags;
-    int func_001CE140(int arg);
+          unsigned char flags;
+      int func_001CE140(int arg);
+      int func_001CE330(int arg);
+      int func_001CC460(int arg);
     int func_001CE4C0();
     int func_001CE770(int buf);
     int func_001CCAC0(int buf, int handle, int zero, unsigned int size);
@@ -267,13 +276,12 @@ int Voice::func_001CE140(int arg)
 {
     RtlEnterCriticalSection(D_002F08EC->f138->Lock());
     if (!(flags & 8)) {
-        LockOwner *owner = D_002F08EC->f138;
         if (flags & 4) {
-            if (!owner->l38.func_001CDED0((int)this)) {
+            if (!D_002F08EC->f138->l38.func_001CDED0((int)this)) {
                 RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
                 return 0;
             }
-            flags = (flags & ~0x10) | 0x20;
+            flags = (flags & 0xef) | 0x20;
             RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
             return 1;
         }
@@ -285,21 +293,25 @@ int Voice::func_001CE140(int arg)
         v20(f1a0);
         v24(f1ac);
         if (f154) {
-            flags = (flags & ~0x10) | 0x20;
+            flags = (flags & 0xef) | 0x20;
             return 1;
         }
-        int result;
+        int dsbFlags;
         if (flags & 1) {
-            if (arg & 1) result = func_00220A12(f13c, 0, 0, 3);
-            else result = func_00220A12(f13c, 0, 0, 1);
+            if (arg & 1)
+                dsbFlags = 3;
+            else
+                dsbFlags = 1;
         } else {
-            if (arg & 1) result = func_00220A12(f13c, 0, 0, 2);
-            else result = func_00220A12(f13c, 0, 0, 0);
+            if (arg & 1)
+                dsbFlags = 2;
+            else
+                dsbFlags = 0;
         }
-        if (result) {
+        if (func_00220A12(f13c, 0, 0, dsbFlags)) {
             return 0;
         }
-        flags &= ~0x10;
+        flags &= 0xef;
         f120 = 0;
         return 1;
     }
@@ -312,6 +324,55 @@ int Voice::func_001CE140(int arg)
         return 1;
     }
     RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+    return 1;
+}
+
+int Voice::func_001CE330(int arg)
+{
+    RtlEnterCriticalSection(D_002F08EC->f138->Lock());
+    if (!(flags & 8)) {
+        if (!(flags & 0x40)) {
+            D_002F08EC->f138->l38.func_001CBCF0((int)this);
+            flags = (flags & 0xdf) | 0x10;
+        }
+        RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+        return 1;
+    }
+    RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+    if (v07()) {
+        if (f13c) {
+            int result = func_00220A36(f13c);
+            if (result < 0) {
+                func_001CBC10(result, D_0028EECC, 0x572);
+                return 0;
+            }
+            goto started;
+        }
+        if (f140) {
+            if (arg) v48(1);
+            else ((C_001CB9A0 *)f140)->func_001CBBC0();
+started:
+            RtlEnterCriticalSection(D_002F08EC->f138->Lock());
+            flags &= ~0x20;
+            RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+            f120 = 0;
+            if (arg) {
+                if (func_001CC460(0)) return 1;
+                goto failed;
+            }
+        } else {
+            flags &= ~0x20;
+failed:
+            return 0;
+        }
+    } else if (f140) {
+        if (arg) v48(1);
+        else {
+            ((C_001CB9A0 *)f140)->func_001CBBC0();
+            f140 = 0;
+        }
+        f120 = 0;
+    }
     return 1;
 }
 

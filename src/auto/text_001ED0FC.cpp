@@ -208,26 +208,24 @@ S_001ED_FILE *func_001ED2E9(void)
     void func_001ED402(void);
     extern int D_002FB36C;
     extern S_001ED_FILE **D_002FB368;
+    extern void __stdcall RtlEnterCriticalSection(void *);
     S_001ED_FILE *ret = 0;
     int i;
     func_001EB390(1);
     __try {
-        i = 0;
-        while (i < D_002FB36C) {
+        for (i = 0; i < D_002FB36C; i++) {
             if (D_002FB368[i] != 0) {
                 if ((D_002FB368[i]->flag & 0x83) == 0) {
                     if (i > 2 && i < 20) {
                         if (!func_001EB314(i + 16)) break;
+                        func_001EB138(i, D_002FB368[i]);
                     }
-                    func_001EB138(i, D_002FB368[i]);
-                    if ((D_002FB368[i]->flag & 0x83) != 0) {
-                        func_001EB18A(i, D_002FB368[i]);
-                        ++i;
-                        continue;
+                    if ((D_002FB368[i]->flag & 0x83) == 0) {
+                        ret = D_002FB368[i];
+                        break;
                     }
-                    ret = D_002FB368[i];
-                    break;
                 }
+                func_001EB18A(i, D_002FB368[i]);
             } else {
                 D_002FB368[i] = (S_001ED_FILE *)func_001E8AA5(0x3c);
                 if (D_002FB368[i] != 0) {
@@ -241,7 +239,6 @@ S_001ED_FILE *func_001ED2E9(void)
                 }
                 break;
             }
-            ++i;
         }
         if (ret != 0) {
             ret->cnt = 0;

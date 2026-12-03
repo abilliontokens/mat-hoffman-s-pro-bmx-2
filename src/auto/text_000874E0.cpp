@@ -1,7 +1,18 @@
 /* 4 functions from 0x000874E0 to 0x00087D20, found by Ghidra. */
 #include "common.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern int D_002797A4;
+
+struct Render_875D0 {
+    char pad0[0x1e0];
+    int viewport[6];
+    void func_0012B2B0(int *rect, int *oldRect);
+};
+extern char **D_002EFDB8;
+#pragma intrinsic(memcpy)
+extern "C" void *memcpy(void *, const void *, unsigned int);
 
 void func_001E891B(void *p);
 extern "C" void *__cdecl memset(void *dst, int val, unsigned int size);
@@ -16,10 +27,12 @@ struct C_00157660 {
 
 struct C_000876B0_Child {
     virtual void Destroy(int flag);
+    void func_001D5AD0(void);
 };
 
 struct C_000876B0_Item {
     void func_001D6410(void);
+    void func_001D6600(void);
 };
 
 struct C_000876B0 {
@@ -34,6 +47,9 @@ struct C_000876B0 {
     int f40;
     int f44[0x20];
     int fC4;
+    int func_000875D0();
+    void func_000873C0();
+    int func_00157960();
     C_000876B0 *func_000876B0(int a0);
     void func_00087700(void);
 };
@@ -55,6 +71,8 @@ struct Mode_87760 {
     int f0;
     int f4;
     int f8;
+    char padC[0x2d4-0xc];
+    int f2D4;
 };
 
 struct HudMenu_87760 {
@@ -77,7 +95,9 @@ struct GObjRoot_874E0 {
     Gfx_87760 *f4;
     char pad8[8];
     int f10;
-    char pad14[0x2e0 - 0x14];
+    char pad14[0x270 - 0x14];
+    int f270, f274;
+    char pad278[0x2e0 - 0x278];
     Mode_87760 *f2E0;
     char pad2E4[4];
     Hud_87760 *f2E8;
@@ -197,6 +217,33 @@ void C_000874E0::func_000874E0(void)
  func_001578D0();
 }
 
+int C_000876B0::func_000875D0()
+{
+    int rect[6];
+    int saved[6];
+    GObjRoot_874E0 *game=D_002A8490;
+    int active=game->f2E0->f2D4;
+    if(active) return 0;
+    int count=game->f270;
+    --count;
+    active=game->f274;
+    if(active<count) return 1;
+    char **engine=D_002EFDB8;
+    _ReadWriteBarrier();
+    Render_875D0 *render=(Render_875D0 *)engine[1];
+    if(game->f270>1) {
+        memcpy(rect,render->viewport,sizeof(rect));
+        rect[0]=0;rect[1]=0;rect[2]=640;rect[3]=448;
+        render->func_0012B2B0(rect,saved);
+    }
+    func_000873C0();
+    f24[0]->func_001D6600();
+    f2C->func_001D5AD0();
+    f30->func_001D5AD0();
+    if(D_002A8490->f270>1) render->func_0012B2B0(saved,0);
+    return func_00157960();
+}
+
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 C_000876B0 *C_000876B0::func_000876B0(int a0) {
@@ -243,6 +290,7 @@ C_00087760 *C_00087760::func_00087760(int a, Owner_87760 *b, int c)
     int font = 0;
     int font2 = 0;
     int *p;
+    Spr_87760 *s;
     Txt_87760 *t;
     Menu_87760 *m;
 
@@ -253,7 +301,6 @@ C_00087760 *C_00087760::func_00087760(int a, Owner_87760 *b, int c)
     D_002A60B8 = D_0027866C;
     D_002A60BC = D_00278670;
     D_002A60C0 = D_00278674;
-    { Spr_87760 *s;
     s = (Spr_87760 *)func_001E8A44(0x64);
     f2C = s ? s->func_001D5760() : 0;
     s = (Spr_87760 *)func_001E8A44(0x64);
@@ -280,7 +327,6 @@ C_00087760 *C_00087760::func_00087760(int a, Owner_87760 *b, int c)
 sprites_done:
     f2C->SetF34(0x40c00000);
     f30->SetF34(0x40c00000);
-    }
 
     if (D_002A8490->f2E0->f8 == 0) {
         char *names[2];
@@ -301,7 +347,7 @@ sprites_done:
         t = (Txt_87760 *)func_001E8A44(0x60);
         f24 = t ? t->func_001D5E90() : 0;
         f24->func_001D5FA0(font, D_00278690, 4, 0);
-        { Txt_87760 *text=f24; unsigned color=text->f48; if(color!=0xffcccccc) { unsigned char flags=text->f4e|8; color&=0xffcccccc; color|=0xcccccc; text->f4e=flags; text->f48=color; } }
+        f24->SetColor(0xffcccccc);
         f24->func_0005E840(D_002A8490->f2E8->f4->fA10);
         t = (Txt_87760 *)func_001E8A44(0x60);
         f28 = t ? t->func_001D5E90() : 0;
@@ -311,7 +357,7 @@ sprites_done:
         t = (Txt_87760 *)func_001E8A44(0x60);
         f24 = t ? t->func_001D5E90() : 0;
         f24->func_001D5FA0(font, D_002786A0, 4, 0);
-        { Txt_87760 *text=f24; unsigned color=text->f48; if(color!=0xffcccccc) { unsigned char flags=text->f4e|8; color&=0xffcccccc; color|=0xcccccc; text->f4e=flags; text->f48=color; } }
+        f24->SetColor(0xffcccccc);
         f24->func_0005E840(D_002A8490->f2E8->f4->fA10);
         t = (Txt_87760 *)func_001E8A44(0x60);
         f28 = t ? t->func_001D5E90() : 0;

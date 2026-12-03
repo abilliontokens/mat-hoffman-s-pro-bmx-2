@@ -1,5 +1,7 @@
 /* 2 functions from 0x00112A80 to 0x001138E0, found by Ghidra. */
 #include "common.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 #include "asm_helpers.h"
 #include <math.h>
 #include <string.h>
@@ -59,7 +61,9 @@ struct Obj {
     int fa2c;
     char pada30[0x8];
     int fa38;
-    char pada3c[0x624];
+    char pada3c[0x554];
+    int fF90[8], fFB0[8], fFD0[8], fFF0[8], f1010[8], f1030[8];
+    char pad1050[0x10];
     int f1060;
     char pad1064[0x4];
     int f1068;
@@ -89,11 +93,12 @@ struct Obj {
     void func_0010DD90(float a, float b, char *c, int d, int e, int f);
 };
 
+extern float D_002755E8, D_00275460;
 __declspec(noinline) float Obj::func_00108CE0(int a)
 {
-    if (a > 2) return 0.0f;
-    if (a > 1) return 0.5f;
-    return 1.0f;
+    if (a > 2) return D_00275544;
+    if (a > 1) return D_002755E8;
+    return D_00275460;
 }
 
 extern char *D_gSelfSink;
@@ -268,8 +273,10 @@ no_calls:
         func_00104A00(&q, (V3_00104A00 *)((char *)this+0x1fac));
         if (AT(int, this, 0x680) != 0) {
             float *r = func_0001E9E0(state.normalized, (float *)func_0001C610(&state.direction,(float *)&v.x, (float *)((char *)this + 0x748)));
+            sign = 1.0f;
             state.scaled = *(Vec4_00108370 *)r;
-            sign = state.scaled.y > D_00275544 ? 1.0f : -1.0f;
+            if (!(state.scaled.y > D_00275544))
+                sign = -1.0f;
             float g = AsmAbsF(v.y) * sign * dt + D_002B9200;
             D_002B9200 = g;
             if (g > D_00275544) {
@@ -375,7 +382,7 @@ final_check:
         }
     }
 }
-#pragma optimize("", on)
+#pragma optimize("a", off)
 void Obj::func_00113290(float dt)
 {
     this->f11e0 = this->f11dc;
@@ -456,7 +463,6 @@ void Obj::func_00113290(float dt)
                         i = AT(int, p, 0x718);
                         AT(int, p, 0x1010 + i * 4)++;
                         n = AT(int, p, 0x1030 + i * 4);
-                        p = this;
                         i = AT(int, p, 0x718);
                         tbl = AT(char *, AT(char *, p, 0x24), 0x52c);
                         p->func_0010DD90(p->func_00108CB0(n, (float)AT(int, tbl, 0x7908 + i * 4)),
@@ -467,7 +473,6 @@ void Obj::func_00113290(float dt)
                         i = AT(int, p, 0x718);
                         AT(int, p, 0xfd0 + i * 4)++;
                         n = AT(int, p, 0xff0 + i * 4);
-                        p = this;
                         i = AT(int, p, 0x718);
                         tbl = AT(char *, AT(char *, p, 0x24), 0x52c);
                         p->func_0010DD90(p->func_00108CB0(n, (float)AT(int, tbl, 0x77a8 + i * 4)),
@@ -479,7 +484,6 @@ void Obj::func_00113290(float dt)
                     i = AT(int, p, 0x718);
                     AT(int, p, 0xf90 + i * 4)++;
                     n = AT(int, p, 0xfb0 + i * 4);
-                    p = this;
                     i = AT(int, p, 0x718);
                     tbl = AT(char *, AT(char *, p, 0x24), 0x52c);
                     p->func_0010DD90(p->func_00108CB0(n, (float)AT(int, tbl, 0x69e8 + i * 4)),
@@ -510,11 +514,12 @@ void Obj::func_00113290(float dt)
                 char *g = AT(char *, D_002A8490, 0x2a4);
                 if (AT(int, g, 0x1f8) != 0)
                     AT(Obj_5C5B0 *, g, 0x68)->func_0005C5B0(AT(int, AT(char *, D_002A8490, 0x2e0), 0x2d8), idx);
-            }
-        }
         this->func_0010DD90((float)AT(int, AT(char **, AT(char *, AT(char *, this, 0x24), 0x534), 0x28)[idx], 0x3f8),
             0, 0, -1, -1, 0);
-        q = this;
+            }
+            q = this;
+        }
+
         AT(int, q, 0x107c) = 1;
         return;
     }
@@ -524,4 +529,4 @@ void Obj::func_00113290(float dt)
         AT(int, this, 0x1078) = 1;
     }
 }
-
+#pragma optimize("", on)

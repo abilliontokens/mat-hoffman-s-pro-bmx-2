@@ -121,6 +121,26 @@ static __forceinline float Dot_1184E0(const V4_118380 &a, const V4_118380 &b)
     return xy+zp;
 }
 
+static __forceinline float DotFirst_1184E0(const V4_118380 &a, const V4_118380 &b)
+{
+ double z=a.z; float zp=z*b.z;
+ double yp=a.y; yp*=b.y;
+ float xy;
+ { double x=a.x; xy=x*b.x+yp; }
+ return xy+zp;
+}
+
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+static __forceinline float DotAngle_1184E0(const V4_118380 &a, const V4_118380 &b)
+{
+ float zp=a.z*b.z;
+ float xy;
+ { double yp=a.y; yp*=b.y; xy=yp+b.x*a.x; }
+ _ReadWriteBarrier();
+ return xy+zp;
+}
+
 int C_00118380::func_00118380(int a, int b)
 {
     if (f1218 == 0) {
@@ -165,13 +185,13 @@ void C_00118380::func_001184E0(float dt)
             *(float *)(m+0x894)=func_00011170(func_00011110((float*)&tmp,(float*)(m+0x748),(float*)(m+0x884)));
             float *p=(float*)(*(char**)(m+0x1e8)+0x1a0);
             float *v=(float*)(m+0x10c);
-            func_00011110((float*)&b,v,func_0001C5E0((float*)&tmp,Dot_1184E0(*(V4_118380*)p,*(V4_118380*)v),p));
+            func_00011110((float*)&b,v,func_0001C5E0((float*)&tmp,DotFirst_1184E0(*(V4_118380*)p,*(V4_118380*)v),p));
             func_00104A90((float*)&b,(float*)&b);
             p=(float*)(*(char**)(m+0x1e8)+0x1a0);
             v=(float*)(m+0x884);
             func_00011110((float*)&a,v,func_0001C5E0((float*)&tmp,Dot_1184E0(*(V4_118380*)p,*(V4_118380*)v),p));
             func_00104A90((float*)&a,(float*)&a);
-            float ang=func_0014F7E0(Dot_1184E0(a,b));
+            float ang=func_0014F7E0(DotAngle_1184E0(a,b));
             if(ang>D_002756D4) ang=D_002756D0-ang;
             if(*(float*)(m+0x744)>*(float*)(m+0x8a4) && ang>*(float*)(m+0x8a0)) self->func_0010E2A0();
         }

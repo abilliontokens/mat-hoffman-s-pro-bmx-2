@@ -30,6 +30,8 @@ struct Vec4_3B0A0 {
     float x, y, z, w;
     Vec4_3B0A0() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
     Vec4_3B0A0(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    float LengthSq() const { return z*z + y*y + x*x; }
+    Vec4_3B0A0 operator-(const Vec4_3B0A0 &v) const { return Vec4_3B0A0(x-v.x, y-v.y, z-v.z, 1.0f); }
 };
 struct S_3B0A0_Gfx {
     int f0;
@@ -54,6 +56,7 @@ struct S_3B0A0_Obj {
     void func_001983A0();
     void func_0019A8C0(void *a, void *b);
     void func_00034A40(void *a1, void *a2, void *a3, void *a4, float a5, int a6, int a7, int a8, int a9);
+    __forceinline void Setup_34A40(void *a1, void *a2, void *a3, char *a4, float a5, int a6, int a7, int a8, int a9);
 };
 struct S_3B0A0_Cam { void func_00198390(); };
 struct S_3B0A0_VBase {
@@ -118,29 +121,34 @@ static __forceinline void Spawn_3B0A0(S_3B0A0_Obj *o, void *a1, void *a2, char *
     } else {
         o->f2c = 0;
     }
-    m = a7;
-    if (m > a8) {
-        if (m > a9) m = a7; else m = a9;
+    if (a7 > a8) {
+        if (a7 > a9) m = a7; else m = a9;
+    } else if (a8 > a9) m = a8;
+    else if (a9 > a7) m = a9;
+    else m = a7;
+    if (ey > ez) {
+        if (ey > ex) {
+            if (m > ey) goto use_m;
+            t = (float)ey;
+        } else {
+            if (m > ex) t = (float)m; else t = (float)ex;
+        }
     } else {
-        if (a8 > a9) m = a8; else m = a9;
-    }
-    {
-        int best;
-        if (ey > ez)
-            best = (ey > ex) ? ey : ex;
-        else
-            best = (ez > ex) ? ez : ex;
-        t = (float)((m > best) ? m : best);
+        if (ez > ex) {
+            if (m > ez) goto use_m;
+            t = (float)ez;
+        } else {
+            if (m > ex) { use_m: t = (float)m; } else t = (float)ex;
+        }
     }
     t = t * D_0027653C;
     t = t * D_002766C8;
     v34.y = a5;
     v54.x = v34.x;
     v54.y = D_00276220 * t + a5;
-    v54.z = v34.z - D_00276D50 * t;
-    v24 = Vec4_3B0A0(0.0f, a5 - v54.y, v34.z - v54.z, 1.0f);
-    float d = AsmSqrtF(v24.x * v24.x + v24.y * v24.y + v24.z * v24.z);
-    o->f38 = d;
+    v54.z = v34.z - t * D_00276D50;
+    v24 = v34 - v54;
+    o->f38 = AsmSqrtF(v24.LengthSq());
     func_00034820(&v24.x, &v24.x);
     AsmVec3Cross(&v64.x, &v24.x, D_002A14E4);
     o->f34->f5c->func_00194E60(v54);
@@ -149,23 +157,97 @@ static __forceinline void Spawn_3B0A0(S_3B0A0_Obj *o, void *a1, void *a2, char *
     o->f34->f5c->func_00194EB0(v24);
     o->f34->f5c->func_00194F60(v64);
 }
+/* Sub::func_00034A40 (out of line at 0x34A40), inlined where the caller has no a3 */
+__forceinline void S_3B0A0_Obj::Setup_34A40(void *a1, void *a2, void *a3, char *a4, float a5, int a6, int a7, int a8, int a9)
+{
+    Vec4_3B0A0 v54, v24, v64, v34, v74;
+    int ex, ey, ez, m;
+    float t;
+
+    if (a1 == 0 && a3 == 0)
+        return;
+    D_002EFDB8->v7(1);
+    D_002EFDB8->v8();
+    ex = ((S_3B0A0_Elem *)*(char **)(a4 + 0x5a4))[a6].f38;
+    ey = ((S_3B0A0_Elem *)*(char **)(a4 + 0x5a4))[a6].f3c;
+    ez = ((S_3B0A0_Elem *)*(char **)(a4 + 0x5a4))[a6].f40;
+    if (f24 != 0) {
+        ((S_3B0A0_Obj *)f24)->func_00198390();
+        if (f2c != 0)
+            ((S_3B0A0_Obj *)f2c)->func_00198390();
+        f24 = 0;
+    } else if (f28 != 0) {
+        ((S_3B0A0_VObj *)f28->f1a4)->f4->func_00198390();
+        ((S_3B0A0_VObj *)f28->f1a4)->vb4();
+        f28 = 0;
+    }
+    if (a1 != 0) {
+        f24 = a1;
+        ((S_3B0A0_Obj *)f24)->func_001983A0();
+        ((S_3B0A0_Obj *)f24)->func_0019A8C0(&v34, &v74);
+        if (func_001E8AF0((char *)f24 + 0x28, D_00276D54))
+            v34.z -= D_00275AEC;
+    } else {
+        f28 = (S_3B0A0_28 *)a3;
+    }
+    if (a2 != 0) {
+        f2c = a2;
+        ((S_3B0A0_Obj *)f2c)->func_001983A0();
+    } else {
+        f2c = 0;
+    }
+    if (a7 > a8) {
+        if (a7 > a9) m = a7; else m = a9;
+    } else if (a8 > a9) m = a8;
+    else if (a9 > a7) m = a9;
+    else m = a7;
+    if (ey > ez) {
+        if (ey > ex) {
+            if (m > ey) goto use_m;
+            t = (float)ey;
+        } else {
+            if (m > ex) t = (float)m; else t = (float)ex;
+        }
+    } else {
+        if (ez > ex) {
+            if (m > ez) goto use_m;
+            t = (float)ez;
+        } else {
+            if (m > ex) { use_m: t = (float)m; } else t = (float)ex;
+        }
+    }
+    t = t * D_0027653C;
+    t = t * D_002766C8;
+    v34.y = a5;
+    v54.x = v34.x;
+    v54.y = D_00276220 * t + a5;
+    v54.z = v34.z - t * D_00276D50;
+    v24 = v34 - v54;
+    f38 = AsmSqrtF(v24.LengthSq());
+    func_00034820(&v24.x, &v24.x);
+    AsmVec3Cross(&v64.x, &v24.x, D_002A14E4);
+    f34->f5c->func_00194E60(v54);
+    f34->f5c->f4 = 0;
+    f34->f5c->func_00194F90(60.0f);
+    f34->f5c->func_00194EB0(v24);
+    f34->f5c->func_00194F60(v64);
+}
+
 void C_0003BB60::func_0003B0A0()
 {
     if (func_001E8AF0(*(char **)(*(char **)((char *)this + 0x64) + 0x5a4) + *(int *)((char *)this + 0x47c) * 72, D_00276F08)) {
         char *mgr = *(char **)((char *)this + 0x64);
-        int idx = *(int *)((char *)this + 0x47c);
-        int sel = ((S_3B0A0_Elem *)*(char **)(mgr + 0x5a4))[idx].f44 + *(int *)((char *)this + 0x480);
-        S_3B0A0_Obj *o = (S_3B0A0_Obj *)*(void **)((char *)this + 0x540);
+        int sel = ((S_3B0A0_Elem *)*(char **)(mgr + 0x5a4))[*(int *)((char *)this + 0x47c)].f44 + *(int *)((char *)this + 0x480);
 
-        Spawn_3B0A0(o,
+        ((S_3B0A0_Obj *)*(void **)((char *)this + 0x540))->Setup_34A40(
             Get_3B0A0((int *)((char *)this + 0x5c8), sel),
-            Get_3B0A0((int *)((char *)this + 0x5c8), sel + 1),
-            mgr, *(float *)((char *)this + 0x440), idx,
+            Get_3B0A0((int *)((char *)this + 0x5c8), sel + 1), 0,
+            *(char **)((char *)this + 0x64), *(float *)((char *)this + 0x440), *(int *)((char *)this + 0x47c),
             *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x360),
             *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x358),
             *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x35c));
     } else if (func_001E8AF0(*(char **)(*(char **)((char *)this + 0x64) + 0x5a4) + *(int *)((char *)this + 0x47c) * 72, D_00276F00)) {
-        void *a3 = *(int *)((char *)this + 0x480) ? *(void **)((char *)this + 0x594) : *(void **)((char *)this + 0x590);
+        void *a3 = *(int *)((char *)this + 0x480) == 0 ? *(void **)((char *)this + 0x590) : *(void **)((char *)this + 0x594);
         char *mgr = *(char **)((char *)this + 0x64);
         int idx = *(int *)((char *)this + 0x47c);
         int sel = ((S_3B0A0_Elem *)*(char **)(mgr + 0x5a4))[idx].f44 + *(int *)((char *)this + 0x480);
@@ -176,14 +258,12 @@ void C_0003BB60::func_0003B0A0()
             *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x35c));
     } else {
         char *mgr = *(char **)((char *)this + 0x64);
-        int idx = *(int *)((char *)this + 0x47c);
-        int sel = ((S_3B0A0_Elem *)*(char **)(mgr + 0x5a4))[idx].f44 + *(int *)((char *)this + 0x480);
-        S_3B0A0_Obj *o = (S_3B0A0_Obj *)*(void **)((char *)this + 0x540);
+        int sel = ((S_3B0A0_Elem *)*(char **)(mgr + 0x5a4))[*(int *)((char *)this + 0x47c)].f44 + *(int *)((char *)this + 0x480);
 
-        Spawn_3B0A0(o,
+        ((S_3B0A0_Obj *)*(void **)((char *)this + 0x540))->Setup_34A40(
             Get_3B0A0((int *)((char *)this + 0x5c8), sel),
-            *(void **)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x310),
-            mgr, *(float *)((char *)this + 0x440), idx,
+            *(void **)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x310), 0,
+            *(char **)((char *)this + 0x64), *(float *)((char *)this + 0x440), *(int *)((char *)this + 0x47c),
             *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x360),
             *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x358),
             *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x35c));

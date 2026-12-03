@@ -2,6 +2,8 @@
 #include "common.h"
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern float D_002755E8;
 static __forceinline void Xform1800(float *out,const float *in,const float *m){__m128 v = _mm_loadu_ps(in);
 _mm_storeh_pi((__m64 *)(out + 2), v);
@@ -21,9 +23,12 @@ _mm_storeu_ps(out,_mm_add_ps(r0,v));out[3]=1.0f;}
 
 struct V3_1800 { float x,y,z; };
 struct Scalar1800 { float value; };
+static __forceinline Scalar1800 StoreScalar1800(Scalar1800 next, float *out, double sum) { *out=(float)sum; return next; }
+static __forceinline float StoreAbsBits1800(int next, float *out, double sum) { *out=(float)sum; return AsmAbsF(*(float *)&next); }
 struct V_1800 { float x,y,z,w; __forceinline V_1800(){x=y=z=0;w=1;} V_1800(float a,float b,float c){x=a;y=b;z=c;w=1;} __forceinline V_1800 &operator=(const V3_1800 &a){x=a.x;y=a.y;z=a.z;w=1;return *this;} };
 struct RayCollisionObject { char pad[0xB0]; float matrix[16]; char padF0[12]; float *pFC; float *p100; void func_001800A0(float *out,float *extent); void func_001800A0(float *out,V3_1800 *extent); };
 extern "C" void func_0001C680(V_1800 *,V_1800,float *);
+V_1800 func_0001C680(V_1800,float *);
 static __forceinline float Abs1800(float f){int i=*(int *)&f & 0x7fffffff;return *(float *)&i;}
 static __forceinline float StoreAbs1800(Scalar1800 next,float *out,double value){*out=(float)value;return AsmAbsF(next.value);}
 static __forceinline V_1800 Add1800(float *a,float *b){double x=a[0]; double y=a[1]; double z=a[2];return V_1800(x+b[0],y+b[1],z+b[2]);}
@@ -75,7 +80,8 @@ struct Rec180600 {
     int f0;
     float f4;
     short s8, sA;
-    float fC, f10, f14, f18, f1C, f20;
+    float fC, f10, f14;
+    union { struct { float f18, f1C, f20; }; V3_1800 half; };
 __forceinline void SetPosition(const V_1800 &v) { fC=v.x; f10=v.y; f14=v.z; }
 };
 void func_00011060(void);
@@ -93,7 +99,19 @@ static __forceinline Pair180600 *AllocatePairs1800(int count) {
     }
     return 0;
 }
-extern "C" void func_00104A00(float *dst, float *src);
+/* same-TU body of the game's abs-of-vector (its own copy is in text_00103B60.cpp): the caller's d.w = 1 store is
+   only hoisted out of the loop, as in the original, when MSVC can see this body */
+#pragma optimize("a", on)
+__declspec(noinline) V_1800 func_00104A00(const V_1800 &v)
+{
+    V_1800 r;
+    r.w = 1.0f;
+    r.x = AsmAbsF(v.x);
+    r.y = AsmAbsF(v.y);
+    r.z = AsmAbsF(v.z);
+    return r;
+}
+#pragma optimize("", on)
 void func_00011060(void);
 extern "C" float __cdecl sqrtf(float);
 #pragma intrinsic(sqrtf)
@@ -123,11 +141,14 @@ void RayCollisionObject::func_001800A0(float *out, float *extent)
  func_0001C680(&axes[0],first,matrix);
  func_0001C680(&axes[1],axes[1],matrix);
  func_0001C680(&axes[2],axes[2],matrix);
- double x=AsmAbsF(axes[0].x)+AsmAbsF(axes[1].x)+AsmAbsF(axes[2].x);
- int y0=*(int*)&axes[0].y;
+ float y;
+ {
+ float x=AsmAbsF(axes[0].x)+AsmAbsF(axes[1].x)+AsmAbsF(axes[2].x);
+ volatile int y0=*(int*)&axes[0].y;
  extent[0]=(float)x;
- double y=AsmAbsF(*(float*)&y0)+AsmAbsF(axes[1].y)+AsmAbsF(axes[2].y);
- int z0=*(int*)&axes[0].z;
+ y=AsmAbsF(*(float*)&y0)+AsmAbsF(axes[1].y)+AsmAbsF(axes[2].y);
+ }
+ volatile int z0=*(int*)&axes[0].z;
  extent[1]=(float)y;
  extent[2]=AsmAbsF(*(float*)&z0)+AsmAbsF(axes[1].z)+AsmAbsF(axes[2].z);
 }
@@ -196,7 +217,6 @@ void C_00180600::func_00180600(int a0, int handle)
     int n2;
     int n1;
     F4_1800 Q, S;
-    C_001804F0 packed[3];
     if (handle == -1)
         return;
     func_000EBE90v();
@@ -230,8 +250,7 @@ void C_00180600::func_00180600(int a0, int handle)
     }
     {
         int i;
-        float z, y, x;
-        float n[4];
+        float z, x, y;
         for (i = 0; i < n2; i++) {
             Rec180600 *rec = (Rec180600 *)((char *)fFC + i * 0x24);
             D_002BEAAC->func_0013C8A0(handle, rec, 4, 1);
@@ -239,30 +258,29 @@ void C_00180600::func_00180600(int a0, int handle)
             D_002BEAAC->func_0013C8A0(handle, &y, 4, 1);
             D_002BEAAC->func_0013C8A0(handle, &z, 4, 1);
             V_1800 A(x, y, z);
-            {
-            F4_1800 P = UnpackF1800(packed[2].func_001804F0(&A.x));
+            F4_1800 P = UnpackF1800(C_001804F0().func_001804F0(&A.x));
             rec->fC = P.x;
             rec->f10 = P.y;
             *(int *)&rec->f14 = *(int *)&P.z;
+            const V3_1800 &c = *(const V3_1800 *)&rec->fC;
             V_1800 rounded;
-            rounded.x=*(volatile float*)&rec->fC;
-            rounded.y=*(volatile float*)&rec->f10;
-            *(int*)&rounded.z=*(int*)&P.z;
-            V_1800 d = Sub1800(&rounded.x, &A.x);
-            func_00104A00(n, &d.x);
-            }
+            rounded.x = c.x;
+            rounded.y = c.y;
+            rounded.z = c.z;
+            V_1800 n = func_00104A00(Sub1800(&rounded.x, &A.x));
             D_002BEAAC->func_0013C8A0(handle, &x, 4, 1);
             D_002BEAAC->func_0013C8A0(handle, &y, 4, 1);
             D_002BEAAC->func_0013C8A0(handle, &z, 4, 1);
-            V_1800 B = AddInput1800(n, V_1800(x,y,z));
-            Q = UnpackF1800(packed[0].func_001804F0(&B.x));
+            V_1800 B = AddInput1800(&n.x, V_1800(x,y,z));
+            Q = UnpackF1800(C_001804F0().func_001804F0(&B.x));
             rec->f18 = Q.x;
             rec->f1C = Q.y;
             rec->f20 = Q.z;
             F4_1800 C;
-            *(int *)&C.x = *(int *)&rec->f18;
-            *(int *)&C.y = *(int *)&rec->f1C;
-            *(int *)&C.z = *(int *)&rec->f20;
+            const V3_1800 &h = rec->half;
+            *(int *)&C.x = *(int *)&h.x;
+            *(int *)&C.y = *(int *)&h.y;
+            *(int *)&C.z = *(int *)&h.z;
             C.w=1.0f;
             if (C.x < x)
                 C.x += D_00275460;
@@ -270,7 +288,7 @@ void C_00180600::func_00180600(int a0, int handle)
                 C.y += D_00275460;
             if (C.z < z)
                 C.z += D_00275460;
-            S = UnpackF1800(packed[1].func_001804F0(&C.x));
+            S = UnpackF1800(C_001804F0().func_001804F0(&C.x));
             rec->f18 = S.x;
             rec->f1C = S.y;
             rec->f20 = S.z;

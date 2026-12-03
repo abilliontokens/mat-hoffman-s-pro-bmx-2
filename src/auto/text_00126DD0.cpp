@@ -19,8 +19,10 @@ static __forceinline float Length_00126DD0(float x, float y, float z) { return A
 struct S_00126DD0_Mat { float m[4][4]; };
 struct S_00126DD0_Tri { int idx[3]; float f[10]; };
 struct S_00126DD0_V4 { float x, y, z, w; };
+struct VolumeRadius_00127980 { float volume, radius; int axis; };
 extern float D_00275544;
 extern float D_0027954C;
+static __forceinline float SplitPosition_00127980(float extent, const volatile int &step, float minimum) { int n = step; double e = extent; float scaled = e * D_0027954C; return scaled * (n + 1) + minimum; }
 extern float D_00276DD4;
 
 void *func_001E8AA5(int size);
@@ -156,9 +158,10 @@ void func_001271E0(S_00126DD0_Tri *tris, int count, float *matrix, float *split,
         if (mx.y - mn.y > best) { best = mx.y - mn.y; axis = 1; }
         if (mx.z - mn.z > best) { best = mx.z - mn.z; axis = 2; }
     }
+    int bytes = count * sizeof(S_00126DD0_Tri);
     int bestJ = 3;
-    S_00126DD0_Tri *a = (S_00126DD0_Tri *)func_001E8AA5(count * sizeof(S_00126DD0_Tri));
-    S_00126DD0_Tri *b = (S_00126DD0_Tri *)func_001E8AA5(count * sizeof(S_00126DD0_Tri));
+    S_00126DD0_Tri *a = (S_00126DD0_Tri *)func_001E8AA5(bytes);
+    S_00126DD0_Tri *b = (S_00126DD0_Tri *)func_001E8AA5(bytes);
     switch (axis) {
     case 0: *split = (bestJ + 1) * ((mx.x - mn.x) * 0.05f) + mn.x; break;
     case 1: *split = (bestJ + 1) * ((mx.y - mn.y) * 0.05f) + mn.y; break;
@@ -259,9 +262,8 @@ void func_00127980(float *a0, float *a1, int n, float *out, int *axisOut)
     case 2: { double extent = e2; float scaled = extent * D_0027954C; *out = scaled * D_00275AEC + mn[2]; break; }
     }
     if (func_001268E0(a0, a1, b0, b1, b2, b3, n, &cnt0, &cnt1, *out, axis)) {
-        float first = func_00127190(b0, cnt0 * 2);
-        double second = func_00127190(b1, cnt1 * 2);
-        best = second + first;
+        best = func_00127190(b0, cnt0 * 2);
+        best = func_00127190(b1, cnt1 * 2) + best;
     } else {
         best = func_00127190(a0, n * 2) * D_00275994;
     }
@@ -293,9 +295,9 @@ void func_00127980(float *a0, float *a1, int n, float *out, int *axisOut)
     }
     *axisOut = axis;
     switch (axis) {
-    case 0: { double extent = e0; float scaled = extent * D_0027954C; *out = scaled * (bestI + 1) + mn[0]; break; }
-    case 1: { double extent = e1; float scaled = extent * D_0027954C; *out = scaled * (bestI + 1) + mn[1]; break; }
-    case 2: { double extent = e2; float scaled = extent * D_0027954C; *out = scaled * (bestI + 1) + mn[2]; break; }
+    case 0: { *out = SplitPosition_00127980(e0, bestI, mn[0]); break; }
+    case 1: { *out = SplitPosition_00127980(e1, bestI, mn[1]); break; }
+    case 2: { *out = SplitPosition_00127980(e2, bestI, mn[2]); break; }
     }
     func_001E8390(b0);
     func_001E8390(b1);

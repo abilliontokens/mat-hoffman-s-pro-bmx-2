@@ -44,7 +44,7 @@ struct S_001A2C00_Snd {
 struct S_3B10_Snd {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual int v5(int a); virtual int v6(int a); virtual int v7();
-    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v8(int a); virtual void v9(int a); virtual void v10(); virtual void v11();
     virtual void v12(int a);
     virtual void v13();
     virtual void v14(int a);
@@ -236,6 +236,7 @@ struct MaterialSoundEmitter {
     int func_001A3610(int idx, S_001A2C00_Vec pos, int a5, int a6, int flag);
     int func_001A3B10(void);
     int func_001A3790(int idx);
+    int func_001A3830(S_001A2C00_Vec pos, int a5, int a6);
     void func_001A3210(void);
     int func_001A33A0(int idx, S_001A33A0_Vec3 pos, int a4, int vol);
 };
@@ -516,9 +517,7 @@ MaterialSoundEmitter::MaterialSoundEmitter(int arg0, int arg1, int arg2, int arg
 int MaterialSoundEmitter::func_001A33A0(int idx, S_001A33A0_Vec3 pos, int a4, int vol)
 {
     if (idx >= 1 && idx <= list1c0.count) {
-        int v = AsmMaxI(0, vol);
-        v = v;
-        vol = AsmMinI(v, 100);
+        vol = AsmMinI(AsmMaxI(0, vol), 100);
         S_001A33A0_Elem *e = list1c0.at(idx - 1);
         if (e->snd->v7() == 0) {
             e->snd->v12(vol * 100 / 100);
@@ -616,6 +615,19 @@ int MaterialSoundEmitter::func_001A3790(int idx)
         }
         return b.at(idx - 1)->snd->v7();
     }
+}
+
+int MaterialSoundEmitter::func_001A3830(S_001A2C00_Vec pos, int a5, int a6)
+{
+    if (f1fc < 0) return 0;
+    S_3B10_Elem *e = f200 ? a.at(f1fc - 1) : b.at(f1fc - 1);
+    int pitch;
+    ((V_001A34D0*)this)->v45(f1fc, a5, &pitch, &a5);
+    e->snd->v8(pitch);
+    e->snd->v12(a5 * a6 / 100);
+    e->snd->v9(a5 * a6 / 100);
+    f1a4->func_0001CE80((S_001A33A0_Snd*)e->snd, (S_001A33A0_Vec3*)&pos, D_002A9ECC, e->f24, e->f28);
+    return 1;
 }
 
 int MaterialSoundEmitter::func_001A3B10(void)

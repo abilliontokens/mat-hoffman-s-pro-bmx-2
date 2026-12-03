@@ -385,42 +385,61 @@ C_001C4F40::C_001C4F40(void)
 int S_001C4560_This::func_001C4560()
 {
     if (f34 != D_002A8490->f10 && f34 != -1) {
-        return ((S_1C4560_Call*)this)->func_00157920();
+        return ((S_1C4560_Call *)this)->func_00157920();
     }
     int alpha;
-    if (f34 != -1 || D_002A8490->f274 >= D_002A8490->f270 - 1) {
-        AsmFloatToIntRound(255.0f - f30*f30*f30*255.0f, &alpha);
-        if (alpha) goto render;
+    if (f34 == -1 && D_002A8490->f274 < D_002A8490->f270 - 1) {
+        ((S_CrossFadeFx *)this)->v4();
+        return 1;
     }
-    ((S_CrossFadeFx*)this)->v4();
-    return 1;
-render:
-    FadeRenderer_001C4560 *renderer = (FadeRenderer_001C4560*)D_002EFDB8->f4;
+    AsmFloatToIntRound(255.0f - f30 * f30 * f30 * 255.0f, &alpha);
+    if (alpha == 0) {
+        ((S_CrossFadeFx *)this)->v4();
+        return 1;
+    }
+    FadeRenderer_001C4560 *renderer = (FadeRenderer_001C4560 *)D_002EFDB8->f4;
     FadeViewport_001C4560 full, saved;
     if (f34 == -1 && D_002A8490->f270 > 1) {
-        full = renderer->viewport; full.x=0;full.y=0;full.w=640;full.h=448;
-        renderer->func_0012B2B0(&full,&saved);
+        full = renderer->viewport;
+        full.x = 0;
+        full.y = 0;
+        full.w = 640;
+        full.h = 448;
+        renderer->func_0012B2B0(&full, &saved);
     }
-    FadeQuad_001C4560 *q = (FadeQuad_001C4560*)f24;
-    if (q->x != 0.0f || q->y != 0.0f) { q->x=0.0f;q->y=0.0f;q->flags |= 1; }
+    FadeQuad_001C4560 *q = (FadeQuad_001C4560 *)f24;
+    if (q->x != 0.0f || q->y != 0.0f) {
+        q->x = 0.0f;
+        q->y = 0.0f;
+        q->flags |= 1;
+    }
     float w = (float)renderer->viewport.w / D_002AB4EC;
-    q=(FadeQuad_001C4560*)f24;
-    if (w != q->w) {q->w=w;q->flags|=1;}
-    float h = (float)renderer->viewport.h / D_002AB4F0;
-    q=(FadeQuad_001C4560*)f24;
-    if (h != q->h) {q->h=h;q->flags|=1;}
-    q=(FadeQuad_001C4560*)f24;
-    q->color = (q->color&0xffffff) | ((short)alpha<<24);q->flags|=2;
-    if (f34 != -1) {
-        q=(FadeQuad_001C4560*)f24;
-        q->SetUV((float)renderer->viewport.x,
-                 (float)(renderer->viewport.x+renderer->viewport.w),
-                 (float)renderer->viewport.y,
-                 (float)(renderer->viewport.y+renderer->viewport.h));
+    q = (FadeQuad_001C4560 *)f24;
+    if (w != q->w) {
+        q->w = w;
+        q->flags |= 1;
     }
-    ((FadeQuad_001C4560*)f24)->func_001D5AD0();
-    if(f34 == -1 && D_002A8490->f270>1) renderer->func_0012B2B0(&saved,0);
-    return ((S_1C4560_Call*)this)->func_00157960();
+    float h = (float)renderer->viewport.h / D_002AB4F0;
+    q = (FadeQuad_001C4560 *)f24;
+    if (h != q->h) {
+        q->h = h;
+        q->flags |= 1;
+    }
+    q = (FadeQuad_001C4560 *)f24;
+    q->color = (q->color & 0xffffff) | ((short)alpha << 24);
+    q->flags |= 2;
+    if (f34 != -1) {
+        q = (FadeQuad_001C4560 *)f24;
+        q->SetUV((float)renderer->viewport.x,
+                 (float)(renderer->viewport.x + renderer->viewport.w),
+                 (float)renderer->viewport.y,
+                 (float)(renderer->viewport.y + renderer->viewport.h));
+    }
+    ((FadeQuad_001C4560 *)f24)->func_001D5AD0();
+    if (f34 == -1 && D_002A8490->f270 > 1) {
+        renderer->func_0012B2B0(&saved, 0);
+    }
+    return ((S_1C4560_Call *)this)->func_00157960();
 }
 
 void C_001C4A70::func_001C4A70(void)

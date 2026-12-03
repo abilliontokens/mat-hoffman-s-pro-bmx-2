@@ -121,10 +121,41 @@ struct S_0009E0C0_Item {
     S_0009E0C0_Sub sub;
 };
 
+struct V4_9E120 {
+    float x, y, z, w;
+    V4_9E120() {}
+    V4_9E120(float a, float b, float c) : x(a), y(b), z(c), w(1.0f) {}
+    __forceinline V4_9E120 operator*(double s) const { return V4_9E120(x*s, y*s, z*s); }
+};
+static __forceinline float Mul_9E120(const float &a, const float &b) { return a * b; }
+static __forceinline void RoundMul_9E120(float a, int *dst, float b) { AsmFloatToIntRound(a * b, dst); }
+static __forceinline void RoundMul2_9E120(int *dst, float a, const float &b) { AsmFloatToIntRound(a * b, dst); }
+static __forceinline void RoundMul3_9E120(int *dst, float a, const float *pb) { AsmFloatToIntRound(a * *pb, dst); }
+struct P_9E120 {
+    V4_9E120 pos, velocity;
+    char pad20[8];
+    int f28;
+    float f2c, f30, f34, f38;
+    int f3c;
+    float f40;
+    unsigned int f44;
+    void *f48;
+};
 struct S_0009E0C0_Owner {
-    char pad0[0x134];
+    char pad0[0x11c];
+    int f11c;
+    int f120;
+    int f124;
+    int f128;
+    P_9E120 **f12c;
+    int f130;
     S_0009E0C0_Item *f134;
 };
+struct G_9E120 { char pad0[0x124]; int f124; };
+extern G_9E120 *D_002A8490;
+extern float D_0027AB80, D_0027AB84;
+float func_00011170(const V4_9E120 *);
+
 
 /* BmxTireFireParticleEmitter */
 struct C_0009E0C0 {
@@ -171,11 +202,15 @@ extern int D_0027AAD0;
 /* BmxTireFireParticleEmitter: same layout as BmxSmokeParticleEmitter */
 struct C_0009DFC0 {
     void *vtbl;
-    char pad4[0x16C];
+    char pad4[0x20];
+    V4_9E120 pos, previous, f44, velocity;
+    S_0009E0C0_Owner *f64;
+    char pad68[0x108];
     f32 f170;
     f32 f174;
     f32 f178;
-    char pad17C[0xC];
+    f32 f17C;
+    char pad180[8];
     u32 f188;
     char pad18C[4];
     u32 f190;
@@ -192,6 +227,10 @@ struct C_0009DFC0 {
     f32 f604;
     f32 f608;
     C_0009DFC0 *func_0009DFC0(int param_1);
+    int func_0009E120(float dt);
+    float GetEmissionRate() const { return f608; }
+    float GetEmission(float t) const { return t * f608; }
+    const float &EmissionRateRef() const { return f608; }
 };
 
 extern "C" void _ReadWriteBarrier(void);
@@ -268,6 +307,59 @@ C_0009E0C0 *C_0009E0C0::func_0009E0C0(int a1, int a2, int a3)
         }
     }
     return this;
+}
+
+int C_0009DFC0::func_0009E120(float dt)
+{
+    if (D_002A8490->f124 == 0 && (*(unsigned char *)((char *)this + 0x1cc) & 2)) {
+        if (*(unsigned char *)((char *)this + 0x1cc) & 1) {
+            *(unsigned char *)((char *)this + 0x1cc) &= ~1;
+            previous = pos;
+            return 1;
+        }
+        V4_9E120 step;
+        int count;
+        { V4_9E120 delta;
+        delta.x = pos.x - previous.x;
+        { float y = pos.y; delta.w = 1.0f; delta.y = y - previous.y; }
+        delta.z = pos.z - previous.z;
+        f608 = (func_00011170(&delta) / dt) * f17C;
+        float emission = dt * f608;
+        AsmFloatToIntRound(emission, &count);
+        { double reciprocal = D_00275460 / count;
+          step.x = delta.x * reciprocal;
+          step.y = delta.y * reciprocal;
+          step.z = delta.z * reciprocal;
+          step.w = 1.0f; } }
+        V4_9E120 vel = velocity;
+        for (int i = 0; i < count; i++) {
+            if (f64->f11c < f64->f124) {
+                func_001E8833();
+                func_001E8833();
+                float r = (float)func_001E8833() * D_002754B0;
+                int frame = 0;
+                if (r > D_0027AB84) frame = 1;
+                if (r > D_0027AB80) frame = 2;
+                P_9E120 *p = f64->f12c[f64->f11c];
+                p->f2c = *(float *)&f1F0;
+                { V4_9E120 scaled = step * (double)i;
+                  p->pos = V4_9E120(pos.x-scaled.x, pos.y-scaled.y, pos.z-scaled.z); }
+                p->f28 = (int)(frame * *(float *)((char *)this + 0x1b4) + (int)f1A8);
+                p->f38 = f178;
+                p->f40 = f174;
+                p->f48 = this;
+                float lifetime = f170;
+                p->f30 = lifetime;
+                p->f34 = D_00275460 / lifetime;
+                p->velocity = vel;
+                p->f44 = f190;
+                f64->f11c++;
+            }
+            f5F4++;
+            if ((int)f5F4 >= 256) f5F4 = 0;
+        }
+    }
+    return 1;
 }
 
 int BmxSmokeParticleEmitter::func_0009E400(S_0009E5F0_Stream *stream) {

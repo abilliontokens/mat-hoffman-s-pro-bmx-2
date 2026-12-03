@@ -63,9 +63,16 @@ struct C_0016DA40 {
     C_Quad f34;
     char pad44[0x150];
     int f194;
-    char pad198[0x58];
+    char pad198[0x34];
+    u8 f1CC;
+    char pad1CD[3];
+    int f1D0;
+    char pad1D4[8];
+    float f1DC;
+    char pad1E0[0x10];
     int f1F0, f1F4, f1F8, f1FC, f200, f204, f208, f20C;
     C_0016DA40 *func_0016DA40(void *param);
+    void func_0016DE40(void);
 };
 
 struct C_0016E2E0 {
@@ -344,9 +351,15 @@ C_0016D6A0 *C_0016D6A0::func_0016D6A0(void *a, char *name, void *b, u32 *c)
         if (c) *(V4u_0016D6A0 *)&f44 = *(V4u_0016D6A0 *)c;
     }
     if (!a) {
-        f188 = f1A8 = f1AC = 0x68;
+        f1AC = 0x68;
+        f1A8 = 0x68;
+        f188 = 0x68;
         f210 = V4f(-1.0f, 0.0f, -1.0f, 1.0f);
         f220 = V4f(1.0f, 0.0f, 1.0f, 1.0f);
+        f170 = 5000.0f;
+        f174 = 0.0f;
+        f17C = 500.0f;
+        f190 = 0x2005;
     } else {
         f64 = a;
         strcpy(&f6C, D_002A5558);
@@ -358,11 +371,11 @@ C_0016D6A0 *C_0016D6A0::func_0016D6A0(void *a, char *name, void *b, u32 *c)
         if (((C_0016A330 *)this)->func_0016A330(&f6C)) return this;
         f210 = V4f(-1.0f, 0.0f, -1.0f, 1.0f);
         f220 = V4f(1.0f, 0.0f, 1.0f, 1.0f);
+        f170 = 5000.0f;
+        f174 = 0.0f;
+        f17C = 500.0f;
+        f190 = 0x2005;
     }
-    f170 = 5000.0f;
-    f174 = 0.0f;
-    f17C = 500.0f;
-    f190 = 0x2005;
     return this;
 }
 #pragma optimize("a", off)
@@ -373,24 +386,40 @@ void C_0016D8A0::func_0016D8A0(C_IntQuad v)
 
 int C_0016D8D0::func_0016D8D0(S_0016D8D0_Stream *stream)
 {
- register S_0016D8D0_Elem *e; unsigned int v;
- if(stream!=0) {
- stream->func_00169710(D_00277298);
- stream->func_00168C50(D_00288880,3.0f,&f1F0);
- stream->func_00168C50(D_00288870,5.0f,&f1F4);
- stream->func_00168C50(D_00288860,1.0f,&f200);
- stream->func_00168C50(D_00288850,2.0f,&f204);
- stream->func_00168C50(D_00288834,1.5f,&f1F8);
- stream->func_00168C50(D_00288820,0.6f,&f1FC);
- stream->func_00168C20(D_00288810,1,&f208);
- stream->func_00168CB0(D_0028860C,D_002A8754,f210);
- stream->func_00168CB0(D_00288600,D_002A8754,f220);
- stream->func_00168C20(D_00288618,0,&f20C);
- ((C_0016A1D0*)this)->func_0016A3A0(stream);
- if((e=f64->f134)!=0) { e=(S_0016D8D0_Elem *)(&e[f1B0].f0); }
- if(e!=0) {f1AC=e->f8; v=e->f4;}else{f1AC=0x2f;v=0x20;}
- f188=f1A8=v; return 1;
- }return 0;
+    register S_0016D8D0_Elem *e;
+    unsigned int v;
+    if (stream != 0) {
+        stream->func_00169710(D_00277298);
+        stream->func_00168C50(D_00288880, 3.0f, &f1F0);
+        stream->func_00168C50(D_00288870, 5.0f, &f1F4);
+        stream->func_00168C50(D_00288860, 1.0f, &f200);
+        stream->func_00168C50(D_00288850, 2.0f, &f204);
+        stream->func_00168C50(D_00288834, 1.5f, &f1F8);
+        stream->func_00168C50(D_00288820, 0.6f, &f1FC);
+        stream->func_00168C20(D_00288810, 1, &f208);
+        stream->func_00168CB0(D_0028860C, D_002A8754, f210);
+        stream->func_00168CB0(D_00288600, D_002A8754, f220);
+        stream->func_00168C20(D_00288618, 0, &f20C);
+        ((C_0016A1D0 *)this)->func_0016A3A0(stream);
+        S_0016D8D0_Owner *owner = f64;
+        _ReadWriteBarrier();
+        e = owner->f134;
+        if (e) {
+            unsigned index = f1B0;
+            _ReadWriteBarrier();
+            e += index;
+        }
+        if (e != 0) {
+            f1AC = e->f8;
+            v = e->f4;
+        } else {
+            f1AC = 0x2f;
+            v = 0x20;
+        }
+        f188 = f1A8 = v;
+        return 1;
+    }
+    return 0;
 }
 
 C_0016DA40 *C_0016DA40::func_0016DA40(void *param)
@@ -435,6 +464,15 @@ int C_0016DD70::func_0016DD70(float dt)
     }
     func_00169E10(dt);
     return 1;
+}
+
+void C_0016DA40::func_0016DE40(void)
+{
+    if (f1D0 == 1 && (f1CC & 2) && f1DC > D_00275544)
+        return;
+    f1CC &= ~6;
+    f34 = f24;
+    f194 = 0;
 }
 
 void C_0016DEA0::func_0016DEA0(void)

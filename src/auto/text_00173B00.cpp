@@ -24,7 +24,7 @@ struct PhObj {
 };
 struct PhGlobal { char pad[0x124]; int f124; };
 extern PhGlobal *D_002A8490;
-extern float D_002A8BEC;
+static float D_002A8BEC = 0.01666666753590107f;
 extern float D_00275460;
 extern float D_00275544;
 extern float D_002755E8;
@@ -122,6 +122,7 @@ struct PhysicsRigidBody {
     void func_001746D0();
     void func_00174580();
     Vec4 *func_001744D0(Vec4 *out);
+    Vec4 *func_00174500(Vec4 *out);
     void *func_00174530(void *a0);
     void func_00173580(int a0, int a1, int a2, int a3, int a4);
     void func_001577A0(void *a0, int a1);
@@ -311,6 +312,12 @@ Vec4 *PhysicsRigidBody::func_001744D0(Vec4 *destination)
     Vec4 *result = destination;
     *result = f238;
     return result;
+}
+
+Vec4 *PhysicsRigidBody::func_00174500(Vec4 *out)
+{
+    *out = f268;
+    return out;
 }
 
 void *PhysicsRigidBody::func_00174530(void *a0)

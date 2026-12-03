@@ -357,60 +357,85 @@ struct C_00032060 {
 
 int C_00032560::func_00032560(int delta)
 {
-    S_32560_Root *root = (S_32560_Root *)D_002A8490;
-    int ret = 1;
-    int s;
-
-    switch (root->f2e0->f8) {
-    default:
-        return 0;
-    case 1:
-        s = f24->f1ec;
-        if (s != 0 && s != 0x1c0) {
-            s += delta;
-            if (s <= 0) {
-                ret = 0;
-                s = 0;
-                root->v0F(f28, 0, 0, 0);
-                f28->func_0012B190(0, 0, f28->f204, f28->f208);
-            } else if (s >= 0x1c0) {
-                ret = 0;
-                s = 0x1c0;
-                root->v0F(f24, 0, 0, 0);
-                f24->func_0012B190(0, 0, s, s);
-            } else {
-                f24->func_0012B190(0, 0, f24->f204, s);
-                f28->func_0012B190(0, s, f28->f204, f28->f208 - s);
-            }
-        } else {
-            s = delta;
-        }
-        fE4->fF0 = s;
-        return ret;
+  S_32560_Root *root = (S_32560_Root *) D_002A8490;
+  int ret = 1;
+  switch (root->f2e0->f8)
+  {
     case 2:
-        s = f24->f1e8;
-        if (s != 0 && s != 0x280) {
-            s += delta;
-            if (s <= 0) {
-                ret = 0;
-                s = 0;
-                root->v0F(f28, 0, 0, 0);
-                f28->func_0012B190(0, 0, f28->f204, f28->f208);
-            } else if (s >= 0x280) {
-                ret = 0;
-                s = 0x280;
-                root->v0F(f24, 0, 0, 0);
-                f24->func_0012B190(0, 0, s, f24->f208);
-            } else {
-                f24->func_0012B190(0, 0, s, f24->f208);
-                f28->func_0012B190(s, 0, f28->f204 - s, f28->f208);
-            }
-        } else {
-            s = delta;
+    {
+      int step = delta;
+      delta = f24->f1e8;
+      if ((delta != 0) && (delta != 0x280))
+      {
+        delta += step;
+        if (delta <= 0)
+        {
+          delta = 0;
+          ret = 0;
+          root->v0F(f28, 0, 0, 0);
+          f28->func_0012B190(0, 0, f28->f204, f28->f208);
         }
-        fE4->fF0 = s;
-        return ret;
+        else
+          if (delta >= 0x280)
+        {
+          ret = 0;
+          delta = 0x280;
+          root->v0F(f24, 0, 0, 0);
+          f24->func_0012B190(0, 0, delta, f24->f208);
+        }
+        else
+        {
+          f24->func_0012B190(0, 0, delta, f24->f208);
+          f28->func_0012B190(delta, 0, f28->f204 - delta, f28->f208);
+        }
+      }
+      else
+      {
+        return 0;
+      }
+      break;
     }
+
+    case 1:
+    {
+      int step = delta;
+      step = 0;
+      delta = f24->f1ec;
+      if ((delta != step) && (delta != 0x1c0))
+      {
+        delta += step;
+        if (delta <= 0)
+        {
+          delta = step;
+          ret = step;
+          root->v0F(f28, 0, 0, 0);
+          f28->func_0012B190(step, step, f28->f204, f28->f208);
+        }
+        else
+          if (delta >= 0x1c0)
+        {
+          ret = 0;
+          delta = 0x1c0;
+          root->v0F(f24, 0, 0, 0);
+          f24->func_0012B190(0, 0, f24->f204, delta);
+        }
+        else
+        {
+          f24->func_0012B190(step, 0, f24->f204, delta);
+          f28->func_0012B190(0, delta, f28->f204, f28->f208 - delta);
+        }
+      }
+      else
+      {
+        return step;
+      }
+      break;
+    }
+
+  }
+
+  fE4->fF0 = delta;
+  return ret;
 }
 
 void C_00032720::func_00032720(void)

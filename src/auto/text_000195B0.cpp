@@ -35,7 +35,7 @@ struct C_1A400 {
 struct S_1A400_Cam { void func_00199B00(S_1A400_Vec4*,int); };
 struct S_1A400_Link { char pad[4]; S_1A400_Cam *p; };
 struct S_1A400_Entity { char pad[0x1a4]; S_1A400_Link *p; };
-struct S_1A400_Player { char pad[0x2c]; S_1A400_Entity *p; char pad30[0x6d0-0x30]; int score; void func_00153D30(int); };
+struct S_1A400_Player { char pad[0x2c]; S_1A400_Entity *p; char pad30[0x6d0-0x30]; int score; void func_00153D30(int); void Position(S_1A400_Vec4 *out); };
 struct S_1A400_Game { char pad[0x4e4]; S_1A400_Player *p; };
 extern S_1A400_Game *D_002B9120;
 extern float D_002756C4, D_0027599C, D_00275AEC;
@@ -196,12 +196,13 @@ struct S_1A060_Fx {
 };
 struct S_1A060_Node { char pad0[0x13c]; float f13c; char pad140[0xc]; float f14c; char pad150[0xc]; float f15c; char pad160[0x60]; char *f1c0; };
 #include "asm_helpers.h"
-static __forceinline S_195B0_Vec Position_1A060(S_1A060_Node *n) {
- S_195B0_Vec p={n->f13c,n->f14c,n->f15c}; return p;
+static __forceinline S_1A060_Vec NodePos_1A060(S_1A060_Node *n) {
+ S_1A060_Vec p; p.Set(n->f13c, n->f14c, n->f15c); return p;
 }
-static __forceinline float Distance_1A060(const float *pos, S_195B0_Vec p) {
- float dx=pos[0]-p.x,dy=pos[1]-p.y,dz=pos[2]-p.z;
- return AsmSqrtF(dz*dz+dy*dy+dx*dx);
+static __forceinline float NodeDist_1A060(const float *pos, S_1A060_Vec p) {
+ S_1A060_Vec delta;
+ delta.x = pos[0] - p.x; delta.y = pos[1] - p.y; delta.z = pos[2] - p.z; delta.w = 1;
+ return AsmSqrtF(delta.z * delta.z + delta.y * delta.y + delta.x * delta.x);
 }
 struct S_1A060_List { char pad0[0x190]; int f190; int *f194; char pad198[8]; S_1A060_Node **f1a0; };
 struct S_1A060_Cam { void func_00197B40(S_1A060_Vec *a, S_1A060_Vec *b); };
@@ -234,32 +235,14 @@ struct S_1A060_Owner {
     void func_001C6DA0(int a, int b);
 };
 float __stdcall func_00017600(char *p);
+/* the damage factor of a node's material */
+static __forceinline float DamageScale_1A060(S_1A060_Node *node) { return func_00017600(node->f1c0 + 0x28); }
 float func_00011170(S_1A060_Vec *v);
 void func_00016DD0(S_1A060_Vec *out, S_1A060_Vec *in);
+
 extern float D_00275544;
 extern float D_00275AE8;
 extern char D_002A0718;
-static __forceinline float Sqrt_1A060(float x) { float r; _mm_store_ss(&r, _mm_sqrt_ss(_mm_load_ss(&x))); return r; }
-static __forceinline void Round_1A060(int * volatile out, float f) { *out = _mm_cvtss_si32(_mm_load_ss(&f)); }
-static __forceinline void Cross_1A060(S_1A060_Vec * volatile out, S_1A060_Vec * volatile a, S_1A060_Vec * volatile b)
-{
-    S_1A060_Vec *pa = a, *pb = b;
-    __m128 va = _mm_loadu_ps(&pa->x);
-    __m128 vb = _mm_loadu_ps(&pb->x);
-    __m128 sa = va, sb = vb;
-    sa = _mm_shuffle_ps(sa, sa, 0xc9);
-    sb = _mm_shuffle_ps(sb, sb, 0xc9);
-    vb = _mm_mul_ps(vb, sa);
-    va = _mm_mul_ps(va, sb);
-    va = _mm_sub_ps(va, vb);
-    va = _mm_shuffle_ps(va, va, 0xc9);
-    _mm_storeu_ps(&out->x, va);
-}
-static __forceinline void Dist_1A060(float * volatile d, const float *a, const float *b) {
-    float x = a[0]-b[0], y = a[1]-b[1], z = a[2]-b[2];
-    float square = z*z+y*y+x*x;
-    _mm_store_ss(d, _mm_sqrt_ss(*(__m128 *)&square));
-}
 
 /* ---- func_000198E0: Tiki state set-up (config stream, sub-objects, animation slots) ---- */
 #include <string.h>
@@ -603,22 +586,20 @@ void S_1A060_Owner::func_0001A060(float *pos, int damage)
     if (f4f4 == 1 || fc4 == f73c) {
         return;
     }
-    S_1A060_List *list = f4a0;
     int best = -1;
     float bestDist = 10000.0f;
-    for (int i = 0; i < list->f190; i++) {
-        if (list->f194[i] != 0) {
-            S_1A060_Node *n = list->f1a0[i];
-            float d=Distance_1A060(pos, Position_1A060(n));
+    for (int i = 0; i < f4a0->f190; i++) {
+        if (f4a0->f194[i] != 0) {
+            S_1A060_Node *n = f4a0->f1a0[i];
+            float d = NodeDist_1A060(pos, NodePos_1A060(n));
             if (d < bestDist) {
                 bestDist = d;
                 best = i;
             }
         }
-        list = f4a0;
     }
     if (best != -1) {
-        AsmFloatToIntRound(func_00017600(list->f1a0[best]->f1c0 + 0x28) * damage, &damage);
+        AsmFloatToIntRound(DamageScale_1A060(f4a0->f1a0[best]) * damage, &damage);
     }
     f4d4 -= damage;
     if (f4d4 <= 0) {
@@ -626,16 +607,21 @@ void S_1A060_Owner::func_0001A060(float *pos, int damage)
         return;
     }
     if (fc4 != f73c && fc4 != f734 && fc4 != f738) {
-        S_1A060_Vec dir, up, fwd, side;
-        up.z=0; up.y=0; up.x=0; up.w=1;
-        fwd.z=0; fwd.y=0; fwd.x=0; fwd.w=1;
+        S_1A060_Vec dir, camUp, camAt, side;
+        camUp.z=0; camUp.y=0; camUp.x=0; camUp.w=1;
+        camAt.z=0; camAt.y=0; camAt.x=0; camAt.w=1;
         side.z=0; side.y=0; side.x=0; side.w=1;
         dir.Set(pos[0]-f508, pos[1]-f50c, pos[2]-f510);
         func_00011170(&dir);
-        f3c->f4->func_00197B40(&up, &fwd);
+        f3c->f4->func_00197B40(&camUp, &camAt);
         func_00016DD0(&dir, &dir);
-        AsmVec3Cross((float *)&side, (const float *)&fwd, (const float *)&up);
-        int which = (dir.y * side.y + dir.x * side.x + dir.z * side.z > D_00275544) ? 2 : 1;
+        AsmVec3Cross((float *)&side, (const float *)&camAt, (const float *)&camUp);
+        double dy = dir.y; dy *= side.y;
+        float dx = dir.x; dx *= side.x;
+        float dot = dy + dx;
+        float dz = dir.z; dz *= side.z;
+        dot += dz;
+        int which = (dot > D_00275544) ? 2 : 1;
         if (f4f0 == 1) {
             func_001C6DA0(f760[which], 1);
         } else {
@@ -674,6 +660,17 @@ static __forceinline void PlayerPos_1A400(S_1A400_Vec4 *out)
         out->w = D_002A0724;
     } else
         D_002B9120->p->p->p->p->func_00199B00(out, 0);
+}
+/* the player's position, or the origin while it has no bike */
+__forceinline void S_1A400_Player::Position(S_1A400_Vec4 *out)
+{
+    if (p == 0) {
+        out->x = *(float *)&D_002A0718;
+        out->y = D_002A071C;
+        out->z = D_002A0720;
+        out->w = D_002A0724;
+    } else
+        p->p->p->func_00199B00(out, 0);
 }
 void C_1A400::func_0001A400(S_1A400_Arg *a, float t)
 {

@@ -40,7 +40,7 @@ extern float D_00275544;
 extern float D_002E293C;
 extern int D_002878B4;
 void func_001E891B(void *p);
-void func_0015CD90(float *dst, float *src);
+__declspec(noinline) void func_0015CD90(float *dst, float *src) { AsmVec3Normalize(dst, src); }
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
 struct C_00157660 {
@@ -302,8 +302,7 @@ float LightEmitter::func_0015E4B0(float a1, S_0015E4B0_V4 v, LightEmitter *e)
 {
  S_0015E4B0_V4 n;
  n.x=-e->f6C; n.y=-e->f70; n.z=-e->f74;
- float *p=&v.x; float *q=&v.x;
- func_0015CD90(p,q);
+ func_0015CD90(&v.x,&v.x);
  float dot=v.x*n.x;
  dot+=v.y*n.y;
  dot+=v.z*n.z;

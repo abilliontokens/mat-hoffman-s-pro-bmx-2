@@ -365,14 +365,25 @@ struct ObjV5_22F0 {
     virtual int v5(int a);
 };
 
+int func_001E8833(void);
+
+extern float D_002754B0;
+
+static __inline float Rand01_1A(void) { return (float)func_001E8833() * D_002754B0; }
+
 struct C_001A22F0 {
     char pad0[0x98];
-    u8 f98;
-    char pad99[0x1b4 - 0x99];
+    u32 f98;
+    char pad9c[0x1a0 - 0x9c];
+    u8 f1a0;
+    char pad1a1[0x1ac - 0x1a1];
+    float f1ac;
+    char pad1b0[4];
     int f1b4;
     char pad1b8[4];
     ObjV5_22F0 *f1bc;
     int func_001A22F0(void);
+    int func_001A1EC0(void);
 };
 
 /* KeyFramedAnimSoundEmitter::func_001A2690 (per-frame update) */
@@ -447,7 +458,8 @@ struct KeyFramedAnimSoundEmitter_1A2690 {
     u8 f98;
     char pad99[0x1a4 - 0x99];
     S_0001CE80 *f1a4;
-    char pad1a8[0x1bc - 0x1a8];
+    char pad1a8[0x1b8 - 0x1a8];
+    int f1b8;
     Obj_001A2480 *f1bc;
     Obj199_1A *f1c0;
     Obj199_1A *f1c4;
@@ -461,6 +473,7 @@ struct KeyFramedAnimSoundEmitter_1A2690 {
     void func_001A1B60(Obj_001A2480 *obj);
     void func_00157A00(float dt);
     void func_001A2690(float dt);
+    void func_001A21E0();
 };
 
 /* sound handle: v22 at +0x58 */
@@ -487,7 +500,7 @@ struct Snd_001A1D20 {
     virtual void v19();
     virtual void v20();
     virtual void v21();
-    virtual void v22(float a, float b);
+    virtual void v22(int a, int b);
 };
 
 struct SndFactory_001A1D20 {
@@ -537,6 +550,10 @@ struct C_001A1D20 {
     virtual void v28();
     virtual void v29(void *a, void *b);
     virtual void v30(void *a);
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    void func_001A1EA0();
     char pad4[0x20];
     int f24;
     char pad28[0x14];
@@ -552,7 +569,8 @@ struct C_001A1D20 {
     u8 f1a0;
     char pad1a1[3];
     SndHolder_001A1D20 *f1a4;
-    char pad1a8[0x14];
+    char pad1a8[0x10];
+    int f1b8;
     Snd_001A1D20 *f1bc;
     int func_001A1D20(const char *name, int b);
 };
@@ -582,11 +600,17 @@ int C_001A1D20::func_001A1D20(const char *name, int b)
     func_001E8920(this->f9c, name, n);
     f9c[n] = 0;
     p = this;
-    if (((volatile C_001A1D20 *)p)->f1bc != 0) {
-        if (p->f98 & 4) p->v30(p->f3c);
-        else p->f1bc->v22(p->f48, p->f4c);
-        p = this;
-        p->v29(p->f70, p->f80);
+    Snd_001A1D20 *sound = p->f1bc;
+    if (sound != 0) {
+        if (p->f98 & 4) {
+            p->v30(p->f3c);
+            p = this;
+            p->v29(p->f70, p->f80);
+        } else {
+            sound->v22(p->f48, p->f4c);
+            p = this;
+            p->v29(p->f70, p->f80);
+        }
         return 1;
     }
     return 0;
@@ -604,6 +628,26 @@ void C_001A1E60::func_001A1E60() {
 extern "C" void __fastcall func_001A1E90(int *self)
 {
     self[0x1b8 / 4] = 1;
+}
+
+void C_001A1D20::func_001A1EA0()
+{
+    f1b8 = 0;
+    v33();
+}
+
+int C_001A22F0::func_001A1EC0(void)
+{
+    if (f1bc == 0) return 0;
+    if ((f98 & 1) && (f1a0 & 1)) return 0;
+    if (f1ac < 100.0f) {
+        if (f1a0 & 0x10) return 1;
+        f1a0 |= 0x10;
+        if (Rand01_1A() * 100.0f > f1ac) return 1;
+    }
+    if (f98 & 1) f1a0 |= 1;
+    if (f98 & 8) f1b4 = 1;
+    return f1bc->v5(0);
 }
 
 C_001A1F70 *C_001A1F70::func_001A1F70(int a0, int a1, int a2, int a3) {
@@ -654,6 +698,13 @@ void C_001A2060::func_001A2060(float dt)
     func_00157A00(dt);
 }
 
+void KeyFramedAnimSoundEmitter_1A2690::func_001A21E0()
+{
+    if (f2cc && (f2cc->flags & 1)) {
+        f1b8 = 1;
+    }
+}
+
 C_001A2210 *C_001A2210::func_001A2210(int a0, int a1, int a2, int a3) {
     func_001A1680(a0, a1, a2, a3);
     unk1C0 = 0;
@@ -673,10 +724,11 @@ void C_001A22E0::func_001A22E0(int a0) {
 }
 
 #pragma optimize("", on)
-int C_001A22F0::func_001A22F0(void) {
- if (f1bc == 0) return 0;
- if (f98 & 8) f1b4 = 1;
- return f1bc->v5(0);
+int C_001A22F0::func_001A22F0(void)
+{
+    if (f1bc == 0) return 0;
+    if (f98 & 8) f1b4 = 1;
+    return f1bc->v5(0);
 }
 #pragma optimize("", on)
 
@@ -788,10 +840,10 @@ void KeyFramedAnimSoundEmitter_1A2690::func_001A2690(float dt)
         V4_1A o = *prev;
         d.x = cur->x - o.x;
         d.y = cur->y - o.y;
-        d.w = o.w;
         d.z = cur->z - o.z;
+        d.w = o.w;
         if (dt > D_00275544) {
-            const float &inv = D_00275460 / dt;
+            float inv = D_00275460 / dt;
             V4_1A r(d.x * inv, d.y * inv, d.z * inv, 1.0f);
             f80 = r;
         }

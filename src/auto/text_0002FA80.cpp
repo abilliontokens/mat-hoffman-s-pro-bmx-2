@@ -53,6 +53,7 @@ struct S_0002FA80_Entry {
     int id;
     char name[0x118 - 0x14];
 
+    S_0002FA80_Entry();
     int func_0002FFD0(const char *subName);
     void func_0002FE10(C_00168280 *stream, int index);
     S_0002FA80_Sub *CurSub30120(void)
@@ -291,6 +292,15 @@ void BmxCameraController_0002FA80::func_0002FA80(int a, int b)
         }
     }
     ((C_00157BF0_2FA80 *)this)->func_00157BF0(a, b);
+}
+
+S_0002FA80_Entry::S_0002FA80_Entry()
+{
+    f0 = 0;
+    subCount = 0;
+    id = 0;
+    subs = 0;
+    curSub = 0;
 }
 
 void S_0002FA80_Entry::func_0002FE10(C_00168280 *stream, int index)

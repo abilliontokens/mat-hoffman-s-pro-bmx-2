@@ -309,20 +309,23 @@ int C_00038760::func_00038B10(void *obj, S_000392B0_Vec4 va, S_000392B0_Vec4 vb,
             }
         }
     }
-    long ix, iy, iz;
+    int ix, iy, iz;
     if(flag) {
         q.x-=f428; q.y-=f42C; q.z-=f430;
-        Round_00038850((int *)&ix,q.x);
-        if(ix<0) { --ix; ix/=10; }
-        Round_00038850((int *)&iy,q.y);
-        if(iy<0) { --iy; iy/=5; }
-        Round_00038850((int *)&iz,q.z);
-        if(iz<0) { --iz; iz/=10; }
+        Round_00038850(&ix,q.x);
+        if(ix<0) --ix;
+        ix/=10;
+        Round_00038850(&iy,q.y);
+        if(iy<0) --iy;
+        iy/=5;
+        Round_00038850(&iz,q.z);
+        if(iz<0) --iz;
+        iz/=10;
         ix+=f44C; iy+=f450; iz+=f454;
     } else {
-        Round_00038850((int *)&ix,q.x);
-        Round_00038850((int *)&iy,q.y);
-        Round_00038850((int *)&iz,q.z);
+        Round_00038850(&ix,q.x);
+        Round_00038850(&iy,q.y);
+        Round_00038850(&iz,q.z);
     }
     *ox=ix; *oy=iy; *oz=iz;
     return 1;

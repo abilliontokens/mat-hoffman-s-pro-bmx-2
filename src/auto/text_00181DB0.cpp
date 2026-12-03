@@ -77,6 +77,29 @@ static __forceinline V4_00181E10 Add_00182110(const V4_00181E10 &a, const V4_001
 static __forceinline V4_00181E10 Sub_00182110(const V4_00181E10 &a, const V4_00181E10 &b) { return Vec_00182110(a.x - b.x, a.y - b.y, a.z - b.z); }
 static __forceinline V4_00181E10 Scale_00182110(const V4_00181E10 &a, float s) { return Vec_00182110(a.x * s, a.y * s, a.z * s); }
 
+static __forceinline void Sub_00181E10(V4_00181E10 &r, const V4_00181E10 &a, const V4_00181E10 &b)
+{
+    r.x = a.x - b.x;
+    *(int *)&r.w = 0x3f800000;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+}
+
+struct V4c_00181E10 {
+    float x, y, z, w;
+    V4c_00181E10() {}
+    V4c_00181E10(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+};
+
+struct V4U_00181E10 {
+    union {
+        struct { float x, y, z, w; };
+        float v[4];
+    };
+    V4U_00181E10() {}
+    V4U_00181E10 operator-(const V4U_00181E10 &o) const { V4U_00181E10 r; r.x = x - o.x; r.w = 1.0f; r.y = y - o.y; r.z = z - o.z; return r; }
+};
+
 struct S_00181E10_Cam {
     char pad0[0x170];
     V4_00181E10 f170;
@@ -195,7 +218,14 @@ struct C_00182750 {
     int *f1B8;
     int func_00182750(void);
     void func_00181E10(void);
+    float Dist_00181E10(const V4_00181E10 *v);
 };
+
+__forceinline float C_00182750::Dist_00181E10(const V4_00181E10 *v)
+{
+    float sq = (v->z + fDC) * (v->z + fDC) + (v->y + fCC) * (v->y + fCC) + (v->x + fBC) * (v->x + fBC);
+    return AsmSqrtF(sq);
+}
 
 struct C_00182110_Elem {
     void func_00198440(V4_00181E10 *a, float *b, int c);
@@ -287,6 +317,7 @@ struct C_00182570_Elem {
     void func_00144660();
     C_00182570_Elem() { func_00144640(); }
     ~C_00182570_Elem() { func_00144660(); }
+    void *func_001826C0(unsigned int flags);
     void func_00144960(int a0, int a1, int a2, int a3);
 };
 
@@ -466,27 +497,28 @@ void C_00181DB0::func_00181DB0(int a0)
 #pragma optimize("a", on)
 void C_00182750::func_00181E10(void)
 {
- float threshold, sq, len, diff, mn, inv, t1, val2;
- int lvl, i, n;
- V4_00181E10 temp, d;
+ float threshold, len, diff, mn, inv, t1, val2;
+ int lvl, i;
+ V4c_00181E10 d;
  const V4_00181E10 *p;
  S_00181E10_Tbl *tbl;
- S_00181E10_Ent *ent,*e;
+ S_00181E10_Ent *ent;
  *(int *)&threshold = f190 == 1 ? *(int *)&f184 : *(int *)&f188;
  p = f190 == 1 ? &f130 : &f150;
- temp = *p - D_002EFDB8->f4->f170;
- ((int *)&d)[1]=((int *)&temp)[1]; ((int *)&d)[0]=((int *)&temp)[0]; ((int *)&d)[2]=((int *)&temp)[2]; *(volatile int *)&d.w=*(int *)&temp.w;
- sq=(d.z+fDC)*(d.z+fDC)+(d.y+fCC)*(d.y+fCC)+(d.x+fBC)*(d.x+fBC);
- len=AsmSqrtF(sq);
+ const V4_00181E10 &c = D_002EFDB8->f4->f170;
+ d = V4c_00181E10(p->x - c.x, p->y - c.y, p->z - c.z, 1.0f);
+ d.x += fBC;
+ d.y += fCC;
+ d.z += fDC;
+ len=AsmSqrtF(d.z*d.z+d.y*d.y+d.x*d.x);
  f1B0=len;
  mn=0.1f;
  diff=f1B0-threshold;
  inv=D_00275460/AsmMaxF(mn,diff);
- double scale=inv;
  t1=inv*D_002EFDB8->f4->f1d8;
- scale*=D_002EFDB8->f4->f1d8;
- scale*=D_002A8F40;
- val2=scale*threshold;
+ val2=(double)inv*D_002EFDB8->f4->f1d8;
+ val2*=D_002A8F40;
+ val2*=threshold;
  val2*=2.0f;
  tbl=f1A4;
  lvl=0; i=0;
@@ -631,6 +663,24 @@ void C_00182570::func_00182570(int key, int a1)
             entries[i].elems[j].func_00144960(key, a1, j, D_002AA46C);
         }
     }
+}
+
+void *C_00182570_Elem::func_001826C0(unsigned int flags)
+{
+    if (flags & 2) {
+        int *base = (int *)this - 1;
+        int i = *base;
+        C_00182570_Elem *p = this + i;
+        while (--i >= 0) {
+            --p;
+            p->func_00144660();
+        }
+        if (flags & 1) func_001E891B(base);
+        return base;
+    }
+    func_00144660();
+    if (flags & 1) func_001E891B(this);
+    return this;
 }
 
 undefined4 C_00182730::func_00182730(byte param_1)

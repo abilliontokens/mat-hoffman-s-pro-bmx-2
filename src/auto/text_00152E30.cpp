@@ -8,6 +8,7 @@ struct Q4_00152E30 { int x, y, z, w; };
 #include <xmmintrin.h>
 #include "asm_helpers.h"
 struct V153 { float x,y,z,w; };
+struct BasisPair153 { V153 forward, cross, up, up2, cross2, forward2, pos; };
 static __forceinline V153 operator*(const V153 &v, float s) { V153 r; r.x = v.x * s; r.y = v.y * s; r.z = v.z * s; return r; }
 static __forceinline V153 ScaleInput153(const V153 &v, float s) { V153 r; double x=v.x,z=v.z; r.x = x * s; r.y = v.y * s; r.z = z * s; return r; }
 static __forceinline V153 operator-(const V153 &v) { V153 r; r.x = -v.x; r.y = -v.y; r.z = -v.z; return r; }
@@ -16,6 +17,7 @@ static __forceinline void init153(V153 *v) {
     int *p=(int *)v; p[2]=0;p[1]=0;p[0]=0;p[3]=0x3f800000;
 }
 struct __declspec(align(16)) M153 { float m[16]; };
+struct Matrices153 { M153 m3,m1,m2; };
 struct Camera153 {
     void func_00199B00(V153 *, int);
     void func_00197B40(V153 *, V153 *);
@@ -35,7 +37,8 @@ static __forceinline void rot153(M153 *m, float x, float y, float z, float angle
     float s = func_0014F510(angle);
     float c = func_0014F550(angle);
     float r = func_0001E960(x * x + y * y + z * z);
-    func_0011F010(m, x * r, y * r, z * r, c, s);
+    z *= r; y *= r; x *= r;
+    func_0011F010(m, x, y, z, c, s);
 }
 extern float D_00275544;
 static __forceinline void rotY153(M153 *m, float angle) {
@@ -287,26 +290,25 @@ void C_001532E0::func_001532E0(void)
 
 void C_00153350::func_00153350(float dt)
 {
-    V153 pos, cross, up, forward;
-    V153 up2, cross2, forward2;
-    M153 m1,m2,m3;
+    BasisPair153 basis;
+    Matrices153 matrices;
     for(int i=0;i<32;i++)
         arr5C8[i]=(int)(float)((S_G2_153 *)D_002A8490)->unk8->v5(i,2,63,unk28);
-    if(!owner) *(Q4_00152E30 *)&pos=D_002A789C;
-    else owner->link->cam->func_00199B00(&pos,0);
-    cross.z=0; cross.y=0; cross.x=0; cross.w=1;
-    up.z=0; up.y=0; up.x=0; up.w=1;
-    forward.z=0; forward.y=0; forward.x=0; forward.w=1;
+    if(!owner) *(Q4_00152E30 *)&basis.pos=D_002A789C;
+    else owner->link->cam->func_00199B00(&basis.pos,0);
+    basis.cross.z=0; basis.cross.y=0; basis.cross.x=0; basis.cross.w=1;
+    basis.up.z=0; basis.up.y=0; basis.up.x=0; basis.up.w=1;
+    basis.forward.z=0; basis.forward.y=0; basis.forward.x=0; basis.forward.w=1;
     if(!owner) {
-        *(Q4_00152E30 *)&forward=D_002A78CC;
-        *(Q4_00152E30 *)&up=D_002A78BC;
-    } else owner->link->cam->func_00197B40(&forward,&up);
-    forward.y=0;
-    AsmVec3Normalize(&forward.x,&forward.x);
-    AsmVec3Cross(&cross.x,&forward.x,&up.x);
+        *(Q4_00152E30 *)&basis.forward=D_002A78CC;
+        *(Q4_00152E30 *)&basis.up=D_002A78BC;
+    } else owner->link->cam->func_00197B40(&basis.forward,&basis.up);
+    basis.forward.y=0;
+    AsmVec3Normalize(&basis.forward.x,&basis.forward.x);
+    AsmVec3Cross(&basis.cross.x,&basis.forward.x,&basis.up.x);
     float a=axis38->val;
-    float b=-axis3C->val;
-    float c=-axis40->val;
+    float b; { double input=axis3C->val; b=-input; }
+    float c; { double input=axis40->val; c=-input; }
     float d=axis44->val;
     if(arr5C8[((S_G2_153 *)D_002A8490)->unk8->func_00136170(27,2,0)] && !unk588) func_00152BA0();
     if(!unk588) {
@@ -318,19 +320,19 @@ void C_00153350::func_00153350(float dt)
         else unk34-=dt*7.0f;
     }
     *(Q4_00152E30 *)&unkF8=D_002A789C;
-    if(c>0.25f&&!unk588) unkF8+=ScaleInput153(forward,c)*100.0f;
-    else if(c<-0.25f&&!unk588) unkF8+=ScaleInput153(forward,c)*100.0f;
-    if((d>0.35f&&!unk588)||(d<-0.35&&!unk588)) unkF8+=-cross*d*100.0f;
+    if(c>0.25f&&!unk588) unkF8+=ScaleInput153(basis.forward,c)*100.0f;
+    else if(c<-0.25f&&!unk588) unkF8+=ScaleInput153(basis.forward,c)*100.0f;
+    if((d>0.35f&&!unk588)||(d<-0.35&&!unk588)) unkF8+=-basis.cross*d*100.0f;
     if(unk58>0.25f) {
         if((arr5C8[((S_G2_153 *)D_002A8490)->unk8->func_00136170(25,2,0)]||
             arr5C8[((S_G2_153 *)D_002A8490)->unk8->func_00136170(26,2,0)]) &&
-            pos.y-unkB8-unk34<3.0f&&!unk588) unk58=0;
+            basis.pos.y-unkB8-unk34<3.0f&&!unk588) unk58=0;
     }
     if(unk58<0.1) unkF8.y=4500;
     if(b>0.35f) {
-        if(unk48>-0.785398185f&&!unk588) unk48-=D_002A7890*b*dt*3.14159274f;
+        if(unk48>-0.785398185f&&!unk588) {double rate=D_002A7890;float change=rate*b;unk48-=change*dt*3.14159274f;}
     } else if(b<-0.35f&&!unk588&&unk48<1.39626324f)
-        unk48-=D_002A7890*b*dt*3.14159274f;
+        {double rate=D_002A7890;float change=rate*b;unk48-=change*dt*3.14159274f;}
     if(a>0.25f&&!unk588) {
         unk4C-=D_002A788C*a*dt*3.14159274f;
         if(unk4C<-3.14159274f) unk4C+=6.28318548f;
@@ -338,16 +340,16 @@ void C_00153350::func_00153350(float dt)
         unk4C-=D_002A788C*a*dt*3.14159274f;
         if(unk4C>3.14159274f) unk4C-=6.28318548f;
     }
-    *(Q4_00152E30 *)&forward2=D_002A78CC;
-    *(Q4_00152E30 *)&up2=D_002A78BC;
-    cross2.z=0; cross2.y=0; cross2.x=0;cross2.w=1;
-    AsmVec3Cross(&cross2.x,&forward2.x,&up2.x);
-    rot153(&m1,cross2.x,cross2.y,cross2.z,unk48);
-    rotY153(&m2,unk4C);
-    func_000263B0(&m3,&m1,&m2);
-    AsmTransformPoint(&forward2.x,&forward2.x,m3.m);
-    AsmTransformPoint(&up2.x,&up2.x,m3.m);
-    owner->link->cam->func_00198F50(&forward2,&up2,0,1,0);
+    *(Q4_00152E30 *)&basis.forward2=D_002A78CC;
+    *(Q4_00152E30 *)&basis.up2=D_002A78BC;
+    basis.cross2.z=0; basis.cross2.y=0; basis.cross2.x=0;basis.cross2.w=1;
+    AsmVec3Cross(&basis.cross2.x,&basis.forward2.x,&basis.up2.x);
+    rot153(&matrices.m1,basis.cross2.x,basis.cross2.y,basis.cross2.z,unk48);
+    rotY153(&matrices.m2,unk4C);
+    func_000263B0(&matrices.m3,&matrices.m1,&matrices.m2);
+    AsmTransformPoint(&basis.forward2.x,&basis.forward2.x,matrices.m3.m);
+    AsmTransformPoint(&basis.up2.x,&basis.up2.x,matrices.m3.m);
+    owner->link->cam->func_00198F50(&basis.forward2,&basis.up2,0,1,0);
     owner->link->func_00132D20();
 }
 

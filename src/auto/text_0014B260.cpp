@@ -270,28 +270,17 @@ int DynamicRayCollisionObject::func_0014B260(char *obj)
     return hit;
 }
 
+void Dummy_0014B940(const V4_0014B940 *, const V4_0014B940 *);
 void S_0014B940_Obj::func_0014B940()
 {
-    int count=*(volatile int *)&unkA8;
-    volatile V4_0014B940 a, b;
-    a.z=0; a.y=0; a.x=0; a.w=1;
-    b.z=0; b.y=0; b.x=0; b.w=1;
-    if (count <= 0) return;
-    V4_0014B940 *directions = unkC4;
-    float *weights = unkBC;
-    V4_0014B940 *positions = unkC0;
-    int i = 0;
-    do {
-        *(V4_0014B940 *)&a=positions[i];
-        _ReadWriteBarrier();
-        V4_0014B940 product=directions[i]*weights[i];
-        V4_0014B940 t=*(V4_0014B940 *)&a+product;
-        b.w=t.w;
-        *(volatile int *)&b.x=*(int *)&t.x;
-        *(volatile int *)&b.y=*(int *)&t.y;
-        *(volatile int *)&b.z=*(int *)&t.z;
-        ++i;
-    } while (i < count);
+    V4_0014B940 a, b;
+    for (int i = 0; i < unkA8; i++) {
+        a = unkC0[i];
+        b = a + unkC4[i] * unkBC[i];
+        if (0) {
+            Dummy_0014B940(&a, &b);
+        }
+    }
 }
 #pragma auto_inline(off)
 void DynamicRayCollisionObject::func_0014BA40(int param_1)

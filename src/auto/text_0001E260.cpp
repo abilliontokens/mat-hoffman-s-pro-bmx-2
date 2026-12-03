@@ -95,6 +95,12 @@ struct C_0001E930 {
     void func_0001DFF0();
 };
 
+struct GR_BitStringDispatch {
+    virtual void slot0();
+    virtual void slot1(int *out);
+    virtual void slot2(int value);
+};
+
 struct GR_BitString {
     void *vtbl;
     u32 unk4;
@@ -109,6 +115,8 @@ struct GR_BitString {
     GR_BitString(u32 *a0, u32 a1, int a2);
     void func_0001E460();
     void func_0001E480(int *out);
+    void func_0001E500();
+    void func_0001E520();
     void *func_0001E6D0(unsigned int flags);
     void func_0001E710(int a0);
     void func_0001E5D0(int a0);
@@ -228,6 +236,7 @@ static __forceinline float vec3_invLength(float lengthSquared) {
 
 void GR_BitString::func_0001E260(int a0)
 {
+    union { unsigned int i; unsigned short s[2]; unsigned char c[4]; } u;
     int words = ((int)unk4 + 31) / 32;
     u32 *last = (u32 *)unk8 + words - 1;
     u32 *prev = last;
@@ -236,12 +245,9 @@ void GR_BitString::func_0001E260(int a0)
     int i;
     u32 v;
 
-    {
-    union { unsigned int i; unsigned short s[2]; unsigned char c[4]; } u;
     u.i = *last;
-    u.i = (u32)(((u.c[0] << 8 | u.c[1]) << 8 | u.c[2]) << 8 | u.c[3]) >> a0;
-    *last = ((u.c[0] << 8 | u.c[1]) << 8 | u.c[2]) << 8 | u.c[3];
-    }
+    u.i = (u32)(((u.c[0] << 8 | u.c[1]) << 8 | (unsigned char)u.s[1]) << 8 | (unsigned char)(u.s[1] >> 8)) >> a0;
+    *last = ((u.c[0] << 8 | u.c[1]) << 8 | (unsigned char)u.s[1]) << 8 | (unsigned char)(u.s[1] >> 8);
     for (i = words - 1; i != 0; i--) {
         cur -= 4;
         prev--;
@@ -254,9 +260,8 @@ void GR_BitString::func_0001E260(int a0)
                 *prev = ((b[0] << 8 | b[1]) << 8 | b[2]) << 8 | b[3];
                 v = *prev << m;
                 if (v != 0) {
-                union { unsigned int i; unsigned short s[2]; unsigned char c[4]; } u;
                     u.i = v;
-                    *(u32 *)cur |= ((u.c[0] << 8 | u.c[1]) << 8 | u.c[2]) << 8 | u.c[3];
+                    *(u32 *)cur |= ((u.c[0] << 8 | u.c[1]) << 8 | (unsigned char)u.s[1]) << 8 | (unsigned char)(u.s[1] >> 8);
                 }
                 v = *prev >> a0;
                 *prev = v;
@@ -287,14 +292,7 @@ GR_BitString *GR_BitString::func_0001E3F0(u32 *a0, u32 a1, int a2)
     unk10 = 0x80;
     D_002B7D54 = 0;
     D_002B7D4C = a0;
-    Bytes_0001E3F0 v;
-    v.word = *a0;
-    u32 b3 = ((u8 *)a0)[3];
-    u32 masked = v.word & (u32)&D_0000FF00;
-    u32 high = v.word << 16;
-    u32 b2 = (u16)(v.bytes[2] << 8);
-    high |= masked;
-    D_002B7D50 = (high << 8) | b2 | b3;
+    D_002B7D50 = (((*a0 & 0x000000ff) << 24) | ((*a0 & 0x0000ff00) << 8) | ((*a0 & 0x00ff0000) >> 8) | ((*a0 & 0xff000000) >> 24));
     return this;
 }
 
@@ -323,6 +321,25 @@ void GR_BitString::func_0001E480(int *out) {
     *out = -((8 - (int)unk4 % 8) % 8);
 }
 
+void GR_BitString::func_0001E500()
+{
+    int n;
+    ((GR_BitStringDispatch *)this)->slot1(&n);
+    ((GR_BitStringDispatch *)this)->slot2(n);
+}
+
+void GR_BitString::func_0001E520()
+{
+    if (unk8 != 0 && unk4 != 0) {
+        int n = ((int)unk4 + 31) / 32;
+        u32 *p = (u32 *)unk8;
+        do {
+            *p = ~*p;
+            p++;
+        } while (--n);
+    }
+}
+
 #pragma optimize("t", on)
 #pragma optimize("y", off)
 #pragma optimize("a", off)
@@ -336,7 +353,7 @@ u32 __stdcall func_0001E550(int a0) {
  _ReadWriteBarrier(); u32 next=*p; _ReadWriteBarrier(); v &= cur<<count; _ReadWriteBarrier(); next=_byteswap_ulong(next); _ReadWriteBarrier();
  D_002B7D4C=p; D_002B7D50=next; _ReadWriteBarrier();
  if(count!=0) v|=next>>(32-count); }
- result[0]=v; _ReadWriteBarrier(); return *(u32 *)(void *)result;
+ result[0]=v; _ReadWriteBarrier(); return result[0];
 }
 #pragma optimize("", on)
 

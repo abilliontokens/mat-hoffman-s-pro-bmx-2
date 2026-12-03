@@ -247,10 +247,10 @@ extern float D_002B9E20[32][4];
 extern float D_00275460;
 extern unsigned int D_002BA020;
 int func_001325D0(float *v);
-#pragma optimize("a", on)
 int func_00132650(float *out, float *in, int n)
 {
-    int i, plane, cnt, ca, cb;
+    int i, plane, ca, cb, neg, axis, bit;
+    unsigned int cnt;
     float *src, *dst, *prev, *cur, *s, *d;
     float da, db, t, k;
 
@@ -272,12 +272,11 @@ int func_00132650(float *out, float *in, int n)
         d[0]=in[i*4]; d[1]=s[1]; d[2]=s[2]; d[3]=s[3];
     }
     for (plane = 5; plane >= 0; plane--) {
-        int neg = plane & 1;
-        int srcIndex = neg ^ 1;
-        src = (float *)((char *)D_002B9E20 + srcIndex * 0x100);
+        neg = plane & 1;
+        axis = plane >> 1;
+        bit = 1 << plane;
         dst = (float *)((char *)D_002B9E20 + neg * 0x100);
-        int axis = plane >> 1;
-        int bit = 1 << plane;
+        src = (float *)((char *)D_002B9E20 + (neg ^ 1) * 0x100);
         prev = src + n * 4 - 4;
         cnt = 0;
         cur = src;

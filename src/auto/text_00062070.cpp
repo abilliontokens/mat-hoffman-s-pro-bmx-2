@@ -72,7 +72,7 @@ struct C_00062070 {
 #pragma optimize("a", off)
 void C_00062070::func_00062070(int a)
 {
- if(f224<=1 || !f22C) return;
+ if(f224<=1 || f22C==0) return;
  if(f234==D_002A1D04) f22C=0;
  float inv=1.0f/D_002A1D04;
  AsmFloatToInt(inv*f234*3.0f,&f284);

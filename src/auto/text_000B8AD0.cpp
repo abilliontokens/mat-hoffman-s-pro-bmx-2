@@ -44,6 +44,7 @@ struct TireVec {
     float Length() const { return AsmSqrtF(x*x+y*y+z*z); }
     TireVec &operator-=(const TireVec &b) { x-=b.x; y-=b.y; z-=b.z; return *this; }
     TireVec &operator+=(const TireVec &b) { x+=b.x; y+=b.y; z+=b.z; return *this; }
+    void SetSum(const TireVec &a, const TireVec &b) { x=b.x+a.x; y=b.y+a.y; z=b.z+a.z; }
 };
 static __forceinline float TireProjectedLength(const TireVec &v, float s)
 {
@@ -212,16 +213,16 @@ void C_000B8C80::func_000B8C80(int a0) {
 int C_000B8C90::func_000B8C90(float dt)
 {
     if (f28) {
-        float sx=-45.0f,sy=-45.0f;
+        float sy=-45.0f,sx=-45.0f;
         TireBody *body=(TireBody *)f9C;
         TireVec velocity=body->f248;
         TireVec p=*(TireVec *)f74+body->f190;
         TireVec q=*(TireVec *)f84+((TireBody *)f9C)->f190;
         TireVec cross,v,w;
         AsmVec3Cross(&cross.x,(float *)(f9C+0x268),f74);
-        v.x=cross.x+velocity.x; v.y=cross.y+velocity.y; v.z=cross.z+velocity.z;
+        v.SetSum(velocity,cross);
         AsmVec3Cross(&cross.x,(float *)(f9C+0x268),f84);
-        w.x=cross.x+velocity.x; w.y=cross.y+velocity.y; w.z=cross.z+velocity.z;
+        w.SetSum(velocity,cross);
         if(fA0) {
             TireVec transformed=((TireBody *)f9C)->f22C->func_00197F70(p);
             TireVec otherPos=((TireBody *)fA0)->f22C->func_00197F70(((TireBody *)fA0)->f190);

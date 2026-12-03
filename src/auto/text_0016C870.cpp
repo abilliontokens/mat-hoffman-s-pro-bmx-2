@@ -4,6 +4,18 @@
 
 extern int D_0028877C;
 extern int D_002886E4;
+extern char D_00277298[], D_0028860C[], D_00288600[], D_002886C4[], D_002A8754[];
+
+struct Stream_0016CDB0 {
+    int func_00169710(void *name);
+    void func_00168CB0(void *key, void *def, void *out);
+    void func_00168C20(void *key, int def, void *out);
+};
+struct Entry_0016CDB0 { int f0, f4, f8; };
+struct Info_0016CDB0 {
+    char pad0[0x134];
+    Entry_0016CDB0 *entries;
+};
 
 struct C_0016C870 {
     char pad0[0x24];
@@ -34,10 +46,20 @@ struct C_0016C870 {
     int unk218;
     int func_00169E10(float dt);
     int func_0016C870(float dt);
+    int func_0016CDB0(Stream_0016CDB0 *stream);
+    int func_0016A3A0(Stream_0016CDB0 *stream);
 };
 
 struct C_00169C50 {
     void func_00169C50(void *param);
+};
+
+struct Vec4_0016C870 {
+    float x, y, z, w;
+    Vec4_0016C870() {}
+    Vec4_0016C870(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    Vec4_0016C870 operator-(const Vec4_0016C870 &v) const { return Vec4_0016C870(x - v.x, y - v.y, z - v.z, 1.0f); }
+    Vec4_0016C870 operator/(float f) const { float inv = 1.0f / f; return Vec4_0016C870(x * inv, y * inv, z * inv, 1.0f); }
 };
 
 struct C_Quad {
@@ -194,6 +216,15 @@ struct Parent_0016D140 {
     Ref_0016D140 *f18C;
 };
 
+static __forceinline C_Quad EmitterSub(const C_Quad &a, const C_Quad &b)
+{
+    C_Quad r;
+    r.a = a.a - b.a;
+    r.b = a.b - b.b;
+    r.c = a.c - b.c;
+    r.d = 1.0f;
+    return r;
+}
 static __forceinline C_Quad EmitterScale(const C_Quad &v, float s)
 {
     C_Quad r;
@@ -250,27 +281,23 @@ struct C_0016D140 {
 
 int C_0016C870::func_0016C870(float dt)
 {
-    Parent_0016D140 *parent;
-    Ref_0016D140 *ref;
     Pool_0016D140 *pool;
-    float inv, t, len, sc, clamp, fv, r0, r1, r2;
-    int n, idx;
+    float t, len, sc, clamp, fv, r0, r1, r2;
+    int n, idx, i;
 
     if (func_00169E10(dt))
         return 1;
 
-    C_Quad v;
-    v.a = unk24 - unk34;
-    v.b = unk28 - unk38;
-    v.c = unk2c - unk3c;
-    v.d = 1.0f;
-    inv = 1.0f / dt;
-    *(C_Quad *)&unk54 = EmitterScale(v, inv);
-    if (EmitterRef((Parent_0016D140 *)unk68)) return 1;
+    *(Vec4_0016C870 *)&unk54 = (*(Vec4_0016C870 *)&unk24 - *(Vec4_0016C870 *)&unk34) / dt;
+    if (unk68) {
+        Parent_0016D140 *parent = (Parent_0016D140 *)unk68;
+        if (!(parent->f18C && D_002EFE50 == parent->f18C->f4->f90) && parent->f18C)
+            return 1;
+    }
 
     { float z = unk5c, y = unk58, x = unk54;
     len = AsmSqrtF(x*x + y*y + z*z); }
-    sc = len * D_002886C0;
+    sc = len * (1.0f / 650.0f);
     clamp = AsmMinF(1.0f, sc);
 
     t = dt * unk17C * 0.6f;
@@ -289,31 +316,30 @@ int C_0016C870::func_0016C870(float dt)
     fv = AsmMaxF(unk180, (float)n);
     AsmFloatToInt(fv, &n);
 
-    for (int i = 0; i < n; i++) {
+    for (i = 0; i < n; i++) {
         Particle_0016D140 *p;
+        C_Quad v;
         int k, found, j;
 
         pool = (Pool_0016D140 *)unk64;
         if (pool->count >= pool->max)
             break;
         D_002EFB68++;
-        r0 = (float)func_001E8833() * D_002754B0;
-        r1 = (float)func_001E8833() * D_002754B0;
-        r2 = (float)func_001E8833() * D_002754B0;
+        r0 = (float)func_001E8833() * 0.000030517578125f;
+        r1 = (float)func_001E8833() * 0.000030517578125f;
+        r2 = (float)func_001E8833() * 0.000030517578125f;
         idx = 0;
         v.a = (unk200 - unk1F0) * r0 + unk1F0;
         v.c = (unk208 - unk1F8) * r2 + unk1F8;
-        if (r2 > D_0027AB84)
+        if (r2 > 0.33f)
             idx = 1;
-        if (r2 > D_0027AB80)
+        if (r2 > 0.66f)
             idx = 2;
         if (unk1BC) {
-            int *a = unk1BC;
             found = 0;
-            for (k = unk1C0; k > 0; k--) {
-                if (idx == *a)
+            for (k = 0; k < unk1C0; k++) {
+                if (idx == unk1BC[k])
                     found = 1;
-                a++;
             }
             if (!found) {
                 AsmFloatToIntRound((float)(unk1C0 - 1) * r2, &j);
@@ -328,7 +354,7 @@ int C_0016C870::func_0016C870(float dt)
         p->f38 = unk178;
         p->f3C = unk178;
         p->f48 = (void *)this;
-        p->f30 = unk170 - (float)(D_002EFB68 & 3) * unk170 * D_0027AA20;
+        p->f30 = unk170 - (float)(D_002EFB68 & 3) * unk170 * 0.125f;
         *(float *)(void *)&p->f2C = p->f30 * clamp * 0.5f;
         p->f28 = (int)((float)idx * *(float *)(void *)&unk1B4 + unk1A8);
         p->f34 = 1.0f / p->f30;
@@ -353,6 +379,33 @@ int C_0016C870::func_0016C870(float dt)
         ((Pool_0016D140 *)unk64)->count++;
     }
     return 1;
+}
+
+int C_0016C870::func_0016CDB0(Stream_0016CDB0 *stream)
+{
+    if (stream) {
+        stream->func_00169710(D_00277298);
+        stream->func_00168CB0(D_0028860C, D_002A8754, &unk1F0);
+        stream->func_00168CB0(D_00288600, D_002A8754, &unk200);
+        stream->func_00168C20(D_002886C4, 1, &unk218);
+        func_0016A3A0(stream);
+        unk210 = unk58;
+        Info_0016CDB0 *info = *(Info_0016CDB0 *volatile *)&unk64;
+        Entry_0016CDB0 *entry = info->entries;
+        if (entry) entry += unk1B0;
+        int value;
+        if (entry) {
+            unk1AC = entry->f8;
+            value = entry->f4;
+        } else {
+            unk1AC = 0x40;
+            value = 0x54;
+        }
+        unk1A8 = value;
+        unk188 = value;
+        return 1;
+    }
+    return 0;
 }
 
 C_0016CE80 *C_0016CE80::func_0016CE80(void *param)

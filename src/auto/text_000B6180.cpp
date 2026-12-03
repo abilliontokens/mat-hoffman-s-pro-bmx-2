@@ -216,7 +216,6 @@ void *C_000B6810::func_000B6810(int flags)
 void C_000B6640::func_000B6840(float a0, float a1, C_000B6840_Arg *a2)
 {
     V4Init_000B6840 line[2];
-
     if (f7C == D_00275544) {
         C_000B6840_Node *n = ((C_000B6840_Owner *)unk88)->f22c->func_00198330(D_0027D3F0);
         n->func_00199A70(((C_000B6840_Owner *)unk88)->f22c, &vA);

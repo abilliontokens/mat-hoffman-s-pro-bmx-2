@@ -284,8 +284,8 @@ void C_00087D20::func_00087D20()
     f24->SetPos(fr.vLabel1.x, fr.vLabel1.y);
     f28->SetPos(fr.vLabel2.x, fr.vLabel2.y);
     switch (fr.c1[0]) {
-    case 'L':
     case 'l':
+    case 'L':
         val = D_0028F5DC;
         break;
     case 'R':
@@ -306,8 +306,8 @@ void C_00087D20::func_00087D20()
     }
 second:
     switch (fr.c2[0]) {
-    case 'L':
     case 'l':
+    case 'L':
         val = D_0028F5DC;
         break;
     case 'R':

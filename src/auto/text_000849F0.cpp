@@ -44,7 +44,7 @@ struct Txt_849F0 {
     void func_0005E9F0(unsigned v);
     inline void SetPos(unsigned x, unsigned y) { if (f4 != x || f8 != y) { f4 = x; f8 = y; f4e |= 6; } }
     inline void SetColor(unsigned c) { if (f48 != c) { f4e |= 8; f48 = (c & 0xffffff) | (f48 & c); } }
-    inline void SetColor2(unsigned c) { if (f48 != c) { unsigned v = f48 & c; f4e |= 8; f48 = v | (c & 0xffffff); } }
+    inline void SetColor2(unsigned c) { if (f48 != c) { unsigned &color = f48; unsigned v = color & c; unsigned char &flags = f4e; unsigned char dirty = flags; dirty |= 8; flags = dirty; color = v | (c & 0xffffff); } }
     inline void SetFont(unsigned v) { if (f44 != v) { f44 = v; f4e |= 6; } }
     inline void SetF3C(unsigned v) { if (f3C != v) { f3C = v; f4e |= 4; } }
 };
@@ -332,24 +332,27 @@ void C_00084FF0::func_00084FF0(void)
 
 void C_00084FF0::func_000851C0()
 {
- const char *names[3]={D_00279630,D_00278690,D_0027958C};
- if(D_002A8490->f10!=f3C && D_002A8490->f2E0->f4) {func_001578D0(); return;}
- S_851C0_Values *val=f2C->func_001D5AA0();
- if(D_00275AEC>val->f10) val->f10=10.0f;
- if(D_00275AEC<val->f14 || val->f14>val->f10) val->f14=10.0f;
- val=f30->func_001D5AA0();
- if(D_00275AEC>val->f10) val->f10=10.0f;
- if(D_00275AEC<val->f14 || val->f14>val->f10) val->f14=10.0f;
- for(int i=0;i<3;i++) {
- S_851C0_List *list=D_002A8490->f2EC;
- S_851C0_Item **p=list->func_0018C160(names[i]);
- if(p && *p) {
- val=(*p)->func_0018C070();
- if(D_00275AEC>val->f10) val->f10=10.0f;
- if(D_00275AEC<val->f14 || val->f14>val->f10) val->f14=10.0f;
- }
- }
- func_001578D0();
+    const char *names[3] = {D_00279630, D_00278690, D_0027958C};
+    if (D_002A8490->f10 != f3C && D_002A8490->f2E0->f4) {
+        func_001578D0();
+        return;
+    }
+    S_851C0_Values *v = f2C->func_001D5AA0();
+    if (D_00275AEC > v->f10) v->f10 = 10.0f;
+    if (D_00275AEC < v->f14 || v->f14 > v->f10) v->f14 = 10.0f;
+    v = f30->func_001D5AA0();
+    if (D_00275AEC > v->f10) v->f10 = 10.0f;
+    if (D_00275AEC < v->f14 || v->f14 > v->f10) v->f14 = 10.0f;
+    for (int i = 0; i < 3; i++) {
+        S_851C0_List *list = D_002A8490->f2EC;
+        S_851C0_Item **p = list->func_0018C160(names[i]);
+        if (p && *p) {
+            v = (*p)->func_0018C070();
+            if (D_00275AEC > v->f10) v->f10 = 10.0f;
+            if (D_00275AEC < v->f14 || v->f14 > v->f10) v->f14 = 10.0f;
+        }
+    }
+    func_001578D0();
 }
 
 C_00085520 *C_00085520::func_00085470(int a)

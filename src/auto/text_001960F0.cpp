@@ -293,13 +293,10 @@ void C_00196290::func_00196560(void)
                 }
             } else if (type == 1) {
                 int iv = *(int *)p->f78[i];
-                int idiff = -p->fac[i];
-                idiff += iv;
+                int idiff = iv;
+                idiff = idiff - p->fac[i];
                 float fd = (float)idiff;
-                int sign = -1;
-                if (!(fd < D_00275544)) {
-                    sign = 1;
-                }
+                int sign = fd < D_00275544 ? -1 : 1;
                 AsmFloatToInt(fd * p->f90[i] + sign * D_002755E8, &q);
                 if (q <= 126 && q >= -127) {
                     signed char c = (signed char)q;

@@ -360,7 +360,6 @@ void C_000269B0::func_000269B0(float a, float b, float c)
     }
 }
 
-#pragma optimize("a", on)
 float C_00026A10::func_00026A10(float a, float b)
 {
  f8 = min_ss_00026A10(b, f4) / f4;

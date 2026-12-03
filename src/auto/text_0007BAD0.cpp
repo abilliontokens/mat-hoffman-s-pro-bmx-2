@@ -52,20 +52,118 @@ struct S_7C690_Data {
 };
 struct S_7C690_Mgr { char pad0[4]; S_7C690_Data *f4; };
 struct S_7C690_C020 { int func_0005C020(void *a); };
-struct S_7C690_E { char pad0[0x48]; int f48; char pad4c[0x2c0 - 0x4c]; S_7C690_C020 *f2c0; char pad2c4[0x14]; void *f2d8; };
+struct S_7C820_Overlay {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18(int a);
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31(int a, int b);
+    void func_00094960(int a);
+};
+struct S_7C820_Control { void func_0001EDC0(int a); };
+struct S_7C820_Menu { void func_00072E50(); };
+struct S_7C820_Game64 { char pad0[0x4c0]; S_7C820_Overlay *f4c0; };
+struct S_7C820_Game {
+    char pad0[0x64]; S_7C820_Game64 *f64;
+    char pad68[0x154 - 0x68]; int f154;
+    char pad158[0x1a4 - 0x158]; S_7C820_Menu *f1a4;
+};
+extern float D_00278500;
+struct S_7C690_E {
+    char pad0[4]; int f4; char pad8[0x48 - 8]; int f48;
+    char pad4c[0x2c0 - 0x4c]; S_7C690_C020 *f2c0;
+    char pad2c4[0x14]; void *f2d8;
+    char pad2dc[0x2fc - 0x2dc]; S_7C820_Overlay *f2fc;
+    char pad300[0x24]; int f324;
+};
 struct S_7C690_Global {
     char pad0[0x270];
     int f270;
     int f274;
-    char pad278[0x2e0 - 0x278];
+    char pad278[0x2a4 - 0x278];
+    S_7C820_Game *f2a4;
+    char pad2a8[0x2e0 - 0x2a8];
     S_7C690_E *f2e0;
     int pad2e4;
     S_7C690_Mgr *f2e8;
+    int pad2ec;
+    S_7C820_Control *f2f0;
 };
 extern S_7C690_Global *D_002A8490;
 extern char D_00275630[], D_00275678[], D_00279030[], D_00279028[], D_00277038[];
 
-struct S_7C690_Obj90 { char pad0[0x90]; int f90; };
+struct S_7C690_Obj90 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    char pad4[0x90 - 4]; int f90;
+    void func_00032720();
+    void func_00032740();
+};
 struct S_7C690_Text {
     void func_0005E840(int a);
     void func_001D6600();
@@ -78,11 +176,23 @@ struct S_7C690_TextB {
 struct ResultsScreen {
     char pad0[0x100];
     S_7C690_Text *f100;
-    char pad104[8];
+    char pad104[4];
+    int f108;
     S_7C690_Obj90 *f10C;
-    char pad110[0x40];
+    float f110;
+    char pad114[0x138 - 0x114];
+    int f138;
+    char pad13c[0x150 - 0x13c];
     int f150;
     S_7C690_TextB *f154;
+    int f158;
+    int f15c;
+    int f160;
+    int f164;
+    void func_000683C0();
+    void func_00068440();
+    void func_0005EA10(float dt);
+    void func_0007C820(float dt);
     void func_000682B0();
     void func_00067DA0();
     void func_00157960();
@@ -345,6 +455,45 @@ int ResultsScreen::func_0007C690()
         dev->func_0012B2B0(&old, 0);
     }
     return 1;
+}
+
+void ResultsScreen::func_0007C820(float dt)
+{
+    f110 += dt;
+    if (f138 != 0 && f110 >= D_00278500) {
+        if (f150 != 0) {
+            D_002A8490->f2e0->f2fc->func_00094960(0);
+            D_002A8490->f2a4->f64->f4c0->v31(0, 1);
+            D_002A8490->f2e0->f2fc->v18(0);
+            D_002A8490->f2a4->f154 = 1;
+            D_002A8490->f2e0->f324 = D_002A8490->f2e0->f4 == 0;
+            D_002A8490->f2f0->func_0001EDC0(4);
+        } else {
+            switch (f108) {
+            case 0:
+                func_00068440();
+                f10C->func_00032720();
+                f10C->v39();
+                f10C->func_00032740();
+                break;
+            case 1:
+                f150 = 1;
+                break;
+            case 2:
+                func_000683C0();
+                D_002A8490->f2a4->f1a4->func_00072E50();
+                break;
+            }
+        }
+        f138 = 0;
+        f110 = 0;
+    }
+    if (f164 != 0 && f110 >= D_00278500) {
+        f150 = 0;
+        f164 = 0;
+        f15c = 1;
+    }
+    func_0005EA10(dt);
 }
 
 undefined4 C_0007C9E0::func_0007C9E0(byte param_1)

@@ -603,18 +603,19 @@ void Node_00193240::func_00193600(void *a1, void *a2, void *a3, void *a4)
 
 void Node_00193240::func_001937F0(void *a1, void *a2, void *a3)
 {
-    Handler_00193240 *h = f8;
-    int r = h->v6(a2, a3, f14);
+    Node_00193240 *self = this;
+    Handler_00193240 *h = self->f8;
+    int r = h->v6(a2, a3, self->f14);
 
-    if (r != f14) {
-        h->v9(a1, f14);
+    if (r != self->f14) {
+        h->v9(a1, self->f14);
         if (r != 0) {
             h->v7(a1, r, a2, a3);
         }
-        f14 = r;
+        self->f14 = r;
     } else {
-        f8->v8(a1, f14, a2, a3);
-        f14 = r;
+        self->f8->v8(a1, r, a2, a3);
+        self->f14 = r;
     }
 }
 

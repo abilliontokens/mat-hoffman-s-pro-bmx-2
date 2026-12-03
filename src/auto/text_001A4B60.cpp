@@ -237,7 +237,7 @@ int C_SphereCollisionObject::func_001A4B60(char *other)
     S_001A53C0_V4 c;
     Xform_001A4B60(&c, (float *)&fA8, matrix);
     char *o = *(char *volatile *)&other;
-    other = o;
+    __assume(other == o);
     unsigned int type = *(unsigned int *)(o + 0x50);
     switch (type) {
     case 5:
@@ -268,6 +268,7 @@ int C_SphereCollisionObject::func_001A4B60(char *other)
         } else {
             float t[4], u[4], v[4], w[4];
             a = *(S_001A53C0_V4 *)func_0001C5E0(u, 0.5f, func_000110E0(t, (float *)(*(char **)(other + 0x100) + 0x10), *(float **)(other + 0x100)));
+            __assume(other == o);
             b = *(S_001A53C0_V4 *)func_0001C5E0(w, 0.5f, func_00011110(v, (float *)(*(char **)(other + 0x100) + 0x10), *(float **)(other + 0x100)));
         }
         return func_001225C0(&a, &b, &c, f100, *(int *)((char *)this + 0x104), o + 0xb0);
@@ -367,17 +368,15 @@ void C_SphereCollisionObject::func_001A53C0(f32 *center, f32 *extent)
     func_0001C680(&a[0], c0, matrix);
     func_0001C680(&a[1], *(Vec4 *)&a[1], matrix);
     func_0001C680(&a[2], *(Vec4 *)&a[2], matrix);
-    float outX=AsmAbsF(a[0].x)+AsmAbsF(a[1].x)+AsmAbsF(a[2].x);
-    unsigned y=*(unsigned*)&a[0].y;
-    {
-    extent[0]=outX;
-    float outY=AsmAbsF(*(float*)&y)+AsmAbsF(a[1].y)+AsmAbsF(a[2].y);
-    unsigned z=*(unsigned*)&a[0].z;
-    extent[1]=outY;
-    extent[2]=AsmAbsF(*(float*)&z)+AsmAbsF(a[1].z)+AsmAbsF(a[2].z);
-    }
+    long yBits = *(unsigned *)&a[0].y;
+    float outX = AsmAbsF(a[0].x) + AsmAbsF(a[1].x) + AsmAbsF(a[2].x);
+    unsigned y = yBits;
+    extent[0] = outX;
+    float outY = AsmAbsF(*(float *)&y) + AsmAbsF(a[1].y) + AsmAbsF(a[2].y);
+    unsigned z = *(unsigned *)&a[0].z;
+    extent[1] = outY;
+    extent[2] = AsmAbsF(*(float *)&z) + AsmAbsF(a[1].z) + AsmAbsF(a[2].z);
 }
-
 C_001A5730 *C_001A5730::func_001A5730(void)
 {
     u32 *p;

@@ -2,6 +2,8 @@
 #include "common.h"
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 #include "string.h"
 
 struct V_000551B0 {
@@ -253,7 +255,7 @@ void *C_000549C0::func_000549C0(int flags) {
 }
 
 float sqrtf(float);
-#pragma optimize("a", on)
+#pragma optimize("a", off)
 void C_000549F0::func_000549F0(float dt)
 {
     Bx549 *bx;
@@ -300,9 +302,9 @@ void C_000549F0::func_000549F0(float dt)
         int change = f64->f4e0->items[f2c4]->f5c8;
         if (!change) {
             change = f64->f4e0->items[f2c4]->f1584;
-            if (!change && !edi) change = 1; else change = 0;
+            if (!change) change = 1; else change = 0;
         }
-        if (change) {
+        if (change && !edi) {
             int prev = f2c4;
             do {
                 f2c4 = func_00011260(0, D_002A8490->f2e0->f0 - 1);
@@ -397,7 +399,7 @@ void C_000549F0::func_000549F0(float dt)
     func_00054210(dt);
     func_00031260(dt);
 }
-#pragma optimize("", on)
+#pragma optimize("",on)
 void func_00055140(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }

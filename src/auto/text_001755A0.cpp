@@ -38,15 +38,14 @@ int _func_001755A0(unsigned short *dst, unsigned short *src, int w, int h, int d
             unsigned short *s = srow;
             unsigned short *d = drow;
             for (int x = w; x > 0; --x) {
-                short p2=s[srcPitch], p0=s[0], p1=s[1];
+                unsigned short p0=s[0], p1=s[1], p2=s[srcPitch];
                 int e=s[srcPitch+1];
-                unsigned int c=(unsigned short)p2, b=(unsigned short)p1, a=(unsigned short)p0;
-                int red = (int)((((unsigned)a >> 10) & 0x3C) + (((unsigned)b >> 10) & 0x3C) + (((unsigned)c >> 10) & 0x3C) + (((unsigned)e >> 10) & 0x3C) + 2);
-                int green = (int)((((unsigned)a >> 6) & 0x3C) + (((unsigned)b >> 6) & 0x3C) + (((unsigned)c >> 6) & 0x3C) + (((unsigned)e >> 6) & 0x3C) + 2);
-                int r = ((red >> 4) << 4) | (green >> 4);
-                int blue = (int)((((unsigned)a >> 2) & 0x3C) + (((unsigned)b >> 2) & 0x3C) + (((unsigned)c >> 2) & 0x3C) + (((unsigned)e >> 2) & 0x3C) + 2);
-                r = (r << 4) | (blue >> 4);
-                r = (r << 4) | ((((a & 15) + (b & 15) + (c & 15) + (e & 15)) * 4 + 2) >> 4);
+                int red = (int)((((unsigned)p0 >> 10) & 0x3C) + (((unsigned)p1 >> 10) & 0x3C) + (((unsigned)p2 >> 10) & 0x3C) + (((unsigned)e >> 10) & 0x3C) + 2);
+                int green = (int)((((unsigned)p0 >> 6) & 0x3C) + (((unsigned)p1 >> 6) & 0x3C) + (((unsigned)p2 >> 6) & 0x3C) + (((unsigned)e >> 6) & 0x3C) + 2);
+                int r = ((red >> 4) * 16) | (green >> 4);
+                int blue = (int)((((unsigned)p0 >> 2) & 0x3C) + (((unsigned)p1 >> 2) & 0x3C) + (((unsigned)p2 >> 2) & 0x3C) + (((unsigned)e >> 2) & 0x3C) + 2);
+                r = (r * 16) | (blue >> 4);
+                r = (r * 16) | ((int)(((p0 & 15) + (p1 & 15) + (p2 & 15) + (e & 15)) * 4 + 2) >> 4);
                 *d++ = (unsigned short)r;
                 s += 2;
             }

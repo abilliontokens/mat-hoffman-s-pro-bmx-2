@@ -3,7 +3,7 @@
 #include <xmmintrin.h>
 #include "asm_helpers.h"
 extern float D_00275AEC;
-struct V4 { float x,y,z,w; V4(){z=0;y=0;x=0;w=1;} };
+struct V4 { float x,y,z,w; V4(){z=0.0f;y=0.0f;x=0.0f;w=1.0f;} };
 struct Backup3EB20 { V4 p,q,r; };
 struct Work3EB20 { V4 a,b,c; };
 struct __declspec(align(16)) Mat3EB20 { float m[16]; };
@@ -21,8 +21,7 @@ void __fastcall func_0003EB20(char* self, int edx, int a0)
 {
     V4 a,b,c;
     int z=0,y=0,x=0;
-    int bounds[4]={*(int*)(self+0x428),*(int*)(self+0x430),*(int*)(self+0x434),*(int*)(self+0x43c)};
-    int &left=bounds[0],&top=bounds[1],&right=bounds[2],&bottom=bounds[3];
+    int left=*(int*)(self+0x428),top=*(int*)(self+0x430),right=*(int*)(self+0x434),bottom=*(int*)(self+0x43c);
     void *block=0;
     float height=*(float*)(self+0x464);
     V4 p,q,r;

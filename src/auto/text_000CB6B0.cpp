@@ -38,11 +38,85 @@ extern char D_00278690[], D_002786A0[], D_00278678[], D_002786B0[], D_0027E52C[]
 extern float D_002757F0, D_0027E140, D_0027886C;
 extern void *func_001E8A44(int n);
 extern void func_00160C20(int *p, int v);
+struct C_00093120;
+struct S_000CB940_Page {
+    char pad0[0x274];
+    C_00093120 *f274;
+};
 struct C_000CB6B0 {
-    char pad0[0x294];
+    char pad0[0x124];
+    S_000CB940_Page *f124;
+    char pad128[0x280 - 0x128];
+    int f280, f284, f288, f28C, f290;
     C_001D5760 *f294;
     C_000CB6B0_Widget *f298[2];
     C_001D5760 *f2A0[4];
+    int f2B0;
+    int f2B4;
+    int f2B8;
+    int f2BC;
+    int f2C0;
+    int f2C4;
+    int f2C8;
+    int f2CC;
+    int f2D0;
+    int f2D4;
+    int f2D8;
+    int f2DC;
+    int f2E0;
+    int f2E4;
+    int f2E8;
+    int f2EC;
+    int f2F0;
+    int f2F4;
+    C_00093120 *f2F8;
+    int f2FC;
+    int f300;
+    int f304;
+    int f308;
+    int f30C;
+    int f310;
+    int f314;
+    int f318;
+    int f31C;
+    int f320;
+    int f324;
+    int f328;
+    int f32C;
+    int f330;
+    int f334;
+    int f338;
+    int f33C;
+    int f340;
+    int f344;
+    int f348;
+    int f34C;
+    int f350;
+    int f354;
+    int f358;
+    int f35C;
+    int f360;
+    int f364;
+    int f368;
+    int f36C;
+    int f370;
+    int f374;
+    int f378;
+    int f37C;
+    int f380;
+    int f384;
+    int f388;
+    int f38C;
+    int f390;
+    int f394;
+    int f398;
+    int f39C;
+    int f3A0;
+    int f3A4;
+    int f3A8;
+    int f3AC;
+    int f3B0;
+    void func_000CB940();
     C_000CB6B0 *func_000CB6B0(int a, int b, int c);
     void func_001BE4F0(int a, int b, int c);
     void func_001577A0(C_000CB6B0_Widget *w, int v);
@@ -59,6 +133,7 @@ struct S_002B91AC {
     C_0005E840 *f38;
     C_0005E840 *f3C;
     C_0005E840 *f40;
+    void func_000BF860(int index, int x, int y, int flags);
 };
 extern S_002B91AC *D_002B91AC;
 
@@ -89,6 +164,7 @@ struct C_000CC370 {
 };
 
 struct C_00093120 {
+    int func_00092A10();
     void func_00093120();
 };
 
@@ -117,61 +193,129 @@ struct C_000CC1B0 {
 
 C_000CB6B0 *C_000CB6B0::func_000CB6B0(int a, int b, int c)
 {
-    int i;
-    int p;
-    int q;
-
-    func_001BE4F0(a, b, c);
+    int i, p;
+    func_001BE4F0(a,b,c);
     D_002A8490->f2EC->func_0018C160(D_00278690);
     D_002A8490->f2EC->func_0018C160(D_002786A0);
     D_002A8490->f2EC->func_0018C160(D_00278678);
-    for (i = 0; i < 4; i++) {
-        void *m = func_001E8A44(0x64);
-        C_001D5760 *o = m ? ((C_001D5760 *)m)->func_001D5760() : 0;
-        f2A0[i] = o;
-        if (i % 2 == 0)
-            o->func_001D5810(D_002786B0, 100.0f, (i / 2) * D_002757F0 + D_0027E140, 0);
-        else
-            o->func_001D5810(D_002786B0, 321.0f, (i / 2) * D_002757F0 + D_0027E140, 0);
-        o = f2A0[i];
-        o->f40 = 0;
-        o->f44 = 0;
-        o->f58 |= 4;
-        o->f3C = 0x3f800000;
-        o->f48 = 0x3f800000;
-        o = f2A0[i];
-        if (o->f28 != 0x435d0000) {
-            o->f28 = 0x435d0000;
-            o->f58 |= 1;
+    for(i=0;i<4;i++){
+        void *m=func_001E8A44(0x64);
+        C_001D5760 *o=m?((C_001D5760*)m)->func_001D5760():0;
+        f2A0[i]=o;
+        if(i%2==0) {
+            o->func_001D5810(D_002786B0,100.0f,(i/2)*D_002757F0+D_0027E140,0);
+        } else {
+            o->func_001D5810(D_002786B0,321.0f,(i/2)*D_002757F0+D_0027E140,0);
+            o=f2A0[i];
+            o->f40=0; o->f44=0;
+            unsigned char flags=o->f58 | 4;
+            o->f3C=0x3f800000; o->f48=0x3f800000;
+            o->f58=flags;
         }
+        o=f2A0[i];
+        if(o->f28!=0x435d0000){o->f28=0x435d0000;o->f58|=1;}
     }
-    void *m = func_001E8A44(0x64);
-    C_001D5760 *o = m ? ((C_001D5760 *)m)->func_001D5760() : 0;
-    f294 = o;
-    o->func_001D5810(D_0027E52C, 0, 70.0f, 0);
-    if (f294->f2C != 0x439a0000) {
-        f294->f2C = 0x439a0000;
-        f294->f58 |= 1;
-    }
-    if (f294->f28 != 0x44200000) {
-        f294->f28 = 0x44200000;
-        f294->f58 |= 1;
-    }
-    f294->f3B = 0xb2;
-    f294->f58 |= 2;
-    p = 0;
-    func_00160C20(&p, D_002A8490->f2E8->f4[0x938 / 4]);
-    func_00160C20(&q, D_002A8490->f2E8->f4[0x7a8 / 4]);
-    for (i = 0; i < 2; i++) {
-        void *w = func_001E8A44(0x184);
-        C_000CB6B0_Widget *wd = w ? ((C_000CB6B0_Widget *)w)->func_001B12C0(1) : 0;
-        f298[i] = wd;
-        wd->func_001B13A0(D_002786A0, D_002786A0, 0, p);
-        f298[i]->func_001B1A30(320.0f, i * D_002757F0 + D_0027886C, 0);
+    void *m=func_001E8A44(0x64);
+    C_001D5760 *o=m?((C_001D5760*)m)->func_001D5760():0;
+    f294=o;o->func_001D5810(D_0027E52C,0,70.0f,0);
+    o=f294;
+    if(o->f2C!=0x439a0000){o->f2C=0x439a0000;o->f58|=1;}
+    o=f294;
+    if(o->f28!=0x44200000){o->f28=0x44200000;o->f58|=1;}
+    o=f294;
+    unsigned char flags=o->f58 | 2;
+    o->f3B=0xb2;o->f58=flags;
+    p=0;
+    func_00160C20(&p,D_002A8490->f2E8->f4[0x938/4]);
+    func_00160C20(&p,D_002A8490->f2E8->f4[0x7a8/4]);
+    for(i=0;i<2;i++){
+        void *w=func_001E8A44(0x184);
+        C_000CB6B0_Widget *wd=w?((C_000CB6B0_Widget*)w)->func_001B12C0(1):0;
+        f298[i]=wd;
+        wd->func_001B13A0(D_002786A0,D_002786A0,0,p);
+        f298[i]->func_001B1A30(320.0f,i*D_002757F0+D_0027886C,0);
         f298[i]->func_001B2270(0xffcccccc);
-        func_001577A0(f298[i], -1);
+        func_001577A0(f298[i],-1);
     }
     return this;
+}
+
+void C_000CB6B0::func_000CB940()
+{
+    S_000CB940_Page *page = f124;
+    f2D4 = f2D0 = 0;
+    f290 = 0;
+    f2D8 = 0;
+    f360 = 0;
+    f2DC = 0;
+    f2E0 = 0;
+    f2F0 = 0;
+    f2EC = 0;
+    f2FC = 0;
+    f300 = 0;
+    f284 = 0;
+    f320 = 0;
+    f318 = 0;
+    f34C = 1;
+    f348 = 0;
+    f350 = 0;
+    f354 = 0;
+    f358 = 0;
+    f38C = 0;
+    f2F8 = page->f274;
+    f3B0 = 0;
+    f390 = 0;
+    f394 = 0;
+    f324 = 0;
+    if (f2F8->func_00092A10()) {
+        f2F8->func_00093120();
+        f2F4 = 0;
+    } else {
+        f2F4 = 3;
+        f310 = 0;
+    }
+    f280 = 1;
+    f328 = 0;
+    f388 = 0;
+    f380 = 0;
+    f37C = 0;
+    f28C = 0;
+    f304 = -1;
+    f308 = -1;
+    C_000CB6B0_Widget **first = f298;
+    C_000CB6B0_Widget **widget = first;
+    for (int count = 2; count; --count, ++widget) {
+        (*widget)->func_001B1B30(1.45f, 0.0f);
+        (*widget)->func_001B1AB0(0, 0.0f);
+    }
+    f31C = 0;
+    f344 = -1;
+    f364 = 0;
+    f374 = 0;
+    f36C = 0;
+    f370 = 0;
+    f378 = 0;
+    f398 = 0;
+    f39C = 0;
+    f3A0 = 0;
+    f3A4 = 0;
+    f3A8 = 0;
+    f2C8 = 0;
+    f2E8 = 0;
+    f3AC = 0;
+    f32C = 0;
+    f330 = 0;
+    f334 = 0;
+    D_002B91AC->f34->func_0005E840(D_002A8490->f2E8->f4[0x1B0 / 4]);
+    D_002B91AC->func_000BF860(0, 0x1EB, 0x184, 0);
+    D_002B91AC->f38->func_0005E840(D_002A8490->f2E8->f4[0x7C8 / 4]);
+    D_002B91AC->func_000BF860(1, 0x17B, 0x184, 0);
+    D_002B91AC->f3C->func_0005E840(D_002A8490->f2E8->f4[0x838 / 4]);
+    D_002B91AC->func_000BF860(2, 0xC2, 0x184, 0);
+    D_002B91AC->f40->func_0005E840(D_002A8490->f2E8->f4[0x7B8 / 4]);
+    widget = first;
+    for (int remaining = 2; remaining; --remaining, ++widget)
+        (*widget)->func_001B1980();
 }
 
 void C_000CC2B0::func_000CC0B0()

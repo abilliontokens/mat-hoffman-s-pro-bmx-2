@@ -363,48 +363,55 @@ int Obj::_func_0003E410()
     int px, py, pz;
     Blk *blk;
     int w, h, d;
+    int top;
     int i, j;
+    int row, col;
+    int t;
 
     a.z = 0.0f; a.y = 0.0f; a.x = 0.0f; a.w = 1.0f;
     b.z = 0.0f; b.y = 0.0f; b.x = 0.0f; b.w = 1.0f;
     c.z = 0.0f; c.y = 0.0f; c.x = 0.0f; c.w = 1.0f;
-    int t = f564->a;
+    t = f564->a;
     blk = 0;
     if (t != 0)
-        return 1;
+        return 0;
     f564->q->func_00197E70(&a);
     f564->q->func_00197B40(&b, &c);
     if ((float)f438 <= a.y)
-        return 1;
+        return 0;
     if (func_00038B10(f564->q + 1, a, b, &px, &py, &pz, 1) == 0)
-        return 1;
+        return 0;
     func_00038A70(f564->q + 1, &blk);
     if (!blk->flag)
-        return 1;
+        return 0;
     w = blk->w;
     h = blk->h;
     d = blk->d;
     if (d > f45c)
         d = f45c;
-    d += py;
-    if (d >= f45c)
-        return 1;
+    top = py + d;
+    if (top >= f45c)
+        return 0;
     i = 0;
     if (h <= 0)
-        return 1;
+        return 0;
     do {
-        int row = (px + i) * f45c;
+        row = (px + i) * f45c;
         j = 0;
-        if (w > 0) do {
-            int col = (px + j) * f45c;
-            if (b.x > D_00276E9C || b.x < D_00276E98) {
-                if (grid[(row + d) * f460 + j + pz])
-                    return 1;
-            } else {
-                if (grid[(col + d) * f460 + i + pz])
-                    return 1;
-            }
-        } while (++j < w);
+        if (w > 0) {
+            col = px * f45c;
+            do {
+                if (b.x > D_00276E9C || b.x < D_00276E98) {
+                    if (grid[(row + top) * f460 + j + pz])
+                        return 1;
+                } else {
+                    if (grid[(col + top) * f460 + i + pz])
+                        return 1;
+                }
+                j++;
+                col += f45c;
+            } while (j < w);
+        }
     } while (++i < h);
     return 0;
 }

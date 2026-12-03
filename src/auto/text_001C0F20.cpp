@@ -455,30 +455,22 @@ void C_001C1030::func_001C1030(int slot, int value, int key)
 
 void C_001C10D0::func_001C10D0(void)
 {
-  f2c = 1;
-  if (f30 == 0 || f34 == 0) {
-    if (f30 != 0) {
-      v7();
-    }
-    if (f34 != 0) {
-      v5();
-    }
-  }
-  v7();
+ f2c=1;
+ if (f30 == 0 || f34 == 0) {
+   if (f30 != 0 && f30 != 0) v7();
+   if (f34) v5();
+ }
+ v7();
 }
 #pragma optimize("g", on)
 void C_001C1110::func_001C1110(void)
 {
-  f2c = 0;
-  if (f38 == 0 || f3c == 0) {
-    if (f38 != 0) {
-      v7();
-    }
-    if (f3c != 0) {
-      v5();
-    }
-  }
-  v5();
+ f2c=0;
+ if(!f38 || !f3c) {
+  switch((int)f38) { default: v7(); break; case 0: break; }
+  if(f3c) v5();
+ }
+ v5();
 }
 #pragma optimize("", on)
 C_001C1150 *C_001C1150::func_001C1150(int a, int b)

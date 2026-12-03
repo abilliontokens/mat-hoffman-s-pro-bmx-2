@@ -136,7 +136,7 @@ int C_0014CC60::func_0014CC60(const char *name, int *out)
         S_Slot *s;
         D_002BEAAC->func_0013C8A0(h, &flag, 1, 1);
         if (!flag) {
-            break;
+            continue;
         }
         D_002BEAAC->func_0013C8A0(h, &b, 1, 1);
         f598[i] = (unsigned char)f594;

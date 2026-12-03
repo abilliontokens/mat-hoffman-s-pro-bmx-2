@@ -3,6 +3,8 @@
 
 extern "C" int memcmp(const void *a, const void *b, unsigned int n);
 extern "C" int strcmp(const char *a, const char *b);
+extern "C" char *__cdecl strcpy(char *dst, const char *src);
+#pragma intrinsic(strcpy)
 void *func_001E8A44(int size);
 extern char D_002895F4[];
 extern char D_002895EC[];
@@ -49,7 +51,8 @@ struct S_00184C00_Obj {
     virtual void v24();
     virtual void v25();
     virtual void v26();
-    virtual void v27();
+    virtual int v27(char *name, int a);
+    S_00184C00_Obj *func_001702B0(int a);
     virtual void v28(void *scene);
     virtual void v29(void *scene);
 };
@@ -212,6 +215,18 @@ int func_001E8858(float f);
 void func_001E891B(void *p);
 int __stdcall func_00150810(int a, int b, int c, float d, float e, float f);
 
+/* 0x28-byte object built from each named entry of BasicScene+0x3cc */
+struct C_0013FA10 {
+    C_0013FA10 *func_0013FA10(int a);
+    void func_0013FA70(char *name);
+};
+
+struct C_0015B4E0 {
+    int func_0015B4E0(char *name, C_0013FA10 *obj);
+};
+
+extern C_0015B4E0 *D_002E28F4;
+
 /* BasicScene */
 struct C_00184930 {
     void *vtbl;
@@ -233,9 +248,19 @@ struct C_00184930 {
     S_00184C00_Obj *f3ac;
     S_00184CC0_Item **f3b0;
     S_00184C00_Obj *f3b4;
-    char pad3b8[0x3c0 - 0x3b8];
+    char pad3b8[0x3bc - 0x3b8];
+    struct C_001B8550 { void func_001B8550(void *scene); } *f3bc;
     S_00184C00_Obj *f3c0;
-    char pad3c4[0x3dc - 0x3c4];
+    S_00184C00_Obj *f3c4;
+    char pad3c8[0x3cc - 0x3c8];
+    /* 0x108-byte named entries, turned into objects by func_00184B10 */
+    struct S_00184B10_Entry { int f0; char name[0x104]; } *f3cc;
+    int f3d0;
+    char pad3d4[0x3dc - 0x3d4];
+    void func_001577A0(void *obj, int a);
+    int func_00184B10(void);
+    int func_00184CA0(void);
+    int func_00184C80(void);
     S_00184930_Fx *f3dc;
     S_00185110_Obj **f3e0;
     C_001B1130 *f3e4;
@@ -244,6 +269,8 @@ struct C_00184930 {
     C_0014E3E0 *f3f0;
     char pad3f4[0x484 - 0x3f4];
     S_00184C00_Mgr *f484;
+    S_00184C00_Obj *f488;
+    int func_00184A60();
     int func_00184EF0(int a0, int a1);
     void func_00184BB0(void);
     int func_00184C00(void);
@@ -375,6 +402,40 @@ int C_00184930::func_00184930(float a, float b)
     return 1;
 }
 
+int C_00184930::func_00184A60()
+{
+    char buf[0x104];
+    if (f388 == 0) return 1;
+    if (strcmp((char *)f388 + 0x420, "none") != 0) {
+        strcpy(buf, (char *)f388 + 0x420);
+        S_00184C00_Obj *p = (S_00184C00_Obj *)func_001E8A44(0x174);
+        f488 = p ? p->func_001702B0(1) : 0;
+        if (f488->v27(buf, 1000) == 0) {
+            f488->v2();
+            f488 = 0;
+            return 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+int C_00184930::func_00184B10(void)
+{
+    for (int i = 0; i < f3d0; i++) {
+        C_0013FA10 *p = (C_0013FA10 *)func_001E8A44(0x28);
+        C_0013FA10 *obj = p ? p->func_0013FA10(1) : 0;
+        obj->func_0013FA70(f3cc[i].name);
+        func_001577A0(obj, 0);
+        D_002E28F4->func_0015B4E0(f3cc[i].name, obj);
+    }
+    if (f3cc) {
+        func_001E891B(f3cc);
+        f3cc = 0;
+    }
+    return 1;
+}
+
 void C_00184930::func_00184BB0(void)
 {
     int i;
@@ -404,6 +465,19 @@ int C_00184930::func_00184C60(void)
         f3c0->v28(this);
         break;
     }
+    return 1;
+}
+
+int C_00184930::func_00184C80(void)
+{
+    if (f3c4 != 0) f3c4->v28(this);
+    return 1;
+}
+
+int C_00184930::func_00184CA0(void)
+{
+    if (f3bc)
+        f3bc->func_001B8550(this);
     return 1;
 }
 
@@ -553,7 +627,11 @@ int C_00184930::func_00185110(int a)
     return 1;
 }
 
-int C_00184930::func_00185200(void) { S_00184C00_Obj *volatile p=f3b4; if(p) p->v29(this); return 1; }
+int C_00184930::func_00185200(void)
+{
+    if (f3b4) f3b4->v29(this);
+    return 1;
+}
 
 void S_00185610_Scene::func_00185610(S_00185610_Out *out)
 {
@@ -571,7 +649,7 @@ void S_00185610_Scene::func_00185610(S_00185610_Out *out)
 
     for (; l != 0; l = l->next) {
         if (l->test->func_0017A1D0(pos, D_002A9118, &dist) != 0) {
-            float w = (float)(D_002A9118 - dist) / D_002A9118;
+            float w = (D_002A9118 - dist) / D_002A9118;
             S_00185610_Elem *o = &f344[l->node->f3c];
             S_00185610_Vec4 q = o->f134;
             total += w;

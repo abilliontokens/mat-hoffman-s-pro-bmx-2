@@ -189,7 +189,7 @@ struct C_00162610 {
 void func_00161C70(float t, int n, float *dst, float *src)
 {
     float *prev = src; src += n;
-    for (int i=0; i<n; ++i) {
+    for (int i=1; i<=n; ++i) {
         *dst += (*prev * 3.0f - *src) * t * 0.5f;
         *src++ = *prev++;
         ++dst;
@@ -290,12 +290,21 @@ void func_00162020(float *out, float *m, int transpose)
 }
 int func_00162210(float *volatile out, float *m)
 {
- float det = (VF_00162020(m[10])*m[5]-m[9]*m[6])*m[0]-(VF_00162020(m[4])*m[10]-VF_00162020(m[8])*m[6])*m[1]+(m[9]*m[4]-VF_00162020(m[8])*m[5])*m[2];
- if(det == 0.0f) return 0;
- func_00162020(out,m,1);
- float s=1.0f/det;
- for (int i=16; i>0; --i) *out++ *=s;
- return 1;
+    float det = (VF_00162020(m[10]) * m[5] - m[9] * m[6]) * m[0]
+              - (VF_00162020(m[4]) * m[10] - VF_00162020(m[8]) * m[6]) * m[1]
+              + (m[9] * m[4] - VF_00162020(m[8]) * m[5]) * m[2];
+    if (det == 0.0f) return 0;
+    func_00162020(out, m, 1);
+    *(volatile float *)&det = 1.0f / det;
+    for (int i = 8; i > 0; --i) {
+        float *p = out;
+        float *q = out;
+        float s = *(volatile float *)&det;
+        q[0] = p[0] * s;
+        q[1] = p[1] * s;
+        out = p + 2;
+    }
+    return 1;
 }
 
 void func_001622C0(float *m, void *arg)

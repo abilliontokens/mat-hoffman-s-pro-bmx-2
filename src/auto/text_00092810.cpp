@@ -254,7 +254,6 @@ void *C_00092890::func_000928F0(void)
     void *name = &D_0027958C;
     C_001B1980 **p;
     int i;
-
     D_002A8490->f2ec->func_0018C780(1, &name, 0);
     D_002A8490->f2ec->func_0018C160(&D_0027958C);
     p = f24;

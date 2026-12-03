@@ -19,8 +19,5 @@ void __fastcall func_00149040(int self, int unused, void *param);
 
 void C_00148770::func_00148770(void *param)
 {
-    unsigned int self = (unsigned int)this;
-
-    self -= 0xC;
-    ((C_00149040 *)self)->func_00149040(param);
+    ((C_00149040 *)((char *)this - 0xC))->func_00149040(param);
 }

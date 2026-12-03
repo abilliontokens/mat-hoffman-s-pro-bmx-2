@@ -110,12 +110,101 @@ static __forceinline float DotXY_0011F8E0(const V4_0011F8E0 &a, const V4_0011F8E
     return s + a.z * b.z;
 }
 
+static __forceinline float DotFirst_0011F8E0(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    double x = a.x;
+    float s = x * b.x;
+    s += a.y * b.y;
+    return s + a.z * b.z;
+}
+
 extern "C" void __cdecl _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
+
+static __forceinline float DotFirstY_0011F8E0(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    float s = a.x * b.x;
+    float y = a.y;
+    y *= b.y;
+    s += y;
+    return s + a.z * b.z;
+}
+
+static __forceinline float DotFirstM_0011F8E0(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    float s = a.y * b.y;
+    float x = a.x;
+    x *= b.x;
+    s += x;
+    return s + a.z * b.z;
+}
+
+static __forceinline float DotFirstS_0011F8E0(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    float s = a.x;
+    s *= b.x;
+    s += a.y * b.y;
+    return s + a.z * b.z;
+}
+
+static __forceinline float DotFirstXY_0011F8E0(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    double x = a.x;
+    float s = x * b.x;
+    float y = a.y;
+    y *= b.y;
+    s += y;
+    return s + a.z * b.z;
+}
+
+/* gives _func_0011F8E0's exact schedule after the first normalize (add esp after fld m.z, last faddp after
+   both slot stores); only the dot operand orders still come out wrong with it */
+static __forceinline float DotFirstTF_0011F8E0(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    float s = a.x * b.x;
+    float t = a.y * b.y;
+    s += t;
+    return s + a.z * b.z;
+}
+
+/* TXZ and ZXY: exact schedule for _func_0011F8E0's first dot (add esp / slot stores / faddp) and the later
+   two-term sums in the target's order; only this dot's own x/y order is still y,x (target x,y). double x fixes
+   that order but moves the last faddp and flips the later sums. */
+static __forceinline float DotFirstTXZ_0011F8E0(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    float x = a.x;
+    float s = x * b.x;
+    float t = a.y * b.y;
+    s += t;
+    float z = a.z * b.z;
+    return s + z;
+}
+
+static __forceinline float DotFirstZXY_0011F8E0(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    float z = a.z * b.z;
+    float x = a.x;
+    float s = x * b.x;
+    float t = a.y * b.y;
+    s += t;
+    return s + z;
+}
+
+static __forceinline float DotFirstB_0011F8E0(const V4_0011F8E0 &a, const V4_0011F8E0 &b)
+{
+    float s = a.x * b.x;
+    s += a.y * b.y;
+    _ReadWriteBarrier();
+    return s + a.z * b.z;
+}
 
 static inline void func_0011EFA0(float *out, float *in)
 {
     AsmVec3Normalize(out, in);
+}
+static __forceinline void Normalize_0011F8E0(V4_0011F8E0 &v)
+{
+    func_0011EFA0(&v.x, &v.x);
 }
 float *func_0001C5E0(float *out, float t, float *dir);
 float *func_000110E0(float *out, float *a, float *b);
@@ -228,7 +317,14 @@ float func_0011F8E0(float *p1, float *p2, float *p3, float *p4)
         func_0011EFA0(&m.x, &m.x);
         float num;
         float dot;
-        num = -DotXY_0011F8E0(m, *(V4_0011F8E0*)p3);
+        {
+            float x = m.x;
+            double s = x * p3[0];
+            float t = m.y * p3[1];
+            s += t;
+            float z = m.z * p3[2];
+            num = -(float)(s + z);
+        }
         dot = m.x*p1[0]+m.y*p1[1];
         num += dot + m.z*p1[2];
         float t1 = -(num/(DotXY_0011F8E0(m, *(V4_0011F8E0*)p2)));

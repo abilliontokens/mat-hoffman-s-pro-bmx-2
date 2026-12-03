@@ -683,13 +683,19 @@ int C_001D4200::func_001D40E0(int a)
 }
 
 #pragma auto_inline(off)
-int C_001D4200::func_001D4170(int a)
+int C_001D4200::func_001D4170(int device)
 {
- if(a==8){memset(unk4,0,sizeof(unk4));unk0=-1;return 1;}
- bool slot=a>=4;
- int port=func_001D4010(a);
- if(func_0026EE8D(port,slot)>=0){ memset(unk4,0,sizeof(unk4)); unk0=-1;return 1; }
- return 0;
+    if (device == 8) {
+        memset(unk4, 0, sizeof(unk4));
+        unk0 = -1;
+        return 1;
+    }
+    if (func_0026EE8D(func_001D4010(device), device >= 4) >= 0) {
+        memset(unk4, 0, sizeof(unk4));
+        unk0 = -1;
+        return 1;
+    }
+    return 0;
 }
 #pragma auto_inline(on)
 int C_001D4200::func_001D41D0(int a)
@@ -707,29 +713,28 @@ int C_001D4200::func_001D41D0(int a)
 
 int C_001D4200::func_001D4200(char *out)
 {
-    int func_001E8920(...);
-    S_001D4200_Find find;
-    char buf[0x80];
-    int ret;
-    int h;
-    h = func_001DE51E(&unk4, &find);
-    ret = 0;
-    if (h != -1) {
-        int found = 0;
-        do {
-            func_001DDE51(buf, D_0028F0A8, find.alt);
-            if (func_001EA426(buf, &out[31]) != 0) {
-                continue;
-            } else {
-                func_001E8920(out, find.name, 30);
-                found = 1;
-                break;
-            }
-        } while (func_001DE625(h, &find) != 0);
-        func_001DE66C(h);
-        ret = found;
-    }
-    return ret;
+ int func_001E8920(...);
+ S_001D4200_Find find;
+ char buf[0x80];
+ int found;
+ int ret;
+ register int h;
+ h=func_001DE51E(&unk4,&find);
+ ret=0;
+ if(h!=-1) {
+ found=0;
+ for(int more=1; more!=0; more=func_001DE625(h,&find)) {
+ func_001DDE51(buf,D_0028F0A8,find.alt);
+ if(func_001EA426(buf,out+0x1f)==0) {
+ func_001E8920(out,find.name,30);
+ found=1;
+ break;
+ }
+ }
+ func_001DE66C((int)h);
+ ret=found;
+ }
+ return ret;
 }
 
 int __stdcall func_001D42A0(const char *a, const char *b)

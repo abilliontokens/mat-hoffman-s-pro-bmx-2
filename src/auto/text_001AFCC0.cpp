@@ -319,6 +319,14 @@ struct C_001B0040 {
 };
 
 
+extern int D_0028C5EC;
+struct RenderEpilogue {
+    void *vtbl;
+    ~RenderEpilogue() { vtbl = &D_0028C5EC; }
+    void *func_001B09DF(unsigned int flags);
+    void *func_001B09E0(unsigned int flags);
+};
+
 /* RenderPrologue */
 struct C_001B09C0 {
     void *vtbl;
@@ -348,8 +356,7 @@ int C_001AFEC0::func_001AFEC0()
     if (D_002A8490->unk238 == unk8) return 1;
     if (D_002A8490->unk124 && !unk24) return 1;
     if (!cb || cb(user, this)) {
-        for (int i = 0; ; ++i) {
-            if (i >= 4) break;
+        for (int i = 0; i < 4; ++i) {
             C_001AF530 *item = Item(i);
             if (item) item->func_001AF530(i);
         }
@@ -807,6 +814,20 @@ void *C_001B09C0::func_001B09C0(unsigned int flags)
     if ((flags & 1) != 0) {
         func_001E891B(this);
     }
+    return this;
+}
+
+void *RenderEpilogue::func_001B09E0(unsigned int flags)
+{
+    vtbl = &D_0028C5EC;
+    if (flags & 1) func_001E891B(this);
+    return this;
+}
+
+void *RenderEpilogue::func_001B09DF(unsigned int flags)
+{
+    this->~RenderEpilogue();
+    if (flags & 1) func_001E891B(this);
     return this;
 }
 

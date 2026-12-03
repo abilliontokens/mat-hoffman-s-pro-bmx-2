@@ -201,6 +201,7 @@ struct C_0015C190 {
     void func_0015C190(S_0015C190_Vec3 *pos, float t);
     void func_0015C2F0(S_0015C190_Vec3 *pos, float t, S_0015C190_Vec3 *a3, S_0015C190_Vec3 *in);
     void func_0015B7F0(int idx, S_0015C190_Vec3 *pos, float *t, S_0015C190_Vec3 *in, S_0015C190_Vec3 *out);
+    void func_0015B8A0(int idx, S_0015C190_Vec3 *pos, float *t, S_0015C190_Vec3 *in, S_0015C190_Vec3 *out);
 };
 
 struct C_0015C000 {
@@ -275,6 +276,28 @@ void C_0015C190::func_0015B7F0(int idx, S_0015C190_Vec3 *pos, float *t, S_0015C1
         unk14[idx].out.x = out->x;
         unk14[idx].out.y = out->y;
         unk14[idx].out.z = out->z;
+    }
+}
+
+void C_0015C190::func_0015B8A0(int idx, S_0015C190_Vec3 *pos, float *t, S_0015C190_Vec3 *in, S_0015C190_Vec3 *out)
+{
+    if (pos) {
+        pos->x = ((S_0015C190_Key *)((char *)unk14 + idx * sizeof(S_0015C190_Key)))->pos.x;
+        pos->y = ((S_0015C190_Key *)((char *)unk14 + idx * sizeof(S_0015C190_Key)))->pos.y;
+        pos->z = ((S_0015C190_Key *)((char *)unk14 + idx * sizeof(S_0015C190_Key)))->pos.z;
+    }
+    if (t) {
+        *t = ((S_0015C190_Key *)((char *)unk14 + idx * sizeof(S_0015C190_Key)))->t;
+    }
+    if (in) {
+        in->x = ((S_0015C190_Key *)((char *)unk14 + idx * sizeof(S_0015C190_Key)))->in.x;
+        in->y = ((S_0015C190_Key *)((char *)unk14 + idx * sizeof(S_0015C190_Key)))->in.y;
+        in->z = ((S_0015C190_Key *)((char *)unk14 + idx * sizeof(S_0015C190_Key)))->in.z;
+    }
+    if (out) {
+        out->x = ((S_0015C190_Key *)((char *)unk14 + idx * sizeof(S_0015C190_Key)))->out.x;
+        out->y = ((S_0015C190_Key *)((char *)unk14 + idx * sizeof(S_0015C190_Key)))->out.y;
+        out->z = ((S_0015C190_Key *)((char *)unk14 + idx * sizeof(S_0015C190_Key)))->out.z;
     }
 }
 
