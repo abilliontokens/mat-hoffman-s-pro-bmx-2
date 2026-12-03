@@ -1,6 +1,8 @@
 /* 1 function from 0x0012FE50 to 0x00130C90, found by Ghidra. */
 #include "common.h"
 #include <string.h>
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 #include "asm_helpers.h"
 #include <xmmintrin.h>
 
@@ -279,7 +281,7 @@ int C_0012FE50::func_0012FE50(float dt, int b)
     if (f4ac != 0) {
         f458 = buf;
     } else {
-        f458 = f458 * f4f0 + buf * (D_00275460 - f4f0);
+        f458 = f458 * f4f0 + buf * (1.0f - f4f0);
     }
     if (f4a0 != 0 && f4b4 > 0) {
         float t2 = v51(t, -f4e4);
@@ -340,7 +342,7 @@ int C_0012FE50::func_0012FE50(float dt, int b)
         if (f4ac != 0) {
             f468 = f;
         } else if (Dot_0012FE50(f, f468) > D_00276080) {
-            f468 = f468 * f4f4 + f * (D_00275460 - f4f4);
+            f468 = f468 * f4f4 + f * (1.0f - f4f4);
         }
         a = f458 - f468 * Dot_0012FE50(f468, f458);
         f400->func_00198F50(&a, &f468, 0, 1, 0);

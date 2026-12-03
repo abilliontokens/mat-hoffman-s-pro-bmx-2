@@ -3,8 +3,7 @@
 #include <string.h>
 #include "asm_helpers.h"
 extern char D_00288030[],D_0028AA08[],D_0028AA04[],D_0028A83C[],D_002869B8[],D_0028A9FC[],D_0028A9F8[],D_00277038[];
-extern char *D_002A96C0;
-extern char *D_002A96C4[];
+extern char *D_002A96C0[];
 extern "C" void *func_001E8AA5(int);
 extern "C" void *func_001E8A44(int);
 extern "C" int func_001E91F4(const char *);
@@ -27,14 +26,12 @@ struct Node_0018EB70 {
 struct Result_0018EB70 {
  char data[0x104]; Node_0018EB70 *first,*last; int count;
 };
-struct Buffers_0018EB70 {char value[64],found[260],pad0[4],magic[260],pad1[4],bintext[256],text[256],buf[256],trimmed[256];};
 struct C_0018EB70 {
  int func_0018EB70(int,char*,Result_0018EB70*);
  void func_0018DE60(char*,Node_0018EB70*,int,int,char*,int);
 };
 extern "C" int func_001E8390(void *);
 extern "C" void *func_001E83E8(void *,int);
-static inline int minref(int x,int y){volatile int a=x,b=y;int av=a,bv=b;volatile int result=av>bv?bv:av;return result;}
 extern char D_00275630[];
 struct C_00191470 {
     void func_00191470(unsigned int b);
@@ -61,7 +58,6 @@ struct C_0018F4D0 {
 struct C_00191420 {
     void func_00191420(char *n, unsigned int a, void **p);
 };
-static inline int minv(const int &x, const int &y) { return AsmMinI(x, y); }
 extern "C" void *func_001E8920(void *d, const void *s, int n);
 struct C_0018F350 {
     char pad0[0x18];
@@ -78,70 +74,69 @@ struct C_0018F350 {
 };
 
 
-extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
 int C_0018EB70::func_0018EB70(int file,char *name,Result_0018EB70 *out) {
 out->first=0;out->last=0;out->count=0;
-char magic[260];
-magic[0]=0;memset(magic+1,0,259);
+char magic[260]="";
 D_002BEAAC->func_0013C8A0(file,magic,6,1);
 magic[6]=0;
 int binary=!strcmp(magic,"BINARY");
 char *allocation=D_00275630;
-char found[260];found[0]=0;memset(found+1,0,259);
-Parser_0018EB70 parser;
+char found[260]="";
 if(binary){
- int len=0;D_002BEAAC->func_0013C8A0(file,&len,4,1);
- D_002BEAAC->func_0013C8A0(file,found,len,1);found[len]=0;
+ int size=0;D_002BEAAC->func_0013C8A0(file,&size,4,1);
+ D_002BEAAC->func_0013C8A0(file,found,size,1);found[size]=0;
 } else {
  D_002BEAAC->func_0013AFF0(file,0,2);
- int len=D_002BEAAC->func_0013AFD0(file);
- allocation=(char*)func_001E8AA5(len+1);
+ int size=D_002BEAAC->func_0013AFD0(file);
+ allocation=(char*)func_001E8AA5(size+1);
  D_002BEAAC->func_0013AFF0(file,0,0);
- D_002BEAAC->func_0013C8A0(file,allocation,len,1);
- allocation[len]=0;parser.current=strlen(allocation)?allocation:0;
- char *v=parser.func_0018E640(D_0028AA08);
- int n=minv(259,(int)strlen(v));func_001E8920(found,v,n);found[n]=0;
+ D_002BEAAC->func_0013C8A0(file,allocation,size,1);
+ allocation[size]=0;
+ Parser_0018EB70 header;
+ header.current=strlen(allocation)?allocation:0;
+ char *v=header.func_0018E640(D_0028AA08);
+ int len=strlen(v);int cap=259;int n=AsmMinI(cap,len);func_001E8920(found,v,n);found[n]=0;
 }
 if(strcmp(found,name)){D_002BEAAC->func_0013C110(file);return 0;}
 char value[64];
+int pending=0,number=0,type=0,flag=0;
 Node_0018EB70 *node=0;
-int flag=0,number=0,type=0,pending=0;
 
 for(;;){
 if(binary){
  D_002BEAAC->func_0013C8A0(file,&number,4,1);
  int tmp=0;D_002BEAAC->func_0013C8A0(file,&tmp,4,1);type=tmp;
- char bintext[256];bintext[0]=0;memset(bintext+1,0,255);int len=0;
- D_002BEAAC->func_0013C8A0(file,&len,4,1);
- D_002BEAAC->func_0013C8A0(file,bintext,len,1);bintext[len]=0;
- int n=minv(63,(int)strlen(bintext));func_001E8920(value,bintext,n);value[n]=0;
+ char bintext[256]="";int size=0;
+ D_002BEAAC->func_0013C8A0(file,&size,4,1);
+ D_002BEAAC->func_0013C8A0(file,bintext,size,1);bintext[size]=0;
+ int len=strlen(bintext);int cap=63;int n=AsmMinI(cap,len);func_001E8920(value,bintext,n);value[n]=0;
  D_002BEAAC->func_0013C8A0(file,&flag,4,1);
 } else {
+ Parser_0018EB70 parser;
  char *v=parser.func_0018E640(D_0028AA04);
  if(!v||!strcmp(v,""))goto done;
  number=func_001E91F4(v);
  v=parser.func_0018E640(D_0028AA04);
  if(!v)goto done;
- int i=0;
- if(strcmp(D_002A96C0,"ocLABEL")) {
- char *t=D_002A96C0;
- do { if(!t)break; if(!strcmp(t,v)){type=i;break;} t=D_002A96C4[i++]; } while(strcmp(t,"ocLABEL"));
+ int i;
+ for(i=0;strcmp(D_002A96C0[i],"ocLABEL");i++){
+  if(!D_002A96C0[i])break;
+  if(!strcmp(D_002A96C0[i],v)){type=i;break;}
  }
  v=parser.func_0018E640(D_002869B8);
  if(!strcmp(v," NULL"))v=D_00275630;
  else{
- char text[256],trimmed[256];text[0]=0;memset(text+1,0,255);trimmed[0]=0;memset(trimmed+1,0,255);
- int n=minv(255,(int)strlen(v));func_001E8920(text,v,n);text[n]=0;
- int len=strlen(text);if(len>0)memcpy(trimmed,text+1,len);v=trimmed;
+ char text[256]="",trimmed[256]="";
+ int len=strlen(v);int cap=255;int n=AsmMinI(cap,len);func_001E8920(text,v,n);text[n]=0;
+ int size=strlen(text);if(size>0)memcpy(trimmed,text+1,size);v=trimmed;
  }
- {int n=minv(63,(int)strlen(v));func_001E8920(value,v,n);value[n]=0;}
+ {int len=strlen(v);int cap=63;int n=AsmMinI(cap,len);func_001E8920(value,v,n);value[n]=0;}
  flag=func_001E91F4(parser.func_0018E640(D_0028A9F8));
 }
 if(type==16||type==17||type==18){
- char buf[256];buf[0]=0;memset(buf+1,0,255);
+ char buf[256]="";
  func_001ADCC0(buf,256,D_00277038,func_001E91F4(value)+pending-number);
- int n=minv(63,(int)strlen(buf));func_001E8920(value,buf,n);value[n]=0;
+ int len=strlen(buf);int cap=63;int n=AsmMinI(cap,len);func_001E8920(value,buf,n);value[n]=0;
 }
 if(type==1){
  if(pending){
@@ -152,7 +147,7 @@ if(type==1){
  created->next=0;created->f24=0;created->f28=30;
  *(void**)(created->data+0x20)=func_001E8AA5(2400);
  pending=0;
- int n=minv(31,(int)strlen(value));func_001E8920(created,value,n);created->data[n]=0;
+ int len=strlen(value);int cap=31;int n=AsmMinI(cap,len);func_001E8920(created,value,n);created->data[n]=0;
  node=created;
 }
 func_0018DE60(name,node,pending,type,value,flag);
@@ -163,7 +158,8 @@ if(node->f28<node->f24+1){node->f28=node->f24+30;*(void**)(node->data+0x20)=func
 done:
 D_002BEAAC->func_0013C110(file);
 if(!binary)func_001E8390(allocation);
-if(!out->last){out->first=node;out->last=node;}else{out->last->next=node;out->last=node;}
+if(!out->last)out->first=node;else out->last->next=node;
+out->last=node;
 return 1;
 }
 C_0018F350* C_0018F350::func_0018F350(void) {

@@ -260,6 +260,9 @@ struct ViewportFade {
     int f38;
     int f3C;
     void func_001D3F50();
+    void func_001C4030(int a0);
+    void func_001C4040(float dt);
+    void func_00157A00(float dt);
     void *func_001C40C0(int a0);
     int func_001C4180(int a0);
 };
@@ -272,6 +275,7 @@ extern f32 D_0028E3CC;
 extern f32 D_002779FC;
 extern f32 D_00276098;
 extern f32 D_00275460;
+extern f32 D_00275544;
 
 struct FadeOut_001C41E0 {
     virtual void v0();
@@ -351,6 +355,17 @@ struct VideoCard {
     VideoCard();
     VideoCard *func_001C3D90(void);
     void *func_001C3E20(unsigned int flags);
+};
+
+/* VideoCard+0x2C: owned buffer (count, data, size, capacity, owns flag) */
+struct VCBuffer {
+    int count;
+    void *data;
+    int size;
+    int capacity;
+    VideoCardFlags flags;
+    void Init() { data = 0; count = 0; size = 0; capacity = 0; flags.bit0 = 0; }
+    void Alloc(int n) { data = func_001E8A44(n * 4); size = n; capacity = n; flags.bit0 = 1; }
 };
 
 extern int D_0028E33C;
@@ -467,8 +482,8 @@ void C_001C3700::func_001C3700(void)
 int C_001C3720::func_001C3720(int offset, int count, int a2)
 {
     if (count == 0) count = f10 - offset;
-    if (offset >= 0 && offset < f10 && offset + count <= f10) {
-        return offset * fC + f14->f4;
+    if (offset >= 0 && offset < f10 && count + offset <= f10) {
+        return fC * offset + f14->f4;
     }
     return 0;
 }
@@ -803,25 +818,12 @@ void C_001C3D80::func_001C3D80(void) {
 
 VideoCard::VideoCard()
 {
-    volatile VideoCard *v = this;
-    unsigned char t;
-    int p;
-    v->vtbl = &D_0028E3A0;
-    t = *(volatile unsigned char *)&v->f3C;
-    v->f30 = 0;
-    v->f2C = 0;
-    v->f34 = 0;
-    v->f38 = 0;
-    t = (unsigned char)((t >> 1) << 1);
-    *(volatile unsigned char *)&v->f3C = t;
+    vtbl = &D_0028E3A0;
+    ((VCBuffer *)&f2C)->Init();
     f1C = 0; f20 = 0; f4 = 0; f8 = 0;
     fC = 0; f10 = 0; f24 = 0; f28 = 0;
-    p = (int)func_001E8A44(4);
-    t = *(volatile unsigned char *)&v->f3C;
-    v->f30 = p; v->f34 = 1; v->f38 = 1;
-    t |= 1;
-    *(volatile unsigned char *)&v->f3C = t;
-    v->f14 = 2; v->f18 = 2;
+    ((VCBuffer *)&f2C)->Alloc(1);
+    f14 = 2; f18 = 2;
 }
 
 void C_001C3E00::func_001C3E00(void) {
@@ -921,6 +923,21 @@ void VideoFXManager::func_001C3F60()
         unk2C->func_001D5470();
     }
     func_00157960();
+}
+
+void ViewportFade::func_001C4030(int a0)
+{
+    f34 = a0;
+    func_001D3F50();
+}
+
+void ViewportFade::func_001C4040(float dt)
+{
+    if (f30 < D_00275460 && f2C != D_00275544) {
+        f28 += dt;
+        f30 = AsmMinF(f28 / f2C, 1.0f);
+    }
+    func_00157A00(dt);
 }
 
 void *ViewportFade::func_001C40C0(int a0)

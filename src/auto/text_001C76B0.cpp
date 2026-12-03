@@ -90,7 +90,7 @@ extern "C" char *strcpy(char *dst, const char *src);
 static __forceinline void *SubBase(Sub3C *sub) { return sub == 0 ? 0 : (char *)sub + (int)sub->vtbl[1]; }
 
 #pragma optimize("y", on)
-void Obj::func_001C76B0(int a, int b, int c, int d, int e, V4 first, V4 second)
+void Obj::func_001C76B0(int a, int b, int c, int d, int e, int f2, int g, int h, int i2, int j, int k, int l, int m)
 {
     IniObj *ini;
     int *vv;
@@ -120,9 +120,13 @@ void Obj::func_001C76B0(int a, int b, int c, int d, int e, V4 first, V4 second)
     ini->func_00168550(D_0028E820, buffers[4], -1);
     ini->func_00168550(D_0028E814, buffers[3], -1);
     f40 = f3C->f4->func_00198330(buffers[4]);
-    v70 = first;
+    v70 = *(V4 *)&f2;
     f44 = f3C->f4->func_00198330(buffers[3]);
-    vA0 = second;
+    vv = vA0.v;
+    vv[0] = j;
+    vv[1] = k;
+    vv[2] = l;
+    vv[3] = m;
     { Node170 *s1; Node170 *s2; Node170 *node;
     s1 = f40->f170;
     s2 = s1->f170;
@@ -170,6 +174,7 @@ void Obj::func_001C76B0(int a, int b, int c, int d, int e, V4 first, V4 second)
     ini->func_00169490((int)buffers[1], 0);
     ini->func_00169710(D_00277298);
     int tmp = 0;
+    int off;
     ini->func_00168A10(D_00277288, &tmp);
     
     n = 0;
@@ -177,9 +182,8 @@ void Obj::func_001C76B0(int a, int b, int c, int d, int e, V4 first, V4 second)
         func_001ADCC0(buffers[0], 0x100, D_0028E7C4, n + 1);
         ini->func_00169710(buffers[0]);
         ini->func_00168550(D_00276980, buffers[2], -1);
-        int off;
         i = 0;
-        if (i < fBC) { off = 0; do {
+        if (fBC > 0) { off = 0; do {
             if (func_001EA426(buffers[2], (char *)fC0 + off) == 0)
                 goto nextEntry;
             ++i; off += 0x58;

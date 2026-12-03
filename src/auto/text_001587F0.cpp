@@ -65,7 +65,7 @@ struct C_001587F0 {
     void func_001587F0(int a0, Vec4_587F0 pos, Vec4_587F0 dir);
 };
 extern "C" int func_001E8833(void);
-extern "C" void func_001584A0(Vec4_587F0 *, Vec4_587F0 *);
+__declspec(noinline) void func_001584A0(Vec4_587F0 *out, const Vec4_587F0 *in) { AsmVec3Normalize((float *)out, (const float *)in); }
 extern float D_002754B0;
 
 struct S_P {
@@ -204,11 +204,9 @@ void C_001587F0::func_001587F0(int a0, Vec4_587F0 pos, Vec4_587F0 dir)
     unk44 = a0;
     unk24->v30();
     unk24->func_0011CA60(unk5c);
-    Vec4_587F0 v;
     float y = func_001E8833() * D_002754B0;
     float x = func_001E8833() * D_002754B0;
-    double z = func_001E8833() * D_002754B0;
-    v.x = x; v.y = y; v.z = z; v.w = 1.0f;
+    Vec4_587F0 v(x, y, func_001E8833() * D_002754B0);
     func_001584A0(&v, &v);
     unk48 = 0.05f;
     unk28->v30();
@@ -267,7 +265,6 @@ void C_00158C10::func_00158C10(int a, int b)
 {
     void *mem;
     S_00158C10_Obj *obj;
-
     func_001586F0(b);
     func_001577A0(unk40, -1);
     func_00158A60(a);

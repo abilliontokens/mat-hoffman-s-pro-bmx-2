@@ -79,11 +79,26 @@ struct C_001138E0 {
     char pad2014[0x20A0 - 0x2014]; int f20A0;
     void func_00108D10(int a, int b);
     float func_00108CE0(int idx);
+    float func_00108CB0(int idx, float v);
 
     void func_0010DD90(float a, float b, void *c, int d, int e, int f);
     void func_001138E0(float dt);
 };
 struct Q_1138E0 { char pad0[0x2C]; int f2C; int f30; int func_00109420(); };
+
+/* same original source file as func_001138E0 (body matched in text_00108370.cpp): the caller keeps
+   edx/ecx live across the call, which the compiler only does when it has seen this body */
+extern float D_002755E8, D_00275460;
+__declspec(noinline) float C_001138E0::func_00108CE0(int idx)
+{
+    if (idx > 2) {
+        return D_00275544;
+    }
+    if (idx > 1) {
+        return D_002755E8;
+    }
+    return D_00275460;
+}
 
 
 
@@ -95,8 +110,8 @@ void C_001138E0::func_001138E0(float dt)
 {
   int id;
   int v;
-  int m;
-  int n;
+  int cur;
+  int sel;
   int idle;
   float s;
   if ((D_002A8490->f2A4->f1C8 != 0) || (f5C8 != 0))
@@ -159,11 +174,9 @@ void C_001138E0::func_001138E0(float dt)
         f1118 = 0;
         func_00108D10(id, -1);
         func_00108E30(id, -1);
-        n = cntBC8[id] + 1;
-        m = cntAB0[id] + 1;
-        cntBC8[id] = n;
-        cntAB0[id] = m;
-        func_0010DD90((0, func_00108CB0(n, (float) f24->f52C->i1B74[id])), func_00108CE0(cntAB0[id]), f24->f52C->recs[id], id, 0, v);
+        cntBC8[id]++;
+        cntAB0[id]++;
+        func_0010DD90((0, func_00108CB0(cntBC8[id], (float) f24->f52C->i1B74[id])), func_00108CE0(cntAB0[id]), f24->f52C->recs[id], id, 0, v);
       }
       if (f11E8 == 0)
       {
@@ -172,21 +185,21 @@ void C_001138E0::func_001138E0(float dt)
       return;
     }
   }
-  id = f1084->f2C;
-  if (id != (-1))
+  cur = f1084->f2C;
+  if (cur != (-1))
   {
-    if (id >= 1000)
+    if (cur >= 1000)
     {
-      if (f1134 != (-1))
+      sel = f1134;
+      if (sel != (-1))
       {
-        int mode = f1158;
         if (f1110 != 0)
         {
-          s = dt * f24->f52C->f5A84[f1134 + (mode * 16)];
+          s = dt * f24->f52C->f5A84[sel + (f1158 * 16)];
         }
         else
         {
-          s = (((float) f24->f52C->i5944[f1134 + (mode * 16)]) / anims[f1134 + (mode * 16)]->f38) * dt;
+          s = (((float) f24->f52C->i5944[sel + (f1158 * 16)]) / anims[sel + (f1158 * 16)]->f38) * dt;
         }
         func_0010DD90(s, 0, 0, -1, -1, 0);
       }
@@ -194,7 +207,7 @@ void C_001138E0::func_001138E0(float dt)
     else
       if (f1110 != 0)
     {
-      func_0010DD90(dt * f24->f52C->f1C8C[id], 0, 0, -1, -1, 0);
+      func_0010DD90(dt * f24->f52C->f1C8C[cur], 0, 0, -1, -1, 0);
     }
   }
   if (f11DC != 0)
@@ -238,11 +251,9 @@ void C_001138E0::func_001138E0(float dt)
       f11F4 = 1;
       if (D_002A8490->f2A4->f170[fA2C] != 0)
       {
-        n = fF8C + 1;
-        m = fF88 + 1;
-        fF8C = n;
-        fF88 = m;
-        func_0010DD90((0, func_00108CB0(n, (float) f24->f52C->i6684)), func_00108CE0(fF88), f24->f52C->f6650, -1, 7, 0);
+        fF8C++;
+        fF88++;
+        func_0010DD90((0, func_00108CB0(fF8C, (float) f24->f52C->i6684)), func_00108CE0(fF88), f24->f52C->f6650, -1, 7, 0);
       }
       f15DC = 14;
       return;
@@ -274,7 +285,10 @@ void C_001138E0::func_001138E0(float dt)
             func_0010DD90(dt * f24->f52C->f655C, 0, 0, -1, -1, 0);
             break;
 
- case 2: func_0010DD90(dt * f24->f52C->f6598, 0, 0, -1, -1, 0); break;
+          case 2:
+            func_0010DD90(dt * f24->f52C->f6598, 0, 0, -1, -1, 0);
+            break;
+
           case 1:
             func_0010DD90(dt * f24->f52C->f664C, 0, 0, -1, -1, 0);
             break;
@@ -293,10 +307,8 @@ void C_001138E0::func_001138E0(float dt)
     fA30 = 1;
     f1134 = -1;
   }
-  float height = f99C;
-  _ReadWriteBarrier();
   f115C = f1158;
-  if ((((height > D_00275544) || ((f1EC->f34 * 0.75f) <= f744)) && (f20A0 == 0)) && (f454 == 0))
+  if ((((f99C > 0.0f) || ((f1EC->f34 * 0.75f) <= f744)) && (f20A0 == 0)) && (f454 == 0))
   {
     f1F88 = 1;
   }

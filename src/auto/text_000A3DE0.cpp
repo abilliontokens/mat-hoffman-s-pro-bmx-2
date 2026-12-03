@@ -22,7 +22,9 @@ extern char D_0027B4F0[], D_0027B4D8[], D_0027B4B8[], D_0027B4A4[], D_0027B490[]
 
 #define F(T, o) (*(T *)((char *)this + (o)))
 struct C_000A4570 {
-    char pad0[0x1b74];
+    char pad0[0x1c];
+    char f1c[70][50];
+    char fdc8[70][50];
     int f1b74[70];
     int f1c8c[70];
     int f1da4[70];
@@ -39,7 +41,21 @@ struct C_000A4570 {
     int f29ac[70];
     int f2ac4[70];
     int f2bdc[70];
-    char pad2cf4[0x3cf4];
+    char f2cf4[5][50];
+    char pad2dee[2];
+    int f2df0[6][16][8];
+    int f39f0[5];
+    char f3a04[5][16][50];
+    char f49a4[5][16][50];
+    int f5944[5][16];
+    int f5a84[5][16];
+    int f5bc4[5][16];
+    int f5d04[3][5][16];
+    int f60c4[5][16];
+    int f6204[5][16];
+    char pad6344[0x384];
+    char f66c8[8][50];
+    char f6858[8][50];
     int f69e8[8];
     int f6a08[8];
     int f6a28[8];
@@ -50,7 +66,14 @@ struct C_000A4570 {
     int f6ac8[8];
     int f6ae8[8];
     int f6b08[8];
-    char pad6b28[0xc80];
+    char f6b28[8][50];
+    char f6cb8[8][50];
+    char f6e48[8][50];
+    char f6fd8[8][50];
+    char f7168[8][50];
+    char f72f8[8][50];
+    char f7488[8][50];
+    char f7618[8][50];
     int f77a8[8];
     int f77c8[8];
     char pad77e8[0x20];
@@ -362,18 +385,14 @@ void C_000A4500::func_000A4500(int param_1, int param_2)
 C_000A4570 *C_000A4570::func_000A4570(void)
 {
     int i, j, k;
-    char *p;
-    int *q, *s;
     F(float, 4) = 1.0f; F(float, 8) = 1.0f; F(int, 0) = 0;
     F(float, 0xc) = 0.2f; F(float, 0x10) = 7.0f; F(float, 0x14) = 0.07f; F(int, 0x18) = 0;
-    p = (char *)this + 0xdc8;
     for (i = 0; i < 70; i++) {
-        func_001ADCC0(p - 0xdac, 0x32, D_0027B4F0, i);
-        func_001ADCC0(p, 0x32, D_0027B4D8, i);
+        func_001ADCC0(f1c[i], 0x32, D_0027B4F0, i);
+        func_001ADCC0(fdc8[i], 0x32, D_0027B4D8, i);
         f1b74[i] = 0; f1c8c[i] = 0; f1da4[i] = 0; f1ebc[i] = 0;
         f20ec[i] = 0; f1fd4[i] = 0; f2204[i] = -1; f231c[i] = -1;
         f2434[i] = 0; f254c[i] = 1;
-        p += 0x32;
         f2664[i] = 0; f277c[i] = 0; f2894[i] = 1;
         f29ac[i] = 0; f2ac4[i] = 0; f2bdc[i] = 1;
     }
@@ -384,22 +403,15 @@ C_000A4570 *C_000A4570::func_000A4570(void)
             e += 8;
         }
     }
-    char *next = (char *)this + 0x49a4;
-    s = (int *)((char *)this + 0x39f0);
-    q = (int *)((char *)this + 0x5944);
-    for (k = 5; k != 0; --k) {
-        *s = 0;
-        p = next;
+    for (k = 0; k < 5; k++) {
+        f39f0[k] = 0;
         for (i = 0; i < 16; i++) {
-            func_001ADCC0(p - 0xfa0, 0x32, D_0027B4B8, i);
-            func_001ADCC0(p, 0x32, D_0027B4D8, i);
-            q[0] = 0; q[0x140 / 4] = 0; q[0x280 / 4] = 0;
-            for (j = 0; j < 3; j++) q[0x3c0 / 4 + j * 0x50] = 0;
-            q[0x780 / 4] = -1; q[0x8c0 / 4] = -1;
-            p += 0x32; q++;
+            func_001ADCC0(f3a04[k][i], 0x32, D_0027B4B8, i);
+            func_001ADCC0(f49a4[k][i], 0x32, D_0027B4D8, i);
+            f5944[k][i] = 0; f5a84[k][i] = 0; f5bc4[k][i] = 0;
+            for (j = 0; j < 3; j++) f5d04[j][k][i] = 0;
+            f60c4[k][i] = -1; f6204[k][i] = -1;
         }
-        s++;
-        next = p;
     }
     F(int, 0x6348) = 0; F(int, 0x6354) = 0; F(int, 0x634c) = 0; F(int, 0x6350) = 0;
     func_001ADCC0((char *)this + 0x6358, 0x32, D_0027B4A4);
@@ -428,26 +440,23 @@ C_000A4570 *C_000A4570::func_000A4570(void)
         F(float, 0x7a68 + i * 4) = 1.0f; F(float, 0x7a7c + i * 4) = 1.0f;
     }
     F(int, 0x66c4) = 0;
-    p = (char *)this + 0x6858;
     for (i = 0; i < 8; i++) {
-        int *r = (int *)((char *)this + 0x6a08) + i;
-        func_001ADCC0(p - 0x190, 0x32, D_0027B30C, i);
-        func_001ADCC0(p, 0x32, D_0027B4D8, i);
-        f6a08[i] = 0; r[-0x20 / 4] = 0;
-        r[0x20 / 4] = 1; r[0x40 / 4] = 1; r[0x60 / 4] = 1; r[0x80 / 4] = 1;
-        r[0xa0 / 4] = 1; r[0xc0 / 4] = 1; r[0xe0 / 4] = 1; r[0x100 / 4] = 1;
-        func_001ADCC0(p + 0x2d0, 0x32, D_0027B2F4, i);
-        func_001ADCC0(p + 0x460, 0x32, D_0027B4D8, i);
-        func_001ADCC0(p + 0x5f0, 0x32, D_0027B4D8, i);
-        r[0xda0 / 4] = 0; r[0xdc0 / 4] = 0;
-        r[0xe00 / 4] = 1; r[0xe20 / 4] = 1; r[0xe40 / 4] = 1; r[0xe60 / 4] = 1;
-        r[0xe80 / 4] = 1; r[0xea0 / 4] = 1; r[0xec0 / 4] = 1; r[0xee0 / 4] = 1;
-        func_001ADCC0(p + 0x910, 0x32, D_0027B2F4, i);
-        func_001ADCC0(p + 0xaa0, 0x32, D_0027B4D8, i);
-        r[0xf20 / 4] = r[0xf00 / 4] = 0;
-        r[0xf60 / 4] = 1; r[0xf80 / 4] = 1; r[0xfa0 / 4] = 1; r[0xfc0 / 4] = 1;
-        r[0xfe0 / 4] = 1; r[0x1000 / 4] = 1; r[0x1020 / 4] = 1; r[0x1040 / 4] = 1;
-        p += 0x32;
+        func_001ADCC0(f66c8[i], 0x32, D_0027B30C, i);
+        func_001ADCC0(f6858[i], 0x32, D_0027B4D8, i);
+        f69e8[i] = 0; f6a08[i] = 0;
+        f6a28[i] = 1; f6a48[i] = 1; f6a68[i] = 1; f6a88[i] = 1;
+        f6aa8[i] = 1; f6ac8[i] = 1; f6ae8[i] = 1; f6b08[i] = 1;
+        func_001ADCC0(f6b28[i], 0x32, D_0027B2F4, i);
+        func_001ADCC0(f6cb8[i], 0x32, D_0027B4D8, i);
+        func_001ADCC0(f6e48[i], 0x32, D_0027B4D8, i);
+        f77a8[i] = 0; f77c8[i] = 0;
+        f7808[i] = 1; f7828[i] = 1; f7848[i] = 1; f7868[i] = 1;
+        f7888[i] = 1; f78a8[i] = 1; f78c8[i] = 1; f78e8[i] = 1;
+        func_001ADCC0(f7168[i], 0x32, D_0027B2F4, i);
+        func_001ADCC0(f72f8[i], 0x32, D_0027B4D8, i);
+        f7908[i] = 0; f7928[i] = 0;
+        f7968[i] = 1; f7988[i] = 1; f79a8[i] = 1; f79c8[i] = 1;
+        f79e8[i] = 1; f7a08[i] = 1; f7a28[i] = 1; f7a48[i] = 1;
     }
     func_001ADCC0((char *)this + 0x6650, 0x32, D_0027B2E0);
     F(int, 0x6684) = 0; F(int, 0x6688) = 0;
@@ -456,31 +465,34 @@ C_000A4570 *C_000A4570::func_000A4570(void)
     return this;
 }
 
-int __stdcall func_000A4AF0(int flags, volatile int n)
+int __stdcall func_000A4AF0(int flags, char *buf)
 {
-    char *buf = (char *)n;
-    int i;
-    int shift;
-    u8 v;
     *buf = 0;
-    n = 1;
-    v = flags >> 16;
-    if ((u8)v > 0) n = 3;
-    else { v = flags >> 8; if ((u8)v > 0) n = 2; }
-    v = flags;
-    for (i = 0, shift = 8; i < n; i++, shift += 8) {
-        switch ((u8)v) {
-        case 1: strcat(buf, "U"); break;
-        case 2: strcat(buf, "UR"); break;
-        case 4: strcat(buf, "R"); break;
-        case 8: strcat(buf, "DR"); break;
-        case 16: strcat(buf, "D"); break;
-        case 32: strcat(buf, "DL"); break;
-        case 64: strcat(buf, "L"); break;
-        case 128: strcat(buf, "UL"); break;
+    {
+        int n = 1;
+        int i;
+        u8 v;
+
+        v = flags >> 16;
+        if (v > 0) n = 3;
+        else { v = flags >> 8; if (v > 0) n = 2; }
+        v = flags;
+        for (i = 0; i < n; i++) {
+            switch (v) {
+            case 1: strcat(buf, "U"); break;
+            case 2: strcat(buf, "UR"); break;
+            case 4: strcat(buf, "R"); break;
+            case 8: strcat(buf, "DR"); break;
+            case 16: strcat(buf, "D"); break;
+            case 32: strcat(buf, "DL"); break;
+            case 64: strcat(buf, "L"); break;
+            case 128: strcat(buf, "UL"); break;
+            }
+            if (i < n - 1) {
+                strcat(buf, "+");
+                v = flags >> ((i + 1) * 8);
+            }
         }
-        if (i < n - 1) strcat(buf, "+");
-        v = flags >> shift;
     }
     return 1;
 }

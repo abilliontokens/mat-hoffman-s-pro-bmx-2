@@ -509,13 +509,20 @@ void C_0014AC30::func_0014AC30(Vec4 *vecs, int *ints)
     }
 }
 
-Vec4 func_0011EEE0(const Vec4 &a, const Vec4 &b);
+/* same-TU copy of the matched func_0011EEE0 (text_0011EDF0.cpp): the original file holds it before its callers */
+__declspec(noinline) Vec4 func_0011EEE0(const Vec4 &a, const Vec4 &b)
+{
+    Vec4 t;
+    t.w = 1.0f;
+    t.x = AsmMinF(a.x, b.x);
+    t.y = AsmMinF(a.y, b.y);
+    t.z = AsmMinF(a.z, b.z);
+    return t;
+}
 void C_0014ACB0::func_0014ACB0(void)
 {
     VecInit_0014ACB0 a;
     VecInit_0014ACB0 b;
-    Vec4 t1, t2, t3, t4;
-    Vec4 *r;
     int i;
     float len;
     float rad;
@@ -525,11 +532,10 @@ void C_0014ACB0::func_0014ACB0(void)
     D_002B92F0 = 0;
     Reset_0014ACB0(f28);
     f48 = 0;
+    Vec4 d;
     VecInit_0014ACB0 mn, mx;
     mn.x = 3.4028235e+38f; mn.y = 3.4028235e+38f; mn.z = 3.4028235e+38f;
     mx.x = -3.4028235e+38f; mx.y = -3.4028235e+38f; mx.z = -3.4028235e+38f;
-    {
-    Vec4 d;
     for (i = 0; i < fA8; i++) {
         if (fAC[i].a != 0) {
             AsmTransformPoint(&a.x, &fB0[i * 2].x, (float *)&fAC[i].a->mat);
@@ -545,14 +551,14 @@ void C_0014ACB0::func_0014ACB0(void)
         len = AsmSqrtF(d.x * d.x + d.y * d.y + d.z * d.z);
         fC0[i] = a;
         fBC[i] = len;
-        if (len > 0.0f) {
-            fC4[i] = d / len;
+        if (len > D_00275544) {
+            float inv = D_00275460 / len;
+            fC4[i] = Vec4(d.x * inv, d.y * inv, d.z * inv, 1.0f);
         } else {
             Reset_0014ACB0(fC4[i]);
         }
         *(Vec4 *)&mn = func_0011EEE0(func_0011EEE0(mn, b), a);
         *(Vec4 *)&mx = func_0014AA70(func_0014AA70(mx, b), a);
-    }
     }
     fD8 = (mx + mn) * 0.5f;
     {

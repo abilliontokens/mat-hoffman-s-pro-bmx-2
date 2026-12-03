@@ -168,9 +168,13 @@ struct S_000ED170_Global {
     struct E300_Lib *f2EC;
 };
 
+struct S_000ED170_Dev {
+    int func_00092A10();
+};
+
 struct S_000ED170_Ed {
     char pad0[0x274];
-    int f274;
+    S_000ED170_Dev *f274;
 };
 
 extern S_000ED170_Global *D_002A8490;
@@ -184,13 +188,15 @@ struct C_000ED170 {
     char pad290[4];
     int f294;
     char pad298[4];
-    int f29C, f2A0, f2A4, f2A8;
+    int f29C, f2A0, f2A4;
+    float f2A8;
     char pad2AC[0x10c];
-    int f3B8;
+    S_000ED170_Dev *f3B8;
     char pad3BC[8];
     int f3C4;
     char pad3C8[8];
-    int f3D0, f3D4, f3D8, f3DC;
+    int f3D0, f3D4, f3D8;
+    float f3DC;
     char pad3E0[4];
     int f3E4[11];
     int f410, f414, f418, f41C, f420, f424, f428;
@@ -256,6 +262,7 @@ struct E300_Spr {
     char pad4C[0xC];
     unsigned char f58;
     E300_Spr *func_001D5760();
+    C_000EC850_Range *func_001D5AA0();
     void func_001D5810(char *name, float a, float b, int c);
     void SetColor() {
         f38 = (f38 & 0xffbfa35a) | 0xbfa35a;
@@ -286,6 +293,8 @@ struct C_000ED300 {
     void func_001BE4F0(int a, int b, int c);
     void func_001577A0(E300_Txt *t, int x);
     C_000ED300 *func_000ED300(int a, int b, int c);
+    void func_000ED6C0();
+    void func_001578D0();
 };
 
 void C_000EC850::func_000EC850()
@@ -497,17 +506,16 @@ void C_000ED0E0::func_000ED0E0(void) {
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 void C_000ED170::func_000ED170(void) {
-int i; char *s; S_002B91AC *ui;
-f2A0=0; f2A4=0; f2A8=0; f29C=3; f3B8=f124->f274;
-if(func_00092A10()!=0){f28C=1;f3C4=0;}else{f294=1;f3C4=1;}
-f3D8=0; f414=0; f410=0; f418=0; f41C=0; f420=0; f424=0; f428=0; f42C=0; f430=0; f434=0; f438=0; f43C=0; f3D0=0; f3D4=-1; f3DC=0;
-for(i=0;i<11;i++){f3E4[i]=0;f4D0[i]=0;}
+f2A0=0; f2A4=0; f2A8=0.0f; f29C=3; f3B8=f124->f274;
+if(f3B8->func_00092A10()){f28C=1;f3C4=0;}else{f294=1;f3C4=1;}
+f3D8=0; f414=0; f410=0; f418=0; f41C=0; f420=0; f424=0; f428=0; f42C=0; f430=0; f434=0; f438=0; f43C=0; f3D0=0; f3D4=-1; f3DC=0.0f;
+for(int i=0;i<11;i++){f3E4[i]=0;f4D0[i]=0;}
 f444=0;f45C=0;
-s=D_002A8490->f2E8->f4->fA58; _ReadWriteBarrier(); ui=D_002B91AC; ui->f34->func_0005E840(s);
+D_002B91AC->f34->func_0005E840(D_002A8490->f2E8->f4->fA58);
 D_002B91AC->func_000BF860(0,0x1EB,0x184,0);
-s=D_002A8490->f2E8->f4->f7C8; _ReadWriteBarrier(); ui=D_002B91AC; ui->f38->func_0005E840(s);
+D_002B91AC->f38->func_0005E840(D_002A8490->f2E8->f4->f7C8);
 D_002B91AC->func_000BF860(1,0x17B,0x184,0);
-s=D_002A8490->f2E8->f4->f838; _ReadWriteBarrier(); ui=D_002B91AC; ui->f3c->func_0005E840(s);
+D_002B91AC->f3c->func_0005E840(D_002A8490->f2E8->f4->f838);
 }
 C_000ED300 *C_000ED300::func_000ED300(int a, int b, int c) {
     int i;
@@ -580,5 +588,50 @@ C_000ED300 *C_000ED300::func_000ED300(int a, int b, int c) {
         f4C8[i]->SetColor();
     } while (++i < 2);
     return this;
+}
+
+void C_000ED300::func_000ED6C0()
+{
+    char *ids[3];
+    int i;
+    E300_Spr **e;
+    ids[0] = D_002786A0;
+    ids[1] = D_00278690;
+    ids[2] = D_00278678;
+    for (i = 0; i < 3; i++) {
+        C_000EC850_Lib *lk = ((C_000EC850_Glob *)D_002A8490)->f2EC;
+        C_000EC850_Node **r = lk->func_0018C160(ids[i]);
+        if (r && *r) {
+            C_000EC850_Range *o = (*r)->func_0018C070();
+            if (D_00275AEC > o->f10) o->f10 = 10.0f;
+            if (D_00275AEC < o->f14 || o->f14 > o->f10) o->f14 = 10.0f;
+        }
+    }
+    e = f4B8;
+    i = 4;
+    do {
+        if (*e) {
+            C_000EC850_Range *o = (*e)->func_001D5AA0();
+            if (D_00275AEC > o->f10) o->f10 = 10.0f;
+            if (D_00275AEC < o->f14 || o->f14 > o->f10) o->f14 = 10.0f;
+        }
+        e++;
+        i--;
+    } while (i);
+    e = f4C8;
+    i = 2;
+    do {
+        if (*e) {
+            C_000EC850_Range *o = (*e)->func_001D5AA0();
+            if (D_00275AEC > o->f10) o->f10 = 10.0f;
+            if (D_00275AEC < o->f14 || o->f14 > o->f10) o->f14 = 10.0f;
+        }
+        e++;
+        i--;
+    } while (i);
+    C_000EC850_Range *o = f288->func_001D5AA0();
+    if (D_00275AEC > o->f10) o->f10 = 10.0f;
+    if (D_00275AEC < o->f14 || o->f14 > o->f10) o->f14 = 10.0f;
+    func_001578D0();
 }
 

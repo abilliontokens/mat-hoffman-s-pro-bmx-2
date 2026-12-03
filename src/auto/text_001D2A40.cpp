@@ -61,9 +61,11 @@ struct S_001D2A40_Frame {
 };
 
 struct C_001D2A40 {
-    char pad0[8]; int f8; char padc[4]; S_001D2A40_Track *f10; S_001D2A40_Frame *f14; char pad18[0x18];
+    int f0, f4; int f8; char padc[4]; S_001D2A40_Track *f10; S_001D2A40_Frame *f14; char pad18[0x18];
     char f30[0x20]; void *f50;
     void func_001D2A40();
+    int func_001D1BD0();
+    void func_001D3370(char *name, int unused);
 };
 
 static __forceinline void Round_001D2A40(int * volatile out, float f) { *out = _mm_cvtss_si32(*(__m128 *)&f); }
@@ -308,8 +310,16 @@ struct C_001D3690 {
     void func_001D3800();
 };
 
+struct C_001D3370_Archive {
+    void func_0013D780(char *, int, int, int, int, int, int, int);
+    void func_0013DFF0(char *, int);
+};
+extern C_001D3370_Archive *D_002BEAAC;
+extern char D_0028F450[], D_0028F440[], D_002A64D0[];
+int func_001ADCC0(char *, unsigned int, const char *, ...);
+void *func_001D6E20(char *, int, int);
+int __stdcall func_001FCE40(void *, int, void *);
 extern const float D_0028F26C;
-extern const float D_002779FC;
 extern char D_0028F45C;
 void *__cdecl func_001E8A44(unsigned int);
 void *__stdcall func_001FFE40(int);
@@ -318,6 +328,26 @@ void *__stdcall func_001FCF20(int,int,int,int,int,int,int);
 void *__stdcall func_001FCE50(void *,int);
 void __stdcall func_001FFF40(void *,void *,int,void *,void *);
 void __stdcall func_00201100(void *);
+
+/* D3D-header-style inline wrappers: results come back through an out pointer */
+static __forceinline int GetBackBuffer_001D3480(int index, int type, void **surface)
+{
+    *surface = func_001FFE40(index);
+    return 0;
+}
+
+static __forceinline int CreateTexture_001D3480(int width, int height, int levels, int usage, int format, int pool, void **texture)
+{
+    *texture = func_001FCF20(width, height, 1, levels, usage, format, 3);
+    return *texture != 0 ? 0 : 0x8007000e;
+}
+
+static __forceinline int GetSurfaceLevel_001D3480(void *texture, int level, void **surface)
+{
+    *surface = func_001FCE50(texture, level);
+    return *surface != 0 ? 0 : 0x8007000e;
+}
+
 int __stdcall func_001DDBC7(int,int,int,void *);
 int __stdcall func_001DE8C7(int,int,void *,void *,int,int);
 void __stdcall func_001D3300(int,int);
@@ -404,26 +434,51 @@ void __stdcall func_001D3300(int param, int unused)
     func_001DE7C2(0);
 }
 
+void C_001D2A40::func_001D3370(char *name, int unused)
+{
+    char buf[0x104];
+    char buf2[0x104];
+    int info[7];
+    func_001ADCC0(buf, 0x104, D_0028F450, D_002A64D0, name);
+    D_002BEAAC->func_0013D780(buf, 0, 0, 0, 0, 0, 0, 0);
+    if (func_001D1BD0()) {
+        f14 = (S_001D2A40_Frame *)func_001E8A44(f4 << 4);
+        for (int i = 0; i < f4; ++i) {
+            func_001ADCC0(buf2, 0x104, D_0028F440, i + 1);
+            f14[i].f0 = func_001D6E20(buf2, 0x613, 0);
+            C_001D6AD0 *texture = (C_001D6AD0 *)f14[i].f0;
+            S_001D2A40_Frame *frame = &f14[i];
+            func_001FCE40(texture->fb8, 0, info);
+            frame->fc = info[0];
+            frame->w = info[5];
+            frame->h = info[6];
+        }
+        D_002BEAAC->func_0013DFF0(buf, 1);
+    }
+}
+
 void C_001D3480::func_001D3480()
 {
  if (fc) {
   int desc[7];
   int rect[4];
-  volatile int point[2];
-  void *surface = func_001FFE40(0);
+  int point[2];
+  void *surface;
+  void *dest;
+  GetBackBuffer_001D3480(0, 0, &surface);
   func_002011F0(surface, desc);
   C_001D6AD0 *obj = (C_001D6AD0 *)func_001E8A44(0x110);
   if (obj) obj = obj->func_001D6AD0(0);
   else obj = 0;
   f50 = obj;
-  obj->fb8 = func_001FCF20(640,448,1,1,0,desc[0],3);
-  void *dest = func_001FCE50(f50->fb8,0);
+  CreateTexture_001D3480(640, 448, 1, 0, desc[0], 0, &obj->fb8);
+  GetSurfaceLevel_001D3480(f50->fb8, 0, &dest);
   rect[0]=0;
   rect[2]=640;
   rect[1]=(int)D_0028F26C;
-  rect[3]=(int)(D_0028F26C+D_002779FC);
+  rect[3]=(int)(D_0028F26C+448.0f);
   point[0]=0; point[1]=0;
-  func_001FFF40(surface,rect,1,dest,(void *)point);
+  func_001FFF40(surface,rect,1,dest,point);
   func_00201100(dest);
   func_00201100(surface);
   f50->f8=640; f50->fc=448; f50->fa4=desc[0]; f50->fa8=1;

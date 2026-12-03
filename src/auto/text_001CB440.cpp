@@ -610,6 +610,19 @@ void C_001CB940::func_001CB980(void)
     func_00157680();
 }
 
+void func_001CB990(void) {
+    int D_001576A0(...);
+    D_001576A0();
+}
+
+void D_001576A0();
+#pragma optimize("y", off)
+void func_001CB985()
+{
+    void (*target)() = D_001576A0;
+    target();
+}
+#pragma optimize("", on)
 void C_001CB9A0::func_001CB9A0(void)
 {
     int i;
@@ -668,7 +681,10 @@ int C_001CB9A0::func_001CB9F0(unsigned int idx)
             leave((void *)(D_002F08EC->f138 + 0x50));
             if (flag == 0) {
                 f20 = (f20 & 0xfd) | 1;
-                memset((char *)idx + st.pkt.buffer, 0, st.pkt.size - idx);
+                char *destination = (char *)st.pkt.buffer;
+                unsigned int completed = idx;
+                destination += completed;
+                memset(destination, 0, st.pkt.size - completed);
                 return 0;
             }
             st.pkt.buffer += idx;
@@ -923,31 +939,30 @@ int C_001CC0C0::func_001CC1E0(void)
 int C_001CC0C0::func_001CC320(unsigned int v)
 {
     int r;
-    C_001CC0C0 *self = this;
 
     if (f13C != 0) {
-        if (self->f19C != v) {
-            if (v < 0xbc || v > (unsigned int)&D_0002EDEF) {
-                return 0;
-            }
-            r = func_00221974(f13C, v);
-            if (r < 0) {
-                func_001CBC10(r, &D_0028EECC, 0x621);
-                return 0;
-            }
-            self->f19C = v;
+        if (f19C == v)
+            return 1;
+        if (v < 0xbc || v > (unsigned int)&D_0002EDEF)
+            return 0;
+        r = func_00221974(f13C, v);
+        if (r < 0) {
+            func_001CBC10(r, &D_0028EECC, 0x621);
+            return 0;
         }
-    } else if (f140 != 0) {
-        if (self->f19C != v) {
-            if (v < 0xbc || v > (unsigned int)&D_0002EDEF) {
+        f19C = v;
+        return 1;
+    }
+    if (f140 != 0) {
+        if (f19C != v) {
+            if (v < 0xbc || v > (unsigned int)&D_0002EDEF)
                 return 0;
-            }
             r = D_00221B4C(f140->fC, v);
             if (r < 0) {
                 func_001CBC10(r, &D_0028EECC, 0x630);
                 return 0;
             }
-            self->f19C = v;
+            f19C = v;
         }
     }
     return 1;

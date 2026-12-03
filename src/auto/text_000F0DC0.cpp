@@ -66,6 +66,9 @@ struct S_KeyMap_000F1580 {
 
 struct S_Bubble_000F1580 {
     void func_00094E40(int a, int b, int c);
+    void func_00094E10(int a,int b);
+    void func_00094D00();
+    void func_00094D90(int a);
 };
 
 struct S_2E0_000F1580 {
@@ -172,6 +175,8 @@ struct S_Text_000F1580 {
     char pad0[0x34];
     int f34;
     int f38;
+    char pad3c[4];
+    int f40;
     int func_000B5870(void);
     void func_000BC4A0(float a, float b);
     void func_000BC4C0(float a, float b);
@@ -198,6 +203,56 @@ struct S_Ctx_000F1580 {
     S_Owner_000F1580 *f25c;
     char pad260[0x270 - 0x260];
     S_Text_000F1580 *f270;
+    void func_000BB3B0(const char *,const char *);
+};
+
+extern char D_00281E14[],D_00281E00[],D_00281DF0[],D_00281DE0[],D_00281DCC[];
+extern float D_00278C48,D_0027DE74,D_00281DC8;
+struct C_000F1170 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual int Dispatch(int,int);
+    char pad4[0x124-4]; S_Ctx_000F1580 *f124;
+    char pad128[0x280-0x128];
+    int f280,f284,f288,f28c,f290;
+    float f294;
+    int f298,f29c,f2a0,f2a4;
+    float f2a8;
+    int f2ac;
+    char pad2b0[0x3c0-0x2b0];
+    int f3c0,f3c4,f3c8,f3cc;
+    float f3d0,f3d4;
+    int f3d8[4];
+    Elem_000F0DC0 *f3e8;
+    int func_001BF050(int);
+    void func_001BED00(float);
+    void func_000F1170(float dt);
 };
 
 /* BmxUIPageOtherVideos, slot 28 */
@@ -271,7 +326,7 @@ C_000F0DC0 *C_000F0DC0::func_000F0DC0(int a, int b, int c)
     for (k = 0; k < 4; k++) {
         p = (Elem_000F0DC0 *)func_001E8A44(100);
         a400[k] = p ? p->func_001D5760() : 0;
-        y = k * D_002757F0 + D_0027F978;
+        y = k * 40.0f + 108.0f;
         a400[k]->func_001D5810((int)&D_00281DB4, 220.0f, y, 0);
         p = (Elem_000F0DC0 *)func_001E8A44(100);
         a410[k] = p ? p->func_001D5760() : 0;
@@ -279,6 +334,57 @@ C_000F0DC0 *C_000F0DC0::func_000F0DC0(int a, int b, int c)
     }
     return this;
 }
+
+void C_000F1170::func_000F1170(float dt)
+{
+    S_Ctx_000F1580 *ctx=f124;
+    if(ctx->f270->f40 && !ctx->f25c->f74->func_000301D0()) {
+        D_002A8490->f2E0->f2fc->func_00094E10(2,100);
+        D_002A8490->f2E0->f2fc->func_00094D00();
+        if(D_002A8490->f2E0->f464==1) ctx->func_000BB3B0(D_00281E00,D_00281E14);
+        else ctx->func_000BB3B0(D_00281DE0,D_00281DF0);
+        f29c=1;
+        ctx->f270->f40=0;
+        f298=0;f280=0;f3c0=1;
+    }
+    if(f2ac && !f2a4) {
+        f2a8+=dt;
+        if(f2a8>=D_00278C48) {f2a4=1;f2ac=0;}
+    }
+    if(f284) {
+        f294+=dt;
+        if(f294>=D_0027DE74 && !ctx->f25c->f74->func_000301D0()) {
+            f288=1;
+            Dispatch(f290,f28c);
+            f294=0.0f;
+        }
+    }
+    if(f3c4!=(int)((f3e8->color>>24)&255)) {
+        if(f3d0>=f3d4) f3cc=f3c4;
+        else {
+            float delta=(float)(f3c4-f3c8);
+            f3cc=f3c8+(int)(delta*(f3d0/f3d4));
+            f3d0+=dt;
+        }
+    }
+    if(f280) {
+        f294+=dt;
+        if(f298) {
+            if(func_001BF050(1)==4) ctx->func_000BB3B0(D_00281E00,D_00281DCC);
+            else if(D_002A8490->f2E0->f464==1) ctx->func_000BB3B0(D_00281E00,D_00281DCC);
+            else ctx->func_000BB3B0(D_00281DE0,D_00281DE0);
+            D_002A8490->f2E0->f2fc->func_00094D90(500);
+            f298=0;f3c0=0;
+        }
+        if(f294>=D_00281DC8 && !ctx->f25c->f74->func_000301D0()) {
+            f288=1;
+            Dispatch(f290,f28c);
+            f294=0.0f;
+        }
+    }
+    func_001BED00(dt);
+}
+
 #pragma optimize("", on)
 int C_000F1580::func_000F1580(int a1, int a2)
 {

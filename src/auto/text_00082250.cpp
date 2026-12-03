@@ -81,7 +81,7 @@ void func_00082250(char *out, float value, int fractions)
     int a;
 
     if (value != D_00275544 && !(value > D_00279150)) {
-        t = *(volatile float *)&value * D_00275994;
+        t = value * 100.0f;
         AsmFloatToIntRound(t, (int *)&value);
         n = *(int *)&value;
         if (n < 0) {

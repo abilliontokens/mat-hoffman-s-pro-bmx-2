@@ -203,8 +203,7 @@ int C_000B03A0::func_000B03A0(int a1, int a2, int a3) {
  S_Rec_B03A0 *rec=(S_Rec_B03A0*)((S_002A8490_B03A0*)D_002A8490)->f2e0->f2c4;
  int count=0;int offset=0;int bounds[2];Vec_B03A0 temp;
  S_Obj_B03A0 *obj=0;
- Vec_B03A0 dir={0,0,0,1};
-float *direction=&dir.x;
+ float direction[4];direction[2]=0;direction[1]=0;direction[0]=0;direction[3]=1;
  S_1E0_B03A0 *firstObject=0,*lastObject=0;
  char buf0[260],path0[260];
  if (!rec) return 0;

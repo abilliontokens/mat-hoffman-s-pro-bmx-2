@@ -499,7 +499,7 @@ int DXShaderDescriptor::func_00148910(int a0, Parser_00148910 *p, int id, int id
             f20[i] = flag2;
         }
     }
-    size = (*(volatile int *)&count1) * 12;
+    size = count1 * 12;
     f2C = (Item12_00148910 *)func_001E8A44(size);
     memcpy(f2C, items, size);
     f38 = count1;
@@ -795,6 +795,7 @@ void C_00149480::func_00149480(void)
  int __fastcall func_001FEBD0(int,void*);
  void __fastcall func_0001E860(void*);
  extern undefined4 D_002EFDB8;
+ int off;
  int one=1;
  C_00149480 * volatile self=this;
  D_002BF0AC=0;
@@ -807,7 +808,7 @@ void C_00149480::func_00149480(void)
  func_001FEBD0(0,v); func_001FEBD0(one,v+4);
  func_001FEBD0(0x21,(void*)(p+0x170)); func_001FEBD0(3,(void*)(D_002EFDB8+0x74));
  int n=self->unk4;
- if(n>0) { int off=0x10; for(;n>0;--n) {
+ if(n>0) { off=0x10; for(;n>0;--n) {
  Item_00149480 *obj=*(Item_00149480**)(off+(char*)self);
  if(obj) {
  if(obj->f4 && !obj->fC) ((VObj_00148780*)((char*)obj->f4+12))->f1();

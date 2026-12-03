@@ -163,21 +163,19 @@ void func_00127DD0(S_00127DD0_Node *node, int *nodes, S_00127DD0_V4 *a2, S_00127
     posB = (S_00127DD0_V4 *) func_001E8AA5(count << 4);
     func_001268E0(entries, pos, bufA, bufB, posA, posB, count, &nA, &nB, thr, axis);
     cntA = nA;
-    cntB = nB;
     for (i = 0; i < cntA; i++)
     {
       entries[i].a = bufA[i].a;
       entries[i].b = bufA[i].b;
       pos[i] = posA[i];
     }
-
+    cntB = nB;
     for (i = 0; i < cntB; i++)
     {
       entries[cntA + i].a = bufB[i].a;
       entries[cntA + i].b = bufB[i].b;
       pos[cntA + i] = posB[i];
     }
-
     func_001E8390(bufA);
     func_001E8390(bufB);
     nB = cntA;
@@ -188,30 +186,17 @@ void func_00127DD0(S_00127DD0_Node *node, int *nodes, S_00127DD0_V4 *a2, S_00127
       cntA = count / 2;
       cntB = count - cntA;
     }
-    if (cntA == 1)
-    {
-      node->left = (S_00127DD0_Node *) func_001E8AA5(0x24);
-    }
-    else
-    {
-      node->left = (S_00127DD0_Node *) func_001E8AA5(0x30);
-    }
+    if (cntA == 1) { node->left = (S_00127DD0_Node *) func_001E8AA5(0x24); }
+    else { node->left = (S_00127DD0_Node *) func_001E8AA5(0x30); }
     count = cntB;
-    if (count == 1)
-    {
-      node->right = (S_00127DD0_Node *) func_001E8AA5(0x24);
-    }
-    else
-    {
-      node->right = (S_00127DD0_Node *) func_001E8AA5(0x30);
-    }
+    if (count == 1) { node->right = (S_00127DD0_Node *) func_001E8AA5(0x24); }
+    else { node->right = (S_00127DD0_Node *) func_001E8AA5(0x30); }
     (*nodes)++;
     func_00127DD0(node->left, nodes, a2, entries, pos, cntA);
     pos += cntA;
     node = node->right;
     entries += cntA;
   }
-
   (*nodes)++;
   node->split = -1.0f;
   node->a = entries->a;

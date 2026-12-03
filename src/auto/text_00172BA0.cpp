@@ -4,6 +4,20 @@
 #include <string.h>
 #include "asm_helpers.h"
 
+struct V4_172BB0 {
+    float x, y, z, w;
+    V4_172BB0() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+    V4_172BB0(const float &a, const float &b, const float &c) { x = a; y = b; z = c; w = 1.0f; }
+    __forceinline V4_172BB0 operator*(const float &scale) const { return V4_172BB0(x * scale, y * scale, z * scale); }
+    V4_172BB0(const float &a, const float &b, const float &c, const float &d) { x = a; y = b; z = c; w = d; }
+    __forceinline V4_172BB0 ScaleV(float scale) const { return V4_172BB0(x * scale, y * scale, z * scale); }
+    __forceinline V4_172BB0 Scale(float scale) const { V4_172BB0 r; r.x = x * scale; r.y = y * scale; r.z = z * scale; r.w = 1.0f; return r; }
+
+    __forceinline void operator+=(V4_172BB0 v) { x += v.x; y += v.y; z += v.z; }
+    __forceinline void operator*=(double s) { x *= s; y *= s; z *= s; }
+};
+struct Contact_172BB0 { void func_001994C0(int a, V4_172BB0 *b, V4_172BB0 *c); };
+
 extern float D_00275544;
 float func_0001C870(float a, float b, float c, float d, float e);
 
@@ -58,8 +72,19 @@ struct S_001730B0_Obj {
     virtual void v45();
     char pad4[0x24];
     float f28;
-    char pad2c[0x268 - 0x2c];
+    char pad2c[0x4c - 0x2c];
+    V4_172BB0 f4c;
+    char pad5c[0x130 - 0x5c];
+    V4_172BB0 f130, f140;
+    char pad150[0x210 - 0x150];
+    float f210;
+    char pad214[0x22c - 0x214];
+    Contact_172BB0 *f22c;
+    char pad230[8];
+    V4_172BB0 f238;
+    char pad248[0x268 - 0x248];
     float f268, f26c, f270;
+    void func_0001EAF0(V4_172BB0 force);
 };
 
 struct S_001730B0_Ref {
@@ -167,38 +192,91 @@ struct C_00173550 {
     void *func_00173550(int flags);
 };
 
+struct Motion_172BB0 {
+    char pad0[0x2c]; float f2c;
+    void func_001941F0(float dt);
+};
+struct Ground_172BB0 { void func_001C9760(V4_172BB0 *position, int a, int b); };
+struct Limit_172BB0 { char pad0[0x94]; float f94; };
+struct C_00172BB0 {
+    char pad0[0x3c]; int f3c, f40;
+    char pad44[0xa4 - 0x44]; Ground_172BB0 *fa4;
+    char pada8[0xc4 - 0xa8];
+    S_001730B0_Obj *fc4; Motion_172BB0 *fc8;
+    int fcc; Limit_172BB0 *fd0;
+    char padd4[0xe0 - 0xd4];
+    float fe0, fe4, fe8, fec, ff0, ff4, ff8;
+    void func_00172BB0(float dt);
+};
+void func_00171EA0(V4_172BB0 *dst, V4_172BB0 *src);
+extern float D_002A8BC0[4];
+
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
-void C_001730B0::func_001730B0(float dt)
+void C_00172BB0::func_00172BB0(float dt)
 {
-    if (f130 > D_00275544) {
-        if ((f30 == 0 || f34 == 0) && fd0->f30 != 0) {
-            f12c = dt + f12c;
-            f12c = AsmMinF(f12c, f130 + f130);
+    V4_172BB0 a, b, ground, dir, cross;
+    fc8->func_001941F0(dt);
+    func_00171EA0(&dir, &fc4->f238);
+    {
+        V4_172BB0 *v = &fc4->f238;
+        float z = v->z, y = v->y, x = v->x;
+        fc4->f28 = AsmSqrtF(x*x + y*y + z*z);
+    }
+    { float speed = fc4->f28; float drag = speed; drag *= fe0; drag *= speed; fc4->f130 += (dir = dir.Scale(-drag)); }
+    { S_001730B0_Obj *body = fc4; body->f140 += (*(V4_172BB0 *)&body->f268) * -fe4; }
+    if (fa4 != 0) {
+        ground = fc4->f4c;
+        fa4->func_001C9760(&ground, 0, 0);
+        float depth = ground.y - (fc4->f4c.y - ff8);
+        if (depth > 0.0f) {
+            f3c = f40 == 0;
+            f40 = 1;
+            func_00171EA0(&dir, &fc4->f238);
+            { float speed = fc4->f28; float drag = speed; drag *= fe8; drag *= speed; fc4->f130 += (dir = dir * -drag); }
+            { S_001730B0_Obj *body = fc4; body->f140 += (*(V4_172BB0 *)&body->f268) * -fec; }
+            float limit = AsmMinF(fd0->f94, depth);
+            fc4->f130 += V4_172BB0(0.0f, fc8->f2c * fc4->f210 * ff0 * limit, 0.0f);
+            fc4->f22c->func_001994C0(0, &a, &b);
+            AsmVec3Cross(&cross.x, &b.x, D_002A8BC0);
+            cross *= ff4;
+            fc4->func_0001EAF0(cross);
         } else {
-            f12c = f12c - dt;
-            f12c = AsmMaxF(f12c, 0.0f);
+            f40 = 0;
+            f3c = 0;
         }
-        C_001730B0 *p = this;
-        _ReadWriteBarrier();
-        const float &end4 = p->f104;
-        p->fe4 = func_0001C870(p->f12c, p->f130, p->f100, p->f130 * 2.0f, end4);
-        p = this;
-        _ReadWriteBarrier();
-        const float &end0 = p->f108;
-        p->fe0 = func_0001C870(p->f12c, p->f130, p->ffc, p->f130 * 2.0f, end0);
+    } else {
+        f40 = 0;
+        f3c = 0;
+    }
+}
+
+void __fastcall func_001730B0(C_001730B0 *self, void *, float dt)
+{
+    if (self->f130 > D_00275544) {
+        if ((self->f30 == 0 || self->f34 == 0) && self->fd0->f30 != 0) {
+            self->f12c = dt + self->f12c;
+            self->f12c = AsmMinF(self->f12c, self->f130 + self->f130);
+        } else {
+            self->f12c = self->f12c - dt;
+            self->f12c = AsmMaxF(self->f12c, 0.0f);
+        }
+        C_001730B0 *p = *(C_001730B0 *volatile *)&self;
+        p->fe4 = func_0001C870(p->f12c, p->f130, p->f100, p->f130 * 2.0f, p->f104);
+        p = *(C_001730B0 *volatile *)&self;
+        p->fe0 = func_0001C870(p->f12c, p->f130, p->ffc, p->f130 * 2.0f, p->f108);
     }
     {
-        float *v = &fc4->f268;
+        float *v = &self->fc4->f268;
         float z = v[2], y = v[1], x = v[0];
         float len = AsmSqrtF(x*x+y*y+z*z);
-        if (fc4->f28 < f134 && len < f138 && f124 < f13c && f128 < f140 && fd0->f30 != 0) {
-            fc4->v34(0);
+        if (self->fc4->f28 < self->f134 && len < self->f138 && self->f124 < self->f13c && self->f128 < self->f140 && self->fd0->f30 != 0) {
+            self->fc4->v34(0);
             return;
         }
-        if (f2c != 0 && f38 == 0 && fd0->f30 != 0) {
-            fc4->v34(0);
-            fc4->v45();
+        if (self->f2c != 0 && self->f38 == 0 && self->fd0->f30 != 0) {
+            self->fc4->v34(0);
+            self->fc4->v45();
         }
     }
 }

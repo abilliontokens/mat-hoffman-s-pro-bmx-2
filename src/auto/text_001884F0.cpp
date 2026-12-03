@@ -416,17 +416,10 @@ int C_001887A0::func_001887A0(S_001887A0_Arg *p) {
 
 void C_00188700::func_001888F0(void)
 {
-    C_001888F0_Obj *p;
-    C_001888F0_Obj *q;
-
-    p = (C_001888F0_Obj *)func_001E8A44(0x280);
-    if (p != 0) {
-        q = p->func_00188250();
-    } else {
-        q = 0;
-    }
-    unkC = (int)q;
-    q->v0();
+    void *mem = func_001E8A44(0x280);
+    C_001888F0_Obj *p = mem ? ((C_001888F0_Obj *)mem)->func_00188250() : 0;
+    unkC = (int)p;
+    ((void (__fastcall *)(void *))(*(void ***)p)[0])(p);
 }
 
 void C_00188920::func_00188920(void)

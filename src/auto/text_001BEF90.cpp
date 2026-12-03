@@ -396,6 +396,31 @@ struct C_001BF490 {
     void func_001BF490(C_001BF490_Item *a0);
 };
 
+/* append item at the tail of a list (the list's inlined add method) */
+static __forceinline void ListAppend_001BF490(S_001BF3C0_List *list, void *item);
+static __forceinline void ListAdd_001BF490(void *item, S_001BF3C0_List *list)
+{
+    ListAppend_001BF490(list, item);
+}
+static __forceinline void ListAppend_001BF490(S_001BF3C0_List *list, void *item)
+{
+    if (list->head == 0) {
+        S_001BF3C0_Node *node = (S_001BF3C0_Node *)func_001E8A44(0xc);
+        list->head = node;
+        node->unk0 = item;
+        node->unk8 = 0;
+        node->unk4 = 0;
+        list->tail = node;
+    } else {
+        list->tail->unk8 = (S_001BF3C0_Node *)func_001E8A44(0xc);
+        S_001BF3C0_Node *node = list->tail->unk8;
+        list->tail = node;
+        node->unk0 = item;
+        list->tail->unk4 = 0;
+        list->tail->unk8 = 0;
+    }
+}
+
 extern int D_0028D8EC;
 
 /* UIWidgetSoultree constructor */

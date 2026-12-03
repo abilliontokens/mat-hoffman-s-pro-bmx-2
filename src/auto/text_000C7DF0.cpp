@@ -11,9 +11,28 @@ struct C_00093120 {
     void func_00093120(void);
 };
 
+struct C_000BE360;
+struct C_000301D0 { int func_000301D0(); };
+struct S_000C89E0_Context { char pad0[0x74]; C_000301D0 *f74; };
+struct S_000C89E0_Input { int func_00136170(int id, int mode, int flags); };
+struct S_000C89E0_Selection {
+    char pad0[0x30];
+    int f30;
+    void func_001BDF00(int a);
+    void func_001BDE90(int a);
+};
+struct S_000C89E0_List { int f0; S_000C89E0_Selection *f4; };
+extern char D_0027E3D8[], D_0027E3C4[];
 struct S_000C86A0_124 {
-    char pad0[0x274];
+    char pad0[0x24];
+    C_000BE360 *f24;
+    char pad28[0x10C];
+    int f134, f138;
+    char pad13C[0x120];
+    S_000C89E0_Context *f25C;
+    char pad260[0x14];
     C_00093120 *unk274;
+    void func_000BB380(const char *text);
 };
 
 struct S_002A8490_E8_4 {
@@ -105,6 +124,7 @@ struct C_001B1980 {
 };
 
 struct C_000BE360 {
+    void func_000B9A80(int a, int b);
     void func_001BE360(int param_1);
 };
 
@@ -235,6 +255,8 @@ struct BmxUIPageOptions {
     void func_000C8660(void);
     void func_000C86A0(void);
     void func_000C88E0(void);
+    int func_000C89E0(int a, int b);
+    int func_001BF050(int a);
     void func_001578D0(void);
     void func_001BE3F0(void);
 };
@@ -269,16 +291,22 @@ struct C_000C86A0 {
     void *vtbl;
     char pad4[0x120];
     S_000C86A0_124 *unk124;
-    char pad128[0x280 - 0x128];
+    char pad128[0x18];
+    S_000C89E0_List *f140;
+    char pad144[0x280 - 0x144];
     int unk280;
     int unk284;
-    char pad288[0xC];
+    int unk288;
+    int unk28C;
+    int unk290;
     int unk294;
     int unk298;
     int unk29C;
     int unk2A0;
     int unk2A4;
-    char pad2A8[0x10];
+    char pad2A8[8];
+    int unk2B0;
+    char pad2B4[4];
     C_00093120 *unk2B8;
     int unk2BC;
     int unk2C0;
@@ -640,5 +668,58 @@ void BmxUIPageOptions::func_000C88E0(void)
         i--;
     } while (i != 0);
     func_001578D0();
+}
+
+int BmxUIPageOptions::func_000C89E0(int a, int b)
+{
+    C_000C86A0 *s = (C_000C86A0 *)this;
+    S_000C86A0_124 *mgr = s->unk124;
+    C_000BE360 *action = mgr->f24;
+    if (mgr->f138 == 4 || mgr->f138 == 3 || !s->unk2A4 || mgr->f25C->f74->func_000301D0()) return 0;
+    if ((s->unk280 || s->unk298 || s->unk294) && !s->unk284) return 0;
+    if (b == ((S_000C89E0_Input *)D_002A8490->f8)->func_00136170(4, 2, 0) ||
+        b == ((S_000C89E0_Input *)D_002A8490->f8)->func_00136170(23, 2, 0)) {
+        goto confirm;
+    } else if (b == ((S_000C89E0_Input *)D_002A8490->f8)->func_00136170(2, 2, 0)) {
+        action->func_000B9A80(2, 1);
+        s->f140->f4->func_001BDF00(0);
+        s->unk2B0 = s->f140->f4->f30;
+    } else if (b == ((S_000C89E0_Input *)D_002A8490->f8)->func_00136170(3, 2, 0)) {
+        action->func_000B9A80(2, 1);
+        s->f140->f4->func_001BDE90(0);
+        s->unk2B0 = s->f140->f4->f30;
+    } else if (b == ((S_000C89E0_Input *)D_002A8490->f8)->func_00136170(0, 2, 0)) {
+        if (!s->unk298) { s->unk2A0 = 1; action->func_000B9A80(2, 1); }
+        if (!s->unk284) {
+            s->unk298 = 1; s->unk28C = a; s->unk290 = 0; s->unk288 = b;
+            return 0;
+        }
+        s->unk124->f138 = 7;
+        s->unk124->f134 = 23;
+        mgr->func_000BB380(D_0027E3D8);
+    } else if (b == ((S_000C89E0_Input *)D_002A8490->f8)->func_00136170(1, 2, 0)) {
+        if (!s->unk294) { s->unk2A0 = 1; action->func_000B9A80(2, 1); }
+        if (!s->unk284) {
+            s->unk294 = 1; s->unk28C = a; s->unk290 = 0; s->unk288 = b;
+            return 0;
+        }
+        s->unk124->f138 = 7;
+        s->unk124->f134 = 1;
+        mgr->func_000BB380(D_0027E3C4);
+    }
+    goto done;
+confirm:
+    if (!s->unk280) { s->unk2A0 = 1; action->func_000B9A80(4, 1); }
+    if (!s->unk284) {
+        s->unk280 = 1; s->unk28C = a; s->unk290 = 0; s->unk288 = b;
+        return 0;
+    }
+    switch (func_001BF050(1)) {
+    case 1: s->unk2B0 = 1; s->unk124->f138 = 7; s->unk124->f134 = 5; break;
+    case 2: s->unk2B0 = 2; s->unk124->f138 = 7; s->unk124->f134 = 7; break;
+    case 3: s->unk280 = 0; s->unk284 = 0; s->unk290 = 0; return 0;
+    }
+done:
+    return 1;
 }
 

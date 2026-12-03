@@ -201,6 +201,8 @@ extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 static __forceinline float Abs_001DC010(float a) { _ReadWriteBarrier(); volatile int i = *(volatile int *)&a & 0x7fffffff; _ReadWriteBarrier(); return *(float *)&i; }
 static __forceinline float Sqrt_001DC010(float x) { return sqrtf(x); }
+static __forceinline float Dot_001DC010(const float *a, const float *b) { float d = a[1] * b[1]; d += a[0] * b[0]; d += a[2] * b[2]; return d; }
+static __forceinline void Copy_001DC010(const S_WaterVector *src, S_WaterVector *dst) { *dst = *src; }
 
 struct C_001DC540 {
     undefined4 func_001DC540(byte param_1);
@@ -210,20 +212,18 @@ struct C_001DC540 {
 #pragma optimize("a", on)
 void XboxWaterDisplacement::func_001DC010()
 {
-    XboxWaterDisplacement * volatile self = this;
     char *cam = (char *)D_002EFDB8[1];
     WaterFrame_001DC010 frame;
     float d, s, a, b, x, y, k, p, q, w, h, hy;
     int *g;
     int i;
+    XboxWaterDisplacement * volatile self = this;
 
     W_001DC010(self, 0x54, S_WaterVector) = *func_0001E9E0(&frame.scratch[0], func_0001C610(&frame.scratch[1], D_002AC750, cam + 0x180));
     W_001DC010(self, 0x64, S_WaterVector) = *func_0001E9E0(&frame.scratch[2], func_0001C610(&frame.scratch[0], cam + 0x180, &W_001DC010(self, 0x54, S_WaterVector)));
     {
         XboxWaterDisplacement *t = self;
-        d = W_001DC010(t, 0x68, float) * W_001DC010(t, 0xb8, float);
-        d += W_001DC010(t, 0x64, float) * W_001DC010(t, 0xb4, float);
-        d += W_001DC010(t, 0x6c, float) * W_001DC010(t, 0xbc, float);
+        d = Dot_001DC010(&W_001DC010(t, 0x64, float), &W_001DC010(t, 0xb4, float));
     }
     d = AsmMaxF(-1.0f, d);
     d = AsmMinF(1.0f, d);

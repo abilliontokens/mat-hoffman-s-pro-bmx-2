@@ -3,10 +3,13 @@
 #include <string.h>
 struct Vec4_165EF0 {
  float x,y,z,w;
- __forceinline Vec4_165EF0 operator-(const Vec4_165EF0 &b) const { Vec4_165EF0 r; r.x=x-b.x; r.y=y-b.y; r.z=z-b.z; r.w=1.0f; return r; }
+ Vec4_165EF0() {}
+ Vec4_165EF0(float ax,float ay,float az,float aw) { x=ax; y=ay; z=az; w=aw; }
+ __forceinline Vec4_165EF0 operator-(const Vec4_165EF0 &b) const { return Vec4_165EF0(x-b.x,y-b.y,z-b.z,1.0f); }
  __forceinline Vec4_165EF0 operator*(float s) const { Vec4_165EF0 r; r.x=x*s; r.y=y*s; r.z=z*s; r.w=1.0f; return r; }
- __forceinline Vec4_165EF0 operator+(const Vec4_165EF0 &b) const { Vec4_165EF0 r; r.x=x+b.x; r.y=y+b.y; r.z=z+b.z; r.w=1.0f; return r; }
+ __forceinline Vec4_165EF0 operator+(const Vec4_165EF0 &b) const { return Vec4_165EF0(x+b.x,y+b.y,z+b.z,1.0f); }
 };
+
 
 struct C_001648E0_Item {
  virtual void v0();
@@ -53,6 +56,11 @@ void func_001641B0(void *, void *);
 void func_001640D0(void *, int, void *, void *);
 void func_0015C7D0(Vec4_165EF0 *, Vec4_165EF0 *, Vec4_165EF0 *, float);
 extern float D_00275544;
+static __forceinline void BlendQuat_1648E0(Vec4_165EF0 *out, Vec4_165EF0 old, Vec4_165EF0 *value, float blend)
+{
+ func_0015C7D0(out, &old, value, blend);
+}
+
 static __forceinline Vec4_165EF0 Blend_1648E0(const Vec4_165EF0 &a, const Vec4_165EF0 &b, float t) {
  Vec4_165EF0 r;
  float x=b.x-a.x, y=b.y-a.y, z=b.z-a.z;
@@ -75,8 +83,7 @@ void C_001648E0::func_001648E0(C_001648E0_Arg *a1, float time, int transform, in
    idx=f1F0[a1->f18[i]->f4];
   } else idx=a1->f18[i]->f4;
   if (blend>D_00275544 && f200) {
-   Vec4_165EF0 old=f200[idx];
-   func_0015C7D0(&quat,&old,&quat,blend);
+   BlendQuat_1648E0(&quat,f200[idx],&quat,blend);
   }
   f1EC[idx].f34->func_00199300(&quat);
  }
@@ -144,9 +151,9 @@ void C_001648E0::func_00164BA0(C_001648E0_Arg *a, C_001648E0_Arg *b, float time,
             Vec4_165EF0 result;
             result.x = pb.x - delta.x;
             result.y = pb.y - delta.y;
-            { double z = pb.z; result.z = z - delta.z; }
+            { float z=pb.z; z-=delta.z; *(volatile float*)&result.z=z; }
             result.w = 1.0f;
-            pa = result;
+            memcpy(&pa,&result,sizeof(pa));
         }
         if (flag) {
             func_001640D0(f4, f1EC[f1F0[a->f14[i]->f4]].f34->f170, (void *)fC, &pa);

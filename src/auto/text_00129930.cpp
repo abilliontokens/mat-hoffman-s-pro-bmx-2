@@ -106,6 +106,8 @@ struct CacheList_129930 {
     int f0;
     CacheNode_129930 *f4;
     void func_00160B90(void);
+    void func_00160B30(CacheNode_129930 *node);
+    int func_00160AD0(void *p);
 };
 
 struct CacheVCall_129930 {
@@ -126,6 +128,7 @@ struct Cache_129930 {
     int f4;
     int f8;
     CacheList_129930 *fC;
+    void *func_0012A230(int size);
     void func_0012A2C0(void);
     void func_0012A310(CacheEntry_12A310 *p);
     void func_0012A330(void);
@@ -268,6 +271,8 @@ struct BoxCollisionObject {
     void func_001299C0(Vec4 *p1, Vec4 *p2);
     void func_00129DF0(int a, int b);
     void func_00129E10(void);
+    void func_00129E00(float dt);
+    void func_00157A00(float dt);
 };
 
 extern float D_ZeroVec_probe[4];
@@ -293,7 +298,7 @@ int C_00129A10::func_00129A10(S_00129A10_Arg *a)
     __declspec(align(16)) V4_12A3F0 v1, v2;
     M264C0 m;
     __declspec(align(16)) V4_12A3F0 sum, diff, halfSum, halfDiff;
-    void *center, *extent;
+    float *p;
     v1.x = v1.y = v1.z = 0.0f; v1.w = 1.0f;
     v2.x = v2.y = v2.z = 0.0f; v2.w = 1.0f;
     switch (a->f50) {
@@ -307,52 +312,51 @@ int C_00129A10::func_00129A10(S_00129A10_Arg *a)
         m.func_000264C0(fB0);
         func_0011AC30(&m, &m);
         func_0011ACC0(&m, (char *)a + 0xb0, &m);
-        extent = (char *)a + 0x100; center = (char *)a + 0xf0;
-        break;
+        return func_00120FF0(fF0, f100, (char *)a + 0xf0, (char *)a + 0x100, &m);
     case 3: {
         float square = a->fE8 * a->fE8;
         return func_001225C0(fF0, f100, (char *)a + 0xd8, *(void **)&a->fE8, *(void **)&square, fB0);
     }
-    case 0: {
-        float *p = (float *)((char *)a->f1c4 + a->f1bc * 36);
+    case 0:
+        p = (float *)((char *)a->f1c4 + a->f1bc * 36);
         m.func_000264C0(fB0);
         func_0011AC30(&m, &m);
         func_0011ACC0(&m, (char *)a + 0x130, &m);
         v1.x = p[3]; v1.y = p[4]; v1.z = p[5]; v1.w = 1.0f;
         v2.x = p[6]; v2.y = p[7]; v2.z = p[8]; v2.w = 1.0f;
-        extent = &v2; center = &v1;
-        break;
-    }
+        return func_00120FF0(fF0, f100, &v1, &v2, &m);
     case 1:
         m.func_000264C0(fB0);
         func_0011AC30(&m, &m);
         func_0011ACC0(&m, (char *)a + 0x130, &m);
-        extent = (char *)a + 0xb8; center = (char *)a + 0xa8;
-        break;
+        return func_00120FF0(fF0, f100, (char *)a + 0xa8, (char *)a + 0xb8, &m);
     case 2:
         if (a->fc) {
-            float *p = (float *)a->fc;
+            p = (float *)a->fc;
             v1.x = p[3]; v1.y = p[4]; v1.z = p[5]; v1.w = 1.0f;
             v2.x = p[6]; v2.y = p[7]; v2.z = p[8]; v2.w = 1.0f;
         } else {
-            V4_12A3F0 *p = *(V4_12A3F0 **)&a->f100;
-            v1 = *(V4_12A3F0 *)func_0001C5E0(&halfSum, 0.5f, func_000110E0(&sum, p + 1, p));
-            v2 = *(V4_12A3F0 *)func_0001C5E0(&halfDiff, 0.5f, func_00011110(&diff, p + 1, p));
+            V4_12A3F0 *q = *(V4_12A3F0 **)&a->f100;
+            v1 = *(V4_12A3F0 *)func_0001C5E0(&halfSum, 0.5f, func_000110E0(&sum, q + 1, q));
+            v2 = *(V4_12A3F0 *)func_0001C5E0(&halfDiff, 0.5f, func_00011110(&diff, q + 1, q));
         }
         m.func_000264C0(fB0);
         func_0011AC30(&m, &m);
         func_0011ACC0(&m, (char *)a + 0xb0, &m);
-        extent = &v2; center = &v1;
-        break;
-    default:
-        return 0;
+        return func_00120FF0(fF0, f100, &v1, &v2, &m);
     }
-    return func_00120FF0(fF0, f100, center, extent, &m);
+    return 0;
 }
 
 void BoxCollisionObject::func_00129DF0(int a, int b)
 {
     return func_00133090(a, b);
+}
+
+void BoxCollisionObject::func_00129E00(float dt)
+{
+    pad58[0x4F] &= ~0x10;
+    func_00157A00(dt);
 }
 
 void BoxCollisionObject::func_00129E10(void)
@@ -396,6 +400,32 @@ ListEntry_12A200 * __stdcall func_0012A200(int a, int b)
         return p;
     }
     return (ListEntry_12A200 *)0;
+}
+
+void *Cache_129930::func_0012A230(int size)
+{
+    int freed = 0;
+    CacheNode_129930 *node = fC->f4;
+    while (node != 0) {
+        void *p = node->f0;
+        if (node->f8 != 0)
+            freed += *(int *)node->f8->f0 - *(int *)p;
+        else
+            freed += f4 + f8 - *(int *)p;
+        ((CacheVCall_129930 *)this)->v1(p);
+        fC->func_00160B30(node);
+        if (freed >= size)
+            break;
+        node = node->f8;
+    }
+    void *p = ((CacheVCall_129930 *)this)->v0(f4, size);
+    if (p == 0)
+        return 0;
+    if (!fC->func_00160AD0(p)) {
+        ((CacheVCall_129930 *)this)->v1(p);
+        return 0;
+    }
+    return p;
 }
 
 void Cache_129930::func_0012A2C0(void)

@@ -209,8 +209,8 @@ void C_0003BC90::func_0003BC90() {
  if(text2->Load(str,0,0)){
  copyBC(text2,str);f5C8.func_001CDE90(text2);func_001577A0(text2,0);
  text2->func_00199600(pos);text2->func_00198F50(&scale,&b,1,0,0);text2->func_00198390();text2->func_0019ABA0(f54C,2);
- }else {text2->vf2();return;}
-}else {text1->vf2();return;}
+ }else {text2->vf2();goto done;}
+}else {text1->vf2();goto done;}
 } else if(!strcmp(entry->name,"tools")) {
  for(j=0;j<(loopData=f64)->entries[i].count;j++) {
  char *str=getStringDirectBC(loopData,loopData->entries[i].index+j)->name;
@@ -228,12 +228,12 @@ void C_0003BC90::func_0003BC90() {
  ModelBC *model2=(ModelBC*)func_001E8A44(0x4cc);model2=model2?model2->func_00168280():0;
  if(!model->func_00169490(str,0)) {
  if(model){model->func_001691E0();func_001E891B(model);}if(model2){model2->func_001691E0();func_001E891B(model2);}
- if(actor)actor->Destroy(1);if(other)other->Destroy(1);return;
+ if(actor)actor->Destroy(1);if(other)other->Destroy(1);goto done;
  }
  model->func_00169710(modelName);actor->SetModel(model);
  if(!actor->Init(f64)){
  if(model){model->func_001691E0();func_001E891B(model);}if(model2){model2->func_001691E0();func_001E891B(model2);}
- actor->Destroy(1);if(other)other->Destroy(1);return;
+ actor->Destroy(1);if(other)other->Destroy(1);goto done;
  }
  appendBC(&f5C8,actor->f1A4->f4);
  *((char*)actor->f1A4->f4+0x180)|=8;
@@ -246,12 +246,12 @@ void C_0003BC90::func_0003BC90() {
  if(model){model->func_001691E0();func_001E891B(model);}
  if(!model2->func_00169490(str,0)) {
  if(model2){model2->func_001691E0();func_001E891B(model2);}
- actor->Destroy(1);if(other)other->Destroy(1);return;
+ actor->Destroy(1);if(other)other->Destroy(1);goto done;
  }
  model2->func_00169710(modelName);other->SetModel(model2);
  if(!other->Init(f64)) {
  if(model2){model2->func_001691E0();func_001E891B(model2);}
- actor->Destroy(1);other->Destroy(1);return;
+ actor->Destroy(1);other->Destroy(1);goto done;
  }
  *((char*)other->f1A4->f4+0x180)|=8;
  other->f1A4->f4->func_00199650(&pos);other->f1A4->f4->func_00198F50(&a,&b,0,1,0);
@@ -263,8 +263,8 @@ void C_0003BC90::func_0003BC90() {
  strcpy(str,actor->f1A4->f4->name);
  }
  } else {
- j=0;
- if(entry->count>0) do {
+ int count = entry->count;
+ for(j=0;j<count;j++){
  DataBC *data = f64;
  int index=data->entries[i].index+j;
  char *str=getStringBC(data,index)->name;
@@ -293,7 +293,7 @@ void C_0003BC90::func_0003BC90() {
  len=strlen(second);
  if(len) {
  p=(NodeBC*)func_001E8A44(0x1e0);p=p?p->func_00143580(1):0;
- if(!p->Load(second,0,0)){p->vf2();return;}
+ if(!p->Load(second,0,0)){p->vf2();goto done;}
  copyBC(p,second);func_001577A0(p,0);
  len=minBC(0x103,(int)strlen(second));func_001E8920(scratch.name,second,len);scratch.name[len]=0;
  func_000347F0(scratch.name);
@@ -329,11 +329,13 @@ void C_0003BC90::func_0003BC90() {
  }
  if(getStringBC(f64,index)->f36C)first->func_00199600(center);else first->func_00199600(pos);
  first->func_00198F50(&a,&b,1,0,0);first->func_00198390();first->func_0019ABA0(f54C,2);
- }else {first->vf2();return;}
- } while(++j < (loopData=f64)->entries[i].count);
+ }else {first->vf2();goto done;}
+ count = (loopData=f64)->entries[i].count;
+ }
  }
  }
  D_002A829C->func_00161680();D_002AA6C0->func_001B2640();
 } else if(f58C)f58C->vf0(1);
 } else p->vf0(1);
+done:;
 }

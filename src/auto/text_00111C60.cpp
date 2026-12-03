@@ -83,6 +83,38 @@ extern int D_002A3A44;
 extern int D_002A3A48;
 extern float *func_00011110(float *,float *,float *);
 extern float func_00011170(float *);
+/* defined earlier in the original's source file (the caller relies on what they clobber) */
+float C_00111C60::func_00108CB0(int idx, float v)
+{
+ if (idx > 5) {
+ idx = 5;
+ }
+ return v * ((float *)(*(char **)(*(char **)((char *)this + 0x24) + 0x52c) + 0x7a64))[idx];
+}
+
+int C_00111C60::func_001093B0(int a, int b)
+{
+ int i;
+
+ for (i = 0; i < *(int *)((char *)this + 0x34); i++) {
+ if (((int *)((char *)this + 0x38))[i] == a && ((int *)((char *)this + 0x358))[i] == b) {
+ return 1;
+ }
+ }
+ return 0;
+}
+
+float C_00111C60::func_00108CE0(int idx)
+{
+ if (idx > 2) {
+ return D_00275544;
+ }
+ if (idx > 1) {
+ return D_002755E8;
+ }
+ return D_00275460;
+}
+
 #pragma optimize("a", off)
 void __fastcall func_00111C60(char *self, int, float dt)
 {

@@ -2,6 +2,8 @@
 #include "common.h"
 #include "ghidra.h"
 #include <string.h>
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern int D_00276DDC;
 extern float D_00275460, D_00275AE8, D_00275548, D_00275F64;
 extern char D_002A5870[], D_00276C34[];
@@ -294,6 +296,8 @@ void BmxEventEditor::func_000380B0()
 #pragma optimize("a", on)
 void BmxEventEditor::func_000382D0(int mode)
 {
+    float scale[3];
+    V4_382D0 v;
     V4_382D0 a, b, c, d;
     a.init(); b.init(); c.init(); d.init();
     a = *(V4_382D0 *)((char *)f564->f10 + 0x24);
@@ -318,13 +322,14 @@ void BmxEventEditor::func_000382D0(int mode)
     case 4: if (d.y > 5.0f) d.y -= 5.0f; break;
     }
     if (v4BC != d) {
-        float scale[3];
         scale[0] = 1.0f + ((d.x > 1.0f ? d.x - 5.0f : d.x - 1.0f) * 0.2f);
         scale[1] = 1.0f + (d.y - 5.0f) * 0.2f;
         scale[2] = 1.0f + ((d.z > 1.0f ? d.z - 5.0f : d.z - 1.0f) * 0.2f);
         f564->f8->func_0019A0A0(scale[0], scale[1], scale[2]);
-        V4_382D0 v = a;
-        v.y = a.y - d.y;
+        v = a;
+        double y = a.y;
+        y -= d.y;
+        v.y = y;
         f564->f8->func_00199600(v);
         if (mode == 0) {
             f564->f8->func_00198F50(&b, &c, 0, 1, 0);

@@ -29,7 +29,8 @@ int T::func_000AD5C0(int a, int *out, int c)
     n = f140;
     if (n == 0)
         return 0;
-    int sentinel = -1;
+    int sentinel;
+    memset(&sentinel, 0xff, sizeof(sentinel));
     if (a == sentinel) {
         for (i = 0; i < 5; i++) {
             if (aF0[i])
@@ -37,10 +38,10 @@ int T::func_000AD5C0(int a, int *out, int c)
             else
                 t[i] = -2;
         }
+        memset(u, 0xff, sizeof(u));
         cnt = 0;
-        memset(u, -1, sizeof(u));
         flag=1;
-        v=t[0]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {memcpy(&u[cnt++], &v, sizeof(v)); flag=1;}
+        v=t[0]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}
         v=t[1]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}
         v=t[2]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}
         v=t[3]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}

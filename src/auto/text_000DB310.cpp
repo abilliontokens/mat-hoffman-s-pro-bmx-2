@@ -6,11 +6,15 @@ struct C_DB6_Manager { void func_000BF860(int a, int b, int c, int d); };
 struct C_DB6 { void func_000DB6C0(); };
 
 struct C_001D5AD0 {
-    char pad0[0x38];
+    char pad0[0x28];
+    float f28, f2C;
+    char pad30[8];
     unsigned int f38;
     char pad3C[0x1c];
     unsigned char f58;
     void func_001D5AD0();
+    C_001D5AD0 *func_001D5760();
+    void func_001D5810(char *, float, float, int);
 };
 struct S_002B91AC {
     char pad0[0x24];
@@ -37,7 +41,8 @@ struct C_Lim { char pad0[0x10]; float f10; float f14; };
 struct C_Lst { C_Lim *func_0018C160(char *name); };
 struct C_Ptr { C_Lim *func_0018C070(); };
 struct C_Obj2 { C_Lim *func_001D5AA0(); };
-struct C_G { char pad0[0x2ec]; C_Lst *f2ec; };
+struct S_DB820_Config { int f0; int *f4; };
+struct C_G { char pad0[0x2e8]; S_DB820_Config *f2e8; C_Lst *f2ec; };
 struct C_Pg { char pad0[0x29c]; C_Obj2 *f29c; void func_001578D0(); void func_000DBE00(); };
 extern C_G *D_002A8490;
 extern float D_00275AEC;
@@ -45,17 +50,29 @@ extern char D_002786A0[], D_00278690[], D_00278678[];
 
 struct C_001BE360 { void func_001BE360(int a); };
 extern int D_0027F724;
+struct S_000DBC00_A;
+struct C_000DB310_Widget;
 struct C_000DB5B0 {
     void *vtbl;
-    char pad4[0x27c];
+    char pad4[0x120];
+    S_000DBC00_A *f124;
+    char pad128[0x158];
     int f280, f284, f288, f28C, f290, f294, f298, f29C, f2A0, f2A4, f2A8, f2AC, f2B0, f2B4, f2B8, f2BC, f2C0, f2C4, f2C8, f2CC, f2D0, f2D4, f2D8, f2DC, f2E0, f2E4, f2E8, f2EC, f2F0, f2F4, f2F8, f2FC, f300, f304, f308;
     char pad30C[4];
     int a310[10];
     int a338[10];
+    char pad360[8];
+    void *f368[8];
+    void func_001577A0(C_000DB310_Widget *, int);
     C_000DB5B0 *func_000DB5B0(int a);
+    void func_001BE4F0(int a, int b, int c);
+    C_000DB5B0 *func_000DB820(int a, int b, int c);
 };
 
 struct C_000DB310_Widget {
+    C_000DB310_Widget *func_001B12C0(int);
+    void func_001B13A0(char *, char *, int, int);
+    void func_001B19A0(int);
     void func_001B1980();
     void func_001B2270(unsigned int color);
     void func_001B1A30(float a1, float a2, float a3);
@@ -87,7 +104,8 @@ struct S_000DBC00_F {
 };
 
 struct S_000DBC00_D {
-    char pad0[0x28];
+    char pad0[0x24];
+    int count;
     S_000DBC00_F **f28;
 };
 
@@ -98,7 +116,9 @@ struct S_000DBC00_C {
 };
 
 struct S_000DBC00_B {
-    char pad0[0x484];
+    char pad0[0x3ac];
+    S_000DBC00_D *f3ac;
+    char pad3B0[0xd4];
     S_000DBC00_C *f484;
 };
 
@@ -120,6 +140,22 @@ struct C_000DB310 {
     void func_000DB3E0();
     int func_000DBC00();
 };
+
+struct S_DB820_Info { char pad0[0x18]; short f18; };
+struct S_DB820_Resource { char pad0[0x54]; S_DB820_Info *f54; };
+struct S_DB820_Entry { int f0; S_DB820_Resource *f4; int f8, fC; };
+struct S_DB820_Manager {
+    char pad0[0x14]; S_DB820_Entry *f14;
+    int func_001617F0(char *, int);
+};
+extern S_DB820_Manager *D_002A829C, *D_002AA6C0;
+extern char D_0027E52C[], D_0027F7C0[], D_0027F7B4[], D_002A63C8[];
+extern int D_0028F5E0;
+extern float D_00275800, D_0027554C;
+void *func_001E8A44(unsigned int);
+void func_00160C20(int *, int);
+int func_001ADCC0(char *, unsigned int, const char *, ...);
+extern "C" int strcmp(const char *, const char *);
 
 void C_000DB310::func_000DB310() {
     int i;
@@ -224,6 +260,72 @@ void C_DB6::func_000DB6C0() {
     (*(C_DB6_Widget **)((char *)D_002B91AC+0x84))->func_0005E840((*(int **)(*(char **)((char *)D_002A8490+0x2e8)+4))[0x928/4]);
 }
 
+C_000DB5B0 *C_000DB5B0::func_000DB820(int a, int b, int c)
+{
+    int value;
+    int i;
+    char buf[0x104];
+    void *p;
+    C_001D5AD0 *s;
+    unsigned char flags;
+    func_001BE4F0(a, b, c);
+    D_002A8490->f2ec->func_0018C160(D_00278690);
+    D_002A8490->f2ec->func_0018C160(D_002786A0);
+    D_002A8490->f2ec->func_0018C160(D_00278678);
+    value = 0;
+    func_00160C20(&value, D_002A8490->f2e8->f4[0x2a8/4]);
+    func_00160C20(&value, D_002A8490->f2e8->f4[0x68/4]);
+    func_00160C20(&value, D_002A8490->f2e8->f4[0x190/4]);
+    func_00160C20(&value, D_002A8490->f2e8->f4[0x180/4]);
+    func_00160C20(&value, D_002A8490->f2e8->f4[0x2a0/4]);
+    func_00160C20(&value, D_002A8490->f2e8->f4[0x2c8/4]);
+    func_00160C20(&value, D_002A8490->f2e8->f4[0x38/4]);
+    func_00160C20(&value, D_002A8490->f2e8->f4[0x110/4]);
+    p = func_001E8A44(0x64);
+    f29C = (int)(p ? ((C_001D5AD0 *)p)->func_001D5760() : 0);
+    ((C_001D5AD0 *)f29C)->func_001D5810(D_0027E52C, 0, 70.0f, 0);
+    s = (C_001D5AD0 *)f29C;
+    if (s->f2C != 308.0f) { s->f2C = 308.0f; s->f58 |= 1; }
+    s = (C_001D5AD0 *)f29C;
+    if (s->f28 != 640.0f) { s->f28 = 640.0f; s->f58 |= 1; }
+    s = (C_001D5AD0 *)f29C;
+    flags = s->f58 | 2;
+    *((char *)s + 0x3b) = 0;
+    s->f58 = flags;
+    p = func_001E8A44(0x184);
+    f2B4 = (int)(p ? ((C_000DB310_Widget *)p)->func_001B12C0(1) : 0);
+    ((C_000DB310_Widget *)f2B4)->func_001B13A0(D_00278690, D_0027F7C0, 0, 25);
+    ((C_000DB310_Widget *)f2B4)->func_001B2270(0xffcccccc);
+    ((C_000DB310_Widget *)f2B4)->func_001B19A0(D_0028F5E0);
+    s = (C_001D5AD0 *)f29C;
+    flags = s->f58 | 2;
+    *((char *)s + 0x3b) = 0;
+    s->f58 = flags;
+    func_001577A0((C_000DB310_Widget *)f2B4, -1);
+    for (i = 0; i < 10; ++i) {
+        p = func_001E8A44(0x184);
+        a310[i] = (int)(p ? ((C_000DB310_Widget *)p)->func_001B12C0(1) : 0);
+        ((C_000DB310_Widget *)a310[i])->func_001B13A0(D_00278690, D_0027F7C0, 0, 15);
+        ((C_000DB310_Widget *)a310[i])->func_001B1A30(320.0f, i * D_00275800 + D_0027554C, 0);
+        ((C_000DB310_Widget *)a310[i])->func_001B19A0(D_0028F5E0);
+        func_001577A0((C_000DB310_Widget *)a310[i], -1);
+        a338[i] = 0;
+    }
+    int count = f124->f150->f3ac->count;
+    S_000DBC00_B *owner = f124->f150;
+    for (i = 0; i < count; ++i) {
+        if (strcmp((char *)owner->f484->f2c->f28[i] + 0xa0, "Scrapbook") == 0) {
+            for (int j = 0; j < 8; ++j) {
+                func_001ADCC0(buf, 0x104, D_0027F7B4, D_002A63C8, j + 1);
+                int id = D_002A829C->func_001617F0(buf, 1);
+                int index = D_002A829C->f14[id].f4->f54->f18;
+                f368[j] = D_002AA6C0->f14[index].f4;
+            }
+            break;
+        }
+    }
+    return this;
+}
 int C_000DB310::func_000DBC00() {
     S_000DBC00_A *a = f124;
     int idx = a->f150->f484->func_0001B3C0(D_0027F7D4);

@@ -70,13 +70,14 @@ struct C_001B82A0o { void *func_001B82A0(int a); };
 struct C_0013E4F0o {
     void *func_0013E4F0(int a);
     void func_0012B410(float a, int b, int c);
+    int func_0012B190(int x, int y, int w, int h);
     void func_0012B350();
     void func_0012A770(int a, int b);
 };
 struct C_0012B550o {
     void *func_0012B550(int a);
-    void func_0012B5B0(void *p);
-    void func_0012B750(int a);
+    C_0012B550o *func_0012B5B0(void *p);
+    unsigned int func_0012B750(unsigned int a);
 };
 struct C_001C3E50o {
     void *func_001C3E50(int a);
@@ -365,7 +366,7 @@ len = strlen((char *)a2);
         p=func_001E8A44(0x2d0);
         this->f44=p?((C_0013E4F0o *)p)->func_0013E4F0(1):0;
         ((C_0013E4F0o *)this->f44)->func_0012B410(1.24444449f,640,448);
-        func_0012B190(0,0,*(int *)((char *)this->f44+0x204),*(int *)((char *)this->f44+0x208));
+        ((C_0013E4F0o *)this->f44)->func_0012B190(0,0,*(int *)((char *)this->f44+0x204),*(int *)((char *)this->f44+0x208));
         func_001577A0(this->f44,-1);
     } else this->f44=(void *)a7;
     if(!a6) {
@@ -374,7 +375,10 @@ len = strlen((char *)a2);
         ((C_0012B550o *)this->f48)->func_0012B5B0(this->f44);
         func_001577A0(this->f48,-1);
     } else this->f48=(void *)a6;
-    for(i=0;i<this->f3c;++i) ((C_0012B550o *)this->f48)->func_0012B750(*(int *)((char *)this->f40+i*0x2c+0x1c));
+    for(i=0;i<this->f3c;++i) {
+        int entry = ((UIItem *)this->f40)[i].f1c != 0 ? (int)((UIItem *)this->f40)[i].f1c : 0;
+        ((C_0012B550o *)this->f48)->func_0012B750(entry);
+    }
     ((C_0013E4F0o *)this->f44)->func_0012B350();
     ((C_0013E4F0o *)this->f44)->func_0012A770(texture,2);
     { int len; int limit; int n;
@@ -386,7 +390,7 @@ len=strlen((char *)a5); limit = 0x103; n = AsmMinI(limit, len);
         this->f50=p?((C_001C3E50o *)p)->func_001C3E50(1):0;
         ((C_001C3E50o *)this->f50)->func_001C3EA0(1);
         ((C_001C3E50o *)this->f50)->func_001C4D90();
-        func_001577A0(this->f50,-1);
+        { void *effect = this->f50; func_001577A0(effect ? effect : 0,-1); }
     } else {
         this->f50=(void *)a4;
         if(!((C_001C3E50o *)this->f50)->func_001C3F50()) ((C_001C3E50o *)this->f50)->func_001C4D90();

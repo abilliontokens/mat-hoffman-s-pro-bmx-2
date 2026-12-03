@@ -15,55 +15,44 @@ int func_001EB3BE(unsigned int size);
 void *func_001E83E8(void *block, unsigned int size)
 {
     void *result;
+    void *ret;
     int in_heap;
-
-    if (block == 0) {
-        return func_001E8AA5(size);
-    }
+    if (block == 0) return func_001E8AA5(size);
     if (size == 0) {
         func_001E8390(block);
         return 0;
     }
     if (D_002FB364 == 3) {
-        do {
+        for (;;) {
             result = 0;
-            if (size <= 0xffffffe0) {
+            if (size <= 0xFFFFFFE0) {
                 func_001EB390(4);
                 __try {
                     in_heap = 0;
-                    if (in_heap) {
-                        result = block;
-                    }
+                    if (in_heap) result = block;
                 } __finally {
                     func_001EB302(4);
                 }
                 if (in_heap == 0) {
-                    if (size == 0) {
-                        size = 1;
-                    }
-                    size = (size + 15) & ~15;
+                    if (size == 0) size = 1;
+                    size = (size + 0xF) & ~0xF;
                     result = (void *)func_001E148B(func_001DF5B3(), 0, block, size);
                 }
             }
-            if (result != 0 || D_002F69EC == 0) {
-                return result;
+            if (result != 0 || D_002F69EC == 0) return result;
+            if (func_001EB3BE(size) == 0) return 0;
+        }
+    } else {
+        for (;;) {
+            ret = 0;
+            if (size <= 0xFFFFFFE0) {
+                if (size == 0) size = 1;
+                ret = (void *)func_001E148B(func_001DF5B3(), 0, block, size);
             }
-        } while (func_001EB3BE(size) != 0);
-        return 0;
+            if (ret != 0 || D_002F69EC == 0) return ret;
+            if (func_001EB3BE(size) == 0) return 0;
+        }
     }
-    do {
-        result = 0;
-        if (size <= 0xffffffe0) {
-            if (size == 0) {
-                size = 1;
-            }
-            result = (void *)func_001E148B(func_001DF5B3(), 0, block, size);
-        }
-        if (result != 0 || D_002F69EC == 0) {
-            return result;
-        }
-    } while (func_001EB3BE(size) != 0);
-    return 0;
 }
 #pragma optimize("", on)
 

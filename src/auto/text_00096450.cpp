@@ -322,144 +322,99 @@ void C_00096AB0::func_00096AB0()
   Q_Mgr *mgr = D_002A8490->f2A4;
   char buf[260];
   int i = 0;
-  if (f1cc <= 0)
-  {
-    return;
-  }
+  if (f1cc <= 0) return;
   Q_Vec *v = (Q_Vec *) (((char *) this) + 0x4100);
   char *e = ((char *) this) + 0x830;
   char *s = ((char *) this) + 0x48b0;
   int delta = (buf - ((char *) this)) - 0x29f0;
-  do
-  {
+  do {
     int k;
     int found;
     char *o;
     char *name = e - 1440;
-    if (*name)
-    {
+    if (*name) {
       found = 0;
-      for (k = 0; (k < mgr->f64->f3AC->count) && (!found); k++)
-      {
+      for (k = 0; (k < mgr->f64->f3AC->count) && (!found); k++) {
         o = mgr->f64->f3AC->items[k];
-        if (!func_001EA426(o + 160, e - 1440))
-        {
+        if (!func_001EA426(o + 160, e - 1440)) {
           mgr->f64->f484->func_0001B9E0(o, 0, 0);
           found = 1;
         }
       }
-
     }
-    if (e[0])
-    {
+    if (e[0]) {
       found = 0;
-      for (k = 0; (k < mgr->f64->f3AC->count) && (!found); k++)
-      {
+      for (k = 0; (k < mgr->f64->f3AC->count) && (!found); k++) {
         o = mgr->f64->f3AC->items[k];
-        if (!func_001EA426(o + 160, e))
-        {
+        if (!func_001EA426(o + 160, e)) {
           mgr->f64->f484->func_0001B820(o);
           found = 1;
         }
       }
-
     }
-    if (!mgr->f1C8)
-    {
+    if (!mgr->f1C8) {
       name = e + 1440;
-      if (*name)
-      {
-        ((Q_MgrCalls *) mgr)->func_00052630(name);
-      }
+      if (*name) ((Q_MgrCalls *) mgr)->func_00052630(name);
     }
     name = e + 4320;
-    if (*name)
-    {
+    if (*name) {
       char *replacement = e + 2880;
-      if (*replacement)
-      {
+      if (*replacement) {
         found = 0;
-        for (k = 0; (k < mgr->f64->f3AC->count) && (!found); k++)
-        {
+        for (k = 0; (k < mgr->f64->f3AC->count) && (!found); k++) {
           o = mgr->f64->f3AC->items[k];
-          if (!func_001EA426(o + 160, name))
-          {
+          if (!func_001EA426(o + 160, name)) {
             mgr->f64->f484->func_0001BDB0(k);
             mgr->f64->f484->func_0001BB00(k, replacement, found);
             found = 1;
           }
         }
-
       }
     }
     name = e;
-    if (name[5760] && name[7200])
-    {
-      (*((Q_Click **) (s - 48)))->func_001B65D0();
-    }
+    if (name[5760] && name[7200]) (*((Q_Click **) (s - 48)))->func_001B65D0();
     name = e + 8640;
-    if (*name)
-    {
+    if (*name) {
       char c;
-      do
-      {
+      do {
         c = *name;
-        name[delta] = c;
-        name++;
-      }
-      while (c);
+      } while ((name[delta] = c), ++name, c);
       found = -1;
-      for (k = 0; (k < (*((Q_List **) (((char *) mgr->f64) + 0x3b4)))->count) && (found == (-1)); k++)
-      {
+      for (k = 0; (k < (*((Q_List **) (((char *) mgr->f64) + 0x3b4)))->count) && (found == (-1)); k++) {
         o = (*((Q_List **) (((char *) mgr->f64) + 0x3b4)))->items[k];
-        if (!func_001EA426(buf, o + 24))
-        {
+        if (!func_001EA426(buf, o + 24)) {
           found = k;
           (*((Q_Actor **) (o + 4)))->v6();
         }
       }
-
     }
     name = e + 10080;
-    if (*name)
-    {
+    if (*name) {
       Q_Actor *a = D_002A8490->f4->func_0001D450(name);
-      if (a)
-      {
-        a->v32();
-      }
+      if (a) a->v32();
     }
-    if (e[11520] && (!D_002A8490->f2A4->f1C8))
-    {
-      if ((*((float *) (s - 0xdb0))) == D_00275544)
-      {
+    if (e[11520] && (!D_002A8490->f2A4->f1C8)) {
+      if ((*((float *) (s - 0xdb0))) == D_00275544) {
         (*((Q_Actor **) s))->v5(4);
-      }
-      else
-      {
+      } else {
         *((float *) (s - 0xde0)) = *((float *) (s - 0xdb0));
       }
     }
     name = e + 13056;
-    if ((*name) && (!D_002A8490->f2A4->f1C8))
-    {
+    if ((*name) && (!D_002A8490->f2A4->f1C8)) {
       Q_Actor *a = D_002A8490->f4->func_0001D450(name);
-      if (a && ((*((int *) (s - 0x7e0))) != (-1)))
-      {
+      if (a && ((*((int *) (s - 0x7e0))) != (-1))) {
         a->func_001A2A10(*((int *) (s - 0x7e0)));
       }
     }
-    if (((v->x != D_00275544) || (v->y != D_00275544)) || (v->z != D_00275544))
-    {
+    if (((v->x != D_00275544) || (v->y != D_00275544)) || (v->z != D_00275544)) {
       ((Q_MgrCalls *) mgr)->func_00032E50(*v);
     }
     name = e + 14736;
-    if (*name)
-    {
+    if (*name) {
       ((Q_MgrCalls *) mgr)->func_00033090(name, *((Q_Vec *) (((char *) v) + 0x660)), 0);
     }
-    if (((*((int *) (s - 144))) != (-1)) && ((*((int *) (s - 96))) != (-1)))
-    {
+    if (((*((int *) (s - 144))) != (-1)) && ((*((int *) (s - 96))) != (-1))) {
       Q_List *l = *((Q_List **) (((char *) mgr->f64) + 0x3c0));
       char *g = l->items[(*((int *) (s - 144))) - 1];
       Q_Actor *a = (*((Q_Actor ***) (g + 4)))[(*((int *) (s - 96))) - 1];
@@ -467,21 +422,17 @@ void C_00096AB0::func_00096AB0()
       a->v30();
       a->v6();
     }
-    if ((*((int *) (s - 0x46e0))) != (-1))
-    {
+    if ((*((int *) (s - 0x46e0))) != (-1)) {
       (*((Q_Indices **) (((char *) mgr) + 104)))->func_0005C280(*((int *) (s - 0x46e0)));
     }
-    if ((*((int *) (s - 0x4650))) != (-1))
-    {
+    if ((*((int *) (s - 0x4650))) != (-1)) {
       (*((Q_Indices **) (((char *) mgr) + 104)))->func_0005C1E0(*((int *) (s - 0x4650)));
     }
-    if ((*((int *) (s - 0x4680))) != (-1))
-    {
+    if ((*((int *) (s - 0x4680))) != (-1)) {
       char *p = (*((Q_Indices **) (((char *) mgr) + 104)))->func_0005C020(*((int *) ((*((char **) (((char *) D_002A8490) + 736))) + 728)));
       *((int *) ((p + 1592) + ((*((int *) (s - 0x4680))) * 4))) = 1;
     }
-    if ((*((int *) (s - 0x46b0))) != (-1))
-    {
+    if ((*((int *) (s - 0x46b0))) != (-1)) {
       char *p = (*((Q_Indices **) (((char *) mgr) + 104)))->func_0005C020(*((int *) ((*((char **) (((char *) D_002A8490) + 736))) + 728)));
       *((int *) ((p + 1580) + ((*((int *) (s - 0x46b0))) * 4))) = 1;
     }
@@ -490,8 +441,7 @@ void C_00096AB0::func_00096AB0()
     v++;
     delta -= 120;
     e += 120;
-  }
-  while (i < f1cc);
+  } while (i < f1cc);
 }
 
 void C_00096FE0::func_00096FE0(float dt) {

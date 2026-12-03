@@ -1,5 +1,7 @@
 /* 11 functions from 0x001B2910 to 0x001B35D0, found by Ghidra. */
 #include "common.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 /* image header read field by field from a file (a TGA-like header), then its pixel buffer at f14 */
 struct S_001B3560 {
@@ -303,66 +305,106 @@ int func_001B2CD0(S_001B3560 *item, int a)
 
 int func_001B2F10(S_001B3560 *item, int a)
 {
-    unsigned int count = item->f10 * item->fE;
-    unsigned int size = count * 4;
-    unsigned int *p;
-    if (size > (unsigned int)item->f18) {
-        if (item->f14) func_001E8390(item->f14);
-        item->f14 = 0;
-        item->f18 = 0;
+  int count = item->fE * item->f10;
+  unsigned int size = count * 4;
+  if (size > ((unsigned int) item->f18))
+  {
+    if (item->f14)
+    {
+      func_001E8390(item->f14);
     }
-    if (!item->f14) {
-        item->f14 = func_001E8AA5(size);
-        if (!item->f14) return 0;
-        item->f18 = size;
+    item->f14 = 0;
+    item->f18 = 0;
+  }
+  if (!item->f14)
+  {
+    item->f14 = func_001E8AA5(size);
+    if (!item->f14)
+    {
+      return 0;
     }
-    p = (unsigned int *)item->f14;
-    size += (unsigned int)p;
-    if (item->f2 == 2) {
-        if (D_002BEAAC->func_0013C8A0(a, p, 4, count) != (int)count) return 0;
-    } else {
-        unsigned char packet;
-        unsigned int pixel;
-        while (p < (unsigned int *)size) {
-            D_002BEAAC->func_0013C8A0(a, &packet, 1, 1);
-            unsigned int n = packet;
-            if (n & 0x80) {
-                n &= 0x7f;
-                if (D_002BEAAC->func_0013C8A0(a, &pixel, 4, 1) != 1) return 0;
-                do { *p++ = pixel; } while (n--);
-            } else {
-                ++n;
-                do {
-                    if (D_002BEAAC->func_0013C8A0(a, p, 4, 1) != 1) return 0;
-                    ++p;
-                } while (--n);
-            }
-        }
+    item->f18 = size;
+  }
+  unsigned int *p = (unsigned int *) item->f14;
+  unsigned char kind=item->f2;
+  _ReadWriteBarrier();
+  unsigned int *end = (unsigned int *) (((char *) p) + size);
+  if (kind == 2)
+  {
+    if (D_002BEAAC->func_0013C8A0(a, p, 4, count) != count)
+    {
+      return 0;
     }
-    if (!(item->f13 & 0x20)) {
-        char *first = (char *)item->f14;
-        char *last = first + (item->f10 - 1) * item->fE * 4;
-        if (item->f120 && (unsigned int)item->f124 < (unsigned int)(item->fE * 4)) {
-            func_001E8390((void *)item->f120);
-            item->f124 = 0;
-            item->f120 = 0;
+  }
+  else
+  {
+    unsigned char packet;
+    unsigned int pixel;
+    for (; p < end; )
+    {
+      D_002BEAAC->func_0013C8A0(a, &packet, 1, 1);
+      unsigned int n = packet;
+      if (n & 0x80)
+      {
+        n &= 0x7f;
+        if (D_002BEAAC->func_0013C8A0(a, &pixel, 4, 1) != 1)
+        {
+          return 0;
         }
-        if (!item->f120) {
-            item->f120 = (int)func_001E8AA5(item->fE * 4);
-            if (!item->f120) return 0;
-            item->f124 = item->fE * 4;
+        do
+        {
+          *(p++) = pixel;
         }
-        void *tmp = (void *)item->f120;
-        for (int i = 0; i < item->f10 / 2; ++i) {
-            memcpy(tmp, first, item->fE * 4);
-            memcpy(first, last, item->fE * 4);
-            memcpy(last, tmp, item->fE * 4);
-            last -= item->fE * 4;
-            first += item->fE * 4;
+        while (n--);
+      }
+      else
+      {
+        int remaining=n+1;
+        do
+        {
+          if (D_002BEAAC->func_0013C8A0(a, p, 4, 1) != 1)
+          {
+            return 0;
+          }
+          ++p;
         }
-        item->f13 |= 0x20;
+        while (--remaining);
+      }
     }
-    return 1;
+
+  }
+  if (!(item->f13 & 0x20))
+  {
+    char *first = (char *) item->f14;
+    char *last = first + (((item->f10 - 1) * item->fE) * 4);
+    if (item->f120 && (((unsigned int) item->f124) < ((unsigned int) (item->fE * 4))))
+    {
+      func_001E8390((void *) item->f120);
+      item->f124 = 0;
+      item->f120 = 0;
+    }
+    if (!item->f120)
+    {
+      item->f120 = (int) func_001E8AA5(item->fE * 4);
+      if (!item->f120)
+      {
+        return 0;
+      }
+      item->f124 = item->fE * 4;
+    }
+    void *tmp = (void *) item->f120;
+    for (int i = 0; i < (item->f10 / 2); ++i)
+    {
+      memcpy(tmp, first, item->fE * 4);
+      memcpy(first, last, item->fE * 4);
+      memcpy(last, tmp, item->fE * 4);
+      last -= item->fE * 4;
+      first += item->fE * 4;
+    }
+
+    item->f13 |= 0x20;
+  }
+  return 1;
 }
 
 int func_001B3150(S_001B3560 *item, int a)
@@ -381,14 +423,15 @@ int func_001B3150(S_001B3560 *item, int a)
         item->f18 = size;
     }
     unsigned short *p = (unsigned short *)item->f14;
+    unsigned char kind = *(volatile unsigned char *)&item->f2;
     unsigned short *end = p + count;
-    if (item->f2 == 2) {
+    if (kind == 2) {
         for (int i = 0; i < item->f10; i++) {
             if (D_002BEAAC->func_0013C8A0(a, p, 2, item->fE) != item->fE) return 0;
             p += item->fE;
         }
     } else {
-        do {
+        while (p < end) {
             unsigned char packet;
             unsigned short pixel;
             D_002BEAAC->func_0013C8A0(a, &packet, 1, 1);
@@ -402,7 +445,7 @@ int func_001B3150(S_001B3560 *item, int a)
                 if (D_002BEAAC->func_0013C8A0(a, p, 2, n) != (int)n) return 0;
                 p += n;
             }
-        } while (p < end);
+        }
     }
     if (!(item->f13 & 0x20)) {
         char *first = (char *)item->f14;

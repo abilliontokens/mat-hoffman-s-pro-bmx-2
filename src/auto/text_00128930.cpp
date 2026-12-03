@@ -380,10 +380,10 @@ int func_001236A0(unsigned short a0, unsigned short a1);
 #pragma optimize("y", off)
 int func_00129110(unsigned short a0, unsigned short a1)
 {
-    int aLeaf = a0 & 0x8000;
-    int bLeaf = a1 & 0x8000;
-    S_00129110_Node *nb;
+    unsigned int aLeaf = a0 & 0x8000;
+    unsigned int bLeaf = a1 & 0x8000;
     S_00129110_Node *na;
+    S_00129110_Node *nb;
     int r;
 
     if (aLeaf) {

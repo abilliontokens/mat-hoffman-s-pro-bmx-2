@@ -137,9 +137,9 @@ int func_00125540(unsigned short *tri, V4_00125540 dir, V4_00125540 org, float l
     V4_00125540 a2d, b2d, c2d, p2d;
 
     func_0011F0E0(&a, &b, &c, tri, D_002B92F4);
-    e1 = Sub_00125540(b, a);
-    e2 = Sub_00125540(c, a);
-    AsmVec3Cross((float *)&n, (float *)&e1, (float *)&e2);
+    e2 = Sub_00125540(b, a);
+    e1 = Sub_00125540(c, a);
+    AsmVec3Cross((float *)&n, (float *)&e2, (float *)&e1);
     func_0011EFA0((float *)&n, (float *)&n);
     d = Dot_00125540(dir, n);
     if (d >= 0.0f)
@@ -169,35 +169,35 @@ int func_00125540(unsigned short *tri, V4_00125540 dir, V4_00125540 org, float l
     double u1, u2;
 
     if (p2d.y <= a2d.y && p2d.y >= b2d.y) {
-        if (p2d.y > c2d.y) {
-            u1 = (p2d.y - a2d.y) * (b2d.x - a2d.x) / (b2d.y - a2d.y) + a2d.x;
-            u2 = (p2d.y - a2d.y) * (c2d.x - a2d.x) / (c2d.y - a2d.y) + a2d.x;
-        } else {
+        if (!(p2d.y > c2d.y)) {
             u1 = (p2d.y - a2d.y) * (b2d.x - a2d.x) / (b2d.y - a2d.y) + a2d.x;
             u2 = (p2d.y - b2d.y) * (c2d.x - b2d.x) / (c2d.y - b2d.y) + b2d.x;
+        } else {
+            u1 = (p2d.y - a2d.y) * (b2d.x - a2d.x) / (b2d.y - a2d.y) + a2d.x;
+            u2 = (p2d.y - a2d.y) * (c2d.x - a2d.x) / (c2d.y - a2d.y) + a2d.x;
         }
     } else if (p2d.y <= b2d.y && p2d.y >= a2d.y) {
-        if (p2d.y <= c2d.y) {
-            u1 = (p2d.y - a2d.y) * (b2d.x - a2d.x) / (b2d.y - a2d.y) + a2d.x;
-            u2 = (p2d.y - a2d.y) * (c2d.x - a2d.x) / (c2d.y - a2d.y) + a2d.x;
-        } else {
+        if (p2d.y > c2d.y) {
             u1 = (p2d.y - a2d.y) * (b2d.x - a2d.x) / (b2d.y - a2d.y) + a2d.x;
             u2 = (p2d.y - b2d.y) * (c2d.x - b2d.x) / (c2d.y - b2d.y) + b2d.x;
+        } else {
+            u1 = (p2d.y - a2d.y) * (b2d.x - a2d.x) / (b2d.y - a2d.y) + a2d.x;
+            u2 = (p2d.y - a2d.y) * (c2d.x - a2d.x) / (c2d.y - a2d.y) + a2d.x;
         }
     } else if (p2d.y <= c2d.y && p2d.y >= b2d.y) {
-        if (p2d.y > a2d.y) {
+        if (!(p2d.y > a2d.y)) {
+            u1 = (p2d.y - a2d.y) * (b2d.x - a2d.x) / (b2d.y - a2d.y) + a2d.x;
+            u2 = (p2d.y - b2d.y) * (c2d.x - b2d.x) / (c2d.y - b2d.y) + b2d.x;
+        } else {
             u1 = (p2d.y - b2d.y) * (c2d.x - b2d.x) / (c2d.y - b2d.y) + b2d.x;
             u2 = (p2d.y - a2d.y) * (c2d.x - a2d.x) / (c2d.y - a2d.y) + a2d.x;
-        } else {
-            u1 = (p2d.y - a2d.y) * (b2d.x - a2d.x) / (b2d.y - a2d.y) + a2d.x;
-            u2 = (p2d.y - b2d.y) * (c2d.x - b2d.x) / (c2d.y - b2d.y) + b2d.x;
         }
     } else if (p2d.y <= b2d.y && p2d.y >= c2d.y) {
-        if (p2d.y <= a2d.y) {
-            u1 = (p2d.y - a2d.y) * (c2d.x - a2d.x) / (c2d.y - a2d.y) + a2d.x;
+        if (p2d.y > a2d.y) {
+            u1 = (p2d.y - a2d.y) * (b2d.x - a2d.x) / (b2d.y - a2d.y) + a2d.x;
             u2 = (p2d.y - b2d.y) * (c2d.x - b2d.x) / (c2d.y - b2d.y) + b2d.x;
         } else {
-            u1 = (p2d.y - a2d.y) * (b2d.x - a2d.x) / (b2d.y - a2d.y) + a2d.x;
+            u1 = (p2d.y - a2d.y) * (c2d.x - a2d.x) / (c2d.y - a2d.y) + a2d.x;
             u2 = (p2d.y - b2d.y) * (c2d.x - b2d.x) / (c2d.y - b2d.y) + b2d.x;
         }
     } else if (p2d.y <= a2d.y && p2d.y >= c2d.y) {
@@ -209,11 +209,11 @@ int func_00125540(unsigned short *tri, V4_00125540 dir, V4_00125540 org, float l
             u2 = (p2d.y - b2d.y) * (c2d.x - b2d.x) / (c2d.y - b2d.y) + b2d.x;
         }
     } else if (p2d.y <= c2d.y && p2d.y >= a2d.y) {
-        if (p2d.y <= b2d.y) {
-            u1 = (p2d.y - a2d.y) * (b2d.x - a2d.x) / (b2d.y - a2d.y) + a2d.x;
+        if (p2d.y > b2d.y) {
+            u1 = (p2d.y - b2d.y) * (c2d.x - b2d.x) / (c2d.y - b2d.y) + b2d.x;
             u2 = (p2d.y - a2d.y) * (c2d.x - a2d.x) / (c2d.y - a2d.y) + a2d.x;
         } else {
-            u1 = (p2d.y - b2d.y) * (c2d.x - b2d.x) / (c2d.y - b2d.y) + b2d.x;
+            u1 = (p2d.y - a2d.y) * (b2d.x - a2d.x) / (b2d.y - a2d.y) + a2d.x;
             u2 = (p2d.y - a2d.y) * (c2d.x - a2d.x) / (c2d.y - a2d.y) + a2d.x;
         }
     } else {

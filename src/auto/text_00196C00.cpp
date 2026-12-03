@@ -310,7 +310,7 @@ void C_001975A0::func_00196C00(float dt)
 {
     f2C = f28;
     if (fC0 & 8) {
-        double v = f28;
+        float v = f28;
         func_00196290();
         f28 = v - dt * f44;
         f28 = AsmMaxF(f28, 0.0f);
@@ -331,70 +331,59 @@ void C_001975A0::func_00196C00(float dt)
         if (f80[i] == 0) {
             if (f8C[i]) {
                 *(float *)p = fA0[i];
-            } else {
-                int mode = f88[i];
-                if (mode == 3) {
-                    V_00196C00 q1, q2, result, temp1, temp2;
-                    q1 = *func_00195D40(&temp1, ((int *)f9C)[i], ((int *)f9C)[i+1], ((int *)f9C)[i+2], ((int *)f9C)[i+3]);
-                    q2 = *func_00195D40(&temp2, ((int *)fA0)[i], ((int *)fA0)[i+1], ((int *)fA0)[i+2], ((int *)fA0)[i+3]);
-                    func_0015C7D0(&q1, &q2, &result, t);
-                    *(int *)f7C[i] = result.x;
-                    *(int *)f7C[i+1] = result.y;
-                    *(int *)f7C[i+2] = result.z;
-                    *(int *)f7C[i+3] = result.w;
-                    i += 3;
-                } else {
-                    if (BlendFloat(i, f88[i]) == false) {
-                    if (mode == 1 && fA0[i] < f9C[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
+            } else if (f88[i] == 3) {
+                V_00196C00 q1, q2, result, temp1, temp2;
+                q1 = *func_00195D40(&temp1, ((int *)f9C)[i], ((int *)f9C)[i+1], ((int *)f9C)[i+2], ((int *)f9C)[i+3]);
+                q2 = *func_00195D40(&temp2, ((int *)fA0)[i], ((int *)fA0)[i+1], ((int *)fA0)[i+2], ((int *)fA0)[i+3]);
+                func_0015C7D0(&q1, &q2, &result, t);
+                *(int *)f7C[i] = result.x;
+                *(int *)f7C[i+1] = result.y;
+                *(int *)f7C[i+2] = result.z;
+                *(int *)f7C[i+3] = result.w;
+                i += 3;
+            } else if (!(f88[i] == 0 || (f88[i] == 1 && fA0[i] > f9C[i]) || (f88[i] == 2 && fA0[i] < f9C[i]))) {
+                if (f88[i] == 1 && fA0[i] < f9C[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
                     float span = fA8[i] - fA4[i];
                     float v = (span + fA0[i] - f9C[i]) * t + f9C[i];
                     if (v > fA8[i]) v -= span;
                     *(float *)p = v;
                     continue;
                 }
-                if (mode == 2 && fA0[i] < f9C[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
+                if (f88[i] == 2 && fA0[i] < f9C[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
                     float span = fA8[i] - fA4[i];
                     float v = (fA0[i] - f9C[i] - span) * t + f9C[i];
                     if (v < fA4[i]) v += span;
                     *(float *)p = v;
-                    goto nextChannel;
+                    continue;
                 }
                 *(float *)p = fA0[i];
-                } else {
+            } else {
                 *(float *)p = (fA0[i] - f9C[i]) * t + f9C[i];
-                }
-                }
             }
         } else if (f80[i] == 1) {
             if (f8C[i]) {
                 *(int *)p = fB4[i];
-            } else {
-                int mode = f88[i];
-                if (BlendInt(i, f88[i]) == false) {
-                if (mode == 1 && fB4[i] < fB0[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
+            } else if (!(f88[i] == 0 || (f88[i] == 1 && fB4[i] > fB0[i]) || (f88[i] == 2 && fB4[i] < fB0[i]))) {
+                if (f88[i] == 1 && fB4[i] < fB0[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
                     double span = fA8[i] - fA4[i];
                     value = (fB4[i] + span - fB0[i]) * t + fB0[i];
                     if (value > fA8[i]) value -= span;
                     *(int *)f7C[i] = func_00016CF0(value);
-                    goto nextChannel;
-                }
-                if (mode == 2 && fB4[i] < fB0[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
+                } else if (f88[i] == 2 && fB4[i] < fB0[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
                     double span = fA8[i] - fA4[i];
                     value = ((fB4[i] - fB0[i]) - span) * t + fB0[i];
                     if (value < fA4[i]) value += span;
                     *(int *)f7C[i] = func_00016CF0(value);
-                    goto nextChannel;
-                }
-                *(int *)p = fB4[i];
                 } else {
+                    *(int *)p = fB4[i];
+                }
+            } else {
                 value = (float)(fB4[i] - fB0[i]) * t + fB0[i];
                 *(int *)f7C[i] = func_00016CF0(value);
-                }
             }
         } else if (f80[i] == 2) {
             *(unsigned char *)p = fB8[i];
         }
-nextChannel:;
     }
 }
 float C_00197250::func_00197250(void) {

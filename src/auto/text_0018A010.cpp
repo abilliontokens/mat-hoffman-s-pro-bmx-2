@@ -28,16 +28,24 @@ struct C_0018AFD0 {
 };
 
 struct S_0018A320_W { char pad[0x390]; void *f390; char pad2[0x4d8-0x394]; unsigned char f4D8; };
+struct S_0018A320_Vec;
 struct S_0018A320_P {
+    int func_00168CB0(char *, S_0018A320_Vec *, S_0018A320_Vec *);
     int func_00169710(char *name);
     void func_00168C20(char *key, int def, int *out);
     void func_00168C50(char *key, float def, float *out);
     int func_00168BE0(char *key, char *def, char *out, int len);
 };
 struct S_0018A320_Tok { char *p0, *p1; void Tokenizer_SetString(char *s); char *func_001B4A70(char *sep); };
-struct S_0018A320_Vec { int x, y, z, w; };
+struct S_0018A320_Vec {
+    float x, y, z, w;
+    S_0018A320_Vec() { x = y = z = 0.0f; w = 1.0f; }
+    S_0018A320_Vec(float a, float b, float c) : x(a), y(b), z(c), w(1.0f) {}
+};
 
 extern S_0018A320_Vec *func_00182980(S_0018A320_Vec *out, char *s);
+extern S_0018A320_Vec func_00182980(char *s);
+static inline S_0018A320_Vec ParseVec_0018A320(char *s) { return func_00182980(s); }
 
 extern void *func_001E8A44(unsigned int);
 extern int func_001E91F4(const char *);
@@ -52,6 +60,13 @@ extern char D_0028972C[], D_00289724[], D_0028A410[], D_0027C494[], D_0028A404[]
 extern char D_0028A3F4[], D_0028A3E8[], D_00275630[], D_0028A3D8[], D_0028803C[];
 extern char D_0028A3C4[], D_0028A3A8[];
 extern int D_00289ABC;
+extern char D_0028A680[], D_002764F0[], D_0027A604[], D_00289918[], D_00289510[];
+extern char D_00275AD4[], D_00275AC8[], D_00289454[], D_0028A674[], D_0028A66C[], D_0028A65C[], D_0028A64C[];
+extern char D_0028A634[], D_0028A624[], D_0028A618[], D_0028A608[], D_0028A5F4[], D_0028A5E0[], D_0028A5D4[], D_0028A5BC[], D_002869B8[], D_0028A5A4[];
+extern char D_0028A594[], D_0028A580[], D_0028A570[], D_0028A554[], D_0028A540[], D_0028A534[], D_0028A524[], D_0028A518[], D_0028A50C[], D_0028A4FC[];
+extern S_0018A320_Vec D_002A90B4;
+char *func_001E95A4(char *, const char *);
+void func_0001CB80(char *);
 extern int D_00289830;
 extern int D_002897FC;
 void func_001E891B(void *p);
@@ -86,11 +101,25 @@ struct C_0018A210 {
 /* LightTempData */
 struct S_LightTemp_AEF0 {
     void *vtbl;
-    char pad4[0x14];
-    void *f18;
-    void *f1c;
-    void *f20;
+    int f4;
+    S_0018A320_Vec f8;
+    S_0018A320_Vec *f18, *f1c, *f20;
+    int f24;
+    float f28;
+    unsigned char bit0:1, bit1:1, bit2:1, bit3:1, bit4:1, bit5:1, bit6:1;
+    float f30, f34;
+    bool f38[8];
+    S_0018A320_Vec f40;
+    float f50;
+    char f54[64];
+    S_0018A320_Vec f94;
+    float fa4;
+    char fa8[64];
+    int fe8, fec;
+    float ff0, ff4;
     void func_00186210(void);
+    int func_00186260(char *);
+    int func_0018A8D0(S_0018A320_P *, int);
 };
 
 /* Light: 12-byte elements, f8 owns a LightTempData */
@@ -218,8 +247,7 @@ int C_0018A210::func_0018A320(S_0018A320_W *w, S_0018A320_P *p, int level)
  if (!strcmp(buf, "undef")) {
   *(S_0018A320_Vec *)this->sub.v = *(S_0018A320_Vec *)((char *)w->f390 + 4);
  } else {
-  S_0018A320_Vec tmp;
-  *(S_0018A320_Vec *)this->sub.v = *func_00182980(&tmp, buf);
+     *(S_0018A320_Vec *)this->sub.v = func_00182980(buf);
  }
  p->func_00168C50(D_0028A3F4, *(float *)((char *)w->f390 + 0x14), &this->sub.f14);
  p->func_00168C50(D_0028A3E8, *(float *)((char *)w->f390 + 0x18), &this->sub.f18);
@@ -259,6 +287,82 @@ int C_0018A210::func_0018A320(S_0018A320_W *w, S_0018A320_P *p, int level)
  this->bit0 = 0;
  this->f110 = *pv;
  return 1;
+}
+
+int S_LightTemp_AEF0::func_0018A8D0(S_0018A320_P *p, int index)
+{
+    int value = 0;
+    char axes[64], text[260], mask[128], name[260];
+    func_001ADCC0(name, 260, D_0028A680, index + 1);
+    p->func_00169710(name);
+    p->func_00168BE0(D_0027A604, D_002764F0, text, -1);
+    f4 = func_00186260(text);
+    if (!f4) f4 = 4;
+    p->func_00168BE0(D_00289918, D_002764F0, text, -1);
+    S_0018A320_Vec color;
+    color = func_00182980(text);
+    f8 = color;
+    p->func_00168C20(D_00289510, 1, &f24);
+    --f24;
+    if (f4 == 4) return 1;
+    f18 = new S_0018A320_Vec;
+    f1c = new S_0018A320_Vec;
+    f20 = new S_0018A320_Vec;
+    p->func_00168CB0(D_00275AD4, &D_002A90B4, f18);
+    S_0018A320_Vec pos;
+    if (p->func_00168CB0(D_00275AC8, &D_002A90B4, &pos)) *f1c = pos;
+    else if (p->func_00168CB0(D_00289454, &D_002A90B4, &pos))
+        *f1c = S_0018A320_Vec(pos.x-f18->x, pos.y-f18->y, pos.z-f18->z);
+    else *f1c = D_002A90B4;
+    S_0018A320_Vec attenuation(0.03f, 0.002f, 0.001f);
+    p->func_00168CB0(D_0028A674, &attenuation, f20);
+    p->func_00168C50(D_0028A66C, 0.0f, &f28);
+    p->func_00168C50(D_0028A65C, 30.0f, &f30);
+    p->func_00168C50(D_0028A64C, 45.0f, &f34);
+    p->func_00168C20(D_0028A634, 1, &value); bit0 = value;
+    p->func_00168C20(D_0028A624, 1, &value); bit1 = value;
+    p->func_00168C20(D_0028A618, 1, &value); bit2 = value;
+    p->func_00168C20(D_0028A608, 0, &value); bit3 = value;
+    if (bit3) {
+        p->func_00168BE0(D_0028A5F4, D_0027C494, text, -1);
+        color = func_00182980(text);
+        f40 = color;
+        p->func_00168C50(D_0028A5E0, 1.0f, &f50);
+        p->func_00168BE0(D_0028A5BC, D_0028A5D4, axes, -1);
+        char *s = func_001E95A4(axes, D_002869B8);
+        for (int i = 0; s; i++) {
+            f38[i] = *s == 'T';
+            s = func_001E95A4(0, D_002869B8);
+        }
+        p->func_00168BE0(D_0028A5A4, D_002764F0, f54, -1);
+    }
+    p->func_00168C20(D_0028A594, 0, &value); bit4 = value;
+    if (bit4) {
+        p->func_00168BE0(D_0028A580, D_0027C494, text, -1);
+        color = func_00182980(text);
+        f94 = color;
+        p->func_00168C50(D_0028A570, 1.0f, &fa4);
+        p->func_00168BE0(D_0028A554, D_002764F0, fa8, -1);
+        func_0001CB80(fa8);
+        p->func_00168C20(D_0028A540, 1, &fe8);
+    }
+    p->func_00168C20(D_0028A534, 0, &value); bit5 = value;
+    if (bit5) {
+        fec = 0;
+        if (!p->func_00168BE0(D_0028A524, D_002764F0, mask, -1)) bit5 = 0;
+        else {
+            char *s = func_001E95A4(mask, D_002869B8);
+            while (s) {
+                fec <<= 1;
+                if (*s != '0') fec |= 1;
+                s = func_001E95A4(0, D_002869B8);
+            }
+        }
+        p->func_00168C50(D_0028A518, 1.0f, &ff0);
+        p->func_00168C50(D_0028A50C, 1.0f, &ff4);
+    }
+    p->func_00168C20(D_0028A4FC, 0, &value); bit6 = value;
+    return 1;
 }
 
 void *C_0018AEF0::func_0018AEF0(unsigned int flags)

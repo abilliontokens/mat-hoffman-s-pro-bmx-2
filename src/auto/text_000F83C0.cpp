@@ -113,7 +113,8 @@ int C_000F83C0::func_000F83C0(void) {
  }
  if(!owner->f25c->f74->func_000301D0()&&!f484) {
   for(int i=0;i<8;i++) if(i==f490) {
-   int n = D_002A8490->f2e0->f300[i];
+   S_F83C0_Table &table=*D_002A8490->f2e0;
+   int n = table.f300[i];
    if(n!=-1) {
     S_F83C0_Node *p=((S_F83C0_Node**)pad3b0)[n];
     p->f38=(p->f38&0xffffff)|(f4cc<<24); p->f58|=2;

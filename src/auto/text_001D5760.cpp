@@ -470,33 +470,34 @@ void C_001D5760::func_001D5AD0()
         float p, q, s, t;
         if (f54) { p = v4.x-u; q = v4.y-vv; s = v4.x+u; t = v4.y+vv; }
         else { p = v4.x; q = v4.y; s = p+u; t = vv+q; }
-        volatile int zz = f34;
+        float zz = *(float *)&f34;
         if (*(float *)&f30 != D_00275544) {
             float cs = 0, sn = 0;
             p -= v14.x; q -= v14.y; s -= v14.x; t -= v14.y;
             func_0014F670(*(float *)&f30, &sn, &cs);
-            int z = zz;
             float pc=p*cs, ps=p*sn, qc=q*cs, qs=q*sn, sc=s*cs, ss=s*sn, tc=t*cs, ts=t*sn;
             v[0].x=(pc-qs+v14.x)*D_002ABDD0;
             double y0 = qc + ps;
-            v[0].y=(y0+v14.y)*D_002ABDD4; v[0].z=z;
+            v[0].y=(y0+v14.y)*D_002ABDD4; *(float *)&v[0].z=zz;
             v[1].x=(pc-ts+v14.x)*D_002ABDD0;
             double y1 = tc + ps;
-            v[1].y=(y1+v14.y)*D_002ABDD4; v[1].z=z;
+            v[1].y=(y1+v14.y)*D_002ABDD4; *(float *)&v[1].z=zz;
             v[2].x=(sc-qs+v14.x)*D_002ABDD0;
             double y2 = ss + qc;
-            v[2].y=(y2+v14.y)*D_002ABDD4; v[2].z=z;
+            v[2].y=(y2+v14.y)*D_002ABDD4; *(float *)&v[2].z=zz;
             v[3].x=(sc-ts+v14.x)*D_002ABDD0;
             double y3 = tc + ss;
             v[3].y=(y3+v14.y)*D_002ABDD4;
         } else {
             v[1].x=v[0].x=p*D_002ABDD0;
             v[2].y=v[0].y=D_002ABDD4*q;
-            v[3].y=v[1].y=D_002ABDD4*t;
-            v[3].x=v[2].x=D_002ABDD0*s;
-            v[0].z=zz; v[1].z=zz; v[2].z=zz;
+            float bottom=D_002ABDD4*t;
+            v[1].y=bottom; v[3].y=bottom;
+            float right=D_002ABDD0*s;
+            v[2].x=right; v[3].x=right;
+            *(float *)&v[0].z=zz; *(float *)&v[1].z=zz; *(float *)&v[2].z=zz;
         }
-        v[3].z=zz; f58&=~1;
+        *(float *)&v[3].z=zz; f58&=~1;
     }
     if (f58&2) { v[0].color=f38; v[1].color=f38; v[2].color=f38; v[3].color=f38; f58&=~2; }
     if (f58&4) { v[0].u=f3c; v[0].v=f44; v[1].u=f3c; v[1].v=*(int *)&f48; v[2].u=*(int *)&f40; v[2].v=f44; v[3].u=*(int *)&f40; v[3].v=*(int *)&f48; f58&=~4; }

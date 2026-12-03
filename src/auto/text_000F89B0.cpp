@@ -475,7 +475,7 @@ case 15: selected=9; break;
             data[0x4b4/4]=0; data[0x50c/4]=0; data[0x4f4/4]=0; data[0x514/4]=0;
             data[0x4b0/4]=a; data[0x4ac/4]=b; data[0x4e0/4]=0; goto finish;
         }
-        else if (data[0x56c/4] && !data[0x4f0/4] && selected!=-1 && !*((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected) && !((int *)_D_002A8490[0x2e0/4])[1]) {
+        if (data[0x56c/4] && !data[0x4f0/4] && selected!=-1 && !*((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected) && !((int *)_D_002A8490[0x2e0/4])[1]) {
             if (((RiderInputObject *)data[0x4f8/4])->_func_00092BE0()) {
                 _D_002A8490[0x124/4]=1; data[0x4e8/4]=1; data[0x528/4]=0;
                 ((RiderInputVirtual *)this)->Handle(data[0x4b0/4],data[0x4ac/4]);
@@ -485,7 +485,7 @@ case 15: selected=9; break;
             }
             data[0x56c/4]=0; return 0;
         }
-        else if (data[0x558/4] && !((int *)_D_002A8490[0x2e0/4])[1]) {
+        if (data[0x558/4] && !((int *)_D_002A8490[0x2e0/4])[1]) {
             _D_002A8490[0x124/4]=1; data[0x4b0/4]=a; data[0x4a8/4]=0; data[0x498/4]=0;
             data[0x55c/4]=1; data[0x514/4]=0; data[0x4b4/4]=0; data[0x4ac/4]=b;
             if (((RiderInputObject *)data[0x4f8/4])->_func_00092A10()) {data[0x510/4]=1;data[0x50c/4]=0;return data[0x510/4];}
@@ -525,9 +525,9 @@ case 15: selected=9; break;
             }
             data[0x52c/4]=0;
             if (*((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected)==1) data[0x52c/4]=1;
-            for (int i=0;i<10;i++) {
+            int i=0; do {
                 if (!*((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(i) && !((RiderInputObject *)data[0x4f8/4])->_func_00092B40(i)) data[0x52c/4]++;
-            }
+            } while (++i<10);
             if (!((RiderInputObject *)data[0x4f8/4])->_func_00092AC0()) data[0x52c/4]+=4;
             if (data[0x52c/4]>data[0x520/4]) {data[0x4ec/4]=1;data[0x4f0/4]=0;return 0;}
             _D_002A8490[0x124/4]=1; data[0x578/4]=1; data[0x510/4]=1; data[0x500/4]=0;

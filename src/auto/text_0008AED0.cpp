@@ -1,6 +1,17 @@
 /* 13 functions from 0x0008AED0 to 0x0008BCD0, found by Ghidra. */
 #include "common.h"
 #include <string.h>
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+
+struct C_Rect24_7E { int x, y, w, h; float z0, z1; };
+struct C_12B2B0_7E {
+    char pad0[0x1E0];
+    C_Rect24_7E rect;
+    void func_0012B2B0(C_Rect24_7E *in, C_Rect24_7E *out);
+};
+struct S_0008BA80_Engine { int f0; C_12B2B0_7E *f4; };
+extern S_0008BA80_Engine *D_002EFDB8;
 
 extern int *D_002A8490;
 extern int D_00278664, D_00278668, D_0027866C, D_00278670;
@@ -241,6 +252,7 @@ struct C_0008B850_Text {
         }
     }
     C_0008B850_Text *func_001D5E90();
+    void func_001D6600();
     void func_001D5FA0(int a0, char *a1, int a2, char *a3);
 };
 
@@ -262,6 +274,8 @@ struct C_0008B850 {
     int pad30;
     C_0008B850_Menu *unk34;
     C_0008B850 *func_0008B850(int a1, char *a2);
+    int func_0008BA80();
+    int func_00157960();
 };
 
 struct C_0008AED0 {
@@ -438,8 +452,8 @@ if(unk54==0) {
 if(unk4c && (int)strlen(unk24->str)<40) {
 int w=unk24->func_001D6290();
 float pos[4]; pos[0]=unk24->x; float y0=unk24->y;
-int half=w/2; pos[1]=(float)(y0+0.0);
-float x=pos[0]; float y=pos[1];
+int half; *(volatile int *)&half=w/2; *(volatile float *)&pos[1]=(float)(y0+0.0);
+float x=pos[0]; int ybits=*(volatile int *)&pos[1]; float y=*(float *)&ybits;
 C_0008B710_Item *p=unk28;
 p->func_0005E920(x+(float)half,y);
 p=unk28;
@@ -506,15 +520,41 @@ C_0008B850 *C_0008B850::func_0008B850(int a1, char *a2)
 }
 
 S_0008BA00_Rect * __fastcall func_0018C070(S_0008BA00_Font *font);
-void C_0008BA00::func_0008BA00(void) {
- if (D_002A8490[4] != f2C) { ((C_00157600*)this)->func_001578D0(); return; }
- int *res=((C_0008B850_Res*)D_002A8490[0x2ec/4])->func_0018C160(D_00278690);
- if(res && (res=(int*)*res)!=0) {
- S_0008BA00_Rect *r=((S_0008BA00_Font*)res)->func_0018C070();
- if(D_00275AEC>r->f10) r->f10=10.0f;
- if(D_00275AEC<r->f14 || r->f14>r->f10) r->f14=10.0f;
- }
- ((C_00157600*)this)->func_001578D0();
+void C_0008BA00::func_0008BA00(void)
+{
+    if (D_002A8490[4] != f2C) {
+        ((C_00157600 *)this)->func_001578D0();
+        return;
+    }
+    C_0008B850_Res *lk = (C_0008B850_Res *)D_002A8490[0x2ec / 4];
+    int *res = lk->func_0018C160(D_00278690);
+    if (res && (res = (int *)*res) != 0) {
+        S_0008BA00_Rect *r = ((S_0008BA00_Font *)res)->func_0018C070();
+        if (D_00275AEC > r->f10) r->f10 = 10.0f;
+        int lower = D_00275AEC < r->f14;
+        if (lower || r->f14 > r->f10) r->f14 = 10.0f;
+    }
+    ((C_00157600 *)this)->func_001578D0();
+}
+
+int C_0008B850::func_0008BA80()
+{
+    if (*(int *)(D_002A8490[0x2E0 / 4] + 0x2D4)) return 0;
+    if (D_002A8490[0x274 / 4] < D_002A8490[0x270 / 4] - 1) return 1;
+    C_Rect24_7E rect;
+    C_Rect24_7E saved;
+    C_12B2B0_7E *view = D_002EFDB8->f4;
+    if (D_002A8490[0x270 / 4] > 1) {
+        rect = view->rect;
+        rect.x = 0;
+        rect.y = 0;
+        rect.w = 640;
+        rect.h = 448;
+        view->func_0012B2B0(&rect, &saved);
+    }
+    if (unk2c == pad30) unk24->func_001D6600();
+    if (D_002A8490[0x270 / 4] > 1) view->func_0012B2B0(&saved, 0);
+    return func_00157960();
 }
 
 void C_0008BB50::func_0008BB50(int param_1) {

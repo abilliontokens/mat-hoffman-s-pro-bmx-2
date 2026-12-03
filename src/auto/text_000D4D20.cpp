@@ -1,8 +1,19 @@
 /* 6 functions from 0x000D4D20 to 0x000D5C70, found by Ghidra. */
 #include "common.h"
 extern int D_0027F20C;
+extern float D_00275AEC;
+struct ClampRect_D5270 {
+    char pad0[0x10];
+    float f10, f14;
+    void Clamp() {
+        if (D_00275AEC > f10) f10 = 10.0f;
+        if (D_00275AEC < f14 || f14 > f10) f14 = 10.0f;
+    }
+};
+struct Font_D5270 { ClampRect_D5270 *func_0018C070(); };
 
 struct DelObjA_000D4DD0 {
+    ClampRect_D5270 *func_001D5AA0();
     virtual void Destroy(int a0);
     char pad4[0x34];
     unsigned int f38;
@@ -17,6 +28,7 @@ struct DelObjA_000D4DD0 {
     }
 };
 struct DelObjB_000D4DD0 {
+    ClampRect_D5270 *func_001D5AA0();
     virtual void Destroy(int a0);
     char pad4[0x34];
     unsigned int f38;
@@ -27,6 +39,7 @@ struct DelObjB_000D4DD0 {
     void func_001D5AD0();
 };
 struct DelObjC_000D4DD0 {
+    ClampRect_D5270 *func_001D5AA0();
     virtual void Destroy(int a0);
     char pad4[0x24];
     int x;
@@ -165,6 +178,8 @@ struct BmxUIPageHOF {
     void func_000D5860();
     void func_000D5B90();
     void func_000D59A0();
+    void func_000D5270();
+    void func_001578D0();
 };
 
 BmxUIPageHOF *BmxUIPageHOF::func_000D4D20(int a0)
@@ -225,6 +240,7 @@ void BmxUIPageHOF::func_000D4DD0()
 }
 
 BmxUIPageHOF *BmxUIPageHOF::func_000D4E50(int a,int b,int c) {
+char buf[8];
 func_001BE4F0(a,b,c);
 char *name=D_0027958C;
 D_002A8490->res->func_0018C780(1,&name,0);
@@ -232,53 +248,88 @@ D_002A8490->res->func_0018C160(D_00278690);
 D_002A8490->res->func_0018C160(D_002786A0);
 D_002A8490->res->func_0018C160(D_00278678);
 D_002A8490->res->func_0018C160(D_0027958C);
-char buf[5];
 for(int i=0;i<5;i++){
 S_000D5B90_Widget *w=(S_000D5B90_Widget*)func_001E8A44(0x184);
-arr2C4[i]=w?w->func_001B12C0(1):0;
+w=w?w->func_001B12C0(1):0;
+arr2C4[i]=w;
 arr2C4[i]->func_001B13A0(D_002786A0,D_002786A0,0,30);
-volatile float y=i*D_0027F2BC;
-arr2C4[i]->func_001B1A30(191.0f,y+D_00279F74,0);
+float y=i*D_0027F2BC;
+arr2C4[i]->func_001B1A30(191.0f,y+152.0f,0);
 arr2C4[i]->func_001B2270(0xffcccccc);
 func_001577A0(arr2C4[i],-1);
 w=(S_000D5B90_Widget*)func_001E8A44(0x184);
-arr2D8[i]=w?w->func_001B12C0(1):0;
+w=w?w->func_001B12C0(1):0;
+arr2D8[i]=w;
 arr2D8[i]->func_001B13A0(D_002786A0,D_002786A0,0,50);
-arr2D8[i]->func_001B1A30(380.0f,y+D_0027F2B8,0);
+arr2D8[i]->func_001B1A30(380.0f,y+154.0f,0);
 arr2D8[i]->func_001B2270(0xffcccccc);
 func_001577A0(arr2D8[i],-1);
 w=(S_000D5B90_Widget*)func_001E8A44(0x184);
-arr304[i]=w?w->func_001B12C0(1):0;
+w=w?w->func_001B12C0(1):0;
+arr304[i]=w;
 arr304[i]->func_001B13A0(D_002786A0,D_002786A0,0,5);
-arr304[i]->func_001B1A30(175.0f,y+D_0027F2B4,0);
+arr304[i]->func_001B1A30(175.0f,y+163.0f,0);
 arr304[i]->func_001B2270(0xffcccccc);
 func_001ADCC0(buf,5,D_0027F2AC,i+1,D_0027CEF0);
 arr304[i]->func_001B17D0(buf);
 func_001577A0(arr304[i],-1);
 }
-for(int j=0;j<2;j++){
-DelObjC_000D4DD0 *p=(DelObjC_000D4DD0*)func_001E8A44(100);
-arr2FC[j]=p?p->func_001D5760():0;
-if(j%2==0) arr2FC[j]->func_001D5810(D_0027F29C,100,145,0);
-else {arr2FC[j]->func_001D5810(D_0027F29C,321,145,0); arr2FC[j]->SetIdentity();}
-arr2FC[j]->SetX(0x435d0000);
-arr2FC[j]->SetArgbRaw(0xffbfa35a);
+for(int i=0;i<2;i++) {
+ DelObjC_000D4DD0 *s=(DelObjC_000D4DD0*)func_001E8A44(100);
+ s=s?s->func_001D5760():0;
+ arr2FC[i]=s;
+ if(i%2==0) s->func_001D5810(D_0027F29C,100,145,0);
+ else {
+ s->func_001D5810(D_0027F29C,321,145,0);
+ s=arr2FC[i]; s->m40=0; s->m44=0; s->m3c=1; s->m48=1; s->b58|=4;
+ }
+ s=arr2FC[i];
+ if(s->x!=0x435d0000) {s->x=0x435d0000;s->b58|=1;}
+ s=arr2FC[i]; s->f38=(s->f38&0xffbfa35a)|0xbfa35a;s->b58|=2;
 }
-DelObjA_000D4DD0 *p=(DelObjA_000D4DD0*)func_001E8A44(100);
-arr2EC[0]=p?p->func_001D5760():0;
-arr2EC[0]->func_001D5810(D_00279B00,211,114,0);
-arr2EC[0]->SetArgbRaw(0xffbfa35a);
-DelObjB_000D4DD0 *q=(DelObjB_000D4DD0*)func_001E8A44(100);
-arr2F4[0]=q?q->func_001D5760():0;
-arr2F4[0]->func_001D5810(D_00279AF0,211,114,0);
-p=(DelObjA_000D4DD0*)func_001E8A44(100);
-arr2EC[1]=p?p->func_001D5760():0;
-arr2EC[1]->func_001D5810(D_00279AE0,414,114,0);
-arr2EC[1]->SetArgbRaw(0xffbfa35a);
-q=(DelObjB_000D4DD0*)func_001E8A44(100);
-arr2F4[1]=q?q->func_001D5760():0;
-arr2F4[1]->func_001D5810(D_00279AD0,414,114,0);
+DelObjC_000D4DD0 *s=(DelObjC_000D4DD0*)func_001E8A44(100);
+s=s?s->func_001D5760():0;
+arr2EC[0]=(DelObjA_000D4DD0*)s;
+s->func_001D5810(D_00279B00,211,114,0);
+s=(DelObjC_000D4DD0*)arr2EC[0];s->f38=(s->f38&0xffbfa35a)|0xbfa35a;s->b58|=2;
+s=(DelObjC_000D4DD0*)func_001E8A44(100);
+s=s?s->func_001D5760():0;
+arr2F4[0]=(DelObjB_000D4DD0*)s;
+s->func_001D5810(D_00279AF0,211,114,0);
+s=(DelObjC_000D4DD0*)func_001E8A44(100);
+s=s?s->func_001D5760():0;
+arr2EC[1]=(DelObjA_000D4DD0*)s;
+s->func_001D5810(D_00279AE0,414,114,0);
+s=(DelObjC_000D4DD0*)arr2EC[1];s->f38=(s->f38&0xffbfa35a)|0xbfa35a;s->b58|=2;
+s=(DelObjC_000D4DD0*)func_001E8A44(100);
+s=s?s->func_001D5760():0;
+arr2F4[1]=(DelObjB_000D4DD0*)s;
+s->func_001D5810(D_00279AD0,414,114,0);
 return this;
+}
+
+void BmxUIPageHOF::func_000D5270()
+{
+    char *names[3];
+    int i;
+    int *r;
+    S_59A0_Res *lookup;
+    names[0] = D_00278690;
+    names[1] = D_002786A0;
+    names[2] = D_00278678;
+    for (i = 0; i < 3; i++) {
+        lookup = D_002A8490->res;
+        r = lookup->func_0018C160(names[i]);
+        if (r && *r) ((Font_D5270 *)*r)->func_0018C070()->Clamp();
+    }
+    for (int j = 0; j < 2; j++) {
+        if (arr2EC[j]) arr2EC[j]->func_001D5AA0()->Clamp();
+        if (arr2F4[j]) arr2F4[j]->func_001D5AA0()->Clamp();
+    }
+    for (int k = 0; k < 2; k++) {
+        if (arr2FC[k]) arr2FC[k]->func_001D5AA0()->Clamp();
+    }
+    func_001578D0();
 }
 
 void BmxUIPageHOF::func_000D5860()

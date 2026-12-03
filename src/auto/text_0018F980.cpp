@@ -30,6 +30,7 @@ struct C_190200_Elem {
     char pad151[0x6f];
     void func_0018F390(char *n, unsigned int a, void **p);
     void *func_0018E1D0(void);
+    void Set(C_190200_Rec *rec, unsigned int flags, void *val, int srcType, int off, int hi);
 };
 struct C_190200_Ent {
     int f0;
@@ -49,6 +50,12 @@ struct C_190200_Tab {
     char pad0[0x2c];
     C_190200_Cell *f2c;
     char pad30[8];
+};
+struct C_190200_Loc {
+    unsigned char index;
+    unsigned char b1;
+    unsigned char offset;
+    unsigned char b3;
 };
 static __forceinline void Store_00190200(char *dst, int hi, unsigned int flags, void *val)
 {
@@ -83,6 +90,14 @@ static __forceinline void Store_00190200(char *dst, int hi, unsigned int flags, 
             break;
         }
         break;
+    }
+}
+__forceinline void C_190200_Elem::Set(C_190200_Rec *rec, unsigned int flags, void *val, int srcType, int off, int hi)
+{
+    if ((f18 & 0xff00) == 0x900 && srcType != f1c) {
+        Store_00190200((char *)f150.func_00191400() + off, hi, flags, val);
+    } else {
+        func_0018F390((char *)rec, flags, (void **)val);
     }
 }
 struct C_1900E0_Ctx {
@@ -343,7 +358,7 @@ void C_00190200::func_001900E0(int a0, int a1, int a2, C_190200_Rec *rec, unsign
  register int original=flags;
  switch(original&255) {
  case 2: {
- flags=rec->f40;
+ memcpy(&flags, &rec->f40, sizeof(flags));
  unsigned int offset=(unsigned int)rec->f40 >> 16;
  C_190200_Elem *base=named[idx].f54;
  offset &= 255;
@@ -365,7 +380,7 @@ void C_00190200::func_00190200(int a0, int a1, int a2, C_190200_Src *src, C_1902
     int tbl;
     int idx;
     int hi;
-    int srcType;
+    volatile int srcType;
     int loc;
     void *val;
 
@@ -386,10 +401,10 @@ void C_00190200::func_00190200(int a0, int a1, int a2, C_190200_Src *src, C_1902
     case 2: {
         C_190200_Elem *arr = named[idx].f54;
         C_190200_Elem *e = arr + (loc & 0xff);
-        if ((e->f18 & (unsigned int)&D_0000FF00) == 0x900 && srcType != e->f1c) {
-            Store_00190200((char *)e->f150.func_00191400() + ((loc >> 16) & 0xff), hi, flags, val);
-        } else {
+        if ((e->f18 & (unsigned int)&D_0000FF00) != 0x900 || srcType == e->f1c) {
             e->func_0018F390((char *)rec, flags, (void **)val);
+        } else {
+            Store_00190200((char *)e->f150.func_00191400() + ((loc >> 16) & 0xff), hi, flags, val);
         }
         break;
     }

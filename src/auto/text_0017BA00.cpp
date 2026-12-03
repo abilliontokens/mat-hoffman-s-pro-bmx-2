@@ -5,7 +5,7 @@
 #include <xmmintrin.h>
 #include "asm_helpers.h"
 
-extern f32 D_00275544;
+extern const f32 D_00275544; /* .rdata: 0.0f */
 extern f32 D_00275460;
 extern f32 D_00289094;
 extern f32 D_002EFD7C;
@@ -369,12 +369,10 @@ void C_0017BDE0::func_0017BE40(void) {
         }
         f32 s3 = (v[3] - v[7]) * v[4];
         s3 += (v[5] - v[3]) * v[6];
-        double tail = v[7];
-        tail -= v[5];
-        tail *= v[2];
-        s3 += tail;
-        s3 = (float)s3;
-        if (s3 < 0.0f) {
+        const f32 &r7 = v[7];
+        const f32 &r5 = v[5];
+        f32 d75 = r7 - r5;
+        if (s3 + d75 * v[2] < 0.0f) {
             w[6] = t.x2;
             w[7] = t.y2;
             w[4] = t.x3;
@@ -396,11 +394,9 @@ void C_0017BDE0::func_0017BE40(void) {
         } else {
             f32 s = (v[3] - v[7]) * v[0];
             s += (v[7] - v[1]) * v[2];
-            double tail = d01;
-            tail *= v[6];
-            s += tail;
-            s = (float)s;
-            if (s < 0.0f) {
+            const f32 &r6 = v[6];
+            f32 u = d01 * r6;
+            if (s + u < 0.0f) {
                 w[2] = t.x2;
                 w[3] = t.y2;
                 w[4] = t.x1;

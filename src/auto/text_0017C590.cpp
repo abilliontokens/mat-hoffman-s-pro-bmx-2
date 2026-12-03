@@ -1,5 +1,6 @@
 /* 12 functions from 0x0017C590 to 0x0017D580, found by Ghidra. */
 #include "common.h"
+#include "asm_helpers.h"
 
 extern int D_002890E8;
 
@@ -82,7 +83,16 @@ struct QuadTree {
     char pad4[8];
     u16 stampC;
     u8 flagsE;
-    char padF[0x94 - 0xF];
+    char padF[0x28 - 0xF];
+    float f28, f2C, f30, f34;
+    char pad38[8];
+    float f40, f44;
+    int f48, f4C, f50;
+    float f54;
+    int a58[13];
+    QuadTreeNode *f8C;
+    int f90;
+    unsigned func_0017C5B0(float x, float y, float z, int unused);
     S_QuadTreeFx *f94;
     char pad98[4];
     u32 f9C;
@@ -120,6 +130,29 @@ struct C_0017D190 {
 void QuadTree::func_0017C590(int *position, int unused)
 {
     ((S_QuadTreeDispatch *)this)->v4(position[0], position[1], position[2], 0);
+}
+
+unsigned QuadTree::func_0017C5B0(float x, float y, float z, int unused)
+{
+    x -= f28;
+    z -= f30;
+    if (x < 0.0f || x > f40 || z < 0.0f || z > f40) return 0;
+    x *= f54;
+    z *= f54;
+    int ix, iz;
+    AsmFloatToInt(x, &ix);
+    AsmFloatToInt(z, &iz);
+    int size = f50;
+    int mask = size - 1;
+    int childX = ix & ~mask;
+    int childZ = iz & ~mask;
+    mask += size;
+    int parentX = ix & ~mask;
+    int parentZ = iz & ~mask;
+    unsigned flags = 0x10 << (((parentX != childX) << 1) | (parentZ != childZ));
+    if (parentX >= 0x8000) parentX = 0x7fff;
+    if (parentZ >= 0x8000) parentZ = 0x7fff;
+    return (((parentX << 12) | parentZ) << 5) | f4C | flags;
 }
 
 QuadTreeNode *QuadTreeNode::func_0017CE10(void)

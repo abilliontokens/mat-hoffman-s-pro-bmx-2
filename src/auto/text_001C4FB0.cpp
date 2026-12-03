@@ -70,13 +70,52 @@ extern S_1C4FB0_Cull *D_002AB66C;
     }
 
 /* VisibilityQuadTree */
-struct C_001C5AA0 {
-    char pad0[0x890];
+struct S_1C5B20_Dispatch {
+    virtual void v0(); virtual void v1(); virtual void v2();
+    virtual void v3(); virtual void v4(); virtual void v5();
+    virtual void v6(); virtual void v7(); virtual void v8();
+    virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14();
+};
+struct S_1C5B20_View {
+    char pad0[0x170];
+    float x;
+    float y;
+    float z;
+};
+struct S_1C5B20_State {
+    int f0;
+    S_1C5B20_View *f4;
+};
+extern S_1C5B20_State *D_002EFDB8;
+void *func_001E8AA5(unsigned int size);
+void func_001E8390(void *p);
+struct C_001C5AA0 : S_1C5B20_Dispatch {
+    char pad4[8];
+    unsigned short fC;
+    unsigned char fE;
+    unsigned char fF;
+    char pad10[0x28-0x10];
+    float f28;
+    char pad2C[4];
+    float f30;
+    char pad34[0x54-0x34];
+    float f54;
+    char pad58[0x8c-0x58];
+    C_001C4FB0 *f8C;
+    char pad90[0x888-0x90];
+    int f888;
+    int f88C;
     int unk890;
-    char pad894[4];
+    int *f894;
     int unk898;
+    int f89C;
+    char pad8A0[0x14];
+    int f8B4;
     void func_001C5AA0();
+    void func_001C5B20();
     void func_001927C0(int a0, int a1);
+    void func_00192840(int *row, int *limit);
 };
 
 struct C_001C5AC0 {
@@ -150,6 +189,34 @@ VisibilityQuadTreeNode *func_001C5AF0() {
         return p;
     }
     return 0;
+}
+
+void C_001C5AA0::func_001C5B20()
+{
+    ((S_1C5B20_Dispatch *)this)->v14();
+    S_1C5B20_View *view = D_002EFDB8->f4;
+    float z = view->z;
+    float x = view->x;
+    int count = f8B4;
+    if (fE & 1) ((S_1C5B20_Dispatch *)this)->v14();
+    ++fC;
+    if (f88C < f888) {
+        if (f894) func_001E8390(f894);
+        f894 = 0;
+    }
+    if (!count) f89C = f888;
+    else f89C = count;
+    if (!f894) {
+        f894 = (int *)func_001E8AA5(f89C * 4);
+        f88C = f89C;
+    }
+    int *rows = f894;
+    unk898 = 0;
+    fE |= 1;
+    unk890 = (int)rows;
+    D_002EFD80 = (S_1C4FB0_Camera *)this;
+    if (f8C) f8C->func_001C4FB0((int)((x - f28) * f54), (int)((z - f30) * f54), 0, 0, 0x4000, (int)view);
+    func_00192840((int *)unk890, &unk898);
 }
 
 int __stdcall func_001C5C50(S_001C5C50_View *view, float *m, float *v, float *out, unsigned int *flags)

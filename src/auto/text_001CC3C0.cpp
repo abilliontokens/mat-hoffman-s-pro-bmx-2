@@ -252,6 +252,7 @@ struct C_001CC3C0 {
     int func_001CC460(int param_1);
     int func_001CCA10(void);
     int func_001CC4B0(int *a, int *b, int *c, int *d);
+
     int func_001CCE10(int a, int b, int c, int d);
     int func_001CCE10(S_Vec_001CC4B0 v, int d);
     int func_001CCE10(S_V4_001CCE10 v);
@@ -259,6 +260,8 @@ struct C_001CC3C0 {
 int __stdcall func_00221A71(int h, int a, int b, int c, int d);
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 static __forceinline float Max_001CC4B0(float a, float b) { return _mm_max_ss(_mm_set_ss(a), _mm_set_ss(b)).m128_f32[0]; }
 struct S_Vec_001CC4B0 { int x, y, z; };
 struct S_V4_001CCE10 {
@@ -280,6 +283,7 @@ struct S_3DParams_001CC4B0 {
     float f18;          /* 0x18 */
     float f1C;          /* 0x1C */
     float f20;          /* 0x20 */
+
 };
 extern float D_0028EF4C;
 int __stdcall func_00221BB9(int h, int a, int b, int c, int d);
@@ -347,6 +351,7 @@ static __forceinline void ClampDistance_001CC4B0(S_3DParams_001CC4B0 *p) {
 }
 static __forceinline int ApplyFactor_001CC4B0(volatile float x, int h) { return func_00221ADB(h, *(volatile int *)&x, 1); }
 static __forceinline int FloatBits_001CC4B0(float value) { return *(int *)&value; }
+static __forceinline int FactorBits_001CC4B0(volatile float value) { _ReadWriteBarrier(); return *(volatile int *)&value; }
 int C_001CC3C0::func_001CC3C0(int param_1)
 {
     int v;
@@ -398,7 +403,9 @@ int C_001CC3C0::func_001CC4B0(int *a, int *b, int *c, int *d)
     int e;
     if (f10C & 8) {
     ((S_3DParams_001CC4B0 *)a)->minDist = AsmMaxF(((S_3DParams_001CC4B0 *)a)->minDist, 1.0f);
-    ((S_3DParams_001CC4B0 *)a)->maxDist = AsmMaxF(((S_3DParams_001CC4B0 *)a)->maxDist, ((S_3DParams_001CC4B0 *)a)->minDist * 17.78f);
+    { double maximum = AsmMaxF(((S_3DParams_001CC4B0 *)a)->maxDist, ((S_3DParams_001CC4B0 *)a)->minDist * 17.78f);
+    _ReadWriteBarrier();
+    ((S_3DParams_001CC4B0 *)a)->maxDist = maximum; }
     if (f140 != 0) {
         if (b != 0) {
             S_Vec_001CC4B0 *v = (S_Vec_001CC4B0 *)b;
@@ -459,15 +466,13 @@ int C_001CC3C0::func_001CC4B0(int *a, int *b, int *c, int *d)
             { int volume=((S_3DParams_001CC4B0 *)a)->coneVolume; int handle=f13C;
             e = func_002219E9(handle, volume, 1); }
             if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8e8); return 0; }
-            if (d == 0) goto apply_factors;
-            {
+            if (d != 0) {
                 S_Vec_001CC4B0 *v = (S_Vec_001CC4B0 *)d;
                 e = Call_002219B4(f13C, *(float *)&v->x, *(float *)&v->y, *(float *)&v->z);
                 if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8ed); return 0; }
             }
         }
-        apply_factors:
-        e = ApplyFactor_001CC4B0(((S_3DParams_001CC4B0 *)a)->f18, this->f13C);
+        e = func_00221ADB(f13C, FactorBits_001CC4B0(((S_3DParams_001CC4B0 *)a)->f18), 1);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8f3); return 0; }
         e = Call_00221B23(f13C, ((S_3DParams_001CC4B0 *)a)->f1C);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8f4); return 0; }

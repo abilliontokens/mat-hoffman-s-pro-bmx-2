@@ -7,11 +7,11 @@
 struct Vec4_A9ED0 {
     float x,y,z,w;
     Vec4_A9ED0() { x=y=z=0.0f;w=1.0f; }
-    Vec4_A9ED0(float a,float b,float c,float d) : x(a),y(b),z(c),w(d) {}
+    Vec4_A9ED0(float a,float b,float c,float d) { x=a; y=b; z=c; w=d; }
     Vec4_A9ED0 operator-(const Vec4_A9ED0 &b) const { return Vec4_A9ED0(x-b.x,y-b.y,z-b.z,1.0f); }
     Vec4_A9ED0 operator*(double s) const { return Vec4_A9ED0(s*x,s*y,s*z,1.0f); }
 };
-struct CameraVectors_A9ED0 { Vec4_A9ED0 q, P; };
+struct CameraVectors_A9ED0 { Vec4_A9ED0 q, P; CameraVectors_A9ED0(); };
 struct Item_A9ED0 {
     char pad[0x174];
     Item_A9ED0 *f174;
@@ -47,6 +47,8 @@ extern float D_002A2734,D_002A2738,D_002A273C;
 extern float D_002A2744,D_002A2748,D_002A274C;
 extern Vec4_A9ED0 D_002A2754;
 extern float D_00275544;
+static inline bool IsZero_A9ED0(const Vec4_A9ED0 &v) { return v.x == D_002A2734 && v.y == D_002A2738 && v.z == D_002A273C; }
+static inline double Dot_A9ED0(const Vec4_A9ED0 &a, const Vec4_A9ED0 &b) { double y = a.y; double r = y * b.y; double x = a.x; r += x * b.x; double z = a.z; r += z * b.z; return r; }
 extern "C" float func_001E8F70(float);
 extern "C" void func_00158390(float,Vec4_A9ED0,Vec4_A9ED0,Vec4_A9ED0 *);
 static __forceinline void normalize_A9ED0(float * volatile out,float * volatile in) {
@@ -84,29 +86,28 @@ void BMXCameraFacingObjects::func_000A9ED0()
             if(obj->f174) obj->f174->func_00199A70(0,&pos.x);
             else obj->func_00197E70(&pos.x);
             Vec4_A9ED0 delta=pos-cam;
-            P=delta;
-            float sq=P.x*P.x+P.y*P.y+P.z*P.z;
+            q=delta;
+            float sq=q.x*q.x+q.y*q.y+q.z*q.z;
             len=AsmSqrtF(sq);
             if(this->f28[i]->f10C) {
-                AsmVec3Normalize(&P.x,&P.x);
-                q=this->f28[i]->f11C;
-                if(q.x!=D_002A2734 || q.y!=D_002A2738 || q.z!=D_002A273C) {
+                AsmVec3Normalize(&q.x,&q.x);
+                P=this->f28[i]->f11C;
+                if(!IsZero_A9ED0(P)) {
                     this->f28[i]->f15C[j]->func_001994C0(0,&axis.x,&v2.x);
-                    double d=q.y*axis.y+q.x*axis.x+q.z*axis.z;
+                    double d=Dot_A9ED0(P,axis);
                     B=axis;
-                    axis=axis-q*d;
+                    axis=axis-P*d;
                     AsmVec3Normalize(&axis.x,&axis.x);
-                    double d2=q.y*P.y+q.x*P.x+q.z*P.z;
-                    P=P-q*d2;
-                    AsmVec3Normalize(&P.x,&P.x);
-                    float dotZ=axis.z*P.z;
-                    float dotXY=axis.y*P.y+axis.x*P.x;
-                    AsmVec3Cross(&q.x,&axis.x,&P.x);
+                    q=q-P*Dot_A9ED0(P,q);
                     AsmVec3Normalize(&q.x,&q.x);
-                    func_00158390((float)acos(dotXY+dotZ),q,B,&rot);
+                    float dotZ=axis.z*q.z;
+                    float dotXY=axis.y*q.y+axis.x*q.x;
+                    AsmVec3Cross(&P.x,&axis.x,&q.x);
+                    AsmVec3Normalize(&P.x,&P.x);
+                    func_00158390((float)acos(dotXY+dotZ),P,B,&rot);
                     AsmVec3Normalize(&rot.x,&rot.x);
                 } else {
-                    rot=P;
+                    rot=q;
                 }
                 AsmVec3Cross(&c3.x,&rot.x,&D_002A2754.x);
                 AsmVec3Normalize(&c3.x,&c3.x);
@@ -144,3 +145,8 @@ void BMXCameraFacingObjects::func_000A9ED0()
     }
     this->func_001578D0();
 }
+
+CameraVectors_A9ED0::CameraVectors_A9ED0()
+{
+}
+

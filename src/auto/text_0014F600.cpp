@@ -540,7 +540,11 @@ void func_0014FE90(void *stream, const char *fmt, ...)
     func_001E9A58(stream, buf);
 }
 
-void __cdecl func_0014FED0(void) { int func_001E9B9B(...); return (void)func_001E9B9B(); }
+void __cdecl func_0014FED0(void)
+{
+    int func_001E9B9B(...);
+    return (void)func_001E9B9B();
+}
 
 void func_0014FF00(char *path, char *drive, char *dir, char *fname, char *ext)
 {
@@ -621,8 +625,10 @@ void C_00150360::func_001503E0(float a, float b, float c)
 {
  double s,t;
  f30 = (float)(s = f30);
- f34 = (float)(t = f34);
- f44 = a; f48 = b; f4C = c;
+ t = f34;
+ f44 = a;
+ f34 = (float)t;
+ f48 = b; f4C = c;
  f2C = (a-b)*s+b;
  f28 = (D_00275460-t)*(f2C-c);
  D_002EFDB8->f2C=f24;

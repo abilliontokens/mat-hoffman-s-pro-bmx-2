@@ -4,6 +4,8 @@
 #include "ghidra.h"
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 struct C_001BC020 {
     undefined4 func_001BC020(byte param_1);
 };
@@ -739,7 +741,8 @@ void C_001BBAA0::func_001BBE20(int a)
             } else if (x == unkD0 || ((p0 = *(int * volatile *)&unkC0)[i] != -1 && unkD0 > p0[i])) {
                 if (unkC4[i] > D_00275544) {
                     unkCC[i] = a;
-                    ((int *)unkC8)[i] = ((int *)unkC4)[i];
+                    _ReadWriteBarrier();
+                    ((int *)unkC8)[i] = ((volatile int *)unkC4)[i];
                 } else {
                     ((void (*)(int, void *, void *, int))unkB8[i])(a, this, unkB4[i], 1);
                 }

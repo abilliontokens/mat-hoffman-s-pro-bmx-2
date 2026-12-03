@@ -369,11 +369,14 @@ void C_0002D730::func_0002D730(float dt)
         ((S_2D730_Sub *)f1e8)->func_000B6A70(step);
         if (*(int *)((char *)this + 0x4f8) && *(int *)((char *)this + 0x698) != 4) {
             if (!*(int *)((char *)this + 0x46c) && !*(int *)((char *)this + 0x6a0)) {
-                if (f1e8->f68 || !*(int *)((char *)this + 0x4fc))
+                if (!f1e8->f68) {
+                    if (*(int *)((char *)this + 0x4fc)) goto skip_contact;
                     *(int *)((char *)this + 0x4fc) = 1;
+                }
+                if (*(int *)((char *)this + 0x4fc)) goto skip_contact;
             }
-            if (!*(int *)((char *)this + 0x4fc))
-                ((S_2D730_Sub *)f1e8)->func_000B8AD0(0, 0);
+            ((S_2D730_Sub *)f1e8)->func_000B8AD0(0, 0);
+        skip_contact:;
         }
         if (f1e8->f68 && !*(int *)((char *)this + 0x5c8))
             ((S_2D730_Sub *)f1e0)->func_00174550(0, 1, 0);

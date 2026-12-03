@@ -1,5 +1,7 @@
 /* 10 functions from 0x000C5580 to 0x000C6550, found by Ghidra. */
 #include "common.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern int D_00278690, D_002786A0, D_00278678;
 struct S_C5EA0_Clamp { char pad0[0x10]; float f10, f14; };
@@ -403,7 +405,9 @@ void BmxUIPageParkEditor::func_000C59C0()
                 int arg = sub->f27c + off;
                 C_59C0_Tab3 *t = sub->f150->f484;
                 int index = t->func_0001B3C0(arg);
-                char *obj = (char *)sub->f150->f484->f2c->f28[index]->f1a4;
+                C_59C0_Res **entries = sub->f150->f484->f2c->f28;
+                _ReadWriteBarrier();
+                char *obj = (char *)entries[index]->f1a4;
                 __assume(obj != 0);
                 S59_Base &base = *(S59_Obj *)obj;
                 base.v5();
@@ -413,7 +417,9 @@ void BmxUIPageParkEditor::func_000C59C0()
                 int arg = sub->f27c + off;
                 C_59C0_Tab3 *t = sub->f150->f484;
                 int index = t->func_0001B3C0(arg);
-                char *obj = (char *)sub->f150->f484->f2c->f28[index]->f1a4;
+                C_59C0_Res **entries = sub->f150->f484->f2c->f28;
+                _ReadWriteBarrier();
+                char *obj = (char *)entries[index]->f1a4;
                 __assume(obj != 0);
                 S59_Base &base = *(S59_Obj *)obj;
                 base.v7();

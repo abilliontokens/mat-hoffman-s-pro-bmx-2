@@ -42,12 +42,10 @@ void BmxVehicle::func_00111A00() {
  if(!active && I(this,0x1584)==-1) goto done;
  func_0010E6D0();
  char *dest;
- switch(I(this,0x11a8)) {
- default:
+ if (I(this,0x11a8)) {
  if(func_00026300(dest=(char*)this+0x2000,&D_002A3A3C)) func_0010C090(dest,P(P(D_002A8490,0x2a4),0x24+I(this,0xa2c)*4)+0x180,D_002A3A5C,1);
  else { char *p=P(P(this,0x24),0x4dc)+I(this,0xa2c)*16; func_0010C090(p+0x24,p+0xa4,D_002A3A5C,1); }
- break;
- case 0:
+ } else {
  if(func_00026300(dest=(char*)this+0x2000,&D_002A3A3C)) func_0010C090(dest,P(P(D_002A8490,0x2a4),0x24+I(this,0xa2c)*4)+0x180,D_002A3A5C,1);
  else func_0010C090(P(this,0x950)+0x24,P(P(D_002A8490,0x2a4),0x24+I(this,0xa2c)*4)+0x180,D_002A3A5C,0);
  }

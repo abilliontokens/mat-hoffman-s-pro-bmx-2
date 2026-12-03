@@ -117,6 +117,9 @@ struct C_0015A9B0 {
     virtual void v1();
     virtual int v2(int a0, int a1, int a2);
     virtual int v3(int a0, int a1, int a2);
+    virtual void v4();
+    virtual int v5(int a0);
+    int func_0015ABA0(int a0);
     char pad4[0x10];
     unsigned char f14;
     char pad15[0x30b];
@@ -308,6 +311,18 @@ struct S_0015A660_List {
     int capacity;
     unsigned char f10 : 1;
     int func_0015ACA0(int n);
+    void remove(void *const &value)
+    {
+        if (count > 0) {
+            for (int i = 0; i < count; ++i) {
+                if (data[i] == value) {
+                    data[i] = data[count - 1];
+                    --count;
+                    break;
+                }
+            }
+        }
+    }
     void *at(int i)
     {
         if (count > 0 && data != 0 && i < count) {
@@ -403,6 +418,7 @@ struct JoystickDevice {
     int func_0015AE60(int idx, unsigned int flags, S_0015AE60_Out *out);
     void *func_0015B010(unsigned int flags);
     void func_0015AFC0(int idx, int a, int b);
+    void func_0015AF20(int owner);
     int func_0015B060(C_00135D70 *p, int a, int b);
 };
 
@@ -599,6 +615,16 @@ int C_0015AB70::func_0015AB70(unsigned int idx)
     unsigned int byteOffset = idx * 12;
     return *(p + byteOffset) & 2;
 }
+
+int C_0015A9B0::func_0015ABA0(int a0)
+{
+    extern S_0015AC20_Game *D_002A8490;
+    S_0015A9B0_Map *m = *(S_0015A9B0_Map **)((char *)D_002A8490->f8 + 0xcc0);
+    m->func_00135D30(a0, &a0, f320);
+    if (a0 == -1) return 0;
+    return v5(a0);
+}
+
 undefined4 C_0015ABF0::func_0015ABF0(int param_1)
 {
   int in_ECX = (int)this;
@@ -744,6 +770,18 @@ int JoystickDevice::func_0015AE60(int idx, unsigned int flags, S_0015AE60_Out *o
         out->f14 = 0;
     }
     return 0;
+}
+
+void JoystickDevice::func_0015AF20(int owner)
+{
+    for (int k = 0; k < 6; ++k) {
+        for (int i = 0; i < lists[k].count; ++i) {
+            C_00135D70 *binding = (C_00135D70 *)lists[k].at(i);
+            if (*(int *)binding->pad4 == owner) {
+                lists[k].remove(binding);
+            }
+        }
+    }
 }
 
 void JoystickDevice::func_0015AFC0(int idx, int a, int b)

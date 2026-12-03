@@ -163,14 +163,14 @@ void C_1B8920_Mgr::func_001B8920(void)
 {
     
     V4_1B8920 q; init_1B8920(&q);
-    V4_1B8920 P;
+    V4_1B8920 P[1];
     V4_1B8920 c2; init_1B8920(&c2);
     V4_1B8920 axis; init_1B8920(&axis);
     V4_1B8920 v2; init_1B8920(&v2);
     V4_1B8920 rot; init_1B8920(&rot);
     V4_1B8920 pos; init_1B8920(&pos);
     V4_1B8920 c3; init_1B8920(&c3);
-    init_1B8920(&P);
+    init_1B8920(&P[0]);
     float len;
     V4_1B8920 cam;
     V4_1B8920 B;
@@ -190,11 +190,11 @@ void C_1B8920_Mgr::func_001B8920(void)
                 if (!Visible_1B8920(t))
                     continue;
                 this->f28[i]->f158[j]->func_00197E70(&pos.x);
-                P=Subtract_1B8920(pos,cam);
-                float dx = P.x, dy = P.y, dz = P.z;
+                P[0]=Subtract_1B8920(pos,cam);
+                float dx = P[0].x, dy = P[0].y, dz = P[0].z;
                 float sq = dz * dz + dy * dy + dx * dx;
                 len = AsmSqrtF(sq);
-                AsmVec3Normalize(&P.x, &P.x);
+                AsmVec3Normalize(&P[0].x, &P[0].x);
                 q = this->f28[i]->f118;
                 if (!IsZero_1B8920(q)) {
                     this->f28[i]->f158[j]->func_001994C0(0, &axis.x, &v2.x);
@@ -202,18 +202,18 @@ void C_1B8920_Mgr::func_001B8920(void)
                     B = axis;
                     axis=Subtract_1B8920(axis,Scale_1B8920(q,d));
                     AsmVec3Normalize(&axis.x, &axis.x);
-                    double d2 = P.y * q.y + P.x * q.x + P.z * q.z;
-                    P=Subtract_1B8920(P,Scale_1B8920(q,d2));
-                    AsmVec3Normalize(&P.x, &P.x);
-                    float dotZ=P.z*axis.z;
-                    float dotXY=P.y*axis.y+P.x*axis.x;
+                    double d2 = P[0].y * q.y + P[0].x * q.x + P[0].z * q.z;
+                    P[0]=Subtract_1B8920(P[0],Scale_1B8920(q,d2));
+                    AsmVec3Normalize(&P[0].x, &P[0].x);
+                    float dotZ=P[0].z*axis.z;
+                    float dotXY=P[0].y*axis.y+P[0].x*axis.x;
                     float angle=func_0014F890(dotXY+dotZ);
-                    AsmVec3Cross(&q.x, &axis.x, &P.x);
+                    AsmVec3Cross(&q.x, &axis.x, &P[0].x);
                     AsmVec3Normalize(&q.x, &q.x);
                     func_00158390(angle, q, B, &rot);
                     AsmVec3Normalize(&rot.x, &rot.x);
                                 } else {
-                    rot = P;
+                    rot = P[0];
                 }
                     AsmVec3Cross(&c3.x, &rot.x, &D_002AAA14.x);
                     AsmVec3Normalize(&c3.x, &c3.x);

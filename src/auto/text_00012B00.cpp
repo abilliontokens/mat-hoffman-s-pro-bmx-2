@@ -20,7 +20,7 @@ struct S_13910_Pl { char pad[4]; S_13910_Obj2 *f4; };
 struct S_13910_Row { int count; S_13910_Vec *points; float f8; };
 extern void func_000111B0(S_13910_Vec *, S_13910_Vec *);
 extern S_13910_Vec *func_00011140(S_13910_Vec *, S_13910_Vec *, float);
-extern S_13910_Vec *func_000110E0(S_13910_Vec *, S_13910_Vec *, S_13910_Vec *);
+extern S_13910_Vec *func_000110E0(S_13910_Vec *, const S_13910_Vec *, const S_13910_Vec *);
 struct S_13910_G {
     char pad[0x4e0]; struct S_13910_Arr *f4e0;
     char pad2[0x588 - 0x4e4]; S_13910_Row **f588;
@@ -65,6 +65,8 @@ struct S_12B00_L {
 static __forceinline S_13910_Vec sub12(const S_13910_Vec &a, const S_13910_Vec &b) { return S_13910_Vec(a.x-b.x,a.y-b.y,a.z-b.z); }
 static __forceinline S_13910_Vec add12(const S_13910_Vec &a, const S_13910_Vec &b) { return S_13910_Vec(a.x+b.x,a.y+b.y,a.z+b.z); }
 static __forceinline S_13910_Vec mul12(const S_13910_Vec &a, float b) { return S_13910_Vec(a.x*b,a.y*b,a.z*b); }
+static __forceinline void set12(S_13910_Vec &o, float a, float b, float c) { o.x=a; o.y=b; o.z=c; o.w=1.0f; }
+static __forceinline void sub12to(S_13910_Vec &o, const S_13910_Vec &a, const S_13910_Vec &b) { set12(o,a.x-b.x,a.y-b.y,a.z-b.z); }
 static __forceinline float dot12(const S_13910_Vec &a, const S_13910_Vec &b) { return a.y*b.y+a.x*b.x+a.z*b.z; }
 static __forceinline void cross12(S_13910_Vec *out,const S_13910_Vec *a,const S_13910_Vec *b) { AsmVec3Cross(&out->x,&a->x,&b->x); }
 static __forceinline float sqrt12(float f) { return _mm_sqrt_ss(*(__m128 *)&f).m128_f32[0]; }
@@ -86,14 +88,14 @@ void AIPedFightState::func_00012B00(int a0)
   moving=1;
  } else {target=D_002B9120->f4e0->ents[a]->f834; moving=0;}
  S_13910_Vec forward,up;
- forward.z=forward.y=forward.x=0; forward.w=1;
- up.z=up.y=up.x=0; up.w=1;
+ forward.z=0; forward.y=0; forward.x=0; forward.w=1;
+ up.z=0; up.y=0; up.x=0; up.w=1;
  (*(S_12B00_Motion **)((char *)D_002B9120->f4e0->ents[a]+0x230))->func_00197B40(&forward,&up);
  S_13910_Vec toSelf=sub12(pos,target); func_000111B0(&toSelf,&toSelf);
  S_13910_Vec toTarget=sub12(target,pos); func_000111B0(&toTarget,&toTarget);
- float speed=*(float *)((char *)D_002B9120->f4e0->ents[a]+0x1194);
  float distance;
- V_12B00 dir;
+ float speed=*(float *)((char *)D_002B9120->f4e0->ents[a]+0x1194);
+ S_13910_Vec side, cross;
  if(!a0) {
   int index=this->f8->func_000119D0(&this->f8->pos);
   S_13910_Vec *point=&row->points[index];
@@ -117,7 +119,7 @@ void AIPedFightState::func_00012B00(int a0)
    if(direction==1){if(++index>=row->count)index=0;}
    else if(--index<0)index=row->count-1;
   }
-  dir=sub12(row->points[index],this->f8->pos);func_000111B0(&dir,&dir);
+  S_13910_Vec dir=sub12(row->points[index],this->f8->pos);func_000111B0(&dir,&dir);
   this->f8->func_00011440(dir);
   if(speed>0.1f) {
    distance=AsmMinF(distance,row->f8);
@@ -137,9 +139,8 @@ void AIPedFightState::func_00012B00(int a0)
 
  return;
  } else {
-  S_13910_Vec side, cross;
-  side.z=side.y=side.x=0;side.w=1;
-  cross.z=cross.y=cross.x=0;cross.w=1;
+  side.z=0; side.y=0; side.x=0; side.w=1;
+  cross.z=0; cross.y=0; cross.x=0; cross.w=1;
   cross12(&cross,&up,&forward);
   int direction=dot12(cross,toSelf)>0?0:1;
   int attempts=0;
@@ -170,9 +171,10 @@ fb:
      distance=row->f8*0.8f;
      func_000110E0(&candidate,&pos,func_00011140(&scaled,&side,distance));
     }
-    if(this->f8->func_00012510((int *)&candidate,this->f8->f3b0)>row->f8) goto update;
-    if(!moving) goto stop;
-    this->f8->func_00011440(side);
+    if(this->f8->func_00012510((int *)&candidate,this->f8->f3b0)>row->f8) {
+     if(!moving) goto stop;
+     this->f8->func_00011440(side);
+    }
     goto update;
     }
    }
@@ -187,7 +189,7 @@ stop:
   S_13910_Owner *owner=f8;
   void *g=*(void **)((char *)D_002A8490+0x2a4);
   if(g&&!*(int *)((char *)g+0x1c8)) {
-   *(int *)((char *)owner+0x3bc)=8;
+   *(int *)((char *)f8+0x3bc)=8;
    (*(S_12B00_Anim **)((char *)owner+0x384))->func_0008AB90(*(int *)((char *)owner+0x3a8));
   }
   return;

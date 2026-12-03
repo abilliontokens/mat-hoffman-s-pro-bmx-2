@@ -480,6 +480,12 @@ int __stdcall func_0023ED4C(S_0023ED4C_Src *src, S_0023ED4C_Out *out)
     out->f8 = src->f10 << 12;
     return 0;
 }
+
+int __stdcall func_0023ED6C(void *self)
+{
+    return 0;
+}
+
 int __stdcall func_0023ED71(S_0023ED71 *p, int *out)
 {
     if (out != 0) {
@@ -500,6 +506,12 @@ unsigned int __stdcall func_0023EDB5(S_0023EDB5 *p, int a)
     int __stdcall func_0023F84B(int h, int a);
 
     return func_0023F84B(p->f30, a) ? 0x80004005 : 0;
+}
+
+int __stdcall func_0023EDD1(C_0023EC0D *self, int a, int b, unsigned int *out)
+{
+    if (out) *out = self->f40;
+    return 0;
 }
 
 int __stdcall func_0023EE30(int fmt)

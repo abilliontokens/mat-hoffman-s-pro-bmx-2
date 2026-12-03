@@ -1,6 +1,9 @@
 /* 9 functions from 0x00083B50 to 0x000849F0, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+extern "C" char *strcpy(char *, const char *);
+extern "C" int func_001ADCC0(char *, int, const char *, ...);
+extern char D_002795A4[], D_0027959C[];
 
 #include <xmmintrin.h>
 
@@ -109,52 +112,70 @@ struct C_000831E0 {
 
 struct C_001B1980 {
     void func_001B1980(void);
+    void func_001B17D0(char *text);
+    void func_001B1AB0(int alpha, float time);
+    void func_001B1B30(float scale, float time);
+    void func_001B1860(int a, float b, int c, float d, int e, int f, float g, int h, float i, int j, float k, float l, int m);
 };
 
+struct S_000844B0_Text;
+
 struct C_000843E0 {
-    char pad0[0x4C];
-    int f4C;
-    int f50;
-    char pad54[0xC8];
-    float f11C;
-    char pad120[8];
-    int f128;
-    int f12C;
+    char pad0[0x24];
+    S_000844B0_Text *a24[4];
+    char pad34[0x18];
+    int f4C, f50;
+    char pad54[0x78];
+    int fCC;
+    float fD0;
+    char padD4[0x48];
+    float f11C, f120, f124;
+    int f128, f12C;
     char pad130[4];
     int f134;
     char pad138[4];
     int f13C;
     char pad140[0x18];
     int f158;
-    char pad15C[0x4B4];
-    int f610;
-    char pad614[0x1F4];
-    float f808;
-    float f80C;
-    float f810;
-    float f814;
-    void SetQuad(float a, float b, float c, float d)
-    {
-        f808 = a;
-        f80C = b;
-        f810 = c;
-        f814 = d;
-    }
-    char pad818[0x410];
-    int fC28;
-    char padC2C[0xDC];
-    C_001B1980 *pD08;
-    C_001B1980 *pD0C;
+    char pad15C[0x20];
+    int f17C, f180;
+    float f184;
+    char pad188[4];
+    S_000844B0_Text *f18C;
+    int f190;
+    char pad194[0x78];
+    int f20C;
+    char s210[0x64];
+    float f274;
+    int f278;
+    char s27C[0x64];
+    float f2E0;
+    char pad2E4[0x328];
+    int f60C, f610;
+    char s614[0x1F4];
+    float f808, f80C, f810, f814;
+    void SetQuad(float a, float b, float c, float d) { f808=a; f80C=b; f810=c; f814=d; }
+    char s818[4][0x104];
+    int fC28, fC2C, fC30;
+    float fC34, fC38, fC3C;
+    char padC40[0x1C];
+    int fC5C;
+    C_001B1980 *fC60;
+    char sC64[0x3C];
+    float fCA0;
+    char padCA4[0x64];
+    C_001B1980 *pD08, *pD0C;
     char padD10[0x14];
     int fD24;
     char padD28[4];
-    int fD2C;
-    int fD30;
+    int fD2C, fD30;
     char padD34[0x60];
     int fD94;
-    char padD98[8];
-    int fDA0;
+    char padD98[4];
+    int fD9C, fDA0;
     void func_000843E0(int a);
+    void func_00083DE0();
+    void func_00157920();
 };
 
 struct C_00157660 {
@@ -243,6 +264,14 @@ struct S_000844B0_Text {
             f4E |= 6;
         }
     }
+    void SetColor(u32 color)
+    {
+        if (f48 != color) {
+            f4E |= 8;
+            f48 = (f48 & color) | (color & 0xffffff);
+        }
+    }
+    void func_0005E9A0(u32 color);
     void func_0005E960(int a, int b);
     void func_0005E840(void *s);
 };
@@ -324,6 +353,110 @@ void C_00083B50::func_00083B50(void)
     if (fD84) CLAMP_00083B50(fD84);
     if (fD88) CLAMP_00083B50(fD88);
     func_001578D0();
+}
+
+void C_000843E0::func_00083DE0()
+{
+    char buf[64];
+    buf[0] = 0;
+    if (f60C || f278) {
+        if (fC28 > 0 && f60C) fC28 = 0;
+        if ((fC28 < 4 && f60C) || (fC28 < 3 && f278)) {
+            if (f60C) {
+                strcpy(s818[fC28], s614);
+                a24[fC28]->SetColor(0xff469048);
+                f610 = 1;
+                ++fC28;
+            } else {
+                strcpy(s818[fC28], s27C);
+                a24[fC28]->SetColor(0xff8f3dad);
+                if (f2E0 > D_00275544) {
+                    ++fC28;
+                    func_001ADCC0(s818[fC28], 0x104, D_002795A4, f2E0);
+                    a24[fC28]->func_0005E9A0(0xff8f3dad);
+                }
+                f610 = 0;
+                ++fC28;
+            }
+        } else {
+            if (f60C) {
+                strcpy(s818[fC2C], s614);
+                a24[fC2C]->SetColor(0xff469048);
+                f610 = 1;
+            } else if (fC2C < 3) {
+                strcpy(s818[fC2C], s27C);
+                a24[fC2C]->func_0005E9A0(0xff8f3dad);
+                if (f2E0 > D_00275544) {
+                    ++fC2C;
+                    func_001ADCC0(s818[fC2C], 0x104, D_002795A4, f2E0);
+                    a24[fC2C]->func_0005E9A0(0xff8f3dad);
+                }
+                f610 = 0;
+            }
+            ++fC2C;
+            if (fC2C > 3) fC2C = 0;
+        }
+        fC30 = 1;
+        fC34 = 0;
+        fC38 = 1;
+        fC3C = 255;
+        if (f60C) f60C = 0;
+        if (f278) f278 = 0;
+    }
+    if (f20C && !f60C) {
+        f610 = 0;
+        if (fC28 < 3) {
+            strcpy(s818[fC28], s210);
+            a24[fC28]->func_0005E9A0(0xff8f3dad);
+            ++fC28;
+            if (f274 > 0.0f) {
+                func_001ADCC0(s818[fC28], 0x104, D_002795A4, f274);
+                a24[fC28]->func_0005E9A0(0xff8f3dad);
+                ++fC28;
+            }
+        } else if (fC2C < 3) {
+            strcpy(s818[fC2C], s210);
+            a24[fC2C]->func_0005E9A0(0xff8f3dad);
+            func_001ADCC0(s818[fC2C + 1], 0x104, D_002795A4, f274);
+            a24[fC2C + 1]->func_0005E9A0(0xff8f3dad);
+            fC2C += 2;
+            if (fC2C > 3) fC2C = 0;
+        }
+        fC30 = 1;
+        fC34 = 0;
+        fC38 = 1;
+        fC3C = 255;
+        f20C = 0;
+    }
+    if (fCC) {
+        f120 = fD0;
+        fD0 = 0;
+        f134 = (int)(f124 += f120);
+        fD9C = 1;
+        fCC = 0;
+    }
+    if (fC5C) {
+        fC60->func_001B1980();
+        fC60->func_001B17D0(sC64);
+        fC60->func_001B1AB0(255, 0.5f);
+        fC60->func_001B1B30(1.0f, 0.5f);
+        fC60->func_001B1860(0, -1.0f, 255, 1.0f, 0, 0, -1.0f, 255, 1.0f, 0, 0.0f, 0.0f, 0);
+        fC5C = 0;
+    }
+    if (fCA0 <= D_00275544) {
+        fC60->func_001B1980();
+        fC60->func_001B1AB0(0, 0);
+        fC60->func_001B1B30(0, 0);
+        fCA0 = 0;
+    }
+    if (f17C) {
+        func_001ADCC0(buf, 64, D_0027959C, f180);
+        f18C->func_0005E840(buf);
+        f184 = 3;
+        f17C = 0;
+        f190 = 1;
+    }
+    func_00157920();
 }
 
 void C_000843C0::func_000843C0(void) {

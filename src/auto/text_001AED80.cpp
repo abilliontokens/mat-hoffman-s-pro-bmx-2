@@ -487,8 +487,7 @@ void C_001AF530::func_001AF530(int a)
         if (f4 & 4) { fC -= dt; } else { fC += dt; }
         flen = (float)len;
         if (fC >= flen) {
-            flen = (float)fmod(fC, flen);
-            r = flen;
+            r = (float)fmod(fC, flen);
             if (f4 & 1) {
                 float lo = (float)(len - 1) - r;
                 fC = AsmMaxF(0.0f, lo);

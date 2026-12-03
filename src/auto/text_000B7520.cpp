@@ -62,7 +62,7 @@ int C_000B7520::func_000B7520(int a)
 {
     const float half = 0.5f;
     func_000B67C0();
-    S_000B7520_Vec4 forward, v5, front, rear, v6, v7, v8, side;
+    S_000B7520_Vec4 forward, v5, side, front, rear, v6, v7, v8;
     bool bothContacts = (f50 && f54) || (f38 && f3c);
     if (bothContacts) {
         bool bothWheels = f40 && f44;

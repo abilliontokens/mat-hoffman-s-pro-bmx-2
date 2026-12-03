@@ -2,6 +2,7 @@
 #include "common.h"
 #include "ghidra.h"
 #include "asm_helpers.h"
+static __forceinline int SlotIndex_0005C3A0(int item, const volatile int &start) { return start - 8 + item; }
 struct C_0005C3A0 {
     void func_0005C3A0(int idx);
 };
@@ -824,7 +825,7 @@ void C_0005C3A0::func_0005C3A0(int param_1)
             *(volatile undefined4 *)(offset + in_ECX - 0x20) = 1;
           }
           else {
-            *(volatile undefined4 *)(in_ECX + 4 * ((*(volatile int *)&local_18) - (8 - iVar1))) = 0;
+            *(undefined4 *)(in_ECX + 4 * SlotIndex_0005C3A0(iVar1, local_18)) = 0;
           }
           iVar1 = iVar1 + 1;
         } while (iVar1 < 8);
