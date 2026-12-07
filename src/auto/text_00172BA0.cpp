@@ -208,7 +208,7 @@ struct C_00172BB0 {
     float fe0, fe4, fe8, fec, ff0, ff4, ff8;
     void func_00172BB0(float dt);
 };
-void func_00171EA0(V4_172BB0 *dst, V4_172BB0 *src);
+__declspec(noinline) void func_00171EA0(V4_172BB0 *dst, V4_172BB0 *src) { AsmVec3Normalize((float *)dst, (const float *)src); }
 extern float D_002A8BC0[4];
 
 extern "C" void _ReadWriteBarrier(void);

@@ -63,7 +63,7 @@ struct C_000DB5B0 {
     int a338[10];
     char pad360[8];
     void *f368[8];
-    void func_001577A0(C_000DB310_Widget *, int);
+    C_000DB310_Widget *func_001577A0(C_000DB310_Widget *, int);
     C_000DB5B0 *func_000DB5B0(int a);
     void func_001BE4F0(int a, int b, int c);
     C_000DB5B0 *func_000DB820(int a, int b, int c);
@@ -156,6 +156,9 @@ void *func_001E8A44(unsigned int);
 void func_00160C20(int *, int);
 int func_001ADCC0(char *, unsigned int, const char *, ...);
 extern "C" int strcmp(const char *, const char *);
+static __forceinline void GetCount_DB820(S_000DBC00_B *b, int *out) { *out = b->f3ac->count; }
+static __forceinline void NewWidget_DB820(C_000DB310_Widget **out) { void *p = func_001E8A44(0x184); *out = p ? ((C_000DB310_Widget *)p)->func_001B12C0(1) : 0; }
+static __forceinline void NewSprite_DB820(C_001D5AD0 **out) { void *p = func_001E8A44(0x64); *out = p ? ((C_001D5AD0 *)p)->func_001D5760() : 0; }
 
 void C_000DB310::func_000DB310() {
     int i;
@@ -265,7 +268,6 @@ C_000DB5B0 *C_000DB5B0::func_000DB820(int a, int b, int c)
     int value;
     int i;
     char buf[0x104];
-    void *p;
     C_001D5AD0 *s;
     unsigned char flags;
     func_001BE4F0(a, b, c);
@@ -281,8 +283,7 @@ C_000DB5B0 *C_000DB5B0::func_000DB820(int a, int b, int c)
     func_00160C20(&value, D_002A8490->f2e8->f4[0x2c8/4]);
     func_00160C20(&value, D_002A8490->f2e8->f4[0x38/4]);
     func_00160C20(&value, D_002A8490->f2e8->f4[0x110/4]);
-    p = func_001E8A44(0x64);
-    f29C = (int)(p ? ((C_001D5AD0 *)p)->func_001D5760() : 0);
+    NewSprite_DB820((C_001D5AD0 **)&f29C);
     ((C_001D5AD0 *)f29C)->func_001D5810(D_0027E52C, 0, 70.0f, 0);
     s = (C_001D5AD0 *)f29C;
     if (s->f2C != 308.0f) { s->f2C = 308.0f; s->f58 |= 1; }
@@ -292,8 +293,7 @@ C_000DB5B0 *C_000DB5B0::func_000DB820(int a, int b, int c)
     flags = s->f58 | 2;
     *((char *)s + 0x3b) = 0;
     s->f58 = flags;
-    p = func_001E8A44(0x184);
-    f2B4 = (int)(p ? ((C_000DB310_Widget *)p)->func_001B12C0(1) : 0);
+    NewWidget_DB820((C_000DB310_Widget **)&f2B4);
     ((C_000DB310_Widget *)f2B4)->func_001B13A0(D_00278690, D_0027F7C0, 0, 25);
     ((C_000DB310_Widget *)f2B4)->func_001B2270(0xffcccccc);
     ((C_000DB310_Widget *)f2B4)->func_001B19A0(D_0028F5E0);
@@ -303,16 +303,16 @@ C_000DB5B0 *C_000DB5B0::func_000DB820(int a, int b, int c)
     s->f58 = flags;
     func_001577A0((C_000DB310_Widget *)f2B4, -1);
     for (i = 0; i < 10; ++i) {
-        p = func_001E8A44(0x184);
-        a310[i] = (int)(p ? ((C_000DB310_Widget *)p)->func_001B12C0(1) : 0);
+        NewWidget_DB820((C_000DB310_Widget **)&a310[i]);
         ((C_000DB310_Widget *)a310[i])->func_001B13A0(D_00278690, D_0027F7C0, 0, 15);
         ((C_000DB310_Widget *)a310[i])->func_001B1A30(320.0f, i * D_00275800 + D_0027554C, 0);
         ((C_000DB310_Widget *)a310[i])->func_001B19A0(D_0028F5E0);
         func_001577A0((C_000DB310_Widget *)a310[i], -1);
         a338[i] = 0;
     }
-    int count = f124->f150->f3ac->count;
     S_000DBC00_B *owner = f124->f150;
+    int count;
+    GetCount_DB820(owner, &count);
     for (i = 0; i < count; ++i) {
         if (strcmp((char *)owner->f484->f2c->f28[i] + 0xa0, "Scrapbook") == 0) {
             for (int j = 0; j < 8; ++j) {

@@ -221,21 +221,18 @@ struct C_000A00A0 {
 
 void func_0009F620(int *a, int *b)
 {
- int id = b[0x68/4];
- if (id == D_002BA160 || id == D_002B9118 || id == D_002B9108 || id == D_002B9114 || id == D_002B9110) {
- int *data = (int *)a[0x54/4];
- int *out = (int *)a[0x60/4];
- V4_0009F620 *p = (V4_0009F620 *)(out+0xcc/4);
- 
- *p = *(V4_0009F620 *)&D_002A25E0;
- V4_0009F620 *q = (V4_0009F620 *)(out+0xbc/4);
- *q = *(V4_0009F620 *)&D_002A25E0;
- if (data[1] > 0) {
- *q = *(V4_0009F620 *)(data+0x54/4);
- *p = *(V4_0009F620 *)(data+0x24/4);
- }
- out[0xb8/4] = 1;
- }
+    int id = b[0x68 / 4];
+    if (id == D_002BA160 || id == D_002B9118 || id == D_002B9108 || id == D_002B9114 || id == D_002B9110) {
+        char *data = (char *)a[0x54 / 4];
+        char *out = (char *)a[0x60 / 4];
+        *(V4_000A00A0 *)(out + 0xcc) = D_002A25E0;
+        *(V4_000A00A0 *)(out + 0xbc) = D_002A25E0;
+        if (*(int *)(data + 4) > 0) {
+            *(V4_000A00A0 *)(out + 0xbc) = *(V4_000A00A0 *)(data + 0x54);
+            *(V4_000A00A0 *)(out + 0xcc) = *(V4_000A00A0 *)(data + 0x24);
+        }
+        *(int *)(out + 0xb8) = 1;
+    }
 }
 
 func_0009F7F0::func_0009F7F0()

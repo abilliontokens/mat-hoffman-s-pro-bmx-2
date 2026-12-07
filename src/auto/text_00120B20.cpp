@@ -48,74 +48,77 @@ static inline void Cross_00120FF0(S_0011F4B0_V4 *a, S_0011F4B0_V4 *b, S_0011F4B0
 static __forceinline float Abs_00120FF0(float f) { int i = *(int *)&f & 0x7fffffff; return *(float *)&i; }
 static __forceinline float Dot_00120FF0(S_0011F4B0_V4 *a, S_0011F4B0_V4 *b) { return (float)((float)(a->y * b->y) + (float)(a->x * b->x)) + (float)(a->z * b->z); }
 
-int func_00120B20(S_001206E0_Tri *tri, S_00120B20_Seg *seg, float radius, int unused, float *m)
-{
-    S_0011F4B0_V4 n;
-    S_0011F4B0_V4 d;
-    S_0011F4B0_V4 v0;
-    S_0011F4B0_V4 p;
-    S_0011F4B0_V4 v1;
-    S_0011F4B0_V4 v2;
-    S_0011F4B0_V4 tmp;
-    S_0011F4B0_V4 proj;
-    S_0011F4B0_V4 e;
-    float hx, hy, hz, t, dist;
-    int adist;
+struct V4_00120B20 {
+    float x, y, z, w;
+    V4_00120B20() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+    V4_00120B20(float a, float b, float c) { w = 1.0f; x = a; y = b; z = c; }
+};
+struct S_00120B20_Seg2 { V4_00120B20 a, b; };
+void func_0011F540(V4_00120B20 *out, V4_00120B20 pos, float *m);
+void func_00030A30(V4_00120B20 *out, V4_00120B20 v, float *m);
+int func_0011FF30(V4_00120B20 *p, void *tri);
+float func_0011F8E0(V4_00120B20 *a, V4_00120B20 *b, V4_00120B20 *c, V4_00120B20 *d);
 
-    n.x = tri->x * D_002B9348;
-    n.y = tri->y * D_002B9348;
-    n.z = tri->z * D_002B9348;
-    d.x = 0.0f; d.y = 0.0f; d.z = 0.0f; d.w = 1.0f;
-    v0.x = 0.0f; v0.y = 0.0f; v0.z = 0.0f; v0.w = 1.0f;
-    p.x = 0.0f; p.y = 0.0f; p.z = 0.0f; p.w = 1.0f;
-    v1.x = 0.0f; v1.y = 0.0f; v1.z = 0.0f; v1.w = 1.0f;
-    v2.x = 0.0f; v2.y = 0.0f; v2.z = 0.0f; v2.w = 1.0f;
+static __forceinline V4_00120B20 operator-(const V4_00120B20 &a, const V4_00120B20 &b) {
+    return V4_00120B20(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+static __forceinline V4_00120B20 operator+(const V4_00120B20 &a, const V4_00120B20 &b) {
+    return V4_00120B20(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+static __forceinline V4_00120B20 operator*(const V4_00120B20 &a, float s) {
+    return V4_00120B20(a.x * s, a.y * s, a.z * s);
+}
+static __forceinline float DotV2_00120B20(const V4_00120B20 &a, const V4_00120B20 &b) {
+    return (a.y * b.y + a.x * b.x) + a.z * b.z;
+}
+
+static __forceinline V4p_00120FF0 operator-(const S_0011F4B0_V4 &a, const S_0011F4B0_V4 &b) {
+    return V4p_00120FF0(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+static __forceinline V4p_00120FF0 operator+(const S_0011F4B0_V4 &a, const S_0011F4B0_V4 &b) {
+    return V4p_00120FF0(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+static __forceinline V4p_00120FF0 operator*(const S_0011F4B0_V4 &a, float s) {
+    return V4p_00120FF0(a.x * s, a.y * s, a.z * s);
+}
+static __forceinline float DotV_00120B20(const S_0011F4B0_V4 &a, const S_0011F4B0_V4 &b) {
+    return (a.y * b.y + a.x * b.x) + a.z * b.z;
+}
+
+int func_00120B20(S_001206E0_Tri *tri, S_00120B20_Seg2 *seg, float radius, int unused, float *m)
+{
+    V4_00120B20 n(tri->x * D_002B9348, tri->y * D_002B9348, tri->z * D_002B9348);
+    V4_00120B20 p;
+    V4_00120B20 d;
+    V4_00120B20 v0;
+    V4_00120B20 v1;
+    V4_00120B20 v2;
     func_0011F0E0(&v0, &v1, &v2, tri, D_002B92F4);
     func_0011F540(&p, seg->a, m);
-    tmp.x = seg->b.x - seg->a.x;
-    tmp.y = seg->b.y - seg->a.y;
-    tmp.z = seg->b.z - seg->a.z;
-    tmp.w = 1.0f;
-    func_00030A30(&d, tmp, m);
-    t = -((n.x * p.x + n.y * p.y + n.z * p.z + tri->t) / (n.x * d.x + n.y * d.y + n.z * d.z));
-    t = Max_00120B20(Min_00120B20(t, 1.0f), 0.0f);
-    hx = d.x * t + p.x;
-    hy = d.y * t + p.y;
-    hz = d.z * t + p.z;
-    dist = (hx - v0.x) * n.x + (hy - v0.y) * n.y + (hz - v0.z) * n.z;
-    adist = *(int *)&dist & 0x7fffffff;
-    if (*(float *)&adist < radius) {
+    func_00030A30(&d, seg->b - seg->a, m);
+    float t = -((DotV2_00120B20(n, p) + tri->t) / DotV2_00120B20(n, d));
+    t = AsmMaxF(AsmMinF(t, 1.0f), 0.0f);
+    V4_00120B20 h = d * t + p;
+    float dist = DotV2_00120B20(h - v0, n);
+    if (AsmAbsF(dist) > radius) {
         return 0;
     }
-    proj.x = hx - n.x * dist;
-    proj.y = hy - n.y * dist;
-    proj.z = hz - n.z * dist;
-    proj.w = 1.0f;
-    if (func_0011FF30(&proj, tri) != 0) {
+    if (func_0011FF30(&(h - n * dist), tri) != 0) {
         return 1;
     }
-    e.x = v1.x - v0.x;
-    e.y = v1.y - v0.y;
-    e.z = v1.z - v0.z;
-    e.w = 1.0f;
-    if (func_0011F8E0(&p, &d, &v0, &e) < radius) {
+    V4_00120B20 e = v1 - v0;
+    if (func_0011F8E0(&p, &d, &v0, &e) > radius) {
         return 1;
     }
-    e.x = v2.x - v1.x;
-    e.y = v2.y - v1.y;
-    e.z = v2.z - v1.z;
-    e.w = 1.0f;
-    if (func_0011F8E0(&p, &d, &v1, &e) < radius) {
+    e = v2 - v1;
+    if (func_0011F8E0(&p, &d, &v1, &e) > radius) {
         return 1;
     }
-    e.x = v0.x - v2.x;
-    e.y = v0.y - v2.y;
-    e.z = v0.z - v2.z;
-    e.w = 1.0f;
-    if (func_0011F8E0(&p, &d, &v2, &e) >= radius) {
-        return 0;
+    e = v0 - v2;
+    if (func_0011F8E0(&p, &d, &v2, &e) > radius) {
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 int func_00120FF0(float *p0, float *extA, float *p1, float *extB, float *m)

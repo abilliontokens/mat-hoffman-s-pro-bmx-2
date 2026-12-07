@@ -262,7 +262,64 @@ int __stdcall func_00157600(int a);
 struct V4I_001A1680 { int x, y, z, w; };
 struct V4F_001A1680 {
     float x, y, z, w;
-    V4F_001A1680 &operator=(const V4F_001A1680 &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
+    void Init() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+    void InitW() { w = 1.0f; z = 0.0f; y = 0.0f; x = 0.0f; }
+};
+struct V4FC_001A1680 {
+    float x, y, z, w;
+    V4FC_001A1680() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+    V4FC_001A1680(float a, float b, float c) { x = a; y = b; z = c; w = 1.0f; }
+};
+struct S3C_001A1680 {
+    int f0;
+    int f4;
+    int f8;
+    float fC;
+    float f10;
+    int f14;
+    float f18;
+    float f1C;
+    float f20;
+    void Init() {
+        memset(this, 0, sizeof(*this));
+        fC = 1.0f;
+        f1C = 1.0f;
+        f20 = 1.0f;
+    }
+};
+struct B1A0_001A1680 {
+    unsigned char b0 : 1;
+    unsigned char b1 : 1;
+    unsigned char b2 : 1;
+    unsigned char b3 : 1;
+    unsigned char b4 : 1;
+    unsigned char b5 : 3;
+};
+struct SE_001A1680 {
+    void *vtbl;
+    int pad4[8];
+    int f24;
+    V4F_001A1680 f28;
+    int f38;
+    S3C_001A1680 f3c;
+    V4F_001A1680 f60;
+    V4F_001A1680 f70;
+    V4F_001A1680 f80;
+    int f90;
+    int pad94;
+    int f98;
+    unsigned char f9c;
+    unsigned char pad9d[0x1a0 - 0x9d];
+    B1A0_001A1680 f1a0;
+    unsigned char pad1a1[3];
+    int f1a4;
+    int f1a8;
+    float f1ac;
+    unsigned short f1b0;
+    unsigned short pad1b2;
+    int f1b4;
+    int f1b8;
+    int f1bc;
 };
 
 /* SoundEmitter */
@@ -533,62 +590,50 @@ undefined4 C_001A1650::func_001A1650(undefined4 *param_1)
 #pragma intrinsic(memcpy)
 C_001A1680 *C_001A1680::func_001A1680(int a1, int a2, unsigned short a3, int a0)
 {
-    int *w = (int *)this;
-    int *p;
-    volatile int v[4];
-    int zero = 0;
-    int one = 0x3f800000;
-    int t;
+    SE_001A1680 *s = (SE_001A1680 *)this;
     func_00157600(a0);
-    vtbl = (void *)&D_0028B3C4;
-    p = &w[0x28 / 4]; p[2] = zero; p[1] = zero; p[0] = zero; p[3] = one;
-    p = &w[0x60 / 4]; p[3] = one; p[2] = zero; p[1] = zero; p[0] = zero;
-    p = &w[0x70 / 4]; p[3] = one; p[2] = zero; p[1] = zero; p[0] = zero;
-    p = &w[0x80 / 4]; p[3] = one; p[2] = zero; p[1] = zero; p[0] = zero;
-    p = &w[0x28 / 4];
-    for (int i = 0; i < 9; ++i) w[0x3c / 4 + i] = 0;
-    a3c[3] = one; a3c[7] = one; a3c[8] = one;
-    f24 = a2;
-    f1a4 = a1;
-    v[3] = one;
-    v[0] = 0x7f7fffff;
-    t = v[0];
-    w[0x70 / 4] = t;
-    p[0] = t;
-    v[1] = 0x7f7fffff;
-    t = v[1];
-    p[1] = t;
-    w[0x74 / 4] = t;
-    a3c[0] = 0x168;
-    a3c[1] = 0x168;
-    a3c[2] = zero;
-    a3c[4] = 0x4e6e6b28;
-    a3c[5] = zero;
-    a3c[6] = 0x3e9c0ebf;
-    f1bc = zero;
-    v[2] = 0x7f7fffff;
-    p[2] = v[2];
-    w[0x78 / 4] = v[2];
-    t = v[3];
-    p[3] = t;
-    w[0x7c / 4] = t;
-    w[0x60 / 4] = D_002A9EEC; w[0x64 / 4] = D_002A9EF0;
-    w[0x68 / 4] = D_002A9EF4; w[0x6c / 4] = D_002A9EF8;
-    w[0x80 / 4] = D_002A9ECC; w[0x84 / 4] = D_002A9ED0;
-    w[0x88 / 4] = D_002A9ED4; w[0x8c / 4] = D_002A9ED8;
-    f98 = zero;
-    unsigned char c = ((unsigned char *)this)[0x1a0];
-    *(unsigned short *)&w[0x1b0 / 4] = a3;
-    f1a8 = zero;
-    ((unsigned char *)this)[0x9c] = 0;
-    f1ac = 0x42c80000;
-    ((unsigned char *)this)[0x1a0] = c & 0xe0;
-    f38 = D_002EFF50;
-    D_002EFF50++;
-    f90 = zero;
-    f1b4 = zero;
-    f1b8 = 1;
-    p[0] = D_002A9ECC; p[1] = D_002A9ED0; p[2] = D_002A9ED4; p[3] = D_002A9ED8;
+    s->vtbl = (void *)&D_0028B3C4;
+    s->f28.Init();
+    s->f60.InitW();
+    s->f70.InitW();
+    s->f80.InitW();
+    memset(&s->f3c, 0, sizeof(s->f3c));
+    s->f3c.fC = 1.0f;
+    s->f3c.f1C = 1.0f;
+    s->f3c.f20 = 1.0f;
+    s->f24 = a2;
+    s->f1a4 = a1;
+    V4F_001A1680 v;
+    v.w = 1.0f;
+    v.x = 3.402823466e+38f;
+    v.y = 3.402823466e+38f;
+    v.z = 3.402823466e+38f;
+    s->f28 = v;
+    s->f3c.f0 = 360;
+    s->f3c.f4 = 360;
+    s->f3c.f8 = 0;
+    s->f3c.f10 = 1000000000.0f;
+    s->f3c.f14 = 0;
+    s->f3c.f18 = 0.3048f;
+    s->f1bc = 0;
+    s->f70 = v;
+    s->f60 = *(V4F_001A1680 *)&D_002A9EEC;
+    s->f80 = *(V4F_001A1680 *)&D_002A9ECC;
+    s->f98 = 0;
+    s->f1a0.b0 = 0;
+    s->f1b0 = a3;
+    s->f1a8 = 0;
+    s->f9c = 0;
+    s->f1ac = 100.0f;
+    s->f1a0.b1 = 0;
+    s->f1a0.b2 = 0;
+    s->f1a0.b3 = 0;
+    s->f1a0.b4 = 0;
+    s->f38 = D_002EFF50++;
+    s->f90 = 0;
+    s->f1b4 = 0;
+    s->f1b8 = 1;
+    s->f28 = *(V4F_001A1680 *)&D_002A9ECC;
     return this;
 }
 bool C_001A1850::func_001A1850(void)

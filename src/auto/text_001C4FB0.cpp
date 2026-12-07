@@ -93,8 +93,7 @@ void func_001E8390(void *p);
 struct C_001C5AA0 : S_1C5B20_Dispatch {
     char pad4[8];
     unsigned short fC;
-    unsigned char fE;
-    unsigned char fF;
+    unsigned short fE16;
     char pad10[0x28-0x10];
     float f28;
     char pad2C[4];
@@ -198,7 +197,7 @@ void C_001C5AA0::func_001C5B20()
     float z = view->z;
     float x = view->x;
     int count = f8B4;
-    if (fE & 1) ((S_1C5B20_Dispatch *)this)->v14();
+    if (fE16 & 1) ((S_1C5B20_Dispatch *)this)->v14();
     ++fC;
     if (f88C < f888) {
         if (f894) func_001E8390(f894);
@@ -210,10 +209,9 @@ void C_001C5AA0::func_001C5B20()
         f894 = (int *)func_001E8AA5(f89C * 4);
         f88C = f89C;
     }
-    int *rows = f894;
     unk898 = 0;
-    fE |= 1;
-    unk890 = (int)rows;
+    fE16 |= 1;
+    unk890 = (int)f894;
     D_002EFD80 = (S_1C4FB0_Camera *)this;
     if (f8C) f8C->func_001C4FB0((int)((x - f28) * f54), (int)((z - f30) * f54), 0, 0, 0x4000, (int)view);
     func_00192840((int *)unk890, &unk898);

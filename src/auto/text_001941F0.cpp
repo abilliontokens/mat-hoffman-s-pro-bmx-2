@@ -852,7 +852,13 @@ void C_00194F90::func_00194F90(int a0) {
     unk48 = a0;
 }
 
-void SimpleStillCamera::func_00194FA0(S_StillCamState *s,int a){ int value=s->f34; f8=s->p0; f18=s->p1; f38=s->p2; *(int*)&f48=value;}
+void SimpleStillCamera::func_00194FA0(S_StillCamState *s, int a)
+{
+    f8 = s->p0;
+    f18 = s->p1;
+    f38 = s->p2;
+    *(int *)&f48 = s->f34;
+}
 
 void SimpleStillCamera::func_00195010(S_StillCamState *out)
 {

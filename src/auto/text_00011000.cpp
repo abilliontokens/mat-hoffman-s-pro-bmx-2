@@ -230,9 +230,12 @@ float func_00011000(float x)
 {
     return AsmSqrtF(x);
 }
-#pragma optimize("a", on)
-float func_00011020(float a,float b) { float values[2]; values[0]=a; values[1]=b; return AsmMinF(values[0],values[1]); }
-#pragma optimize("", on)
+#pragma optimize("t", on)
+float func_00011020(float a, float b) {
+    float r = AsmMinF(a, b);
+    return r;
+}
+#pragma optimize("gwty", on)
 float func_00011040(float a, float b)
 {
     return AsmMaxF(a, b);

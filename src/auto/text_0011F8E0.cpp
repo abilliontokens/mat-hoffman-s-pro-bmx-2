@@ -317,7 +317,14 @@ float func_0011F8E0(float *p1, float *p2, float *p3, float *p4)
         func_0011EFA0(&m.x, &m.x);
         float num;
         float dot;
-        num = -DotFirstTXZ_0011F8E0(m, *(V4_0011F8E0*)p3);
+        {
+            float x = m.x;
+            double s = x * p3[0];
+            float t = m.y * p3[1];
+            s += t;
+            float z = m.z * p3[2];
+            num = -(float)(s + z);
+        }
         dot = m.x*p1[0]+m.y*p1[1];
         num += dot + m.z*p1[2];
         float t1 = -(num/(DotXY_0011F8E0(m, *(V4_0011F8E0*)p2)));

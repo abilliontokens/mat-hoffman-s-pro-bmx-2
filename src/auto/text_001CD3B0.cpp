@@ -469,10 +469,17 @@ int C_001CD510::func_001CD510(int a)
     return 1;
 }
 
-#pragma optimize("y", off)
-int C_001CD590::func_001CD590(int a, int b) { if(b) { v33(0); fA0|=2; f38=1; return func_001CD450(a,b)!=0; } return 0; }
-
 #pragma optimize("y", on)
+int C_001CD590::func_001CD590(int a, int b)
+{
+    if (b) {
+        v33(0);
+        fA0 |= 2;
+    }
+    f38 = 1;
+    return func_001CD450(a, b) != 0;
+}
+#pragma optimize("", on)
 int C_001CD590::func_001CD5D0(int a, int b)
 {
     if (b) {

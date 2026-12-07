@@ -297,15 +297,26 @@ __declspec(noinline) void C_001975A0::func_00196290()
         o->fB4[i]=0; o->fB0[i]=0; o->fB8[i]=0;
     }
 }
-extern float func_00196290(float v);
-extern int func_001968C0(void *self);
-extern void func_00195D40(float *out, float a, float b, float c, float d);
-extern void func_0015C7D0(float *out, float *a, float *b, float *c, float *d);
 extern int func_00016CF0(float v);
-struct V_00196C00 { int x,y,z,w; };
-extern V_00196C00 *func_00195D40(V_00196C00 *out, int a, int b, int c, int d);
-extern void func_0015C7D0(V_00196C00 *out, V_00196C00 *a, V_00196C00 *b, float t);
-#pragma optimize("a", off)
+struct V_00196C00 { float x, y, z, w; };
+__declspec(noinline) V_00196C00 func_00195D40(float x, float y, float z, float w)
+{
+    V_00196C00 t;
+    t.x = x;
+    t.y = y;
+    t.z = z;
+    t.w = w;
+    return t;
+}
+extern float func_0014F7E0(float);
+__declspec(noinline) void func_0015C7D0(V_00196C00 *a, V_00196C00 *b, V_00196C00 *out, float t)
+{
+    float s = func_0014F7E0(t);
+    out->x = a->x + b->x * s;
+    out->y = a->y + b->y * s;
+    out->z = a->z + b->z * s;
+    out->w = a->w + b->w * s;
+}
 void C_001975A0::func_00196C00(float dt)
 {
     f2C = f28;
@@ -332,27 +343,27 @@ void C_001975A0::func_00196C00(float dt)
             if (f8C[i]) {
                 *(float *)p = fA0[i];
             } else if (f88[i] == 3) {
-                V_00196C00 q1, q2, result, temp1, temp2;
-                q1 = *func_00195D40(&temp1, ((int *)f9C)[i], ((int *)f9C)[i+1], ((int *)f9C)[i+2], ((int *)f9C)[i+3]);
-                q2 = *func_00195D40(&temp2, ((int *)fA0)[i], ((int *)fA0)[i+1], ((int *)fA0)[i+2], ((int *)fA0)[i+3]);
+                V_00196C00 q1, q2, result;
+                q1 = func_00195D40(f9C[i], f9C[i+1], f9C[i+2], f9C[i+3]);
+                q2 = func_00195D40(fA0[i], fA0[i+1], fA0[i+2], fA0[i+3]);
                 func_0015C7D0(&q1, &q2, &result, t);
-                *(int *)f7C[i] = result.x;
-                *(int *)f7C[i+1] = result.y;
-                *(int *)f7C[i+2] = result.z;
-                *(int *)f7C[i+3] = result.w;
+                *(float *)f7C[i] = result.x;
+                *(float *)f7C[i+1] = result.y;
+                *(float *)f7C[i+2] = result.z;
+                *(float *)f7C[i+3] = result.w;
                 i += 3;
             } else if (!(f88[i] == 0 || (f88[i] == 1 && fA0[i] > f9C[i]) || (f88[i] == 2 && fA0[i] < f9C[i]))) {
                 if (f88[i] == 1 && fA0[i] < f9C[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
-                    float span = fA8[i] - fA4[i];
-                    float v = (span + fA0[i] - f9C[i]) * t + f9C[i];
-                    if (v > fA8[i]) v -= span;
+                    value = fA8[i] - fA4[i];
+                    float v = (value + fA0[i] - f9C[i]) * t + f9C[i];
+                    if (v > fA8[i]) v -= value;
                     *(float *)p = v;
                     continue;
                 }
                 if (f88[i] == 2 && fA0[i] < f9C[i] && (fA4[i] != 0.0f || fA8[i] != 0.0f)) {
-                    float span = fA8[i] - fA4[i];
-                    float v = (fA0[i] - f9C[i] - span) * t + f9C[i];
-                    if (v < fA4[i]) v += span;
+                    value = fA8[i] - fA4[i];
+                    float v = (fA0[i] - f9C[i] - value) * t + f9C[i];
+                    if (v < fA4[i]) v += value;
                     *(float *)p = v;
                     continue;
                 }

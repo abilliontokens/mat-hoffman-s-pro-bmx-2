@@ -4,12 +4,11 @@
 
 struct Vec4 {
     float x, y, z, w;
-    Vec4() { x = y = z = 0; w = 1.0f; }
+    Vec4() { z = 0; y = 0; x = 0; w = 1.0f; }
     Vec4(float ax, float ay, float az) { x = ax; y = ay; z = az; w = 1.0f; }
-    Vec4(const Vec4 &o) { x = o.x; y = o.y; z = o.z; w = o.w; }
     Vec4 operator+(const Vec4 &o) const { return Vec4(x + o.x, y + o.y, z + o.z); }
     Vec4 operator-(const Vec4 &o) const { return Vec4(x - o.x, y - o.y, z - o.z); }
-    Vec4 operator*(float s) const { Vec4 r; r.x = x * s; r.y = y * s; r.z = z * s; return r; }
+    Vec4 operator*(float s) const { return Vec4(x * s, y * s, z * s); }
 };
 
 struct Vec3 {
@@ -23,7 +22,7 @@ struct Vec3 {
 
 extern float D_002755E8;
 extern float D_00275460;
-void func_0011EFA0(Vec4 *out, Vec4 *in);
+__declspec(noinline) void func_0011EFA0(Vec4 *out, Vec4 *in) { AsmVec3Normalize((float *)out, (const float *)in); }
 
 static __forceinline float Fabs(float f);
 static __forceinline void EdgeEval(Vec4 &P, Vec4 &N, float *v0, float *v1, float *n0, float *n1, float *n, float t);
@@ -85,70 +84,77 @@ static __forceinline void EdgeEval(Vec4 &P, Vec4 &N, float *v0, float *v1, float
     N = (r * t + *(Vec4 *)v1) + (*(Vec4 *)v1 * t) * t;
 }
 
-void func_00124760(Vec4 *out, float *p, float *n, float *a, float *b, float *c, float *na, float *nb, float *nc)
+void func_00124760(Vec4 *out, const Vec4 *p, const Vec4 *n, const Vec4 *a, const Vec4 *b, const Vec4 *c, const Vec4 *na, const Vec4 *nb, const Vec4 *nc)
 {
     Vec4 nrm[2];
     Vec4 pos[2];
-    float *vtx[4];
-    float *vnm[4];
-    int cnt;
+    const Vec4 *vtx[4];
+    const Vec4 *vnm[4];
+    int cnt = 0;
     int j;
     float t;
 
-    if (AsmAbsF(n[0]) > AsmAbsF(n[2])) {
-    if ((a[2] <= p[2] && b[2] > p[2]) || (a[2] >= p[2] && b[2] < p[2])) {
-        vtx[0] = a; vtx[1] = b; vnm[0] = na; vnm[1] = nb;
-        cnt = 2;
-    }
-    if ((b[2] <= p[2] && c[2] > p[2]) || (b[2] >= p[2] && c[2] < p[2])) {
-        vtx[cnt] = b; vtx[cnt + 1] = c; vnm[cnt] = nb; vnm[cnt + 1] = nc;
-        cnt += 2;
-    }
-    if ((c[2] <= p[2] && a[2] > p[2]) || (c[2] >= p[2] && a[2] < p[2])) {
-        vtx[cnt] = c; vtx[cnt + 1] = a; vnm[cnt] = nc; vnm[cnt + 1] = na;
-    }
-    for (j = 0; j < 2; j++) {
-        t = (p[2] - vtx[2 * j][2]) / (vtx[2 * j + 1][2] - vtx[2 * j][2]);
-        EdgeEval(pos[j], nrm[j], vtx[2 * j], vtx[2 * j + 1], vnm[2 * j], vnm[2 * j + 1], n, t);
-    }
-    if (Fabs(n[1]) > Fabs(n[0]))
-        t = (p[0] - (&pos[0].x)[0]) / ((&pos[1].x)[0] - (&pos[0].x)[0]);
-    else
-        t = (p[1] - (&pos[0].x)[1]) / ((&pos[1].x)[1] - (&pos[0].x)[1]);
-    Vec4 m = (nrm[0] + nrm[1]) * 0.5f;
-    float d = m.x * n[0] + m.y * n[1] + m.z * n[2];
-    d = d + d;
-    Vec4 r = *(Vec4 *)n * d - m;
-    Vec4 right = (nrm[1] * t) * t;
-    Vec4 left = r * t + nrm[0];
-    *out = left + right;
+    if (Fabs(n->x) > Fabs(n->z)) {
+        if ((a->z <= p->z && b->z > p->z) || (a->z >= p->z && b->z < p->z)) {
+            vtx[0] = a; vtx[1] = b; vnm[0] = na; vnm[1] = nb;
+            cnt = 2;
+        }
+        if ((b->z <= p->z && c->z > p->z) || (b->z >= p->z && c->z < p->z)) {
+            vtx[cnt] = b; vtx[cnt + 1] = c; vnm[cnt] = nb; vnm[cnt + 1] = nc;
+            cnt += 2;
+        }
+        if ((c->z <= p->z && a->z > p->z) || (c->z >= p->z && a->z < p->z)) {
+            vtx[cnt] = c; vtx[cnt + 1] = a; vnm[cnt] = nc; vnm[cnt + 1] = na;
+        }
+        for (j = 0; j < 2; j++) {
+            t = (p->z - vtx[2 * j]->z) / (vtx[2 * j + 1]->z - vtx[2 * j]->z);
+            Vec4 m = (*vnm[2 * j] + *vnm[2 * j + 1]) * 0.5f;
+            float d = m.x * n->x + m.y * n->y + m.z * n->z;
+            d = d + d;
+            Vec4 r = *n * d - m;
+            pos[j] = *vtx[2 * j + 1] * t + *vtx[2 * j] * (1.0f - t);
+            nrm[j] = (r * t + *vtx[2 * j + 1]) + (*vtx[2 * j + 1] * t) * t;
+        }
+        if (Fabs(n->y) > Fabs(n->x))
+            t = (p->x - pos[0].x) / (pos[1].x - pos[0].x);
+        else
+            t = (p->y - pos[0].y) / (pos[1].y - pos[0].y);
+        Vec4 m = (nrm[0] + nrm[1]) * 0.5f;
+        float d = m.x * n->x + m.y * n->y + m.z * n->z;
+        d = d + d;
+        Vec4 r = *n * d - m;
+        *out = (r * t + nrm[0]) + (nrm[1] * t) * t;
+        func_0011EFA0(out, out);
     } else {
-    if ((a[0] <= p[0] && b[0] > p[0]) || (a[0] >= p[0] && b[0] < p[0])) {
-        vtx[0] = a; vtx[1] = b; vnm[0] = na; vnm[1] = nb;
-        cnt = 2;
+        if ((a->x <= p->x && b->x > p->x) || (a->x >= p->x && b->x < p->x)) {
+            vtx[0] = a; vtx[1] = b; vnm[0] = na; vnm[1] = nb;
+            cnt = 2;
+        }
+        if ((b->x <= p->x && c->x > p->x) || (b->x >= p->x && c->x < p->x)) {
+            vtx[cnt] = b; vtx[cnt + 1] = c; vnm[cnt] = nb; vnm[cnt + 1] = nc;
+            cnt += 2;
+        }
+        if ((c->x <= p->x && a->x > p->x) || (c->x >= p->x && a->x < p->x)) {
+            vtx[cnt] = c; vtx[cnt + 1] = a; vnm[cnt] = nc; vnm[cnt + 1] = na;
+        }
+        for (j = 0; j < 2; j++) {
+            t = (p->x - vtx[2 * j]->x) / (vtx[2 * j + 1]->x - vtx[2 * j]->x);
+            Vec4 m = (*vnm[2 * j] + *vnm[2 * j + 1]) * 0.5f;
+            float d = m.x * n->x + m.y * n->y + m.z * n->z;
+            d = d + d;
+            Vec4 r = *n * d - m;
+            pos[j] = *vtx[2 * j + 1] * t + *vtx[2 * j] * (1.0f - t);
+            nrm[j] = (r * t + *vtx[2 * j + 1]) + (*vtx[2 * j + 1] * t) * t;
+        }
+        if (Fabs(n->y) > Fabs(n->z))
+            t = (p->z - pos[0].z) / (pos[1].z - pos[0].z);
+        else
+            t = (p->y - pos[0].y) / (pos[1].y - pos[0].y);
+        Vec4 m = (nrm[0] + nrm[1]) * 0.5f;
+        float d = m.x * n->x + m.y * n->y + m.z * n->z;
+        d = d + d;
+        Vec4 r = *n * d - m;
+        *out = (r * t + nrm[0]) + (nrm[1] * t) * t;
+        func_0011EFA0(out, out);
     }
-    if ((b[0] <= p[0] && c[0] > p[0]) || (b[0] >= p[0] && c[0] < p[0])) {
-        vtx[cnt] = b; vtx[cnt + 1] = c; vnm[cnt] = nb; vnm[cnt + 1] = nc;
-        cnt += 2;
-    }
-    if ((c[0] <= p[0] && a[0] > p[0]) || (c[0] >= p[0] && a[0] < p[0])) {
-        vtx[cnt] = c; vtx[cnt + 1] = a; vnm[cnt] = nc; vnm[cnt + 1] = na;
-    }
-    for (j = 0; j < 2; j++) {
-        t = (p[0] - vtx[2 * j][0]) / (vtx[2 * j + 1][0] - vtx[2 * j][0]);
-        EdgeEval(pos[j], nrm[j], vtx[2 * j], vtx[2 * j + 1], vnm[2 * j], vnm[2 * j + 1], n, t);
-    }
-    if (Fabs(n[1]) > Fabs(n[2]))
-        t = (p[2] - (&pos[0].x)[2]) / ((&pos[1].x)[2] - (&pos[0].x)[2]);
-    else
-        t = (p[1] - (&pos[0].x)[1]) / ((&pos[1].x)[1] - (&pos[0].x)[1]);
-    Vec4 m = (nrm[0] + nrm[1]) * 0.5f;
-    float d = m.x * n[0] + m.y * n[1] + m.z * n[2];
-    d = d + d;
-    Vec4 r = *(Vec4 *)n * d - m;
-    Vec4 right = (nrm[1] * t) * t;
-    Vec4 left = r * t + nrm[0];
-    *out = left + right;
-    }
-    func_0011EFA0(out, out);
 }

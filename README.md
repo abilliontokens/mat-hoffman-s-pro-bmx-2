@@ -1,6 +1,6 @@
 # Mat Hoffman's Pro BMX 2 decompilation
 
-**Progress: 61.9% of the code — 4,800 of 5,360 functions matched** (2026-12-02).
+**Progress: 62.0% of the code — 4,811 of 5,359 functions matched** (2026-12-03).
 
 The function map, one square per function of the game's program; green where the C++ in `src/` compiles to the game's
 code exactly (legend: to do, tried, close, working, matched, polished, set aside, not C):

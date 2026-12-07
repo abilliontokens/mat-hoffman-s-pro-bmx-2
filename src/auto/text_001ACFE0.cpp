@@ -62,13 +62,13 @@ static __declspec(noinline) char *func_001ACF30(unsigned value, char *end, int s
     *len=start-end;
     return end;
 }
-static __declspec(noinline) char *func_001ACF80(int value, int shift, char *end, char fmt, int *len)
+static __declspec(noinline) char *func_001ACF80(int value, int shift, char *start, char fmt, int *len)
 {
-    char *start=end;
+    char *end=start;
     int mask=(1<<shift)-1;
     const char *digits=fmt=='X'?D_0028C154:D_0028C140;
     if((unsigned)value<=0xffffffffU)
-        return func_001ACF30((unsigned)value,end,shift,fmt,len);
+        return func_001ACF30((unsigned)value,start,shift,fmt,len);
     do { char c=digits[value & mask]; --end; *end=c; value >>= shift; } while(value);
     *len=start-end;
     return end;

@@ -34,7 +34,7 @@ struct S_1558_Sub {
 struct S_1558_Glob { char pad0[0x124]; int unk124; };
 extern S_1558_Glob *D_002A8490;
 extern char D_00282A10[];
-void func_001553E0(S_1558_V4 *a, S_1558_V4 *b);
+__declspec(noinline) void func_001553E0(S_1558_V4 *a, S_1558_V4 *b) { AsmVec3Normalize(&a->x, &b->x); }
 void func_001553E0(S_1558_V4 &a, const S_1558_V4 &b);
 static __forceinline void Cross1558(S_1558_V4 *out, S_1558_V4 *a, S_1558_V4 *b)
 {

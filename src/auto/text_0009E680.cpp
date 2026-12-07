@@ -40,6 +40,36 @@ static __forceinline Vec4f Over9E(const Vec4f &a, float s) {
     r.z = a.z * inv;
     return r;
 }
+static __forceinline Vec4f ScaleR9E(const Vec4f &a, const float &s) {
+    Vec4f r(0);
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
+static __forceinline Vec4f Over9E_R(const Vec4f &a, float s) {
+    float inv = 1.0f / s;
+    return ScaleR9E(a, inv);
+}
+static __forceinline Vec4f Div9E(const Vec4f &a, float s) {
+    s = 1.0f / s;
+    Vec4f r(0);
+    r.x = s * a.x;
+    r.y = s * a.y;
+    r.z = s * a.z;
+    return r;
+}
+static __forceinline Vec4f Div9E2(const Vec4f &a, float s) {
+    s = 1.0f / s;
+    return Vec4f(a.x * s, a.y * s, a.z * s);
+}
+static __forceinline Vec4f ScaleV9E(const Vec4f &a, float s) {
+    Vec4f r(0);
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
 struct Vec4g : Vec4f {
     Vec4g(float a, float b, float c, float d) : Vec4f(0) { x=a; y=b; z=c; w=d; }
 };
@@ -50,6 +80,20 @@ static __forceinline Vec4f AddC9E(const Vec4f &a, const Vec4f &b) {
     { double y = b.y; r.y = y + a.y; }
     { double z = b.z; r.z = z + a.z; }
     r.w = 1.0f;
+    return r;
+}
+static __forceinline Vec4f AddC9E_NoW(const Vec4f &a, const Vec4f &b) {
+    Vec4f r(0);
+    { double x = b.x; r.x = (float)x + a.x; }
+    { double y = b.y; r.y = y + a.y; }
+    { double z = b.z; r.z = z + a.z; }
+    return r;
+}
+static __forceinline Vec4f Sub9E_NoW(const Vec4f &a, const Vec4f &b) {
+    Vec4f r(0);
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
     return r;
 }
 struct Pool9E {
@@ -336,15 +380,13 @@ int C_0009EDF0::func_0009EF60(float dt)
             Particle9E *p;
             float n = (float)i;
             Vec4f vel = *(Vec4f *)&f1fc;
-            { float r = (float)func_001E8833() * D_002754B0;
-              r *= f210; r *= f1fc; vel.x += r; }
-            { float r = (float)func_001E8833() * D_002754B0;
-              r *= f210; r *= f200; vel.y += r; }
-            { float r = (float)func_001E8833() * D_002754B0;
-              r *= f210; r *= f204; vel.z += r; }
-            Vec4f velocity = vel * speed - Over9E(delta, dt);
-            Vec4f offset = AddC9E(start, Scale9E(velocity, step)) * n - (vel * speed) * dt;
-            p = (Particle9E *)f64->arr12C[f64->count11C];
+            vel.x += (((float)func_001E8833() * D_002754B0) * f210) * f1fc;
+            vel.y += (((float)func_001E8833() * D_002754B0) * f210) * f200;
+            vel.z += (((float)func_001E8833() * D_002754B0) * f210) * f204;
+            Vec4f velocity = Sub9E(vel * speed, Div9E(delta, dt));
+            Vec4f offset = Sub9E(AddC9E(start, Scale9E(velocity, step)) * n, (vel * speed) * dt);
+            Pool9E *pool = f64;
+            p = (Particle9E *)pool->arr12C[pool->count11C];
             p->f2C = ((float)func_001E8833() * D_002754B0) * (f170 * 0.5f);
             p->v0 = offset + v34;
             p->f28 = f188;

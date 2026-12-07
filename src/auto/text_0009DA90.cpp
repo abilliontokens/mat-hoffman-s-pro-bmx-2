@@ -323,12 +323,8 @@ int C_0009DFC0::func_0009E120(float dt)
         delta.x = pos.x - previous.x;
         { float y = pos.y; delta.w = 1.0f; delta.y = y - previous.y; }
         delta.z = pos.z - previous.z;
-        { float distance = func_00011170(&delta);
-          distance /= dt;
-          distance *= f17C;
-          f608 = distance; }
-        float emission;
-        { double t = dt; emission = t * f608; }
+        f608 = (func_00011170(&delta) / dt) * f17C;
+        float emission = dt * f608;
         AsmFloatToIntRound(emission, &count);
         { double reciprocal = D_00275460 / count;
           step.x = delta.x * reciprocal;

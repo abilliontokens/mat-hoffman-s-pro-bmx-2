@@ -274,23 +274,21 @@ struct XboxSound {
 
 int Voice::func_001CE140(int arg)
 {
-    void (__stdcall *enter)(void *) = _imp__RtlEnterCriticalSection;
-    enter(D_002F08EC->f138->Lock());
+    RtlEnterCriticalSection(D_002F08EC->f138->Lock());
     if (!(flags & 8)) {
         if (flags & 4) {
             if (!D_002F08EC->f138->l38.func_001CDED0((int)this)) {
-                _imp__RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+                RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
                 return 0;
             }
             flags = (flags & 0xef) | 0x20;
-            _imp__RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+            RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
             return 1;
         }
-        _imp__RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+        RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
         return 0;
     }
-    void (__stdcall *leave)(void *) = _imp__RtlLeaveCriticalSection;
-    leave(D_002F08EC->f138->Lock());
+    RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
     if (f13c) {
         v20(f1a0);
         v24(f1ac);
@@ -298,34 +296,34 @@ int Voice::func_001CE140(int arg)
             flags = (flags & 0xef) | 0x20;
             return 1;
         }
-        int r;
+        int dsbFlags;
         if (flags & 1) {
             if (arg & 1)
-                r = func_00220A12(f13c, 0, 0, 3);
+                dsbFlags = 3;
             else
-                r = func_00220A12(f13c, 0, 0, 1);
+                dsbFlags = 1;
         } else {
             if (arg & 1)
-                r = func_00220A12(f13c, 0, 0, 2);
+                dsbFlags = 2;
             else
-                r = func_00220A12(f13c, 0, 0, 0);
+                dsbFlags = 0;
         }
-        if (r) {
+        if (func_00220A12(f13c, 0, 0, dsbFlags)) {
             return 0;
         }
         flags &= 0xef;
         f120 = 0;
         return 1;
     }
-    enter(D_002F08EC->f138->Lock());
+    RtlEnterCriticalSection(D_002F08EC->f138->Lock());
     if (f140) {
         v48(0);
-        leave(D_002F08EC->f138->Lock());
+        RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
         v20(f1a0);
         f120 = 0;
         return 1;
     }
-    leave(D_002F08EC->f138->Lock());
+    RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
     return 1;
 }
 

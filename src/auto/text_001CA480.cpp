@@ -263,14 +263,13 @@ Ret_001CA480 WaterDisplacement::func_001CA480(Plane_001CA480 *plane, void *arg1)
     Vec4_001CA480 B[2];
     Vec4_001CA480 C[2];
     int flip = 0;
+    int ret = 0;
     if (cam->pos.y < plane->f4) flip = 1;
-    bool ret = false;
     float T = func_0014F600(cam->fov * 0.00872664526f);
-        Vec4_001CA480 P = cam->dir * cam->nearD + cam->pos;
+    Vec4_001CA480 P = cam->dir * cam->nearD + cam->pos;
     double tr = T * cam->nearD;
     Vec4_001CA480 U = *(Vec4_001CA480 *)&unk64 * tr * cam->aspect;
     Vec4_001CA480 V = *(Vec4_001CA480 *)&unk54 * tr;
-    float s;
     float l1, l2;
 
     B[0] = U + P;
@@ -295,34 +294,34 @@ Ret_001CA480 WaterDisplacement::func_001CA480(Plane_001CA480 *plane, void *arg1)
     int r4 = func_001CA360(plane, arg1, &C[0], &C[1], &A[3]);
 
     if (r1) {
-        ret = true;
+        ret = 1;
         *(Vec4_001CA480 *)&unk74[1] = A[0] - V;
         *(Vec4_001CA480 *)&unk74[3] = A[0] + V;
     }
     if (r2) {
-        ret = true;
+        ret = 1;
         *(Vec4_001CA480 *)&unk74[0] = A[1] - V2;
         *(Vec4_001CA480 *)&unk74[2] = A[1] + V2;
     }
     if (r3) {
-        ret = true;
+        ret = 1;
         Vec4_001CA480 e1 = B1 - cam->pos;
         Vec4_001CA480 e2 = *(Vec4_001CA480 *)&A[2] - cam->pos;
         l2 = AsmSqrtF(e2.x * e2.x + e2.y * e2.y + e2.z * e2.z);
         l1 = AsmSqrtF(e1.x * e1.x + e1.y * e1.y + e1.z * e1.z);
         Vec4_001CA480 w = V2 * (l2 / l1);
-        *(Vec4_001CA480 *)&unk74[flip != 0] = A[2] - w;
-        *(Vec4_001CA480 *)&unk74[(flip != 0) + 2] = A[2] + w;
+        *(Vec4_001CA480 *)&unk74[flip ? 1 : 0] = A[2] - w;
+        *(Vec4_001CA480 *)&unk74[flip ? 3 : 2] = A[2] + w;
     }
     if (r4) {
+        ret = 1;
         Vec4_001CA480 e1 = C1 - cam->pos;
         Vec4_001CA480 e2 = *(Vec4_001CA480 *)&A[3] - cam->pos;
         l2 = AsmSqrtF(e2.x * e2.x + e2.y * e2.y + e2.z * e2.z);
         l1 = AsmSqrtF(e1.x * e1.x + e1.y * e1.y + e1.z * e1.z);
         Vec4_001CA480 w = V2 * (l2 / l1);
-        *(Vec4_001CA480 *)&unk74[!flip] = A[3] - w;
-        *(Vec4_001CA480 *)&unk74[3 - (flip != 0)] = A[3] + w;
-        return 1;
+        *(Vec4_001CA480 *)&unk74[flip ? 0 : 1] = A[3] - w;
+        *(Vec4_001CA480 *)&unk74[flip ? 2 : 3] = A[3] + w;
     }
     return ret;
 }
