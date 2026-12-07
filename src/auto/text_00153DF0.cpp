@@ -178,22 +178,17 @@ void C153DF0_Self::func_00153DF0(float dt)
                     ((V153DF0*)slots[slot].f1A4)->v78();
                     slots[slot].f1A4->func_0011CA60(*(Vec153DF0*)slots[slot].f154);
                     slots[slot].f1A4->func_0011CA60(*(Vec153DF0*)slots[slot].f154);
-                    int po;
-                    int p=0;
-                    if(p<*D_002A8490->f2E0) {
-                    po=0x4e4;
-                    do {
-                        float dist=LengthDifference153(Sub153(*(Vec153DF0*)slots[slot].f154,Position153((*(C153DF0_Self**)((char*)po+(int)D_002B9120)))));
+                    for(int p=0;p<*D_002A8490->f2E0;p++) {
+                        float dist=LengthDifference153(Sub153(*(Vec153DF0*)slots[slot].f154,Position153(Player153(p))));
                         if(dist<30.0f) {
                             int damage=(int)((30.0f-dist)*6.0f);
-                            (*(C153DF0_Self**)((char*)po+(int)D_002B9120))->func_00153D30(damage);
+                            Player153(p)->func_00153D30(damage);
                             if(p!=f24) {
-                                (*(C153DF0_Self**)((char*)po+(int)D_002B9120))->f6D0+=damage;
-                                ++(*(C153DF0_Self**)((char*)po+(int)D_002B9120))->f6D8;
+                                Player153(p)->f6D0+=damage;
+                                ++Player153(p)->f6D8;
                             }
                         }
-                        ++p; po+=4;
-                    } while(p<*D_002A8490->f2E0); }
+                    }
                     if(D_002B9120->f528 && fDC==1) {
                         int before=*(int*)((char*)D_002B9120->f528+0x4D4);
                         ((X153DF0_A060*)D_002B9120->f528)->func_0001A060(slots[slot].f154,30);

@@ -189,7 +189,7 @@ struct C_00162610 {
 void func_00161C70(float t, int n, float *dst, float *src)
 {
     float *prev = src; src += n;
-    for (int i=0; i<n; ++i) {
+    for (int i=1; i<=n; ++i) {
         *dst += (*prev * 3.0f - *src) * t * 0.5f;
         *src++ = *prev++;
         ++dst;

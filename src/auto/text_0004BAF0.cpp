@@ -299,6 +299,7 @@ void C_0004C560::func_0004C130(void)
     memset(cnt, 0, sizeof(cnt));
     for (i = 0; i < *(int *)((char *)f64->f3ac + 0x24); i++) {
         char *name = (char *)f64->f3ac->f28[i];
+        _ReadWriteBarrier();
         j = 0;
         name += 0xa0;
         for (; j < 8; j++) {

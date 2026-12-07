@@ -1,5 +1,7 @@
 /* 5 functions from 0x0006B4B0 to 0x0006C470, found by Ghidra. */
 #include "common.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern "C" unsigned int strlen(const char *);
 extern "C" char *strcpy(char *, const char *);
 extern "C" char *strcat(char *, const char *);
@@ -115,6 +117,7 @@ struct C_001B17D0 {
 };
 
 struct C_0005E840 {
+    char *text;
     void func_0005E840(void *p);
 };
 
@@ -440,7 +443,7 @@ int C_0006BD40::func_0006BD40(S_0006BD40_Msg *m, int a)
     S_0006BD40_Msg *mm=m;
     int len;
     char tmp[16];
-    S_0006BD40_Msg **new_var=&m;
+    char formatted[2];
     char name[16], alpha[38];
     if(unk1a8) { D_002B9024=mm->unk8; unk1a8=0; }
     if(unk1b4 || unk1b8) return 0;
@@ -451,14 +454,14 @@ int C_0006BD40::func_0006BD40(S_0006BD40_Msg *m, int a)
         if(func_001361E0(2,2,mm,0x80000000)) {
             unk15C->func_00031610(2,1);
             if(++unk188>=37) unk188=0;
-            func_001ADCC0((char*)new_var,0x104,D_002789C0,alpha[unk188]);
-            unk178->func_0005E840((char*)new_var);
+            func_001ADCC0(formatted,0x104,D_002789C0,alpha[unk188]);
+            unk178->func_0005E840(formatted);
             if(!unk1f0) { unk1f0=1; unk1e8=0; unk1f8=mm; unk1f4=a; return func_00157BF0(mm,a); }
         } else if(func_001361E0(3,2,mm,0x80000000)) {
             unk15C->func_00031610(2,1);
             if(--unk188<0) unk188=36;
-            func_001ADCC0((char*)new_var,0x104,D_002789C0,alpha[unk188]);
-            unk178->func_0005E840((char*)new_var);
+            func_001ADCC0(formatted,0x104,D_002789C0,alpha[unk188]);
+            unk178->func_0005E840(formatted);
             if(!unk1ec) { unk1ec=1; unk1e8=0; unk1f8=mm; unk1f4=a; return func_00157BF0(mm,a); }
         } else if(func_001361E0(0,2,mm,0x80000000)) {
             unk15C->func_00031610(2,1);

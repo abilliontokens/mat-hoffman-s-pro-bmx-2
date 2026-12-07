@@ -235,17 +235,18 @@ void C_0018E0E0::func_0018DE60(int a, C_0018DE60_Arg *arg, int idx, int kind, co
     if ((char)type == 1
         && (valueKind == 13 || valueKind == 14 || valueKind == 10 || valueKind == 11 || valueKind == 12
             || valueKind == 2 || valueKind == 19 || valueKind == 20 || valueKind == 21)) {
-        int id = a;
         C_0018E0E0 *self = this;
+        _ReadWriteBarrier();
+        int id = a;
         r = self->func_0018D900(id);
         if (r != -1) {
             unsigned int out = 0;
             C_0018DA90_Result res = self->func_0018DA90(1, r, valueName, &out);
-            int offset = idx * sizeof(C_0018DE60_Entry);
+            int *field = (int *)(idx * sizeof(C_0018DE60_Entry));
             if (res.f40 != -1)
-                ((C_0018DE60_Entry *)(offset + (char *)arg->f20))->f44 = res.f40;
+                ((int *)((char *)field + (unsigned int)arg->f20))[17] = res.f40;
             else
-                ((C_0018DE60_Entry *)(offset + (char *)arg->f20))->f44 = -1;
+                ((int *)((char *)field + (unsigned int)arg->f20))[17] = -1;
             valueName = *(const char *volatile *)&name;
             valueKind = *(volatile int *)&kind;
         }
@@ -530,6 +531,7 @@ int C_0018E7D0::func_0018E7D0(int kind, C_0018E7D0_Rec *buf, int *out)
  tmp[n] = 0;
  char *tok = func_001E95A4(tmp, D_0028A9F4);
  C_0018E7D0 *self = this;
+ _ReadWriteBarrier();
  int idx = self->func_0018D970(tok);
  if(idx != -1) {
  int val = self->named[idx].rec.f40;

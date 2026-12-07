@@ -10,6 +10,9 @@ struct __declspec(align(16)) S_Matrix16 {
 };
 
 void func_00030AC0(float *out, float *v, float *m);
+struct C_000264C0 {
+    void func_000264C0(void *m);
+};
 
 struct Vec4_0017F2B0 {
     f32 x;
@@ -17,6 +20,7 @@ struct Vec4_0017F2B0 {
     f32 z;
     f32 w;
     Vec4_0017F2B0() {}
+    void Assign3(const Vec4_0017F2B0 &v) { x = v.x; y = v.y; z = v.z; }
     Vec4_0017F2B0(const float &a, const float &b, const float &c) { x = a; y = b; z = c; w = 1.0f; }
 };
 
@@ -63,6 +67,7 @@ struct C_0017F2B0 {
     S_0017F550_Pair tree;
     int func_0017F2B0(char *a);
     int func_0017F550(S_0017F550_Shape *a);
+    void func_0017FF40(S_Matrix16 *m);
 };
 extern f32 D_002755E8;
 
@@ -442,6 +447,34 @@ void C_0017FEB0::func_0017FEB0(int a)
     }
     fA7 &= 0xEF;
     func_00157A00(a);
+}
+
+void C_0017F2B0::func_0017FF40(S_Matrix16 *m)
+{
+    ((C_000264C0 *)((char *)this + 0xB0))->func_000264C0(m);
+    Vec4_0017F2B0 d;
+    d.z = 0.0f; d.y = 0.0f; d.x = 0.0f; d.w = 1.0f;
+    float *o = *(float **)((char *)this + 0xFC);
+    if (o) {
+        Vec4_0017F2B0 *p = (Vec4_0017F2B0 *)((char *)this + 0x28);
+        p->x = o[3]; p->y = o[4]; p->z = o[5]; p->w = 1.0f;
+        d.Assign3(*(Vec4_0017F2B0 *)(*(float **)((char *)this + 0xFC) + 6));
+    } else {
+        Aabb_0017F2B0 *q = *(Aabb_0017F2B0 **)((char *)this + 0x100);
+        Vec4_0017F2B0 sum;
+        sum.x = q->mx.x + q->mn.x;
+        sum.y = q->mx.y + q->mn.y;
+        sum.z = q->mx.z + q->mn.z;
+        Vec4_0017F2B0 *p = (Vec4_0017F2B0 *)((char *)this + 0x28);
+        *p = *(Vec4_0017F2B0 *)&V4C_0017F550(sum.x * 0.5f, sum.y * 0.5f, sum.z * 0.5f, 1.0f);
+    }
+    float yz = d.y * d.y;
+    yz += d.z * d.z;
+    float squared = yz;
+    squared += d.x * d.x;
+    float r = AsmSqrtF(squared);
+    *(float *)((char *)this + 0x48) = r;
+    func_00030AC0((float *)((char *)this + 0x28), (float *)((char *)this + 0x28), (float *)((char *)this + 0xB0));
 }
 
 void RayCollisionObject::func_00180070(void) {

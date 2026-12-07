@@ -130,6 +130,8 @@ struct Game {
     int func_00157130(int a, char *out);
     int func_001568A0(int a, int b, int c, int d);
     int func_00156EA0(int v);
+    int func_00156ED2(int a);
+    int func_00156EE0(int a);
     int func_00156F00(int a, int b);
     int func_00156F30(int a, int b);
     void func_00156FC0(void);
@@ -325,6 +327,16 @@ int Game::func_00156EA0(int v)
     f230bits.b3 = v;
     f278->v18(v);
     return 1;
+}
+
+int Game::func_00156EE0(int a)
+{
+    return f278->v21(a) != 0;
+}
+
+int Game::func_00156ED2(int a)
+{
+    return f278->v21(a) != 0;
 }
 
 int Game::func_00156F00(int a, int b)

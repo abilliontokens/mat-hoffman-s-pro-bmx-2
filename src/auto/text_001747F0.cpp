@@ -217,9 +217,9 @@ int R_001747F0::func_001747F0(int a)
         m.Assign(rotation); }
         p22C->func_0019AD60(0, &m);
         if (v160 != D_002A8C18) {
-            Vec4_001747F0_POD dir = p22C->func_00197EC0(&v160);
-            Vec4_001747F0_POD measure = dir;
-            float d = func_00011170(&measure);
+            Vec4_001747F0_POD result = p22C->func_00197EC0(&v160);
+            Vec4_001747F0_POD dir = result;
+            float d = func_00011170(&dir);
             if (d != D_00275544) {
                 dir *= 1.0f / d;
                 p22C->func_00199CF0(dir, d);

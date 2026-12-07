@@ -73,7 +73,7 @@ char buf[5];int n;float f;
 f=b[0]*100.0f;AsmFloatToIntRound(f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[20]->func_0005E840(buf);
 f=b[1]*100.0f;AsmFloatToIntRound(f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[21]->func_0005E840(buf);
 AsmFloatToIntRound(b[2]*100.0f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[22]->func_0005E840(buf);
-AsmFloatToIntRound(b[3]*100.0f,&n);func_001ADCC0(&buf[0],5,"%d%s",n,"%");ui[23]->func_0005E840(buf);
+AsmFloatToIntRound(b[3]*100.0f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[23]->func_0005E840(buf);
 AsmFloatToIntRound(b[4]*100.0f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[24]->func_0005E840(buf);
 float c0=ui[15]->GetAlpha()*b[0];
 float c1=ui[16]->GetAlpha()*b[1];

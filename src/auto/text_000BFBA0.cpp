@@ -1,6 +1,11 @@
 /* 11 functions from 0x000BFBA0 to 0x000C0B30, found by Ghidra. */
 #include "common.h"
 
+struct BmxUIPageIntroMovie {
+    void func_001BE4F0(int a0, int a1, int a2);
+    BmxUIPageIntroMovie *func_000BFCE0(int a0, int a1, int a2);
+};
+
 extern int D_0027E00C;
 
 extern char D_0027DFF0[], D_002A64D0[], D_00275678[], D_0027DFE4[];
@@ -121,6 +126,11 @@ void BmxUIPageDemo::func_000BFBA0()
     unk284 = page->f270->func_000BC670();
 }
 
+BmxUIPageIntroMovie *BmxUIPageIntroMovie::func_000BFCE0(int a0, int a1, int a2)
+{
+    func_001BE4F0(a0, a1, a2);
+    return this;
+}
 BmxUIPageDemo *BmxUIPageDemo::func_000BFE90(int a0)
 {
     int i;

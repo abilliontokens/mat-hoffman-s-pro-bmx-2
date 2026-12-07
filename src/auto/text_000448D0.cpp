@@ -8,6 +8,11 @@ static __forceinline void *Get_448D0(void **arr,int count,int i) { if(count>0 &&
 struct V4_000448D0 {
     float x, y, z, w;
     V4_000448D0() { x = y = z = 0.0f; w = 1.0f; }
+    float LengthSq() const { return z*z + y*y + x*x; }
+    V4_000448D0(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; }
+    V4_000448D0 operator-(const V4_000448D0 &v) const {
+        return V4_000448D0(x-v.x, y-v.y, z-v.z, 1.0f);
+    }
 };
 struct Vt_000448D0 {
     virtual void v0(const char *, int);
@@ -39,7 +44,8 @@ struct Q4E0_000448D0 {
     Q1A8_000448D0 *f1a8;
     void func_000A4500(int, int);
 };
-struct Table_448D0 { char pad0[0x38]; int f38,f3c,f40,f44; char pad48[0x48-0x48]; };
+#define MAX_448D0(a, b) ((a) > (b) ? (a) : (b))
+struct Table_448D0 { char pad0[0x38]; int f38, f3c, f40, f44; void Validate() const {} };
 struct Elem_448D0 { char pad0[0x358]; int f358,f35c,f360; };
 struct Cam_448D0 {
     int f0,f4;
@@ -54,8 +60,15 @@ struct Object_448D0 {
     void func_00198390(); void func_001983A0();
     void func_0019A8C0(V4_000448D0*,V4_000448D0*);
 };
+struct VBase_448D0 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+};
 struct Base_448D0 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    Object_448D0 *f4;
+};
+/* the object f1a4 points at: vbptr at +0, f4 at +4, v4 in the virtual base */
+struct VObj_448D0 : virtual VBase_448D0 {
     Object_448D0 *f4;
 };
 struct Nested_448D0 { char pad0[0x1a4]; Base_448D0 *f1a4; };
@@ -74,7 +87,15 @@ struct Q64_000448D0 {
     Table_448D0 *f5a4;
     int f5a8;
     Elem_448D0 **f5ac;
-    Elem_448D0 *Get(int i) { if(f5a8>0) { if(f5ac) { if(i<f5a8) return f5ac[i]; } } return 0; }
+    Table_448D0 *GetTable(int i) { return &f5a4[i]; }
+    Elem_448D0 *Get(int i) volatile {
+        int count = f5a8;
+        if (count > 0) {
+            Elem_448D0 **items = f5ac;
+            if (items && i < count) return items[i];
+        }
+        return 0;
+    }
 };
 struct Q2FC_000448D0 {
     void func_00095200(int);
@@ -166,6 +187,74 @@ void func_00012140(void);
 void *func_001E8A44(unsigned int size);
 int func_001ADCC0(char *buf, int size, const char *fmt, ...);
 
+/* inlined copy of Sub::func_00034A40 (camera setup), called with a3 == 0 */
+static __forceinline void Camera_448D0(Sub_448D0 *o, Object_448D0 *a1, Object_448D0 *a2, Q64_000448D0 *a4, float a5, int a6, int a7, int a8, int a9)
+{
+    V4_000448D0 v60, v30, v70, v40, v80;
+    if (a1 == 0) return;
+    D_002EFDB8->v7(1);
+    D_002EFDB8->v8();
+    int x = a4->f5a4[a6].f38;
+    int y = a4->f5a4[a6].f3c;
+    int z = a4->f5a4[a6].f40;
+    if (o->f24) {
+        o->f24->func_00198390();
+        if (o->f2c) o->f2c->func_00198390();
+        o->f24 = 0;
+    } else if (o->f28) {
+        o->f28->f1a4->f4->func_00198390();
+        ((VObj_448D0 *)o->f28->f1a4)->v4();
+        o->f28 = 0;
+    }
+    o->f24 = a1;
+    o->f24->func_001983A0();
+    o->f24->func_0019A8C0(&v40, &v80);
+    if (func_001E8AF0((char *)o->f24 + 0x28, D_00276D54)) v40.z -= D_00275AEC;
+    if (a2) {
+        o->f2c = a2;
+        o->f2c->func_001983A0();
+    } else {
+        o->f2c = 0;
+    }
+    int m;
+    if (a7 > a8) {
+        if (a7 > a9) m = a7; else m = a9;
+    } else if (a8 > a9) m = a8;
+    else if (a9 > a7) m = a9;
+    else m = a7;
+    float t;
+    if (y > z) {
+        if (y > x) {
+            if (m > y) goto use_m;
+            t = (float)y;
+        } else {
+            if (m > x) t = (float)m; else t = (float)x;
+        }
+    } else {
+        if (z > x) {
+            if (m > z) goto use_m;
+            t = (float)z;
+        } else {
+            if (m > x) { use_m: t = (float)m; } else t = (float)x;
+        }
+    }
+    t = t * D_0027653C;
+    t = t * D_002766C8;
+    v40.y = a5;
+    v60.x = v40.x;
+    v60.y = D_00276220 * t + a5;
+    v60.z = v40.z - t * D_00276D50;
+    v30 = v40 - v60;
+    o->f38 = AsmSqrtF(v30.LengthSq());
+    func_00034820(&v30.x, &v30.x);
+    AsmVec3Cross(&v70.x, &v30.x, D_002A14E4);
+    o->f34->f5c->func_00194E60(v60);
+    o->f34->f5c->f4 = 0;
+    o->f34->f5c->func_00194F90(60.0f);
+    o->f34->f5c->func_00194EB0(v30);
+    o->f34->f5c->func_00194F60(v70);
+}
+
 C_000448D0 *C_000448D0::func_000448D0(void)
 {
     D_002A8490->f234 = 1;
@@ -191,83 +280,19 @@ C_000448D0 *C_000448D0::func_000448D0(void)
     if (D_002A8490->f2e0->f190 == 3) {
         f64->f4e0->f1a8->func_00108370();
         f64->f4e0->f1a8->func_001083E0();
-        f64->f4e0->func_000A4500(0, 0);
     }
+    f64->f4e0->func_000A4500(0, 0);
     func_000321C0();
     f550->func_0008A060();
     f554->func_0008A910();
     func_0003AD50();
 
-    Q64_000448D0 *f = f64;
-    int i = f47c * 9;
-    int idx = f->f5a4[f47c].f44 + f480;
-    Elem_448D0 *a = (Elem_448D0*)f->Get(idx);
-    Elem_448D0 *b = (Elem_448D0*)f->Get(idx);
-    Elem_448D0 *c = (Elem_448D0*)f->Get(idx);
-    Object_448D0 *d = (Object_448D0*)GetObject(idx);
-    int av=a->f35c;
-    int cv=c->f360;
-    int bv=b->f358;
-    float fy = f440;
-    Sub_448D0 *sub = f540;
-    V4_000448D0 v60,v30,v70,v40,v80;
-    if (d) {
-        D_002EFDB8->v7(1);
-        D_002EFDB8->v8();
-        int x=((Table_448D0 *)((char *)f->f5a4 + i * 8))[0].f38,y=((Table_448D0 *)((char *)f->f5a4 + i * 8))[0].f3c,z=((Table_448D0 *)((char *)f->f5a4 + i * 8))[0].f40;
-        if(sub->f24) {
-            sub->f24->func_00198390();
-            if(sub->f2c) sub->f2c->func_00198390();
-            sub->f24=0;
-        } else if(sub->f28) {
-            sub->f28->f1a4->f4->func_00198390();
-            Base_448D0 *base=sub->f28->f1a4;
-            int adjust=(*(int **)base)[1];
-            ((Base_448D0 *)((char *)base+adjust))->v4();
-            sub->f28=0;
-        }
-        sub->f24=d;
-        sub->f24->func_001983A0();
-        sub->f24->func_0019A8C0(&v40,&v80);
-        if(func_001E8AF0((char*)sub->f24+0x28,D_00276D54)) v40.z-=D_00275AEC;
-        sub->f2c=0;
-        int m;
-if (cv>bv) {
-            if(cv>av) m=cv; else m=av;
-        } else {
-            if(bv>av) m=bv;
-            else if(av>cv) m=av;
-            else m=cv;
-        }
-        float n;
-        if(y>z) {
-            if(y>x) { if(m>y) goto use_m; n=(float)y; goto selected; }
-        } else {
-            if(z>x) { if(m>z) goto use_m; n=(float)z; goto selected; }
-        }
-        if(m>x) { use_m: n=(float)m; } else n=(float)x;
-        selected:
-        float t=n * 15.0f;
-        float scaled=t*1.5;
-        V4_000448D0 v50;
-        v50.x=0.0f;
-        v40.y=fy;
-        v60.x=v40.x;
-        v60.y=0.4f*scaled+fy;
-        v60.z=v40.z-scaled*0.666666687f;
-        v50.y=fy-v60.y;
-        v50.z=v40.z-v60.z;
-        t=v50.z*v50.z+v50.y*v50.y+v50.x*v50.x;
-        v30=v50;
-        sub->f38=AsmSqrtF(t);
-        func_00034820(&v30.x,&v30.x);
-        AsmVec3Cross(&v70.x,&v30.x,D_002A14E4);
-        sub->f34->f5c->func_00194E60(v60);
-        sub->f34->f5c->f4=0;
-        sub->f34->f5c->func_00194F90(60.0f);
-        sub->f34->f5c->func_00194EB0(v30);
-        sub->f34->f5c->func_00194F60(v70);
-    }
+    int idx = f64->f5a4[f47c].f44 + f480;
+    Elem_448D0 *a = f64->Get(idx);
+    Elem_448D0 *b = f64->Get(idx);
+    Elem_448D0 *c = f64->Get(idx);
+    Object_448D0 *d = GetObject(idx);
+    Camera_448D0(f540, d, 0, f64, f440, f47c, c->f360, b->f358, a->f35c);
     func_000399A0(0);
     v27();
     f158->func_001C4D10(0,1000);

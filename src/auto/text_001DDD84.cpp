@@ -724,22 +724,20 @@ void func_001DE82F(int (__stdcall *start)(int), int param)
     char *tls;
     int size;
     int result;
-
     __try {
         thread = (S_KThread *)__readfsdword(0x28);
         tls = (char *)thread->tls + 4;
         *(char **)(tls - 4) = tls;
         size = D_0028FD70 - D_0028FD6C;
         memcpy(tls, D_0028FD6C, size);
-        if (D_0028FD7C != 0) {
-            memset(tls + size, 0, D_0028FD7C);
-        }
+        if (D_0028FD7C != 0) memset(tls + size, 0, D_0028FD7C);
         func_001DE6B8(1);
         result = start(param);
         func_001DE6B8(0);
     } __except (func_001DE6F0(_exception_info())) {
     }
-    terminate_thread(result);
+    _imp__PsTerminateSystemThread(result);
+    __assume(0);
 }
 
 #pragma optimize("", on)

@@ -1,5 +1,11 @@
 /* 7 functions from 0x00189060 to 0x0018A010, found by Ghidra. */
 #include "common.h"
+#include "asm_helpers.h"
+extern "C" unsigned int strlen(const char *s);
+void *func_001E8920(void *dst, const void *src, unsigned int n);
+char *func_001E95A4(char *str, const char *delim);
+void func_001E891B(void *ptr);
+extern char D_00284644[], D_00276F28[], D_002A5870[], D_00286AD0[], D_0027D158[], D_0028A2DC[];
 
 void *func_001E8A44(int size);
 
@@ -140,7 +146,7 @@ struct W_189D40 { char *vtbl; int kind; E_189D40 *obj; int pad; };
 struct X_189D40 { virtual void v0(int f); };
 struct G_189D40 { char pad[0x24]; int count; W_189D40 **items; char pad2[0]; };
 struct R_189D40 { char pad0[0x24]; int cnt; char pad28[0]; };
-struct Q_189D40 { char pad[0x248]; int a248, a24c, a250, a254, a258, a25c, a260, a264, a268, a26c; int a270[4]; };
+struct Q_189D40 { char pad[0x248]; int a248, a24c, a250, a254, a258, a25c, a260, a264, a268, a26c; int a270[4]; Q_189D40 *func_00188250(void); };
 extern char D_00289F8C[];
 void __stdcall func_001577A0(void *v, int t);
 int func_001E8AF0(void *a, void *b);
@@ -299,6 +305,22 @@ struct S_00189060_Sub {
     void func_00188E70(void);
 };
 
+struct SceneParser_189940 {
+    SceneParser_189940 *func_00168280(void);
+    int func_00169490(const char *name, int flags);
+    void func_001691E0(void);
+    void func_00169710(const char *name);
+    void func_00168C20(const char *name, int def, int *out);
+};
+struct PhysicsVCall_189940 {
+    virtual void v0();
+    virtual void v1(int parser);
+};
+extern char D_0028A324[];
+extern char D_0028A334[];
+extern char D_0028A34C[];
+void *func_001E83E8(void *p, int size);
+
 struct BasicScene {
     virtual void dummy0();
     virtual void dummy1();
@@ -389,7 +411,10 @@ struct BasicScene {
     S_00189060_Mgr *f484;
     char pad488[0x494 - 0x488];
     int f494;
-    char pad498[0x4a8 - 0x498];
+    int f498;
+    Q_189D40 **f49c;
+    char pad4a0[8];
+    void func_00189940(void);
     SceneSlot **f4a8;
     int func_00189B60(int n);
     void func_00189060(void);
@@ -397,6 +422,7 @@ struct BasicScene {
     int func_00189720(void);
     void func_00189770(void);
     int func_00189AA0(void);
+    int func_00189220(const char *name);
 };
 
 void BasicScene::func_00189060(void)
@@ -445,6 +471,42 @@ void BasicScene::func_00189060(void)
             }
         }
     }
+}
+
+int BasicScene::func_00189220(const char *name)
+{
+    char path[0x104];
+    char full[0x104];
+    char *last = 0;
+    int n;
+    { int length = strlen(name); int limit = 0x103; n = AsmMinI(limit, length); }
+    func_001E8920(&path[0], name, n);
+    path[n] = 0;
+    char *token = func_001E95A4(path, D_00284644);
+    while (token) {
+        last = token;
+        token = func_001E95A4(0, D_00284644);
+    }
+    func_001ADCC0((char *)this + 0x134, 0x104, D_00276F28, last);
+    { int length = strlen(name); int limit = 0x103; n = AsmMinI(limit, length); }
+    func_001E8920(path, name, n);
+    path[n] = 0;
+    path[strlen(path) - strlen(last)] = 0;
+    func_001ADCC0((char *)this + 0x30, 0x104, D_0027D158, D_00286AD0, D_002A5870, path);
+    func_001ADCC0(full, 0x104, D_0028A2DC, (char *)this + 0x30, (char *)this + 0x134);
+    dummy56();
+    SceneParser_189940 *p = (SceneParser_189940 *)func_001E8A44(0x4cc);
+    f28 = (int)(p ? p->func_00168280() : 0);
+    if (!((SceneParser_189940 *)f28)->func_00169490(full, 0)) {
+        p = (SceneParser_189940 *)f28;
+        if (p != 0) {
+            p->func_001691E0();
+            func_001E891B(p);
+        }
+        f28 = 0;
+        return 0;
+    }
+    return 1;
 }
 
 int BasicScene::func_00189720(void)
@@ -542,6 +604,37 @@ void BasicScene::func_001898D0(void)
     if (((SceneLoader *)f3b4)->dummy27(this, f28, (tbl = &D_0027B160, &tbl), 0) == 0) {
         ((SceneLoader *)f3b4)->dummy2();
         f3b4 = 0;
+    }
+}
+
+void BasicScene::func_00189940(void)
+{
+    char name[0x104];
+    int count;
+    ((SceneParser_189940 *)f28)->func_00169710(D_0028A34C);
+    ((SceneParser_189940 *)f28)->func_00168C20(D_0028A334, 0, &count);
+    if (count > 0) {
+        int end;
+        int i;
+        if (f49c == 0) {
+            i = 0;
+            f498 = count;
+            end = count;
+            f49c = (Q_189D40 **)func_001E8A44(count * 4);
+        } else {
+            i = f498;
+            int total = count + i;
+            f498 = total;
+            end = total;
+            f49c = (Q_189D40 **)func_001E83E8(f49c, total * 4);
+        }
+        for (; i < end; i++) {
+            func_001ADCC0(name, 0x104, D_0028A324, i + 1);
+            ((SceneParser_189940 *)f28)->func_00169710(name);
+            Q_189D40 *mem = (Q_189D40 *)func_001E8A44(0x280);
+            f49c[i] = mem != 0 ? mem->func_00188250() : 0;
+            ((PhysicsVCall_189940 *)f49c[i])->v1(f28);
+        }
     }
 }
 

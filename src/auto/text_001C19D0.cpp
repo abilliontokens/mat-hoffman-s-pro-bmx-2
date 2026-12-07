@@ -331,30 +331,19 @@ void C_001C21F0::func_001C21F0(int a0) {
 }
 
 void C_001C2210::func_001C2210() {
-    unk2C = 1;
-    if (!(unk30 && unk34)) {
-        if (unk30) {
-            ((VCall8 *)this)->v7();
-        }
-        if (unk34) {
-            ((VCall8 *)this)->v5();
-        }
-    }
+    ((C_001C21B0 *)this)->func_001C21B0();
 }
 
-#pragma optimize("a", on)
-void C_001C2250::func_001C2250() {
+void C_001C2250::func_001C2250()
+{
     unk2C = 0;
     if (unk38 == 0 || unk3C == 0) {
-        if (unk38 != 0) {
+        if (unk38 != 0)
             ((VCall8 *)this)->v7();
-        }
-        if (unk3C != 0) {
+        if (unk3C != 0)
             ((VCall8 *)this)->v5();
-        }
     }
 }
-#pragma optimize("a", off)
 void C_001C2290::func_001C2290(void) {
     unk2C = 0;
 }

@@ -93,8 +93,8 @@ void func_001641B0(void *, void *);
 void func_001640D0(void *, int, void *, void *);
 float func_00164220(float,float,float);
 struct S_00167AF0_Vector { float x, y, z, w; };
-static __forceinline S_00167AF0_Vector Translate_00167AF0(S_00167AF0_Vector a, char *m) {
- a.x += *(float *)(m+0xfc); a.y += *(float *)(m+0x10c); a.z += *(float *)(m+0x11c); return a;
+static __forceinline S_00167AF0_Vector operator-(const S_00167AF0_Vector &a, const S_00167AF0_Vector &b) {
+ S_00167AF0_Vector r; r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z; return r;
 }
 struct C_00167AF0_Obj {
 virtual void v0();
@@ -139,11 +139,13 @@ virtual void v38();
 virtual void v39();
 virtual int test();
 };
-static inline S_00167AF0_Vector add_00167AF0(const S_00167AF0_Vector &a, char *m) {
- S_00167AF0_Vector r=a; r.x+=*(float*)(m+12); r.y+=*(float*)(m+28); r.z+=*(float*)(m+44); return r;
-}
 extern int D_002EFB1C;
-struct S_00167AF0_List { char pad0[0x10]; int count; char **items; char pad18[0xc]; char tag; };
+/* the entry array embedded at +0x10 of a search list (C_00192470) */
+struct S_00167AF0_Items {
+ int count; char **items; int growBy; int capacity;
+ char *at(int i) { if (count > 0 && items != 0 && i < count) return items[i]; return 0; }
+};
+struct S_00167AF0_SearchList { char pad0[0x10]; S_00167AF0_Items list; char pad20[4]; char tag; };
 struct C_00167AF0_Context { int func_001C5DE0(void *, void *, void *, int); };
 extern C_00167AF0_Context *D_002AB66C;
 void func_000263B0(void *, void *, void *);
@@ -630,20 +632,21 @@ C_00167AC0 *C_00167AC0::func_00167AC0(void)
 
 #pragma optimize("a", on)
 int C_00167DD0::func_00167AF0(void *p) {
- char *list=(char*)p;
+ S_00167AF0_SearchList *list=(S_00167AF0_SearchList*)p;
  S_00167AF0_Vector pos=*(S_00167AF0_Vector*)(f24+0xc0);
- for(int i=0;i<*(int*)(list+0x10);++i) {
- char *obj;
- if(*(int*)(list+0x10)>0 && *(void**)(list+0x14) && i<*(int*)(list+0x10)) obj=(*(char***)(list+0x14))[i]; else obj=0;
- if(obj[0x20]==list[0x24] && (obj[0x1a3]&8)) {
+ for(int i=0;i<list->list.count;++i) {
+ char *obj=list->list.at(i);
+ if(obj[0x20]==list->tag && (obj[0x1a3]&8)) {
  float radius=*(int*)(obj+0x190)==1 ? *(float*)(obj+0x184):*(float*)(obj+0x188);
  if(*(float*)(obj+0x1b0)-radius < *(float*)((char*)this+0x358) && !((C_00167AF0_Obj*)obj)->test()) {
- S_00167AF0_Vector translated=Translate_00167AF0(*(S_00167AF0_Vector*)(obj+0x150),obj);
- float x=translated.x-pos.x,y=translated.y-pos.y,z=translated.z-pos.z;
- float yy=y*y; float xx=x*x; float zz=z*z;
+ S_00167AF0_Vector center=*(S_00167AF0_Vector*)(obj+0x150);
+ center.x += *(float *)(obj+0xfc);
+ center.y += *(float *)(obj+0x10c);
+ center.z += *(float *)(obj+0x11c);
+ S_00167AF0_Vector d=center-pos;
+ float yy=d.y*d.y; float xx=d.x*d.x; float zz=d.z*d.z;
  float xy = yy + xx;
  if(xy+zz-radius*radius < *(float*)((char*)this+0x35c)) {
- S_00167AF0_Vector center;
  S_00167AF0_Vector extent=*(S_00167AF0_Vector*)(obj+0x160);
  center=*(S_00167AF0_Vector*)(obj+0x150);
  __declspec(align(16)) float matrix[16];

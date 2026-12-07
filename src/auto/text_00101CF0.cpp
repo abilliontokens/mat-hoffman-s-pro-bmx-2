@@ -2,6 +2,8 @@
 #include "common.h"
 #include <string.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 static const int &min_(const int &a, const int &b) { return b < a ? b : a; }
 
@@ -437,11 +439,11 @@ void C_00102370::func_00102370(float dt)
             f38C = 0.0f;
             f390 = 0.25f;
             func_000EBE90();
-            { unsigned char *timer = (unsigned char *)&f328;
+            { unsigned short *timer = (unsigned short *)&f328;
               int k = 0;
-              do { timer[k++] = 0; } while (k < sizeof(f328));
+              do { timer[k++] = 0; } while (k < sizeof(f328) / sizeof(*timer));
             }
-        } else if (!f344->func_00092A10() && ((volatile C_00102370 *)this)->f348 == 1) {
+        } else if (!f344->func_00092A10() && (_ReadWriteBarrier(), f348 == 1)) {
             func_000EC6F0();
             func_000ECD90();
             func_000EBE90();

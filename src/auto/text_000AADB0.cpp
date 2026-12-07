@@ -1,6 +1,20 @@
 /* 8 functions from 0x000AADB0 to 0x000ABD80, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+
+struct C_00094A00 {
+    int func_00094960(int a);
+    int func_00095880();
+};
+struct S_000ABD00_Menu {
+    char pad0[0x2FC];
+    C_00094A00 *f2FC;
+};
+struct S_000ABD00_Global {
+    char pad0[0x2E0];
+    S_000ABD00_Menu *f2E0;
+};
+extern S_000ABD00_Global *D_002A8490;
 static __forceinline int Min_AB4F0(const int &a, const int &b) { return AsmMinI(a,b); }
 static __forceinline int ClampNameLength_AB4F0(int length, int capacity) { return AsmMinI(capacity, length); }
 extern char D_0027C7DC[], D_0027C7BC[], D_0027C7A4[], D_0027C4D0[], D_0027C4BC[], D_00275680[], D_0027C790[];
@@ -488,6 +502,20 @@ void C_000ABBC0::func_000ABBC0(void)
         }
     }
     func_001578D0();
+}
+
+void func_000ABD00(int a, int b, C_000ABBC0_Obj *obj, int active)
+{
+    if (active && obj) {
+        switch (obj->f10C) {
+        case 1:
+            D_002A8490->f2E0->f2FC->func_00095880();
+            break;
+        case 2:
+            D_002A8490->f2E0->f2FC->func_00094960((int)obj->f110);
+            break;
+        }
+    }
 }
 
 C_000ABD60 *C_000ABD60::func_000ABD60()

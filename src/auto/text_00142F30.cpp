@@ -282,6 +282,7 @@ struct C_001437E0 {
     void *unk4;
     int unk8;
     void func_001437E0(void *p);
+    void *func_00143800(int flags);
 };
 
 struct DXSignatureWaveObjVT {
@@ -425,7 +426,6 @@ static __forceinline void UploadBones_1432B0(Alloc190 *self)
 
 void Alloc190::func_001432B0()
 {
-    Mat_1432B0 m;
     int i;
     func_001FEC30(0x10, (char *)this + 0x50);
     func_001FEC30(0x18, (char *)this + 0x90);
@@ -447,6 +447,7 @@ void Alloc190::func_001432B0()
             D_002BECB4 = 0.0f;
         }
         if (f4->BoneCount() < 1) {
+            Mat_1432B0 m;
             AsmCopyMatrix(&m, f4->Matrix());
             for (i = 0; i < D_002A6E7C; i++) {
                 m.m[3] += D_002BECB4;
@@ -566,6 +567,15 @@ void C_001437E0::func_001437E0(void *p)
     C_001437E0 *self = this;
     self->unk4 = p;
     self->unk8 = 0;
+}
+
+void *C_001437E0::func_00143800(int flags)
+{
+    unk0 = (int)&D_00285A9C;
+    if (flags & 1) {
+        func_001E891B(this);
+    }
+    return this;
 }
 
 DXShadowCaster *DXShadowCaster::func_00143820(DXRenderableObject *owner)

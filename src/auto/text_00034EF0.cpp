@@ -294,6 +294,8 @@ struct C_000353F0 {
     S_35860_Obj *f540;
     void func_001578D0(void);
     void func_000353F0(void);
+    int func_00035490(int a, int b);
+    int func_00031F10(int a, int b);
 };
 
 struct C_00035720 {
@@ -532,6 +534,11 @@ void C_000353F0::func_000353F0(void)
         D_002EFDB8->f30 = 1;
     }
     func_001578D0();
+}
+
+int C_000353F0::func_00035490(int a, int b)
+{
+    { return this->func_00031F10(a, b); }
 }
 
 void C_00035360::func_00035560(void)

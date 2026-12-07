@@ -38,15 +38,14 @@ int _func_001755A0(unsigned short *dst, unsigned short *src, int w, int h, int d
             unsigned short *s = srow;
             unsigned short *d = drow;
             for (int x = w; x > 0; --x) {
-                short p2=s[srcPitch], p0=s[0], p1=s[1];
+                unsigned short p0=s[0], p1=s[1], p2=s[srcPitch];
                 int e=s[srcPitch+1];
-                unsigned int c=(unsigned short)p2, b=(unsigned short)p1, a=(unsigned short)p0;
-                int red = (int)((((unsigned)a >> 10) & 0x3C) + (((unsigned)b >> 10) & 0x3C) + (((unsigned)c >> 10) & 0x3C) + (((unsigned)e >> 10) & 0x3C) + 2);
-                int green = (int)((((unsigned)a >> 6) & 0x3C) + (((unsigned)b >> 6) & 0x3C) + (((unsigned)c >> 6) & 0x3C) + (((unsigned)e >> 6) & 0x3C) + 2);
-                int r = ((red >> 4) << 4) | (green >> 4);
-                int blue = (int)((((unsigned)a >> 2) & 0x3C) + (((unsigned)b >> 2) & 0x3C) + (((unsigned)c >> 2) & 0x3C) + (((unsigned)e >> 2) & 0x3C) + 2);
-                r = (r << 4) | (blue >> 4);
-                r = (r << 4) | ((((a & 15) + (b & 15) + (c & 15) + (e & 15)) * 4 + 2) >> 4);
+                int red = (int)((((unsigned)p0 >> 10) & 0x3C) + (((unsigned)p1 >> 10) & 0x3C) + (((unsigned)p2 >> 10) & 0x3C) + (((unsigned)e >> 10) & 0x3C) + 2);
+                int green = (int)((((unsigned)p0 >> 6) & 0x3C) + (((unsigned)p1 >> 6) & 0x3C) + (((unsigned)p2 >> 6) & 0x3C) + (((unsigned)e >> 6) & 0x3C) + 2);
+                int r = ((red >> 4) * 16) | (green >> 4);
+                int blue = (int)((((unsigned)p0 >> 2) & 0x3C) + (((unsigned)p1 >> 2) & 0x3C) + (((unsigned)p2 >> 2) & 0x3C) + (((unsigned)e >> 2) & 0x3C) + 2);
+                r = (r * 16) | (blue >> 4);
+                r = (r * 16) | ((int)(((p0 & 15) + (p1 & 15) + (p2 & 15) + (e & 15)) * 4 + 2) >> 4);
                 *d++ = (unsigned short)r;
                 s += 2;
             }
@@ -119,10 +118,7 @@ int func_00175A10(unsigned short *dst, unsigned short *src, int width, int heigh
                 pair = *(unsigned int *)s;
                 a = pair & (unsigned int)D_0000FFFF;
                 b = (unsigned int)pair >> 16;
-                sum += (b * 0x8000) & 0x1f00000;
-                sum += (a & 0x3e0) << 15;
-                sum += b & 0x7c1f;
-                sum += a & 0x7c1f;
+                sum = sum + ((b * 0x8000) & 0x1f00000) + ((a & 0x3e0) << 15) + (b & 0x7c1f) + (a & 0x7c1f);
                 s = (unsigned short *)((char *)s - rowOffset);
                 sum = (unsigned int)sum >> 2;
                 *d = (unsigned short)((sum & 0x7c1f) + ((sum >> 15) & 0x3e0));
@@ -166,14 +162,13 @@ int func_00175A10(unsigned short *dst, unsigned short *src, int width, int heigh
             s = srow;
             d = drow;
             for (x = width; x > 0; --x) {
-                unsigned short c = s[srcPitch];
-                unsigned short p0 = s[0];
-                unsigned short p1 = s[1];
-                unsigned short e = s[srcPitch + 1];
-                int red = (((e >> 7) & 0xf8) + ((c >> 7) & 0xf8) + ((p1 >> 7) & 0xf8) + ((p0 >> 7) & 0xf8) + 2) >> 5;
-                int green = (((e >> 2) & 0xf8) + ((c >> 2) & 0xf8) + ((p1 >> 2) & 0xf8) + ((p0 >> 2) & 0xf8) + 2) >> 5;
-                int blue = (((e & 31) + (c & 31) + (p1 & 31) + (p0 & 31)) * 8 + 2) >> 5;
-                *d++ = (unsigned short)((((red << 5) | green) << 5) | blue);
+                unsigned short c = s[srcPitch], p0 = s[0], p1 = s[1];
+                int e = s[srcPitch + 1];
+                int red = (int)((((unsigned)e >> 7) & 0xf8) + (((unsigned)c >> 7) & 0xf8) + (((unsigned)p1 >> 7) & 0xf8) + (((unsigned)p0 >> 7) & 0xf8) + 2);
+                int green = (int)((((unsigned)e >> 2) & 0xf8) + (((unsigned)c >> 2) & 0xf8) + (((unsigned)p1 >> 2) & 0xf8) + (((unsigned)p0 >> 2) & 0xf8) + 2);
+                int r = ((red >> 5) * 32) | (green >> 5);
+                r = (r * 32) | ((int)(((e & 31) + (c & 31) + (p1 & 31) + (p0 & 31)) * 8 + 2) >> 5);
+                *d++ = (unsigned short)r;
                 s += 2;
             }
             srow += srcPitch * 2;

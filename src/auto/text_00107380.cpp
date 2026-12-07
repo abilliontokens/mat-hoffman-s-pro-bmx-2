@@ -294,8 +294,8 @@ void C_107380::func_00107380()
     Vec_107AE0 origin, dir, fwd, right;
     fa08->func_00197E70(&origin);
     dir = Vec_107AE0(t->x - origin.x, t->y - origin.y, t->z - origin.z);
-    { float len2=fwd.y*fwd.y; len2+=fwd.z*fwd.z; len2+=fwd.x*fwd.x;
-    AsmSqrtF(len2); }
+    float len2=fwd.y*fwd.y; len2+=fwd.z*fwd.z; len2+=fwd.x*fwd.x;
+    float len=AsmSqrtF(len2);
     func_00104A90(&dir, &Vec_107AE0(dir, true));
     func_00104A90(&up, &up);
     func_00104A90(&fwd, &dir);
@@ -342,7 +342,7 @@ void C_00107A40::func_00107AB0(void) {
 }
 
 void C_107AE0::func_00107AE0() {
- Vec_107AE0 position = Vec_107AE0();
+ float pos[4];pos[2]=0;pos[1]=0;pos[0]=0;pos[3]=1;
  Vec_107AE0 directionVector = Vec_107AE0();
  __declspec(align(16)) Mat_107AE0 identity;
  AsmIdentityMatrix(&identity);
@@ -352,8 +352,8 @@ void C_107AE0::func_00107AE0() {
  line[0]=scale_107AE0(*(Vec_107AE0*)(this->f1e8+0x1a0),2.0f);
  this->f11c0->func_00180E00(1,line,0,0);
  if(this->f2094) {
- this->f207c->func_00199A70(0,&position);
- mat.m[3]=position.x;mat.m[7]=position.y;mat.m[11]=position.z;
+ this->f207c->func_00199A70(0,(Vec_107AE0 *)pos);
+ mat.m[3]=pos[0];mat.m[7]=pos[1];mat.m[11]=pos[2];
  this->f11c0->vf31(&mat);
  this->f11c0->func_00133F10(0);
  if(this->f11c0->fa4[3] & 0x20) {
@@ -369,8 +369,8 @@ void C_107AE0::func_00107AE0() {
  this->f2054->f8->func_00199110(0,&origin,&directionVector,1,0,0);
  }
  } else if(this->f2098) {
- this->f2080->func_00199A70(0,&position);
- mat.m[3]=position.x;mat.m[7]=position.y;mat.m[11]=position.z;
+ this->f2080->func_00199A70(0,(Vec_107AE0 *)pos);
+ mat.m[3]=pos[0];mat.m[7]=pos[1];mat.m[11]=pos[2];
  this->f11c0->vf31(&mat);
  this->f11c0->func_00133F10(0);
  if(this->f11c0->fa4[3] & 0x20) {

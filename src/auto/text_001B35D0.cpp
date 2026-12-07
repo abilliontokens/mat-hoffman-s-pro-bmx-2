@@ -108,15 +108,14 @@ if(func_0014FE80(w,2,1,f)!=1||func_0014FE80(&d->f10,2,1,f)!=1)goto fail;
 u8 *b=&d->f12;
 if(func_0014FE80(b,1,1,f)!=1||func_0014FE80(&d->f13,1,1,f)!=1)goto fail;
 if(*b==24){
-int n=0;
 unsigned stride=a;
-if(a==n)stride=(unsigned)(*w*3)/3;
-i=n;
+if(!a)stride=(unsigned)(*w*3)/3;
+i=0;
 if(d->f10<=0)goto success;
 volatile int step=*w;
-off=n; step=stride*3;
+off=0; step=stride*3;
 do{
-char *p=(char*)d->f14+off; n=*w;
+char *p=(char*)d->f14+off; int n=*w;
 if(func_0014FE80(p,3,n,f)!=n)goto fail;
 ++i; off+=step;
 }while(i<d->f10);

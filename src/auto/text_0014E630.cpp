@@ -237,15 +237,15 @@ void C_0014ECD0::func_0014E630(S_0014ECD0_Obj *a)
                 grid[k+16].y=0;
                 grid[k].z=grid[k+16].z=r[1]*e->f24;
             }
-            for(int t=0;t<32;t++) grid[t]=Add14E(grid[t],*(V4x*)e->p0);
-            int ixbuf[16][6];
+            for(int t=0;t<32;t++) { V4x &v=grid[t]; V4x &p=*(V4x*)e->p0; v=Vec14E(v.x+p.x,v.y+p.y,v.z+p.z); }
+            int ixbuf[96];
             for(int c=0;c<16;c++) {
                 int d=c+1;
                 int next=d;
                 if(next>=16) next=0;
-                int *ip=ixbuf[c];
-                ip[0]=c;ip[1]=next;ip[2]=next+16;
-                ip[3]=c;ip[4]=next+16;ip[5]=d+15;
+                int n=c*6;
+                ixbuf[n]=c;ixbuf[n+1]=next;ixbuf[n+2]=next+16;
+                ixbuf[n+3]=c;ixbuf[n+4]=next+16;ixbuf[n+5]=d+15;
             }
             o->func_0019C710(grid, ixbuf, 0x20, 0x20);
             AsmIdentityMatrix((float*)((char*)o+0x130));

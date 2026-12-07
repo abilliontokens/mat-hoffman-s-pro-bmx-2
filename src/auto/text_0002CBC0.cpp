@@ -4,6 +4,8 @@
 #include <string.h>
 #include <math.h>
 #include <stdlib.h>
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 #include "asm_helpers.h"
 
 struct V4_2D270 {
@@ -163,7 +165,7 @@ static __forceinline void Cross_2D270(V4_2D270 *volatile out, const V4_2D270 *vo
     _mm_storeu_ps(&out->x, _mm_shuffle_ps(r, r, 0xc9));
 }
 
-#pragma optimize("y", on)
+#pragma optimize("ay", on)
 void S2CBC0::func_0002CBC0(float dt)
 {
     V4_2CBC0 a;
@@ -222,7 +224,8 @@ void S2CBC0::func_0002CBC0(float dt)
         dot += b.x * f210->f34->v40[0];
         dot += b.z * f210->f34->v40[2];
         V4_2CBC0 nearest2 = Sub_2CBC0(f210->f34->v20, Scale_2CBC0(f210->f34->v40, dot));
-        b = SubRef_2CBC0(f210->f34->v20, nearest2);
+        { V4_2CBC0 delta = SubRef_2CBC0(f210->f34->v20, nearest2);
+        memcpy(&b, &delta, sizeof(b)); }
         a = Sub_2CBC0(f210->f34->v30, nearest2);
             s = b.y * b.y;
         s += b.x * b.x;
@@ -254,29 +257,24 @@ void S2CBC0::func_0002CBC0(float dt)
         f48c = f48c + av * dt;
     }
 }
+#pragma optimize("", on)
 void S2CBC0::func_0002D270()
 {
-  V4_2D270 m1w = Pt_2D270(m1[3], m1[7], m1[11]);
-  V4_2D270 d = (m1w - Pt_2D270(m2[3], m2[7], m2[11])) * D_002A8490->f248;
-  V4_2D270 c1;
-  float *new_var;
-  V4_2D270 c2;
-  V4_2D270 m1y = Pt_2D270(m1[1], m1[5], m1[9]);
-  V4_2D270 m2y = Pt_2D270(m2[1], m2[5], m2[9]);
-  V4_2D270 m1z = Pt_2D270(m1[2], m1[6], m1[10]);
-  float *new_var2;
-  {
-  V4_2D270 m2z = Pt_2D270(m2[2], m2[6], m2[10]);
-  new_var = &m2z.x;
-  AsmVec3Cross(&c1.x, new_var, &m1z.x);
-  }
-  new_var2 = &m2y.x;
-  AsmVec3Cross(&c2.x, new_var2, &m1y.x);
-  V4_2D270 v = (c1 + c2) * D_002A8490->f248;
-  V4_2D270 c3;
-  AsmVec3Cross(&c3.x, &f1e0->f268, &m1w.x);
+  V4_2D270 position = Pt_2D270(m1[3], m1[7], m1[11]);
+  V4_2D270 d = (position - Pt_2D270(m2[3], m2[7], m2[11])) * D_002A8490->f248;
+  V4_2D270 forwardCross;
+  V4_2D270 upCross;
+  __declspec(align(16)) V4_2D270 currentUp = Pt_2D270(m1[1], m1[5], m1[9]);
+  __declspec(align(16)) V4_2D270 oldUp = Pt_2D270(m2[1], m2[5], m2[9]);
+  V4_2D270 forward = Pt_2D270(m1[2], m1[6], m1[10]);
+  V4_2D270 oldForward = Pt_2D270(m2[2], m2[6], m2[10]);
+  AsmVec3Cross(&forwardCross.x, &oldForward.x, &forward.x);
+  AsmVec3Cross(&upCross.x, &oldUp.x, &currentUp.x);
+  V4_2D270 v = (forwardCross + upCross) * D_002A8490->f248;
+  V4_2D270 velocityCross;
+  AsmVec3Cross(&velocityCross.x, &f1e0->f268, &position.x);
   V4_2D270 out1 = f230->func_00197EC0(&d);
-  out1 += f230->func_00197EC0(&c3);
+  out1 += f230->func_00197EC0(&velocityCross);
   V3_2D270 &p = *((V3_2D270 *) (&f1e0->f238));
   p.x = out1.x + p.x;
   p.y = out1.y + p.y;

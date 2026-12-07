@@ -376,8 +376,7 @@ void C_000B4300::func_000B3E10(void)
         D_002A60B0[n4] = 0;
     }
     if (D_002EFE08->func_0018E740(this, D_0027D1E0) == 0) {
-        B4300_Cb volatile cb;
-        cb = &C_000B4300::func_000B3330;
+        B4300_Cb volatile cb = &C_000B4300::func_000B3330;
         B4300_Reg(cb, D_0027D1BC, D_0027D1D0, D_0027D1D8);
         cb = B4300_CbOf(D_000B1E50);
         B4300_Reg(cb, D_0027D1AC, D_0027D1D0, D_0027D1D8);
@@ -517,7 +516,7 @@ int C_000B4300::func_000B4530(float dt)
             }
             if (f3c->func_0012FE50(dt * f64, zero) == 0) {
                 S_B3E10_Info *owner=f3c;
-                int k = owner->f4b8 - 1;
+                unsigned int k = owner->f4b8 - 1;
                 S_B4530_List *l = D_002B9134;
                 int n = l->f40;
                 S_B3E10_Info *volatile info = owner;
@@ -528,10 +527,8 @@ int C_000B4300::func_000B4530(float dt)
                 S_B4530_Ent **rows=l->f50;
                 S_B4530_Ent **scan=rows;
                 do {
-                    if ((*scan)->f0 != key) goto next;
-                    if ((*scan)->f4 != k) goto next;
-                    if (info->f518->f14 == 0) goto found;
-next:
+                    if ((*scan)->f0 == key && (*scan)->f4 == k && info->f518->f14 == 0)
+                        goto found;
                     ++i;
                     ++scan;
                 } while (i<n);

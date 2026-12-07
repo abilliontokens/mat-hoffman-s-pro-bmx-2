@@ -132,7 +132,7 @@ int func_00167FE0(float *f, float *u, float rx, float ry, float rz)
         func_00161910(rx,&s,&c);
         t=c*u[2]-s*u[0];
         u[0]=c*u[0]+s*u[2]; u[2]=t;
-        t=c*f[2]-s*f[0];
+        t=(double)(c*f[2])-(double)(s*f[0]);
         f[0]=(double)(c*f[0])+s*f[2]; f[2]=t;
     }
     return 1;

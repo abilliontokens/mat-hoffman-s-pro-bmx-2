@@ -397,41 +397,42 @@ void C_000B3410::func_000B3410(int a)
     struct Locals {
         char old3[260], old4[260], old5[260], old2[260], old1[260], name[260], path[260];
     } b;
+    int limit;
     func_001ADCC0(b.name, 260, D_0027C588, *(char **)(((char *)this) + 0x40) + 4);
     func_001ADCC0(b.path, 260, D_0027D170, *(char **)(((char *)this) + 0x40) + 4);
     {
     int len1 = strlen(D_002A5EA0);
-    int limit1 = 259;
-    int n1 = AsmMinI(limit1, len1);
+    limit = 259;
+    int n1 = AsmMinI(limit, len1);
     func_001E8920(b.old1, D_002A5EA0, n1); b.old1[n1] = 0;
     }
     {
     int len2 = strlen(D_002A60B0);
-    int limit2 = 259;
-    int n2 = AsmMinI(limit2, len2);
+    limit = 259;
+    int n2 = AsmMinI(limit, len2);
     func_001E8920(b.old2, D_002A60B0, n2); b.old2[n2] = 0;
     }
     {
     int len3 = strlen(D_002A4C10);
-    int limit3 = 259;
-    int n3 = AsmMinI(limit3, len3);
+    limit = 259;
+    int n3 = AsmMinI(limit, len3);
     func_001E8920(b.old3, D_002A4C10, n3); b.old3[n3] = 0;
     }
     {
     int len4 = strlen(D_002A48F8);
-    int limit4 = 259;
-    int n4 = AsmMinI(limit4, len4);
+    limit = 259;
+    int n4 = AsmMinI(limit, len4);
     func_001E8920(b.old4, D_002A48F8, n4); b.old4[n4] = 0;
     }
     {
     int len5 = strlen(D_002A46E8);
-    int limit5 = 259;
-    int n5 = AsmMinI(limit5, len5);
+    limit = 259;
+    int n5 = AsmMinI(limit, len5);
     func_001E8920(b.old5, D_002A46E8, n5); b.old5[n5] = 0;
     }
     {
-    int limit6 = 259;
-    int n6 = AsmMinI(limit6, 0);
+    limit = 259;
+    int n6 = AsmMinI(limit, 0);
     func_001E8920(D_002A46E8, D_00275630, n6); D_002A46E8[n6] = 0;
     }
     if (*(int *)(*(char **)(((char *)this) + 0x40) + 0x108)) {
@@ -472,11 +473,11 @@ void C_000B3410::func_000B3410(int a)
         ((C_00133140 *)*(void **)(*(char **)(((char *)this) + 0x3c) + 0x410))->func_00133140(**(int **)(D_002B9120 + 0x4ac), 2);
     }
     ((C_001577A0 *)D_002B9120)->func_001577A0(*(void **)(((char *)this) + 0x3c), 0);
-    char *q = *(char **)(((char *)this) + 0x44);
+    V *q = *(V **)(((char *)this) + 0x44);
     if (q) {
         void *p400 = *(void **)(*(char **)(((char *)this) + 0x3c) + 0x400);
-        int flag = (*(char **)(*(char **)(q + 0x28) + 0xc))[0x26c] != 0;
-        ((V *)q)->v28(D_002B9120, p400, D_00275630, *(int *)(D_002B9120 + 0x4c0));
+        int flag = (*(char **)(*(char **)((char *)q + 0x28) + 0xc))[0x26c] != 0;
+        q->v28(D_002B9120, p400, D_00275630, *(int *)(D_002B9120 + 0x4c0));
         if (*(C_001A2A10 **)(*(char **)(*(char **)(((char *)this) + 0x44) + 0x28) + 8) && flag == 1)
             (*(C_001A2A10 **)(*(char **)(*(char **)(((char *)this) + 0x44) + 0x28) + 8))->func_001A2A10(flag);
         *(int *)(((char *)this) + 0x78) = flag;
@@ -497,32 +498,32 @@ void C_000B3410::func_000B3410(int a)
     *(void **)(((char *)this) + 0x40) = 0;
     {
     int len7 = strlen(b.old1);
-    int limit7 = 259;
-    int n7 = AsmMinI(limit7, len7);
+    limit = 259;
+    int n7 = AsmMinI(limit, len7);
     func_001E8920(D_002A5EA0, b.old1, n7); D_002A5EA0[n7] = 0;
     }
     {
     int len8 = strlen(b.old2);
-    int limit8 = 259;
-    int n8 = AsmMinI(limit8, len8);
+    limit = 259;
+    int n8 = AsmMinI(limit, len8);
     func_001E8920(D_002A60B0, b.old2, n8); D_002A60B0[n8] = 0;
     }
     {
     int len9 = strlen(b.old3);
-    int limit9 = 259;
-    int n9 = AsmMinI(limit9, len9);
+    limit = 259;
+    int n9 = AsmMinI(limit, len9);
     func_001E8920(D_002A4C10, b.old3, n9); D_002A4C10[n9] = 0;
     }
     {
     int len10 = strlen(b.old4);
-    int limit10 = 259;
-    int n10 = AsmMinI(limit10, len10);
+    limit = 259;
+    int n10 = AsmMinI(limit, len10);
     func_001E8920(D_002A48F8, b.old4, n10); D_002A48F8[n10] = 0;
     }
     {
     int len11 = strlen(b.old5);
-    int limit11 = 259;
-    int n11 = AsmMinI(limit11, len11);
+    limit = 259;
+    int n11 = AsmMinI(limit, len11);
     func_001E8920(D_002A46E8, b.old5, n11); D_002A46E8[n11] = 0;
     }
     ((V_000B3410_Finish *)this)->Finish();

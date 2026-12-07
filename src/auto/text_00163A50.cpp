@@ -286,9 +286,11 @@ void *C_00163A50::func_00163A50(void *a, void *b)
         res->f2C = a1->f2C;
     }
     func_00030F30(path, D_00287D28);
-    if (func_00163780(path, res) == 0) {
+    int status = (int)func_00163780(path, res);
+    if (status >= 0 && status == 0) {
         func_00030F30(path, D_00287D20);
-        if (func_00162FB0(a1, path, res) != 0) {
+        status = (int)func_00162FB0(a1, path, res);
+        if (status != 0 || status < 0) {
             func_00030F30(path, D_00287D28);
             func_00162B70(path, res);
         }
@@ -608,19 +610,45 @@ void C_00164820::func_00164820(int a0) {
 void C_00164650::func_00164840(S_00164650_Scale *scale, float time, int rescale)
 {
   float ratio;
-  if (rescale != 0) { ratio = (f34 / f18->f38) * scale->f38; }
-  if (time != 0.0f) {
-    *((volatile float *)&f44) = time;
-    S_00164650_Scale *oldScale = *((S_00164650_Scale * volatile *)&f18);
-    f3c = time + f34;
-    *((volatile float *)&f40) = f34;
-    *((volatile float *)&f38) = f34;
+  if (rescale != 0)
+  {
+    float r = f34 / f18->f38;
+    ratio = r * scale->f38;
+  }
+  if (time != 0.0f)
+  {
+    *((volatile float *) (&f44)) = time;
+    S_00164650_Scale *oldScale = *((S_00164650_Scale * volatile *) (&f18));
+    { double duration = time; f3c = duration + f34; }
+    *((volatile float *) (&f40)) = f34;
+    *((volatile float *) (&f38)) = f34;
     f1c = oldScale;
-    if (f1c == 0 || f30 != 0) { f1c = 0; func_00164770(); }
+    if ((f1c == 0) || (f30 != 0))
+    {
+      f1c = 0;
+      func_00164770();
+    }
     f30 = 1;
-  } else { f30 = 0; }
-  if (rescale) { f34 = 0; f18 = scale; f10 = 0; }
-  else { f34 = 0; f18 = scale; f10 = 0; }
-  if (rescale != 0) f34 = ratio;
+  }
+  else
+  {
+    f30 = 0;
+  }
+  if (rescale)
+  {
+    f34 = 0;
+    f18 = scale;
+    f10 = 0;
+  }
+  else
+  {
+    f34 = 0;
+    f18 = scale;
+    f10 = 0;
+  }
+  if (rescale != 0)
+  {
+    f34 = ratio;
+  }
 }
 

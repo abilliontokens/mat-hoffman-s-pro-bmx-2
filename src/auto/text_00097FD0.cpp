@@ -5,7 +5,15 @@ struct S_00098080_Sub {
     int unk0;
     char pad4[0x2554 - 4];
     int cnt2554;
-    char pad2558[0x6388 - 0x2558];
+    int ids[10];
+    int flags28[10];
+    int flags50[10];
+    int flags78[10];
+    char pad25f8[0x2ff8 - 0x25f8];
+    char names2ff8[10][0x78];
+    char pad34a8[0x4c18 - 0x34a8];
+    char names4c18[10][0x78];
+    char pad50c8[0x6388 - 0x50c8];
     int arr6388[1];
 };
 
@@ -20,7 +28,11 @@ struct C_00096930 {
     int cnt1b8;
     char pad1bc[0x1c8 - 0x1bc];
     S_00098080_Sub **arr1c8;
-    char pad1cc[0x48e0 - 0x1cc];
+    char pad1cc[0x290 - 0x1cc];
+    char names290[12][0x78];
+    char pad830[0x1910 - 0x830];
+    char names1910[12][0x78];
+    char pad1eb0[0x48e0 - 0x1eb0];
     int unk48e0;
     void func_00096930(void);
 };
@@ -264,6 +276,7 @@ void C_00097FD0::func_000981D0(void *a, void *b, int c)
     int p, j, k, m;
     int active, skip, extra;
     int found, n;
+    char *sub;
     char buffer[260];
     if (a == 0 || ((S_981D0_Arg *)a)->cnt24 == 0)
         return;
@@ -346,7 +359,7 @@ void C_00097FD0::func_000981D0(void *a, void *b, int c)
                 int nameOffset = 0;
                 int offset = 0x2558;
                 for (k = 0; k < SUB(j)->cnt2554; ++k, offset += 4, nameOffset += 0x78) {
-                    char *sub = (char *)SUB(j);
+                    sub = (char *)SUB(j);
                     int idx = I4(sub, offset);
                     if (idx != -1) {
                         if (I4(sub, offset + 0x28)) {
@@ -444,6 +457,7 @@ static __forceinline void Refresh_000988B0(char **lp, char *a, int flag)
 
 
 
+
 int __fastcall func_000988B0(char *self, int unused, char *a, char *b)
 {
     int i;
@@ -454,6 +468,7 @@ int __fastcall func_000988B0(char *self, int unused, char *a, char *b)
     int k;
     int m;
     int off;
+    int nameOffset;
     int found;
     char *mgr;
 
@@ -473,50 +488,56 @@ int __fastcall func_000988B0(char *self, int unused, char *a, char *b)
         for (p = 0; p < count; p++) {
             for (j = 0; j < *(int *)(list[p] + 0x1b8); j++) {
                 if (*(int *)(*(char ***)(list[p] + 0x1c8))[j] == 1) {
-                    for (k = 0; k < *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2554); k++) {
-                        if (*(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2558 + k * 4) != -1)
-                            continue;
-                        found = 0;
-                        for (m = 0; m < *(int *)(a + 0x24); m++) {
-                            if (found)
-                                break;
-                            if (func_001EA426((*(char ***)(a + 0x28))[m] + 0x18, (*(char ***)(list[p] + 0x1c8))[j] + 0x25f8 + k * 0x78) == 0) {
-                                *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2558 + k * 4) = m;
-                                found = 1;
-                            }
-                        }
-                        for (m = 0; m < *(int *)(b + 0x24); m++) {
-                            if (found)
-                                break;
-                            for (off = 0; off < 0x2d0; off += 0x78) {
-                                if (func_001EA426((*(char ***)(b + 0x28))[m] + off + 0x128, (*(char ***)(list[p] + 0x1c8))[j] + 0x25f8 + k * 0x78) == 0) {
-                                    *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2580 + k * 4) = 1;
+                    k = 0;
+                    if (k < *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2554)) {
+                        nameOffset = 0x25f8;
+                        do {
+                            if (*(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2558 + k * 4) == -1) {
+                            found = 0;
+                            for (m = 0; m < *(int *)(a + 0x24); m++) {
+                                if (found)
+                                    break;
+                                if (func_001EA426((*(char ***)(a + 0x28))[m] + 0x18, (*(char ***)(list[p] + 0x1c8))[j] + nameOffset) == 0) {
                                     *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2558 + k * 4) = m;
                                     found = 1;
                                 }
                             }
-                        }
-                        for (m = 0; m < *(int *)(*(char **)(*(char **)(*(char **)(self + 0x198) + 0x64) + 0x530) + 0x28); m++) {
-                            if (found)
-                                break;
-                            mgr = *(char **)(*(char **)(*(char **)(self + 0x198) + 0x64) + 0x530);
-                            if (func_001EA426(*(char **)((*(char ***)(mgr + 0x34))[m] + 0x14), (*(char ***)(list[p] + 0x1c8))[j] + 0x25f8 + k * 0x78) == 0) {
-                                *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2580 + k * 4) = 1;
-                                *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x25a8 + k * 4) = 1;
-                                *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2558 + k * 4) = m;
-                                found = 1;
+                            for (m = 0; m < *(int *)(b + 0x24); m++) {
+                                if (found)
+                                    break;
+                                for (off = 0; off < 0x2d0; off += 0x78) {
+                                    if (func_001EA426((*(char ***)(b + 0x28))[m] + off + 0x128, (*(char ***)(list[p] + 0x1c8))[j] + nameOffset) == 0) {
+                                        *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2580 + k * 4) = 1;
+                                        *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2558 + k * 4) = m;
+                                        found = 1;
+                                    }
+                                }
                             }
-                        }
-                        for (m = 0; m < *(int *)(*(char **)(*(char **)(self + 0x198) + 0x64) + 0x568); m++) {
-                            if (found)
-                                break;
-                            mgr = *(char **)(*(char **)(self + 0x198) + 0x64);
-                            if (func_001EA426((*(char ***)(mgr + 0x56c))[m] + 0x60, (*(char ***)(list[p] + 0x1c8))[j] + 0x25f8 + k * 0x78) == 0) {
-                                *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2558 + k * 4) = m;
-                                *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x25d0 + k * 4) = 1;
-                                found = 1;
+                            for (m = 0; m < *(int *)(*(char **)(*(char **)(*(char **)(self + 0x198) + 0x64) + 0x530) + 0x28); m++) {
+                                if (found)
+                                    break;
+                                mgr = *(char **)(*(char **)(*(char **)(self + 0x198) + 0x64) + 0x530);
+                                if (func_001EA426(*(char **)((*(char ***)(mgr + 0x34))[m] + 0x14), (*(char ***)(list[p] + 0x1c8))[j] + nameOffset) == 0) {
+                                    *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2580 + k * 4) = 1;
+                                    *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x25a8 + k * 4) = 1;
+                                    *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2558 + k * 4) = m;
+                                    found = 1;
+                                }
                             }
-                        }
+                            for (m = 0; m < *(int *)(*(char **)(*(char **)(self + 0x198) + 0x64) + 0x568); m++) {
+                                if (found)
+                                    break;
+                                mgr = *(char **)(*(char **)(self + 0x198) + 0x64);
+                                if (func_001EA426((*(char ***)(mgr + 0x56c))[m] + 0x60, (*(char ***)(list[p] + 0x1c8))[j] + nameOffset) == 0) {
+                                    *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2558 + k * 4) = m;
+                                    *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x25d0 + k * 4) = 1;
+                                    found = 1;
+                                }
+                            }
+                            }
+                            ++k;
+                            nameOffset += 0x78;
+                        } while (k < *(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x2554));
                     }
                 } else if (*(int *)((*(char ***)(list[p] + 0x1c8))[j] + 0x268) == -1 && (*(char ***)(list[p] + 0x1c8))[j][0x26c] != 0) {
                     for (m = 0; m < *(int *)(a + 0x24); m++) {
@@ -544,7 +565,9 @@ int __fastcall func_000988B0(char *self, int unused, char *a, char *b)
         }
         for (p = 0; p < count; p++) {
             if (*(int *)(list[p] + 0x48e0) == 0 && *(int *)(list[p] + 0x1bc) != 0)
+            {
                 Refresh_000988B0(&list[p], a, 1);
+            }
         }
     }
     return 1;

@@ -139,6 +139,10 @@ static inline Vec4_166830 Scale_1664(Vec4_166830 const &a, const float &f) {
 static inline Vec4_166830 Add_1664(Vec4_166830 const &a, Vec4_166830 const &b) {
  return Vec4_166830(a.x+b.x,a.y+b.y,a.z+b.z);
 }
+static __forceinline void CopyComponents_166830(volatile int *dst, const volatile int *src) {
+    int x=src[0], y=src[1]; dst[0]=x; x=src[2]; dst[1]=y;
+    y=src[3]; dst[2]=x; dst[3]=y;
+}
 struct C_166830_Item {
  virtual void v0(); virtual void v1();
  virtual void v2(int, Vec4_166830 *);
@@ -316,7 +320,14 @@ void C_166830::func_00166830(float t, int *b, int flag)
         if (b != 0 && b[f18->f18[i]->f4] != 0)
             continue;
         f18->f18[i]->v2(f34, &v2);
-        v1=f200[f18->f18[i]->f4];
+        {
+        const volatile int *src=(int*)&f200[f18->f18[i]->f4];
+        volatile int *dst=(volatile int*)&v1;
+        int x=src[0],y=src[1];
+        dst[0]=x;
+        x=src[2]; dst[1]=y;
+        y=src[3]; dst[2]=x; dst[3]=y;
+        }
         if (flag) {
             int axis=fC; Vec4_166830 q;
             q.x=v1.y; double z=v1.z,w=v1.w;

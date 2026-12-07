@@ -155,6 +155,12 @@ extern "C" int strcmp(const char *, const char *);
 struct V4_1A730 {
     float x, y, z, w;
     V4_1A730() {}
+    __forceinline float Distance(const V4_1A730 &other) const {
+        double dx = x - other.x;
+        double dy = y - other.y;
+        double dz = z - other.z;
+        return AsmSqrtF(dz * dz + dy * dy + dx * dx);
+    }
     V4_1A730(float x_, float y_, float z_) { x = x_; y = y_; z = z_; w = 1.0f; }
 };
 struct S_1A730_Anim { void func_00133ED0(void); };
@@ -171,10 +177,24 @@ struct S_1A730_Game {
 extern S_1A730_Game *D_002A8490;
 extern float D_002757FC, D_002757F8, D_00275804, D_00275AF8, D_00275998, D_00275AE8, D_00275600, D_00275AF4, D_00275AF0;
 
+struct S_1A730_State {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(float dt);
+    char pad4[0x20];
+    int f24;
+    void func_0008AB90(int state);
+};
+
 struct C_0001A730 {
     char pad0[0x3c];
     S_1A730_F3C *f3c;
-    char pad40[0x398 - 0x40];
+    char pad40[0x384 - 0x40];
+    S_1A730_State *f384;
+    char pad388[8];
+    int f390;
+    char pad394[4];
     S_1A730_Target *f398;
     char pad39c[0x49c - 0x39c];
     S_1A730_Spot *f49c;
@@ -193,9 +213,13 @@ struct C_0001A730 {
     unsigned int f4e8;
     char pad4ec[4];
     int f4f0;
-    char pad4f4[0x508 - 0x4f4];
+    int f4f4;
+    char pad4f8[0x10];
     V4_1A730 f508;
     V4_1A730 f518;
+    int func_0001A730(float dt);
+    void func_00017680(V4_1A730 v);
+    void func_0001A400(void *entry, float dt);
     void func_0001A5A6(float dt);
     void func_001C7EB0(float dt);
     V4_1A730 func_00017A40(void);
@@ -215,6 +239,94 @@ int func_00133B90(V4_1A730 *seg, float r, int a, int b, int c);
 
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
+int C_0001A730::func_0001A730(float dt)
+{
+    if (D_002A8490->f124 != 1) {
+        f4a0->func_00133ED0();
+        func_001C7EB0(dt);
+        f508 = func_00017A40();
+        if (f4d4 > 0) {
+            V4_1A730 target = f398->func_00016E40();
+            if (f4f0 == 0) {
+                if (D_002A8490->f238 > f4e8) {
+                    f4e8 = D_002A8490->f238 + 5000;
+                    if (f4d4 < 500) {
+                        if (f4dc == -1) {
+                            f4dc = func_000192D0(0, 1);
+                            f4dc = func_000192D0(1, 1);
+                            f518 = f49c[f4dc].pos;
+                        }
+                    } else {
+                        f518 = target;
+                        f518.y += func_00011240() * D_002757FC + D_002757F8;
+                        f518.x -= D_00275804;
+                        f518.z -= D_00275AF8;
+                        for (int angle = 0; (float)angle < f4c8; angle += 45) {
+                            float radians = (float)angle * D_00275998;
+                            f518.x += func_0014F510(func_00016D60(radians)) * D_00275AF8;
+                            f518.z += func_0014F550(func_00016D60(radians)) * D_00275AF8;
+                        }
+                        f518.x = AsmMaxF(490.0f, AsmMinF(f518.x, 975.0f));
+                        f518.z = AsmMaxF(550.0f, AsmMinF(f518.z, 1085.0f));
+                        Vec4 segStorage[2];
+                        V4_1A730 *seg = (V4_1A730 *)segStorage;
+                        func_00011FF0(seg, 16, 2, func_00011060);
+                        seg[0] = f508;
+                        for (int tries = 0; tries < 5; ++tries) {
+                            seg[1] = f518;
+                            if (func_00133B90(seg, 20.0f, 1, f4e4, f4a4) != 1) break;
+                            f518.y += 20.0f;
+                        }
+                    }
+                }
+                V4_1A730 delta(f518.x - f508.x, f518.y - f508.y, f518.z - f508.z);
+                double dx2 = delta.x; dx2 *= delta.x;
+                float dy2 = delta.y; dy2 *= delta.y;
+                double len2 = dx2 + dy2;
+                float dz2 = delta.z; dz2 *= delta.z;
+                len2 += dz2;
+                f4cc = AsmSqrtF(len2);
+                if (f4cc > D_00275600) {
+                    func_00016DD0(&delta.x, &delta.x);
+                    double step = dt * f4c4;
+                    delta.x *= step;
+                    delta.y *= step;
+                    delta.z *= step;
+                    f3c->f4->func_00199600(V4_1A730(f508.x + delta.x, f508.y + delta.y, f508.z + delta.z));
+                    V4_1A730 &position = f508;
+                    position.x += delta.x;
+                    position.y += delta.y;
+                    position.z += delta.z;
+                } else {
+                    if (f4d4 < 500 && f4dc != -1) {
+                        f4f0 = 1;
+                    } else {
+                        if (func_00011260(1, 100) <= 30) f4c8 -= 45.0f;
+                        else f4c8 += 45.0f;
+                        if (f4c8 < D_00275544) f4c8 = 360.0f;
+                        else if (f4c8 > D_00275AF0) f4c8 = 0.0f;
+                        f4e8 = D_002A8490->f238;
+                    }
+                }
+            }
+            target.y = f508.y;
+            func_00017680(V4_1A730(target.x - f508.x, target.y - f508.y, target.z - f508.z));
+            if (!f4f4 && f4f0 == 1 && f384->f24 != f390) {
+                if (f398->func_00016E40().Distance(f508) <= D_00275804) {
+                    f4dc = func_000192D0(1, 1);
+                    f384->func_0008AB90(f390);
+                }
+            }
+        }
+        f384->v12(dt);
+        for (int offset = 0; offset < 0xF0; offset += 0x28) {
+            if (*(int *)((char *)this + offset + 0x3B0) == 1)
+                func_0001A400((char *)this + offset + 0x3A4, dt);
+        }
+    }
+    return 1;
+}
+
 C_0001AE60* C_0001AE60::func_0001AE60(const Vec3* v)
 {
     volatile int tmp;

@@ -107,11 +107,17 @@ struct C_001B59E0 {
     void func_001B59E0();
 };
 
+struct TriggerCallback_ABE40 {
+    void func_001BBAA0(void *action, void *callback);
+};
+extern char D_000ABDF0[];
+
 /* UnlockChadTriggerAction */
 struct C_000ABE10 {
     void *vtbl;
     C_000ABE10 *func_000ABE10();
     void func_000ABE30(void *a, int b);
+    int func_000ABE40(void *a, TriggerCallback_ABE40 *b);
 };
 
 struct C_000ABD80_P1 {
@@ -525,9 +531,16 @@ C_000ABE10 *C_000ABE10::func_000ABE10()
 }
 
 void __stdcall func_001B5A00(void *a, int b);
-void func_000ABE30(void *a, int b)
+void func_000ABE30(void) {
+    int func_001B5A00(...);
+    func_001B5A00();
+}
+
+int C_000ABE10::func_000ABE40(void *a, TriggerCallback_ABE40 *b)
 {
-    func_001B5A00(a, b);
+    if (b != 0)
+        b->func_001BBAA0(this, D_000ABDF0);
+    return 1;
 }
 
 C_000AC140 *C_000AC140::func_000AC140()

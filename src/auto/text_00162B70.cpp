@@ -334,7 +334,7 @@ void *C_00162ED0::func_00162ED0(unsigned int flags)
 void *func_001E8AA5(int size);
 extern "C" void _ReadWriteBarrier(void);
 #pragma optimize("a", on)
-int __stdcall func_00162FB0(Src162FB0 *volatile src, char *name, Pack162FB0 *volatile pack)
+int __stdcall func_00162FB0(Src162FB0 *volatile src, char *volatile name, Pack162FB0 *volatile pack)
 {
     int handle;
     int table[0x100];
@@ -342,6 +342,7 @@ int __stdcall func_00162FB0(Src162FB0 *volatile src, char *name, Pack162FB0 *vol
     float v20[4];
     float v30[4];
     float v44[4];
+    char out[0x10];
     int found;
     int count2;
     int i;
@@ -377,7 +378,7 @@ int __stdcall func_00162FB0(Src162FB0 *volatile src, char *name, Pack162FB0 *vol
                 }
             }
         }
-        } while (((Mgr162FB0 *)D_002BEAAC)->func_0013C6E0(handle, buf, 0xff));
+        } while (((Mgr162FB0 *)D_002BEAAC)->func_0013C6E0(*(volatile int *)&handle, buf, 0xff));
     }
     {
         Pack162FB0 *p = pack;
@@ -470,7 +471,8 @@ nextRecord:
             float *m = mats + i * 16;
             if (e->f3C != 0 || e->f38 != 0) {
                 if (e->f38 == 0) {
-                    SetTranslation_162FB0(m, (*(Vec4_162FB0 *)v20 = ((EObj_00162FB0 *)current->entries1EC[i].f34)->func_00199B00(current->f4)));
+                    Vec4_162FB0 &r = *(Vec4_162FB0 *)((EObj_00162FB0 *)current->entries1EC[i].f34)->func_00199B00(out, current->f4);
+                    SetTranslation_162FB0(m, (*(Vec4_162FB0 *)v20 = r));
                 }
                 current = src;
                 ((EObj_00162FB0 *)current->entries1EC[i].f34)->func_0019AD60(current->f4, m);

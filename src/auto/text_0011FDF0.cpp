@@ -18,11 +18,44 @@ extern void **D_002B92F4;
 struct S_0011F4B0_V4 { float x, y, z, w; };
 struct S_00120470_V4c { float x, y, z, w; S_00120470_V4c() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; } };
 struct S_00120470_Triangle { S_0011F4B0_V4 a, n, b, c; };
-void func_0011F540(S_0011F4B0_V4 *out, S_0011F4B0_V4 pos, float *m);
-void func_0011F0E0(void *a, void *b, void *c, void *indices, void **data);
+/* same-TU copies of the callees in text_0011EDF0.cpp (the original file holds both stretches) */
+void func_0011F4B0(float *out, S_0011F4B0_V4 *pos, float *m);
+__declspec(noinline) void func_0011F540(S_0011F4B0_V4 *out, S_0011F4B0_V4 pos, float *m)
+{
+    S_0011F4B0_V4 r;
+
+    r.z = 0.0f;
+    r.y = 0.0f;
+    r.x = 0.0f;
+    r.w = 1.0f;
+    func_0011F4B0(&r.x, &pos, m);
+    *out = r;
+}
+struct C_0011EDF0 {
+    float x, y, z, w;
+    C_0011EDF0 *func_0011EDF0(s16 *p);
+};
+struct S_0011F5A0_V3 { int x, y, z; };
+__declspec(noinline) void func_0011F0E0(void *pa, void *pb, void *pc, void *pi, void **data)
+{
+    C_0011EDF0 *a = (C_0011EDF0 *)pa, *b = (C_0011EDF0 *)pb, *c = (C_0011EDF0 *)pc;
+    unsigned short *indices = (unsigned short *)pi;
+    if (data[2]) {
+        s16 *p = (s16 *)data[0];
+        C_0011EDF0 t;
+        t.func_0011EDF0(p + indices[0] * 3); *a = t;
+        t.func_0011EDF0(p + indices[1] * 3); *b = t;
+        t.func_0011EDF0(p + indices[2] * 3); *c = t;
+    } else {
+        S_0011F5A0_V3 *p = (S_0011F5A0_V3 *)data[0];
+        int i0 = indices[0]; ((int *)a)[0] = p[i0].x; ((int *)a)[1] = p[i0].y; ((int *)a)[2] = p[i0].z; a->w = 1.0f;
+        int i1 = indices[1]; ((int *)b)[0] = p[i1].x; ((int *)b)[1] = p[i1].y; ((int *)b)[2] = p[i1].z; b->w = 1.0f;
+        int i2 = indices[2]; ((int *)c)[0] = p[i2].x; ((int *)c)[1] = p[i2].y; ((int *)c)[2] = p[i2].z; c->w = 1.0f;
+    }
+}
 int func_0011FF30(S_0011F4B0_V4 *p, void *tri);
 float func_0011FDF0(void *p, void *a, void *b);
-void func_0011EFA0(S_0011F4B0_V4 *out, S_0011F4B0_V4 *in);
+__declspec(noinline) void func_0011EFA0(S_0011F4B0_V4 *out, S_0011F4B0_V4 *in) { AsmVec3Normalize(&out->x, &in->x); }
 struct S_001206E0_Tri { int pad0[2]; float t; short x, y, z; };
 struct S_001206E0_Hit {
     int max;
@@ -60,6 +93,7 @@ static __forceinline P4_0011FF30 Scale_0011FDF0(const P4_0011FF30 &a, float t)
     double y = a.y, z = a.z;
     return P4_0011FF30(t*a.x, y*t, z*t);
 }
+static __forceinline P4_0011FF30 Mul_001206E0(const P4_0011FF30 &a, float s) { return P4_0011FF30(a.x * s, a.y * s, a.z * s); }
 struct Triangle_0011FF30 { S_0011F4B0_V4 c, b, n, a; Triangle_0011FF30() { a.x=a.y=a.z=0.0f; b.x=b.y=b.z=0.0f; c.x=c.y=c.z=0.0f; } };
 static __forceinline P4_0011FF30 &CrossPoint_0011FF30(P4_0011FF30 &out, const P4_0011FF30 &a, const P4_0011FF30 &b) { AsmVec3Cross(&out.x, &a.x, &b.x); return out; }
 static __forceinline float CrossDot_0011FF30(P4_0011FF30 &out, const P4_0011FF30 &a, const P4_0011FF30 &b, const S_0011F4B0_V4 &n)
@@ -101,22 +135,26 @@ int func_0011FF30(S_0011F4B0_V4 *p, void *t)
     d = Sub_0011FF30(&p->x, &triangle.b.x);
     {
         P4_0011FF30 x;
-        if (CrossDot_0011FF30(x, e1, d, triangle.n) < D_00275544) return 0;
-        if (CrossDot_0011FF30(x, d, e2, triangle.n) < D_00275544) return 0;
+        AsmVec3Cross(&x.x, &e1.x, &d.x);
+        if (x.z * triangle.n.z + (x.x * triangle.n.x + x.y * triangle.n.y) < D_00275544) return 0;
+        AsmVec3Cross(&x.x, &d.x, &e2.x);
+        if (x.z * triangle.n.z + (x.x * triangle.n.x + x.y * triangle.n.y) < D_00275544) return 0;
         e1 = Sub_0011FF30(&triangle.a.x, &triangle.c.x);
         e2 = Sub_0011FF30(&triangle.b.x, &triangle.c.x);
         d = Sub_0011FF30(&p->x, &triangle.c.x);
-        if (CrossDot_0011FF30(x, e1, d, triangle.n) < D_00275544) return 0;
-        if (CrossDot_0011FF30(x, d, e2, triangle.n) < D_00275544) return 0;
+        AsmVec3Cross(&x.x, &e1.x, &d.x);
+        if (x.z * triangle.n.z + (x.x * triangle.n.x + x.y * triangle.n.y) < D_00275544) return 0;
+        AsmVec3Cross(&x.x, &d.x, &e2.x);
+        if (x.z * triangle.n.z + (x.x * triangle.n.x + x.y * triangle.n.y) < D_00275544) return 0;
     }
     return 1;
 }
 #pragma optimize("", on)
 int func_00120470(short *tri, S_0011F4B0_V4 pos, float radius, int unused, float *m)
 {
-    S_0011F4B0_V4 a, n, b, c;
+    S_0011F4B0_V4 a, n, b, c, proj;
     float delta[4], scaled[4];
-    float d;
+    float d = 0.0f;
     func_0011F540(&pos, pos, m);
     n.x = (float)tri[6] * D_002B9348;
     n.y = (float)tri[7] * D_002B9348;
@@ -129,16 +167,16 @@ int func_00120470(short *tri, S_0011F4B0_V4 pos, float radius, int unused, float
     d = delta[2] * n.z + (delta[0] * n.x + delta[1] * n.y);
     if (AsmAbsF(d) > radius) return 0;
     scaled[0] = n.x * d; scaled[1] = n.y * d; scaled[2] = n.z * d;
-    n.x = pos.x - scaled[0];
-    n.y = pos.y - scaled[1];
-    n.z = pos.z - scaled[2];
-    n.w = 1.0f;
-    if (func_0011FF30(&n, tri)) return 1;
-    d = func_0011FDF0(&pos, &a, &b);
+    proj.x = pos.x - scaled[0];
+    proj.y = pos.y - scaled[1];
+    proj.z = pos.z - scaled[2];
+    proj.w = 1.0f;
+    if (func_0011FF30(&proj, tri)) return 1;
+    d = func_0011FDF0(&pos.x, &a.x, &b.x);
     if (AsmAbsF(d) < radius) return 1;
-    d = func_0011FDF0(&pos, &b, &c);
+    d = func_0011FDF0(&pos.x, &b.x, &c.x);
     if (AsmAbsF(d) < radius) return 1;
-    d = func_0011FDF0(&pos, &c, &a);
+    d = func_0011FDF0(&pos.x, &c.x, &a.x);
     if (AsmAbsF(d) < radius) return 1;
     return 0;
 }
@@ -148,6 +186,7 @@ extern "C" void _ReadWriteBarrier(void);
 int func_001206E0(short *tri, S_0011F4B0_V4 pos, float radius, int unused, float *m)
 {
     int result = 0;
+    float t = 0.0f;
     S_0011F4B0_V4 n;
     S_0011F4B0_V4 v0;
     S_0011F4B0_V4 proj;
@@ -155,7 +194,6 @@ int func_001206E0(short *tri, S_0011F4B0_V4 pos, float radius, int unused, float
     S_0011F4B0_V4 v2;
     float scaled[4];
     float delta[4];
-    float t;
     S_001206E0_Hit *hit;
 
     func_0011F540(&pos, pos, m);
@@ -171,47 +209,52 @@ int func_001206E0(short *tri, S_0011F4B0_V4 pos, float radius, int unused, float
     delta[1] = pos.y - v0.y;
     delta[2] = pos.z - v0.z;
     t = delta[2] * n.z + (delta[0] * n.x + delta[1] * n.y);
-    if (t < D_00275544) return 0;
-    if (t > radius) return 0;
-    scaled[0] = n.x * t;
-    scaled[1] = n.y * t;
-    scaled[2] = n.z * t;
-    proj.x = pos.x - scaled[0];
-    proj.y = pos.y - scaled[1];
-    proj.z = pos.z - scaled[2];
-    proj.w = 1.0f;
-    if (func_0011FF30(&proj, tri)) goto hit;
-    {
-        float d = func_0011FDF0(&pos, &v0, &v1);
-        float distance = AsmAbsF(d);
-        if (distance < radius) goto hit;
-    }
-    {
-        float d = func_0011FDF0(&pos, &v1, &v2);
-        float distance = AsmAbsF(d);
-        if (distance < radius) goto hit;
-    }
-    {
-        float d = func_0011FDF0(&pos, &v2, &v0);
-        float distance = AsmAbsF(d);
-        if (!(distance < radius)) goto done;
-    }
-hit:
-    result = 1;
-    hit = D_002B92EC;
-    if (hit == NULL) goto done;
-    if (hit->count >= hit->max) goto done;
-    if (hit->count != 0 && !(t < hit->t)) {
-        result = 0;
+    if (!(t < D_00275544) && !(t > radius)) {
+        scaled[0] = n.x * t;
+        scaled[1] = n.y * t;
+        scaled[2] = n.z * t;
+        proj.x = pos.x - scaled[0];
+        proj.y = pos.y - scaled[1];
+        proj.z = pos.z - scaled[2];
+        proj.w = 1.0f;
+        if (func_0011FF30(&proj, tri)) {
+            result = 1;
+        } else {
+            float d = func_0011FDF0(&pos.x, &v0.x, &v1.x);
+            float distance = AsmAbsF(d);
+            if (distance < radius) {
+                result = 1;
+            } else {
+                float d = func_0011FDF0(&pos.x, &v1.x, &v2.x);
+                float distance = AsmAbsF(d);
+                if (distance < radius) {
+                    result = 1;
+                } else {
+                    float d = func_0011FDF0(&pos.x, &v2.x, &v0.x);
+                    float distance = AsmAbsF(d);
+                    if (distance < radius) {
+                        result = 1;
+                    }
+                }
+            }
+        }
+        if (result) {
+            hit = D_002B92EC;
+            if (hit != NULL && hit->count < hit->max) {
+                if (hit->count != 0 && !(t < hit->t)) {
+                    result = 0;
+                } else {
+                    func_0011EFA0(&hit->v24, &n);
+                    hit->v54 = proj;
+                    hit->t = t;
+                    hit->f84 = 0;
+                    hit->count = 1;
+                }
+            }
+        }
         return result;
     }
-    func_0011EFA0(&hit->v24, &n);
-    hit->v54 = proj;
-    hit->t = t;
-    hit->f84 = 0;
-    hit->count = 1;
-done:
-    return result;
+    return 0;
 }
 int func_001209F0(float *a, float *b, float *p, float r2)
 {

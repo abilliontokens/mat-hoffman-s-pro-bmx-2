@@ -134,7 +134,7 @@ int C_AF900::func_000AF900(int * out)
 {
     Config_AF900 cfg;
     char path[260], section[50], key[50];
-    int n;
+    int n, i, j;
 
     cfg.func_00168280();
     func_001ADCC0(path, 260, D_00275678, D_002A5870, D_0027CDF0);
@@ -163,18 +163,18 @@ int C_AF900::func_000AF900(int * out)
         q[8] = q[2] + 120;
         q = out;
         if (q[0] < 0) {
-            int v = q[0] / 10;
-            out[9] = AsmMinI(v, -v);
+            n = q[0] / 10;
+            out[9] = AsmMinI(n, -n);
         }
         q = out;
         if (q[1] < 0) {
-            int v = q[1] / 5;
-            out[10] = AsmMinI(v, -v);
+            n = q[1] / 5;
+            out[10] = AsmMinI(n, -n);
         }
         q = out;
         if (q[2] < 0) {
-            int v = q[2] / 10;
-            out[11] = AsmMinI(v, -v);
+            n = q[2] / 10;
+            out[11] = AsmMinI(n, -n);
         }
         q = out;
         q[12] = (q[3] - q[0]) / 10 + 1;
@@ -195,7 +195,7 @@ int C_AF900::func_000AF900(int * out)
     this->entries = (Entry_AF900 *)func_001E8A44(n * 72);
     int off;
     if (n > 0) {
-    int i = 1;
+    i = 1;
     off = 0;
     do {
         func_001ADCC0(section, 50, D_0027CD34, i);
@@ -211,7 +211,7 @@ int C_AF900::func_000AF900(int * out)
                 (*(Entry_AF900 *)((char *)s->entries + off)).start = 0;
             else
                 (*(Entry_AF900 *)((char *)s->entries + off)).start = c;
-            for (int j = 0; j < (*(Entry_AF900 *)((char *)this->entries + off)).count;) {
+            for (j = 0; j < (*(Entry_AF900 *)((char *)this->entries + off)).count;) {
                 ++j;
                 func_001ADCC0(key, 50, D_0027CCE0, i, j);
                 if (cfg.func_00169710(key)) {

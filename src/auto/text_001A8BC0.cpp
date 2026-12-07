@@ -17,8 +17,11 @@ extern int D_0028BF14;
 void func_001E891B(void *p);
 void *func_001E8AA5(int size);
 
-struct S_001A8BC0_Mesh {
+/* GameObject base of the collision meshes (func_001577A0 = GameObject::AddChild) */
+struct S_001A8BC0_GameObject {
     char pad0[0x60];
+};
+struct S_001A8BC0_Mesh : S_001A8BC0_GameObject {
     int f60, f64, f68;
     char pad6C[0x30];
     void *f9C;
@@ -44,7 +47,7 @@ struct C_001A8BC0 {
     S_001A8BC0_Mesh *f2C;
     char pad30[0x24];
     void *f54;
-    void func_001577A0(S_001A8BC0_Mesh *, int);
+    void func_001577A0(S_001A8BC0_GameObject *, int);
     void func_001D3F50();
     void func_001A8BC0(int a, int b, int c, int d, V4_001A8B80 v, int i);
 };
@@ -67,11 +70,6 @@ struct C_00157660 {
 struct V4_001A8B80 {
     float x, y, z, w;
 };
-static __forceinline V4_001A8B80 *AllocateVerts_001A8BC0(int n) {
- V4_001A8B80 *p=(V4_001A8B80*)func_001E8A44(n*16);
- if(p) { func_00011FF0(p,16,n,(void*)func_00011060); return p; }
- return 0;
-}
 
 /* first of the four consecutive floats (D_002AA248..D_002AA254) copied by func_001A9680 */
 extern V4_001A8B80 D_002AA248;
@@ -269,40 +267,39 @@ void func_001E891B(void *);
 
 void C_001A8BC0::func_001A8BC0(int a, int b, int c, int d, V4_001A8B80 v, int i)
 {
-    S_001A8BC0_Mesh *mesh;
-    V4_001A8B80 *verts;
-    int n;
     f24=a; f28=b;
     if(!b) ((S_001A8720_Body *)a)->f3c=0;
-    if(!c && !d) return;
+    if(!c && !d) {
+        func_001D3F50();
+        return;
+    }
     if(c) {
         S_001A8BC0_Mesh *temp=(S_001A8BC0_Mesh *)func_001E8A44(0xf4);
-        mesh=temp ? temp->func_0014AB30(1) : 0;
+        S_001A8BC0_Mesh *mesh=temp ? temp->func_0014AB30(1) : 0;
         mesh->func_00129920(2);
-        n=((S_001A8720_Body *)f24)->f80*2;
-        verts=(V4_001A8B80 *)func_001E8A44(n*16);
+        int n=((S_001A8720_Body *)f24)->f80*2;
+        V4_001A8B80 *verts=(V4_001A8B80 *)func_001E8A44(n*16);
         if(verts) func_00011FF0(verts,16,n,(void *)func_00011060);
         else verts=0;
         f54=verts;
         mesh->func_0014C1C0(((S_001A8720_Body *)f24)->f80,0,0);
+        f2C=mesh;
     } else {
         S_001A8BC0_Mesh *temp=(S_001A8BC0_Mesh *)func_001E8A44(0x110);
-        mesh=temp ? temp->func_0017F050(1) : 0;
+        S_001A8BC0_Mesh *mesh=temp ? temp->func_0017F050(1) : 0;
         mesh->func_0017F0A0(2);
-        n=((S_001A8720_Body *)f24)->f80*2;
-        verts=(V4_001A8B80 *)func_001E8A44(n*16);
-        if(verts) func_00011FF0(verts,16,n,(void *)func_00011060);
-        else verts=0;
-        V4_001A8B80 (*dst)[2]=(V4_001A8B80 (*)[2])verts;
-        for(int j=0;j<((S_001A8720_Body *)f24)->f80;j++, ++dst) {
-            (*dst)[0]=v;
-            (*dst)[1]=*(V4_001A8B80 *)&((S_001A8720_Body *)f24)->f84[j].f10;
+        int n=((S_001A8720_Body *)f24)->f80*2;
+        V4_001A8B80 *p=(V4_001A8B80 *)func_001E8A44(n*16);
+        V4_001A8B80 *verts=p ? (func_00011FF0(p,16,n,(void *)func_00011060), p) : 0;
+        for(int j=0;j<((S_001A8720_Body *)f24)->f80;j++) {
+            verts[j*2]=v;
+            verts[j*2+1]=*(V4_001A8B80 *)&((S_001A8720_Body *)f24)->f84[j].f10;
         }
         mesh->func_00180E00(((S_001A8720_Body *)f24)->f80,verts,1,((S_001A8720_Body *)f24)->f84->f40);
         func_001E891B(verts);
+        f2C=mesh;
     }
-    f2C=mesh;
-    func_001577A0(mesh,2);
+    func_001577A0(f2C,2);
     f2C->func_00133140(i,2);
     f2C->f9C=(void *)func_001A7FE0;
     f2C->f68=D_002BA15C;

@@ -14,17 +14,30 @@ void *func_001E8AA5(unsigned int size);
 extern int D_002A74D0;
 extern float D_00275460;
 extern int D_0020C6DC;
-extern volatile int D_0020C720[128];
-extern int D_0020C920;
-static __forceinline unsigned int SetTextureStates_149ED0(volatile int *state, int stage)
+
+
+/* deferred texture stage state: cache write plus dirty bit, as the D3D header inlines it */
+extern int D_0020C6E0[4][32];
+static __forceinline void SetTextureStageState_149ED0(int stage, int type, int value)
 {
-    state[-4]=1; state[0]=1; state[5]=0;
-    state[-16]=3; state[-15]=3; state[-9]=0;
-    state[-11]=1; state[-12]=2; state[-13]=2;
-    state[-7]=0; state[-6]=0; state[-5]=0;
-    return (1U << stage) | 0xc00U;
+    if (type < 12)
+        D_0020C6DC |= 1 << stage;
+    else if (type < 21)
+        D_0020C6DC |= 0x400;
+    else
+        D_0020C6DC |= 0x800;
+    D_0020C6E0[stage][type] = value;
 }
 
+void *__stdcall func_001FF410(void *buffer, int flags);
+int func_00200210();
+
+static __forceinline void LockVertexBuffer_149ED0(void *buffer, int offset, unsigned char **data, int flags)
+{
+    *data = (unsigned char *)func_001FF410(buffer, flags) + offset;
+}
+
+void __stdcall func_001FD450(int a);
 
 struct S_149ED0_Slot6C { void func_0014A650(void *p); };
 struct S_149ED0_Slot70 { void func_00142D00(void *p); };
@@ -255,11 +268,8 @@ int C_0014A3A0::func_00149ED0(int param_1, int param_2)
 {
     void __stdcall func_001FFB30(void *p);
     int __stdcall func_001FFE40(int a);
-    int func_00200210();
-    void __stdcall func_001FD450(int a);
     void __stdcall func_001FEFE0(int a);
     int __fastcall func_001FEBD0(int n, void *p);
-    void *__stdcall func_001FF410(void *buffer, int flags);
     void __stdcall func_001FF940(int a, int b);
     void __stdcall func_00200230(void *p);
     void __stdcall func_00200390(int index, int value);
@@ -274,15 +284,15 @@ int C_0014A3A0::func_00149ED0(int param_1, int param_2)
     V_149ED0 vtx2;
     int i;
     unsigned int *p;
-    double f1;
-    double f2;
+    float f1;
+    float f2;
 
     if (D_002A74D0 != 0) {
         func_001FFB30(&vtx2);
         h1 = func_001FFE40(0);
         h2 = func_00200210();
-        func_001FD450(0);
     }
+    func_001FD450(0);
 
     p = (unsigned int *)m;
     i = 4;
@@ -317,7 +327,8 @@ int C_0014A3A0::func_00149ED0(int param_1, int param_2)
 
     if (param_2 != 0) {
         Vec4f_149620 t;
-        Vec4f_149620 *q = (Vec4f_149620 *)func_001FF410((void *)unkE4, 0x10);
+        Vec4f_149620 *q;
+        LockVertexBuffer_149ED0((void *)unkE4, 0, (unsigned char **)&q, 0x10);
         t.x = 0; t.y = 0; t.z = 0; t.w = 1.0f; q[1] = t;
         t.x = (float)unk50; t.y = 0; t.z = 0; t.w = 1.0f; q[3] = t;
         t.x = (float)unk50; t.y = (float)unk54; t.z = 0; t.w = 1.0f; q[5] = t;
@@ -327,22 +338,27 @@ int C_0014A3A0::func_00149ED0(int param_1, int param_2)
         func_001FEE00(0, (void *)unkDC, 0x20);
     }
 
-    unsigned int dirty = D_0020C6DC;
-    {
-        volatile int *state=D_0020C720;
-        for(i=0;(int)state<(int)(D_0020C720+128);i++,state+=32) {
-            dirty |= SetTextureStates_149ED0(state,i);
-        }
+    for (i = 0; i < 4; i++) {
+        SetTextureStageState_149ED0(i, 12, 1);
+        SetTextureStageState_149ED0(i, 16, 1);
+        SetTextureStageState_149ED0(i, 21, 0);
+        SetTextureStageState_149ED0(i, 0, 3);
+        SetTextureStageState_149ED0(i, 1, 3);
+        SetTextureStageState_149ED0(i, 7, 0);
+        SetTextureStageState_149ED0(i, 5, 1);
+        SetTextureStageState_149ED0(i, 4, 2);
+        SetTextureStageState_149ED0(i, 3, 2);
+        SetTextureStageState_149ED0(i, 9, 0);
+        SetTextureStageState_149ED0(i, 10, 0);
+        SetTextureStageState_149ED0(i, 11, 0);
     }
-    D_0020C6DC=dirty;
 
     if (param_1 == -1)
         param_1 = unk58;
     if (param_1 > unk58)
         param_1 = unk58;
 
-    i=0;
-    if(param_1>0) do {
+    for (i = 0; i < param_1; i++) {
         V_149ED0 vtx;
         vtx.f0 = 0;
         vtx.f4 = 0;
@@ -365,7 +381,7 @@ int C_0014A3A0::func_00149ED0(int param_1, int param_2)
             func_00200390(3, unk8[i - 1]);
         }
         func_00200A90(8, 0, 4);
-    } while(++i<param_1);
+    }
 
     if (D_002A74D0 != 0) {
         func_001FF940(h1, h2);

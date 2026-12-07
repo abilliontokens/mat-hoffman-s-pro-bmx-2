@@ -166,6 +166,8 @@ struct C_0018D580 {
     int func_0018D970(const char *name);
     int func_0018DA00(int index, const char *name);
     Value_0018DA90 func_0018DA90(int type, int index, const char *name, int *out);
+    C_0018D330_List *SubList(int index) { return &((C_0018D330_List *)entries)[index]; }
+    List2_0018DA90 *NamedList(int index) { return &((List2_0018DA90 *)named)[index]; }
 };
 
 #pragma optimize("a", off)
@@ -206,19 +208,14 @@ void C_0018D7B0::func_0018CF40(int index, int a, int b, const char *str, const c
     func_001E8920(buffer, str, size);
     buffer[size]=0;
     }
-    int parts=1;
     int p=1;
     if (buffer[0]) {
-        char *s=buffer;
-        char *out=packed;
-        do {
-            if (*s!=' ') {
-                *out++=*s;
-                if(*s==',') ++p;
-            }
-            ++s;
-        } while(*s);
-        parts=p;
+        int outIndex = 0;
+        for (int pos = 0; buffer[pos]; ++pos) {
+            if (buffer[pos] != ' ')
+                packed[outIndex++] = buffer[pos];
+            if (buffer[pos] == ',') ++p;
+        }
     }
     R.items=(int*)func_001E8AA5(p*4);
     char *token=func_001E95A4(packed,D_0028A9F0);
@@ -238,61 +235,56 @@ void C_0018D7B0::func_0018CF40(int index, int a, int b, const char *str, const c
         }
         token=func_001E95A4(0,D_0028A9F0);
     }while(token);
-    R.count=parts;
+    R.count=p;
     ++L.count;
 #undef L
 #undef R
 }
-void C_0018D7B0::func_0018D330(volatile int index, int a, int b, const char *volatile str)
+void C_0018D7B0::func_0018D330(int index, int a, int b, const char *str)
 {
-    #define L_ ((C_0018D330_List *)((char *)lists + index * 0x38))
-#define R_(l) ((l)->items + (l)->count)
-    int offset = index * 0x38;
-    
-    C_0018D330_List *list = (C_0018D330_List *)((char *)lists + offset);
-    if (list->capacity < list->count + 1) {
-        list->capacity = list->count + 10;
-        list = L_;
-        void *items = func_001E83E8(list->items, list->capacity * 16);
-        L_->items = (C_0018D330_Item *)items;
-        list = L_;
-        if (!list->items) return;
+#define L (lists[index])
+#define R (L.items[L.count])
+    if (L.capacity < L.count + 1) {
+        L.capacity = L.count + 10;
+        L.items = (C_0018D330_Item *)func_001E83E8(L.items, L.capacity * sizeof(C_0018D330_Item));
+        if (!L.items) return;
     }
-    R_(list)->f4 = a;
-    list = L_;
-    R_(list)->f0 = b;
+    R.f4 = a;
+    R.f0 = b;
     char buf[256] = "";
     char out[256] = "";
-    int len = strlen((const char *)str);
+    {
+    int len = strlen(str);
     int mx = 255;
     int n = AsmMinI(mx, len);
     func_001E8920(buf, str, n);
     buf[n] = 0;
+    }
     if (buf[0]) {
-        char *s = buf, *d = out;
-        do {
-            switch (*s) { case ' ': break; default: *d++ = *s; break; }
-        } while (*++s);
+        int o = 0;
+        for (int pos = 0; buf[pos]; ++pos) {
+            if (buf[pos] != ' ')
+                out[o++] = buf[pos];
+        }
     }
     int i = 0;
-    int cnt = *(int *)((char *)this + 0x174);
+    int cnt = defCount;
     if (cnt > 0) {
-    C_0018D7B0_Def *base = *(C_0018D7B0_Def **)((char *)this + 0x170);
-    C_0018D7B0_Def *p = base;
-    do {
-        if (strcmp(out, p->name) == 0) {
-            list = L_;
-            R_(list)->f8 = (base[i].sub & 0xffff00) | 1;
-            list = L_;
-            R_(list)->fC = (*(C_0018D7B0_Def **)((char *)this + 0x170))[i].f10;
-            break;
-        }
-        ++i; ++p;
-    } while(i < cnt);
+        C_0018D7B0_Def *p = defs;
+        C_0018D7B0_Def *volatile base = p;
+        do {
+            if (strcmp(out, p->name) == 0) {
+                R.f8 = (base[i].sub & 0xffff00) | 1;
+                R.fC = defs[i].f10;
+                break;
+            }
+            ++i;
+            ++p;
+        } while (i < cnt);
     }
-    (*(volatile int *)&L_->count)++;
-#undef R_
-#undef L_
+    ++L.count;
+#undef L
+#undef R
 }
 #pragma optimize("", on)
 int C_0018D580::func_0018D580(unsigned int id)
@@ -416,15 +408,13 @@ Value_0018DA90 C_0018D580::func_0018DA90(int type, int index, const char *name, 
     value[16] = -1;
     int length = strlen(name);
     int limit = 255;
-    {
-    int bounded=AsmMinI(limit,length);
-    func_001E8920(buffer,name,bounded);
-    buffer[bounded]=0;
-    }
+    int size = AsmMinI(limit, length);
+    func_001E8920(buffer, name, size);
+    buffer[size] = 0;
     length = 0;
     for (int k = 0; buffer[k]; k++) if (buffer[k] == '.') length++;
     int i = 0;
-    int size = 0;
+    size = 0;
     char *token = func_001E95A4(buffer, D_0027CEF0);
     if (type == 1) {
         int offset = index * 0x38; char *base = *(char **)((char*)this + 0x164);
@@ -451,7 +441,7 @@ Value_0018DA90 C_0018D580::func_0018DA90(int type, int index, const char *name, 
         char *items = *(char **)(list + 0x54);
         for (i = 0; i < count; i++) {
             if (strcmp(token, items + i * 0x1c0) == 0) {
-                size = (unsigned char)items[i * 0x1c0 + 0x1a];
+                size = (*(int *)(items + i * 0x1c0 + 0x18) >> 16) & 255;
                 *out = i;
                 value[16] = i;
                 break;
@@ -460,7 +450,7 @@ Value_0018DA90 C_0018D580::func_0018DA90(int type, int index, const char *name, 
     }
     }
     token = func_001E95A4(0, D_0027CEF0);
-    if (token && value[16] != -1) {
+    if ((unsigned short)token && value[16] != -1) {
         int last=length-1;
         limit = 0;
         length=last;
@@ -480,7 +470,7 @@ Value_0018DA90 C_0018D580::func_0018DA90(int type, int index, const char *name, 
                 }
             }
             token = func_001E95A4(0, D_0027CEF0);
-            if (!token) break;
+            if (token == 0) break;
             ++limit;
         } while (1);
     }

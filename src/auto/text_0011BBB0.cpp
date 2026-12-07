@@ -102,8 +102,11 @@ struct S_0011C3F0_80 {
 
 int func_00134DE0(V4_0011C3F0 *seg, V4_0011C3F0 *out, V4_0011C3F0 *hit, int noSub, int count, void **skip, int mask, int a7, int mode);
 static inline void func_0011ABC0(V4_0011C3F0 *out, V4_0011C3F0 *in) { AsmVec3Normalize((float *)out, (float *)in); }
+struct V4R_0011C3F0 : V4_0011C3F0 {
+};
 V4_0011C3F0 func_0011B1B0(float angle);
 V4_0011C3F0 func_0001C610(const V4_0011C3F0 &a, const V4_0011C3F0 &b);
+V4R_0011C3F0 func_0001C610(const V4_0011C3F0 *a, const V4_0011C3F0 *b);
 V4_0011C3F0 *func_0011B1B0(V4_0011C3F0 *out, float angle);
 V4_0011C3F0 *func_0001C610(V4_0011C3F0 *out, const V4_0011C3F0 *a, const V4_0011C3F0 *b);
 static __forceinline V4_0011C3F0 Angle_0011C3F0(float angle) {
@@ -115,6 +118,22 @@ static __forceinline V4_0011C3F0 Cross_0011C3F0(const V4_0011C3F0 &a, const V4_0
     return *func_0001C610(&t, &a, &b);
 }
 void func_000265C0(float *out, const V4_0011C3F0 *a, const V4_0011C3F0 *b, const V4_0011C3F0 *c, int d, int e);
+static __forceinline V4_0011C3F0 CrossByVal_0011C3F0(const V4_0011C3F0 &a, V4_0011C3F0 b)
+{
+    return func_0001C610(a, b);
+}
+static __forceinline void CrossInto_0011C3F0(V4_0011C3F0 &out, const V4_0011C3F0 &a, V4_0011C3F0 b)
+{
+    out = func_0001C610(a, b);
+}
+static __forceinline void BuildByVal_0011C3F0(float *out, const V4_0011C3F0 &a, V4_0011C3F0 b, const V4_0011C3F0 &c, int d, int e)
+{
+    func_000265C0(out, &a, &b, &c, d, e);
+}
+static __forceinline void CrossBuf_0011C3F0(V4_0011C3F0 &out, V4_0011C3F0 *buf, const V4_0011C3F0 &a, V4_0011C3F0 b)
+{
+    out = *func_0001C610(buf, &a, &b);
+}
 
 struct C_0011C3F0 {
     char pad0[0x24];
@@ -300,7 +319,8 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
         f1B4 = f1A8;
         f1C0 = t;
         f1F0 = u;
-        f108->func_001A0C90(VAdd_0011BBB0(VScale_0011BBB0(a, 0.5f), t));
+        V4_0011C3F0 p = VAdd_0011BBB0(VScale_0011BBB0(a, 0.5f), t);
+        f108->func_001A0C90(p);
         if (f120 == 0) {
             f120 = 1;
             f124 = 1;
@@ -324,7 +344,8 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
             f1D0 = t;
             f200 = u;
         }
-        fF8->func_001A0C90(VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t));
+        V4_0011C3F0 p = VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t);
+        fF8->func_001A0C90(p);
     } else {
         f1B8 = 0;
     }
@@ -343,7 +364,8 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
             f1E0 = t;
             f210 = u;
         }
-        fFC->func_001A0C90(VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t));
+        V4_0011C3F0 p = VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t);
+        fFC->func_001A0C90(p);
     } else {
         f1BC = 0;
     }
@@ -356,7 +378,8 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
     fA4->func_00133F10(0);
     if (fA4->fA7 & 0x20) {
         t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
-        f100->func_001A0C90(VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t));
+        V4_0011C3F0 p = VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t);
+        f100->func_001A0C90(p);
     }
     f118->func_00199A70(0, &pos);
     m[3] = pos.x;
@@ -366,20 +389,21 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
     fA4->v31(m);
     fA4->func_00133F10(0);
     if (fA4->fA7 & 0x20) {
-        V4_0011C3F0 *destination = &t;
-        *destination = fA4->f54->f30;
-        f104->func_001A0C90(VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t));
+        t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
+        V4_0011C3F0 p = VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t);
+        f104->func_001A0C90(p);
     }
 }
 
 void C_0011C3F0::func_0011C3F0(float *m, float dt)
 {
+    V4_0011C3F0 buf(V4_0011C3F0::NoInit);
     if (this->f80 != 0) {
         V4_0011C3F0 dir;
-        this->f80->func_000BA430(&V4_0011C3F0(this->f24), &dir, 0, 0);
+        buf = this->f24;
+        this->f80->func_000BA430(&buf, &dir, 0, 0);
     }
     V4_0011C3F0 seg[2];
-    V4_0011C3F0 buffer(V4_0011C3F0::NoInit);
     seg[0] = this->f24;
     seg[0].y = seg[0].y + 5.0f;
     seg[1] = this->f24;
@@ -396,15 +420,9 @@ void C_0011C3F0::func_0011C3F0(float *m, float dt)
     sm.z = this->fB0->Update(nrm.z, dt);
     func_0011ABC0(&sm, &sm);
     V4_0011C3F0 q;
-    {
-    V4_0011C3F0 dir = *func_0011B1B0(&buffer, this->f58);
-    q = *func_0001C610(&buffer, &sm, &dir);
-    }
+    CrossBuf_0011C3F0(q, &buf, sm, *func_0011B1B0(&buf, this->f58));
     func_0011ABC0(&q, &q);
-    {
-    nrm = *func_0001C610(&buffer, &q, &sm);
-    func_000265C0(m, &hit, &nrm, &sm, 0, 1);
-    }
+    BuildByVal_0011C3F0(m, hit, *func_0001C610(&buf, &q, &sm), sm, 0, 1);
     this->fA0->v31(m);
     this->fA0->func_00133F10(0);
     if (this->fA0->fA7 & 0x20) {

@@ -152,6 +152,8 @@ struct C_00170AD0 {
     void *vtbl;
     int unk4;
     void *func_00170AD0(unsigned int flags);
+    void func_00170AF6();
+    void func_00170B00();
 };
 
 struct S_001701F0_Node {
@@ -481,6 +483,14 @@ void *C_00170AD0::func_00170AD0(unsigned int flags)
     }
     return this;
 }
+
+void __fastcall func_00170B00(C_00170AD0 *self)
+{
+    C_001703B0 *object = (C_001703B0 *)self->unk4;
+    if (object) object->func_0016FEE0();
+}
+
+void C_00170AD0::func_00170AF6(){ if (unk4 != 0) ((C_001703B0*)unk4)->func_0016FEE0(); }
 
 undefined4 C_00170B10::func_00170B10(byte param_1)
 {

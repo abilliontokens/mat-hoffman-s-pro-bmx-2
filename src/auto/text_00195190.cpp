@@ -100,6 +100,7 @@ struct Target_195190 { void func_00199A70(int, V4f_001956F0 *); };
 struct SimpleTVCamera {
     virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
     virtual V4f_001956F0 position(V4f_001956F0);
+    V4f_001956F0 func_00195440(V4f_001956F0);
     virtual V4f_001956F0 direction(float, V4f_001956F0, V4f_001956F0);
     virtual float value(V4f_001956F0);
     float f4; int f8, fc;
@@ -217,6 +218,13 @@ void SimpleTVCamera::func_00195190(float dt, int *ok, V4f_001956F0 *out, V4f_001
     }
 }
 
+V4f_001956F0 SimpleTVCamera::func_00195440(V4f_001956F0 p)
+{
+    V4f_001956F0 result = p;
+    result.y += *(float *)&fc;
+    return result;
+}
+
 int C_001955D0::func_001955D0(int a0, int a1) {
     unk70 = a0;
     unk78 = a1;
@@ -332,8 +340,7 @@ int STV_1959E0::func_001959E0(float dt, float *pos, Vec4_195D40 *out)
         }
     }
     int offset = cur * sizeof(Item_001955F0);
-    Vec4_195D40 position = *(Vec4_195D40 *)((char *)items + offset);
-    *out = position;
+    *out = *(Vec4_195D40 *)((char *)items + offset);
     if (cur != prev) {
         prev = cur;
         float random = Rand01_001959E0() * D_00275994;

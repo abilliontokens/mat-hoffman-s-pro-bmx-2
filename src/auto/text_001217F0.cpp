@@ -350,10 +350,9 @@ extern "C" int func_001217F0(int a0, int a1, short *tri, float *m, int a4, int a
 
 extern "C" int func_00122090(float *center, float *ext, float *p0, float *p1, float *m)
 {
-    float f, af;
+    float f;
     V4s_001217F0 a, b;
     V4_001225C0 e, mid, ad, d;
-    float sx, sy, sz;
 
     AsmTransformPoint(&a.x, p0, m);
     AsmTransformPoint(&b.x, p1, m);
@@ -367,9 +366,9 @@ extern "C" int func_00122090(float *center, float *ext, float *p0, float *p1, fl
     b.z -= center[2];
     {
         V4_001225C0 sum = Add_00122090(b,a);
-        mid.x = sum.x * 0.5f;
-        mid.y = sum.y * 0.5f;
-        mid.z = sum.z * 0.5f;
+        mid.x = sum.x * D_002755E8;
+        mid.y = sum.y * D_002755E8;
+        mid.z = sum.z * D_002755E8;
     }
     d.x = mid.x - a.x;
     d.y = mid.y - a.y;
@@ -385,7 +384,7 @@ extern "C" int func_00122090(float *center, float *ext, float *p0, float *p1, fl
     if (e.x > D_00275544 || e.y > D_00275544 || e.z > D_00275544)
         return 0;
     { double dz = d.z; double dy = d.y; f = dz * mid.y - dy * mid.z; }
-    af = AsmAbsF(f);
+    float af = AsmAbsF(f);
     float t0 = ad.y * ext[2];
     if (t0 + ad.z * ext[1] < af)
         return 0;
@@ -408,9 +407,10 @@ extern "C" int func_00122400(float *pa, float *pb, V4_001225C0 *pos, float f, fl
     AsmTransformPoint(&v.x, &pos->x, m);
     v.x -= pa[0]; v.y -= pa[1]; v.z -= pa[2];
     { V4_001225C0 t; func_0011EE50(&t, &v); }
-    V4_001225C0 u = sub_001225C0(&v, (V4_001225C0 *)pb);
+    V4_001225C0 u;
+    u = V4_001225C0(v.x - pb[0], v.y - pb[1], v.z - pb[2], 1.0f);
     u.x -= f; u.y -= f; u.z -= f;
-    if (u.x > 0.0f || u.y > 0.0f || u.z > 0.0f) return 0;
+    if (u.x > D_00275544 || u.y > D_00275544 || u.z > D_00275544) return 0;
     {
         V4_001225C0 *r;
         { V4_001225C0 t; r = func_0011EEE0(&t, &v, (V4_001225C0 *)pb); }
@@ -441,8 +441,11 @@ int func_001225C0(V4_001225C0 *a0, V4_001225C0 *a1, V4_001225C0 *pos, float r, f
         V4_001225C0 t;
         func_0011EE50(&t, &v);
     }
-    V4_001225C0 e = sub_001225C0(&v, a1);
-    subs_001225C0(e, r);
+    V4_001225C0 e;
+    e = V4_001225C0(v.x - a1->x, v.y - a1->y, v.z - a1->z, 1.0f);
+    e.x -= r;
+    e.y -= r;
+    e.z -= r;
     if (e.x > D_00275544 || e.y > D_00275544 || e.z > D_00275544)
         return 0;
     {

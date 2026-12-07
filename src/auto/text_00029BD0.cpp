@@ -6,11 +6,12 @@ struct V4_00029BD0 {
  union { struct { float x,y,z,w; }; __int64 q[2]; };
  V4_00029BD0() {}
  V4_00029BD0 &operator=(const V4_00029BD0 &v) { q[0]=v.q[0]; q[1]=v.q[1]; return *this; }
+ V4_00029BD0 Get() const { return *this; }
 };
 struct P4_00029BD0 { float x, y, z, w; };
 struct __declspec(align(16)) M4_00029BD0 { float m[16]; };
-struct Sub_00029BD0 { char pad[0x1a0]; V4_00029BD0 v; const V4_00029BD0 &GetPos() const { return v; } };
-struct Data_00029BD0 { char pad[0x78]; V4_00029BD0 *v; };
+struct Sub_00029BD0 { char pad[0x1a0]; V4_00029BD0 v; V4_00029BD0 GetPos() const { return v; } };
+struct Data_00029BD0 { char pad[0x78]; V4_00029BD0 *v; V4_00029BD0 GetV() const { return *v; } };
 struct Obj_00029BD0 {
  char pad[0x54]; Data_00029BD0 *data;
  char pad58[0xa7-0x58]; unsigned char flags;
@@ -30,8 +31,26 @@ extern V4_00029BD0 D_002A1110;
 extern int D_002BA154;
 extern Manager_00029BD0 *D_002A4334;
 extern char D_00276688[];
-V4_00029BD0 *func_0001E9E0(V4_00029BD0 *,V4_00029BD0 *);
-V4_00029BD0 *func_0001C610(V4_00029BD0 *,V4_00029BD0 *,V4_00029BD0 *);
+/* the vector helpers' bodies, visible here as in the original build: the compiler sees that
+   they keep no pointer they get, which decides how the callers' vectors share stack slots */
+float func_0001E960(float lengthSquared);
+__declspec(noinline) V4_00029BD0 *func_0001E9E0(V4_00029BD0 *out, V4_00029BD0 *in)
+{
+ float inv = func_0001E960(in->x * in->x + in->y * in->y + in->z * in->z);
+ out->w = 1.0f;
+ out->x = inv * in->x;
+ out->y = inv * in->y;
+ out->z = inv * in->z;
+ return out;
+}
+__declspec(noinline) V4_00029BD0 *func_0001C610(V4_00029BD0 *out, V4_00029BD0 *a, V4_00029BD0 *b)
+{
+ out->x = b->z * a->y - b->y * a->z;
+ out->y = b->x * a->z - b->z * a->x;
+ out->z = b->y * a->x - b->x * a->y;
+ out->w = 1.0f;
+ return out;
+}
 struct C_00029BD0 {
  char pad[0x10c]; float x,y,z;
  char pad118[0x1e8-0x118]; Sub_00029BD0 *f1e8;
@@ -356,32 +375,34 @@ float func_0014F7E0(float x);
 float func_0001C870(float a, int b, float c, float d, float e);
 
 extern "C" void *memcpy(void *, const void *, unsigned int);
-#pragma intrinsic(memcpy)
+#pragma optimize("a", on)
+V4_00029BD0 *func_0001E9E0(V4_00029BD0 *, const V4_00029BD0 *);
+V4_00029BD0 *func_0001E9E0(V4_00029BD0 *, const V4_00029BD0 &);
 int C_00029BD0::func_00029BD0()
 {
-  V4_00029BD0 v = f1e8->v;
   V4_00029BD0 temp;
+  const V4_00029BD0 *n;
   {
-    const V4_00029BD0 *n = func_0001E9E0(&temp, &v);
-    unsigned int ny = *(const unsigned int *)&n->y;
-    unsigned int nx = *(const unsigned int *)&n->x;
-    *(unsigned int *)&v.y = ny;
-    *(unsigned int *)&v.x = nx;
-    unsigned int nz = *(const unsigned int *)&n->z;
-    v.w = n->w;
-    *(unsigned int *)&v.z = nz;
-    f464 = v.y;
-  }
-  if (v.y < 0.98f)
-  {
-    func_0001E9E0(&v, func_0001C610(&temp, &D_002A1110, &v));
-    float dot = v.y * y;
-    dot += v.x * x;
-    if ((dot + (v.z * z)) < D_00275544)
+    Sub_00029BD0 *s = f1e8;
     {
-      return 1;
+      V4_00029BD0 pos = s->v;
+      n = func_0001E9E0(&temp, &pos);
     }
-    return 0;
+  }
+  {
+    V4_00029BD0 up = *n;
+    f464 = up.y;
+    if (up.y < 0.98f)
+    {
+      func_0001E9E0(&up, func_0001C610(&temp, &D_002A1110, &up));
+      float dot = up.y * y;
+      dot += up.x * x;
+      if ((dot + (up.z * z)) < D_00275544)
+      {
+        return 1;
+      }
+      return 0;
+    }
   }
   f1fc->func_00086C20(1);
   f1fc->func_00133700();
@@ -393,8 +414,8 @@ int C_00029BD0::func_00029BD0()
   int result;
   if (f1fc->flags & 0x20)
   {
-    v = *f1fc->data->v;
-    f230->func_00198120(&temp, &v);
+    V4_00029BD0 p = f1fc->data->GetV();
+    f230->func_00198120(&temp, &p);
     result = !((temp.x < D_00275544) ? (1) : (0));
   }
   else
@@ -409,6 +430,7 @@ int C_00029BD0::func_00029BD0()
   f1fc->func_00133EF0(&f230->mat);
   return result;
 }
+#pragma optimize("", on)
 extern V4_0002A250 D_002A1100;
 void C_00029E00::func_00029E00(float dt)
 {
@@ -531,10 +553,10 @@ void C_0002A250::func_0002A250(float dt)
     if (s1 != s2 && AsmAbsF(f4b4) > D_002766C4) {
         f644 = 0;
     }
-    if (!(AsmAbsF(f644) > D_00275544)) return;
-    {
+    if (AsmAbsF(f644) > D_00275544) {
         float amount = AsmAbsF(f644);
         C_0002A250 *self = this;
+        _ReadWriteBarrier();
         step = func_0001C870(amount, 0, D_002A1164, self->f64c, self->f650);
         float direction = self->f644 < D_00275544 ? -1.0f : 1.0f;
         step *= direction;

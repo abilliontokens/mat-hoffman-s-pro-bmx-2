@@ -470,9 +470,8 @@ void VehicleAI::func_000B2930(void)
         if (((S_000B2930_Item *)((volatile S_000B2630_Game *)D_002B9120)->f57C[i])->f3E0 != 0) {
             VehicleV4 result;
             VehicleV4 *source = ((S_000B2930_Item *)((volatile S_000B2630_Game *)D_002B9120)->f57C[i])->func_00011E30(&result);
-            const int *bits = (const int *)source;
+            const volatile int *bits = (const volatile int *)source;
             int xb = bits[0], yb = bits[1];
-            _ReadWriteBarrier();
             ((int *)&v)[0] = xb;
             int zb = bits[2];
             ((int *)&v)[1] = yb;

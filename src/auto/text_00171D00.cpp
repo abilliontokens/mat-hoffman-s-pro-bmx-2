@@ -10,6 +10,9 @@ struct V3_00171BA0 {
  V3_00171BA0() {}
  V3_00171BA0(float a,float b,float c):x(a),y(b),z(c) {}
  V3_00171BA0 operator*(const float &s) const { return V3_00171BA0(x*s,y*s,z*s); }
+ V3_00171BA0 ScaleAll(const float &s) const { double xx=x; xx*=s; double yy=y; yy*=s; double zz=z; zz*=s; return V3_00171BA0(xx,yy,zz); }
+ V3_00171BA0 ScaleNext(float s) const { double b=y; double c=z; return V3_00171BA0(s*x,b*s,c*s); }
+ V3_00171BA0 Scale(float s) const { return V3_00171BA0(x*s,y*s,z*s); }
  V3_00171BA0 operator+(const V3_00171BA0 &o) const { return V3_00171BA0(x+o.x,y+o.y,z+o.z); }
  V3_00171BA0 operator-(const V3_00171BA0 &o) const { return V3_00171BA0(x-o.x,y-o.y,z-o.z); }
  void operator+=(const V3_00171BA0 &o) { x+=o.x; y+=o.y; z+=o.z; }
@@ -32,6 +35,9 @@ static __forceinline float Dot_001724B0(const W3_001729D0 &a, const W3_001729D0 
  float z=a.z; z*=b.z;
  return d+z;
 }
+static __forceinline W3_001729D0 ScaleC_001724B0(const W3_001729D0 &v, float s) { W3_001729D0 r(v.x, v.y, v.z); r.x *= s; r.y *= s; r.z *= s; return r; }
+static __forceinline W3_001729D0 MulR_001724B0(const W3_001729D0 &v, const float &s) { return W3_001729D0(v.x*s, v.y*s, v.z*s); }
+static __forceinline float Dot2_001724B0(const W3_001729D0 &a, const W3_001729D0 &b) { return a.x*b.x + a.y*b.y + a.z*b.z; }
 static __forceinline float Sqrt_00171BA0(const float &x) { float r; _mm_store_ss(&r,_mm_sqrt_ss(_mm_load_ss(&x))); return r; }
 static __forceinline float Max_00171BA0(const float &a,const float &b) { float r; _mm_store_ss(&r,_mm_max_ss(_mm_load_ss(&a),_mm_load_ss(&b))); return r; }
 
@@ -241,6 +247,7 @@ struct PhysicsBody {
     void func_00171D00(float x,float y,float z,float w);
  void func_00171D00(V3_00171BA0 input);
     void func_001729D0(void);
+    int Sweep_001724B0(float *cur, float *prev);
     void func_00172090(float a0, float a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, float a9, float a10, float a11, float a12, float a13, float a14, float a15);
 };
 
@@ -270,6 +277,19 @@ struct C_001724B0_C4 {
     float f26c;
     float f270;
 };
+
+__forceinline int PhysicsBody::Sweep_001724B0(float *cur, float *prev)
+{
+    ((C_001729D0_Cam *)*(void **)(*(char **)((char *)this + 0xc4) + 0x22c))->func_00199A70(0, cur);
+    ((C_001729D0_Obj *)fDC)->func_0014AC30(prev, 0);
+    ((C_001729D0_Obj *)fDC)->func_00133ED0();
+    if (f148 != 0) {
+        ((C_001729D0_Obj *)fDC)->func_00134770(*f144, f148);
+    } else {
+        ((C_001729D0_Obj *)fDC)->func_00133F10(0);
+    }
+    return ((C_001729D0_Obj *)fDC)->fA7 & 0x20;
+}
 
 static __forceinline void Cross_001724B0(float *out, const float *a, const float *b)
 {
@@ -319,13 +339,12 @@ void PhysicsBody::func_00171D00(V3_00171BA0 input)
  float dx=input.x; dx*=v[0];
  float d=dy+dx;
  double dz=input.z; dz*=v[2]; d+=dz;
- V3_00171BA0 r=V3_00171BA0(input.x,input.y,input.z)-up*d;
- float *f=(float *)((char *)this+0x160);
+ V3_00171BA0 r=input-up*d;
  float len2=f160*f160+f164*f164+f168*f168;
  float len=AsmSqrtF(len2);
- float zero=0.0f;
- float t=AsmMaxF(d-len, zero);
- *(V3_00171BA0 *)&f160+=up*t+r;
+ d=AsmMaxF(d-len,0.0f);
+ V3_00171BA0 add=up.ScaleNext(d)+r;
+ *(V3_00171BA0 *)&f160+=add;
 }
 void *PhysicsBody::func_00171E60(int flags)
 {
@@ -410,12 +429,10 @@ void PhysicsBody::func_00172090(float a0, float a1, int a2, int a3, int a4, int 
     if (f114 > 0.0f) f118 = 1.0f / f114;
     ((C_00171D00_C4VT *)fC4)->v28(0.0310558993f * a0);
     AsmZeroMatrix(&m);
-    float &x = b.x;
-    float &y = b.y;
-    float &z = b.z;
-    { float sum = z * z; sum += y * y;
-    m.m[0] = sum * (((C_00171D00_C4VT *)fC4)->f210 * 0.0833333358f) * a1;
-    }
+    const float &x = b.x;
+    const float &y = b.y;
+    const float &z = b.z;
+    m.m[0] = (y * y + z * z) * (((C_00171D00_C4VT *)fC4)->f210 * 0.0833333358f) * a1;
     m.m[5] = (x * x + z * z) * (((C_00171D00_C4VT *)fC4)->f210 * 0.0833333358f) * a1;
     m.m[10] = (x * x + y * y) * (((C_00171D00_C4VT *)fC4)->f210 * 0.0833333358f) * a1;
     m.m[15] = 1.0f;
@@ -465,7 +482,6 @@ void PhysicsBody::func_00172460(void)
     fDC->func_001332A0();
 }
 
-#pragma optimize("y", off)
 void PhysicsBody::func_001724B0(float dt)
 {
     W3_001729D0 a;
@@ -473,6 +489,7 @@ void PhysicsBody::func_001724B0(float dt)
     W3_001729D0 v[2];
     float dot;
     int i;
+    W3_001729D0 new_var;
     C_001729D0_Node *node;
 
     ((C_001729D0_Cam *)*(void **)(*(char **)((char *)this + 0xc4) + 0x22c))->func_00199A70(0, &v[0].x);
@@ -480,18 +497,7 @@ void PhysicsBody::func_001724B0(float dt)
     ((C_00171D00_C4VT *)*(void **)((char *)this + 0xc4))->v13(dt);
     fD0->f30 = 0;
 
-    for (;;) {
-        ((C_001729D0_Cam *)*(void **)(*(char **)((char *)this + 0xc4) + 0x22c))->func_00199A70(0, &v[1].x);
-        ((C_001729D0_Obj *)fDC)->func_0014AC30(&v[0].x, 0);
-        ((C_001729D0_Obj *)fDC)->func_00133ED0();
-        if (f148 != 0) {
-            ((C_001729D0_Obj *)fDC)->func_00134770(*f144, f148);
-        } else {
-            ((C_001729D0_Obj *)fDC)->func_00133F10(0);
-        }
-        if ((((C_001729D0_Obj *)fDC)->fA7 & 0x20) == 0) {
-            return;
-        }
+    while (Sweep_001724B0(&v[1].x, &v[0].x)) {
         node = ((C_001729D0_Obj *)fDC)->f54;
         fD0->f30 = 1;
         *(V4_00171BA0 *)&f94 = *(V4_00171BA0 *)((char *)node + 0x20);
@@ -513,7 +519,7 @@ void PhysicsBody::func_001724B0(float dt)
             W3_001729D0 &normal=*(W3_001729D0 *)&f94;
             W3_001729D0 &velocity=*(W3_001729D0 *)&((C_001724B0_C4 *)fC4)->f238;
             W3_001729D0 projected=normal*Dot_001724B0(velocity,normal);
-            *(W3_001729D0 *)&fB4=projected * -(f10C+1.0f);
+            *(W3_001729D0 *)&fB4=MulR_001724B0(projected, -(f10C+1.0f));
             *(V3_00171BA0 *)&((C_001724B0_C4 *)fC4)->f238 += *(V3_00171BA0 *)&fB4;
             W3_001729D0 &updated=*(W3_001729D0 *)&((C_001724B0_C4 *)fC4)->f238;
             *(W3_001729D0 *)&a=W3_001729D0(updated.x-projected.x,updated.y-projected.y,updated.z-projected.z);
@@ -530,8 +536,9 @@ void PhysicsBody::func_001724B0(float dt)
                 spin.x *= k; spin.y *= k; spin.z *= k;
             }
         }
+        new_var = v[1];
         {
-            W3_001729D0 delta(node->pos[0]-v[1].x, node->pos[1]-v[1].y, node->pos[2]-v[1].z);
+            W3_001729D0 delta(node->pos[0]-new_var.x, node->pos[1]-new_var.y, node->pos[2]-new_var.z);
             float d2 = delta.z*f9C + delta.x*f94 + delta.y*f98;
             float t = AsmMaxF(d2, D_002A8BE0);
             t = t + t;

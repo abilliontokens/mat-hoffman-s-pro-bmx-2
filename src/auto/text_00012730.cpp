@@ -349,18 +349,22 @@ int S_11FF0_Owner::func_00012730(V4_00012730 *a, V4_00012730 *b, V4_00012730 *ou
 
 extern void *func_00011110(void *, void *, void *);
 extern float func_00011170(void *);
+/* the point the pedestrian walks to: point f3b0 of path f3b4 */
+static __forceinline S_12590_Vec4f *PathPoint_00012960(S_11FF0_Owner *o)
+{
+    return (S_12590_Vec4f *)D_002B9120->f588[o->f3b4][1] + o->f3b0;
+}
 extern float D_002755EC;
 void S_11FF0_Owner::func_00012960(float *p, int a, int b)
 {
     S_12590_Vec4f vec[3];
+    int offset = 0;
     if (D_002A8490->f2a4->f1c8 == 1) {
         p[1] = *(float *)((char *)this + 0x3e8);
         return;
     }
     if (!*((char *)this + 0x3de) && *(int *)((char *)f384 + 0x24) == *(int *)((char *)this + 0x394) && !*((char *)this + 0x3df)) {
-        int offset;
-        char *path;
-        path = (char *)D_002B9120->f588[f3b4][1];
+        char *path = (char *)D_002B9120->f588[f3b4][1];
         offset = f3b0 * 16;
         float v = func_00011170(func_00011110(&vec[2], (char *)this + 0x3e4, path + offset));
         float base = ((float *)D_002B9120->f588[f3b4][1])[f3b0 * 4 + 1];

@@ -225,6 +225,7 @@ extern "C" void *memset(void *, int, unsigned int);
 extern "C" void *memcpy(void *, const void *, unsigned int);
 extern "C" unsigned int strlen(const char *);
 extern "C" char *strcpy(char *, const char *);
+#pragma optimize("a", on)
 int C_0013C960::func_0013CC80(int name, int a2, int compress, int encrypt, int a5, void *extra, unsigned extraSize, int clear)
 {
     unsigned char key;
@@ -236,7 +237,7 @@ int C_0013C960::func_0013CC80(int name, int a2, int compress, int encrypt, int a
     unsigned fileSize;
     int remaining, handle, directorySize, readSize, version, found;
     unsigned chunkIndex;
-    int tablePosition, markerFlag, chunks;
+    int tablePosition, markerFlag, chunks, tableSize;
     char filename[0x104];
     void *fp;
     char *buffer;
@@ -262,7 +263,7 @@ int C_0013C960::func_0013CC80(int name, int a2, int compress, int encrypt, int a
         }
         i++;
     } while(i<fEC);
-    { int tableSize=chunks*2+2;
+    { tableSize=chunks*2+2;
     int headerSize;
     headerSize=extraSize+8;
     if(compress) headerSize+=tableSize+4;
@@ -274,7 +275,7 @@ int C_0013C960::func_0013CC80(int name, int a2, int compress, int encrypt, int a
         func_0014FE80(&tableSize,4,1,fp);
         tablePosition=D_0014FEE0(fp);
         for(int k=0;k<=chunks;k++) {
-            unsigned short zero=0;
+            int zero=0;
             func_0014FE80(&zero,2,1,fp);
         }
     }
@@ -383,7 +384,7 @@ failure:
     }
     return 0;
 }
-
+#pragma optimize("", on)
 int C_0013C960::func_0013D310(int a0, int a1, int *a2, int *a3, int a4)
 {
     S_0013C960_Elem *e;

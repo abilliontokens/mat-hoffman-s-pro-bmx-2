@@ -68,6 +68,9 @@ extern int D_002EFD6C;
 extern struct { char pad[4]; char *p; } *D_002EFDB8;
 V4_0017A8F0 *func_0001E9E0(V4_0017A8F0 *, V4_0017A8F0 *);
 V4_0017A8F0 *func_0001C610(V4_0017A8F0 *, V4_0017A8F0 *, V4_0017A8F0 *);
+/* the same two, as the by-value returns their callers use */
+V4_0017A8F0 func_0001E9E0(V4_0017A8F0 *);
+V4_0017A8F0 func_0001C610(V4_0017A8F0 *, V4_0017A8F0 *);
 void func_0017A460(V4_0017A8F0 *, V4_0017A8F0 *);
 void __stdcall func_0012AB70(V4_0017A8F0 *, V4_0017A8F0 *, V4_0017A8F0 *, int, int);
 
@@ -490,53 +493,53 @@ void C_0017A860::func_0017A860(int value)
 
 int C_0017A8F0::func_0017A8F0(V4_0017A8F0 *out, V4_0017A8F0 *a0, int mode)
 {
-  V4_0017A8F0 t3;
-  float new_var2;
-  float new_var;
-  {
-    V4_0017A8F0 t0;
-    V4_0017A8F0 up;
-    V4_0017A8F0 t1;
-    *a0 = *func_0001E9E0(&t0, a0);
-    up.x = D_002A8D0C;
-    up.y = D_002A8D10;
-    up.z = D_002A8D14;
-    up.w = D_002A8D18;
-    func_0001C610(&t1, &up, a0);
-    func_0017A460(&t1, &t1);
-    t3 = *func_0001C610(&t0, a0, &t1);
-  }
+  V4_0017A8F0 up;
+  V4_0017A8F0 v;
+  V4_0017A8F0 t1;
+  *a0 = func_0001E9E0(a0);
+  up.x = D_002A8D0C;
+  up.y = D_002A8D10;
+  up.z = D_002A8D14;
+  up.w = D_002A8D18;
+  func_0001C610(&t1, &up, a0);
+  func_0017A460(&t1, &t1);
+  up = func_0001C610(a0, &t1);
   if (mode == 1)
   {
-    out->x = *((float *) (D_002EFDB8->p + 0x170));
+    if (D_002EFD6C)
     {
+      out->x = *((float *) (D_002EFDB8->p + 0x170));
       out->y = *((float *) (D_002EFDB8->p + 0x174));
       out->z = (*((float *) (D_002EFDB8->p + 0x178))) - D_00275800;
     }
+    if (fFC)
+    {
+      fFC->func_0012AB70(out, a0, &up, 0, 0);
+    }
   }
-  else
-    if (mode == 3)
+  else if (mode == 3)
   {
-    V4_0017A8F0 v;
     float xyz[4];
+    float ny;
+    float nz;
     xyz[0] = D_002A8CE0 * a0->x;
     xyz[1] = D_002A8CE0 * a0->y;
-    new_var = -xyz[1];
+    ny = -xyz[1];
     xyz[2] = D_002A8CE0 * a0->z;
     v.w = 1.0f;
-    new_var2 = -xyz[2];
+    nz = -xyz[2];
     v.x = -xyz[0];
-    v.y = new_var;
-    v.z = new_var2;
+    v.y = ny;
+    v.z = nz;
     *out = v;
+    if (fFC)
+    {
+      fFC->func_0012AB70(out, a0, &up, 0, 0);
+    }
   }
   else
   {
     return 0;
-  }
-  if (fFC)
-  {
-    func_0012AB70(out, a0, &t3, 0, 0);
   }
   f118 = mode;
   return 1;

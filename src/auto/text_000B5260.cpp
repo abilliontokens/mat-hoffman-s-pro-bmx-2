@@ -199,7 +199,7 @@ int C_000B5260::func_000B5260(float dt)
     q.b=func_0001E9E0(&q.b),
     *(V16_000B5260*)&q.up=func_0001E9E0((V16_000B5260*)&q.up);
     *(V16_000B5260*)&q.axis=*(V16_000B5260*)func_0001E9E0(&d.x,(float*)&func_0001C610(&q.b.x,&q.up.x));
-    { double z=q.up.z; float pz=z*q.b.z; angle=func_0014F7E0(q.b.x*q.up.x+q.up.y*q.b.y+pz); }
+    { double z=q.up.z; float pz=z*q.b.z; double x=q.up.x; x*=q.b.x; float xy=x+q.up.y*q.b.y; angle=func_0014F7E0(xy+pz); }
     if(AsmAbsF(angle)>f64) {
         float step;
         if(AsmAbsF(angle)<f5C) step=angle;
@@ -286,7 +286,7 @@ C_000B5990 *C_000B5990::func_000B5990(int param_1)
 #pragma optimize("a", on)
 int C_000B59E0::func_000B59E0(float dt)
 {
-    float len, ang, step;
+    float len, ang;
     Vectors_B59 q;
     float *func_0001E9E0(float*,float*);
     ((C_00197F70*)body)->func_00197F70(&q.world.x,offset);
@@ -318,21 +318,23 @@ int C_000B59E0::func_000B59E0(float dt)
     transform->func_00197B40(&q.zero2.x,&q.zero1.x);
     func_0001E9E0(&q.d.x,body->func_00198040(&q.temp.x,&q.up.x));
     func_0001E9E0(&q.V.x,func_0001C610(&q.temp.x,&q.V.x,&q.d.x));
-    { double y=q.d.y; y*=D_00275544; float x=q.d.x; x*=D_00275544; len=func_0014F7E0(y+x+q.d.z); }
-    if(AsmAbsF(len)>f64) {
-        if(AsmAbsF(len)<f5C) step=len;
-        else { float sign=len<D_00275544? -1.0f:1.0f; step=AsmMinF(AsmAbsF(len),dt*f6C)*sign; }
+    { double y=q.d.y; y*=D_00275544; double x=q.d.x; x*=D_00275544; ang=func_0014F7E0(q.d.z+(y+x)); }
+    if(AsmAbsF(ang)>f64) {
+        float step;
+        if(AsmAbsF(ang)<f5C) step=ang;
+        else { float sign=ang<D_00275544? -1.0f:1.0f; step=AsmMinF(AsmAbsF(ang),dt*f6C)*sign; }
         body->func_00199CF0(q.V,step);
     }
     body->func_00197B40(&q.zero2.x,&q.zero1.x);
     func_0001E9E0(&q.vec2.x,func_0001C610(&q.temp.x,object+16,&q.up.x));
-    if(q.vec2.y*q.zero1.y+q.vec2.x*q.zero1.x+q.vec2.z*q.zero1.z<D_00275544) {q.vec2.x*=-1.0f;q.vec2.y*=-1.0f;q.vec2.z*=-1.0f;}
+    if(q.vec2.x*q.zero1.x+q.vec2.y*q.zero1.y+q.vec2.z*q.zero1.z<D_00275544) {q.vec2.x*=-1.0f;q.vec2.y*=-1.0f;q.vec2.z*=-1.0f;}
     func_0001E9E0(&q.V.x,body->func_00198040(&q.temp.x,&q.vec2.x));
     V4_000B5260 fin=*(V4_000B5260*)func_0001E9E0(&q.w.x,func_0001C610(&q.temp.x,&q.w.x,&q.V.x));
-    { double xy=q.V.x*D_00275544+q.V.y; len=func_0014F7E0(xy+q.V.z*D_00275544); }
-    if(AsmAbsF(len)>f64) {
-        if(AsmAbsF(len)<f5C) step=len;
-        else {float sign=len<D_00275544?-1.0f:1.0f;step=sign*AsmMinF(AsmAbsF(len),dt*f6C);}
+    { double xy=q.V.x*D_00275544+q.V.y; ang=func_0014F7E0(xy+q.V.z*D_00275544); }
+    if(AsmAbsF(ang)>f64) {
+        float step;
+        if(AsmAbsF(ang)<f5C) step=ang;
+        else {float sign=ang<D_00275544?-1.0f:1.0f;step=sign*AsmMinF(AsmAbsF(ang),dt*f6C);}
         body->func_00199CF0(fin,step);
     }
     return 1;

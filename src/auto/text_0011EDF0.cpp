@@ -229,7 +229,7 @@ void func_0011F210(C_0011EDF0 *a, C_0011EDF0 *b, C_0011EDF0 *c, unsigned short *
         *c = t;
     } else {
         S_0011F5A0_V3 *p = (S_0011F5A0_V3 *)data[1];
-        int i0 = indices[0]; ((int *)a)[0] = p[i0].x; _ReadWriteBarrier(); ((int *)a)[1] = p[i0].y; _ReadWriteBarrier(); ((int *)a)[2] = p[i0].z; _ReadWriteBarrier(); a->w = 1.0f; _ReadWriteBarrier();
+        int i0 = indices[0]; int first = p[i0].x; ((int *)a)[0] = first; _ReadWriteBarrier(); ((int *)a)[1] = p[i0].y; _ReadWriteBarrier(); ((int *)a)[2] = p[i0].z; _ReadWriteBarrier(); a->w = 1.0f; _ReadWriteBarrier();
         { int i1 = indices[1]; ((int *)b)[0] = p[i1].x; _ReadWriteBarrier(); ((int *)b)[1] = p[i1].y; _ReadWriteBarrier(); ((int *)b)[2] = p[i1].z; _ReadWriteBarrier(); b->w = 1.0f; _ReadWriteBarrier(); }
         int i2 = indices[2]; ((int *)c)[0] = p[i2].x; _ReadWriteBarrier(); ((int *)c)[1] = p[i2].y; _ReadWriteBarrier(); ((int *)c)[2] = p[i2].z; c->w = 1.0f;
     }

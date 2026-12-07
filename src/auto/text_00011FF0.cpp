@@ -109,9 +109,15 @@ struct S_11FF0_Owner {
     int f3b4;
     char pad3b8[4];
     int f3bc;
-    char pad3c0[0x54];
+    char pad3c0[0x18];
+    int f3d8;
+    char pad3dc[0x38];
     int f414;
     int f418;
+    char pad41c[0xc];
+    int f428;
+    void func_00011BE0(int *index, float *distance);
+    void func_00011440(V4_00012730 position);
     void func_001C6DA0(int a, int b);
     float func_00011730(float *p, int idx);
     float func_00012510(float *p, int start);
@@ -167,6 +173,7 @@ struct AIPedFallState {
     void *vtbl;
     char pad4[4];
     S_11FF0_Owner *owner;
+    void func_00012040();
     int func_00012150(int arg);
 };
 
@@ -307,6 +314,25 @@ void __stdcall func_00011FF0(void *p, int step, int count, S_11FF0_IterFn fn)
 void AIPedIdleState::func_00012020()
 {
     owner->func_001C6DA0(owner->f414, 1);
+}
+
+void AIPedFallState::func_00012040()
+{
+    owner->f3c->f10 = 1;
+    owner->func_001C6DA0(owner->f428, 1);
+    if (D_002A8490->f2a4->f1c8 == 0) {
+        int index;
+        float distance;
+        owner->f3d8 = 0;
+        owner->func_00011BE0(&index, &distance);
+        if (index != -1) {
+            V4_00012730 position;
+            V4_00012730 direction;
+            S_12590_Cam *object = *(S_12590_Cam **)(*(int *)(*(int *)((char *)D_002B9120 + 0x4e0) + 0x1a8 + index * 4) + 0x230);
+            object->func_00197B40(&position, (S_12590_Vec4f *)&direction);
+            owner->func_00011440(position);
+        }
+    }
 }
 
 void func_00012140(void) {

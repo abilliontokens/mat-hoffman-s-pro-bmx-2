@@ -667,12 +667,12 @@ void C_000F8010::func_000F8010(void) {
                 unsigned char b = p->f58 | 2;
                 (*pp)->f38 = v | 0xBFA35A;
                 p->f58 = b;
+                (*pp)->func_001D5AD0();
             } else {
                 S_F8010_O *p = *pp;
                 p->f38 = (p->f38 & 0xFFCCCCCC) | 0xCCCCCC;
                 p->f58 |= 2;
             }
-            (*pp)->func_001D5AD0();
         }
     }
     if (!f2F0 && !f350 && !f360 && !f388 && !f2EC && !f358 && !f38C && !f300 &&
@@ -715,4 +715,3 @@ undefined4 C_000F83A0::func_000F83A0(byte param_1)
   }
   return in_ECX;
 }
-

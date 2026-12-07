@@ -8,7 +8,7 @@ struct C_00029290 {
 
 struct Q_292C0 { float x, y, z, w; };
 static inline float dot_295D0(const Q_292C0 &a, const Q_292C0 &b) { return a.y*b.y + a.x*b.x + a.z*b.z; }
-static inline Q_292C0 subtract_295D0(const Q_292C0 &a, const Q_292C0 &b) { Q_292C0 r; r.x=a.x-b.x; r.y=a.y-b.y; r.z=a.z-b.z; r.w=a.w-b.w; return r; }
+static __forceinline Q_292C0 subtract_295D0(const Q_292C0 &a, const Q_292C0 &b) { Q_292C0 r; r.x=a.x-b.x; r.y=a.y-b.y; r.z=a.z-b.z; r.w=a.w-b.w; return r; }
 static __forceinline void copy_295D0(Q_292C0 *dst, const Q_292C0 *src) { *dst = *src; }
 struct Q_292C0_Src { char pad0[0x74]; Q_292C0 *f74; Q_292C0 *f78; };
 struct Q_292C0_Obj {
@@ -177,39 +177,67 @@ struct C_000298F0 {
     void func_000298F0(int a0);
 };
 
+/* the vector helpers' bodies, visible here as in the original build: the compiler sees that
+   they keep no pointer they get, which decides how func_000295D0's vectors share stack slots */
+float func_0001E960(float lengthSquared);
+__declspec(noinline) Q_292C0 *func_0001E9E0(Q_292C0 *out, Q_292C0 *in)
+{
+    float inv = func_0001E960(in->x * in->x + in->y * in->y + in->z * in->z);
+    out->w = 1.0f;
+    out->x = inv * in->x;
+    out->y = inv * in->y;
+    out->z = inv * in->z;
+    return out;
+}
+__declspec(noinline) Q_292C0 *func_0001C610(Q_292C0 *out, Q_292C0 *a, Q_292C0 *b)
+{
+    out->x = b->z * a->y - b->y * a->z;
+    out->y = b->x * a->z - b->z * a->x;
+    out->z = b->y * a->x - b->x * a->y;
+    out->w = 1.0f;
+    return out;
+}
+
+#pragma optimize("a", on)
 int C_295D0::func_000295D0(int activate) {
  if (!f704 && f6a8 && f714) {
  f200->func_00133ED0(); f200->func_00133F10(0);
  if (f200->fa7 & 0x20) {
  char *s=(char*)f200->f54;
  f6cc=**(Q_292C0**)(s+0x78); f6dc=**(Q_292C0**)(s+0x74);
- Q_292C0 v[8]; Q_292C0 *normal=&f6dc; Q_292C0 *origin=&f6cc;
- f6f4=0; f230->func_00198120(&v[5],&f6cc);
- v[0].x=v[0].y=v[0].z=0; v[0].w=1; v[2].x=v[2].y=v[2].z=0; v[2].w=1;
- f230->func_00197B40(&v[0],&v[2]);
- v[0]=*func_0001E9E0(&v[4],&v[0]); v[2]=*func_0001E9E0(&v[1],&v[2]);
- v[4]=*func_0001E9E0(&v[6],func_0001C610(&v[1],&v[0],&v[2]));
- v[1]=f1e0->f238; v[1]=*func_0001E9E0(&v[7],&v[1]);
- v[3].x=v[3].y=v[3].z=0; v[3].w=1; f230->func_00197E70(&v[3]);
- v[3].x-=origin->x;
- v[3].y-=origin->y;
- v[3].z-=origin->z;
- if (!(v[3].z*normal->z + (v[3].y*normal->y + v[3].x*normal->x) < D_00275544)) {
- float p=v[0].z*normal->z+(v[0].y*normal->y+v[0].x*normal->x);
- float q=v[1].y*normal->y+v[1].x*normal->x+v[1].z*normal->z;
- if (-f6f0 < q) { f704=0; f70c=0; return 0; }
- if (q+p <= -f6ec) {
+ Q_292C0 a, X, b, pos, Y, t5, t6, t7; Q_292C0 *normal=&f6dc;
+ f6f4=0; f230->func_00198120(&t5,&f6cc);
+ a.x=a.y=a.z=0; a.w=1; b.x=b.y=b.z=0; b.w=1;
+ f230->func_00197B40(&a,&b);
+ a=*func_0001E9E0(&Y,&a); b=*func_0001E9E0(&X,&b);
+ Q_292C0 c=*func_0001E9E0(&t6,func_0001C610(&X,&a,&b));
+ Q_292C0 d=f1e0->f238;
+ Q_292C0 *r=func_0001E9E0(&t7,&d);
+ Q_292C0 e; e.y=r->y;e.x=r->x;e.z=r->z;e.w=r->w;
+ pos.x=pos.y=pos.z=0; pos.w=1; f230->func_00197E70(&pos);
+ Q_292C0 delta = subtract_295D0(pos, f6cc);
+ float side=delta.y*normal->y;side+=delta.x*normal->x;side+=delta.z*normal->z;
+ if (!(side < D_00275544)) {
+ float pz=a.z*normal->z;
+ double y=a.y;
+ float pxy=y*normal->y+a.x*normal->x;
+ double qy=e.y;
+ float q=qy*normal->y;q+=e.x*normal->x;q+=e.z*normal->z;
+ if (q > -f6f0) { f704=0; f70c=0; return 0; }
+ if (pz+pxy > -f6ec) goto reset;
+ {
  if (!activate) return 0;
- f704=1; f6a4=(v[4].y*normal->y+v[4].x*normal->x+v[4].z*normal->z < D_00275544)?1:0;
+ f704=1; double vy=c.y;float facing=vy*normal->y;facing+=c.x*normal->x;facing+=c.z*normal->z;f6a4=(facing<D_00275544)?1:0;
  f714=0; f21c->func_0011A550(&f6cc,&f6dc); func_00027C30(); return 1;
  }
  }
+reset:
  f704=0; f70c=0;
  }
  }
  return 0;
 }
-
+#pragma optimize("", on)
 void C_000298F0::func_000298F0(int a0)
 {
     float t;

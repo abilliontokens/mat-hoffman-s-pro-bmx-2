@@ -213,7 +213,7 @@ struct C_001D8970 {
 void C_001D8340::func_001D8500(int amount)
 {
     unsigned char ramp[0x300];
-    C_001D8340 * volatile self = this;
+    int tmp;
     float scale = (float)amount * D_00284758;
     int acc = 0;
     if (amount == 0) {
@@ -230,14 +230,17 @@ void C_001D8340::func_001D8500(int amount)
             }
             float k = (float)acc * D_00284758;
             for (int i = 0; i < 0x100; i++) {
-                ramp[i] = RoundByte_001D8500((float)self->r[i] * k);
-                ramp[0x100 + i] = RoundByte_001D8500((float)self->g[i] * k);
-                ramp[0x200 + i] = RoundByte_001D8500((float)self->b[i] * k);
+                AsmFloatToIntRound((float)r[i] * k, &tmp);
+                ramp[i] = (unsigned char)tmp;
+                AsmFloatToIntRound((float)g[i] * k, &tmp);
+                ramp[0x100 + i] = (unsigned char)tmp;
+                AsmFloatToIntRound((float)b[i] * k, &tmp);
+                ramp[0x200 + i] = (unsigned char)tmp;
             }
             func_001FF960(2, ramp);
         } while (acc < 0xff);
-        func_001FF960(2, &self->r[0]);
+        func_001FF960(2, &r[0]);
     }
-    self->flags &= 0xfe;
+    flags &= 0xfe;
 }
 

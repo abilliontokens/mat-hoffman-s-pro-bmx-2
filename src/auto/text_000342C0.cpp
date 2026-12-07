@@ -47,6 +47,16 @@ static __forceinline Vec4 Vec3Add(Vec4 a, Vec4 b)
     return r;
 }
 
+/* by-value vector used by func_000348B0 (Hermite spline); ctors set w = 1 */
+struct V4_348B0 {
+    float x, y, z, w;
+    V4_348B0() {}
+    V4_348B0(float a, float b, float c) { x = a; y = b; z = c; w = 1.0f; }
+    V4_348B0 operator+(const V4_348B0 &v) const { return V4_348B0(x + v.x, y + v.y, z + v.z); }
+    V4_348B0 operator-(const V4_348B0 &v) const { return V4_348B0(x - v.x, y - v.y, z - v.z); }
+    V4_348B0 operator*(const float &s) const { return V4_348B0(x * s, y * s, z * s); }
+};
+
 struct S_342C0_1D4 {
     virtual void v0(int a, const char *s) = 0;
     virtual void v1() = 0;
@@ -427,7 +437,7 @@ C_00034890* C_00034890::func_00034890(void) {
     return this;
 }
 
-void func_000348B0(Vec4 *out, float t, Vec4 p0, Vec4 p1, Vec4 p2, Vec4 p3)
+V4_348B0 func_000348B0(float t, V4_348B0 p0, V4_348B0 p1, V4_348B0 p2, V4_348B0 p3)
 {
 float t2=t*t;
 float t3=t*t2;
@@ -438,16 +448,9 @@ float a=(t6-k)+D_00275460;
 float b=k-t6;
 float c=(t3-D_00275600*t2)+t;
 float d=t3-t2;
-Vec4 m0=Vec3Scale(Vec3Sub(p2,p0),D_002755E8);
-Vec4 m1=Vec3Scale(Vec3Sub(p3,p1),D_002755E8);
-Vec4 n1=Vec3Scale(m1,d);
-Vec4 n0=Vec3Scale(m0,c);
-Vec4 q2=Vec3Scale(p2,b);
-Vec4 q1=Vec3Scale(p1,a);
-out->w=1.0f;
-Vec4 s=Vec3Add(q1,q2);
-Vec4 u=Vec3Add(s,n0);
-out->x=u.x+n1.x; out->y=u.y+n1.y;out->z=u.z+n1.z;
+V4_348B0 m0=(p2-p0)*D_002755E8;
+V4_348B0 m1=(p3-p1)*D_002755E8;
+return p1*a + p2*b + m0*c + m1*d;
 }
 
 #pragma optimize("a", on)

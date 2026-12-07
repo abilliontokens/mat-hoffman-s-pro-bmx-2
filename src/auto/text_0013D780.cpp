@@ -1,6 +1,8 @@
 /* 14 functions from 0x0013D780 to 0x0013E6F0, found by Ghidra. */
 #include "common.h"
 #include <stdarg.h>
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void *__cdecl memset(void *dst, int val, unsigned int size);
 void func_001E891B(void *p);
@@ -259,9 +261,6 @@ int C_0013D780::func_0013D780(char *name, int a2, int a3, int *a4, void *a5, int
     char *ptr;
     char *end;
     int cnt;
-    int n;
-    int field1;
-    int field2;
     unsigned int chunkSize;
 
     if (a8 == 0) {
@@ -376,7 +375,7 @@ have_cache:
     cnt = hdr2[0];
     chunkSize = hdr2[1];
     chunkEnd = D_0014FEE0(fp) + chunkSize;
-    n=0; field1=0; field2=0;
+    int n=0; int field1=0; int field2=0;
     if (selected != -1) {
     if (chunkSize < 0x6000) {
         ptr=(char *)caches[selected].f0;

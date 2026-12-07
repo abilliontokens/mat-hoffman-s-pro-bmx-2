@@ -387,7 +387,7 @@ int C_00168280::func_00168550(const char *name, char *dst, int size)
                 if (strcmp(key, t) != 0) {
                     return 0;
                 }
-                s = *(int *)(t + 0x23) + t;
+                s = t + *(int *)(t + 0x23);
                 n = clamp_168550(s, size);
                 memcpy(dst, s, n);
                 dst[n] = 0;
@@ -401,7 +401,6 @@ int C_00168280::func_00168550(const char *name, char *dst, int size)
             t = f4c0;
             do {
                 int cmp;
-
                 e = t + mid * 0x2b;
                 cmp = strcmp(key, e);
                 if (cmp == 0) {

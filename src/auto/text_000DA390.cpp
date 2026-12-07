@@ -8,13 +8,52 @@ struct DA_Call {
  void func_00094E40(int,int,int);
 };
 struct DA_Page {
- char pad[0x124]; char *owner;
+ virtual void v0();
+ virtual void v1();
+ virtual void v2();
+ virtual void v3();
+ virtual void v4();
+ virtual void v5();
+ virtual void v6();
+ virtual void v7();
+ virtual void v8();
+ virtual void v9();
+ virtual void v10();
+ virtual void v11();
+ virtual void v12();
+ virtual void v13();
+ virtual void v14();
+ virtual void v15();
+ virtual void v16();
+ virtual void v17();
+ virtual void v18();
+ virtual void v19();
+ virtual void v20();
+ virtual void v21();
+ virtual void v22();
+ virtual void v23();
+ virtual void v24();
+ virtual void v25();
+ virtual void v26();
+ virtual void v27();
+ virtual void v28(int, int);
+ char pad4[0x120]; char *owner;
  char pad128[0x158];
- int f280,f284,f288,f28c,f290,f294,f298,f29c,f2a0,f2a4,f2a8,f2ac;
+ int f280,f284,f288,f28c,f290;
+ float f294;
+ int f298,f29c,f2a0,f2a4;
+ float f2a8;
+ int f2ac;
  int f2b0,f2b4,f2b8,f2bc,f2c0,f2c4,f2c8,f2cc,f2d0;
- char pad2d4[0x58]; float positions[11];
+ int f2d4,f2d8,f2dc;
+ float f2e0,f2e4;
+ char pad2e8[0x44]; float positions[11];
  int func_000DAAB0(int,int);
+ void func_000DA800(float dt);
+ void func_001BED00(float dt);
 };
+extern float D_00278C48, D_0027DE74;
+extern double D_0027F710;
 extern float D_002757F0;
 
 struct LookupObj_DA {
@@ -199,6 +238,54 @@ C_000DA390 *C_000DA390::func_000DA390(int a, int b, int c)
         w324[j]->color();
     }
     return this;
+}
+
+void DA_Page::func_000DA800(float dt)
+{
+    char *o = owner;
+    if (f2d4 != *((unsigned char *)((C_000DA390 *)this)->w314[0] + 0x3b)) {
+        if (f2e0 >= f2e4) {
+            f2dc = f2d4;
+        } else {
+            int start = f2d8;
+            float delta = (float)(f2d4 - start);
+            f2dc = (int)(delta * (f2e0 / f2e4)) + start;
+            f2e0 += dt;
+        }
+    }
+    if (f2ac && !f2a4) {
+        f2a8 += dt;
+        if (f2a8 >= D_00278C48) {
+            f2a4 = 1;
+            f2ac = 0;
+        }
+    }
+    if (f284) {
+        f294 += dt;
+        if (f294 >= D_0027DE74 && !(*(DA_Call **)(*(char **)(o + 0x25c) + 0x74))->func_000301D0()) {
+            f288 = 1;
+            v28(f290, f28c);
+            f294 = 0;
+        }
+    }
+    if (f280 || f284) {
+        f294 += dt;
+        if (f294 >= D_0027F710) {
+            if (f280) {
+                f288 = 1;
+                v28(f290, f28c);
+                f294 = 0;
+                f280 = 0;
+            }
+            if (f284) {
+                f288 = 1;
+                v28(f290, f28c);
+                f294 = 0;
+                f284 = 0;
+            }
+        }
+    }
+    func_001BED00(dt);
 }
 
 int DA_Page::func_000DAAB0(int a, int key) {

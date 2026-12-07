@@ -155,7 +155,9 @@ struct MountVertOverlay {
 };
 
 
-struct C_00086240_Item {
+static void *operator new(unsigned int size) { return func_001E8A44(size); }
+struct C_001D5E90 {
+    C_001D5E90();
     char pad0[4];
     float x, y;
     char padC[0x30];
@@ -163,18 +165,18 @@ struct C_00086240_Item {
     int pad40;
     int font;
     unsigned int argb;
-    char pad4C[2];
+    unsigned short alpha;
     unsigned char flags;
+    char pad4F[0x11];
     void func_0005E840(const char *s);
     void func_001D6600(void);
-    C_00086240_Item *func_001D5E90();
     void func_001D5FA0(int parent, const char *name, int size, int flags);
     void SetPos(float a, float b) {
           if (x != a || y != b) { x = a; y = b; flags |= 6; }
       }
     void SetFont(int a) { if (font != a) { font = a; flags |= 6; } }
     void SetZ(float a) { if (z != a) { z = a; flags |= 4; } }
-    void SetAlpha(unsigned short a) { if (*(unsigned short *)pad4C != a) { flags |= 8; *(unsigned short *)pad4C = a; ((char *)&argb)[3] = pad4C[0]; } }
+    void SetAlpha(unsigned short a) { if (alpha != a) { flags |= 8; alpha = a; ((unsigned char *)&argb)[3] = (unsigned char)a; } }
     void SetArgb(unsigned int c) {
         if (argb != c) {
             flags |= 8;
@@ -190,11 +192,11 @@ char *func_001E8BF0(char *dst, const char *src, int n);
 struct C_00086240 {
     void *vtbl;
     char pad4[0x20];
-    C_00086240_Item *a24[8];
-    C_00086240_Item *a44[8];
-    C_00086240_Item *a64[8];
-    C_00086240_Item *a84[4];
-    C_00086240_Item *f94, *f98, *f9C;
+    C_001D5E90 *a24[8];
+    C_001D5E90 *a44[8];
+    C_001D5E90 *a64[8];
+    C_001D5E90 *a84[4];
+    C_001D5E90 *f94, *f98, *f9C;
     int fA0;
     int aA4[8];
     int fC4;
@@ -225,52 +227,63 @@ struct C_00085BD0 {
 };
 
 C_00086240 *C_00086240::func_00085630(int a, int b) {
- unsigned short i = 0;
- {
- const char *name = D_00278690;
- C_00085630_Manager *manager = *(C_00085630_Manager **)((char *)D_002A8490 + 0x2ec);
- manager->func_0018C780(1, &name, 0);
- }
- int *entry = (*(C_00085630_Manager **)((char *)D_002A8490 + 0x2ec))->func_0018C160(D_00278690);
- int parent = entry ? *entry : 0;
- *(int *)padC8 = a; fD0 = b;
- char buf[40];
- for (int k = 0, y = 54; y < 406; y += 44, ++k) {
-  C_00086240_Item *p = (C_00086240_Item *)func_001E8A44(0x60);
-  a24[k] = p ? p->func_001D5E90() : 0;
-  a24[k]->func_001D5FA0(parent, D_00278690, 25, 0);
-  a24[k]->SetPos(30.0f, (float)(y-24));
-  a24[k]->SetFont(D_0028F5DC); a24[k]->SetZ(5.0f);
-  func_001ADCC0(buf,40,D_002796B0,*(int *)((char *)D_002A8490->f2E8->f4+0x1018),++i);
-  a24[k]->func_0005E840(buf); a24[k]->SetArgb(0xff8974f6);
-  p=(C_00086240_Item *)func_001E8A44(0x60);
-  a44[k]=p?p->func_001D5E90():0;
-  a44[k]->func_001D5FA0(parent,D_00278690,25,0);
-  a44[k]->SetPos(40.0f,(float)y); a44[k]->SetFont(D_0028F5DC);
-  a44[k]->SetZ(5.0f); a44[k]->SetArgb(0xff5eff5e);
-  p=(C_00086240_Item *)func_001E8A44(0x60);
-  a64[k]=p?p->func_001D5E90():0;
-  a64[k]->func_001D5FA0(parent,D_00278690,25,0);
-  a64[k]->SetPos(40.0f,(float)y); a64[k]->SetFont(D_0028F5DC);
-  a64[k]->SetZ(6.0f); a64[k]->SetArgb(0xff606060); a64[k]->SetAlpha(128);
-  a64[k]->func_0005E840((char *)D_002A8490->f2E0+0x254);
- }
- C_00086240_Item *p=(C_00086240_Item *)func_001E8A44(0x60);
- f94=p?p->func_001D5E90():0;
- f94->func_001D5FA0(parent,D_00278690,40,0); f94->SetPos(500,20); f94->SetArgb(0xffffffff);
- for (int j=0,y=150;y<270;y+=30,++j) {
-  p=(C_00086240_Item *)func_001E8A44(0x60);
-  a84[j]=p?p->func_001D5E90():0;
-  a84[j]->func_001D5FA0(parent,D_00278690,40,0);
-  a84[j]->SetPos(320,(float)y); a84[j]->SetArgb(0xffffffff); a84[j]->SetFont(D_0028F5E0);
- }
- p=(C_00086240_Item *)func_001E8A44(0x60);
- f98=p?p->func_001D5E90():0;
- f98->func_001D5FA0(parent,D_00278690,40,0); f98->SetPos(320,20); f98->SetZ(5); f98->SetFont(D_0028F5E0);
- p=(C_00086240_Item *)func_001E8A44(0x60);
- f9C=p?p->func_001D5E90():0;
- f9C->func_001D5FA0(parent,D_00278690,40,0); f9C->SetPos(320,40); f9C->SetZ(5); f9C->SetFont(D_0028F5E0);
- strcpy(fD4,(char *)D_002A8490->f2E0+0x254); fE8=strlen(fD4); return this;
+    char buf[40];
+    int i = 0;
+    const char *name = D_00278690;
+
+    (*(C_00085630_Manager **)((char *)D_002A8490 + 0x2ec))->func_0018C780(1, &name, 0);
+    int *entry = (*(C_00085630_Manager **)((char *)D_002A8490 + 0x2ec))->func_0018C160(D_00278690);
+    int parent = entry ? *entry : 0;
+    *(int *)padC8 = a;
+    fD0 = b;
+    for (; i < 8; ++i) {
+        a24[i] = new C_001D5E90;
+        a24[i]->func_001D5FA0(parent, D_00278690, 25, 0);
+        a24[i]->SetPos(30.0f, (float)(i * 44 + 30));
+        a24[i]->SetFont(D_0028F5DC);
+        a24[i]->SetZ(5.0f);
+        func_001ADCC0(buf, 40, D_002796B0, *(int *)((char *)D_002A8490->f2E8->f4 + 0x1018), i + 1);
+        a24[i]->func_0005E840(buf);
+        a24[i]->SetArgb(0xff8974f6);
+        a44[i] = new C_001D5E90;
+        a44[i]->func_001D5FA0(parent, D_00278690, 25, 0);
+        a44[i]->SetPos(40.0f, (float)(i * 44 + 54));
+        a44[i]->SetFont(D_0028F5DC);
+        a44[i]->SetZ(5.0f);
+        a44[i]->SetArgb(0xff5eff5e);
+        a64[i] = new C_001D5E90;
+        a64[i]->func_001D5FA0(parent, D_00278690, 25, 0);
+        a64[i]->SetPos(40.0f, (float)(i * 44 + 54));
+        a64[i]->SetFont(D_0028F5DC);
+        a64[i]->SetZ(6.0f);
+        a64[i]->SetArgb(0xff606060);
+        a64[i]->SetAlpha(128);
+        a64[i]->func_0005E840((char *)D_002A8490->f2E0 + 0x254);
+    }
+    f94 = new C_001D5E90;
+    f94->func_001D5FA0(parent, D_00278690, 40, 0);
+    f94->SetPos(500.0f, 20.0f);
+    f94->SetArgb(0xffffffff);
+    for (int j = 0; j < 4; ++j) {
+        a84[j] = new C_001D5E90;
+        a84[j]->func_001D5FA0(parent, D_00278690, 40, 0);
+        a84[j]->SetPos(320.0f, (float)(j * 30 + 150));
+        a84[j]->SetArgb(0xffffffff);
+        a84[j]->SetFont(D_0028F5E0);
+    }
+    f98 = new C_001D5E90;
+    f98->func_001D5FA0(parent, D_00278690, 40, 0);
+    f98->SetPos(320.0f, 20.0f);
+    f98->SetZ(5.0f);
+    f98->SetFont(D_0028F5E0);
+    f9C = new C_001D5E90;
+    f9C->func_001D5FA0(parent, D_00278690, 40, 0);
+    f9C->SetPos(320.0f, 40.0f);
+    f9C->SetZ(5.0f);
+    f9C->SetFont(D_0028F5E0);
+    strcpy(fD4, (char *)D_002A8490->f2E0 + 0x254);
+    fE8 = strlen(fD4);
+    return this;
 }
 
 void C_00085BD0::func_00085BD0(int a)

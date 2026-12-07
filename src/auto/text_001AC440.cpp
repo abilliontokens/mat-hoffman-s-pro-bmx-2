@@ -258,20 +258,15 @@ double func_001EA2BA(double value, double *ipart);
 
 static __declspec(noinline) char *func_001AC940(int *sign, char *buf, double arg, int ndigits, int *decpt, int eflag)
 {
-    char *p;
     char *p1;
+    char *p;
     double fi, fj;
     int dp;
-
-    if (ndigits >= 0x4f)
-        ndigits = 0x4e;
+    if (ndigits >= 0x4f) ndigits = 0x4e;
     dp = 0;
     *sign = 0;
     p = buf;
-    if (arg < 0.0) {
-        *sign = 1;
-        arg = -arg;
-    }
+    if (arg < 0.0) { *sign = 1; arg = -arg; }
     arg = func_001EA2BA(arg, &fi);
     if (fi != 0.0) {
         p1 = buf + 0x50;
@@ -280,44 +275,29 @@ static __declspec(noinline) char *func_001AC940(int *sign, char *buf, double arg
             *--p1 = '0' - (int)((fj + 0.03) * -10.0);
             dp++;
         }
-        while (p1 < buf + 0x50)
-            *p++ = *p1++;
+        while (p1 < buf + 0x50) *p++ = *p1++;
     } else if (arg > 0.0) {
-        while ((fj = arg * 10.0) < 1.0) {
-            arg = fj;
-            dp--;
-        }
+        while ((fj = arg * 10.0) < 1.0) { arg = fj; dp--; }
     }
-    p1 = buf + ndigits;
-    if (eflag == 0)
-        p1 += dp;
+    int offset = ndigits;
+    p1 = buf + offset;
+    if (eflag == 0) p1 += dp;
     *decpt = dp;
-    if (p1 < buf) {
-        buf[0] = 0;
-        return buf;
-    }
+    if (p1 < buf) { buf[0] = 0; return buf; }
     while (p <= p1 && p < buf + 0x50) {
         arg = func_001EA2BA(arg * 10.0, &fj);
         *p++ = (int)fj + '0';
     }
-    if (p1 >= buf + 0x50) {
-        buf[0x4f] = 0;
-        return buf;
-    }
+    if (p1 >= buf + 0x50) { buf[0x4f] = 0; return buf; }
     p = p1;
     *p1 += 5;
     while (*p1 > '9') {
         *p1 = '0';
-        if (p1 > buf) {
-            ++*--p1;
-        } else {
+        if (p1 > buf) { ++*--p1; }
+        else {
             *p1 = '1';
             ++*decpt;
-            if (eflag == 0) {
-                if (p > buf)
-                    *p = '0';
-                p++;
-            }
+            if (eflag == 0) { if (p > buf) *p = '0'; p++; }
         }
     }
     *p = 0;
@@ -385,8 +365,9 @@ char *func_001ACB40(double value, int digits, char *out, int alternate)
         *s++ = (char)last + '0';
     }
 finish:
-    if (s[-1] == '.' && !alternate) return (s[-1] = 0, out);
-    return (*s = 0, out);
+    if (s[-1] == '.' && !alternate) --s;
+    *s=0;
+    return out;
 }
 static __declspec(noinline) char *func_001ACCF0(int flag, int *sign, unsigned value, char *end, int *len)
 {

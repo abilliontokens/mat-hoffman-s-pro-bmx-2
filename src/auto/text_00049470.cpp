@@ -20,6 +20,7 @@ struct S_00049470_This {
     int f564;
     char pad568[0x60];
     int f5c8, f5cc;
+    void *GetObject(int i) { if (f5c8 > 0) { if (f5cc) { if (i < f5c8) return ((void **)f5cc)[i]; } } return 0; }
     void func_0003AD50();
     int func_00042840();
     void func_00049470();
@@ -29,7 +30,9 @@ struct S_00049470_This {
 struct V4_49470 {
     float x, y, z, w;
     V4_49470() { z=0; y=0; x=0; w=1; }
+    float LengthSq() const { return z*z + y*y + x*x; }
     V4_49470(float a,float b,float c,float d) { x=a; y=b; z=c; w=d; }
+    V4_49470 operator-(const V4_49470 &v) const { return V4_49470(x-v.x, y-v.y, z-v.z, 1.0f); }
 };
 struct C_00198390;
 
@@ -133,6 +136,100 @@ struct C_00198390 {
     void func_0019ABA0(int, int);
     void func_0019A8C0(V4_49470 *a, V4_49470 *b);
 };
+
+/* inlined copy of Sub::func_00034A40 (camera setup), as in text_000448D0.cpp */
+struct VBase_49470 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); };
+struct VObj_49470 : virtual VBase_49470 { C_00198390 *f4; void func_00164820(void *a); };
+struct Nested_49470 { char pad0[0x1a4]; VObj_49470 *f1a4; char pad1a8[4]; char *f1ac; };
+struct Sub_49470 { char pad0[0x24]; C_00198390 *f24; Nested_49470 *f28; C_00198390 *f2c; int f30; S_49470_F34 *f34; float f38; int f3c; int f40; };
+struct Tab_49470 {
+    char pad0[0x5a4];
+    S_49470_Table *f5a4;
+    int f5a8;
+    S_49470_Elem **f5ac;
+    S_49470_Elem *Get(int i) volatile {
+        int count = f5a8;
+        if (count > 0) {
+            S_49470_Elem **items = f5ac;
+            if (items && i < count) return items[i];
+        }
+        return 0;
+    }
+};
+/* the whole Sub::func_00034A40 (with its a3 path), for inlining */
+static __forceinline void Camera2_49470(Sub_49470 *o, C_00198390 *a1, C_00198390 *a2, Nested_49470 *a3, Tab_49470 *a4, float a5, int a6, int a7, int a8, int a9)
+{
+    V4_49470 v60, v30, v70, v40, v80;
+    if (a1 == 0 && a3 == 0) return;
+    D_002EFDB8->v7(1);
+    D_002EFDB8->v8();
+    int x = a4->f5a4[a6].f38;
+    int y = a4->f5a4[a6].f3c;
+    int z = a4->f5a4[a6].f40;
+    if (o->f24) {
+        o->f24->func_00198390();
+        if (o->f2c) o->f2c->func_00198390();
+        o->f24 = 0;
+    } else if (o->f28) {
+        o->f28->f1a4->f4->func_00198390();
+        o->f28->f1a4->v4();
+        o->f28 = 0;
+    }
+    if (a1) {
+        o->f24 = a1;
+        o->f24->func_001983A0();
+        o->f24->func_0019A8C0(&v40, &v80);
+        if (func_001E8AF0((char *)o->f24 + 0x28, D_00276D54)) v40.z -= D_00275AEC;
+    } else {
+        o->f40 = 0;
+        o->f28 = a3;
+        o->f28->f1a4->v6();
+        o->f28->f1a4->f4->func_001983A0();
+        o->f28->f1a4->f4->func_0019A8C0(&v40, &v80);
+        o->f28->f1a4->func_00164820(*(void **)(o->f28->f1ac + 4));
+    }
+    if (a2) {
+        o->f2c = a2;
+        o->f2c->func_001983A0();
+    } else {
+        o->f2c = 0;
+    }
+    int m;
+    if (a7 > a8) {
+        if (a7 > a9) m = a7; else m = a9;
+    } else if (a8 > a9) m = a8;
+    else if (a9 > a7) m = a9;
+    else m = a7;
+    float t;
+    if (y > z) {
+        if (y > x) {
+            if (m > y) t = (float)m; else t = (float)y;
+        } else {
+            if (m > x) t = (float)m; else t = (float)x;
+        }
+    } else {
+        if (z > x) {
+            if (m > z) t = (float)m; else t = (float)z;
+        } else {
+            if (m > x) t = (float)m; else t = (float)x;
+        }
+    }
+    t = t * D_0027653C;
+    t = t * D_002766C8;
+    v40.y = a5;
+    v60.x = v40.x;
+    v60.y = D_00276220 * t + a5;
+    v60.z = v40.z - t * D_00276D50;
+    v30 = v40 - v60;
+    o->f38 = AsmSqrtF(v30.LengthSq());
+    func_00034820(&v30, &v30);
+    AsmVec3Cross(&v70.x, &v30.x, &D_002A14E4.x);
+    o->f34->f5c->func_00194E60(v60);
+    o->f34->f5c->f4 = 0;
+    o->f34->f5c->func_00194F90(60.0f);
+    o->f34->f5c->func_00194EB0(v30);
+    o->f34->f5c->func_00194F60(v70);
+}
 
 struct S_00049A20_Inner {
     int unk0;
@@ -328,93 +425,18 @@ struct C_00049BD0 {
 extern "C" float sqrtf(float);
 void S_00049470_This::func_00049470()
 {
-    S_49470_F64 *f;
-    S_49470_F540 *sub;
-    S_49470_Table *volatile tab;
-    S_49470_Elem *a, *b, *c, *d;
-    int idx, i;
-    int av, bv; volatile int cv;
-    float fy;
-
     this->f47c = 15;
     this->f480 = 0;
     this->f478 = 3;
     this->f474 = 3;
     this->func_0003AD50();
 
-    f = (S_49470_F64 *)this->f64;
-    i = this->f47c;
-    idx = f->f5a4[i].f44 + this->f480;
-    a = get49470(f, idx);
-    b = get49470(f, idx);
-    c = get49470(f, idx);
-    d = 0;
-    if (this->f5c8 > 0 && this->f5cc && idx < this->f5c8) d = ((S_49470_Elem **)this->f5cc)[idx];
-
-    av = a->f35c;
-    cv = c->f360;
-    fy = *(float *)&this->f440;
-    sub = (S_49470_F540 *)this->f540;
-    bv = b->f358;
-
-    V4_49470 v60, v30, v70, v40, v80;
-    if (d != 0) {
-        int m, t38, t3c, t40;
-        float n;
-        float tt;
-        float len;
-
-        D_002EFDB8->v7(1);
-        D_002EFDB8->v8();
-        tab = &f->f5a4[i];
-        t38 = tab->f38;
-        t3c = tab->f3c;
-        t40 = tab->f40;
-
-        if (sub->f24 != 0) {
-            sub->f24->func_00198390();
-            if (sub->f2c != 0)
-                sub->f2c->func_00198390();
-            sub->f24 = 0;
-        } else if (sub->f28 != 0) {
-            sub->f28->f1a4->f4->func_00198390();
-            char *obj = (char *)sub->f28->f1a4;
-            ((S_49470_Adjusted *)(obj + (*(int **)obj)[1]))->v4();
-            sub->f28 = 0;
-        }
-        sub->f24 = (C_00198390 *)d;
-        sub->f24->func_001983A0();
-        sub->f24->func_0019A8C0(&v40, &v80);
-
-        if (func_001E8AF0(&sub->f24[1], D_00276D54))
-            v40.z -= D_00275AEC;
-        sub->f2c = 0;
-
-        if (cv > bv) m = cv > av ? cv : av;
-        else if (bv > av) m = bv;
-        else if (av > cv) m = av;
-        else m = cv;
-        if (t3c > t40 && t3c > t38) n = m > t3c ? (double)m : (double)t3c;
-        else if (t40 > t38) n = m > t40 ? (double)m : (double)t40;
-        else n = m > t38 ? (double)m : (double)t38;
-        tt = n * D_0027653C * D_002766C8;
-        v40.y = fy;
-        v60.x = v40.x;
-        v60.w = 1.0f;
-        v60.y = D_00276220 * tt + fy;
-        v60.z = v40.z - tt * 0.666666687f;
-        v30 = V4_49470(v40.x - v60.x, v40.y - v60.y, v40.z - v60.z, 1.0f);
-        len = AsmSqrtF(v30.z * v30.z + (v30.y * v30.y + v30.x * v30.x));
-        *(float *)&sub->f38 = len;
-        func_00034820(&v30, &v30);
-        AsmVec3Cross(&v70.x, &v30.x, &D_002A14E4.x);
-
-        sub->f34->f5c->func_00194E60(v60);
-        sub->f34->f5c->f4 = 0;
-        sub->f34->f5c->func_00194F90(60.0f);
-        sub->f34->f5c->func_00194EB0(v30);
-        sub->f34->f5c->func_00194F60(v70);
-    }
+    int idx = ((Tab_49470 *)f64)->f5a4[f47c].f44 + f480;
+    S_49470_Elem *a = ((Tab_49470 *)f64)->Get(idx);
+    S_49470_Elem *b = ((Tab_49470 *)f64)->Get(idx);
+    S_49470_Elem *c = ((Tab_49470 *)f64)->Get(idx);
+    C_00198390 *d = (C_00198390 *)this->GetObject(idx);
+    Camera2_49470((Sub_49470 *)this->f540, d, 0, 0, (Tab_49470 *)this->f64, *(float *)&this->f440, this->f47c, c->f360, b->f358, a->f35c);
 
     if (this->func_00042840()) {
         if (((S_49470_F564 *)this->f564)->f0 == 0 || ((S_49470_F564 *)this->f564)->f0 >= 3)

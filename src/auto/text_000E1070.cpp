@@ -375,9 +375,11 @@ int C_000E1070::func_000E1070(int a0, int a1)
     S_000E1070_Mgr *mgr = f124;
     S_000E1070_Snd *snd = mgr->f24;
     S_000E1070_Ctl *c;
+    int handled=0;
+
     if (mgr->f25C->f74->func_000301D0() || f124->f138 == 4 || f124->f138 == 3 || !f2A8) return 0;
     if ((f28C || f290) && !f294) return 0;
-    if (a1 == D_002A8490->f8->func_00136170(4, 2, 0) || a1 == D_002A8490->f8->func_00136170(0x17, 2, 0)) goto confirm;
+    if (a1 != D_002A8490->f8->func_00136170(4, 2, 0) && a1 != D_002A8490->f8->func_00136170(0x17, 2, 0)) {
         if (a1 == D_002A8490->f8->func_00136170(2, 2, 0)) {
             snd->func_000B9A80(2, 1);
             f140->f4->func_001BDF00(0);
@@ -409,8 +411,9 @@ int C_000E1070::func_000E1070(int a0, int a1)
                 f124->f134 = 1;
             }
         }
-        goto done;
-confirm:
+        handled=1;
+        goto exit;
+    }
     if (!f28C) {
         f2A4 = 1;
         snd->func_000B9A80(4, 1);
@@ -470,7 +473,9 @@ confirm:
     c->f5A0 = 0;
     mgr->func_000BB7C0(D_002A8490->p2E0->f190);
 done:
-    return 1;
+    handled=1;
+exit:
+    return handled;
 }
 
 void C_000E1550::func_000E1550(void)

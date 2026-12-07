@@ -22,6 +22,7 @@ struct Body {
     unsigned flags;
     Owner *owner;
     unsigned unk4c;
+    char pad50[0x14];
 };
 #include "asm_helpers.h"
 struct Vec4_16E320 {
@@ -43,6 +44,14 @@ struct Pool_16E320 {
     int f128;
     Body **items;
 };
+struct Script_16EAE0 {
+    void func_00169710(const char *section);
+    void func_00168CB0(const char *key, const void *def, void *out);
+    void func_00168C50(const char *key, float def, float *out);
+};
+extern char D_00277298[], D_0028860C[], D_00288600[], D_00288980[], D_00288978[];
+extern char D_00288968[], D_00288954[], D_00288940[], D_00288928[];
+extern float D_002A8754[];
 struct C_0016E320 {
     char pad_00[0x24];
     float f24, f28, f2c, f30;
@@ -63,15 +72,25 @@ struct C_0016E320 {
     float f194;
     char pad_198[0x1a8 - 0x198];
     int f1a8, f1ac;
-    char pad_1b0[0x1c4 - 0x1b0];
+    int f1b0;
+    char pad_1b4[0x1c4 - 0x1b4];
     int f1c4, f1c8;
     char pad_1cc[0x1f0 - 0x1cc];
     float f1f0, f1f4;
     float f1f8, f1fc, f200, f204;
     int f208, f20c;
     float f210, f214, f218;
-    char pad_21c[4];
-    float f220, f224, f228;
+    float f21c;
+    float f220, f224, f228, f22c, f230;
+    unsigned char f234;
+    int func_0016EAE0(Script_16EAE0 *script);
+    void func_0016A3A0(Script_16EAE0 *script);
+    void func_0016DEA0();
+    Anim *GetAnim() {
+        Table *table = (Table *)f64;
+        if (table->anims) return table->anims + f1b0;
+        return 0;
+    }
     int func_00169E10(float dt);
     int func_0016E320(float dt);
 };
@@ -165,9 +184,9 @@ int C_0016E320::func_0016E320(float dt)
         }
         amount = AsmMaxF(f180, amount);
         for (int burst = 0; (float)burst < amount; ++burst) {
+            Body particle;
             Vec4_16E320 pos;
             Vec4_16E320 vel;
-            Body particle;
             float rx = (float)func_001E8833() * D_002754B0;
             float ry = (float)func_001E8833() * D_002754B0;
             float rz = (float)func_001E8833() * D_002754B0;
@@ -247,6 +266,44 @@ done:
     return 1;
 }
 
+int C_0016E320::func_0016EAE0(Script_16EAE0 *script)
+{
+    if (script) {
+    func_0016A3A0(script);
+    script->func_00169710(D_00277298);
+    script->func_00168CB0(D_0028860C, D_002A8754, &f1f0);
+    script->func_00168CB0(D_00288600, D_002A8754, &f200);
+    script->func_00168C50(D_00288980, f178, &f210);
+    script->func_00168C50(D_00288978, f178, &f214);
+    script->func_00168C50(D_00288968, 200.0f, &f218);
+    f218 *= f218;
+    f21c = D_00275460 / f218;
+    script->func_00168C50(D_00288954, 100.0f, &f220);
+    script->func_00168C50(D_00288940, 10.0f, &f224);
+    script->func_00168C50(D_00288928, 1.0f, &f22c);
+    if (f224 != -1.0f) {
+        f228 = 0.0f;
+        f230 = 0.0f;
+        f234 |= 1;
+    }
+    f190 = (f190 & ~8) | 0x80;
+    Anim *anim = GetAnim();
+    int frame;
+    if (anim) {
+        f1ac = anim->unk_8;
+        frame = anim->unk_4;
+    } else {
+        f1ac = 85;
+        frame = 100;
+    }
+    f1a8 = frame;
+    f188 = frame;
+    func_0016DEA0();
+    return 1;
+    }
+    return 0;
+}
+
 void func_0016EC80(Table *t, Body *b, float dt)
 {
     Vec4_16E320 v;
@@ -316,8 +373,8 @@ void func_0016EC80(Table *t, Body *b, float dt)
                 AsmFloatToInt(b->cur / (b->len * o->unk_1b8), &k);
                 if (k > 0) {
                     k--;
-                    b->frame = m * n + k + base;
                 }
+                b->frame = m * n + k + base;
             }
         }
     }

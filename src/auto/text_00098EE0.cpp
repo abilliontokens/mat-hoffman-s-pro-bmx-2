@@ -171,7 +171,7 @@ void C_00097FD0::func_00098EE0(S_00099A60_arg *a, int b)
   int y;
   int special;
   int found;
-  char buf[0x100];
+  char buf[0x104];
   void ***new_var;
   for (pass = 0; pass < 3; pass++)
   {
@@ -301,19 +301,20 @@ void C_00097FD0::func_00098EE0(S_00099A60_arg *a, int b)
           continue;
         }
         list[j]->f1c8[m]->f40 = 0;
-        switch (list[j]->f1c8[m]->f0)
+        int kind = list[j]->f1c8[m]->f0;
+        S_00098EE0_subs *groups = (S_00098EE0_subs *)&list[j]->f1c8;
+        if (kind == 1)
         {
-          case 1:
-            for (n = 0; n < list[j]->f1c8[m]->f2554; n++)
+            for (n = 0; n < list[j]->f1c8[m]->f2554; n++, groups = (S_00098EE0_subs *)&list[j]->f1c8)
           {
             new_var2 = m;
-            list[j]->f1c8[new_var2]->f6388[n] = 0;
+            groups->at(new_var2)->f6388[n] = 0;
             if ((list[j]->f1c8[new_var2]->f2580[n] == 0) && (list[j]->f1c8[new_var2]->f25d0[n] == 0))
             {
               new_var = (void ***) (((char *) a->f28[list[j]->f1c8[m]->f2558[n]]) + 0x10c);
               for (z = 0; z < (*((int *) (((char *) a->f28[list[j]->f1c8[m]->f2558[n]]) + 0x8))); z++)
               {
-                void *item = (*new_var)[z];
+                void *item = (*(void ***)((char *)a->f28[list[j]->f1c8[m]->f2558[n]] + 0x10c))[z];
                 if ((*((int *) (((char *) item) + 4))) == 4)
                 {
                   found = -1;
@@ -367,7 +368,6 @@ void C_00097FD0::func_00098EE0(S_00099A60_arg *a, int b)
             }
           }
 
-            break;
 
         }
 

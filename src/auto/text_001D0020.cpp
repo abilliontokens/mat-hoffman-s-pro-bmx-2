@@ -145,6 +145,8 @@ struct XboxGame_001D0EC0 {
     int f2A0;
     int func_001D0EC0(void);
     int func_001D0F70(int a0, int a1);
+    int func_001D0F50(int a, int b);
+    int func_00156F00(int a, int b);
 };
 
 struct Obj_001D0F30 {
@@ -201,28 +203,42 @@ struct C_00135E00 {
     void func_00135E00(void);
 };
 
+struct SoundParams_001D0A30 { int values[9]; };
+
 struct SoundVoiceOwner_001D08B0 {
-    char pad0[0x13C];
+    char pad0[0x28];
+    int f28;
+    char pad2C[0x110];
     int f13C;
 };
 
 struct SoundVoice_001D08B0 {
-    char pad0[0x124];
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(int value);
+    int f4;
+    char name[0x104];
+    int f10C;
+    int f110;
+    char pad114[0x10];
     int f124;
-    char pad128[0x13C - 0x128];
+    char pad128[0x10];
+    SoundVoiceOwner_001D08B0 *f138;
     int f13C;
     char pad140[8];
     SoundVoice_001D08B0 *f148;
     SoundVoice_001D08B0 *f14C;
     SoundVoiceOwner_001D08B0 *f150;
     char pad154[0x1B4 - 0x154];
-    int f1B4;
-    char pad1B8[0x1D8 - 0x1B8];
+    union { int f1B4; SoundParams_001D0A30 params; };
     int f1D8;
     char pad1DC[0x1E8 - 0x1DC];
     int f1E8;
     char pad1EC[0x1F8 - 0x1EC];
     int f1F8;
+    char pad1FC[0xC];
+    unsigned char f208;
+    int func_001D0A30(char *file, int flags, int value, SoundParams_001D0A30 *parameters, SoundVoiceOwner_001D08B0 *owner);
     int func_001CFEF0(void);
     int func_001CC4B0(int *a, int *b, int *c, int *d);
 };
@@ -235,7 +251,11 @@ struct SoundEntry_001D08B0 {
 };
 
 struct SoundMixer_001D08B0 {
-    char pad0[8];
+    virtual void v0(); virtual void v1(); virtual void v2();
+    virtual void v3(); virtual void v4(); virtual void v5();
+    virtual void v6(int id, int flag);
+    int func_001AC7B0(char *name, int flag);
+    char pad4[4];
     int count;
     char padC[8];
     SoundEntry_001D08B0 *entries;
@@ -246,6 +266,11 @@ struct XboxSoundInterface_001D08B0 {
     SoundMixer_001D08B0 *f13C;
     void func_001D08B0(void);
 };
+
+extern XboxSoundInterface_001D08B0 *D_002F08EC;
+extern char D_002A48F8[], D_00275678[], D_0028F0EC[], D_0028F0E4[];
+extern "C" int strcmp(const char *, const char *);
+void func_00030F30(char *name, const char *extension);
 
 extern char D_0028F084[];
 void func_001CBC10(int e, void *file, int line);
@@ -415,6 +440,43 @@ void XboxSoundInterface_001D08B0::func_001D08B0(void)
     }
 }
 
+int SoundVoice_001D08B0::func_001D0A30(char *file, int flags, int value, SoundParams_001D0A30 *parameters, SoundVoiceOwner_001D08B0 *owner)
+{
+    char buf[0x104];
+    f10C = flags;
+    f110 = value;
+    if (strcmp(file, "") == 0) return 0;
+    if (flags & 0x80) f208 |= 1;
+    if (flags & 0x40) f208 |= 2;
+    if (flags & 2) f208 |= 4;
+    func_001ADCC0(buf, 0x104, D_00275678, D_002A48F8, file);
+    func_00030F30(buf, D_0028F0EC);
+    if (f208 & 4) {
+        func_001CFEF0();
+        func_001ADCC0(name, 0x104, D_0028F0E4, buf);
+    } else {
+        int id = D_002F08EC->f13C->func_001AC7B0(buf, 1);
+        SoundVoice_001D08B0 *p = D_002F08EC->f13C->entries[id].voice;
+        f148 = p;
+        if (!p) {
+            D_002F08EC->f13C->v6(id, 0);
+            D_002F08EC->f13C->entries[id].voice = this;
+        } else {
+            while (p->f14C) p = p->f14C;
+            p->f14C = this;
+            if (p->f208 & 8) func_001CFEF0();
+            else D_002F08EC->f13C->v6(id, 0);
+        }
+        f150 = owner;
+        strcpy(name, buf);
+    }
+    func_001CC4B0((int *)parameters, 0, 0, 0);
+    if (parameters) params = *parameters;
+    if (f138) v9(f138->f28);
+    else v9(100);
+    return 1;
+}
+
 XboxControlInterface_001D0C30 *XboxControlInterface_001D0C30::func_001D0C30(void)
 {
     ((C_00135E00 *)this)->func_00135E00();
@@ -572,6 +634,11 @@ int XboxGame_001D0F30::func_001D0F30(void)
         f278->vtbl->f4c(f278);
     }
     return 1;
+}
+
+int XboxGame_001D0EC0::func_001D0F50(int a, int b)
+{
+    return func_00156F00(a, b) != 0;
 }
 
 int XboxGame_001D0EC0::func_001D0F70(int a0, int a1)

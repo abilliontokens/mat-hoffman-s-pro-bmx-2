@@ -21,7 +21,7 @@ struct V4_00023340 {
     V4_00023340() { x = y = z = 0; w = 1.0f; }
     V4_00023340(float a, float b, float c) { x=a; y=b; z=c; w=1.0f; }
          V4_00023340(const float *p) { x=p[0]; y=p[1]; z=p[2]; w=1.0f; }
-     V4_00023340(const volatile float *p) { *(volatile float *)&x=p[0]; *(volatile float *)&y=p[1]; *(volatile float *)&z=p[2]; w=1.0f; }
+           V4_00023340(const volatile float *p) { *(volatile float *)&x=p[0]; *(volatile float *)&y=p[1]; *(volatile float *)&z=p[2]; w=1.0f; }
     V4_00023340 operator-(const V4_00023340 &b) const { return V4_00023340(x-b.x,y-b.y,z-b.z); }
     V4_00023340 operator+(const V4_00023340 &b) const { return V4_00023340(b.x+x,b.y+y,b.z+z); }
     V4_00023340 operator*(float s) const { return V4_00023340(s*x,s*y,s*z); }
@@ -365,7 +365,7 @@ void C_00023340::func_00023340()
   func_000212C0(&dir,&dir);
   e=&f2c->elems[f38];
   crossref_00023340(cr,V4_00023340((const volatile float *)&e->dx),dir);
-  f4c = p + cr * f6c;
+  f4c = cr * f6c + p;
  } else {
   C_00023340_Elem *e=&f2c->elems[f38];
   V4_00023340 &dst=f4c; dst.x=e->px; dst.y=e->py; dst.z=e->pz; dst.w=1.0f;

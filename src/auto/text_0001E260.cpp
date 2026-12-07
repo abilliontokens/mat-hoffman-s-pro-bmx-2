@@ -95,6 +95,12 @@ struct C_0001E930 {
     void func_0001DFF0();
 };
 
+struct GR_BitStringDispatch {
+    virtual void slot0();
+    virtual void slot1(int *out);
+    virtual void slot2(int value);
+};
+
 struct GR_BitString {
     void *vtbl;
     u32 unk4;
@@ -109,6 +115,8 @@ struct GR_BitString {
     GR_BitString(u32 *a0, u32 a1, int a2);
     void func_0001E460();
     void func_0001E480(int *out);
+    void func_0001E500();
+    void func_0001E520();
     void *func_0001E6D0(unsigned int flags);
     void func_0001E710(int a0);
     void func_0001E5D0(int a0);
@@ -287,13 +295,11 @@ GR_BitString *GR_BitString::func_0001E3F0(u32 *a0, u32 a1, int a2)
     unk10 = 0x80;
     D_002B7D54 = 0;
     D_002B7D4C = a0;
-    Bytes_0001E3F0 v;
-    v.word = *a0;
+    u32 v = *a0;
     u32 b3 = ((u8 *)a0)[3];
-    u32 masked = v.word & (u32)&D_0000FF00;
-    u32 high = v.word << 16;
-    u32 b2 = (u16)(v.bytes[2] << 8);
-    high |= masked;
+    u32 masked = v & (u32)&D_0000FF00;
+    u32 b2 = (u16)(((u8 *)&v)[2] << 8);
+    u32 high = masked | (v << 16);
     D_002B7D50 = (high << 8) | b2 | b3;
     return this;
 }
@@ -321,6 +327,25 @@ void GR_BitString::func_0001E480(int *out) {
         *q = a;
     } while (--n);
     *out = -((8 - (int)unk4 % 8) % 8);
+}
+
+void GR_BitString::func_0001E500()
+{
+    int n;
+    ((GR_BitStringDispatch *)this)->slot1(&n);
+    ((GR_BitStringDispatch *)this)->slot2(n);
+}
+
+void GR_BitString::func_0001E520()
+{
+    if (unk8 != 0 && unk4 != 0) {
+        int n = ((int)unk4 + 31) / 32;
+        u32 *p = (u32 *)unk8;
+        do {
+            *p = ~*p;
+            p++;
+        } while (--n);
+    }
 }
 
 #pragma optimize("t", on)

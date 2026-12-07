@@ -2,6 +2,8 @@
 #include "common.h"
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct V4_00131510 {
     float x, y, z, w;
@@ -125,6 +127,8 @@ void C_00131510::func_00131510(float dt, int a1, int a2, int a3, float *p18, V4_
         Cross_00131510(&a, p20, p1c);
         if (f9C == 0) {
             a.y = 0;
+        } else {
+            _ReadWriteBarrier();
         }
         func_001310E0(&a, &a);
         if (p1c->x == D_00275544 && p1c->z == D_00275544) {
@@ -142,7 +146,7 @@ void C_00131510::func_00131510(float dt, int a1, int a2, int a3, float *p18, V4_
 float d0=fD0;
 if(f98){
  if(!f7C){
- float ratio=(D_002A4278+*p18)/(D_002A4278+fA8);
+ float ratio=(D_002A4278+**(float * volatile *)&p18)/(D_002A4278+fA8);
  f4C-=fCC*f44*ratio*dt;
  f48+=AsmMinF(f44,1.57079637f)*ratio*d0*dt;
  }

@@ -214,6 +214,7 @@ extern "C" char* __cdecl strcpy(char*,const char*);
 void BmxUIPageRider::func_000FA720(float dt)
 {
     RiderPlayer *p = f124;
+    int idx;
 
     if (p->f270->func_000BC670()) {
         p->f270->func_000BC590();
@@ -289,7 +290,6 @@ done_e0:;
         D_002B91C4 = 0;
     }
     if (f4ec != 0 && D_002B91C4 >= D_00278C58) {
-        int idx;
         if (f4f8->func_00092A10() == 0) {
             f538 = 1;
             f4f8->func_00093120();
@@ -322,7 +322,6 @@ else_a:
         D_002B91C4 = 0;
     }
     if (f538 != 0 && D_002B91C4 >= D_00278C58) {
-        int idx;
         if (f4f8->func_00092A10() == 1 && f4f8->func_00092BE0() == 0) {
             if (f4f4 != 0) {
                 f4f8->func_00093120();
@@ -373,7 +372,6 @@ else_b:
         D_002B91C4 = 0;
     }
     if (f510 != 0) {
-        int idx;
         f588 = 1;
         if (f50c == 0) {
             f4f8->func_00093120();
@@ -391,8 +389,8 @@ else_b:
                     f510 = 0;
                     if (f50c != 0) {
                         f4f8->func_00093120();
+                        f50c = 0;
                     }
-                    f50c = 0;
                     f518 = 0;
                     f5ac = 1;
                     goto after_selection;
@@ -586,7 +584,6 @@ transition_done:;
     if (p->f25c->f74->func_000301D0()==0) f5b0+=dt;
 
     if(f288 && !p->f150->f484->func_0001BDF0((char*)this+0x28c,D_0027EB50)) {
-        int idx;
         D_002A8490->f124=0; f4c0=0; f43c[f48c]=1;
         {
             char *src=p->f27c+f48c*0x1a8-0xa4;
@@ -608,82 +605,29 @@ transition_done:;
         D_002A8490->f2e0->f2d8=idx;
         if(idx!=-1) *D_002A8490->f2e0->f2c0->func_0005C020(idx)=0;
 switch(p->f264) {
-case 1:
-    p->f264=2;
-    goto advance_player_a;
+case 1: p->f264=2; f124->f138=7; f124->f134=3; break;
 case 2:
-    if(D_002A8490->f2e0->f0>2) {
-        p->f264=3; f124->f138=7; f124->f134=3; f288=0;
-    } else {
-        f124->f138=7;
-        if(D_002A8490->f2e0->f4!=9 && D_002A8490->f2e0->f4!=8) {
-            func_000CFAC0();
-            goto return_player_a;
-        }
-        goto finish_players_a;
-    }
-    break;
+ if(D_002A8490->f2e0->f0>2) { p->f264=3; f124->f138=7; f124->f134=3; f288=0; goto transition_finished; }
+ else { f124->f138=7; int mode=D_002A8490->f2e0->f4; if(mode!=9 && mode!=8) {func_000CFAC0(); goto return_player;} else {D_002A8490->f2e0->f48=12; D_002A8490->f2e0->func_0005B3F0(); f124->f138=8; f288=0; goto transition_finished;} } break;
 case 3:
-    if(D_002A8490->f2e0->f0>3) {
-        p->f264=4;
-        goto advance_player_b;
-    }
-    goto finish_mode_c;
+ if(D_002A8490->f2e0->f0>3) { p->f264=4; f124->f138=7; f124->f134=3; }
+ else {  if(D_002A8490->f2e0->f4!=9 && D_002A8490->f2e0->f4!=8) {func_000CFAC0(); f124->f138=7; f124->f134=2;} else {D_002A8490->f2e0->f48=12; D_002A8490->f2e0->func_0005B3F0(); f124->f138=8;} } break;
 case 4:
-    if(D_002A8490->f2e0->f0>4) {
-        p->f264=5;
-        goto advance_player_c;
-    }
-    goto finish_mode_b;
+ if(D_002A8490->f2e0->f0>4) { p->f264=5; f124->f138=7; f124->f134=3; }
+ else {  if(D_002A8490->f2e0->f4!=9 && D_002A8490->f2e0->f4!=8) {func_000CFAC0(); f124->f138=7; f124->f134=2;} else {D_002A8490->f2e0->f48=12; D_002A8490->f2e0->func_0005B3F0(); f124->f138=8;} } break;
 case 5:
-    if(D_002A8490->f2e0->f0>5) {
-        p->f264=6;
-advance_player_a:
-        f124->f138=7; f124->f134=3; f288=0;
-    } else {
-        if(D_002A8490->f2e0->f4!=9 && D_002A8490->f2e0->f4!=8) {
-            func_000CFAC0();
-return_player_a:
-            f124->f138=7; f124->f134=2; f288=0;
-        } else {
-finish_players_a:
-            D_002A8490->f2e0->f48=12; D_002A8490->f2e0->func_0005B3F0();
-            f124->f138=8; f288=0;
-        }
-    }
-    break;
+ if(D_002A8490->f2e0->f0>5) { p->f264=6; f124->f138=7; f124->f134=3; }
+ else {  if(D_002A8490->f2e0->f4!=9 && D_002A8490->f2e0->f4!=8) {func_000CFAC0(); return_player: f124->f138=7; f124->f134=2;} else {D_002A8490->f2e0->f48=12; D_002A8490->f2e0->func_0005B3F0(); f124->f138=8;} } break;
 case 6:
-    if(D_002A8490->f2e0->f0>6) {
-        p->f264=7;
-advance_player_b:
-        f124->f138=7; f124->f134=3; f288=0;
-    } else goto finish_mode_c;
-    break;
+ if(D_002A8490->f2e0->f0>6) { p->f264=7; f124->f138=7; f124->f134=3; }
+ else {  if(D_002A8490->f2e0->f4!=9 && D_002A8490->f2e0->f4!=8) {func_000CFAC0(); f124->f138=7; f124->f134=2;} else {D_002A8490->f2e0->f48=12; D_002A8490->f2e0->func_0005B3F0(); f124->f138=8;} } break;
 case 7:
-    if(D_002A8490->f2e0->f0>7) {
-        p->f264=8;
-advance_player_c:
-        f124->f138=7; f124->f134=3; f288=0;
-    } else {
-finish_mode_b:
-        if(D_002A8490->f2e0->f4!=9 && D_002A8490->f2e0->f4!=8) {
-            func_000CFAC0(); f124->f138=7; f124->f134=2; f288=0;
-        } else {
-            D_002A8490->f2e0->f48=12;D_002A8490->f2e0->func_0005B3F0();f124->f138=8;f288=0;
-        }
-    }
-    break;
-case 0:
-case 8:
-finish_mode_c:
-    if(D_002A8490->f2e0->f4!=9 && D_002A8490->f2e0->f4!=8) {
-        func_000CFAC0();f124->f138=7;f124->f134=2;f288=0;
-    } else {
-        D_002A8490->f2e0->f48=12;D_002A8490->f2e0->func_0005B3F0();f124->f138=8;f288=0;
-    }
-    break;
-default:f288=0;break;
+ if(D_002A8490->f2e0->f0>7) { p->f264=8; f124->f138=7; f124->f134=3; }
+ else {  if(D_002A8490->f2e0->f4!=9 && D_002A8490->f2e0->f4!=8) {func_000CFAC0(); f124->f138=7; f124->f134=2;} else {D_002A8490->f2e0->f48=12; D_002A8490->f2e0->func_0005B3F0(); f124->f138=8;} } break;
+case 0: case 8: if(D_002A8490->f2e0->f4!=9 && D_002A8490->f2e0->f4!=8) {func_000CFAC0(); f124->f138=7; f124->f134=2;} else {D_002A8490->f2e0->f48=12; D_002A8490->f2e0->func_0005B3F0(); f124->f138=8;} break;
 }
+f288=0;
+transition_finished:;
     }
     if(f4c0) {
         func_000FA620();
@@ -889,4 +833,12 @@ case 16:p->func_000BBF90(D_0027E7C8);break;
         f4bc=0;
     }
     func_001BED00(dt);
+}
+__declspec(noinline) void BmxUIPageRider::func_000CE0A0(void)
+{
+    f4c4 = 255;
+    f4c8 = 0;
+    f4cc = 0;
+    f4d0 = 0;
+    f4d4 = 0.25f;
 }

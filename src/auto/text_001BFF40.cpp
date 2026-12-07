@@ -24,6 +24,31 @@ struct S_001C0820_Vec4 {
     }
 };
 
+extern "C" int memcmp(const void *, const void *, unsigned int);
+#pragma intrinsic(memcmp)
+extern "C" int strcmp(const char *, const char *);
+#pragma intrinsic(strcmp)
+extern char D_00284A98[];
+struct SoulNode_001BFF50 {
+    void func_00199600(S_001C0820_Vec4 v);
+    void func_00198F50(S_001C0820_Vec4 *, S_001C0820_Vec4 *, int, int, int);
+};
+struct SoulObj_001BFF50 {
+    void *f0;
+    SoulNode_001BFF50 *f4;
+    void func_00166C50(char *);
+    void func_001670C0(float, int, int);
+};
+struct UIWidgetSoultreeCharacter {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    char pad4[0x64];
+    SoulObj_001BFF50 *f68;
+    S_001C0820_Vec4 f6C, f7C, f8C;
+    char f9C[256];
+    void func_001BFF50();
+};
+
 struct S_001C0CB0_Stream {
     void func_00168C20(int *name, int value, int *out);
     void func_00168C50(int *name, float value, float *out);
@@ -398,6 +423,17 @@ struct C_001C04D0 {
 void C_001BFF40::func_001BFF40(void)
 {
     unk68->unk4->func_00198E60();
+}
+
+void UIWidgetSoultreeCharacter::func_001BFF50()
+{
+    v7();
+    f68->f4->func_00199600(f6C);
+    f68->f4->func_00198F50(&f7C, &f8C, 1, 0, 0);
+    if (strcmp(f9C, "NONE") != 0) {
+        f68->func_00166C50(f9C);
+        f68->func_001670C0(0.001f, 0, 0);
+    }
 }
 
 C_001C0110 *C_001C0110::func_001C0110(int a1, int a2)

@@ -527,15 +527,15 @@ void C_001DB080::func_001DB080()
     quads[0].b = D_002AC7DC[0];
     quads[1].d = D_002AC7F0 - d0;
     quads[1].a = D_002AC7F0;
-    quads[1].e = D_002AC7E0 - d1;
+    *(volatile float *)&quads[1].e = D_002AC7E0 - d1;
     quads[1].b = D_002AC7E0;
     quads[2].d = D_002AC7F4 - d0;
     quads[2].a = D_002AC7F4;
     quads[2].e = D_002AC7E4 - d1;
-    quads[2].b = D_002AC7E4;
+    *(volatile float *)&quads[2].b = D_002AC7E4;
     quads[3].d = D_002AC7F8 - d0;
-    quads[3].a = D_002AC7F8;
-    quads[3].b = D_002AC7E8;
+    *(volatile float *)&quads[3].a = D_002AC7F8;
+    *(volatile float *)&quads[3].b = D_002AC7E8;
     quads[3].e = D_002AC7E8 - d1;
     func_001FE490(0);
     ((C_001DAAD0 *)this)->func_001DAAD0(((S_001DAC10_Tex *)e->f30)->fB8,

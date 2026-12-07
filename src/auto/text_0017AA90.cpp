@@ -327,6 +327,7 @@ int C_0017AA90::func_0017AD20()
     V4_0017AD20 ext;
     V4_0017AD20 pt;
     __declspec(align(16)) Bounds_0017AD20 bounds;
+    __m128 rows[4];
     int i;
 
     {
@@ -376,7 +377,7 @@ int C_0017AA90::func_0017AD20()
         float len;
         len=AsmSqrtF(sq);
         f12C = len * f134;
-        f130 = D_00275460 / f12C;
+        f130 = 1.0f / f12C;
     }
 
     Camera_0017AD20 *cam;
@@ -399,7 +400,7 @@ int C_0017AA90::func_0017AD20()
     } else if (f118 == 1) {
         cam=(Camera_0017AD20 *)fFC;
         V4_0017AD20 d=Sub_0017AD20(*(V4_0017AD20 *)&fC0,cam->position);
-        float sq=d.x*d.x; sq+=d.y*d.y; sq+=d.z*d.z; float len;
+        float sq=d.x*d.x; sq+=d.z*d.z; sq+=d.y*d.y; float len;
         len=AsmSqrtF(sq);
         angle=func_0014FBA0(f12C,len)*D_00289080;
         ((Camera_0017AD20 *)fFC)->func_0012AB70(0,0,0,0,&angle);
@@ -407,7 +408,6 @@ int C_0017AA90::func_0017AD20()
     cam=(Camera_0017AD20 *)fFC;
     cam->v30(*(V4_0017AD20 *)&fC0);
     ((Camera_0017AD20 *)fFC)->v28();
-    __m128 rows[4];
     float *m = (float *)rows;
     AsmIdentityMatrix(m);
     m[0]=f130*0.5f; m[6]=-m[0]; m[3]=0.5f; m[7]=0.5f; m[10]=1.0f; m[11]=0;

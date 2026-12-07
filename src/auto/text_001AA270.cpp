@@ -65,32 +65,32 @@ struct C_001AA270 {
 #pragma optimize("a", on)
 int C_001AA270::func_001AA270(float depth, V4_001AA270 normal, V4_001AA270 point, void *other, int mask)
 {
- V4_001AA270 v0,cross,v2,v1,v4,r0,r1,t0,v3,t2,n0,n1,imp,tmp,out1,out2,t1,depthVel;
+ V4_001AA270 v1,cross,v2,v0,v4,r0,imp,t0,v3,t2,n0,n1,r1,tmp,out1,out2,t1,depthVel;
  V4_001AA270 out0(0);
  float bounce;
  if(other) bounce=*(float*)((char*)other+0x210)>D_00276278 ? 0.25f:fc4;
  else bounce=normal.y>D_002755F4?fc0:fbc;
- if(f58) {r0=*(V4_001AA270*)&D_002AA248;r1=r0;}
+ if(f58) {r0=*(V4_001AA270*)&D_002AA248;imp=r0;}
  else {
  func_00030A30(&r0,V4_001AA270(point.x-f114,point.y-f118,point.z-f11c),(char*)*(void**)((char*)f24+0x22c)+0xf0);
  if(other) {
  func_00030AC0(&t0,(V4_001AA270*)((char*)other+0x190),(char*)*(void**)((char*)other+0x22c)+0xf0);
- func_00030A30(&r1,V4_001AA270(point.x-t0.x,point.y-t0.y,point.z-t0.z),(char*)*(void**)((char*)other+0x22c)+0xf0);
+ func_00030A30(&imp,V4_001AA270(point.x-t0.x,point.y-t0.y,point.z-t0.z),(char*)*(void**)((char*)other+0x22c)+0xf0);
  }
  }
  float mass=*(float*)((char*)f24+0x214);
  func_00030A30(&n0,normal,(char*)*(void**)((char*)f24+0x22c)+0xf0);
  AsmVec3Cross(&cross.x,&r0.x,&n0.x);
- v0=*func_000267F0(&out0,&cross,(char*)f24+0xf0);
- AsmVec3Cross(&v2.x,&v0.x,&r0.x);
+ v1=*func_000267F0(&out0,&cross,(char*)f24+0xf0);
+ AsmVec3Cross(&v2.x,&v1.x,&r0.x);
  float denom=n0.x*v2.x+n0.y*v2.y+n0.z*v2.z;
  float mass1,denom1;
  if(other) {
  mass1=*(float*)((char*)other+0x214);
  func_00030A30(&n1,normal,(char*)*(void**)((char*)other+0x22c)+0xf0);
- AsmVec3Cross(&v4.x,&r1.x,&n1.x);
- v1=*func_000267F0(&out0,&v4,(char*)other+0xf0);
- AsmVec3Cross(&v2.x,&v1.x,&r1.x);
+ AsmVec3Cross(&v4.x,&imp.x,&n1.x);
+ v0=*func_000267F0(&out0,&v4,(char*)other+0xf0);
+ AsmVec3Cross(&v2.x,&v0.x,&imp.x);
  denom1=n1.x*v2.x+n1.y*v2.y+n1.z*v2.z;
  } else {mass1=0;n1=*(V4_001AA270*)&D_002AA248;denom1=D_00275544;}
  float inv=D_00275460/(mass1+denom1+denom+mass);
@@ -99,9 +99,9 @@ int C_001AA270::func_001AA270(float depth, V4_001AA270 normal, V4_001AA270 point
  float dot=dotxy+normal.z*f12c;
  if(dot<D_00275544 && !(*(int*)((char*)f24+0x204)&mask)) {
  double scale=-((bounce+D_00275460)*dot*inv);
- imp=normal*scale;
- ((Body_001AA270*)f24)->func_00030B20(imp*(*(float*)((char*)f24+0x214)));
- out1=((Xf_001AA270*)*(void**)((char*)f24+0x22c))->func_00198040(&imp);
+ r1=normal*scale;
+ ((Body_001AA270*)f24)->func_00030B20(r1*(*(float*)((char*)f24+0x214)));
+ out1=((Xf_001AA270*)*(void**)((char*)f24+0x22c))->func_00198040(&r1);
  AsmVec3Cross(&out2.x,&r0.x,&out1.x);
  V4_001AA270 angular(0);
  angular=*func_000267F0(&out0,&out2,(char*)f24+0xf0);
@@ -110,9 +110,9 @@ int C_001AA270::func_001AA270(float depth, V4_001AA270 normal, V4_001AA270 point
  ((Body_001AA270*)f24)->func_00030B90(angular*scale);
  if(other && *(int*)((char*)this+0x54) && !(*(int*)((char*)this+0x7c)&*(int*)((char*)other+0x204))) {
  bounce=*(float*)((char*)other+0x214);
- ((Body_001AA270*)other)->func_00030B20((-imp).ScaleFloat(bounce));
- out1=((Xf_001AA270*)*(void**)((char*)other+0x22c))->func_00198040(&imp);
- AsmVec3Cross(&out2.x,&r1.x,&out1.x);
+ ((Body_001AA270*)other)->func_00030B20((-r1).ScaleFloat(bounce));
+ out1=((Xf_001AA270*)*(void**)((char*)other+0x22c))->func_00198040(&r1);
+ AsmVec3Cross(&out2.x,&imp.x,&out1.x);
  V4_001AA270 angular(0);
  angular=*func_000267F0(&out0,&out2,(char*)other+0xf0);
  if(f68) {angular.x=0;angular.z=0;}
@@ -142,7 +142,7 @@ int C_001AA270::func_001AA270(float depth, V4_001AA270 normal, V4_001AA270 point
  float vz=m**(float*)((char*)f24+0x138);
  out0.x=vx+tmp.x;out0.y=vy+tmp.y;out0.z=vz+tmp.z;
  if(other) {
- AsmVec3Cross(&t2.x,(float*)((char*)other+0x7c),&r1.x);
+ AsmVec3Cross(&t2.x,(float*)((char*)other+0x7c),&imp.x);
  tmp=((Xf_001AA270*)*(void**)((char*)other+0x22c))->func_00197EC0(&t2);
  tmp.x+=*(float*)((char*)other+0x6c);tmp.y+=*(float*)((char*)other+0x70);tmp.z+=*(float*)((char*)other+0x74);
  } else tmp=*(V4_001AA270*)&D_002AA248;

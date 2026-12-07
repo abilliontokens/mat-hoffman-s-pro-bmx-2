@@ -175,10 +175,13 @@ void Owner10C::func_0010C210()
     Q10C q1;
     Q10C q2;
     { char *t=((char *)this); (*(Node230 **)(t + 0x230))->func_0019A680(&q1, t + 0x7c); }
-    M44C matrices[2];
-    AsmZeroMatrix(&matrices[0]);
-    matrices[1] = matrices[0];
-    ((Mat10 *)(((char *)this) + 0x8d0))->func_000264C0(&matrices[1]);
+    {
+    M44C matrix0;
+    M44C matrix1;
+    AsmZeroMatrix(&matrix0);
+    matrix1 = matrix0;
+    ((Mat10 *)(((char *)this) + 0x8d0))->func_000264C0(&matrix1);
+    }
     {
         char *t = ((char *)this);
         VObj10 *obj = f1E0;
@@ -198,9 +201,13 @@ void Owner10C::func_0010C210()
     *(unsigned char *)(*(char **)(((char *)this) + 0x230) + 0x180) &= 0xbf;
     *(unsigned char *)(*(char **)(((char *)this) + 0x230) + 0x180) |= 0x10;
     (*(Node230 **)(((char *)this) + 0x230))->func_00198B70(&q1, &q2);
-    AsmZeroMatrix(&matrices[1]);
-    matrices[0] = matrices[1];
-    ((Mat10 *)(((char *)this) + 0x910))->func_000264C0(&matrices[0]);
+    {
+    M44C matrix1;
+    M44C matrix0;
+    AsmZeroMatrix(&matrix1);
+    matrix0 = matrix1;
+    ((Mat10 *)(((char *)this) + 0x910))->func_000264C0(&matrix0);
+    }
     {
         char *t = ((char *)this);
         VObj10 *obj = f1E0;

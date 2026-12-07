@@ -4,7 +4,7 @@
   "version": "mathoffmansprobmx2",
   "compiler": "MSVC/7.0",
   "analysis": 7,
-  "tools": "a483767369f7",
+  "tools": "3bf18a153499",
   "game": {
     "what": "the PE view of your copy of the game's program (default.xbe), which decompdecomp makes from it",
     "path": "orig/mathoffmansprobmx2.exe",
@@ -27,9 +27,9 @@
   ],
   "rebuild": {
     "identical": true,
-    "detail": "identical: the whole program (2,919,503 bytes); its 6,821 functions (2,488,427 bytes of code), 3,969 of them from C",
+    "detail": "identical: the whole program (2,919,503 bytes); its 6,872 functions (2,488,427 bytes of code), 4,369 of them from C",
     "what": "The game's program, rebuilt from the project,",
-    "t": 1794010125.413564
+    "t": 1796248461.4992604
   },
   "ltcg_detected": {
     "ltcg": false,

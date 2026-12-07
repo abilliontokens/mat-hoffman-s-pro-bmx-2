@@ -169,6 +169,9 @@ extern "C" int memcmp(const void *a, const void *b, unsigned int n);
 extern "C" char *__cdecl strcpy(char *dst, const char *src);
 #pragma intrinsic(strcpy)
 
+extern char D_002A60B0[];
+extern char D_002A5870[];
+extern char D_002A5FA8[];
 extern char D_002A5558[];
 extern char D_002A5348[];
 extern char D_002A5450[];
@@ -197,6 +200,8 @@ struct C_000A0AE0 {
     int f550;                /* 0x550 */
     C_000A0AE0 *func_000A0AE0(int a);
     int func_000A10B0(int a);
+    void func_000A1080();
+    void func_00184880();
 };
 
 struct C_002A829C {
@@ -396,6 +401,12 @@ func_001E891B(edge);p=0;edge=0;
 if(count==1 && sectors->c==2 && sectors->a==2){Special_A0B* p=(Special_A0B*)func_001E8A44(0x8b8);D_002F07E8=p?p->func_001C4F40():0;if(!D_002F07E8->func_001C4F70(bounds->a,0xff7fffff,bounds->c,bounds->b,0x7f7fffff,bounds->d,0x42c00000))func_00012140();D_002F07E8->func_001C4FA0(5000);nodes[0]->id=0;other[0]->id=0;nodes[0]->func_00192A90(D_002F07E8);nodes[0]->func_00192AC0(D_002F07E8);other[0]->func_00192A90(D_002F07E8);other[0]->func_00192AC0(D_002F07E8);list->func_001577A0(nodes[0],0);list->func_001577A0(other[0],0);D_002F07E8->v2();}
 else {a=(int*)func_001E8A44(count*4);b=(int*)func_001E8A44(count*4);c=(int*)func_001E8A44(count*4);d=(int*)func_001E8A44(count*4);for(int i=0;i<count;i++){list->func_001577A0(nodes[i],1024);list->func_001577A0(other[i],0);a[i]=0;b[i]=0;c[i]=0;d[i]=0;v66(i);v67(i);}if(flag)v65();}
 Result_A0B* r=(Result_A0B*)func_001E8A44(0x28);D_002EFE78=r?r->func_00193490():0;D_002EFE78->node=other[0];D_002EFE78->special=D_002F07E8;return 1;
+}
+
+void C_000A0AE0::func_000A1080()
+{
+    func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
+    func_00184880();
 }
 
 extern "C" int strcmp(const char *a, const char *b);

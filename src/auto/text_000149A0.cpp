@@ -169,7 +169,7 @@ int AIPedScaredState_14B40::func_00014B40(float dt)
     int idx;
     float id;
     float dot;
-    Vec4_149A0 b, a, v, t;
+    Vec4_149A0 a, b, v, t;
     Vec4_149A0 *pos;
     float *m;
     float dx, dy, dz;

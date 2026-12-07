@@ -311,6 +311,11 @@ struct C_00142DE0 {
     void func_00142DE0();
 };
 
+/* the resource func_00142D00 stores; func_00201350 looks like the XDK's D3DResource_AddRef */
+struct C_00142D00_Res {
+    unsigned long __stdcall func_00201350();
+};
+
 struct C_00142D00 {
     void *unk0;
     void func_00142D00(void *a0);
@@ -463,10 +468,10 @@ void C_00142D90::func_00142D90(int param_1)
 #pragma optimize("s", on)
 void C_00142D00::func_00142D00(void *a0)
 {
-    if (unk0 != a0) {
-        func_00201350(a0);
-        unk0 = a0;
-    }
+    void *value = a0;
+    if (value == unk0) return;
+    func_00201350(value);
+    unk0 = value;
 }
 #pragma optimize("", on)
 void C_00142D20::func_00142D20() {

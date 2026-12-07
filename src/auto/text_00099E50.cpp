@@ -133,21 +133,17 @@ void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
     int ok;
     int last;
     int *fp;
-    S_0009A100_Obj **lp;
     S_0009A100_Obj **list;
     S_0009A100_Obj *o;
 
-    last = 0;
-    for (i = 0; i < 3; i++) {
-        j = 0;
+    last = j = i = 0;
+    for (; i < 3; i++, j = 0) {
         func_00098E80(i);
         list = List(i);
         n = Count(i);
         ok = 1;
         limit = n;
         if (limit >= 4) {
-            fp = out->recs[slot * 3 + i].items + 1;
-            lp = list;
             k = j + 3;
             do {
                 o = list[j];
@@ -191,10 +187,7 @@ void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
                     ok = 0;
                 }
                 j += 4;
-                fp += 4;
-                lp += 4;
                 k += 4;
-
             } while (k < limit);
         }
         if (j < limit) {

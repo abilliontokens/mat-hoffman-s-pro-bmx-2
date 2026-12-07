@@ -2,6 +2,8 @@
 #include "common.h"
 #include <string.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct V4 {
     float x, y, z, w;
@@ -339,10 +341,7 @@ int BmxEventEditor::func_00042840()
             f48c=-1; f564=0;
         } else func_0003D910(0);
     }
-    S_Owner *owner=f64;
-    int category=f47c;
-    S_Slot *slots=owner->f5A4;
-    if(memcmp(&slots[category],D_00276F2C,5)!=0) {
+    if(strcmp((const char *)&f64->f5A4[f47c],"gaps")!=0) {
         f2cc=0;
         func_001ADCC0(D_002A5EA0,260,D_00276BB4,D_002A5870);
         func_001ADCC0(D_002A60B0,260,D_00276F58,D_002A5870);
@@ -421,14 +420,15 @@ else { half=width/2; x0=(int)(x0+(half-0)*10.0f); x1=(int)(x1-(half-1)*10.0f); }
         } else { childObject->v0(1); object->v0(1); func_001E891B(entry); f564=0; return (int)f564; }
         }
         const char *third=(const char *)item+0x1fe;
+        _ReadWriteBarrier();
         if(strlen(third)) {
             entry->type=4;
             func_00035C10(object,1,third,&position,&direction,&up,0,1);
         }
         if(*(int *)((char *)this+0x56c) && *(int *)((char *)this+0x570)) {
-            entry->type=5; object->func_0019AC50();
+            entry->type=5; _ReadWriteBarrier(); object->func_0019AC50();
         }
-        func_00035C10(object,*(int *)((char *)item+0x374),(const char *)item,&position,&direction,&up,0,0);
+        func_00035C10(object,*(int *)((char *)item+0x374),(const char *)item,(_ReadWriteBarrier(),&position),&direction,&up,0,0);
         if(*(int *)((char *)item+0x364)) {
             char name[260], description[260];
             func_001ADCC0(name,260,(const char *)item);
@@ -451,6 +451,7 @@ else { half=width/2; x0=(int)(x0+(half-0)*10.0f); x1=(int)(x1-(half-1)*10.0f); }
         object->func_0019ABA0(**(int **)((char *)f64+0x4a8),2);
         (**(S_List ***)((char *)f64+0x3a8))->func_001577A0(object,0);
         entry->obj=object;
+        _ReadWriteBarrier();
         trigger=(S_Obj *)func_001E8A44(0x2f0);
         trigger=trigger ? trigger->func_001BB680(1) : 0;
         position.y+=5.0f;
