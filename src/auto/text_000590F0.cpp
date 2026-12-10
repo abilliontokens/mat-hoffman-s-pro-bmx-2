@@ -465,12 +465,13 @@ void C_00059290::func_00059290(int a0, int a1, int a2, int a3, int a4, int a5, i
         if (it->f4 == 2)
         {
           f10 = it->f58->f22c;
+          f0c = 0;
         }
         else
         {
           f10 = it->f1a4->f288;
-        }
           f0c = 0;
+        }
           f64 = 102.66619873046875f;
           f68 = 3.0f;
           f54++;

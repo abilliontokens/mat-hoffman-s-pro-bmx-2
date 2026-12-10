@@ -16,6 +16,7 @@ struct C_000601B0 {
 };
 
 extern float D_00275AEC;
+extern float D_00275600;
 
 struct V_002EFDB8 {
     virtual void vf0();
@@ -81,6 +82,9 @@ struct Widget_5F3 {
     Widget_5F3 *func_001B12C0(int a);
     void func_001B1580(void *a, void *b, int text, int c);
     void func_001B13A0(void *a, void *b, int c, int d);
+    void func_001B1980(void);
+    void func_001B1A30(float x, float y, float z);
+    void func_001B1860(int, float, int, float, float, float, float, int, float, float, float, float, float);
     void func_001B19C0(int x, int y, int a);
     void func_001B2270(u32 color);
     void func_001B19A0(int a);
@@ -240,6 +244,7 @@ struct BmxInGameMenu {
     void func_00060220(void);
     void func_000602B0(void);
     int func_0005FC30(void);
+    void func_0005FEB0(void);
 };
 
 struct Obj_5FC { void func_0005E840(int a); void func_001D6600(void); void func_001B1980(void); void func_00157960(void); void func_0012B2B0(void *a, void *b); };
@@ -423,6 +428,7 @@ void BmxInGameMenu::func_0005FBD0(void)
     }
 }
 
+#pragma optimize("b", off)
 int BmxInGameMenu::func_0005FC30(void)
 {
     int a = GAT(int, 0x270);
@@ -445,13 +451,13 @@ int BmxInGameMenu::func_0005FC30(void)
             int v;
             if (AT(int, 0x120)) {
                 AT(Obj_5FC *, 0x124)->func_001D6600();
-                int *q;
                 int c = D_002A8490->f2E0->f4;
-                q = D_002A8490->f2E8->f4;
-                v = c == 0 ? *(int *)((char *)q + 0xfb8) : *(int *)((char *)q + 0xec0);
+                int *q = D_002A8490->f2E8->f4;
+                if (c == 0) { v = *(int *)((char *)q + 0xfb8); q = 0; } else { v = *(int *)((char *)q + 0xec0); q = 0; }
+                c = v;
             } else {
                 char *q = *(char **)(*(char **)((char *)D_002A8490 + 0x2e8) + 4);
-                v = *(int *)(q + 0xe98);
+                v = *(int *)(q + 0xe98); q = 0;
             }
             AT(Obj_5FC *, 0xec)->func_0005E840(v);
         }
@@ -487,6 +493,28 @@ int BmxInGameMenu::func_0005FC30(void)
             p->func_0012B2B0(&u, 0);
     }
     return 1;
+}
+#pragma optimize("", on)
+void BmxInGameMenu::func_0005FEB0(void)
+{
+    if (!unk118) return;
+    int i = 0;
+    Widget_5F3 **p = &unk84;
+    do {
+        (*p)->func_001B1980();
+        if (i == unk100) {
+            (*p)->func_001B2270(0xFFBFA35A);
+            (*p)->func_001B1A30(320.0f, (float)((int *)p)[6] + D_00275600, 0.0f);
+            (*p)->func_001B1860(0, -1.0f, 255, 1.3f, 0.0f, 0.0f, -1.0f, 255, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        } else {
+            (*p)->func_001B2270(0xFFCCCCCC);
+            (*p)->func_001B19C0(320, ((int *)p)[6], 0);
+            (*p)->func_001B1860(0, -1.0f, 255, 1.0f, 0.0f, 0.0f, -1.0f, 255, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        }
+        ++i;
+        ++p;
+    } while (i < 4);
+    unk118 = 0;
 }
 
 int BmxInGameMenu::func_00060110(void)
@@ -566,22 +594,21 @@ void BmxInGameMenu::func_000602B0(void)
 {
     if (unk130 != 0) {
         int mode = D_002A8490->f2E0->f4;
-        if (mode == 1 || mode == 10)
-            unk100 = 0;
-        else
-            unk100 = 0;
-        unk110 = 1;
-        unk130 = 0;
-        unkF4 = 0;
-        vf6();
-        unk104->v35();
-        unk104->unk1F4 = 1;
-        unk108 = 1;
-        vf18(0);
-        unk104->unk21 &= 0xfb;
-        unkFC = 1;
-        unk128 = 1;
-    }
+        if (mode == 10 || mode == 3) unk100 = 0;
+        else unk100 = 0;
+    } else unk100 = 0;
+    unk110 = 1;
+    unk130 = 0;
+    unkF4 = 0;
+    vf6();
+    unk104->v35();
+    unk104->unk1F4 = 1;
+    unk108 = 1;
+    vf18(0);
+    int *flags = (int *)unk104;
+    unk104->unk21 &= 0xfb;
+    if (flags) { unk128 = 1; unkFC = 1; }
+    else { unk128 = 1; unkFC = 1; }
     unk118 = 0;
     unk114 = -1;
 }

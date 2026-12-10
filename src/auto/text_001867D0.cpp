@@ -175,6 +175,10 @@ struct C_00186AF0 {
     int func_00186AF0(C_00186AF0Param *param);
 };
 
+void *func_001E8A44(int);
+void func_001E891B(void *);
+struct Load_187020 { virtual int Load(void *); };
+struct C_00187020 { char pad[12]; struct C_00186B90 *fC; int func_00187020(void *); };
 struct C_00186B90 {
     void *vtbl;
     char pad4[0x164];
@@ -298,6 +302,48 @@ void func_001E891B(void *p);
 extern S16_1A D_002A90B4;
 int func_001ADCC0(char *buf, int size, const char *fmt, ...);
 void __stdcall func_00011FF0(void *p, int stride, int count, void *ctor);
+
+extern "C" int __cdecl strcmp(const char *, const char *);
+struct S_00187080_Desc : C_001867D0 {
+    int f164;
+    char f168[0x104];
+    char f26C[0x104];
+    int f370;
+};
+struct S_00187080_Entry {
+    int f0, f4;
+    char pad8[0x98];
+    char fA0[0x104];
+    int f1A4;
+};
+struct S_00187080_List {
+    char pad0[0x24];
+    int f24;
+    S_00187080_Entry **f28;
+};
+struct S_00187080_Owner {
+    char pad0[0x3AC];
+    S_00187080_List *f3AC;
+};
+struct C_0001DCF0 {
+    SoundObj_00186F50 *func_0001DCF0(void *, int, int, void *, S36_1A, S16_1A, S16_1A, int, unsigned short, int, int, int, int, int);
+};
+struct C_00187250 {
+    int f0;
+    SoundObj_00186F50 *f4;
+    int f8;
+    S_00187080_Desc *fC;
+    int func_00187250(int, int);
+};
+struct C_0001DE30 {
+    SoundObj_00186F50 *func_0001DE30(void *, int, void *, int, int, int, S36_1A, S16_1A, S16_1A, int, unsigned short, int, int, int, int, int);
+};
+struct C_00187080 {
+    int f0, f4;
+    SoundObj_00186F50 *f8;
+    S_00187080_Desc *fC;
+    int func_00187080(S_00187080_Owner *, int, const char *, int);
+};
 
 C_001867D0 *C_001867D0::func_001867D0()
 {
@@ -481,11 +527,62 @@ int C_00186F80::func_00186F80(C_00186AF0Param *stream, int n)
 
 C_00187000 *C_00187000::func_00187000(void)
 {
-    vtbl = (void *)&D_00289AA4;
-    f4 = 0;
+ vtbl = (void *)&D_00289AA4;
+ f4 = 0; fC = 0; f8 = 0;
+ return this;
+}
+
+
+int C_00187020::func_00187020(void *r) { C_00186B90 *p=(C_00186B90*)func_001E8A44(0x374); if(p) p=p->func_00186B90(); else p=0; fC=p; if(!((Load_187020*)p)->Load(r)) {func_001E891B(fC); fC=0; return 0;} return 1; }
+
+int C_00187080::func_00187080(S_00187080_Owner *owner, int a1, const char *name, int a3)
+{
+    S_00187080_Desc *data = fC;
+    int id = 0;
+    int flags = 0;
+    if (data->f124) flags = 1;
+    if (data->f120) flags |= 8;
+    if (data->f164) flags |= 0x20;
+    if (data->f128) flags |= 0x10;
+    S_00187080_List *list = owner->f3AC;
+    int count = list->f24;
+    int i = 0;
+    if (count > 0) {
+    S_00187080_Entry **p = list->f28;
+    do {
+        S_00187080_Entry *entry = *p;
+        if (entry && entry->f4 == 1 && strcmp(name, entry->fA0) == 0) {
+            id = entry->f1A4;
+            break;
+        }
+        ++i;
+        ++p;
+    } while (i < count);
+    }
+    f8 = ((C_0001DE30 *)D_002A8490->f4)->func_0001DE30(data->f26C, id, data->f168, a1, a3, 0,
+        *(S36_1A *)data->f13C, *(S16_1A *)data->f108, D_002A90B4,
+        1, (unsigned short)data->f160, flags, data->f134, data->f138, 0, data->f12C);
+    if (fC->f370) f8->v4();
+    func_001E891B(fC);
     fC = 0;
-    f8 = 0;
-    return this;
+    return 1;
+}
+
+int C_00187250::func_00187250(int a, int b)
+{
+    S_00187080_Desc *data = fC;
+    int flags = 0;
+    if (data->f124) flags |= 1;
+    if (data->f120) flags |= 8;
+    if (data->f164) flags |= 0x20;
+    if (data->f128) flags |= 0x10;
+    f4 = ((C_0001DCF0 *)D_002A8490->f4)->func_0001DCF0(data->f168, a, b, data->f4,
+        *(S36_1A *)data->f13C, *(S16_1A *)data->f108, D_002A90B4,
+        1, (unsigned short)data->f160, flags, data->f134, data->f138, 0, data->f12C);
+    if (fC->f370) f4->v4();
+    func_001E891B(fC);
+    fC = 0;
+    return 1;
 }
 
 int C_00187370::func_00187400(void *a)

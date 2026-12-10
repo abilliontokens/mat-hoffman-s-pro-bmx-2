@@ -102,7 +102,7 @@ extern float D_00275AEC, D_0027653C, D_00276220, D_00276D50;
 extern double D_002766C8;
 extern V4_49470 D_002A14E4;
 int func_001E8AF0(void *a, char *b);
-void func_00034820(V4_49470 *a, V4_49470 *b);
+__declspec(noinline) void func_00034820(V4_49470 *a, V4_49470 *b) { AsmVec3Normalize(&a->x, &b->x); }
 void __stdcall func_000361F0(int a);
 static __forceinline S_49470_Elem *get49470(volatile S_49470_F64 *f, int i)
 {
@@ -218,7 +218,8 @@ static __forceinline void Camera2_49470(Sub_49470 *o, C_00198390 *a1, C_00198390
     t = t * D_002766C8;
     v40.y = a5;
     v60.x = v40.x;
-    v60.y = D_00276220 * t + a5;
+    double cameraY = D_00276220 * t;
+    v60.y = (float)cameraY + a5;
     v60.z = v40.z - t * D_00276D50;
     v30 = v40 - v60;
     o->f38 = AsmSqrtF(v30.LengthSq());
@@ -259,7 +260,13 @@ struct C_00030F90 {
 
 struct C_00049C00 {
     void *vtbl;
-    char pad4[0x2c4];
+    char pad4[0x20];
+    void *f24[8];
+    void *f44[8];
+    void *f64;
+    char pad68[0x28];
+    int f90;
+    char pad94[0x234];
     u32 f2C8;
     u32 f2CC;
     u32 f2D0;
@@ -273,6 +280,7 @@ struct C_00049C00 {
 };
 
 struct BmxEventFPS : C_00049C00 {
+ int func_0004A070();
  void func_00049F30();
  void func_00032A60();
 };
@@ -323,7 +331,14 @@ struct E49Obj {
 };
 struct E49Glob { char pad0[0x4e4]; void *f4E4[1]; char pad4e8[0x40]; void *f528; };
 struct E49Fps {
-    char pad0[0xe4];
+    char pad0[0x90];
+    int f90;
+    char pad94[0xe4-0x94];
+    void func_00049F50();
+    void func_00049FD0();
+    void func_0004A020();
+    void func_001577A0(E49Obj *, int);
+    void func_00031640();
     E49Obj *fE4;
     char padE8[0x74];
     E49Obj *f15C;
@@ -422,6 +437,13 @@ struct C_00049BD0 {
 };
 
 
+struct V4_4A070 { int a, b, c, d; };
+struct C_0012B410 { void func_0012B410(int, int, int); };
+struct C_0013E4F0 { C_0012B410 *func_0013E4F0(int); };
+struct C_000306F0 { void func_000306F0(void *, void *, int, V4_4A070, int, int); };
+struct C_0002EF20 { C_000306F0 *func_0002EF20(int); };
+struct S_4A070_Vecs { char pad0[0x24]; V4_4A070 v[1]; };
+struct S_4A070_Level { char pad0[0x4ac]; int *f4ac; char pad4b0[0x2c]; S_4A070_Vecs *f4dc; };
 extern "C" float sqrtf(float);
 void S_00049470_This::func_00049470()
 {
@@ -430,14 +452,12 @@ void S_00049470_This::func_00049470()
     this->f478 = 3;
     this->f474 = 3;
     this->func_0003AD50();
-
     int idx = ((Tab_49470 *)f64)->f5a4[f47c].f44 + f480;
     S_49470_Elem *a = ((Tab_49470 *)f64)->Get(idx);
     S_49470_Elem *b = ((Tab_49470 *)f64)->Get(idx);
     S_49470_Elem *c = ((Tab_49470 *)f64)->Get(idx);
     C_00198390 *d = (C_00198390 *)this->GetObject(idx);
     Camera2_49470((Sub_49470 *)this->f540, d, 0, 0, (Tab_49470 *)this->f64, *(float *)&this->f440, this->f47c, c->f360, b->f358, a->f35c);
-
     if (this->func_00042840()) {
         if (((S_49470_F564 *)this->f564)->f0 == 0 || ((S_49470_F564 *)this->f564)->f0 >= 3)
             ((S_49470_Obj *)this->f554)->func_0008A920();
@@ -566,9 +586,61 @@ void E49Fps::func_00049C90() {
 
 void BmxEventFPS::func_00049F30()
 {
- bool active = f2D4 != 0;
- if(!active) { active = f2D8 != 0; }
- if(!active) func_00032A60();
+    if (f2D4 == 0 && f2D8 == 0)
+        func_00032A60();
+}
+
+void E49Fps::func_00049F50()
+{
+    for (int i = 0; i < D_002A8490->f2e0->f0; ++i)
+        func_001577A0(f284[i], -1);
+    if (f90 > 1) {
+        for (int j = 0; j < f90; ++j) {
+            if (f2A4[j]) func_001577A0(f2A4[j], -1);
+        }
+    }
+    func_00031640();
+}
+
+void E49Fps::func_00049FD0()
+{
+    int index = 0;
+    if (D_002A8490->f2e0->f0 > 0) {
+        do {
+            if (f284[index] != 0) {
+                f284[index]->v4();
+            }
+            ++index;
+        } while (index < D_002A8490->f2e0->f0);
+    }
+}
+
+void E49Fps::func_0004A020()
+{
+    int i = 0;
+    while (i < D_002A8490->f2e0->f0) {
+        if (f284) f284[i]->v6();
+        i += 1;
+    }
+}
+
+int BmxEventFPS::func_0004A070()
+{
+    if (f90 == 1) {
+        *(unsigned char *)((char *)D_002A8490 + 0x230) |= 1;
+        D_002A8490->f124 = 0;
+    }
+    for (int i = 0; i < f90; ++i) {
+        C_0013E4F0 *p = (C_0013E4F0 *)func_001E8A44(0x2d0);
+        f24[i] = p ? p->func_0013E4F0(1) : 0;
+        ((C_0012B410 *)f24[i])->func_0012B410(0x3f9f49f5, 0x280, 0x1c0);
+        C_0002EF20 *q = (C_0002EF20 *)func_001E8A44(0x78);
+        f44[i] = q ? q->func_0002EF20(1) : 0;
+        ((C_000306F0 *)f44[i])->func_000306F0(f24[i], D_002A8490->f2e0->f8, *((S_4A070_Level *)f64)->f4ac, ((S_4A070_Level *)f64)->f4dc->v[i], 0, 0);
+    }
+    typedef void (BmxEventFPS::*Finish)();
+    (this->**(Finish *)((char *)vtbl + 0x70))();
+    return 1;
 }
 
 int C_0004A1A0::func_0004A1A0(void)

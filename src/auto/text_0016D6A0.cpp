@@ -533,10 +533,11 @@ void C_0016DEA0::func_0016DEA0(void)
         p->f28 = f188;
         p->f40 = 0;
         p->f34 = invLife;
+        int flags = f190;
         p->f4C = f18C;
-        p->f44 = f190;
+        p->f44 = flags;
         {
-            int b1 = r1 > D_002755E8;
+            int b1 = !(r1 <= 0.5f);
             int b2 = r2 > D_002755E8;
             if (b1 && f1C4) {
                 p->f44 |= 0x4000;

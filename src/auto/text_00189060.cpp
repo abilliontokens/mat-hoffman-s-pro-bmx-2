@@ -321,6 +321,19 @@ extern char D_0028A334[];
 extern char D_0028A34C[];
 void *func_001E83E8(void *p, int size);
 
+struct C_0015B470_189420 {
+    C_0015B470_189420 *func_0015B470(void);
+};
+extern C_0015B470_189420 *D_002E28F4;
+extern char D_0028A2E8[], D_0028A2FC[], D_0028A314[];
+extern void func_00187F20(void);
+void __stdcall func_00011FF0(void *p, int stride, int count, void *ctor);
+
+struct S_189420_Item {
+    virtual void v0(void *parser);
+    char pad[0x104];
+};
+
 struct BasicScene {
     virtual void dummy0();
     virtual void dummy1();
@@ -397,12 +410,16 @@ struct BasicScene {
     SceneSound *f3a0;
     SceneSound *f3a4;
     SceneGroup **f3a8;
-    char pad3ac[0x3b4 - 0x3ac];
+          char pad3ac[4];
+      SceneSound **f3b0;
     S_00189060_Root *f3b4;
     S_00189060_Sub *f3b8;
     char pad3bc[0x3c0 - 0x3bc];
     S_00189060_Holder *f3c0;
-    char pad3c4[0x3e4 - 0x3c4];
+    char pad3c4[0x3cc - 0x3c4];
+    S_189420_Item *f3cc;
+    int f3d0;
+    char pad3d4[0x3e4 - 0x3d4];
     int f3e4;
     char pad3e8[0x3f4 - 0x3e8];
     C_00189B60_Node *arr3f4[12];
@@ -423,6 +440,73 @@ struct BasicScene {
     void func_00189770(void);
     int func_00189AA0(void);
     int func_00189220(const char *name);
+    void func_00189420(void);
+    void func_00189520(void);
+    void func_00189620(void);
+};
+
+extern int D_0027ADF8, D_0028A034;
+struct SceneCollision {
+ virtual void v0();
+ virtual void v1();
+ virtual void v2();
+ virtual void v3();
+ virtual void v4();
+ virtual void v5();
+ virtual void v6();
+ virtual void v7();
+ virtual void v8();
+ virtual void v9();
+ virtual void v10();
+ virtual void v11();
+ virtual void v12();
+ virtual void v13();
+ virtual void v14();
+ virtual void v15();
+ virtual void v16();
+ virtual void v17();
+ virtual void v18();
+ virtual void v19();
+ virtual void v20();
+ virtual void v21();
+ virtual void v22();
+ virtual void v23();
+ virtual void v24();
+ virtual void v25();
+ virtual void v26();
+ virtual int Load(int, SceneEntry *, int *);
+};
+
+extern int D_00289394, D_00289FA4;
+struct SceneModel {
+virtual void v0();
+virtual void v1();
+virtual void v2();
+virtual void v3();
+virtual void v4();
+virtual void v5();
+virtual void v6();
+virtual void v7();
+virtual void v8();
+virtual void v9();
+virtual void v10();
+virtual void v11();
+virtual void v12();
+virtual void v13();
+virtual void v14();
+virtual void v15();
+virtual void v16();
+virtual void v17();
+virtual void v18();
+virtual void v19();
+virtual void v20();
+virtual void v21();
+virtual void v22();
+virtual void v23();
+virtual void v24();
+virtual void v25();
+virtual void v26();
+virtual int Load(S_00189060_Sub *, int, SceneEntry *, int *);
 };
 
 void BasicScene::func_00189060(void)
@@ -507,6 +591,80 @@ int BasicScene::func_00189220(const char *name)
         return 0;
     }
     return 1;
+}
+
+void BasicScene::func_00189420(void)
+{
+ char name[0x104];
+ void *mem = func_001E8A44(0x120);
+ if (mem) D_002E28F4 = ((C_0015B470_189420 *)mem)->func_0015B470();
+ else D_002E28F4 = (C_0015B470_189420 *)mem;
+ ((SceneParser_189940 *)f28)->func_00169710(D_0028A314);
+ ((SceneParser_189940 *)f28)->func_00168C20(D_0028A2FC, false, &f3d0);
+ int count = f3d0;
+ if (count > 0) {
+  S_189420_Item *items = (S_189420_Item *)func_001E8A44(count * 0x108);
+  if (items) func_00011FF0(items, 0x108, count, (void *)func_00187F20);
+  else items = 0;
+  f3cc = items;
+ }
+ for (int i=0; i<f3d0; ++i) {
+  func_001ADCC0(name,0x104,D_0028A2E8,i+1);
+  ((SceneParser_189940 *)f28)->func_00169710(name);
+  f3cc[i].v0((void *)f28);
+ }
+}
+
+void BasicScene::func_00189520(void)
+{
+ int data = (int)&D_00289394;
+ int count = 0;
+ f3a8 = (SceneGroup **)func_001E8A44(f340 * 4);
+ for (int i=0; i<f340; ++i) {
+  SceneSound *p = (SceneSound *)func_001E8A44(0x2c);
+  if (p) {
+   ((C_00157600 *)p)->func_00157600(1);
+   *(void **)p = &D_00289FA4;
+   p->unk24 = 0;
+   p->unk28 = 0;
+  } else p = 0;
+  f3a8[i] = (SceneGroup *)p;
+  SceneSound *q = (SceneSound *)f3a8[i];
+  if (((SceneModel *)q)->Load(f3b8, f28, &f344[i], &data) == 0) {
+   ((SceneSound *)f3a8[i])->dummy2();
+   f3a8[i] = 0;
+  } else ++count;
+ }
+ if (!count) {
+  func_001E891B(f3a8);
+  f3a8 = 0;
+ }
+}
+
+void BasicScene::func_00189620(void)
+{
+ int data = (int)&D_0027ADF8;
+ int count = 0;
+ f3b0 = (SceneSound **)func_001E8A44(f340 * 4);
+ for (int i=0; i<f340; ++i) {
+  SceneSound *p = (SceneSound *)func_001E8A44(0x2c);
+  if (p) {
+   ((C_00157600 *)p)->func_00157600(1);
+   *(void **)p = &D_0028A034;
+   p->unk24 = 0;
+   p->unk28 = 0;
+  } else p = 0;
+  f3b0[i] = p;
+  SceneSound *q = f3b0[i];
+  if (((SceneCollision *)q)->Load(f28, &f344[i], &data) == 0) {
+   f3b0[i]->dummy2();
+   f3b0[i] = 0;
+  } else ++count;
+ }
+ if (!count) {
+  func_001E891B(f3b0);
+  f3b0 = 0;
+ }
 }
 
 int BasicScene::func_00189720(void)
@@ -609,31 +767,31 @@ void BasicScene::func_001898D0(void)
 
 void BasicScene::func_00189940(void)
 {
-    char name[0x104];
-    int count;
+    char buf[0x104];
+    int n;
     ((SceneParser_189940 *)f28)->func_00169710(D_0028A34C);
-    ((SceneParser_189940 *)f28)->func_00168C20(D_0028A334, 0, &count);
-    if (count > 0) {
-        int end;
-        int i;
+    ((SceneParser_189940 *)f28)->func_00168C20(D_0028A334, 0, &n);
+    if (n > 0) {
+        int last;
+        int k;
         if (f49c == 0) {
-            i = 0;
-            f498 = count;
-            end = count;
-            f49c = (Q_189D40 **)func_001E8A44(count * 4);
+            k = 0;
+            f498 = n;
+            last = n;
+            f49c = (Q_189D40 **)func_001E8A44(n * 4);
         } else {
-            i = f498;
-            int total = count + i;
-            f498 = total;
-            end = total;
-            f49c = (Q_189D40 **)func_001E83E8(f49c, total * 4);
+            k = f498;
+            int sum = n + k;
+            f498 = sum;
+            last = sum;
+            f49c = (Q_189D40 **)func_001E83E8(f49c, sum * 4);
         }
-        for (; i < end; i++) {
-            func_001ADCC0(name, 0x104, D_0028A324, i + 1);
-            ((SceneParser_189940 *)f28)->func_00169710(name);
-            Q_189D40 *mem = (Q_189D40 *)func_001E8A44(0x280);
-            f49c[i] = mem != 0 ? mem->func_00188250() : 0;
-            ((PhysicsVCall_189940 *)f49c[i])->v1(f28);
+        for (; k < last; k++) {
+            func_001ADCC0(buf, 0x104, D_0028A324, k + 1);
+            ((SceneParser_189940 *)f28)->func_00169710(buf);
+            Q_189D40 *obj = (Q_189D40 *)func_001E8A44(0x280);
+            f49c[k] = obj != 0 ? obj->func_00188250() : 0;
+            ((PhysicsVCall_189940 *)f49c[k])->v1(f28);
         }
     }
 }

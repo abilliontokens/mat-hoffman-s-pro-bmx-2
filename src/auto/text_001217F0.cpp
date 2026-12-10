@@ -38,7 +38,15 @@ struct V4u_001217F0 {
     }
     V4u_001217F0(const V4u_001217F0 &o) { x = o.x; y = o.y; z = o.z; w = o.w; }
 };
-void func_0001C680(V4_001225C0 *out, V4u_001217F0 v, float *m);
+__declspec(noinline) void func_0001C680(V4_001225C0 *out, V4u_001217F0 v, float *m)
+{
+    V4_001225C0 r;
+    r.x = v.y*m[1] + v.z*m[2] + v.x*m[0];
+    r.y = v.y*m[5] + v.z*m[6] + v.x*m[4];
+    r.z = v.y*m[9] + v.z*m[10] + v.x*m[8];
+    r.w = 1.0f;
+    *out = r;
+}
 static __forceinline V4_001225C0 MakeV4_001217F0(float x, float y, float z)
 {
     V4_001225C0 r;
@@ -48,7 +56,7 @@ static __forceinline V4_001225C0 MakeV4_001217F0(float x, float y, float z)
     r.w = 1.0f;
     return r;
 }
-void func_0011EFA0(float *out, float *in);
+__declspec(noinline) void func_0011EFA0(float *out, float *in) { AsmVec3Normalize(out, in); }
 
 extern float D_00275544;
 extern float D_002755E8;
@@ -147,18 +155,37 @@ static __forceinline V4_001225C0 Scale_00122090(const V4_001225C0 &a, float s)
 {
     return V4_001225C0(a.x*s,a.y*s,a.z*s,1.0f);
 }
-V4_001225C0 func_00104A00(const V4_001225C0 &v);
-extern "C" V4_001225C0 *func_0011EE50(V4_001225C0 *out, V4_001225C0 *in);
+#pragma optimize("a", on)
+__declspec(noinline) V4_001225C0 func_00104A00(const V4_001225C0 &v)
+{
+    V4_001225C0 r;
+    r.w = 1.0f;
+    r.x = AsmAbsF(v.x);
+    r.y = AsmAbsF(v.y);
+    r.z = AsmAbsF(v.z);
+    return r;
+}
+#pragma optimize("", on)
+extern "C" __declspec(noinline) V4_001225C0 *func_0011EE50(V4_001225C0 *out, V4_001225C0 *in)
+{
+    in->x = AsmAbsF(in->x);
+    in->y = AsmAbsF(in->y);
+    in->z = AsmAbsF(in->z);
+    in->w = AsmAbsF(in->w);
+    *out = *in;
+    return out;
+}
 extern "C" V4_001225C0 *func_0011EEE0(V4_001225C0 *out, V4_001225C0 *a, V4_001225C0 *b);
 
 extern int D_002B9CE4;
 extern V4_001225C0 D_002B9CD4, D_002B9CC4, D_002B9CB4, D_002B9CA4, D_002B9C94;
 extern V4_001225C0 D_002B9C84, D_002B9C74, D_002B9C64, D_002B9C54, D_002B9C44;
-extern "C" int func_001217F0(int a0, int a1, short *tri, float *m, int a4, int a5, float *pos, float *ext)
+#pragma optimize("a", on)
+extern "C" int func_001217F0(float *pos, float *ext, short *tri, float *m)
 {
-    V4_001225C0 t, r;
+    V4_001225C0 dv, e1, e2;
     V4_001225C0 *ax;
-    float dx, dy, dz, proj, d;
+    float proj, d;
     int i;
     int f;
 
@@ -248,9 +275,9 @@ extern "C" int func_001217F0(int a0, int a1, short *tri, float *m, int a4, int a
     AsmTransformPoint(&D_002B9CC4.x, &D_002B9C84.x, m);
     AsmTransformPoint(&D_002B9CB4.x, &D_002B9C74.x, m);
     func_0001C680(&D_002B9CA4, V4u_001217F0(&tri[6]), m);
-    dx = D_002B9CD4.x - pos[0];
-    dy = D_002B9CD4.y - pos[1];
-    dz = D_002B9CD4.z - pos[2];
+    dv.x = D_002B9CD4.x - pos[0];
+    dv.y = D_002B9CD4.y - pos[1];
+    dv.z = D_002B9CD4.z - pos[2];
     ax = D_002B9350;
     for (i = 0; i < 13; ax++, i++) {
         switch (i) {
@@ -310,33 +337,36 @@ extern "C" int func_001217F0(int a0, int a1, short *tri, float *m, int a4, int a
             ax->x = -D_002B9C44.y;
             break;
         }
-        t.x = ax->x * ext[0];
-        t.y = ax->y * ext[1];
-        t.z = ax->z * ext[2];
+        V4_001225C0 t;
+        double axx = ax->x;
+        t.x = axx * ext[0];
+        double ey = ext[1];
+        t.y = ey * ax->y;
+        double az = ax->z;
+        t.z = az * ext[2];
         t.w = 1.0f;
-        func_0011EE50((V4_001225C0 *)&r, &t);
-        proj = t.z + t.y + t.x;
-        d = dx * ax->x + dy * ax->y + dz * ax->z;
+        { V4_001225C0 r; func_0011EE50(&r, &t); }
+        proj = t.x + t.y + t.z;
         if (i == 0) {
-            int bits = *(int *)&d & 0x7fffffff;
-            float ad = *(float *)&bits;
+        d = (float)(dv.x * ax->x + dv.y * ax->y) + dv.z * ax->z;
+
+            float ad = AsmAbsF(d);
             if (ad > proj)
                 return 0;
-            V4_001225C0 e1;
             e1.x = D_002B9CD4.x - D_002B9CC4.x;
             e1.y = D_002B9CD4.y - D_002B9CC4.y;
             e1.z = D_002B9CD4.z - D_002B9CC4.z;
             e1.w = 1.0f;
             D_002B9C64 = e1;
-            V4_001225C0 e2;
             e2.x = D_002B9CD4.x - D_002B9CB4.x;
             e2.y = D_002B9CD4.y - D_002B9CB4.y;
             e2.z = D_002B9CD4.z - D_002B9CB4.z;
             e2.w = 1.0f;
             D_002B9C54 = e2;
         } else {
-            float p7 = d - (D_002B9C64.x * ax->x + D_002B9C64.y * ax->y + D_002B9C64.z * ax->z);
-            float p8 = d - (D_002B9C54.x * ax->x + D_002B9C54.y * ax->y + D_002B9C54.z * ax->z);
+        d = (float)(dv.x * ax->x + dv.y * ax->y) + dv.z * ax->z;
+            float p7 = d - ((float)(D_002B9C64.x * ax->x + D_002B9C64.y * ax->y) + D_002B9C64.z * ax->z);
+            float p8 = d - ((float)(D_002B9C54.x * ax->x + D_002B9C54.y * ax->y) + D_002B9C54.z * ax->z);
             float lo = AsmMinF(p7, p8);
             if (proj < AsmMinF(d, lo))
                 return 0;
@@ -347,7 +377,7 @@ extern "C" int func_001217F0(int a0, int a1, short *tri, float *m, int a4, int a
     }
     return 1;
 }
-
+#pragma optimize("", on)
 extern "C" int func_00122090(float *center, float *ext, float *p0, float *p1, float *m)
 {
     float f;
@@ -388,19 +418,19 @@ extern "C" int func_00122090(float *center, float *ext, float *p0, float *p1, fl
     float t0 = ad.y * ext[2];
     if (t0 + ad.z * ext[1] < af)
         return 0;
-    { double dx = d.x; f = mid.x * d.z - dx * mid.z; }
+    { double mx = mid.x; double dx = d.x; f = mx * d.z - dx * mid.z; }
     af = AsmAbsF(f);
     float t1 = ad.x * ext[2];
     if (t1 + ad.z * ext[0] < af)
         return 0;
-    { double dx = d.x; f = mid.x * d.y - dx * mid.y; }
+    { double mx = mid.x; double dx = d.x; f = mx * d.y - dx * mid.y; }
     af = AsmAbsF(f);
     float t2 = ad.x * ext[1];
     if (t2 + ad.y * ext[0] < af)
         return 0;
     return 1;
 }
-
+#pragma optimize("", on)
 extern "C" int func_00122400(float *pa, float *pb, V4_001225C0 *pos, float f, float radius, float *m)
 {
     V4s_001217F0 v;

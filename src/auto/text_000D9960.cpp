@@ -97,6 +97,48 @@ struct BmxUIPageHOF {
     void func_000DA0C0();
 };
 
+struct S_D9C70_Elem { char pad0[0x3b]; u8 b3b; };
+
+struct S_D9C70_Obj {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual void v28(int a, int b);
+};
+
+struct S_D9C70_Page {
+    void *vtbl;
+    char pad4[0x148 - 4];
+    int arr148[8];
+    char pad168[0x280 - 0x168];
+    int unk280;
+    int unk284;
+    int unk288;
+    int unk28C;
+    float unk290;
+    int unk294;
+    int unk298;
+    char pad29C[0x2A4 - 0x29C];
+    int unk2A4;
+    float unk2A8;
+    int unk2AC;
+    int unk2B0;
+    int unk2B4;
+    s32 unk2B8;
+    float unk2BC;
+    float unk2C0;
+    char pad2C4[0x2FC - 0x2C4];
+    S_D9C70_Elem *unk2FC;
+    void func_000D9C70(float dt);
+    void func_001BED00(float dt);
+};
+
+extern float D_0027DE74, D_00278C48;
+
 struct S_000D9FE0_Widget {
     void func_001B1980();
     void func_001B17D0(char *s);
@@ -185,6 +227,41 @@ int S_D9960_Page::func_000D9A20(int a, int b)
         return 0;
     }
     return 1;
+}
+
+void S_D9C70_Page::func_000D9C70(float dt)
+{
+    int i;
+    if (unk298 || unk294) {
+        for (i = 0; i < 8; i++) arr148[i] = 0;
+    }
+    if (unk2B0 != unk2FC->b3b) {
+        if (unk2BC >= unk2C0) {
+            unk2B8 = unk2B0;
+        } else {
+            unk2B8 = unk2B4 + (int)((float)(unk2B0 - unk2B4) * (unk2BC / unk2C0));
+            unk2BC = dt + unk2BC;
+        }
+    }
+    if (unk280 || unk294 || unk298) {
+        unk290 = dt + unk290;
+        if (unk290 >= D_0027DE74) {
+            unk290 = 0;
+            unk284 = 1;
+            ((S_D9C70_Obj *)this)->v28(unk28C, unk288);
+            unk280 = 0;
+            unk298 = 0;
+            unk294 = 0;
+        }
+    }
+    if (unk2AC && !unk2A4) {
+        unk2A8 = dt + unk2A8;
+        if (unk2A8 >= D_00278C48) {
+            unk2A4 = 1;
+            unk2AC = 0;
+        }
+    }
+    func_001BED00(dt);
 }
 
 void C_000DA140::func_000D9DC0()

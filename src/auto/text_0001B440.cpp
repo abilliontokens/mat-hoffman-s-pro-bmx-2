@@ -820,6 +820,22 @@ void __cdecl func_0001C020(int a, int b, C_0001B910 *obj, int flag)
     }
 }
 
+void __cdecl func_0001C040(int a, int b, char *obj, int flag)
+{
+    if (flag == 0) return;
+    C_0001BAC0 *manager = (C_0001BAC0 *)D_002B7C88;
+    S_0001BAC0_List *entries = manager->f2c;
+    int index = *(int *)(obj + 0x110);
+    if (entries && index < entries->f24 && index >= 0) {
+        S_0001BAC0_Obj *entry = entries->f28[index];
+        entry->f78[entry->f84] = 0;
+        entry->f88 = ~0u;
+        entry->f90 = ~0u;
+    }
+    manager = (C_0001BAC0 *)D_002B7C88;
+    manager->func_0001BB00(*(int *)(obj + 0x110), (int)(obj + 0x18c), 0);
+}
+
 int C_0001C1E0::func_0001C1E0(int idx, int b, int c, int d)
 {
     S_0001C1E0_List *list = f2c;

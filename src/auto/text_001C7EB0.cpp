@@ -174,16 +174,16 @@ void Walker::func_001C7EB0(float dt)
             if (unkC0[unkC4].f54 != 0) {
                 int ns = func_001C6820(unkCC);
                 if (ns != unkB8) {
-                    int old = unkB8;
                     int b1 = 0;
-                    int b2 = 0;
+                    int old = unkB8;
+                    int b2 = b1;
                     if (old == 1) {
                         b1 = 1;
                     } else if (old == 2) {
                         b2 = 1;
                     } else if (old == 3) {
-                        b2 = 1;
                         b1 = 1;
+                        b2 = b1;
                     }
                     unkB8 = ns;
                     if (!b1) {

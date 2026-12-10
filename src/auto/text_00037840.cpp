@@ -1,6 +1,8 @@
 /* 8 functions from 0x000377E0 to 0x00038760, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern int D_00276DDC;
 extern float D_00275460, D_00275AE8, D_00275548, D_00275F64;
 extern char D_002A5870[], D_00276C34[];
@@ -135,14 +137,18 @@ struct S_00037840_B {
     void func_001BB4D0(int a);
 };
 
-void func_00037840(S_00037840_A *a1, S_00037840_B *a2, int a3, int a4)
+#pragma optimize("", on)
+void func_00037840(int a1, S_00037840_B *a2, int a3, int a4)
 {
-    if (a4 != 0) {
-        if (!IsFirstRider_37840(a1)) {
-            return;
-        }
+    if (!a4) return;
+    char *p = *(char **)(D_002A8490 + 0x2a4);
+    p = *(char **)(p + 0x64);
+    p = *(char **)(p + 0x4e0);
+    p = *(char **)(p + 0x1a8);
+    unsigned int owner = *(unsigned int *)(p + 0x1e0);
+    _ReadWriteBarrier();
+    if (owner == *(unsigned int *)(a1 + 0x64)) {
         func_00035300(&a2->f24, a2->fDC);
         a2->func_001BB4D0(0);
     }
 }
-

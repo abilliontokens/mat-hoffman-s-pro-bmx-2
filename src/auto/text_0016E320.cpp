@@ -200,8 +200,9 @@ int C_0016E320::func_0016E320(float dt)
             particle.gravity_acc = f178;
             particle.pad3c = f178;
             particle.scale = randomScale * f174;
-            particle.len = (float)func_001E8833() * D_002754B0 * f170;
-            particle.flags = f190;
+            float randomLen = (float)func_001E8833();
+            particle.flags = *(volatile int *)&f190;
+            particle.len = ((float)randomLen * D_002754B0) * f170;
             vel = offset + *(Vec4_16E320 *)&f54;
             *(Vec4_16E320 *)&particle.vx = vel;
             int flipx = rx > 0.5f;
@@ -245,8 +246,8 @@ int C_0016E320::func_0016E320(float dt)
                     p->pad3c=particle.pad3c;
                     float life = particle.len - remaining*f1fc*particle.len;
                     *(Vec4_16E320 *)&p->vx = *(Vec4_16E320 *)&particle.vx;
-                    p->len=life;
-                    p->flags=particle.flags;
+                    *(volatile float *)&p->len=life;
+                    *(volatile unsigned *)&p->flags=particle.flags;
                     p->rate=1.0f/life;
                     ++((Pool_16E320 *)f64)->count;
                 }

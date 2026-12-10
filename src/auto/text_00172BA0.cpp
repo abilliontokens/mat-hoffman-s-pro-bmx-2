@@ -213,6 +213,12 @@ extern float D_002A8BC0[4];
 
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
+void C_00172BA0::func_00172BA0()
+{
+ f38 = 1;
+ func_001578D0();
+}
+
 void C_00172BB0::func_00172BB0(float dt)
 {
     V4_172BB0 a, b, ground, dir, cross;
@@ -223,7 +229,7 @@ void C_00172BB0::func_00172BB0(float dt)
         float z = v->z, y = v->y, x = v->x;
         fc4->f28 = AsmSqrtF(x*x + y*y + z*z);
     }
-    { float speed = fc4->f28; float drag = speed; drag *= fe0; drag *= speed; fc4->f130 += (dir = dir.Scale(-drag)); }
+    { float speed = fc4->f28; float drag = speed; drag *= fe0; drag *= speed; V4_172BB0 const &scaled = dir.Scale(-drag); fc4->f130 += (dir = scaled); }
     { S_001730B0_Obj *body = fc4; body->f140 += (*(V4_172BB0 *)&body->f268) * -fe4; }
     if (fa4 != 0) {
         ground = fc4->f4c;

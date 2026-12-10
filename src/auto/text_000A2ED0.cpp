@@ -1,7 +1,8 @@
 /* 10 functions from 0x000A2ED0 to 0x000A3DE0, found by Ghidra. */
 #include "common.h"
 extern char D_002A47F0[], D_002A5348[], D_00275678[], D_002A48F8[];
-struct BmxScene { int func_000A3450(); };
+extern char D_002A5870[];
+struct BmxScene { int func_000A3450(); int func_000A3480(); void func_000A34B0(); void func_0018A010(); };
 #include <string.h>
 #include "ghidra.h"
 #include "asm_helpers.h"
@@ -55,6 +56,21 @@ inline void str_copy(char *dst, const char *src, int size)
 }
 void *func_001E83E8(void *block, unsigned int size);
 struct V4_000A3780 { float x, y, z, w; V4_000A3780() { x = y = z = 0; w = 1; } V4_000A3780(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; } };
+
+struct Obj_A34B0 {
+ char pad0[0x150]; int f150;
+ void func_0017A8F0(V4_000A3780*,V4_000A3780*,int);
+ void func_0017A850();
+ void func_0017A700(void*,int);
+ void func_00093280(int);
+ void func_00198B70(V4_000A3780*,V4_000A3780*);
+ void func_00198B70(V4_000A3780&,V4_000A3780&);
+ void func_00197AA0();
+};
+extern char *D_002EFDB8;
+extern float D_0027A068;
+
+
 struct S_000A3780_Stream {
     char pad0[0x4CC];
     S_000A3780_Stream *func_00168280(void);
@@ -398,7 +414,60 @@ int BmxScene::func_000A3450()
     func_001ADCC0(D_002A48F8, 0x104, D_00275678, D_002A5348, D_002A47F0);
     return 1;
 }
+
+#pragma optimize("g", off)
+int BmxScene::func_000A3480()
+{
+    func_001ADCC0(D_002A48F8, 0x104, D_00275678, D_002A5870, D_002A47F0);
+    return 1;
+}
+
 #pragma optimize("", on)
+void BmxScene::func_000A34B0()
+{
+ char *self=(char*)this;
+ if (*(int*)(self+0x554) && *(int*)(self+0x494)>0) {
+ V4_000A3780 up(0,10000.0f,0,1), offset(0.05f,-0.9f,0.05f,1);
+ for(int i=0;i<*(int*)(self+0x494);i+=2) {
+ Obj_A34B0 **pair=(Obj_A34B0**)(self+0x3f4)+i;
+ if(pair[0] && pair[1]) {
+ pair[0]->func_0017A8F0(&up,&offset,3); pair[0]->func_0017A850();
+ pair[1]->func_0017A8F0(&up,&offset,3); pair[1]->func_0017A850();
+ char *state=*(char**)((char*)D_002A8490+0x2a4);
+ char *owner;
+ if(*(int*)(state+0x11c)) owner=*(char**)(*(char**)(self+0x4e0)+0x1a8+4*(*(int*)(state+0x120)));
+ else owner=*(char**)(*(char**)(self+0x4e0)+0x1a8+4*(i>>1));
+ if(!(owner[0x21]&1)) continue;
+ V4_000A3780 pos, temp;
+ {
+ Obj_A34B0 *obj=*(Obj_A34B0**)(owner+0x230);
+ obj->func_00198B70(pos,temp);
+ pos.x+=*(float*)((char*)obj+0xfc); pos.y+=*(float*)((char*)obj+0x10c);pos.z+=*(float*)((char*)obj+0x11c);
+ float *camera=(float*)(*(char**)(D_002EFDB8+4)+0x170);
+ float x=camera[0]-pos.x,y=camera[1]-pos.y,z=camera[2]-pos.z;
+ pair[0]->f150=0;pair[1]->f150=0;
+ if(!*(int*)(*(char**)((char*)D_002A8490+0x2a4)+0x1c8) && (float)(x*x+y*y)+z*z>D_0027A068) {
+ pair[0]->f150=1;pair[1]->f150=1;
+ } else {
+ if(!*(int*)(owner+0x5c8)) {
+ char *first=*(char**)(owner+0x230);
+ if(!(first[0x27]&4)) pair[0]->func_0017A700(first,0);
+ char *second=*(char**)(*(char**)(owner+0xa00)+4);
+ if(!(second[0x27]&4)) pair[0]->func_0017A700(second,0);
+ pair[0]->func_00093280(0x100);
+ } else {
+ char *first=*(char**)(owner+0x230);
+ if(!(first[0x27]&4)) {pair[0]->func_0017A700(first,0);pair[0]->func_00093280(0x100);}
+ char *second=*(char**)(*(char**)(owner+0xa00)+4);
+ if(!(second[0x27]&4)) {pair[1]->func_0017A700(second,0);pair[1]->func_00093280(0x100);}
+ }
+ }
+ }
+ }
+ }
+ }
+ func_0018A010();
+}
 int C_000A3780::func_000A3780(int a1, const char *volatile path, S_000A3780_Out *out)
 {
     V4_000A3780 pos0;
@@ -559,4 +628,3 @@ int C_000A3C90::func_000A3C90(int a)
     }
     return ret;
 }
-

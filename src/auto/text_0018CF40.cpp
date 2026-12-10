@@ -408,22 +408,22 @@ Value_0018DA90 C_0018D580::func_0018DA90(int type, int index, const char *name, 
     value[16] = -1;
     int length = strlen(name);
     int limit = 255;
-    int size = AsmMinI(limit, length);
-    func_001E8920(buffer, name, size);
-    buffer[size] = 0;
+    int copySize = AsmMinI(limit, length);
+    func_001E8920(buffer, name, copySize);
+    buffer[copySize] = 0;
     length = 0;
     for (int k = 0; buffer[k]; k++) if (buffer[k] == '.') length++;
     int i = 0;
-    size = 0;
+    int size = 0;
     char *token = func_001E95A4(buffer, D_0027CEF0);
     if (type == 1) {
-        int offset = index * 0x38; char *base = *(char **)((char*)this + 0x164);
+        int offset = index * 0x38; char *base = *(char *volatile *)((char*)this + 0x164);
         char *list = offset + base;
         int count = *(int *)(list + 0x30);
         limit = count;
         if (count>0) {
         char *items = *(char **)(list + 0x2c);
-        for (i = 0; i < count; count = *(volatile int *)&limit, i++) {
+        for (i = 0; i < count; i++, count = *(volatile int *)&limit) {
             if (strcmp(token, *(char **)(items + i * 16)) == 0) {
                 int id = *(int *)(items + i * 16 + 8);
                 size = (id >> 16) & 255;
@@ -434,7 +434,7 @@ Value_0018DA90 C_0018D580::func_0018DA90(int type, int index, const char *name, 
         }
         }
     } else if (type == 2) {
-        int offset = index * 0x60; char *base = *(char **)((char*)this + 0x158);
+        int offset = index * 0x60; char *base = *(char *volatile *)((char*)this + 0x158);
         char *list = offset + base;
         int count = *(int *)(list + 0x58);
         if(count>0) {
@@ -450,7 +450,8 @@ Value_0018DA90 C_0018D580::func_0018DA90(int type, int index, const char *name, 
     }
     }
     token = func_001E95A4(0, D_0027CEF0);
-    if ((unsigned short)token && value[16] != -1) {
+    if (!token) return result;
+    if (value[16] != -1) {
         int last=length-1;
         limit = 0;
         length=last;

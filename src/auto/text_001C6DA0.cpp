@@ -130,22 +130,20 @@ static C_001C65E0 *init_001C7250(C_001C65E0 *p)
 
 
 
-void __fastcall func_001C6DA0(C_001C6DA0 *self, void *, int idx, int arg)
+#pragma optimize("", on)
+#pragma optimize("t", on)
+void C_001C6DA0::func_001C6DA0(int idx, int arg)
 {
-    int off = idx * 0x58;
-    int mode = self->unk3C->unk10;
-    if (mode == 0) {
-        self->unk3C->func_00166C80(*(int *)((char *)self->unkC0 + off + 0x40), arg);
-    } else {
-        self->unk3C->func_00164820(*(int *)((char *)self->unkC0 + off + 0x40));
-    }
-    int old = self->unkC4;
-    self->unkC4 = idx;
-    self->unkCC = 0;
-    self->unkC8 = old;
-    self->unkD4 = D_002AB798;
+ C_001C6DA0_Mgr *mgr = unk3C;
+ int mode = mgr->unk10;
+ int off = idx * 0x58;
+ if (mode == 0) { arg += mode; }
+ if (mode == 0) mgr->func_00166C80(*(int *)((char *)unkC0 + off + 0x40), arg);
+ else mgr->func_00164820(*(int *)((char *)unkC0 + off + 0x40));
+ S_001C6DA0_V4 *dst = &unkD4;
+ int old = unkC4; unkC4 = idx; unkCC = 0; unkC8 = old; *dst = D_002AB798;
 }
-
+#pragma optimize("", on)
 int C_001C6DA0::func_001C6E30(const char *name)
 {
     for (int i = 0; i < unkBC; i++) {

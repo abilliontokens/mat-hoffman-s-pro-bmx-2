@@ -338,7 +338,7 @@ void C_000D0FD0::func_000D1050()
             } else if (f3E8[i] != 0) {
                 f470 = 1;
             } else if (D_002A8490->f2E0->f4 == 0) {
-                switch ((unsigned)i) {
+                switch (i) {
                 case 0:
                     if (v >= D_002A8490->f2E0->f2E8) f470=4; else f470=0;
                     f470 = v >= D_002A8490->f2E0->f2E0 ? 4 : 0;

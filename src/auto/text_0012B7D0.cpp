@@ -37,6 +37,7 @@ extern float D_00275600;
 struct S_0012B950_Vec4 {
     float x, y, z, w;
     S_0012B950_Vec4() {}
+     S_0012B950_Vec4(const S_0012B950_Vec4 &v) { ((int *)this)[0]=((const volatile int *)&v)[0]; ((int *)this)[1]=((const volatile int *)&v)[1]; ((int *)this)[2]=((const volatile int *)&v)[2]; ((int *)this)[3]=((const volatile int *)&v)[3]; }
     S_0012B950_Vec4(float a, float b, float c, float d) { w = d; x = a; y = b; z = c; }
     S_0012B950_Vec4(float a, float b, float c) { x = a; y = b; z = c; }
 };
@@ -78,8 +79,10 @@ static inline void V3AddInto_0012B950(S_0012B950_Vec4 *o, const S_0012B950_V3 &a
 static inline S_0012B950_V3 V3Scale_0012B950(const S_0012B950_V3 &v, float s)
 {
     S_0012B950_V3 r;
-    r.x = v.x * s;
-    r.y = v.y * s;
+    double x = v.x * s;
+    double y = v.y * s;
+    r.x = x;
+    r.y = y;
     r.z = v.z * s;
     return r;
 }
@@ -150,10 +153,12 @@ struct C_0012B8F0 {
     int f3C;
     int f40;
     int *f44;
-    C_0012B8F0 *func_0012B8F0(void);
+    S_0012B950_Vec4 *func_0012B950(S_0012B950_Vec4 *out,float t,S_0012B950_Vec4 p0,S_0012B950_Vec4 p1,S_0012B950_Vec4 p2,S_0012B950_Vec4 p3);
+     void func_0012BF90(int,int,int,int,float,S_0012B950_Vec4 *,S_0012B950_Vec4 *,S_0012B950_Vec4 *,float *);
+     float func_0012BAE0(float,float,float,float,float);
+     C_0012B8F0 *func_0012B8F0(void);
     void func_0012BF10(int idx, u32 *a, u32 *b, u32 *c, int *d);
     void func_0012C4E0(void);
-    void func_0012BF90(int i0, int i1, int i2, int i3, S_0012B950_Vec4 *a, S_0012B950_Vec4 *b, S_0012B950_Vec4 *c, float *d, float t);
 };
 
 int C_0012B7D0::func_0012B7D0(void *id, int a1, int a2, S_0012B7D0_Vec *a3, S_0012B7D0_Vec *a4) {
@@ -203,29 +208,21 @@ C_0012B8F0 *C_0012B8F0::func_0012B8F0(void) {
     return this;
 }
 
-S_0012B950_Vec4 __stdcall func_0012B950(float t, S_0012B950_Vec4 p0, S_0012B950_Vec4 p1, S_0012B950_Vec4 p2, S_0012B950_Vec4 p3) {
-    float t2;
-    float t3;
-    double dt3;
-    float u;
-    float b;
-    float a;
-    float c;
-    float d;
-
-    t2 = t * t;
-    t3 = t * t2;
-    dt3 = t3;
-    u = dt3 + dt3;
-    a = (u - t2 * 3.0f) + D_00275460;
-    b = 3.0f * t2 - u;
-    c = (t3 - D_00275600 * t2) + t;
-    d = t3 - t2;
-    S_0012B950_Vec4 m0 = (p2 - p0) * D_002755E8;
-    S_0012B950_Vec4 m1 = (p3 - p1) * D_002755E8;
-    return p1 * a + p2 * b + m0 * c + m1 * d;
+#pragma optimize("a", off)
+__declspec(noinline) S_0012B950_Vec4 *C_0012B8F0::func_0012B950(S_0012B950_Vec4 *out, float t, S_0012B950_Vec4 p0, S_0012B950_Vec4 p1, S_0012B950_Vec4 p2, S_0012B950_Vec4 p3) {
+float t2,t3; double dt3; float u,b,a,c,d;
+S_0012B950_V3 m0,m1,s;
+t2=t*t; t3=t*t2; dt3=t3; u=dt3+dt3;
+a=(u-t2*3.0f)+D_00275460; b=3.0f*t2-u;
+c=(t3-D_00275600*t2)+t; d=t3-t2;
+m0=V3Scale_0012B950(V3Sub_0012B950(*(S_0012B950_V3*)&p2,*(S_0012B950_V3*)&p0),D_002755E8);
+m1=V3Scale_0012B950(V3Sub_0012B950(*(S_0012B950_V3*)&p3,*(S_0012B950_V3*)&p1),D_002755E8);
+s=V3Scale_0012B950(m1,d);
+V3AddInto_0012B950(out,V3Add_0012B950(V3Add_0012B950(V3Scale_0012B950(*(S_0012B950_V3*)&p1,a),V3Scale_0012B950(*(S_0012B950_V3*)&p2,b)),V3Scale_0012B950(m0,c)),s);
+ return out;
 }
-float __stdcall func_0012BAE0(float t, float p0, float p1, float p2, float p3) {
+#pragma optimize("", on)
+float C_0012B8F0::func_0012BAE0(float t, float p0, float p1, float p2, float p3) {
     float three = 3.0f;
     float t3 = t * t * t;
     const float &r3 = t3;
@@ -300,7 +297,8 @@ void C_0012B8F0::func_0012BF10(int idx, u32 *a, u32 *b, u32 *c, int *d) {
     *d = f44[idx];
 }
 
-void C_0012B8F0::func_0012BF90(int i0,int i1,int i2,int i3,S_0012B950_Vec4 *a,S_0012B950_Vec4 *b,S_0012B950_Vec4 *c,float *d,float t) {
+#pragma optimize("a", off)
+void C_0012B8F0::func_0012BF90(int i0,int i1,int i2,int i3,float t,S_0012B950_Vec4 *a,S_0012B950_Vec4 *b,S_0012B950_Vec4 *c,float *d) {
  Vec_0012BF90 p[4],q[4],r[4];
  float f[4]; S_0012B950_Vec4 tmp;
  p[0].x=*(float *)(f2C+i1*12+0);
@@ -355,12 +353,12 @@ void C_0012B8F0::func_0012BF90(int i0,int i1,int i2,int i3,S_0012B950_Vec4 *a,S_
  f[1]=((float *)f44)[i0];
  f[2]=((float *)f44)[i2];
  f[3]=((float *)f44)[i3];
- *a=*((S_0012B950_Vec4 *(__stdcall *)(S_0012B950_Vec4 *,float,S_0012B950_Vec4,S_0012B950_Vec4,S_0012B950_Vec4,S_0012B950_Vec4))func_0012B950)(&tmp,t,*(S_0012B950_Vec4 *)&p[0],*(S_0012B950_Vec4 *)&p[1],*(S_0012B950_Vec4 *)&p[2],*(S_0012B950_Vec4 *)&p[3]);
- *b=*((S_0012B950_Vec4 *(__stdcall *)(S_0012B950_Vec4 *,float,S_0012B950_Vec4,S_0012B950_Vec4,S_0012B950_Vec4,S_0012B950_Vec4))func_0012B950)(&tmp,t,*(S_0012B950_Vec4 *)&q[0],*(S_0012B950_Vec4 *)&q[1],*(S_0012B950_Vec4 *)&q[2],*(S_0012B950_Vec4 *)&q[3]);
- *c=*((S_0012B950_Vec4 *(__stdcall *)(S_0012B950_Vec4 *,float,S_0012B950_Vec4,S_0012B950_Vec4,S_0012B950_Vec4,S_0012B950_Vec4))func_0012B950)(&tmp,t,*(S_0012B950_Vec4 *)&r[0],*(S_0012B950_Vec4 *)&r[1],*(S_0012B950_Vec4 *)&r[2],*(S_0012B950_Vec4 *)&r[3]);
+ *a=*func_0012B950(&tmp,t,*(S_0012B950_Vec4 *)&p[0],*(S_0012B950_Vec4 *)&p[1],*(S_0012B950_Vec4 *)&p[2],*(S_0012B950_Vec4 *)&p[3]);
+ *b=*func_0012B950(&tmp,t,*(S_0012B950_Vec4 *)&q[0],*(S_0012B950_Vec4 *)&q[1],*(S_0012B950_Vec4 *)&q[2],*(S_0012B950_Vec4 *)&q[3]);
+ *c=*func_0012B950(&tmp,t,*(S_0012B950_Vec4 *)&r[0],*(S_0012B950_Vec4 *)&r[1],*(S_0012B950_Vec4 *)&r[2],*(S_0012B950_Vec4 *)&r[3]);
  *d=func_0012BAE0(t,f[0],f[1],f[2],f[3]);
 }
-
+#pragma optimize("", on)
 void C_0012B8F0::func_0012C4E0(void) {
     vtbl = (void *)&D_00284194;
     if (f24 != 0) {

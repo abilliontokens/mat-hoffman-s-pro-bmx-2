@@ -306,7 +306,7 @@ int indices[4] = {-1, -1, -1, -1};
                             int nreq = I4(((*(char ***)(list[j] + 0x1c8))[kk]), 0x228);
                             int req;
                             int good;
-                            for (req = 0; req < nreq; ++req) {
+                            for (req = 0; nreq > 0; ++req, --nreq) {
                                 for (int item = 0; item < ((C_0009CAD0_Calls *)P4(mgr, 0x1084))->func_00109370(); ++item) {
                                     int id = ((C_0009CAD0_Calls *)P4(mgr, 0x1084))->func_00109380(item);
                                     int idok = 0;
@@ -318,6 +318,7 @@ int indices[4] = {-1, -1, -1, -1};
                                     if(idok && valok && optok) indices[req]=item;
                                 }
                             }
+                            nreq = I4(((*(char ***)(list[j] + 0x1c8))[kk]), 0x228);
                             good=1;
                             for (req=0;req<nreq;++req) if(indices[req]==-1) good=0;
                             if(good && I4(((*(char ***)(list[j] + 0x1c8))[kk]),0x22c)) {

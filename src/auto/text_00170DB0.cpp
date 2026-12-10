@@ -57,7 +57,7 @@ struct C_00171340 {
     int f1b4, f1b8, f1bc;
     char pad1C0[0x20];
     int f1e0;
-    char pad1E4[0x20];
+    int f1e4[8];
     int f204, f208, f20c, f210, f214;
     int f218, f21c, f220, f224;
     int f228, f22c, f230;
@@ -65,6 +65,12 @@ struct C_00171340 {
     V4_00171340 f238, f248, f258, f268;
     void func_00157600(int a);
     void *func_00171340(int a);
+    void func_00171A30(int a);
+          void func_00171A90();
+          void func_00171AA0(int value);
+      void func_00171B00();
+    void func_00171B10(int value);
+    int func_00171B70(int value);
 };
 
 extern V4_00171340 D_002A8AC8;
@@ -148,8 +154,16 @@ struct C_00171BA0 {
 };
 
 
-struct V4_170DB0 { float x,y,z,w; };
-struct Model_170DB0 { V4_170DB0 func_00198040(V4_170DB0 *); };
+struct V4_170DB0 {
+    float x, y, z, w;
+    V4_170DB0() {}
+    V4_170DB0(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    V4_170DB0 operator-(const V4_170DB0 &b) const { return V4_170DB0(x - b.x, y - b.y, z - b.z, 1.0f); }
+    V4_170DB0 operator*(float s) const { return V4_170DB0(x * s, y * s, z * s, 1.0f); }
+};
+struct G_170E40 { char pad[0x248]; float scale; };
+extern G_170E40 *D_002A8490;
+struct Model_170DB0 { V4_170DB0 func_00198040(V4_170DB0 *); V4_170DB0 func_00197EC0(V4_170DB0 *); };
 struct PhysicsAnimatedBody {
     virtual void v0();
     virtual void v1();
@@ -194,19 +208,35 @@ struct PhysicsAnimatedBody {
     virtual void v40();
     virtual void v41();
     virtual V4_170DB0 getLocal();
+    virtual V4_170DB0 v43();
+    virtual V4_170DB0 v44();
     char pad4[0x228];
     Model_170DB0 *model;
     char pad230[8];
     V4_170DB0 local, world;
+    V4_170DB0 f258, f268;
+    char pad278[8];
+    float m280[16], m2c0[16];
     V4_170DB0 func_00170DB0();
+    V4_170DB0 func_00170E40();
+    V4_170DB0 func_00170F00();
 };
 
-V4_170DB0 PhysicsAnimatedBody::func_00170DB0()
-{
-    local = getLocal();
-    V4_170DB0 input = local;
-    world = model->func_00198040(&input);
-    return world;
+V4_170DB0 PhysicsAnimatedBody::func_00170DB0() { local = getLocal(); world = model->func_00198040(&local); return world; }
+
+V4_170DB0 PhysicsAnimatedBody::func_00170E40() {
+    V4_170DB0 a;
+    a.x = m280[3]; a.y = m280[7]; a.z = m280[11]; a.w = 1.0f;
+    V4_170DB0 b;
+    b.x = m2c0[3]; b.y = m2c0[7]; b.z = m2c0[11]; b.w = 1.0f;
+    local = V4_170DB0(a.x - b.x, a.y - b.y, a.z - b.z, 1.0f) * D_002A8490->scale;
+    return local;
+}
+#pragma optimize("", on)
+V4_170DB0 PhysicsAnimatedBody::func_00170F00() {
+    f258 = v44();
+    f268 = model->func_00197EC0(&f258);
+    return f268;
 }
 
 void C_00171230::func_00171230(int a) {
@@ -330,8 +360,79 @@ void C_001719D0::func_001719D0(float param)
 
 void C_00171A00::func_00171A00(void *param_1)
 {
-    fB0.func_000264C0(param_1);
-    func_00162210(&fF0, &fB0);
+ fB0.func_000264C0(param_1);
+ func_00162210(&fF0, &fB0);
+}
+
+void C_00171340::func_00171A30(int a)
+{
+ f1b4 = a;
+ if (a && !f1b8) {
+  for (int i = 0; i < f20c; ++i)
+   ((C_00171340 **)f230)[i]->f1b4 = 1;
+  f1b8 = 1;
+ }
+}
+
+void C_00171340::func_00171A90() {
+    f1bc = 0u;
+    return;
+}
+
+void C_00171340::func_00171AA0(int value)
+{
+    int count = f1bc;
+    if (count < 8) {
+        int i = 0;
+        unsigned long found = 0;
+        while (i < f1bc && !found) {
+            if (((int *)pad1C0)[i] == value) found = 1;
+            else ++i;
+        }
+        if (!found) {
+            ((int *)pad1C0)[count] = value;
+            ++f1bc;
+        }
+    }
+}
+
+void C_00171340::func_00171B00()
+{
+    int resetValue = 0;
+    f1e0 = resetValue;
+    return;
+}
+
+void C_00171340::func_00171B10(int value)
+{
+    int count = f1e0;
+    if (count < 8) {
+        int i = 0;
+        int found = 0;
+        while (i < f1e0 && !found) {
+            if (f1e4[i] == value) found = (value >= f1e4[i]);
+            else ++i;
+        }
+        if (!found) {
+            f1e4[count] = value;
+            ++f1e0;
+        }
+    }
+}
+
+int C_00171340::func_00171B70(int value)
+{
+    int count = f1e0;
+    int result = 0;
+    if (count > 0) {
+        int *p = f1e4;
+        do {
+            if (*p == value)
+                result = 1;
+            ++p;
+        } while (--count);
+    }
+    return result;
 }
 
 void C_00171BA0::func_00171BA0(float x, float y, float z, float w)
@@ -352,7 +453,6 @@ void C_00171BA0::func_00171BA0(float x, float y, float z, float w)
     float len2=f150*f150+f154*f154+f158*f158;
     float len=AsmSqrtF(len2);
     float t=AsmMaxF(d-len,0.0f);
-    V3_00171BA0 add=up.ScaleNext(t)+r;
-    *(V3_00171BA0*)&f150 += add;
+    *(V3_00171BA0*)&f150 += up.ScaleNext(t)+r;
 }
 

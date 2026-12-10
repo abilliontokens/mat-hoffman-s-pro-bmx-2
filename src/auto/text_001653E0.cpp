@@ -260,7 +260,7 @@ struct C_00165980 {
     void func_00165980(int **out, int value);
 };
 
-#pragma optimize("a", on)
+#pragma optimize("a", off)
 void C1653::func_001653E0(Set1653 *a, Set1653 *b, Set1653 *c, Set1653 *d, float s, float blend1, float blend2, int flag, float t2)
 {
     float t;
@@ -310,7 +310,15 @@ void C1653::func_001653E0(Set1653 *a, Set1653 *b, Set1653 *c, Set1653 *d, float 
         }
         if (t2 > D_00275544 && f204) {
             v = ((Vec4_165EF0 *)f204)[idx];
-            p = p + (v - p) * t2;
+            Vec4_165EF0 delta = (v-p)*t2;
+            Vec4_165EF0 result;
+            result.x = delta.x + p.x;
+            result.y = delta.y + p.y;
+            double z = delta.z;
+            result.z = (float)z + p.z;
+            result.w = 1.0f;
+            p = result;
+            p.w = result.w;
         }
         f1EC[idx].f34->func_00199650((void *)&p);
     }

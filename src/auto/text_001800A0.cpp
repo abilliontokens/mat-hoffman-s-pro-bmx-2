@@ -141,13 +141,10 @@ void RayCollisionObject::func_001800A0(float *out, float *extent)
  func_0001C680(&axes[0],first,matrix);
  func_0001C680(&axes[1],axes[1],matrix);
  func_0001C680(&axes[2],axes[2],matrix);
- float y;
- {
  float x=AsmAbsF(axes[0].x)+AsmAbsF(axes[1].x)+AsmAbsF(axes[2].x);
  volatile int y0=*(int*)&axes[0].y;
  extent[0]=(float)x;
- y=AsmAbsF(*(float*)&y0)+AsmAbsF(axes[1].y)+AsmAbsF(axes[2].y);
- }
+ float y=AsmAbsF(*(float*)&y0)+AsmAbsF(axes[1].y)+AsmAbsF(axes[2].y);
  volatile int z0=*(int*)&axes[0].z;
  extent[1]=(float)y;
  extent[2]=AsmAbsF(*(float*)&z0)+AsmAbsF(axes[1].z)+AsmAbsF(axes[2].z);
@@ -211,6 +208,14 @@ static __forceinline F4_1800 UnpackF1800(C_001804F0 *s) {
     r.w = 1.0f;
     return r;
 }
+static __forceinline F4_1800 UnpackF3_1800(C_001804F0 *s) {
+    F4_1800 r;
+    r.x = (float)s->unk0 * D_002EFD9C * D_002AB30C;
+    r.y = (float)s->unk2 * D_002EFD9C * D_002AB30C;
+    r.z = (float)s->unk4 * D_002EFD9C * D_002AB30C;
+    r.w = 1.0f;
+    return r;
+}
 #pragma auto_inline(off)
 void C_00180600::func_00180600(int a0, int handle)
 {
@@ -267,12 +272,12 @@ void C_00180600::func_00180600(int a0, int handle)
             rounded.x = c.x;
             rounded.y = c.y;
             rounded.z = c.z;
-            V_1800 n = func_00104A00(Sub1800(&rounded.x, &A.x));
+            V_1800 n = func_00104A00(V_1800(rounded.x - A.x, rounded.y - A.y, (float)((double)rounded.z - A.z)));
             D_002BEAAC->func_0013C8A0(handle, &x, 4, 1);
             D_002BEAAC->func_0013C8A0(handle, &y, 4, 1);
             D_002BEAAC->func_0013C8A0(handle, &z, 4, 1);
             V_1800 B = AddInput1800(&n.x, V_1800(x,y,z));
-            Q = UnpackF1800(C_001804F0().func_001804F0(&B.x));
+            Q = UnpackF3_1800(C_001804F0().func_001804F0(&B.x));
             rec->f18 = Q.x;
             rec->f1C = Q.y;
             rec->f20 = Q.z;
@@ -282,6 +287,7 @@ void C_00180600::func_00180600(int a0, int handle)
             *(int *)&C.y = *(int *)&h.y;
             *(int *)&C.z = *(int *)&h.z;
             C.w=1.0f;
+            _ReadWriteBarrier();
             if (C.x < x)
                 C.x += D_00275460;
             if (C.y < y)

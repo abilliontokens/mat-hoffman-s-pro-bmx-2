@@ -361,20 +361,22 @@ u32 func_00177E50(u8 *dst, u8 *src, int width, int height, int dstPitch, int src
 {
  u8 *d; u8 *s; u8 *p; u8 *q; int x; int y; u8 *tbl;
  if (a7 && pal) { func_00176630(src, 0x22b, width, height, srcPitch, dstPitch, 0, 0, 0, dst, (int)pal); return 1; }
- if (srcPitch == width && srcPitch % 8 == 0) goto fast;
-
- s = src; d = dst;
- tbl = (u8 *)pal->func_00135410();
+ if (srcPitch == width) {
+  if (srcPitch % 8 == 0) {
+   func_00177D60(width, (u16 *)dst, (u32 *)src, dstPitch, height, (u8 *)pal->func_00135410());
+   return 1;
+  }
+  s = src; d = dst;
+  tbl = (u8 *)pal->func_00135410();
+ } else {
+  s = src; d = dst;
+  tbl = (u8 *)pal->func_00135410();
+ }
  for(y = height; y > 0; y--) {
   for(q=s,p=d,x=width; x>0; x--) { *p = tbl[*(u16 *)q]; p++; q+=2; }
   s += srcPitch*2; d += dstPitch;
  }
  return 1;
-fast:
- {
-  func_00177D60(width, (u16 *)dst, (u32 *)src, dstPitch, height, (u8 *)pal->func_00135410());
-  return 1;
- }
 }
 
 u32 func_00177F50(u8 *dst, u8 *src, int width, int height, int dstPitch, int srcPitch, u32 key)

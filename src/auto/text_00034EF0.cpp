@@ -182,6 +182,26 @@ extern int D_002A1528, D_002A152C, D_002A1530;
 inline void UIQuad::copy1514() { x=D_002A1514.x; y=D_002A1518; z=D_002A151C; w=D_002A1520; }
 inline void UIQuad::copy1524() { x=D_002A1524.x; y=D_002A1528; z=D_002A152C; w=D_002A1530; }
 
+/* setup screen: allocates the backdrop texture and the level's sprite list (BmxEventEditor slot 31) */
+struct S_354A0_Tex { void func_0012B410(int a, int b, int c); };
+struct S_354A0_TexC { S_354A0_Tex *func_0013E4F0(int a); };
+struct S_354A0_Spr { void func_000306F0(void *a, int b, int c, UIQuad d, int e, int f); };
+struct S_354A0_SprC { S_354A0_Spr *func_0002EF20(int a); };
+struct S_354A0_G2 { char pad0[8]; int f8; };
+struct S_354A0_G { char pad0[0x2e0]; S_354A0_G2 *f2e0; };
+struct S_35C10_Mgr;
+struct C_000354A0 {
+    char pad0[0x28];
+    S_354A0_Tex *f28;
+    char pad2c[0x1c];
+    S_354A0_Spr *f48;
+    char pad4c[0x18];
+    S_35C10_Mgr *f64;
+    int func_000354A0(void);
+    void func_00031AF0(void);
+};
+
+
 struct C_00035360 {
     virtual void v0();
     virtual void v1();
@@ -539,6 +559,18 @@ void C_000353F0::func_000353F0(void)
 int C_000353F0::func_00035490(int a, int b)
 {
     { return this->func_00031F10(a, b); }
+}
+
+int C_000354A0::func_000354A0(void)
+{
+    void *p = func_001E8A44(0x2d0);
+    f28 = p ? ((S_354A0_TexC *)p)->func_0013E4F0(1) : 0;
+    f28->func_0012B410(0x3f9f49f5, 0x280, 0x1c0);
+    p = func_001E8A44(0x78);
+    f48 = p ? ((S_354A0_SprC *)p)->func_0002EF20(1) : 0;
+    f48->func_000306F0(f28, ((S_354A0_G *)D_002A8490)->f2e0->f8, *f64->f4ac, D_002A1514, 0, 0);
+    func_00031AF0();
+    return 1;
 }
 
 void C_00035360::func_00035560(void)

@@ -15,6 +15,14 @@ struct C_000CB6B0_Widget {
     void func_001B1A30(float a, float b, int c);
 };
 
+struct Clamp_CBBF0 {
+    char pad0[0x10];
+    float f10;
+    float f14;
+};
+struct Mid_CBBF0 {
+    Clamp_CBBF0 *func_0018C070();
+};
 struct C_001D5760 {
     char pad0[0x28];
     unsigned int f28;
@@ -29,18 +37,28 @@ struct C_001D5760 {
     unsigned char f58;
     C_001D5760 *func_001D5760();
     void func_001D5810(char *s, float a, float b, int c);
-    void func_001D5AA0();
+    Clamp_CBBF0 *func_001D5AA0();
 };
 struct C_0018C160 {
     void *func_0018C160(char *s);
 };
 extern char D_00278690[], D_002786A0[], D_00278678[], D_002786B0[], D_0027E52C[];
-extern float D_002757F0, D_0027E140, D_0027886C;
+extern float D_002757F0, D_0027E140, D_0027886C, D_00275AEC;
 extern void *func_001E8A44(int n);
 extern void func_00160C20(int *p, int v);
 struct C_00093120;
+struct C_CBD30_Input { void func_000B9A80(int, int); };
+struct C_CBD30_Check { int func_000301D0(); };
+struct S_CBD30_Link { char pad0[0x74]; C_CBD30_Check *f74; };
+struct C_CBD30_Map { int func_00136170(int, int, int); };
 struct S_000CB940_Page {
-    char pad0[0x274];
+    char pad0[0x24];
+    C_CBD30_Input *f24;
+    char pad28[0x138-0x28];
+    int f138;
+    char pad13C[0x25c-0x13c];
+    S_CBD30_Link *f25C;
+    char pad260[0x274-0x260];
     C_00093120 *f274;
 };
 struct C_000CB6B0 {
@@ -116,7 +134,10 @@ struct C_000CB6B0 {
     int f3A8;
     int f3AC;
     int f3B0;
+    int func_000CBD30(int a, int id);
     void func_000CB940();
+    void func_000CBBF0();
+    void func_001578D0();
     C_000CB6B0 *func_000CB6B0(int a, int b, int c);
     void func_001BE4F0(int a, int b, int c);
     void func_001577A0(C_000CB6B0_Widget *w, int v);
@@ -142,7 +163,9 @@ struct S_002A8490_2E8 {
     int *f4;
 };
 struct S_002A8490 {
-    char pad0[0x2e8];
+    char pad0[8];
+    C_CBD30_Map *f8;
+    char padC[0x2e8-0xc];
     S_002A8490_2E8 *f2E8;
     C_0018C160 *f2EC;
 };
@@ -318,6 +341,112 @@ void C_000CB6B0::func_000CB940()
         (*widget)->func_001B1980();
 }
 
+void C_000CB6B0::func_000CBBF0()
+{
+    int ids[3];
+    int i;
+    int *r;
+    Clamp_CBBF0 *o;
+    C_001D5760 **e;
+    C_0018C160 *lk;
+
+    ids[0] = (int)&D_00278690;
+    ids[1] = (int)&D_00278690;
+    ids[2] = (int)&D_00278678;
+    for (i = 0; i < 3; i++) {
+        lk = D_002A8490->f2EC;
+        r = (int *)lk->func_0018C160((char *)ids[i]);
+        if (r && *r) {
+            o = ((Mid_CBBF0 *)*r)->func_0018C070();
+            if (D_00275AEC > o->f10) *(int *)&o->f10 = 0x41200000;
+            if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14 = 0x41200000;
+        }
+    }
+    e = f2A0;
+    i = 4;
+    do {
+        if (*e) {
+            o = (*e)->func_001D5AA0();
+            if (D_00275AEC > o->f10) *(int *)&o->f10 = 0x41200000;
+            if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14 = 0x41200000;
+        }
+        e++;
+        i--;
+    } while (i);
+    if (f294) {
+        o = f294->func_001D5AA0();
+        if (D_00275AEC > o->f10) *(int *)&o->f10 = 0x41200000;
+        if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14 = 0x41200000;
+    }
+    func_001578D0();
+}
+
+#pragma optimize("s", on)
+int C_000CB6B0::func_000CBD30(int a, int id)
+{
+    C_CBD30_Input *input = f124->f24;
+    if (f124->f25C->f74->func_000301D0()) goto done;
+    if (f124->f138 == 4 || f124->f138 == 3 || f2EC != 0 || f2F0 != 0 || f2C8 != 0 || f2F4 == 4) goto done;
+    if ((f2D0 != 0 || f290 != 0 || f2D4 != 0) && f2D8 == 0) goto done;
+    if (f28C == 0) goto done;
+    if (id == D_002A8490->f8->func_00136170(4,2,0) ||
+        id == D_002A8490->f8->func_00136170(23,2,0)) {
+        goto cancel;
+    } else if (id == D_002A8490->f8->func_00136170(6,2,0)) {
+        if (f350 != 0 || f354 != 0 || f388 != 0 || f360 != 0 || f364 != 0 || f358 != 0 || f2F4 == 0 || f2F4 == 1) goto done;
+        if (f290 == 0) input->func_000B9A80(4,1);
+        if (f2D8 != 0) goto handled;
+        f290 = 1;
+    } else if (id == D_002A8490->f8->func_00136170(2,2,0)) {
+select:
+
+        if (f350 != 0 || f354 != 0 || f388 != 0 || f360 != 0 || f364 != 0 || f2F4 == 2) goto done;
+        input->func_000B9A80(2,1);
+        f304 = f2BC;
+        f288 = 1;
+        f2BC = f2BC == 0;
+        goto handled;
+    } else if (id == D_002A8490->f8->func_00136170(3,2,0)) {
+        goto select;
+    } else if (id == D_002A8490->f8->func_00136170(5,2,0) ||
+               id == D_002A8490->f8->func_00136170(24,2,0)) {
+        if (f350 != 0 || f354 != 0) goto done;
+        if (f2D4 != 0) goto handled;
+        if (f374 != 0 && f324 == 0) {
+            f2D4 = 1;
+            f2E4 = 0;
+            input->func_000B9A80(1,1);
+            goto handled;
+        } else {
+            f284 = 1;
+            f2D4 = 1;
+            f2E4 = 0;
+            input->func_000B9A80(1,1);
+            goto handled;
+        }
+    } else goto handled;
+    goto record;
+cancel:
+        if (f358 != 0 || f2F4 == 2) goto done;
+        if (f2D0 == 0) {
+            f2F8->func_00093120();
+            input->func_000B9A80(4,1);
+        }
+        if (f2D8 != 0) goto handled;
+        f2F8->func_00093120();
+        f2D0 = 1;
+        if (f350 != 0 || f388 != 0 || f360 != 0) f284 = 1;
+
+record:
+    f2E4 = 0;
+    f2DC = id;
+    f2E0 = a;
+done:
+    return 0;
+handled:
+    return 1;
+}
+#pragma optimize("", on)
 void C_000CC2B0::func_000CC0B0()
 {
     int i;

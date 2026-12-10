@@ -446,38 +446,23 @@ void C_00182EB0_Scene::func_00182EB0()
     }
 }
 
-void C_00182CC0::func_00183130()
-{
-    int j;
-    int N;
-    int Y;
-    int i;
-    char base[0x104];
-    char buf[0x104];
-    char *p;
-
-
-    f28->func_00169710(D_002893D8);
-    f28->func_00168C20(D_002893BC, 0, &N);
-    for (i = 0; i < N; i++) {
-        func_001ADCC0(buf, 0x104, D_002893B4, i + 1);
-        f28->func_00169710(buf);
-        f28->func_00168BE0(D_00276310, D_00275630, base, -1);
-        p = func_001E8AC0(base, '.');
-        if (p != 0) {
-            memset(p, 0, strlen(p));
-        }
-        f28->func_00168C20(D_0028939C, 1, &Y);
-        for (j = 0; j < f340; j++) {
-            S_00183130_Group *g = f3A8[j];
-            for (int k = 0; k < g->f24; k++) {
-                S_00183130_Item *it = g->f28[k];
-                if (it != 0 && it->f4 == 1 && func_001EA426(it->fC->name, base) == 0) {
-                    it->fC->f140 = Y;
-                }
-            }
-        }
-    }
+void C_00182CC0::func_00183130() {
+ int j,N,Y,i; char base[0x104]; char buf[0x104]; char *p;
+ f28->func_00169710(D_002893D8);
+ f28->func_00168C20(D_002893BC,0,&N);
+ for(i=0;i<N;i++){
+ func_001ADCC0(buf,0x104,D_002893B4,i+1);
+ f28->func_00169710(buf);
+ f28->func_00168BE0(D_00276310,D_00275630,base,-1);
+ p=func_001E8AC0(base,'.');
+ if(p) memset(p,0,strlen(p));
+ f28->func_00168C20(D_0028939C,1,&Y);
+ for(j=0;j<f340;j++){
+ S_00183130_Group *g=f3A8[j];
+ for(int k=0;k<g->f24;k++){
+ S_00183130_Item *it=g->f28[k];
+ if(it && it->f4==1 && func_001EA426(it->fC->name,base)==0) it->fC->f140=Y;
+ } } }
 }
 
 void C_00182CC0::func_001832C0()

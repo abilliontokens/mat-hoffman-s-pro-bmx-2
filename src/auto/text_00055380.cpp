@@ -378,7 +378,7 @@ func_00055380::func_00055380() : vtbl_dummy_unused_pad(&D_00277CF4)
     *(volatile u32 *)&unk60 = 0x3f800000;
     *(volatile u32 *)&unk148 = 0x44c80000;
     *(volatile u32 *)&unk14C = 0x3eb2b8c1;
-    *(volatile u32 *)&unk150 = 0x3eb2b8c1;
+    *(volatile u32 *)&unk150 = (short)0x3eb2b8c1;
     *(volatile u32 *)&unk140 = 0x3f860a91;
     *(volatile u32 *)&unk158 = 0x40400000;
     *(volatile u32 *)&unk154 = 0x3f800000;

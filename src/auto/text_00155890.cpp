@@ -14,6 +14,8 @@ struct S_1558_Node {
     void func_00199600(S_1558_V4 v);
     void func_00198F50(S_1558_V4 *a, S_1558_V4 *b, int c, int d, int e);
     void func_0019AC50();
+    void func_00198390();
+    void func_001983A0();
 };
 struct S_1558_F3C { char pad0[4]; S_1558_Node *unk4; };
 struct S_1558_Cfg {
@@ -57,6 +59,9 @@ struct C_1558 {
     float unk3E4;
     void func_001C7EB0(float a);
     int func_00155890(float a);
+          int func_00155BA0();
+      void func_00155BE0(S_1558_V4 *out, int a, int b);
+      void func_001C6F90(S_1558_V4 *out, int a, int b);
 };
 struct C_001567E0 {
     undefined4 func_001567E0(byte param_1);
@@ -82,7 +87,9 @@ struct C_00156800 {
 struct S_00156030_A {
     char pad_0[0x108];
     int unk108;
-};
+    char pad10C[0x584-0x10C];
+    int unk584, unk588;
+  };
 
 struct S_00156030_B {
     char pad_0[0x10];
@@ -101,7 +108,7 @@ struct S_00156030_Player {
     char pad_C8[0x384 - 0xc8];
     S_00156030_C *unk384;
     int unk388;
-    char pad_38C[0x39c - 0x38c];
+    int unk38C, unk390, unk394, unk398;
     S_00156030_A *unk39C;
     char pad_3A0[0x3bc - 0x3a0];
     int unk3BC;
@@ -109,6 +116,7 @@ struct S_00156030_Player {
     char pad_3C4[0x3d4 - 0x3c4];
     int unk3D4;
     int unk3D8;
+    int unk3DC, unk3E0;
     void func_001C6DA0(int param_1, int param_2);
     void Flinch(void)
     {
@@ -136,6 +144,13 @@ struct S_00156030_Player {
     }
 };
 
+struct TikiPlayerIdleState {
+    char pad0[8];
+    S_00156030_Player *unk8;
+          void func_00155C30();
+      int func_00155C50(int arg);
+};
+
 struct TikiPlayerFlinchState {
     char pad_0[8];
     S_00156030_Player *unk8;
@@ -147,6 +162,7 @@ struct TikiPlayerAirborneState {
     S_00156030_Player *unk8;
     S_00156030_Player *GetPlayer(void) { return unk8; }
     int func_00156030(int param_1);
+    int func_001560D0(int param_1);
 };
 
 struct C_002754B8 {
@@ -289,6 +305,58 @@ int C_1558::func_00155890(float a)
     unk3E0 = unk39C->unk584;
     return 1;
 }
+
+int C_1558::func_00155BA0()
+{
+    if (*(int *)((char *)D_002A8490 + 0x10) == *(int *)((char *)unk39C + 0x24)) {
+        unk3C->unk4->func_00198390();
+        return 1;
+    }
+    unk3C->unk4->func_001983A0();
+    return 1;
+}
+
+void C_1558::func_00155BE0(S_1558_V4 *out, int a, int b)
+{
+    S_1558_V4 value;
+    if (!unk39C->unk108) {
+        const unsigned int *words = reinterpret_cast<const unsigned int *>(unk39C->func_00016E40(&value));
+        unsigned int y = words[1];
+        unsigned int *destination = reinterpret_cast<unsigned int *>(out);
+        destination[1] = y;
+    } else {
+        func_001C6F90(out, a, b);
+    }
+}
+
+void TikiPlayerIdleState::func_00155C30()
+{
+    const int selectedIdleAnimation = unk8->unk3BC;
+    if (selectedIdleAnimation)
+        unk8->func_001C6DA0(selectedIdleAnimation, 1);
+    else
+        unk8->func_001C6DA0(0, 1);
+}
+
+int TikiPlayerIdleState::func_00155C50(int arg)
+{
+    if (unk8->unk39C->unk588) {
+        unk8->unk384->func_0008AB90(unk8->unk398);
+        return 1;
+    }
+    if (unk8->unk3E0 > unk8->unk39C->unk584) {
+        unk8->unk384->func_0008AB90(unk8->unk394);
+        return 1;
+    }
+    if (*(float *)((char *)unk8 + 0x3e4) > 0.5f)
+        unk8->unk384->func_0008AB90(unk8->unk390);
+    float *velocityComponentsIdle = (float *)((char *)unk8->unk39C + 0xe8);
+    float z = velocityComponentsIdle[2], y = velocityComponentsIdle[1], x = velocityComponentsIdle[0];
+    if (AsmSqrtF(x*x + y*y + z*z) > 1.0f)
+        unk8->unk384->func_0008AB90(unk8->unk38C);
+    return 1;
+}
+
 #pragma optimize("a", off)
 int TikiPlayerAirborneState::func_00156030(int param_1)
 {
@@ -312,6 +380,23 @@ void TikiPlayerFlinchState::func_001560A0(void)
  S_00156030_Player *p=unk8;
  if(p->unk39C->unk108) {p->func_001C6DA0(p->unk3D8,1);return;}
  p->func_001C6DA0(p->unk3D4,1);
+}
+
+int TikiPlayerAirborneState::func_001560D0(int param_1) {
+    S_00156030_Player *p = unk8;
+    if (p->unk39C->unk588 != 0) {
+        p->unk384->func_0008AB90(p->unk398);
+        return sizeof(char);
+    }
+    if (p->unk3E0 > p->unk39C->unk584) {
+        p->unk384->func_0008AB90(p->unk394);
+        return sizeof(char);
+    }
+    if (p->unk3C->unk10 != 0) {
+        p->unk384->func_0008AB90(p->unk388);
+        return sizeof(char);
+    }
+    return sizeof(char);
 }
 
 #pragma optimize("g", on)

@@ -150,8 +150,9 @@ void C_001648E0::func_00164BA0(C_001648E0_Arg *a, C_001648E0_Arg *b, float time,
             Vec4_165EF0 delta = (pb - pa) * blend;
             Vec4_165EF0 result;
             result.x = pb.x - delta.x;
+            { float z=pb.z; z-=delta.z;
             result.y = pb.y - delta.y;
-            { float z=pb.z; z-=delta.z; *(volatile float*)&result.z=z; }
+            *(volatile float*)&result.z=z; }
             result.w = 1.0f;
             memcpy(&pa,&result,sizeof(pa));
         }

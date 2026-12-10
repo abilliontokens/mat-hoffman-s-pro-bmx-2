@@ -101,14 +101,14 @@ int func_00175A10(unsigned short *dst, unsigned short *src, int width, int heigh
     srow = src;
     drow = dst;
     if (flags & 1) {
-        volatile int rowOffset = srcPitch * 2;
+        int rowOffset = srcPitch * 2;
         for (y = height; y > 0; --y) {
             s = srow;
             d = drow;
             for (x = height; x != 0; --x) {
                 sum = 0;
                 pair = *(unsigned int *)s;
-                a = pair & (unsigned int)D_0000FFFF;
+                a = pair & 0xffff;
                 b = (unsigned int)pair >> 16;
                 sum += (b * 0x8000) & 0x1f00000;
                 sum += (a & 0x3e0) << 15;
@@ -116,7 +116,7 @@ int func_00175A10(unsigned short *dst, unsigned short *src, int width, int heigh
                 sum += a & 0x7c1f;
                 s = (unsigned short *)((char *)s + rowOffset);
                 pair = *(unsigned int *)s;
-                a = pair & (unsigned int)D_0000FFFF;
+                a = pair & 0xffff;
                 b = (unsigned int)pair >> 16;
                 sum += (b * 0x8000) & 0x1f00000;
                 sum += (a & 0x3e0) << 15;
@@ -128,7 +128,7 @@ int func_00175A10(unsigned short *dst, unsigned short *src, int width, int heigh
                 s += 2;
                 ++d;
             }
-            srow += srcPitch * 2;
+            srow = (unsigned short *)((char *)srow + srcPitch * 4);
             drow += dstPitch;
         }
     } else if (flags & 2) {
@@ -148,16 +148,16 @@ int func_00175A10(unsigned short *dst, unsigned short *src, int width, int heigh
                 int out = key;
                 if (n >= 1) {
                     int t = (red + n * 4) / n;
-                    t = (t & (unsigned int)D_0000FFF8) << 5;
+                    t = (t & 0xfff8) << 5;
                     t |= (green + n * 4) / n;
-                    t = (t & (unsigned int)D_0000FFF8) << 2;
+                    t = (t & 0xfff8) << 2;
                     t |= ((blue + n * 4) / n) >> 3;
                     out = t;
                 }
                 *d++ = (unsigned short)out;
                 s += 2;
             }
-            srow += srcPitch * 2;
+            srow = (unsigned short *)((char *)srow + srcPitch * 4);
             drow += dstPitch;
         }
     } else {
@@ -175,7 +175,7 @@ int func_00175A10(unsigned short *dst, unsigned short *src, int width, int heigh
                 *d++ = (unsigned short)((((red << 5) | green) << 5) | blue);
                 s += 2;
             }
-            srow += srcPitch * 2;
+            srow = (unsigned short *)((char *)srow + srcPitch * 4);
             drow += dstPitch;
         }
     }

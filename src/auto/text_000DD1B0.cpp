@@ -1,5 +1,25 @@
 /* 1 function from 0x000DD1B0 to 0x000DE300, found by Ghidra. */
 #include "common.h"
+struct C_000DC270_UI {
+ char pad0[0x48]; unsigned int color; char pad4C[2]; unsigned char flags;
+ void func_00093120(); void func_001B1980(); void func_0005E840(int); void func_001D6600();
+ void func_001B17D0(int); void func_001B1A30(float,float,int);
+ void func_001B1860(int,float,int,float,int,int,int,int,float,int,float,float,int);
+ void func_00093970(float,float,int,int,int,int);
+ void func_00094570(float,float,int,int,int,int);
+ void func_00093A00(float,float,int,float,float,float);
+ int func_000301D0();
+ void Draw(int color) { func_00093A00(320,80,color,0,0,0); }
+};
+struct S_DD5B0_UI {
+ char pad0[0x34];
+ C_000DC270_UI *f34, *f38, *f3c;
+ char pad40[8];
+ C_000DC270_UI *f48, *f4c;
+ void func_000BF860(int, int, int, int);
+};
+extern S_DD5B0_UI *D_002B91AC;
+
 
 void *func_001E8A44(unsigned int size);
 
@@ -8,6 +28,8 @@ extern int D_0028F5DC;
 extern float D_00275AEC;
 
 /* the text label object (0x184 bytes) */
+struct S_DD1B0_Size { char pad[0x10]; float x, y; };
+struct S_DD1B0_Item { S_DD1B0_Size *func_0018C070(); };
 struct S_DD1B0_Out { float x, y, z, w; };
 struct S_DD1B0_Text {
     S_DD1B0_Text *func_001B12C0(int a);
@@ -18,7 +40,7 @@ struct S_DD1B0_Text {
     void func_001B19A0(int a);
     void func_001B15F0(void);
     int func_001B1800(void);
-    void func_001B1810(S_DD1B0_Out *out);
+    S_DD1B0_Out *func_001B1810(S_DD1B0_Out *out);
     char *func_001B17F0(void);
     void func_001B1C10(int a);
 };
@@ -35,6 +57,7 @@ struct S_DD1B0_Sprite {
     int f48;
     char pad4C[0x0c];
     unsigned char f58;
+    S_DD1B0_Size *func_001D5AA0();
     S_DD1B0_Sprite *func_001D5760(void);
     void func_001D5810(const char *s, float x, float y, int z);
 };
@@ -61,23 +84,52 @@ extern S_DD1B0_Root *D_002A8490;
 struct S_DD1B0_Str { char s[0x25]; };
 extern S_DD1B0_Str D_00278BD4;
 
+struct S_DD720_Input { int func_00136170(int,int,int); };
+struct S_DD720_Sound { void func_000B9A80(int,int); };
+struct S_DD720_Sub { char pad[0x74]; C_000DC270_UI *f74; };
+struct S_DD720_Result { char pad[0x304]; float f304; };
+struct S_DD720_Owner {
+ char pad0[0x24]; S_DD720_Sound *f24;
+ char pad28[0x10c]; int f134, f138;
+ char pad13c[0x120]; S_DD720_Sub *f25c;
+ S_DD720_Result *func_000BA9D0(int);
+};
+extern char D_002789BC[], D_002789C0[];
+extern "C" unsigned int strlen(const char *);
+extern "C" char *strcpy(char *, const char *);
+extern "C" char *strcat(char *, const char *);
+char *func_001E8AF0(const char *, const char *);
+int func_001ADCC0(char *, int, const char *, ...);
 struct C_DD1B0 {
-    char pad0[0x294];
+    char pad0[0x124];
+    S_DD720_Owner *f124;
+    char pad128[0x158];
+    int f280, f284;
+    int f288;
+    char pad28c[8];
     S_DD1B0_Str f294;
     char pad2b9[3];
     int f2bc;
-    char f2c0[0x2c];
+    char f2c0[0x10];
+    int f2d0, f2d4, f2d8;
+    int f2dc, f2e0, f2e4;
+    char pad2e8[4];
     S_DD1B0_Sprite *f2ec;
     float f2f0;
-    char pad2f4[0x328 - 0x2f4];
+    int f2f4, f2f8, f2fc, f300, f304, f308, f30c, f310, f314;
+    char pad318[0x10];
     S_DD1B0_Text *f328;
     S_DD1B0_Text *f32c;
     S_DD1B0_Font *f330;
-    char pad334[0x340 - 0x334];
+    char pad334[4];
+    int f338, f33c;
     S_DD1B0_Sprite *f340[2];
     void func_001BE4F0(char *name, char *file, void *input);
     void func_001577A0(void *obj, int a);
     C_DD1B0 *func_000DD1B0(char *name, char *file, void *input);
+    int func_000DD720(int, int);
+    void func_000DDDC0();
+    void func_001578D0();
 };
 
 C_DD1B0 *C_DD1B0::func_000DD1B0(char *name, char *file, void *input)
@@ -178,3 +230,110 @@ C_DD1B0 *C_DD1B0::func_000DD1B0(char *name, char *file, void *input)
     f328->func_001B17D0(f2c0);
     return this;
 }
+
+extern "C" void __fastcall func_000DD5B0(C_DD1B0 *self)
+{
+ self->f288=1; self->f2f8=1;
+ self->f2dc=0; self->f2e0=0; self->f2e4=0; self->f2f4=0;
+ self->f300=0; self->f308=0; self->f304=0; self->f30c=0; self->f310=0; self->f314=0; self->f33c=0; self->f338=0;
+ D_002B91AC->f34->func_0005E840(*(int*)((char*)D_002A8490->f2e8->f4+0x9d8));
+ D_002B91AC->func_000BF860(0,0x1eb,0x184,0);
+ D_002B91AC->f38->func_0005E840(*(int*)((char*)D_002A8490->f2e8->f4+0x7c8));
+ D_002B91AC->func_000BF860(1,0x17b,0x184,0);
+ D_002B91AC->f3c->func_0005E840(*(int*)((char*)D_002A8490->f2e8->f4+0x838));
+ D_002B91AC->func_000BF860(4,0x37,0x186,10);
+ D_002B91AC->f48->func_0005E840(*(int*)((char*)D_002A8490->f2e8->f4+0xef8));
+ D_002B91AC->func_000BF860(5,0xd2,0x186,10);
+ D_002B91AC->f4c->func_0005E840(*(int*)((char*)D_002A8490->f2e8->f4+0xf00));
+}
+
+int C_DD1B0::func_000DD720(int a, int key)
+{
+ S_DD720_Owner *owner=f124;
+ S_DD720_Sound *inputSoundFeedback=owner->f24;
+ char buffer[2];
+ S_DD1B0_Out out, temp;
+ if(owner->f138==4 || owner->f138==3 || owner->f25c->f74->func_000301D0() || ((f2dc || f2e0) && !f2e4)) return 0;
+ f308=0; f304=0;
+ if(key==(*(S_DD720_Input **)((char*)D_002A8490+8))->func_00136170(4,2,0) || key==(*(S_DD720_Input **)((char*)D_002A8490+8))->func_00136170(23,2,0)) {
+  goto accept;
+ } else if(key==(*(S_DD720_Input **)((char*)D_002A8490+8))->func_00136170(0,2,0)) {
+  inputSoundFeedback->func_000B9A80(2,1);
+  if(f2bc>0) {
+   f2bc=strlen(f328->func_001B17F0());
+   strcpy(f2c0,f328->func_001B17F0());
+   ((C_000DC270_UI*)f32c)->func_001B1980();
+   f32c->func_001B17D0(f2c0+f2bc-1);
+   f280=func_001E8AF0(f294.s,f2c0+f2bc-1)-f294.s;
+   f2c0[f2bc-1]=0;
+   f328->func_001B17D0(f2c0);
+   f2bc=strlen(f328->func_001B17F0());
+   int n=f328->func_001B1800();
+   out=*f328->func_001B1810(&temp);
+   f32c->func_001B1A30(n+out.x,out.y,0);
+   f32c->func_001B1C10(D_0028F5DC);
+   f32c->func_001B15F0();
+  }
+ } else if(key==(*(S_DD720_Input **)((char*)D_002A8490+8))->func_00136170(1,2,0)) {
+  inputSoundFeedback->func_000B9A80(2,1);
+  if(f2bc<14) {strcpy(f2c0,f328->func_001B17F0()); strcat(f2c0,f32c->func_001B17F0());}
+  *(int*)((char*)this+0x290)=1;
+  f328->func_001B17D0(f2c0);
+  f2bc=strlen(f328->func_001B17F0());
+  f288=1; f284=0; f280=1;
+  f32c->func_001B17D0(D_002789BC);
+ } else if(key==(*(S_DD720_Input **)((char*)D_002A8490+8))->func_00136170(2,2,0)) {
+  inputSoundFeedback->func_000B9A80(2,1);
+  if(++f280>=36) f280=0;
+  func_001ADCC0(buffer,2,D_002789C0,(int)f294.s[f280]);
+  f32c->func_001B17D0(buffer);
+  if(!f308) {f308=1; f300=0;}
+ } else if(key==(*(S_DD720_Input **)((char*)D_002A8490+8))->func_00136170(3,2,0)) {
+  inputSoundFeedback->func_000B9A80(2,1);
+  if(--f280<0) f280=35;
+  func_001ADCC0(buffer,2,D_002789C0,(int)f294.s[f280]);
+  f32c->func_001B17D0(buffer);
+  if(!f304) {f304=1; f300=0;}
+ } else if(key==(*(S_DD720_Input **)((char*)D_002A8490+8))->func_00136170(5,2,0) || key==(*(S_DD720_Input **)((char*)D_002A8490+8))->func_00136170(24,2,0)) {
+  if(!f2e0) {inputSoundFeedback->func_000B9A80(1,1);f2fc=1;f2f4=0;}
+  if(!f2e4) {f2e0=1;f2d8=0;f2d0=key;f2d4=a;return 0;}
+  f124->f138=7;
+  owner->func_000BA9D0(10)->f304=1.0f;
+  f124->f134=10;
+  return 1;
+ }
+ return 1;
+accept:
+  if(!f2dc) {inputSoundFeedback->func_000B9A80(4,1); f2fc=1;}
+  f2dc=1; f2d8=0; f2d0=key; f2d4=a;
+  if(!f2e4) return 0;
+  f2bc=strlen(f328->func_001B17F0());
+  if(f2bc<15 && f32c->func_001B17F0()) strcat(f2c0,f32c->func_001B17F0());
+  char *text=f2c0;
+  if(text) f328->func_001B17D0(text);
+  f288=1; f284=0; f280=0;
+  if(text) strcpy(D_002A8490->f2e0+0x254,text);
+  f32c->func_001B17D0(f2c0+f2bc-1);
+  f2c0[f2bc-1]=0;
+  f328->func_001B17D0(text);
+  f124->f138=7; f124->f134=20;
+
+ return 1;
+}
+
+void C_DD1B0::func_000DDDC0(){
+const char *names[3]={D_002786A0,D_00278690,D_00278678};
+int i=0;
+do {
+S_DD1B0_Mgr *mgr=D_002A8490->f2ec;
+int *entry=mgr->func_0018C160(names[i]);
+if(entry && *entry){S_DD1B0_Size *size=((S_DD1B0_Item*)*entry)->func_0018C070();if(D_00275AEC>size->x)size->x=10.0f;
+if(D_00275AEC<size->y || size->y>size->x)size->y=10.0f;}
+} while(++i<3);
+if(f2ec){S_DD1B0_Size *size=f2ec->func_001D5AA0();if(D_00275AEC>size->x)size->x=10.0f;
+if(D_00275AEC<size->y || size->y>size->x)size->y=10.0f;}
+for(int j=0;j<2;++j)if(f340[j]){S_DD1B0_Size *size=f340[j]->func_001D5AA0();if(D_00275AEC>size->x)size->x=10.0f;
+if(D_00275AEC<size->y || size->y>size->x)size->y=10.0f;}
+func_001578D0();
+}
+

@@ -434,10 +434,9 @@ void C_00031840::func_00031840(void)
 {
     void *m = func_001E8A44(0x19c);
     C_0009A290 *obj = m ? ((C_0009A290 *)m)->func_0009A290(this, f64 + 0x134, 0) : 0;
-
     f1C0 = obj;
-    if (obj->f194 != 0) {
-        if ((unsigned int)obj > 0u) {
+    if (f1C0->p194 != 0) {
+        if ((((unsigned int)obj & 0xffffu) || ((unsigned int)obj & 0xffff0000u)) && obj != 0) {
             obj->func_0009C770();
             func_001E891B(obj);
         }

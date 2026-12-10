@@ -124,10 +124,21 @@ struct Attach_0012FE50 {
 
 void __stdcall func_00011FF0(void *arr, int size, int count, void *ctor);
 void func_00011060();
-void func_00030A30(V4_0012FE50 *out, V4_0012FE50 v, void *m);
+__declspec(noinline) void func_00030A30(V4_0012FE50 *out, V4_0012FE50 v, void *matrix)
+{
+    float *m = (float *)matrix;
+    V4_0012FE50 r;
+    r.x = v.y * m[4] + v.z * m[8] + v.x * m[0];
+    r.y = v.x * m[1] + (v.y * m[5] + v.z * m[9]);
+    float t = v.y * m[6];
+    float u = v.z * m[10];
+    r.z = t + u + v.x * m[2];
+    r.w = 1.0f;
+    *out = r;
+}
 static __forceinline void TransformZ_0012FE50(V4_0012FE50 *out, const V4_0012FE50 &v, void *m) { out->z = 0.0f; func_00030A30(out, v, m); }
 void func_0001C680(V4_0012FE50 *out, V4_0012FE50 v, void *m);
-void func_0012EEC0(V4_0012FE50 *out, V4_0012FE50 *in);
+__declspec(noinline) void func_0012EEC0(V4_0012FE50 *out, V4_0012FE50 *in) { AsmVec3Normalize((float *)out, (float *)in); }
 float func_0014FBA0(float a, float b);
 void func_000265C0(float *m, V4_0012FE50 *a, V4_0012FE50 *b, V4_0012FE50 *c, int d, int e);
 void func_00167FE0(V4_0012FE50 *out, V4_0012FE50 *in, float a, float b, int c);

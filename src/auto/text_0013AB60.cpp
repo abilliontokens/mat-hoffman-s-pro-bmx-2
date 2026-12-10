@@ -575,49 +575,51 @@ extern "C" int func_001DC8A0(void *, void *, int);
 #pragma optimize("a", off)
 int __stdcall func_0013B530(S_BufSet *set, char *dst, int size, unsigned int off)
 {
-    char buf[0x6000];
-    int idx = off / set->sizes[0];
-    int i;
-    int *sizes=set->sizes;
-    for (int left = idx; left > 0; --left)
-        off -= *sizes++;
-    if (size + off > (unsigned int)set->sizes[idx]) {
-        int copied=0;
-        for (i = idx; size > 0; i++) {
-            int n = AsmMinI((*(S_BufSet *volatile *)&set)->sizes[i] - off, size);
-            memcpy(buf+copied, (char *)(*(S_BufSet *volatile *)&set)->bufs[i] + off, n);
-            int remaining = size - n;
-            *(volatile int *)&size = remaining;
-            copied += n;
-            *(volatile unsigned *)&off = 0;
-        }
-        return func_001DC8A0(dst, buf, 0x6000);
-    }
-    return func_001DC8A0(dst, (char *)set->bufs[idx] + off, 0x6000);
+ unsigned int storage[0x1800]; char *buf=(char*)storage;
+ int idx=off/set->sizes[0];
+ int *sizes=set->sizes;
+ for(int left=idx;left>0;--left) off-=*sizes++;
+ if(size+off>(unsigned)set->sizes[idx]){
+ char *p=buf;
+ if(0) memcpy(&size,&off,sizeof(size));
+ for(int i=idx;size>0;i++){
+ int n=AsmMinI((*(S_BufSet *volatile*)&set)->sizes[i]-off,size);
+ memcpy(p,(char*)(*(S_BufSet *volatile*)&set)->bufs[i]+off,n);
+ size-=n;
+ p+=n;
+ *(volatile unsigned*)&off=0;
+ }
+ return func_001DC8A0(dst,buf,0x6000);
+ }
+ return func_001DC8A0(dst,(char*)set->bufs[idx]+off,0x6000);
 }
 #pragma optimize("", on)
-void __stdcall func_0013B660(S_BufSet *set, void *dst, volatile unsigned int off)
+void __stdcall func_0013B660(S_BufSet *set, void *dst, unsigned int off)
 {
     char buf[0x6000];
-    unsigned int position=off;
-    int idx=position/set->sizes[0];
-    for(int i=0;i<idx;++i) {position-=set->sizes[i];off=position;}
-    if(position+0x6000>(unsigned int)set->sizes[idx]) {
-        char *out=buf;
-        int left=0x6000;
-        int j=idx;
+    if (0) {
+        func_001E8390(&set);
+        func_001E8390(&off);
+    }
+    int idx = off / set->sizes[0];
+    for (int i = 0; i < idx; i++) {
+        off -= set->sizes[i];
+    }
+    if (off + 0x6000 > (unsigned int)set->sizes[idx]) {
+        char *out = buf;
+        int left = 0x6000;
+        int j = idx;
         do {
-            int n=AsmMinI((*(S_BufSet*volatile*)&set)->sizes[j]-position,left);
-            memcpy(out,(char*)(*(S_BufSet*volatile*)&set)->bufs[j]+*(unsigned int*)&off,n);
-            out+=n;
-            left-=n;
-            position=0;
-            off=position;
+            int n = AsmMinI(set->sizes[j] - off, left);
+            memcpy(out, (char *)set->bufs[j] + off, n);
+            out += n;
+            left -= n;
+            off = 0;
             j++;
-        } while(left>0);
-        memcpy(dst,buf,0x6000);
+        } while (left > 0);
+        memcpy(dst, buf, 0x6000);
     } else {
-        memcpy(dst,(char*)set->bufs[idx]+position,0x6000);
+        memcpy(dst, (char *)set->bufs[idx] + off, 0x6000);
     }
 }
 

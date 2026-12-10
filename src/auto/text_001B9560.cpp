@@ -42,6 +42,9 @@ extern char D_0028D0F8[], D_0028D0E4[], D_00284A98[], D_0028CF6C[], D_0028CF60[]
 extern char D_0028CF4C[], D_0027C4BC[], D_0028D0D4[], D_0028D0C0[];
 int func_001EA426(char *a, char *b);
 
+struct SegmentedCordTempData;
+struct CordLoadBase { virtual int Load(S_001B9B50_Stream *stream); };
+struct CordLoadOwner { void *vtbl; int f4; SegmentedCordTempData *f8; };
 struct SegmentedCordTempData {
     void *vtbl;
     int f04;
@@ -53,6 +56,7 @@ struct SegmentedCordTempData {
     char *f31C;
     char f320[0x10];
     int func_001B9560(S_001B9B50_Stream *stream);
+    SegmentedCordTempData *func_001B9460();
 };
 
 extern char D_0028D1F0[];
@@ -107,6 +111,32 @@ struct S_001B9B50_Elem {
     void *vtbl;
     int f4;
     int f8;
+};
+
+struct CordLoader_001B9670 { virtual int Load(S_001B9B50_Stream *stream); };
+struct S_001B96_V4 { float x,y,z,w; };
+struct S_001B96_Path { char drive[4]; char dir[260]; char ext[256]; char name[256]; };
+struct S_001B96_Node { char pad[0x28]; char name[1]; S_001B96_Node *func_00198330(char *name); };
+struct S_001B96_Cord {
+ S_001B96_Cord *func_00193B50(int);
+ void func_00193C20(int, float, char *, void *, void *, S_001B96_Node *, S_001B96_V4, char *);
+};
+struct S_001B96_Item { char pad[8]; S_001B96_Node *node; };
+struct S_001B96_Group { char pad[0x24]; int count; S_001B96_Item **items; };
+struct S_001B96_Entity { char pad[4]; int type; char pad8[0x3c]; char *f44; char pad48[0x10]; char *f58; char pad5c[0x148]; char *f1a4; };
+struct S_001B96_List { char pad[0x24]; int count; S_001B96_Entity **items; };
+struct S_001B96_Scene { void func_001577A0(void *,int); };
+struct S_001B96_Owner {
+ char pad[0x340]; int count; char pad344[0x64]; S_001B96_Group **groups; S_001B96_List *list;
+ char pad3b0[0x14]; S_001B96_Scene *scene;
+};
+void func_0014FF00(char *,char *,char *,char *,char *);
+extern "C" char *strcat(char *,const char *);
+#pragma intrinsic(strcat)
+struct SceneSegmentedCord {
+ void *vtbl; S_001B96_Cord **f4; SegmentedCordTempData *f8; int fC;
+ int func_001B9670(S_001B9B50_Stream *stream);
+ int func_001B96A0(S_001B96_Owner *owner);
 };
 
 struct S_001B9B50_ElemV {
@@ -354,6 +384,67 @@ int SegmentedCordTempData::func_001B9560(S_001B9B50_Stream *stream)
         f31C = 0;
     }
     return 1;
+}
+
+
+int SceneSegmentedCord::func_001B9670(S_001B9B50_Stream *stream) { SegmentedCordTempData *p=(SegmentedCordTempData*)func_001E8A44(0x330); f8=p?p->func_001B9460():0; return ((CordLoader_001B9670*)f8)->Load(stream); }
+
+int SceneSegmentedCord::func_001B96A0(S_001B96_Owner *owner)
+{
+ int i,j;
+ S_001B96_Path path;
+ if (!func_001EA426(f8->f218,D_00284A98) || !func_001EA426(f8->f10,D_00284A98) || f8->f08<=0) return 0;
+ fC=f8->f08;
+ f4=(S_001B96_Cord **)func_001E8A44(fC*4);
+ for(i=0;i<fC;i++) {
+  S_001B96_Cord *p=(S_001B96_Cord *)func_001E8A44(0x5c);
+  f4[i]=p?p->func_00193B50(1):0;
+ }
+ int n=0;
+ for(int k=0;k<owner->count;k++) {
+  S_001B96_Group *g=owner->groups[k];
+  for(j=0;j<g->count;j++) {
+   S_001B96_Item *item=g->items[j];
+   if(item && item->node && !func_001EA426(item->node->name,f8->f10)) {
+    S_001B96_Node *node=item->node;
+    if(func_001EA426(f8->f114,D_00284A98)) node=node->func_00198330(f8->f114);
+    f4[n]->func_00193C20(f8->f04,*(float *)&f8->f0C,f8->f218,owner,owner->groups[k],node,*(S_001B96_V4 *)f8->f320,f8->f31C);
+    owner->scene->func_001577A0(f4[n],2);
+    if(++n>=f8->f08) break;
+   }
+  }
+  if(n>=f8->f08) break;
+ }
+ S_001B96_List *g=owner->list;
+ if(g && n<f8->f08) {
+  for(j=0;j<((S_001B96_List *)g)->count;j++) {
+   S_001B96_Entity *e=((S_001B96_List *)g)->items[j];
+   if(e) {
+    S_001B96_Node *node;
+    if(e->type==1) {
+     func_0014FF00(e->f1a4+0x48,path.drive,path.dir,path.name,path.ext);
+     strcat(path.dir,path.ext);
+     if(func_001EA426(path.dir,f8->f10)) continue;
+     node=*(S_001B96_Node **)(e->f1a4+0x288);
+     if(func_001EA426(f8->f114,D_00284A98)) node=node->func_00198330(f8->f114);
+    f4[n]->func_00193C20(f8->f04,*(float *)&f8->f0C,f8->f218,owner,*(void **)(e->f44+0x3c),node,*(S_001B96_V4 *)f8->f320,f8->f31C);
+    owner->scene->func_001577A0(f4[n],2);
+    if(++n>=f8->f08) break;
+    } else if(e->type==2) {
+     func_0014FF00(e->f58+0x300,path.drive,path.dir,path.name,path.ext);
+     strcat(path.dir,path.ext);
+     if(func_001EA426(path.dir,f8->f10)) continue;
+     node=*(S_001B96_Node **)(e->f58+0x22c);
+     if(func_001EA426(f8->f114,D_00284A98)) node=node->func_00198330(f8->f114);
+    f4[n]->func_00193C20(f8->f04,*(float *)&f8->f0C,f8->f218,owner,*(void **)(e->f44+0x3c),node,*(S_001B96_V4 *)f8->f320,f8->f31C);
+    owner->scene->func_001577A0(f4[n],2);
+    if(++n>=f8->f08) break;
+    } else continue;
+
+   }
+  }
+ }
+ func_001E891B(f8); f8=0; return 1;
 }
 
 C_001B9B20 *C_001B9B20::func_001B9B20(void *param) {

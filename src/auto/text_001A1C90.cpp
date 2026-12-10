@@ -2,10 +2,14 @@
 #include "common.h"
 #include "ghidra.h"
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern int D_0028B45C;
 extern int D_0028B3C4;
 extern int D_0028B4F4;
 
+struct Obj_1ACD9 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual int v6(int); };
+struct C_001A1CD9 { char pad0[0x1a0]; unsigned char f1a0; char pad1a1[0x13]; int f1b4; int f1b8; Obj_1ACD9 *f1bc; int func_001A1CE0(); };
 struct S16_1A {
     int a;
     int b;
@@ -581,6 +585,8 @@ int C_001A1C90::func_001A1C90(int a0, int a1, S16_1A s, int a2) {
  return result;
 }
 
+int C_001A1CD9::func_001A1CE0() { f1a0 &= 0xef; if (!f1bc) return 0; if (f1b4) { f1b4=0; } return f1bc->v6(0); }
+
 int C_001A1D20::func_001A1D20(const char *name, int b)
 {
 
@@ -616,15 +622,17 @@ int C_001A1D20::func_001A1D20(const char *name, int b)
     return 0;
 }
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 void C_001A1E60::func_001A1E60() {
- ObjV2 *p=unk1BC;
  int r=0;
- if(p) r=p->v2();
- unk1BC=0;
- if(r) return;
+ if(unk1BC) {
+  r=unk1BC->v2();
+  unk1BC=0;
+  if(r) return;
+ }
  unk1BC=(ObjV2*)r;
 }
-
 extern "C" void __fastcall func_001A1E90(int *self)
 {
     self[0x1b8 / 4] = 1;
@@ -669,33 +677,19 @@ C_001A1FB0 *C_001A1FB0::func_001A1FB0(int a0, int a1, S36_1A s0, S16_1A s1, S16_
     return this;
 }
 
-void C_001A2060::func_001A2060(float dt)
-{
-    V4_1A v = D_002A9ECC;
-    if (unk1C0) {
-        unk1C0->func_00199A70(0, &v);
-    } else if (unk1C4) {
-        unk1C4->func_00199A70(0, &v);
-    } else {
-        v = unk70;
-    }
-    unk28 = unk70;
-    unk70 = v;
-    V4_1A *cur = &unk70;
-    V4_1A *prev = &unk28;
-    if (unk1BC && !(unk98 & 2)) {
-        V4_1A d;
-        V4_1A o = *prev;
-        d.x = cur->x - o.x;
-        d.y = cur->y - o.y;
-        d.z = cur->z - o.z;
-        d.w = o.w;
-        if (dt > D_00275544) {
-            float inv = D_00275460 / dt;
-            unk80 = V4_1A(d.x * inv, d.y * inv, d.z * inv);
-        }
-    }
-    func_00157A00(dt);
+void C_001A2060::func_001A2060(float dt) {
+ V4_1A v = D_002A9ECC;
+ if (unk1C0) unk1C0->func_00199A70(0,&v);
+ else if (unk1C4) unk1C4->func_00199A70(0,&v);
+ else v=unk70;
+ unk28=unk70; unk70=v;
+ V4_1A *cur=&unk70; V4_1A *prev=&unk28;
+ if (unk1BC && !(unk98&2)) {
+ V4_1A d; V4_1A o=*prev;
+ d.x=cur->x-o.x; d.y=cur->y-o.y; d.w=o.w; d.z=cur->z-o.z;
+ if(dt>D_00275544) { float inv=D_00275460/dt; unk80=V4_1A(d.x*inv,d.y*inv,d.z*inv); }
+ }
+ func_00157A00(dt);
 }
 
 void KeyFramedAnimSoundEmitter_1A2690::func_001A21E0()
@@ -723,6 +717,64 @@ void C_001A22E0::func_001A22E0(int a0) {
     unk1C0 = a0;
 }
 
+/* SoundEmitter: 37 virtuals */
+extern float D_00275994;
+
+struct SoundEmitter_1A2320 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual int v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    int func_00157A00(int dt);
+};
+
+/* AmbientEmitter; slot 12 is func_001A2320 */
+struct AmbientEmitter_1A2320 : SoundEmitter_1A2320 {
+    char pad4[0x98 - 4];
+    u8 f98;
+    char pad99[0x1ac - 0x99];
+    float f1ac;
+    char pad1b0[0x1b4 - 0x1b0];
+    int f1b4;
+    char pad1b8[0x1c0 - 0x1b8];
+    float f1c0;
+    float f1c4;
+    void func_001A2320(float dt);
+};
+
 #pragma optimize("", on)
 int C_001A22F0::func_001A22F0(void)
 {
@@ -730,6 +782,24 @@ int C_001A22F0::func_001A22F0(void)
     if (f98 & 8) f1b4 = 1;
     return f1bc->v5(0);
 }
+
+void AmbientEmitter_1A2320::func_001A2320(float dt)
+{
+ if ((f98 & 8) && f1b4 != 0) { func_00157A00(*(int*)&dt); return; }
+ f1c4 += dt;
+ if (f1c4 >= f1c0) {
+  if (v27() == 0) {
+   if (f1ac < D_00275994) {
+    if (Rand01_1A() * D_00275994 <= f1ac) {
+     f1c4=0; v34(); goto update;
+    }
+   } else { f1c4=0; v34(); }
+  }
+ }
+update:
+ func_00157A00(*(int*)&dt);
+}
+
 #pragma optimize("", on)
 
 C_001A23F0 *C_001A23F0::func_001A23F0(S36_1A s0, S16_1A s1, S16_1A s2, int a17, int a18, int a19, int a20, int a21) {
@@ -840,11 +910,12 @@ void KeyFramedAnimSoundEmitter_1A2690::func_001A2690(float dt)
         V4_1A o = *prev;
         d.x = cur->x - o.x;
         d.y = cur->y - o.y;
-        d.z = cur->z - o.z;
+        d.z = -(o.z - cur->z);
         d.w = o.w;
         if (dt > D_00275544) {
             float inv = D_00275460 / dt;
-            V4_1A r(d.x * inv, d.y * inv, d.z * inv, 1.0f);
+            V4_1A r(d.x * inv, d.y * inv, d.z * inv);
+            r.w = 1.0f;
             f80 = r;
         }
     }
@@ -966,4 +1037,6 @@ void *C_001A2BD0::func_001A2BD0(unsigned int flags)
     }
     return this;
 }
+
+
 

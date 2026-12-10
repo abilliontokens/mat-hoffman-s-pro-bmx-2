@@ -17,7 +17,8 @@ struct Vec4 {
     float w;
     Vec4() { z=0.0f; y=0.0f; x=0.0f; w=1.0f; }
     Vec4(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
-    Vec4 operator-(const Vec4 &b) const { Vec4 r; r.x=x-b.x; r.y=y-b.y; r.z=z-b.z; r.w=1.0f; return r; }
+    float LengthSq() const { return z*z + y*y + x*x; }
+    Vec4 operator-(const Vec4 &b) const { return Vec4(x-b.x,y-b.y,z-b.z,1.0f); }
 };
 
 static __forceinline Vec4 Vec3Sub(Vec4 a, Vec4 b)
@@ -56,6 +57,47 @@ struct V4_348B0 {
     V4_348B0 operator-(const V4_348B0 &v) const { return V4_348B0(x - v.x, y - v.y, z - v.z); }
     V4_348B0 operator*(const float &s) const { return V4_348B0(x * s, y * s, z * s); }
 };
+
+struct S_000348B0_V3 {
+    float x, y, z, w;
+};
+
+static inline S_000348B0_V3 V3Sub_000348B0(const S_000348B0_V3 &a, const S_000348B0_V3 &b)
+{
+    S_000348B0_V3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static inline S_000348B0_V3 V3Add_000348B0(const S_000348B0_V3 &a, const S_000348B0_V3 &b)
+{
+    S_000348B0_V3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+static inline void V3AddInto_000348B0(V4_348B0 *o, const S_000348B0_V3 &a, const S_000348B0_V3 &b)
+{
+    o->w = 1.0f;
+    o->x = a.x + b.x;
+    o->y = a.y + b.y;
+    o->z = a.z + b.z;
+}
+
+static inline S_000348B0_V3 V3Scale_000348B0(const S_000348B0_V3 &v, float s)
+{
+    S_000348B0_V3 r;
+    double x = v.x * s;
+    double y = v.y * s;
+    r.x = x;
+    r.y = y;
+    r.z = v.z * s;
+    return r;
+}
 
 struct S_342C0_1D4 {
     virtual void v0(int a, const char *s) = 0;
@@ -167,10 +209,25 @@ struct S_34A40_Gfx {
     void func_00194F60(Vec4 v);
     void func_00194F90(float f);
 };
-struct S_34A40_Owner { char pad0[0x5c]; S_34A40_Gfx *f5c; };
+struct S_34A40_GfxI {
+    int f0;
+    int f4;
+    void func_00194F90(int f);
+    int func_00194E60(Vec4 v);
+};
+struct S_34A40_Owner {
+    char pad0[0x5c];
+    S_34A40_Gfx *f5c;
+    void SetFov(float fov) { f5c->func_00194F90(fov); }
+};
 static __forceinline void Cross_34A40(Vec4 *out, const Vec4 *a, const Vec4 *b)
 {
     AsmVec3Cross(&out->x, &a->x, &b->x);
+}
+
+template <class T> inline const T &Max_34A40(const T &a, const T &b)
+{
+    return a < b ? b : a;
 }
 
 struct C_00034A40 {
@@ -183,8 +240,14 @@ struct C_00034A40 {
     float f38;
     char pad3C[4];
     int f40;
+    void SetFov(float fov) { f34->f5c->func_00194F90(fov); }
+    S_34A40_Gfx *GetGfx() { return f34->f5c; }
+    void SetFovI(int fov) { f34->f5c->func_00194F90((float) fov); }
     void func_00034A40(void *a1, void *a2, void *a3, S_00034A40_Tab *a4, float a5, int a6, int a7, int a8, int a9);
 };
+
+static const float kFov_34A40 = 60.0f;
+static inline S_34A40_Gfx *GetGfx_34A40(C_00034A40 *c) { return c->f34->f5c; }
 
 /* object behind D_002EFDB8 (its vtable slots 7 and 8 are called by func_00034A40) */
 struct S_00034A40_G {
@@ -437,29 +500,33 @@ C_00034890* C_00034890::func_00034890(void) {
     return this;
 }
 
-V4_348B0 func_000348B0(float t, V4_348B0 p0, V4_348B0 p1, V4_348B0 p2, V4_348B0 p3)
+V4_348B0 *func_000348B0(V4_348B0 *out, float t, V4_348B0 p0, V4_348B0 p1, V4_348B0 p2, V4_348B0 p3)
 {
-float t2=t*t;
-float t3=t*t2;
-double dt3=t3;
-float t6=dt3+dt3;
-float k=t2*3.0f;
-float a=(t6-k)+D_00275460;
-float b=k-t6;
-float c=(t3-D_00275600*t2)+t;
-float d=t3-t2;
-V4_348B0 m0=(p2-p0)*D_002755E8;
-V4_348B0 m1=(p3-p1)*D_002755E8;
-return p1*a + p2*b + m0*c + m1*d;
+    float t2, t3;
+    double dt3;
+    float u, b, a, c, d;
+    S_000348B0_V3 m0, m1, s;
+    t2 = t * t;
+    t3 = t * t2;
+    dt3 = t3;
+    u = dt3 + dt3;
+    a = (u - t2 * 3.0f) + D_00275460;
+    b = 3.0f * t2 - u;
+    c = (t3 - D_00275600 * t2) + t;
+    d = t3 - t2;
+    m0 = V3Scale_000348B0(V3Sub_000348B0(*(S_000348B0_V3 *)&p2, *(S_000348B0_V3 *)&p0), D_002755E8);
+    m1 = V3Scale_000348B0(V3Sub_000348B0(*(S_000348B0_V3 *)&p3, *(S_000348B0_V3 *)&p1), D_002755E8);
+    s = V3Scale_000348B0(m1, d);
+    V3AddInto_000348B0(out, V3Add_000348B0(V3Add_000348B0(V3Scale_000348B0(*(S_000348B0_V3 *)&p1, a), V3Scale_000348B0(*(S_000348B0_V3 *)&p2, b)), V3Scale_000348B0(m0, c)), s);
+    return out;
 }
 
-#pragma optimize("a", on)
 void C_00034A40::func_00034A40(void *a1, void *a2, void *a3, S_00034A40_Tab *a4, float a5, int a6, int a7, int a8, int a9)
 {
-  Vec4 v24;
-  Vec4 v34;
   Vec4 v54;
+  Vec4 v24;
   Vec4 v64;
+  Vec4 v34;
   Vec4 v74;
   S_00034A40_G *new_var;
   int ex;
@@ -467,16 +534,7 @@ void C_00034A40::func_00034A40(void *a1, void *a2, void *a3, S_00034A40_Tab *a4,
   int ez;
   int m;
   float t;
-  v54.x = (v54.y = (v54.z = 0.0f));
-  v54.w = 1.0f;
-  v24.x = (v24.y = (v24.z = 0.0f));
-  v24.w = 1.0f;
-  v64.x = (v64.y = (v64.z = 0.0f));
-  v64.w = 1.0f;
-  v34.x = (v34.y = (v34.z = 0.0f));
-  v34.w = 1.0f;
-  v74.x = (v74.y = (v74.z = 0.0f));
-  v74.w = 1.0f;
+  float d;
   if ((a1 == 0) && (a3 == 0))
   {
     return;
@@ -495,8 +553,7 @@ void C_00034A40::func_00034A40(void *a1, void *a2, void *a3, S_00034A40_Tab *a4,
     }
     f24 = 0;
   }
-  else
-    if (f28 != 0)
+  else if (f28 != 0)
   {
     ((S_34A40_VObj *) f28->f1a4)->f4->func_00198390();
     ((S_34A40_VObj *) f28->f1a4)->vb4();
@@ -509,7 +566,7 @@ void C_00034A40::func_00034A40(void *a1, void *a2, void *a3, S_00034A40_Tab *a4,
     ((S_00034A40_Obj *) f24)->func_0019A8C0(&v34, &v74);
     if (func_001E8AF0(((char *) f24) + 0x28, D_00276D54))
     {
-      v34.z -= D_00275AEC;
+      v34.z -= 10.0f;
     }
   }
   else
@@ -530,65 +587,38 @@ void C_00034A40::func_00034A40(void *a1, void *a2, void *a3, S_00034A40_Tab *a4,
   {
     f2c = 0;
   }
-  if (a7 > a8)
-  {
-    if (a7 > a9)
-    {
-      m = a7;
-    }
-    else
-    {
-      m = a9;
-    }
-  }
-  else
-    if (a8 > a9)
-  {
-    m = a8;
-  }
-  else
-    if (a9 > a7)
-  {
-    m = a9;
-  }
-  else
-  {
-    m = a7;
-  }
+  m = (a7 > a8) ? ((a7 > a9) ? a7 : a9) : ((a8 > a9) ? a8 : ((a9 > a7) ? a9 : a7));
   if (ey > ez)
   {
     if (ey > ex)
     {
-      t = (m <= ey) ? ((float) ey) : ((float) m);
+      t = (m <= ey) ? ((float) ey * 15.0f) : ((float) m * 15.0f);
     }
     else
     {
-      t = (m <= ex) ? ((float) ex) : ((float) m);
+      t = (m > ex) ? ((float) m * 15.0f) : ((float) ex * 15.0f);
     }
   }
-  else
-    if (ez > ex)
+  else if (ez > ex)
   {
-    t = (m <= ez) ? ((float) ez) : ((float) m);
+    t = (m <= ez) ? ((float) ez * 15.0f) : ((float) m * 15.0f);
   }
   else
   {
-    t = (m <= ex) ? ((float) ex) : ((float) m);
+    t = (m > ex) ? ((float) m * 15.0f) : ((float) ex * 15.0f);
   }
-  t = t * D_0027653C;
-  t = t * D_002766C8;
+  d = (float) (t * 1.5);
   v34.y = a5;
   v54.x = v34.x;
-  v54.y = (D_00276220 * t) + a5;
-  v54.z = v34.z - (t * D_00276D50);
+  v54.y = a5 + (0.4f * d);
+  v54.z = v34.z - (d * (2.0f / 3.0f));
   v24 = v34 - v54;
   this->f38 = AsmSqrtF(((v24.z * v24.z) + (v24.y * v24.y)) + (v24.x * v24.x));
   func_00034820(&v24.x, &v24.x);
   Cross_34A40(&v64, &v24, (const Vec4 *) D_002A14E4);
-  this->f34->f5c->func_00194E60(v54);
+  ((S_34A40_GfxI *) this->f34->f5c)->func_00194E60(v54);
   this->f34->f5c->f4 = 0;
   this->f34->f5c->func_00194F90(60.0f);
   this->f34->f5c->func_00194EB0(v24);
   this->f34->f5c->func_00194F60(v64);
 }
-#pragma optimize("", on)

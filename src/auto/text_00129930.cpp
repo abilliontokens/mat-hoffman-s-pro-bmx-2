@@ -5,6 +5,7 @@
 struct S_00129A10_Arg {
     char pad0[0x50];
     int f50;
+    int func_0019BB80(void *p);
     char pad54[0x54];
     float fA8, fAC, fB0;
     char padB4[0x34];
@@ -27,6 +28,7 @@ struct C_00129A10 {
     float fF0[4];
     float f100[4];
     int func_00129A10(S_00129A10_Arg *a);
+    int func_00129EF0(S_00129A10_Arg *a);
 };
 int func_001225C0(void *a, void *b, void *c, void *d, void *e, void *f);
 int func_001225C0(void *a, void *b, void *c, float d, float e, void *f);
@@ -263,6 +265,7 @@ struct BoxCollisionObject {
     f32 matrix[16];
     Vec4 fF0;
     Vec4 f100;
+    void func_00129F10(float *m, float *ext);
     void func_00129E20(void *src);
     void func_00133E60();
     void func_00133090(int a, int b);
@@ -275,6 +278,22 @@ struct BoxCollisionObject {
     void func_00157A00(float dt);
 };
 
+struct V4_129F10 {
+    float x, y, z, w;
+    V4_129F10() { x = y = z = 0.0f; w = 1.0f; }
+    V4_129F10(float ax, float ay, float az, float aw) { x=ax; y=ay; z=az; w=aw; }
+};
+struct __declspec(align(16)) M_129F10 { float f[16]; };
+__declspec(noinline) void func_0001C680(V4_129F10 &out, V4_129F10 v, const M_129F10 &mat)
+{
+    const float *m = (const float *)&mat;
+    V4_129F10 r;
+    r.x = v.y*m[1] + v.z*m[2] + v.x*m[0];
+    r.y = v.y*m[5] + v.z*m[6] + v.x*m[4];
+    r.z = v.y*m[9] + v.z*m[10] + v.x*m[8];
+    r.w = 1.0f;
+    out = r;
+}
 extern float D_ZeroVec_probe[4];
 void BoxCollisionObject::func_00129930(Vec4 a1, Vec4 a2)
 {
@@ -293,17 +312,22 @@ void BoxCollisionObject::func_001299C0(Vec4 *p1, Vec4 *p2)
         f100 = *p2;
 }
 
+#pragma optimize("a", off)
 int C_00129A10::func_00129A10(S_00129A10_Arg *a)
 {
     __declspec(align(16)) V4_12A3F0 v1, v2;
     M264C0 m;
     __declspec(align(16)) V4_12A3F0 sum, diff, halfSum, halfDiff;
     float *p;
+    V4_12A3F0 *q;
     v1.x = v1.y = v1.z = 0.0f; v1.w = 1.0f;
     v2.x = v2.y = v2.z = 0.0f; v2.w = 1.0f;
     switch (a->f50) {
     case 5: {
-        __declspec(align(16)) V4_12A3F0 t = Scale_129A10(*(V4_12A3F0 *)&a->fA8, a->f10C);
+        float scale = a->f10C;
+        __declspec(align(16)) V4_12A3F0 t;
+        V4_129F10 scaled(scale * a->fA8, scale * a->fAC, scale * a->fB0, 1.0f);
+        t = *(V4_12A3F0 *)&scaled;
         func_00030AC0((void *)&t, &t, (char *)a + 0xc0);
         float square = a->f100 * a->f100;
         return func_001225C0(fF0, f100, &t, *(void **)&a->f100, *(void **)&square, fB0);
@@ -317,14 +341,17 @@ int C_00129A10::func_00129A10(S_00129A10_Arg *a)
         float square = a->fE8 * a->fE8;
         return func_001225C0(fF0, f100, (char *)a + 0xd8, *(void **)&a->fE8, *(void **)&square, fB0);
     }
-    case 0:
-        p = (float *)((char *)a->f1c4 + a->f1bc * 36);
+    case 0: {
+        unsigned int index = a->f1bc;
+        if (index) p = (float *)a->f1c4; else p = (float *)a->f1c4;
+        p += index * 9u;
         m.func_000264C0(fB0);
         func_0011AC30(&m, &m);
         func_0011ACC0(&m, (char *)a + 0x130, &m);
         v1.x = p[3]; v1.y = p[4]; v1.z = p[5]; v1.w = 1.0f;
         v2.x = p[6]; v2.y = p[7]; v2.z = p[8]; v2.w = 1.0f;
         return func_00120FF0(fF0, f100, &v1, &v2, &m);
+    }
     case 1:
         m.func_000264C0(fB0);
         func_0011AC30(&m, &m);
@@ -336,7 +363,7 @@ int C_00129A10::func_00129A10(S_00129A10_Arg *a)
             v1.x = p[3]; v1.y = p[4]; v1.z = p[5]; v1.w = 1.0f;
             v2.x = p[6]; v2.y = p[7]; v2.z = p[8]; v2.w = 1.0f;
         } else {
-            V4_12A3F0 *q = *(V4_12A3F0 **)&a->f100;
+            q = *(V4_12A3F0 **)&a->f100;
             v1 = *(V4_12A3F0 *)func_0001C5E0(&halfSum, 0.5f, func_000110E0(&sum, q + 1, q));
             v2 = *(V4_12A3F0 *)func_0001C5E0(&halfDiff, 0.5f, func_00011110(&diff, q + 1, q));
         }
@@ -347,7 +374,7 @@ int C_00129A10::func_00129A10(S_00129A10_Arg *a)
     }
     return 0;
 }
-
+#pragma optimize("", on)
 void BoxCollisionObject::func_00129DF0(int a, int b)
 {
     return func_00133090(a, b);
@@ -376,6 +403,27 @@ void BoxCollisionObject::func_00129E20(void *src)
     float lengthSquared = size[2] * size[2] + size[1] * size[1] + size[0] * size[0];
     f48 = AsmSqrtF(lengthSquared);
     func_00030AC0(&f28, &f28, matrix);
+}
+
+int C_00129A10::func_00129EF0(S_00129A10_Arg *a)
+{
+    if (!a->f50) return a->func_0019BB80(this);
+    return 0;
+}
+
+void BoxCollisionObject::func_00129F10(float *m, float *ext)
+{
+    V4_129F10 v[3];
+    v[0] = V4_129F10(*(float *)&f100.x, 0.0f, 0.0f, 1.0f);
+    v[1] = V4_129F10(0.0f, *(float *)&f100.y, 0.0f, 1.0f);
+    v[2] = V4_129F10(0.0f, 0.0f, *(float *)&f100.z, 1.0f);
+    func_00030AC0((void *)m, &fF0, matrix);
+    func_0001C680(v[0], v[0], *(M_129F10 *)matrix);
+    func_0001C680(v[1], v[1], *(M_129F10 *)matrix);
+    func_0001C680(v[2], v[2], *(M_129F10 *)matrix);
+    ext[0] = AsmAbsF(v[0].x) + AsmAbsF(v[1].x) + AsmAbsF(v[2].x);
+    ext[1] = AsmAbsF(v[0].y) + AsmAbsF(v[1].y) + AsmAbsF(v[2].y);
+    ext[2] = AsmAbsF(v[0].z) + AsmAbsF(v[1].z) + AsmAbsF(v[2].z);
 }
 
 void *BoxCollisionObject::func_0012A1C0(unsigned int flags)

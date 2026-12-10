@@ -278,15 +278,16 @@ void C_001D6600::func_001D6600(void)
         int iw = *(volatile int *)&sc->f8;
         int ih = *(volatile int *)&sc->fC;
         volatile float width = (float)iw;
-        volatile float height = (float)ih;
-        float fw = width;
-        float fh = height;
+        float height = (float)ih;
+        float fw, fh;
+        fw = width;
+        memcpy(&fh, &height, 4);
         float x = this->x14;
         float y = this->y18;
         float z;
 
         if (this->f4E & 0x10) {
-            float r = D_00275460 / this->f34;
+            float r = 1.0f / this->f34;
             this->f4E &= ~0x10;
             x = x * r;
             y = y * r;
@@ -294,8 +295,10 @@ void C_001D6600::func_001D6600(void)
         float pen = x;
         float baseY = y;
         z = this->f3C;
+        int i = 0;
+        if (i < this->f50) {
         float *v = &verts->z;
-        for (int i = 0; i < this->f50; i++, v += 36) {
+        for (; i < this->f50; i++, v += 36) {
             Glyph_001D6600 *e = this->f54[this->f0[i]];
 
             if (e == 0) {
@@ -370,6 +373,7 @@ void C_001D6600::func_001D6600(void)
                 x = right;
             }
         }
+        }
         this->f4E &= ~4;
         this->f4E &= ~1;
     }
@@ -417,25 +421,17 @@ void XboxTextureMap::func_001D6B00(void)
 }
 
 #pragma optimize("a", on)
-XboxTextureMap *XboxTextureMap::func_001D6B70(void)
-{
-    int dims[2];
-    XboxTextureMap *p;
-    XboxTextureMap *q = 0;
-
-    if (fB8 != 0) {
-        func_001FCEA0(fB8, 0, dims, 0, 0x80);
-        p = (XboxTextureMap *)func_001E8A44(0x110);
-        if (p != 0) {
-            q = Init_001D6B70(p);
-        }
-        if (q != 0) {
-            if (q->slot8(dims[1], f8, fC, (dims[0] << 3) / func_001B2910(fA4), fA0, fA4, fA4, 0, 0))
-                return q;
-            q->slot0(1);
-        }
-    }
-    return 0;
+XboxTextureMap *XboxTextureMap::func_001D6B70(void) {
+ int dims[2]; XboxTextureMap *q=0;
+ if(fB8) {
+ func_001FCEA0(fB8,0,dims,0,0x80);
+ XboxTextureMap *p=(XboxTextureMap*)func_001E8A44(0x110);
+ q=p ? Init_001D6B70(p) : 0;
+ if(q != 0) {
+ if(q->slot8(dims[1],f8,fC,(dims[0]<<3)/func_001B2910(fA4),fA0,fA4,fA4,0,0)) return q;
+ q->slot0(1);
+ }
+ } return 0;
 }
 #pragma optimize("", on)
 int __stdcall func_001D6C40(int a0, int a1) {

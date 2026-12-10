@@ -9,7 +9,8 @@ struct Vec4 {
 };
 struct Vec4Pair_00123F20 { Vec4 N[2]; Vec4 P[2]; __forceinline Vec4Pair_00123F20() {} };
 extern float D_00275460;
-void func_0011EFA0(Vec4 *,const Vec4 *);
+#include "asm_helpers.h"
+__declspec(noinline) void func_0011EFA0(Vec4 *out,const Vec4 *in){AsmVec3Normalize((float*)out,(const float*)in);}
 #include "asm_helpers.h"
 static __forceinline float Fabs(float f){return AsmAbsF(f);}
 static __forceinline void Slice(Vec4 *P,Vec4 *N,const Vec4 *p,const Vec4 *a,const Vec4 *b,const Vec4 *c,const Vec4 *na,const Vec4 *nb,const Vec4 *nc,int k,const Vec4 **v,const Vec4 **vn){

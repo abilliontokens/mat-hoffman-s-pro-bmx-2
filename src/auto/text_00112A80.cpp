@@ -23,7 +23,7 @@ struct Obj_A8520 {
     int func_000A8520(char *name);
 };
 struct Obj_5C5B0 {
-    void func_0005C5B0(int a, int b);
+    int func_0005C5B0(int a, int b);
 };
 /* sound/event player at D_002A8490->f2a4->f170[i] (C_000831E0) */
 struct Obj_839F0 {
@@ -101,6 +101,12 @@ __declspec(noinline) float Obj::func_00108CE0(int a)
     return D_00275460;
 }
 
+__declspec(noinline) float Obj::func_00108CB0(int idx, float v)
+{
+    if (idx > 5) idx = 5;
+    return v * AT(float, AT(char *, f24, 0x52c), 0x7a64 + idx * 4);
+}
+
 extern char *D_gSelfSink;
 extern float D_00275460;
 extern float D_00275F58;
@@ -168,13 +174,38 @@ struct C_000831E0 {
 struct C_00109520 { void func_00109550(int p); };
 struct C_0001EF40 { int func_0001EF40(void); };
 struct C_0010DD90 { void func_0010DD90(float a, int b, int c, int d, int e, int f); };
-void func_00104A00(V4_00104A00 *out, V3_00104A00 *src);
-float *func_0001E9E0(float *out, float *v);
+__declspec(noinline) void func_00104A00(V4_00104A00 *out, V3_00104A00 *src)
+{
+    out->w=1.0f;
+    out->x=AsmAbsF(src->x);
+    out->y=AsmAbsF(src->y);
+    out->z=AsmAbsF(src->z);
+}
+float func_0001E960(float lengthSquared);
+static __forceinline void vec3_set(float *out, float x, float y, float z) {
+    out[3] = 1.0f;
+    out[0] = x; out[1] = y; out[2] = z;
+}
+__declspec(noinline) float *func_0001E9E0(float *out, float *v)
+{
+    float t;
+    *(volatile float *)&t=v[0]*v[0]+v[1]*v[1]+v[2]*v[2];
+    float inv=func_0001E960(t);
+    vec3_set(out,inv*v[0],inv*v[1],inv*v[2]);
+    return out;
+}
 void func_0001EAB0(float *out, float *a, float *b);
 S_0001C610_V4 func_0001C610(float *a, float *b);
-S_0001C610_V4 *func_0001C610(S_0001C610_V4 *out, float *a, float *b);
+__declspec(noinline) S_0001C610_V4 *func_0001C610(S_0001C610_V4 *out, float *a, float *b)
+{
+    out->x=((volatile float*)b)[2]*a[1]-((volatile float*)b)[1]*a[2];
+    out->y=((volatile float*)b)[0]*a[2]-((volatile float*)b)[2]*a[0];
+    out->z=((volatile float*)b)[1]*a[0]-((volatile float*)b)[0]*a[1];
+    out->w=1.0f;
+    return out;
+}
 
-#pragma optimize("a", on)
+#pragma optimize("a", off)
 void Obj::func_00112A80(float dt)
 {
     float sign;
@@ -284,7 +315,7 @@ no_calls:
                 q.y = qy - AT(float, AT(void *, this, 0x208), 0x134);
             } else {
                 double qy = q.y;
-                q.y = qy + AT(float, AT(void *, this, 0x208), 0x134);
+                q.y = qy - -AT(float, AT(void *, this, 0x208), 0x134);
             }
         }
         {
@@ -382,7 +413,7 @@ final_check:
         }
     }
 }
-#pragma optimize("a", off)
+#pragma optimize("a", on)
 void Obj::func_00113290(float dt)
 {
     this->f11e0 = this->f11dc;
@@ -439,14 +470,13 @@ void Obj::func_00113290(float dt)
         if (AT(int, this, 0x2010) == 0 && AT(int, this, 0xa38) != 0 && AT(int, this, 0x1078) != 0
             && AT(int, AT(char *, D_002A8490, 0x2a4), 0x170 + AT(int, this, 0xa2c) * 4) != 0) {
             double amount = dt;
-            char *tbl = AT(char *, AT(char *, this, 0x24), 0x52c);
             if (AT(int, this, 0x470) != 0) {
                 if (AT(int, this, 0x480) == 0)
-                    this->func_0010DD90(amount * AT(float, tbl, 0x7928 + AT(int, this, 0x718) * 4), 0, 0, -1, -1, 0);
+                    this->func_0010DD90(amount * AT(float, AT(char *, AT(char *, this, 0x24), 0x52c), 0x7928 + AT(int, this, 0x718) * 4), 0, 0, -1, -1, 0);
                 else
-                    this->func_0010DD90(amount * AT(float, tbl, 0x77c8 + AT(int, this, 0x718) * 4), 0, 0, -1, -1, 0);
+                    this->func_0010DD90(amount * AT(float, AT(char *, AT(char *, this, 0x24), 0x52c), 0x77c8 + AT(int, this, 0x718) * 4), 0, 0, -1, -1, 0);
             } else {
-                this->func_0010DD90(amount * AT(float, tbl, 0x6a08 + AT(int, this, 0x718) * 4), 0, 0, -1, -1, 0);
+                this->func_0010DD90(amount * AT(float, AT(char *, AT(char *, this, 0x24), 0x52c), 0x6a08 + AT(int, this, 0x718) * 4), 0, 0, -1, -1, 0);
             }
         }
         if (!(this->f484 > 0.2f) && AT(int, this, 0x470) == 0)
@@ -459,20 +489,20 @@ void Obj::func_00113290(float dt)
                 if (AT(int, this, 0x470) != 0) {
                     if (AT(int, this, 0x480) == 0) {
                         AT(int, this, 0x1030 + AT(int, this, 0x718) * 4)++;
+                        i = AT(int, this, 0x718);
+                        n = AT(int, this, 0x1030 + i * 4);
+                        AT(int, this, 0x1010 + i * 4)++;
                         p = this;
-                        i = AT(int, p, 0x718);
-                        AT(int, p, 0x1010 + i * 4)++;
-                        n = AT(int, p, 0x1030 + i * 4);
                         i = AT(int, p, 0x718);
                         tbl = AT(char *, AT(char *, p, 0x24), 0x52c);
                         p->func_0010DD90(p->func_00108CB0(n, (float)AT(int, tbl, 0x7908 + i * 4)),
                             p->func_00108CE0(AT(int, p, 0x1010 + i * 4)), tbl + i * 0x32 + 0x7168, i, 8, 0);
                     } else {
                         AT(int, this, 0xff0 + AT(int, this, 0x718) * 4)++;
+                        i = AT(int, this, 0x718);
+                        n = AT(int, this, 0xff0 + i * 4);
+                        AT(int, this, 0xfd0 + i * 4)++;
                         p = this;
-                        i = AT(int, p, 0x718);
-                        AT(int, p, 0xfd0 + i * 4)++;
-                        n = AT(int, p, 0xff0 + i * 4);
                         i = AT(int, p, 0x718);
                         tbl = AT(char *, AT(char *, p, 0x24), 0x52c);
                         p->func_0010DD90(p->func_00108CB0(n, (float)AT(int, tbl, 0x77a8 + i * 4)),
@@ -480,10 +510,10 @@ void Obj::func_00113290(float dt)
                     }
                 } else {
                     AT(int, this, 0xfb0 + AT(int, this, 0x718) * 4)++;
+                    i = AT(int, this, 0x718);
+                    n = AT(int, this, 0xfb0 + i * 4);
+                    AT(int, this, 0xf90 + i * 4)++;
                     p = this;
-                    i = AT(int, p, 0x718);
-                    AT(int, p, 0xf90 + i * 4)++;
-                    n = AT(int, p, 0xfb0 + i * 4);
                     i = AT(int, p, 0x718);
                     tbl = AT(char *, AT(char *, p, 0x24), 0x52c);
                     p->func_0010DD90(p->func_00108CB0(n, (float)AT(int, tbl, 0x69e8 + i * 4)),
@@ -500,14 +530,18 @@ void Obj::func_00113290(float dt)
             return;
         Obj *q = this;
         char *e = AT(char **, AT(char *, AT(char *, q, 0x24), 0x534), 0x28)[idx];
+        int ge1;
         int ge0 = 0;
         if ((float)q->f484 >= (float)((Event_00113290 *)e)->f400)
             ge0 = 1;
-        int ge1 = 0;
+        ge1 = 0;
         if ((float)q->f488 >= (float)((Event_00113290 *)e)->f404)
             ge1 = 1;
-        if (ge0 == 0 || ge1 == 0)
+        if (ge0 != 0) {
+            if (ge1 == 0) return;
+        } else {
             return;
+        }
         Obj_839F0 *snd = AT(Obj_839F0 *, AT(char *, D_002A8490, 0x2a4), 0x170 + AT(int, q, 0xa2c) * 4);
         if (snd != 0 && e[0x24] != 0) {
             if (snd->func_000839F0(e + 0x24, (float)AT(int, e, 0x3f8), idx)) {

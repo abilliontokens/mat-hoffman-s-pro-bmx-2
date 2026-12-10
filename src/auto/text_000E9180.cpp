@@ -335,6 +335,7 @@ void C_000E9180::func_000E9180(float dt)
             cross.z=0; cross.y=0; cross.x=0; cross.w=1;
             item->model->transform->func_00197E70(&this->f4f0);
             Vec_0E9180 scaled;
+            {
             scaled.x=dir.x*17.0f;
             scaled.y=dir.y*17.0f;
             scaled.z=dir.z*17.0f;
@@ -344,6 +345,7 @@ void C_000E9180::func_000E9180(float dt)
             result.z=pos.z+scaled.z;
             result.w=1;
             pos=result;
+            }
             AsmVec3Cross(&cross.x,&dir.x,&D_002A33B8);
             Vec_0E9180 up,side;
             up.x=D_002A33B8*-3.0f; up.y=D_002A33BC*-3.0f; up.z=D_002A33C0*-3.0f;

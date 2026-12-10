@@ -126,6 +126,7 @@ struct V4_9E120 {
     V4_9E120() {}
     V4_9E120(float a, float b, float c) : x(a), y(b), z(c), w(1.0f) {}
     __forceinline V4_9E120 operator*(double s) const { return V4_9E120(x*s, y*s, z*s); }
+    __forceinline V4_9E120 operator*(const float &s) const { return V4_9E120(x*s, y*s, z*s); }
 };
 static __forceinline float Mul_9E120(const float &a, const float &b) { return a * b; }
 static __forceinline void RoundMul_9E120(float a, int *dst, float b) { AsmFloatToIntRound(a * b, dst); }
@@ -228,6 +229,7 @@ struct C_0009DFC0 {
     f32 f608;
     C_0009DFC0 *func_0009DFC0(int param_1);
     int func_0009E120(float dt);
+    int func_0009DC50(float dt);
     float GetEmissionRate() const { return f608; }
     float GetEmission(float t) const { return t * f608; }
     const float &EmissionRateRef() const { return f608; }
@@ -265,6 +267,40 @@ C_0009DC00 *C_0009DC00::func_0009DC00(int a1, int a2, int a3)
         ((C_0016A1D0 *)this)->func_0016A330(buf6C);
     }
     return this;
+}
+
+int C_0009DFC0::func_0009DC50(float dt) {
+ if (D_002A8490->f124 == 0 && (*(unsigned char*)((char*)this+0x1cc)&2)) {
+ if (*(unsigned char*)((char*)this+0x1cc)&1) { *(unsigned char*)((char*)this+0x1cc)&=~1; previous=pos; return 1; }
+ V4_9E120 step; int count; float interval;
+ { V4_9E120 delta;
+ delta.x=pos.x-previous.x;
+ { float y=pos.y-previous.y; delta.w=1.0f; delta.y=y; }
+ delta.z=pos.z-previous.z;
+ f608=(func_00011170(&delta)/dt)*f17C;
+ float emission=dt*f608; AsmFloatToIntRound(emission,&count);
+ long double number=count;
+ double reciprocal=D_00275460/(float)number;
+ step.x=delta.x*reciprocal; step.y=delta.y*reciprocal; step.z=delta.z*reciprocal;
+ interval=dt/number;
+ }
+ V4_9E120 vel=velocity;
+ for(int i=0;i<count;i++){
+ if(f64->f11c<f64->f124){
+ float index=(float)i;
+ float r=(float)func_001E8833()*D_002754B0;
+ P_9E120 *p=f64->f12c[f64->f11c];
+ V4_9E120 random; random.x=vel.x*r; { double y=vel.y; *(unsigned int *)&p->f2c = f1F0; random.y=(float)y*r; } random.z=vel.z*r; random.w=1.0f;
+ V4_9E120 scaled=random*interval;
+ V4_9E120 displacement=V4_9E120(step.x+scaled.x,step.y+scaled.y,step.z+scaled.z)*index;
+ p->pos=V4_9E120(pos.x+displacement.x,pos.y+displacement.y,pos.z+displacement.z);
+ p->f28=f188; p->f38=f178; p->f40=f174; p->f48=this;
+ float lifetime=f170; p->f30=lifetime; p->f34=1.0f/lifetime; p->velocity=vel; p->f44=f190; f64->f11c++;
+ }
+ f188++; if((int)f188>=(int)f1AC) f188=f1A8;
+ f5F4++; if((int)f5F4>=256) f5F4=0;
+ }
+ } return 1;
 }
 
 void C_0009DF90::func_0009DF90(float param_1)

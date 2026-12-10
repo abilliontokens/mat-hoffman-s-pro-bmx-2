@@ -34,6 +34,13 @@ struct S_7EE80_Ctl {
     const char **func_00097C20(void);
 };
 
+/* entry of the list func_00097C20 returns: starts with its name string */
+struct S_7EE80_Item {
+    char pad0[0x1a8];
+    int f1a8;
+    int func_00096740(void);
+};
+
 struct S_7EE80_CtlHolder {
     char pad0[0x1c0];
     S_7EE80_Ctl *f1c0;
@@ -106,8 +113,8 @@ void C_0007EE80::func_0007EE80(void)
     char buf1[0x104];
     char buf2[0x104];
     S_7EE80_Obj *obj = D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8);
-    volatile int zero = 0;
-    volatile int id1, id2;
+    int count = 0;
+    int id1 = 0, id2 = 0;
     int mode = f1d0->f1c0->func_000976A0();
     switch (mode) {
     case 0:
@@ -130,23 +137,18 @@ void C_0007EE80::func_0007EE80(void)
         id1 = 0xdc;
         id2 = 0xdd;
         if (D_002A8490->f2E0->f48 == 7) {
-            int count = zero;
-if (obj->f5ec[0] == 1) ++count;
-if (obj->f5ec[1] == 1) ++count;
-if (obj->f5ec[2] == 1) ++count;
-if (obj->f5ec[3] == 1) ++count;
-if (obj->f5ec[4] == 1) ++count;
-if (obj->f5ec[5] == 1) ++count;
-if (obj->f5ec[6] == 1) ++count;
-if (obj->f5ec[7] == 1) ++count;
-if (count == 8) {
+            if (obj->f5ec[0] == 1) count = 1;
+            if (obj->f5ec[1] == 1) ++count;
+            if (obj->f5ec[2] == 1) ++count;
+            if (obj->f5ec[3] == 1) ++count;
+            if (obj->f5ec[4] == 1) ++count;
+            if (obj->f5ec[5] == 1) ++count;
+            if (obj->f5ec[6] == 1) ++count;
+            if (obj->f5ec[7] == 1) ++count;
+            if (count == 8) {
                 obj->f5e8 = 1;
             }
         }
-        break;
-    default:
-        id1 = zero;
-        id2 = zero;
         break;
     }
     StrCopyV_0007EE80(buf1, D_002A8490->f2E8->f4[id1].s, 0x103);
@@ -161,7 +163,7 @@ if (count == 8) {
                 obj->f5ec[D_002A8490->f2E0->f48] = 1;
             } else {
                 const char **arr;
-                int n = f1d0->f1c0->func_00097C60();
+                f1d0->f1c0->func_00097C60();
                 arr = f1d0->f1c0->func_00097C20();
                 StrCopyV_0007EE80(small, arr[f21c], 0x3f);
                 StrCopyV_0007EE80(bufa, buf1, 0x103);
@@ -171,17 +173,21 @@ if (count == 8) {
             f200->func_0005E840(bufa);
             f200->func_001D6600();
         } else if (f1d0->f1c0->func_000976A0() == 3) {
-StrCopyV_0007EE80(bufa,D_002A8490->f2E8->f4[0xdc].s,0x103);
-StrCopyV_0007EE80(small,D_002A8490->f2E8->f4[0xdd].s,0x3f);
-f204->func_0005E840(small); f204->func_001D6600(); f200->func_0005E840(bufa); f200->func_001D6600();
-obj->f5ec[D_002A8490->f2E0->f48]=1;
-}
+            StrCopyV_0007EE80(bufa, D_002A8490->f2E8->f4[0xdc].s, 0x103);
+            StrCopyV_0007EE80(small, D_002A8490->f2E8->f4[0xdd].s, 0x3f);
+            f204->func_0005E840(small);
+            f204->func_001D6600();
+            f200->func_0005E840(bufa);
+            f200->func_001D6600();
+            obj->f5ec[D_002A8490->f2E0->f48] = 1;
+        }
         break;
     case 1:
-        if (!f1d0->f1c0) break;
+        if (!f1d0->f1c0) return;
         {
             int n = f1d0->f1c0->func_00097C60();
             const char **arr = f1d0->f1c0->func_00097C20();
+            int i;
             f2bc = 0;
             if (!arr) {
                 f200->func_0005E840(D_002A8490->f2E8->f4[0x1fb].s);
@@ -190,6 +196,24 @@ obj->f5ec[D_002A8490->f2E0->f48]=1;
                 f84->func_0005E9D0(1.0f);
                 f84->func_0005E840(D_002A8490->f2E8->f4[0xdd].s);
                 f84->func_001D6600();
+                break;
+            }
+            f2bc = 0;
+            for (i = 0; i < n; i++) {
+                StrCopyV_0007EE80(small, arr[i], 0x3f);
+                (&f84)[i]->func_0005E840(small);
+                if (((S_7EE80_Item *)arr[i])->f1a8 == 0) {
+                    if (((S_7EE80_Item *)arr[i])->func_00096740()) {
+                        (&f84)[i]->func_0005E9A0(0xff5eff5e);
+                        (&f84)[i]->func_0005E9D0(1.0f);
+                        (&f84)[i]->func_001D6600();
+                        f2bc++;
+                    } else {
+                        (&f84)[i]->func_0005E9A0(0xffcccccc);
+                        (&f84)[i]->func_0005E9D0(1.0f);
+                        (&f84)[i]->func_001D6600();
+                    }
+                }
             }
         }
         break;

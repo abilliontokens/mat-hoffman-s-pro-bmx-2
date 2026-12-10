@@ -162,7 +162,8 @@ void func_00161930(V4_0011D2F0 *, V4_0011D2F0 *, V4_0011D2F0 *);
 V4_0011D2F0 *func_000267F0(V4_0011D2F0 *, V4_0011D2F0 *, M4_0011D2F0 *);
 V4_0011D2F0 *func_00011110(V4_0011D2F0 *, V4_0011D2F0 *, V4_0011D2F0 *);
 V4_0011D2F0 *func_0001C610(V4_0011D2F0 *, V4_0011D2F0 *, V4_0011D2F0 *);
-void func_0011ABC0(V4_0011D2F0 *, V4_0011D2F0 *);
+__declspec(noinline) void func_0011ABC0(V4_0011D2F0 *out, V4_0011D2F0 *in) { AsmVec3Normalize((float *)out, (float *)in); }
+V4_0011D2F0 func_00011140(V4_0011D2F0 *, float);
 float func_0011B180(float, float);
 V4_0011D2F0 *func_0011B1B0(V4_0011D2F0 *, float);
 struct Smooth_0011D2F0 { void func_000269B0(float, float, float); float func_00026A10(float, float); };
@@ -246,7 +247,7 @@ void C_0011D2F0::func_0011D2F0(float dt)
     }
     {
 
-        V4_0011D2F0 smooth;
+        V4_0011D2F0 &smooth = v0;
         V4_0011D2F0 hit, nrm;
         V4_0011D2F0 segment[2];
         V4_0011D2F0 &from = segment[0], &to = segment[1];
@@ -338,10 +339,10 @@ void C_0011D2F0::func_0011D2F0(float dt)
                     this->f12C = this->fBC;
                     {
                     V4_0011D2F0 a, b, direction, tmp;
-                    a.z = a.y = a.x = 0.0f; a.w = 1.0f;
-                    b.z = b.y = b.x = 0.0f; b.w = 1.0f;
+                    a.x = a.y = a.z = 0.0f; a.w = 1.0f;
+                    b.x = b.y = b.z = 0.0f; b.w = 1.0f;
                     this->f84->node->func_001994C0(0, &a, &b);
-                    direction.z = direction.y = direction.x = 0.0f; direction.w = 1.0f;
+                    direction.x = direction.y = direction.z = 0.0f; direction.w = 1.0f;
                     if (func_00011170(&b) < 0.01f) direction = a;
                     else direction = b;
                     direction.y = 0.0f;
@@ -357,8 +358,8 @@ void C_0011D2F0::func_0011D2F0(float dt)
                     M4_0011D2F0 mTmp;
                     this->func_0011C3F0(&mTmp, dt);
                     V4_0011D2F0 va, vb, check;
-                    va.z = va.y = va.x = 0.0f; va.w = 1.0f;
-                    vb.z = vb.y = vb.x = 0.0f; vb.w = 1.0f;
+                    va.x = va.y = va.z = 0.0f; va.w = 1.0f;
+                    vb.x = vb.y = vb.z = 0.0f; vb.w = 1.0f;
                     this->f84->node->func_001994C0(0, &va, &vb);
                     func_00030A30(&check, va, &mTmp);
                     if (check.z > D_002A3C20) this->f1AC = 1;
@@ -370,11 +371,11 @@ void C_0011D2F0::func_0011D2F0(float dt)
                     else animation = 2;
                     this->f84->func_00166C80(this->fC8[animation], 0);
                     M4_0011D2F0 matB, matC;
-                    V4_0011D2F0 resultA, resultB, bufferA, bufferB;
+                    V4_0011D2F0 resultA, resultB, bufferA;
                     this->f88->func_00199C20(0, &matB);
                     func_0011ADA0(&matC, &matB, &mTmp);
                     resultA = *func_00026910(&bufferA, &matC, 3);
-                    resultB = *func_0011ADD0(&bufferB, &matC);
+                    resultB = *func_0011ADD0(&bufferA, &matC);
                     *this->f84->f204 = resultA;
                     *this->f84->f200 = resultB;
                     goto finish;
@@ -398,8 +399,8 @@ void C_0011D2F0::func_0011D2F0(float dt)
                 this->f80->func_000BA430(&position, &direction, 0, 0);
             }
             func_00011FF0(segment, 0x10, 2, func_00011060);
-            hit.z = hit.y = hit.x = 0.0f; hit.w = 1.0f;
-            nrm.z = nrm.y = nrm.x = 0.0f; nrm.w = 1.0f;
+            hit.x = hit.y = hit.z = 0.0f; hit.w = 1.0f;
+            nrm.x = nrm.y = nrm.z = 0.0f; nrm.w = 1.0f;
             from = this->f34;
             from.y += D_00276288;
             to = this->f24;
@@ -426,8 +427,8 @@ void C_0011D2F0::func_0011D2F0(float dt)
                 func_00026960(&identity);
                 V4_0011D2F0 rotation = *func_0011ADD0(&temp, &identity);
                 *this->f84->f200 = rotation;
-                a.z = a.y = a.x = 0.0f; a.w = 1.0f;
-                b.z = b.y = b.x = 0.0f; b.w = 1.0f;
+                a.x = a.y = a.z = 0.0f; a.w = 1.0f;
+                b.x = b.y = b.z = 0.0f; b.w = 1.0f;
                 this->f88->func_001994C0(0, &a, &b);
                 this->f84->node->func_00199110(0, &a, &b, 0, 1, 0);
                 this->f8C = 0.0f;
@@ -435,17 +436,17 @@ void C_0011D2F0::func_0011D2F0(float dt)
             }
             M4_0011D2F0 mTmp;
             V4_0011D2F0 move, tmp, forward, side, up, dir;
-            smooth.z = smooth.y = smooth.x = 0.0f; smooth.w = 1.0f;
+            smooth.x = smooth.y = smooth.z = 0.0f; smooth.w = 1.0f;
             smooth.x = this->fA8->func_00026A10(nrm.x, dt);
             smooth.y = this->fAC->func_00026A10(nrm.y, dt);
             smooth.z = this->fB0->func_00026A10(nrm.z, dt);
             this->f24 = hit;
-            move.z = move.y = move.x = 0.0f; move.w = 1.0f;
+            move.x = move.y = move.z = 0.0f; move.w = 1.0f;
             move = *func_00011110(&tmp, &this->f24, &this->f34);
             move.y = 0.0f;
             func_00011170(&move);
             func_0011ABC0(&smooth, &smooth);
-            up.z = up.y = up.x = 0.0f; up.w = 1.0f;
+            up.x = up.y = up.z = 0.0f; up.w = 1.0f;
             dir = *func_0011B1B0(&tmp, this->f58);
             side = *func_0001C610(&tmp, &smooth, &dir);
             func_0011ABC0(&side, &side);
@@ -466,17 +467,18 @@ void C_0011D2F0::func_0011D2F0(float dt)
                 mTmp.m[3] = p.x; mTmp.m[7] = p.y; mTmp.m[11] = p.z;
                 this->f84->node->func_0019AD60(0, &mTmp);
                 this->f84->node->func_0019AC50();
-                V4_0011D2F0 velocity, normal;
+                V4_0011D2F0 velocity;
+                V4_0011D2F0 &normal = move;
                 func_0001E9E0(&velocity, (V4_0011D2F0 *)&this->f5C);
                 func_0001E9E0(&normal, (V4_0011D2F0 *)&this->f5C);
                 float speed = func_00011170((V4_0011D2F0 *)&this->f5C);
                 func_00161930(&velocity, &smooth, &normal);
                 normal.y = -AsmAbsF(normal.y);
                 V4_0011D2F0 scaled;
-                V4_0011D2F0 &destination = this->velocity;
                 scaled.w = 1.0f; scaled.x = normal.x * speed; scaled.y = normal.y * speed; scaled.z = normal.z * speed;
-                destination = scaled;
-                destination = *func_00011140(&tmp, &destination, 1.0f - D_002A3C18 * dt);
+                this->velocity = scaled;
+                V4_0011D2F0 &destination = this->velocity;
+                destination = func_00011140(&destination, 1.0f - D_002A3C18 * dt);
             }
         }
         M4_0011D2F0 nodeMatrix;
@@ -498,4 +500,3 @@ finish:
         this->func_00157A00(dt);
     }
 }
-#pragma optimize("", on)

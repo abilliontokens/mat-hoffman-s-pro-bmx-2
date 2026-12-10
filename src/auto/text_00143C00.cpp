@@ -1,5 +1,7 @@
 /* 14 functions from 0x00143C00 to 0x00144BF0, found by Ghidra. */
 #include "common.h"
+extern int D_00285C00;
+struct PixelAnimationData { void *vtbl; void *func_00144AC0(unsigned int flags); };
 
 struct Entry_00144AE0 { int f0; int f4; int f8; int fc; };
 struct Mgr_00144AE0 {
@@ -341,181 +343,7 @@ struct C_00144960 {
 };
 
 
-void C_00143C00::func_00143C00(Quad_143C00 *arg)
-{
-    int v;
-    if (D_002A99B0 != 0 || fAC != 3) {
-        int wide = fE4 != D_00275544;
-        {
-            char *g = D_002F08BC;
-            char *tbl[4] = { g + 0x228, g + 0x240, g + 0x240, g + 0x240 };
-            func_001FF940(tbl[fAC], g + 0x258);
-        }
-        f94 = f84 + f64;
-        f98 = f88 + f6C;
-        SetColor(GetScale());
-        func_001FEC30(0x18, (void *)(*(int *)(D_002EFDB8 + 4) + 0x290));
-        D_0020C6DC |= 0x3000;
-        D_0020CA7C = 0;
-        func_001FD020(&D_00040304, 1);
-        func_001FD020(&D_00040350, fDC ? 0x8006 : 0x800b);
-        func_001FD020(&D_00040344, 0x302);
-        func_001FD020(&D_00040348, 1);
-        func_00200390(0, f24[f50]->fB8);
-        func_00200510(0, f24[f50]->fBC);
-        v = D_0020C6DC;
-        D_0020C6E0 = fA4;
-        v |= 1;
-        D_0020C6DC = v;
-        D_0020C6E4 = fA4;
-        v = D_0020C6DC;
-        v |= 1;
-        D_0020C6DC = v;
-        v = D_0020C6DC;
-        D_0020C6EC = 2;
-        D_0020C6F0 = 2;
-        D_0020C6F4 = 2;
-        D_0020C6F8 = fEC;
-        v |= 1;
-        D_0020C6DC = v;
-        if (fE4 != D_00275544) {
-            func_00200390(1, f24[f54]->fB8);
-            func_00200510(1, f24[f54]->fBC);
-            v = D_0020C6DC;
-            v |= 2;
-            D_0020C6DC = v;
-            D_0020C760 = fA4;
-            D_0020C764 = fA4;
-            v |= 2;
-            D_0020C6DC = v;
-            D_0020C76C = 2;
-            D_0020C770 = 2;
-            D_0020C774 = 2;
-            v |= 2;
-            D_0020C6DC = v;
-            D_0020C778 = fEC;
-        }
-        Vtx28_143C00 v28[4];
-        Vtx20_143C00 v20[4];
-        if (fF0[0] == 0) {
-            int size = wide ? 0x70 : 0x50;
-            fF0[0] = func_001FF3C0(size);
-            fF0[1] = func_001FF3C0(size);
-            fF0[2] = func_001FF3C0(size);
-        }
-        if (wide) {
-            ((Slot6C_143C00 *)*(void **)(D_002EFDB8 + 0x6c))->func_0014A650(arg->fE4);
-            ((Slot70_143C00 *)*(void **)(D_002EFDB8 + 0x70))->func_00142D00(arg->fF4);
-            if (D_002A6F8C != 0) {
-                Vtx28_143C00 *p = (Vtx28_143C00 *)func_001FF410(fF0[fFC], 0);
-                p[0].pos.x = arg->c[0].pos.x;
-                p[0].pos.y = arg->c[0].pos.y;
-                p[0].pos.z = arg->c[0].pos.z;
-                p[0].u0 = (p[0].pos.x - f94) / f34;
-                p[0].v0 = (p[0].pos.z - f98) / f38;
-                p[0].u1 = p[0].u0;
-                p[0].v1 = p[0].v0;
-                p[1].pos.x = arg->c[1].pos.x;
-                p[1].pos.y = arg->c[1].pos.y;
-                p[1].pos.z = arg->c[1].pos.z;
-                p[1].u0 = (p[1].pos.x - f94) / f34;
-                p[1].v0 = (p[1].pos.z - f98) / f38;
-                p[1].u1 = p[1].u0;
-                p[1].v1 = p[1].v0;
-                p[2].pos.x = arg->c[2].pos.x;
-                p[2].pos.y = arg->c[2].pos.y;
-                p[2].pos.z = arg->c[2].pos.z;
-                p[2].u0 = (p[2].pos.x - f94) / f34;
-                p[2].v0 = (p[2].pos.z - f98) / f38;
-                p[2].u1 = p[2].u0;
-                p[2].v1 = p[2].v0;
-                p[3].pos.x = arg->c[3].pos.x;
-                p[3].pos.y = arg->c[3].pos.y;
-                p[3].pos.z = arg->c[3].pos.z;
-                p[3].u0 = (p[3].pos.x - f94) / f34;
-                p[3].v0 = (p[3].pos.z - f98) / f38;
-                p[3].u1 = p[3].u0;
-                p[3].v1 = p[3].v0;
-                func_001FEE00(0, fF0[fFC], 0x1c);
-                func_00200B30((void *)6, 4, D_002A7054);
-                if (++fFC == 3) {
-                    fFC = 0;
-                }
-            } else {
-                v28[0].pos.x = arg->c[0].pos.x;
-                v28[0].pos.y = arg->c[0].pos.y;
-                v28[0].pos.z = arg->c[0].pos.z;
-                v28[1].pos.x = arg->c[1].pos.x;
-                v28[1].pos.y = arg->c[1].pos.y;
-                v28[1].pos.z = arg->c[1].pos.z;
-                v28[2].pos.x = arg->c[2].pos.x;
-                v28[2].pos.y = arg->c[2].pos.y;
-                v28[2].pos.z = arg->c[2].pos.z;
-                v28[3].pos.x = arg->c[3].pos.x;
-                v28[3].pos.y = arg->c[3].pos.y;
-                v28[3].pos.z = arg->c[3].pos.z;
-                float invW = D_00275460 / f34;
-                float invH = D_00275460 / f38;
-                Uv28(&v28[0], invW, invH);
-                Uv28(&v28[1], invW, invH);
-                Uv28(&v28[2], invW, invH);
-                Uv28(&v28[3], invW, invH);
-                func_00200950(6, 6, D_002A7054, v28, 0x1c);
-            }
-        } else {
-            ((Slot6C_143C00 *)*(void **)(D_002EFDB8 + 0x6c))->func_0014A650(arg->fE0);
-            ((Slot70_143C00 *)*(void **)(D_002EFDB8 + 0x70))->func_00142D00(arg->fF0);
-            if (D_002A6F8C != 0) {
-                Vtx20_143C00 *p = (Vtx20_143C00 *)func_001FF410(fF0[fFC], 0);
-                p[0].pos.x = arg->c[0].pos.x;
-                p[0].pos.y = arg->c[0].pos.y;
-                p[0].pos.z = arg->c[0].pos.z;
-                p[0].u = (p[0].pos.x - f94) / f34;
-                p[0].v = (p[0].pos.z - f98) / f38;
-                p[1].pos.x = arg->c[1].pos.x;
-                p[1].pos.y = arg->c[1].pos.y;
-                p[1].pos.z = arg->c[1].pos.z;
-                p[1].u = (p[1].pos.x - f94) / f34;
-                p[1].v = (p[1].pos.z - f98) / f38;
-                p[2].pos.x = arg->c[2].pos.x;
-                p[2].pos.y = arg->c[2].pos.y;
-                p[2].pos.z = arg->c[2].pos.z;
-                p[2].u = (p[2].pos.x - f94) / f34;
-                p[2].v = (p[2].pos.z - f98) / f38;
-                p[3].pos.x = arg->c[3].pos.x;
-                p[3].pos.y = arg->c[3].pos.y;
-                p[3].pos.z = arg->c[3].pos.z;
-                p[3].u = (p[3].pos.x - f94) / f34;
-                p[3].v = (p[3].pos.z - f98) / f38;
-                func_001FEE00(0, fF0[fFC], 0x14);
-                func_00200B30((void *)6, 4, D_002A7054);
-                if (++fFC == 3) {
-                    fFC = 0;
-                }
-            } else {
-                v20[0].pos.x = arg->c[0].pos.x;
-                v20[0].pos.y = arg->c[0].pos.y;
-                v20[0].pos.z = arg->c[0].pos.z;
-                v20[1].pos.x = arg->c[1].pos.x;
-                v20[1].pos.y = arg->c[1].pos.y;
-                v20[1].pos.z = arg->c[1].pos.z;
-                v20[2].pos.x = arg->c[2].pos.x;
-                v20[2].pos.y = arg->c[2].pos.y;
-                v20[2].pos.z = arg->c[2].pos.z;
-                v20[3].pos.x = arg->c[3].pos.x;
-                v20[3].pos.y = arg->c[3].pos.y;
-                v20[3].pos.z = arg->c[3].pos.z;
-                float invW = D_00275460 / f34;
-                float invH = D_00275460 / f38;
-                Uv20(&v20[0], invW, invH);
-                Uv20(&v20[1], invW, invH);
-                Uv20(&v20[2], invW, invH);
-                Uv20(&v20[3], invW, invH);
-                func_00200950(6, 6, D_002A7054, v20, 0x14);
-            }
-        }
-    }
-}
+
 
 void DXStripSurfaceData::func_001444F0()
 {
@@ -718,6 +546,8 @@ void C_001449B0::func_00144A20(int size)
     D_002BEAAC->func_0013C8A0(id, (void *)f2c, size, 1);
 }
 
+void *PixelAnimationData::func_00144AC0(unsigned int flags) { vtbl = &D_00285C00; if ((unsigned char)flags & 1) func_001E891B(this); return this; }
+
 int func_00144AE0(const char *name, int width, int height, int format)
 {
     if (!D_002A71C0->f8) {
@@ -739,4 +569,185 @@ int func_00144AE0(const char *name, int width, int height, int format)
     }
     return -index;
 }
-
+void C_00143C00::func_00143C00(Quad_143C00 *arg)
+{
+    int v;
+    if (fAC == 3 && !D_002A99B0) return;
+    {
+        int wide = fE4 != D_00275544;
+        {
+            char *g = D_002F08BC;
+            char *tbl[4];
+            tbl[0] = g + 0x228;
+            tbl[1] = tbl[2] = tbl[3] = g + 0x240;
+            func_001FF940(tbl[fAC], g + 0x258);
+        }
+        f94 = f84 + f64;
+        f98 = f88 + f6C;
+        float scale = GetScale();
+        const Vec4_143C00 *m = &D_002BECE0[fAC];
+        Color_143C00 col(scale * m->x, scale * m->y, scale * m->z, f58);
+        func_001FEBD0(0x20, &col);
+        func_001FEC30(0x18, (void *)(*(int *)(D_002EFDB8 + 4) + 0x290));
+        D_0020C6DC |= 0x3000;
+        D_0020CA7C = 0;
+        func_001FD020(&D_00040304, 1);
+        func_001FD020(&D_00040350, fDC ? 0x8006 : 0x800b);
+        func_001FD020(&D_00040344, 0x302);
+        func_001FD020(&D_00040348, 1);
+        func_00200390(0, f24[f50]->fB8);
+        func_00200510(0, f24[f50]->fBC);
+        v = *(volatile int *)&D_0020C6DC;
+        D_0020C6E0 = fA4;
+        v |= 1;
+        *(volatile int *)&D_0020C6DC = v;
+        D_0020C6E4 = fA4;
+        v = *(volatile int *)&D_0020C6DC;
+        v |= 1;
+        *(volatile int *)&D_0020C6DC = v;
+        v = *(volatile int *)&D_0020C6DC;
+        D_0020C6EC = 2;
+        D_0020C6F0 = 2;
+        D_0020C6F4 = 2;
+        D_0020C6F8 = fEC;
+        v |= 1;
+        *(volatile int *)&D_0020C6DC = v;
+        if (fE4 != D_00275544) {
+            func_00200390(1, f24[f54]->fB8);
+            func_00200510(1, f24[f54]->fBC);
+            v = *(volatile int *)&D_0020C6DC;
+            v |= 2;
+            *(volatile int *)&D_0020C6DC = v;
+            D_0020C760 = fA4;
+            D_0020C764 = fA4;
+            v |= 2;
+            *(volatile int *)&D_0020C6DC = v;
+            D_0020C76C = 2;
+            D_0020C770 = 2;
+            D_0020C774 = 2;
+            v |= 2;
+            *(volatile int *)&D_0020C6DC = v;
+            D_0020C778 = fEC;
+        }
+        Vtx28_143C00 v28[4];
+        Vtx20_143C00 v20[4];
+        if (fF0[0] == 0) {
+            int size = wide ? 0x70 : 0x50;
+            fF0[0] = func_001FF3C0(size);
+            fF0[1] = func_001FF3C0(size);
+            fF0[2] = func_001FF3C0(size);
+        }
+        if (wide) {
+            ((Slot6C_143C00 *)*(void **)(D_002EFDB8 + 0x6c))->func_0014A650(arg->fE4);
+            ((Slot70_143C00 *)*(void **)(D_002EFDB8 + 0x70))->func_00142D00(arg->fF4);
+            if (D_002A6F8C != 0) {
+                Vtx28_143C00 *p = (Vtx28_143C00 *)func_001FF410(fF0[fFC], 0);
+                p[0].pos.x = arg->c[0].pos.x;
+                p[0].pos.y = arg->c[0].pos.y;
+                p[0].pos.z = arg->c[0].pos.z;
+                p[0].u0 = (p[0].pos.x - f94) / f34;
+                p[0].v0 = (p[0].pos.z - f98) / f38;
+                p[0].u1 = p[0].u0;
+                p[0].v1 = p[0].v0;
+                p[1].pos.x = arg->c[1].pos.x;
+                p[1].pos.y = arg->c[1].pos.y;
+                p[1].pos.z = arg->c[1].pos.z;
+                p[1].u0 = (p[1].pos.x - f94) / f34;
+                p[1].v0 = (p[1].pos.z - f98) / f38;
+                p[1].u1 = p[1].u0;
+                p[1].v1 = p[1].v0;
+                p[2].pos.x = arg->c[2].pos.x;
+                p[2].pos.y = arg->c[2].pos.y;
+                p[2].pos.z = arg->c[2].pos.z;
+                p[2].u0 = (p[2].pos.x - f94) / f34;
+                p[2].v0 = (p[2].pos.z - f98) / f38;
+                p[2].u1 = p[2].u0;
+                p[2].v1 = p[2].v0;
+                p[3].pos.x = arg->c[3].pos.x;
+                p[3].pos.y = arg->c[3].pos.y;
+                p[3].pos.z = arg->c[3].pos.z;
+                p[3].u0 = (p[3].pos.x - f94) / f34;
+                p[3].v0 = (p[3].pos.z - f98) / f38;
+                p[3].u1 = p[3].u0;
+                p[3].v1 = p[3].v0;
+                func_001FEE00(0, fF0[fFC], 0x1c);
+                func_00200B30((void *)6, 4, D_002A7054);
+                if (++fFC == 3) {
+                    fFC = 0;
+                }
+            } else {
+                v28[0].pos.x = arg->c[0].pos.x;
+                v28[0].pos.y = arg->c[0].pos.y;
+                v28[0].pos.z = arg->c[0].pos.z;
+                v28[1].pos.x = arg->c[1].pos.x;
+                v28[1].pos.y = arg->c[1].pos.y;
+                v28[1].pos.z = arg->c[1].pos.z;
+                v28[2].pos.x = arg->c[2].pos.x;
+                v28[2].pos.y = arg->c[2].pos.y;
+                v28[2].pos.z = arg->c[2].pos.z;
+                v28[3].pos.x = arg->c[3].pos.x;
+                v28[3].pos.y = arg->c[3].pos.y;
+                v28[3].pos.z = arg->c[3].pos.z;
+                float invW = D_00275460 / f34;
+                float invH = D_00275460 / f38;
+                { double u = (v28[0].pos.x - f94) * invW; v28[0].u0 = u; double z = (v28[0].pos.z - f98) * invH; v28[0].v0 = z; v28[0].u1 = u; v28[0].v1 = z; }
+                { double u = (v28[1].pos.x - f94) * invW; v28[1].u0 = u; double z = (v28[1].pos.z - f98) * invH; v28[1].v0 = z; v28[1].u1 = u; v28[1].v1 = z; }
+                { double u = (v28[2].pos.x - f94) * invW; v28[2].u0 = u; double z = (v28[2].pos.z - f98) * invH; v28[2].v0 = z; v28[2].u1 = u; v28[2].v1 = z; }
+                { double u = (v28[3].pos.x - f94) * invW; v28[3].u0 = u; double z = (v28[3].pos.z - f98) * invH; v28[3].v0 = z; v28[3].u1 = u; v28[3].v1 = z; }
+                func_00200950(6, 6, D_002A7054, v28, 0x1c);
+            }
+        } else {
+            ((Slot6C_143C00 *)*(void **)(D_002EFDB8 + 0x6c))->func_0014A650(arg->fE0);
+            ((Slot70_143C00 *)*(void **)(D_002EFDB8 + 0x70))->func_00142D00(arg->fF0);
+            if (D_002A6F8C != 0) {
+                Vtx20_143C00 *p = (Vtx20_143C00 *)func_001FF410(fF0[fFC], 0);
+                p[0].pos.x = arg->c[0].pos.x;
+                p[0].pos.y = arg->c[0].pos.y;
+                p[0].pos.z = arg->c[0].pos.z;
+                p[0].u = (p[0].pos.x - f94) / f34;
+                p[0].v = (p[0].pos.z - f98) / f38;
+                p[1].pos.x = arg->c[1].pos.x;
+                p[1].pos.y = arg->c[1].pos.y;
+                p[1].pos.z = arg->c[1].pos.z;
+                p[1].u = (p[1].pos.x - f94) / f34;
+                p[1].v = (p[1].pos.z - f98) / f38;
+                p[2].pos.x = arg->c[2].pos.x;
+                p[2].pos.y = arg->c[2].pos.y;
+                p[2].pos.z = arg->c[2].pos.z;
+                p[2].u = (p[2].pos.x - f94) / f34;
+                p[2].v = (p[2].pos.z - f98) / f38;
+                p[3].pos.x = arg->c[3].pos.x;
+                p[3].pos.y = arg->c[3].pos.y;
+                p[3].pos.z = arg->c[3].pos.z;
+                p[3].u = (p[3].pos.x - f94) / f34;
+                p[3].v = (p[3].pos.z - f98) / f38;
+                func_001FEE00(0, fF0[fFC], 0x14);
+                func_00200B30((void *)6, 4, D_002A7054);
+                if (++fFC == 3) {
+                    fFC = 0;
+                }
+            } else {
+                v20[0].pos.x = arg->c[0].pos.x;
+                v20[0].pos.y = arg->c[0].pos.y;
+                v20[0].pos.z = arg->c[0].pos.z;
+                v20[1].pos.x = arg->c[1].pos.x;
+                v20[1].pos.y = arg->c[1].pos.y;
+                v20[1].pos.z = arg->c[1].pos.z;
+                v20[2].pos.x = arg->c[2].pos.x;
+                v20[2].pos.y = arg->c[2].pos.y;
+                v20[2].pos.z = arg->c[2].pos.z;
+                v20[3].pos.x = arg->c[3].pos.x;
+                v20[3].pos.y = arg->c[3].pos.y;
+                v20[3].pos.z = arg->c[3].pos.z;
+                float invW = D_00275460 / f34;
+                float invH = D_00275460 / f38;
+                Uv20(&v20[0], invW, invH);
+                Uv20(&v20[1], invW, invH);
+                Uv20(&v20[2], invW, invH);
+                Uv20(&v20[3], invW, invH);
+                func_00200950(6, 6, D_002A7054, v20, 0x14);
+            }
+        }
+    }
+}
+// moved to text_00142F30.cpp (joined with its prologue at 0x143BF0) */

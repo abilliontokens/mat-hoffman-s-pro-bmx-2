@@ -164,6 +164,15 @@ struct C_001B65D0 {
     void func_001B65D0(void);
 };
 
+extern int D_0027AF14;
+struct S_001B6060_Item { char pad0[0x18]; char f18[1]; };
+struct S_001B6060_List { char pad0[0x24]; int f24; S_001B6060_Item **f28; };
+struct S_001B6060_Param { char pad0[0x3b4]; S_001B6060_List *f3b4; };
+struct EnableTriggerAction {
+ char pad0[0x10c]; char f10c[0x78];
+ int func_001B6060(S_001B6060_Param *param, C_001BBAA0 *obj);
+};
+struct C_001B6009 { char pad0[8]; char f8[0x104]; char f10c[0x78]; int func_001B6010(S_001B6130_Stream *stream, int unused); };
 extern int D_00275630;
 extern int D_0027C4D0;
 extern int D_0028CCBC;
@@ -300,6 +309,18 @@ struct C_001B6300 {
     int func_001B6350(void *param, C_001BBAA0 *obj);
 };
 extern char D_00182950;
+extern int D_0028CCFC;
+extern char D_00171F30;
+struct S_001B63D0_Item { char pad0[8]; void *f8; };
+struct S_001B63D0_List { char pad0[0x28]; S_001B63D0_Item **f28; };
+struct S_001B63D0_Param { char pad0[0x3a8]; S_001B63D0_List **f3a8; };
+struct PhysicsObjectTriggerAction {
+    char pad0[8];
+    char f8[0x104];
+    int f10c;
+    int func_001B6380(S_001B6130_Stream *stream, int unused);
+    int func_001B63D0(S_001B63D0_Param *param, C_001BBAA0 *obj);
+};
 
 struct C_001B6570 {
     int f0;
@@ -386,6 +407,35 @@ int C_001B5EA0::func_001B5F20(S_001B5D90_Param *param, C_001BBAA0 *obj)
     return 1;
 }
 
+int func_001B5FF0(void *a, void *b, void *p, int flag)
+{
+    typedef int (__fastcall *Vfn)(void *);
+    if (flag) {
+        void *self = *(void **)((char *)p + 4);
+        return ((Vfn)((*(void ***)self)[6]))(self);
+    }
+}
+
+int C_001B6009::func_001B6010(S_001B6130_Stream *stream, int unused)
+{
+ stream->func_00168550(&D_0027AF14, f10c, 0x77);
+ stream->func_00168BE0(&D_0028CC30, &D_00275630, f8, 0x103);
+ return 1;
+}
+
+int EnableTriggerAction::func_001B6060(S_001B6060_Param *param, C_001BBAA0 *obj)
+{
+ int found = 0;
+ S_001B6060_List *list = param->f3b4;
+ S_001B6060_Item *item = 0;
+ for (int i = 0; i < list->f24 && !found; ++i) {
+  item = list->f28[i];
+  if (strcmp(item->f18, f10c) == 0) found = 1;
+ }
+ if (obj) obj->func_001BBAA0(item, (void *)&func_001B5FF0);
+ return 1;
+}
+
 C_001B6100* C_001B6100::func_001B6100(void) {
     extern int D_0028CCB4;
     unk4 = 0;
@@ -455,8 +505,26 @@ int C_001B6300::func_001B6300(S_001B6130_Stream *stream, int a1)
 
 int C_001B6300::func_001B6350(void *param, C_001BBAA0 *obj)
 {
-    if (obj)
+    int result = 1;
+    if (obj != 0) {
         obj->func_001BBAA0(f10c, &D_00182950);
+    }
+    return result;
+}
+
+int PhysicsObjectTriggerAction::func_001B6380(S_001B6130_Stream *stream, int unused)
+{
+    const int stringFlags = (1 << 8) | 3;
+    stream->func_00168C20(&D_0028CCFC, 0, &f10c);
+    stream->func_00168BE0(&D_0028CC30, &D_00275630, &f8[0], stringFlags);
+    return 1;
+}
+
+int PhysicsObjectTriggerAction::func_001B63D0(S_001B63D0_Param *param, C_001BBAA0 *obj)
+{
+    if (obj) {
+        obj->func_001BBAA0((*param->f3a8)->f28[f10c]->f8, &D_00171F30);
+    }
     return 1;
 }
 

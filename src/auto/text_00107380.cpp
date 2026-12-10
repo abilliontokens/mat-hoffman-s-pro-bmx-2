@@ -283,7 +283,7 @@ struct C_00108360 {
 
 extern float D_002755E8, D_002755FC, D_0027989C, D_002798A0, D_00276524, D_00275AEC, D_00279054, D_00279894, D_00279898, D_00279890, D_0027E144, D_00282A74, D_0027A094, D_00275544;
 extern float func_000260F0(void);
-#pragma optimize("a", on)
+#pragma optimize("a", off)
 void C_107380::func_00107380()
 {
     Vec_107AE0 up, other;
@@ -341,8 +341,9 @@ void C_00107A40::func_00107AB0(void) {
     fa14->vf4();
 }
 
+#pragma optimize("a", on)
 void C_107AE0::func_00107AE0() {
- float pos[4];pos[2]=0;pos[1]=0;pos[0]=0;pos[3]=1;
+ Vec_107AE0 pos;
  Vec_107AE0 directionVector = Vec_107AE0();
  __declspec(align(16)) Mat_107AE0 identity;
  AsmIdentityMatrix(&identity);
@@ -352,15 +353,15 @@ void C_107AE0::func_00107AE0() {
  line[0]=scale_107AE0(*(Vec_107AE0*)(this->f1e8+0x1a0),2.0f);
  this->f11c0->func_00180E00(1,line,0,0);
  if(this->f2094) {
- this->f207c->func_00199A70(0,(Vec_107AE0 *)pos);
- mat.m[3]=pos[0];mat.m[7]=pos[1];mat.m[11]=pos[2];
+ this->f207c->func_00199A70(0,&pos);
+ mat.m[3]=pos.x;mat.m[7]=pos.y;mat.m[11]=pos.z;
  this->f11c0->vf31(&mat);
  this->f11c0->func_00133F10(0);
  if(this->f11c0->fa4[3] & 0x20) {
  Vec_107AE0 point=*(Vec_107AE0*)(this->f11c0->f54+0x30);
  Vec_107AE0 *direction=(Vec_107AE0*)(this->f11c0->f54+0x20);
  directionVector=*direction;
- Vec_107AE0 offset=scale_107AE0(*direction,0.5f);
+ const Vec_107AE0 &offset=scale_107AE0(*direction,0.5f);
  point.x+=offset.x;point.y+=offset.y;point.z+=offset.z;
  this->f2054->func_001A0C90(point);
  Vec_107AE0 origin = Vec_107AE0();
@@ -369,15 +370,15 @@ void C_107AE0::func_00107AE0() {
  this->f2054->f8->func_00199110(0,&origin,&directionVector,1,0,0);
  }
  } else if(this->f2098) {
- this->f2080->func_00199A70(0,(Vec_107AE0 *)pos);
- mat.m[3]=pos[0];mat.m[7]=pos[1];mat.m[11]=pos[2];
+ this->f2080->func_00199A70(0,&pos);
+ mat.m[3]=pos.x;mat.m[7]=pos.y;mat.m[11]=pos.z;
  this->f11c0->vf31(&mat);
  this->f11c0->func_00133F10(0);
  if(this->f11c0->fa4[3] & 0x20) {
  Vec_107AE0 point=*(Vec_107AE0*)(this->f11c0->f54+0x30);
  Vec_107AE0 *direction=(Vec_107AE0*)(this->f11c0->f54+0x20);
  directionVector=*direction;
- Vec_107AE0 offset=scale_107AE0(*direction,0.5f);
+ const Vec_107AE0 &offset=scale_107AE0(*direction,0.5f);
  point.x+=offset.x;point.y+=offset.y;point.z+=offset.z;
  this->f2058->func_001A0C90(point);
  Vec_107AE0 origin = Vec_107AE0();
@@ -387,7 +388,7 @@ void C_107AE0::func_00107AE0() {
  }
  }
 }
-
+#pragma optimize("", on)
 int C_00107FB0::func_00107FB0(void)
 {
     float x = f9e8->f24;

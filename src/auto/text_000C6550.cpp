@@ -25,6 +25,7 @@ struct ParkDrawable {
 };
 extern const float D_00276DD4;
 
+
 struct Mat {
     char pad0[0x38];
     u32 f38;

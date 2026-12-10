@@ -46,6 +46,10 @@ struct S_001F54D0 {
 extern char D_002FB000[0x101];
 extern char D_002FB120[0x18];
 extern int D_002FB104;
+extern int D_002FB378;
+extern void (*D_002AE584)(void);
+extern void (*D_002AE588)(void);
+void func_001EB86B(int);
 extern int D_002FAFF0;
 extern int D_002FAFE8;
 
@@ -79,6 +83,7 @@ void func_001EB390(int n);
 int func_001F4C09(unsigned int cp);
 void func_001E8390(void *p);
 void func_001F4E30(void);
+void func_001EB302(int n);
 
 /* CRT run-time error table: {num, msg} pairs, 8 bytes each */
 extern int D_002AEF98[];
@@ -166,7 +171,7 @@ found:
     return 0;
 }
 
-#pragma auto_inline(off)
+#pragma optimize("y", off)
 int func_001F4D18(int cp)
 {
     int retval = -1;
@@ -212,8 +217,7 @@ int func_001F4D18(int cp)
     func_001F4E30();
     return retval;
 }
-#pragma auto_inline(on)
-#pragma auto_inline(off)
+#pragma optimize("", on)
 void func_001F4E30(void) {
     int func_001EB302(...);
     func_001EB302(13);
@@ -222,15 +226,25 @@ void func_001F4E30(void) {
 
 int func_001F4E39(void)
 {
-    extern int D_002FB378;
-    int func_001F4D18(int a);
+    int r = 0;
 
-    if (D_002FB378 == 0) {
-        D_002FB104 = -3;
-        func_001F4D18(0);
-        D_002FB378 = 1;
+    if (D_002FB378 != 0) {
+        return r;
     }
-    return 0;
+    D_002FB104 = -3;
+    func_001F4D18(0);
+    D_002FB378 = 1;
+    return r;
+}
+
+void __stdcall func_001F4E61(int flag)
+{
+    if (flag) {
+        if (D_002AE584) D_002AE584();
+    } else {
+        if (D_002AE588) D_002AE588();
+        func_001EB86B(0);
+    }
 }
 
 void func_001F4E8B(int rterrnum)

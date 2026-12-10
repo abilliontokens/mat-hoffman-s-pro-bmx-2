@@ -162,6 +162,13 @@ struct C_00012420 {
     void func_00012420(void);
 };
 
+struct AIPedWalkState {
+    void *vtbl;
+    int f4;
+    S_11FF0_Owner *owner;
+    void func_000121A0();
+};
+
 struct AIPedIdleState {
     void *vtbl;
     int f4;
@@ -340,14 +347,28 @@ void func_00012140(void) {
 
 int AIPedFallState::func_00012150(int arg)
 {
- S_11FF0_Mgr *mgr = D_002A8490->f2a4;
- int state = mgr->f1c8;
- if (state != 1 && owner->f3c->f10 == 1) {
- if (mgr != 0 && state == 0) owner->f3bc = 3;
- owner->f384->func_0008AB90(owner->f39c);
- return 1;
- }
- owner->func_001C6DA0(owner->f418,1);
+    S_11FF0_Mgr *mgr = D_002A8490->f2a4;
+    int *statePtr = &mgr->f1c8;
+    int state = *statePtr;
+    if (state != 1) {
+        S_11FF0_Owner *ped = owner;
+        if (ped->f3c->f10 == 1) {
+            if (statePtr != (int *)0x1c8 && state == 0) ped->f3bc = 3;
+            ped->f384->func_0008AB90(ped->f39c);
+        }
+    }
+    return 1;
+}
+
+void AIPedWalkState::func_000121A0()
+{
+    owner->func_001C6DA0(owner->f418, 1);
+}
+
+void __fastcall func_000121C0(AIPedIdleState *state)
+{
+    state->owner->f3c->f10 = 0;
+    return state->owner->func_001C6DA0(state->owner->f414, 1);
 }
 
 void AIPedTurningBackState::func_000121E0()

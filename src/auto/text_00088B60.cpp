@@ -4,6 +4,8 @@
 #include <xmmintrin.h>
 #include <string.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern int D_002799BC;
 extern int D_00279A44;
@@ -39,6 +41,8 @@ struct C_00088F70 {
     C_00088F70 *func_00088DA0(int a0);
     void func_00088F70(int a, int b);
     void func_00089010();
+    int func_00089150();
+    int func_00157960();
     void func_00089050(float dt);
     void func_00157A00(float dt);
 };
@@ -109,6 +113,7 @@ struct S_00088DD0_Sprite {
     void SetWidthF(u32 w, int flags) { if(f28!=w) { f28=w; b58 |= flags; } }
     void SetHeightF(u32 h, int flags) { if(f2C!=h) { f2C=h; b58 |= flags; } }
     S_00088DD0_Sprite *func_001D5760();
+    void func_001D5AD0();
     void func_001D5810(void *a, int b, int c, int d);
 };
 
@@ -182,6 +187,7 @@ struct S_00088B60_World {
     S_00088B60_Ent *f4E4[1];
 };
 extern S_00088B60_World *D_002B9120;
+extern float D_00278650;
 extern float D_002755E4;
 extern float D_002756C4;
 extern float D_002755E8;
@@ -189,7 +195,8 @@ extern float D_002755E8;
 /* DirectionArrowOverlay */
 struct C_00088B60 {
     void *vtbl;
-    char pad4[0x28];
+    char pad4[0x24];
+    S_00088DD0_Sprite *f28;
     S_00088B60_Sprite *f2C;
     int f30;
     f32 f34[3];
@@ -198,6 +205,8 @@ struct C_00088B60 {
     f32 f48;
     f32 f4C;
     f32 f50;
+    int func_00088D20();
+    int func_00157960();
     void func_00088B60();
     void func_001578D0();
 };
@@ -223,7 +232,6 @@ void C_00088B60::func_00088B60()
         float sq = dx * dx + dy * dy + dz * dz;
         float root = AsmSqrtF(sq);
         float len = AsmAbsF(root);
-
         if (len > f4C) f48 = 1;
         else { float z = 0; float t = (len + f50 - f4C) / f50; float r = AsmMaxF(t, z); f48 = r; }
         S_00088B60_Ent *e = D_002B9120->f4E4[f44];
@@ -232,6 +240,23 @@ void C_00088B60::func_00088B60()
     func_001578D0();
 }
 
+#pragma optimize("j", off)
+int C_00088B60::func_00088D20()
+{
+ if (*(int*)(*(char**)((char*)D_002A8490+0x2e0)+0x2d4)) return 0;
+ if (*(u32*)((char*)D_002A8490+0x10)==f44) {
+  if(!f30) return func_00157960();
+  S_00088DD0_Sprite *p=(S_00088DD0_Sprite*)f2C;
+  short alpha=(short)(f48*128.0f);
+  p->f38=((int)alpha<<24)|(p->f38&0xffffff);
+  p->Dirty(2);
+  ((S_00088DD0_Sprite*)f2C)->func_001D5AD0();
+  return func_00157960();
+ }
+ f28->func_001D5AD0();
+ return func_00157960();
+}
+#pragma optimize("", on)
 C_00088F70 *C_00088F70::func_00088DA0(int a0)
 {
     ((C_00157600 *)this)->func_00157600(a0);
@@ -329,6 +354,8 @@ void C_00088F70::func_00089050(float dt)
  if (f38 > D_00275AE8) f40->v6(0);
  func_00157A00(dt);
 }
+
+int C_00088F70::func_00089150(){ if (*(int*)(*(char**)((char*)D_002A8490+0x2e0)+0x2d4)) return 0; if (*(u32*)((char*)D_002A8490+0x10)!=f28) { S_00088DD0_Sprite *p=(S_00088DD0_Sprite*)f2C; p->f38=(p->f38&0xffffff)|((int)(short)f3C<<24); p->Dirty(2); ((S_00088DD0_Sprite*)f2C)->func_001D5AD0(); } return func_00157960(); }
 
 C_000891A0 *C_000891A0::func_000891A0(int unused)
 {

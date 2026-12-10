@@ -87,8 +87,8 @@ struct C_00139B30 {
 
 int CutScene::func_001396D0(float dt)
 {
-    CsValue *v;
     int i, k, id, next;
+    int none = 0;
 
     if (D_002A8490->f124 == 1) {
         return 1;
@@ -101,10 +101,9 @@ int CutScene::func_001396D0(float dt)
             if (f74 == 1) {
                 if (f40[f24].values->time != D_00275544) {
                     f40[f24].values->time -= dt;
-                    v = f40[f24].values;
-                    if (v->time < D_00275544) {
-                        if (v->id >= 0 && f7c != 0) {
-                            f7c->func_001A4100(v->id, 0, 0);
+                    if (f40[f24].values->time < D_00275544) {
+                        if (f40[f24].values->id >= 0 && f7c != 0) {
+                            f7c->func_001A4100(f40[f24].values->id, 0, 0);
                         }
                         f40[f24].values->time = 0;
                     }
@@ -113,12 +112,14 @@ int CutScene::func_001396D0(float dt)
                 for (i = 0; i < f40[f24].valueCount; i++) {
                     if (f40[f24].values[i].time != D_00275544) {
                         f40[f24].values[i].time -= dt;
-                        v = &f40[f24].values[i];
-                        if (v->time < D_00275544) {
-                            id = v->id;
+                        if (f40[f24].values[i].time < D_00275544) {
+                            id = f40[f24].values[i].id;
                             if (id >= 0 && f80[id] != 0) {
-                                unsigned result = f80[id]->v7();
-                                if (result <= 0) f80[id]->v5(result);
+                                none = f80[id]->v7();
+                                if (none == 0) {
+                                    f80[id]->v5(none);
+                                }
+                                none = 0;
                             }
                             f40[f24].values[i].time = 0;
                         }
@@ -145,7 +146,7 @@ int CutScene::func_001396D0(float dt)
                     f88(f8c, f24);
                 }
             } else {
-                func_00139360(f24, 0);
+                func_00139360(f24, none);
             }
         } else {
             func_00139360(f24, next);
@@ -187,7 +188,7 @@ play:
         }
     }
     if (f2c >= D_00275544) {
-        f50->func_001C4E70((float)((double)f2c * D_002755E8 * D_00275994));
+        f50->func_001C4E70((float)((double)f2c * D_00275994 * D_002755E8));
         if (f2c == D_00275544) {
             f2c = -1.0f;
         } else {

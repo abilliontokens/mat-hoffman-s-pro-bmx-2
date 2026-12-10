@@ -215,7 +215,17 @@ struct C_001A5730 {
 extern char *D_002B92EC;
 int func_001225C0(void *, void *, void *, int, int, void *);
 int func_00123940(void *, int, int, int, void *, void *, void *, int);
-void func_0001C680(void *, Vec4, void *);
+__declspec(noinline) void func_0001C680(void *dst, Vec4 value, void *matrix)
+{
+    const float *m = (const float *)matrix;
+    const S_001A53C0_V4 &v = *(const S_001A53C0_V4 *)&value;
+    S_001A53C0_V4 r;
+    r.x = v.y * m[1] + v.z * m[2] + v.x * m[0];
+    r.y = v.y * m[5] + v.z * m[6] + v.x * m[4];
+    r.z = v.y * m[9] + v.z * m[10] + v.x * m[8];
+    r.w = 1.0f;
+    *(S_001A53C0_V4 *)dst = r;
+}
 struct Bounds_001A4FC0 {
     int lo, hi;
     Bounds_001A4FC0(int a, int b) : lo(a), hi(b) {}
@@ -368,14 +378,9 @@ void C_SphereCollisionObject::func_001A53C0(f32 *center, f32 *extent)
     func_0001C680(&a[0], c0, matrix);
     func_0001C680(&a[1], *(Vec4 *)&a[1], matrix);
     func_0001C680(&a[2], *(Vec4 *)&a[2], matrix);
-    long yBits = *(unsigned *)&a[0].y;
-    float outX = AsmAbsF(a[0].x) + AsmAbsF(a[1].x) + AsmAbsF(a[2].x);
-    unsigned y = yBits;
-    extent[0] = outX;
-    float outY = AsmAbsF(*(float *)&y) + AsmAbsF(a[1].y) + AsmAbsF(a[2].y);
-    unsigned z = *(unsigned *)&a[0].z;
-    extent[1] = outY;
-    extent[2] = AsmAbsF(*(float *)&z) + AsmAbsF(a[1].z) + AsmAbsF(a[2].z);
+    extent[0] = AsmAbsF(a[0].x) + AsmAbsF(a[1].x) + AsmAbsF(a[2].x);
+    extent[1] = AsmAbsF(a[0].y) + AsmAbsF(a[1].y) + AsmAbsF(a[2].y);
+    extent[2] = AsmAbsF(a[0].z) + AsmAbsF(a[1].z) + AsmAbsF(a[2].z);
 }
 C_001A5730 *C_001A5730::func_001A5730(void)
 {

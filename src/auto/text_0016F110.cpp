@@ -72,10 +72,10 @@ struct C_0016FBC0 {
 struct V4_16F800 {
  float x,y,z,w;
  V4_16F800() {}
- V4_16F800(float a,float b,float c,float d) {x=a;y=b;z=c;w=d;}
+ V4_16F800(float a,float b,float c,float d) {w=d;x=a;y=b;z=c;}
 };
 static __forceinline V4_16F800 Scale_16F800(const float *a, float s) { return V4_16F800(a[0]*s,a[1]*s,a[2]*s,1.0f); }
-static __forceinline V4_16F800 Add_16F800(const V4_16F800 &a, const float *b) { return V4_16F800(a.x+b[0],a.y+b[1],a.z+b[2],1.0f); }
+static __forceinline V4_16F800 Add_16F800(V4_16F800 a, const float *b) { return V4_16F800(a.x+b[0],a.y+b[1],a.z+b[2],1.0f); }
 struct O_0016F800 { char pad[0xa8]; int f; void func_001D7D00(); };
 struct S_16F800_Part { float x, y, z; char padc[0x14]; S_16F800_Part *next; float f24; };
 struct S_16F800_Bucket { unsigned int id; S_16F800_Part *node; };
@@ -320,8 +320,9 @@ int C_0016F800::func_0016F800(void)
         }
         this->used++;
         this->minb = AsmMinI(b, this->minb);
-        this->maxb = AsmMaxI(b, this->maxb);
+        int maxBucket = AsmMaxI(b, this->maxb);
         bucketCount = D_002A88B8;
+        this->maxb = maxBucket;
 next:
         ++i;
     } while(this->count>i);

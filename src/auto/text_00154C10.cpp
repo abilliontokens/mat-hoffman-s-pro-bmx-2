@@ -135,6 +135,7 @@ struct V4k_154C10 {
 };
 
 struct S_154C10_Xf {
+    V4_154C10 func_00199B00(int a);
     V4_154C10 func_00197F70(float *vin);
     void func_00199600(V4_154C10 v);
     void func_00199600(V4k_154C10 v);
@@ -266,6 +267,27 @@ struct C_00155450 {
     C_00155450 *func_00155450(void *param);
 };
 
+extern int D_002B9110, D_002B911C;
+extern "C" void func_00134DE0(V4_154C10*, V4_154C10*, V4_154C10*, int, int, int, int, int, int);
+__declspec(noinline) void C_00154C10::func_001521D0(V4_154C10* pos, V4_154C10* out)
+{
+ float h = 0;
+ V4_154C10 result;
+ V4_154C10 hit;
+ V4_154C10 line[2];
+ line[0] = *pos;
+ line[0].y += f34;
+ line[1] = *pos;
+ hit.x = hit.y = hit.z = 0; hit.w = 1;
+ result.x = result.y = result.z = 0; result.w = 1;
+ line[1].y = 0;
+ func_00134DE0(line, &hit, &result, 0, 0, 0, -1, 0, 1);
+ h = (D_002B911C | D_002B9110) ? hit.y : h;
+ if (out) *out = result;
+ pos->y = h;
+}
+
+
 #pragma optimize("a", on)
 int C_00154C10::func_00154C10(float dt)
 {
@@ -306,9 +328,11 @@ int C_00154C10::func_00154C10(float dt)
     pos.y -= this->f34;
     v = pos;
     this->func_001521D0(&v, &normal);
-    this->f108 = 0;
+    const float &ground = v.y;
+    const float height = pos.y;
     this->fb4 = v;
-    if (pos.y <= v.y) {
+    this->f108 = 0;
+    if (height <= ground) {
         pos.y = v.y + this->f34;
         this->f2c->f1a4->f4->func_00199600(pos);
         this->f2c->f1a4->func_00132D20();

@@ -42,6 +42,8 @@ struct C_001A3BF0 {
     }
 
     int func_001A3BF0(int idx);
+    int func_001A3C4D(void);
+    int func_001A3C50(void);
 };
 
 struct Obj_001A4A20 {
@@ -366,6 +368,29 @@ int C_001A3BF0::func_001A3BF0(int idx)
     obj = Item(idx - 1)->obj;
     if (obj->v7()) {
         return obj->v6(0);
+    }
+    return 1;
+}
+
+int C_001A3BF0::func_001A3C50(void)
+{
+ int index = 1;
+ do {
+  if (index > f1c0) break;
+  S_001A3BF0_Obj *object = Item(index - 1)->obj;
+  if (object->v7() != 0) object->v6(0);
+  ++index;
+ } while (1);
+ return 1;
+}
+
+int C_001A3BF0::func_001A3C4D(void)
+{
+    for (int i = 1; i <= f1c0; i++) {
+        S_001A3BF0_Obj *obj = Item(i - 1)->obj;
+        if (obj->v7()) {
+            obj->v6(0);
+        }
     }
     return 1;
 }

@@ -2,6 +2,17 @@
 #include "common.h"
 #include "asm_helpers.h"
 
+extern char D_00277298[], D_00288618[], D_0028860C[], D_00288600[], D_002A8754[];
+struct Stream_0016CDB0 {
+    int func_00169710(void *name);
+    void func_00168CB0(void *key, void *def, void *out);
+    void func_00168C20(void *key, int def, void *out);
+};
+struct Entry_0016CDB0 { int f0, f4, f8; };
+struct Info_0016CDB0 {
+    char pad0[0x134];
+    Entry_0016CDB0 *entries;
+};
 extern int D_0028856C;
 extern int D_0028862C;
 
@@ -157,9 +168,13 @@ struct C_0016BEC0 {
     u32 f190;
     char pad194[0x14];
     u32 f1A8, f1AC;
-    char pad1B0[0x44];
+    int f1B0;
+    char pad1B4[0x3C];
+    int f1F0;
     V4f f1F4;
     V4f f204;
+    int func_0016C4F0(Stream_0016CDB0 *stream);
+    int func_0016A3A0(Stream_0016CDB0 *stream);
     C_0016BEC0 *func_0016BEC0(void *a, char *name, void *b, u32 *c);
 };
 
@@ -315,7 +330,7 @@ int C_0016C0D0::func_0016C0D0(float dt)
         void *o = *(void **)((char *)f68 + 0x18C);
         if (o) {
             if (D_002EFE50 != *(u16 *)(*(char **)((char *)o + 4) + 0x90)) {
-                if ((unsigned int)o > 0) goto done;
+                if ((unsigned int)o ^ (unsigned int)(o == 0)) goto done;
             }
         }
     }
@@ -374,6 +389,32 @@ done:
     f184 = f178;
     f194 = 0;
     return 1;
+}
+
+int C_0016BEC0::func_0016C4F0(Stream_0016CDB0 *stream)
+{
+    if (stream) {
+        stream->func_00169710(D_00277298);
+        stream->func_00168C20(D_00288618, 1, &f1F0);
+        stream->func_00168CB0(D_0028860C, D_002A8754, &f1F4);
+        stream->func_00168CB0(D_00288600, D_002A8754, &f204);
+        func_0016A3A0(stream);
+        Info_0016CDB0 *info = *(Info_0016CDB0 *volatile *)&f64;
+        Entry_0016CDB0 *entry = info->entries;
+        if (entry) entry += f1B0;
+        int value;
+        if (entry) {
+            f1AC = entry->f8;
+            value = entry->f4;
+        } else {
+            f1AC = 0x2f;
+            value = 0x20;
+        }
+        f1A8 = value;
+        f188 = value;
+        return 1;
+    }
+    return 0;
 }
 
 C_0016C5B0 *C_0016C5B0::func_0016C5B0(void *param)

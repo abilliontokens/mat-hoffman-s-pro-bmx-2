@@ -208,7 +208,7 @@ int C_000B03A0::func_000B03A0(int a1, int a2, int a3) {
  char buf0[260],path0[260];
  if (!rec) return 0;
  direction[0]=0;direction[1]=1.0f;direction[2]=0;
- for(int i=0;;i++,rec++) {
+ for(int i=0;;rec++) {
  if(i>=150)break;
  if(rec->type<=0)break;
  obj=new S_Obj_B03A0;
@@ -226,7 +226,7 @@ int C_000B03A0::func_000B03A0(int a1, int a2, int a3) {
  *(Vec_B03A0*)((char*)f4dc+offset+0x24)=*(Vec_B03A0*)rec->v0;
  *(Vec_B03A0*)((char*)f4dc+offset+0xa4)=*(Vec_B03A0*)rec->v1;
  }
- count++;offset+=16;continue;
+ count++;offset+=16;++i; continue;
  }
  func_001ADCC0(D_002A5EA0,260,D_00276BB4,D_002A5870);
  func_001ADCC0(D_002A60B0,260,D_00276F58,D_002A5870);
@@ -255,7 +255,7 @@ int C_000B03A0::func_000B03A0(int a1, int a2, int a3) {
  if(f544) ((void**)f544)[f55c++]=p;
  p->func_0019AC50();
  func_000B0060(p,*(int*)(name+0x374),name,rec->v0,rec->v1,direction,0,0,a2);
- continue;
+ ++i; continue;
  } else delete p;
  break;
  }
@@ -279,11 +279,11 @@ int C_000B03A0::func_000B03A0(int a1, int a2, int a3) {
  S_1E0_B03A0 *p=(S_1E0_B03A0*)func_001E8A44(0x2f0);
  if(p)p=p->func_001BB680(1);else p=0;
  if(!firstObject)firstObject=p;else lastObject=p;
- Vec_B03A0 scale=*(Vec_B03A0*)&rec->f50;
- if(p->func_001BC040(*(Vec_B03A0*)rec->v0,scale,*(Vec_B03A0*)rec->v1,*(Vec_B03A0*)direction,0,0,100,0)) {
+ temp=*(Vec_B03A0*)&rec->f50;
+ if(p->func_001BC040(*(Vec_B03A0*)rec->v0,temp,*(Vec_B03A0*)rec->v1,*(Vec_B03A0*)direction,0,0,100,0)) {
  p->func_001BBAE0(**(int**)((char*)this+0x4ac));func_001577A0(p,-1);obj->f10=(int)p;obj->f4=0;
  if(a1)((C_B03A0_Registry*)a1)->func_001CDE90(obj);
- continue;
+ ++i; continue;
  }else if(p)delete p;
  break;
  }
@@ -300,7 +300,7 @@ int C_000B03A0::func_000B03A0(int a1, int a2, int a3) {
  func_000A3B00(p);obj->f4=(int)p;obj->f8=0;obj->f10=0;
  if(a1)((C_B03A0_Registry*)a1)->func_001CDE90(obj);
  firstObject=lastObject=0;
- continue;
+ ++i; continue;
  }
  case 3: case 4: case 5: {
  char *name;int index=rec->idx;if(f5a8>0 && f5ac && index<f5a8)name=(char*)f5ac[index];else name=0;
@@ -335,13 +335,14 @@ int C_000B03A0::func_000B03A0(int a1, int a2, int a3) {
  func_001ADCC0(path,260,D_00276F0C,D_002A5EA0,buf);func_000A3780(p,path,obj);
  }
  func_000B0060(p,*(int*)(name+0x374),name,rec->v0,rec->v1,direction,0,0,a2);
- continue;
+ ++i; continue;
  }else delete p;
  break;
  }
  }
  cleanup:
  func_001E891B(obj);
+ ++i;
  }
  if(((S_002A8490_B03A0*)D_002A8490)->f2e0->f4==4) *(int*)((char*)f550+0x684)=count;
  if(count==1) {

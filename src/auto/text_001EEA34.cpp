@@ -84,6 +84,15 @@ struct S_001EF68E_Char {
 extern void *D_00295BCC;
 extern unsigned char D_002F6A3A;
 
+/* Class_00295BCC: the one-character node S_001EF68E_Char builds, its char at +8 */
+struct S_001EF010 {
+    void *vtbl;
+    int f4;
+    char c;
+    char func_001EF010(void);
+    char *func_001EF014(char *dst, int n);
+};
+
 /* a stream position handed to func_001F23B8: an offset and a 9-bit state that
    its callers clear without touching the rest of the word */
 struct S_001EF0B4_Pos {
@@ -151,7 +160,9 @@ struct S_001EF45F {
     int f4;
     char *f8;
     int fC;
+    int func_001EF02F(void);
     char func_001EF4C6(void);
+    char *func_001EF4D8(char *src, int n);
     S_001EF45F *func_001EF45F(char *s, int n);
 };
 
@@ -163,6 +174,9 @@ struct S_001EF033 {
     int f4;
     BitObj *f8;
     S_001EF033 *func_001EF033(BitObj *p);
+    char *func_001EF527(char *dst, int n);
+    int func_001EF509();
+    unsigned char func_001EF518();
 };
 
 /* Class_00295BE4 instance */
@@ -172,7 +186,10 @@ struct S_001EF062 {
     int f8;
     int fC;
     S_001EF062 *func_001EF062(int mode);
+    char *func_001EF544(char *dst, int n);
 };
+
+extern char D_00295BFC[];
 
 /* element of the list BitObj::f0 heads: vtable slot 0 yields a size, slot 1
    a flag, slot 2 copies out that many bytes; next at +4 */
@@ -483,6 +500,22 @@ int func_001EF00C(void)
 {
     int v = 1;
     return v;
+}
+
+char S_001EF010::func_001EF010(void)
+{
+    return c;
+}
+
+char *S_001EF010::func_001EF014(char *dst, int n)
+{
+    if (dst && n) { *dst = c; return dst; }
+    return 0;
+}
+
+int S_001EF45F::func_001EF02F(void)
+{
+    return fC;
 }
 
 S_001EF033 *__fastcall func_001EF033(S_001EF033 *self, int unused, BitObj *p)
@@ -797,6 +830,46 @@ char S_001EF45F::func_001EF4C6(void)
         return f8[fC - 1];
     }
     return 0;
+}
+
+char *S_001EF45F::func_001EF4D8(char *dst, int n)
+{
+    char *res;
+    if (n > fC) n = fC;
+    res = 0;
+    if (f8 != 0 && dst != 0 && n != 0) res = func_001EF094(dst, f8, n);
+    return res;
+}
+
+int S_001EF033::func_001EF509()
+{
+ if(f8) return f8->func_001EF210();
+ return 0;
+}
+
+unsigned char S_001EF033::func_001EF518()
+{
+    if (f8) return f8->func_001EF235();
+    return 0;
+}
+
+char *S_001EF033::func_001EF527(char *dst, int n)
+{
+    char *res = 0;
+    if (f8 != 0) {
+        if (n > 0 && dst != 0) res = f8->func_001EF26D(dst, n);
+        else if (n < 0 && dst != 0) res = f8->func_001EF26D(dst, n);
+    }
+    return res;
+}
+
+char *S_001EF062::func_001EF544(char *dst, int n)
+{
+    char *res;
+    if (n > fC) n = fC;
+    res = 0;
+    if (f8 == 2 && dst != 0 && n != 0) res = func_001EF094(dst, D_00295BFC, n);
+    return res;
 }
 
 S_001EF577 *S_001EF577::func_001EF577(void *a, char *name, int c, int d, int e)

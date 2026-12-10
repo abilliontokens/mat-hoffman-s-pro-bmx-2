@@ -375,6 +375,7 @@ extern float D_00282AC8;
 float *func_0001E9E0(float *out, float *in);
 S_001091D0_V *func_0001E9E0(S_001091D0_V *out, const S_001091D0_V &in);
 S_001091D0_V func_0001E9E0(S_001091D0_V *in);
+static __forceinline S_001091D0_V *NormalizeInto_001091D0(S_001091D0_V *out, S_001091D0_V v) { return func_0001E9E0(out, v); }
 static __forceinline S_001091D0_V Normalized_001091D0(S_001091D0_V v)
 {
     S_001091D0_V r;
@@ -589,40 +590,44 @@ extern "C" void _ReadWriteBarrier(void);
 void C_00108690::func_00108690(float dt)
 {
     if (f790 != 0) {
-        UpdateWork_08690 w;
-        V4_08690 d;
-        fA04->func_00165E20(&w.m1,f790,1.0f,D_00276690,f794);
-        fA04->func_00165E20(&w.m2,f790,0.98f,D_00276690,f794);
-        fA04->func_00165EF0(&w.m3,f790,1.0f,D_00276690,f794);
-        fA04->func_00165EF0(&w.m4,f790,0.98f,D_00276690,f794);
-        w.m2=*f230->func_00197F70(&w.temp,&w.m2);
-        w.m1=*f230->func_00197F70(&w.temp,&w.m1);
-        d.x=w.m1.x-w.m2.x;
-        d.y=w.m1.y-w.m2.y;
-        w.temp.z=w.m1.z-w.m2.z;
-        w.scale=1.0f/(f790->f38*0.01999998092651367f);
+        float scale;
+        V4_08690 m1,dir,m2,q,temp,v1,v2,m3,m4;
+        fA04->func_00165E20(&m1,f790,1.0f,D_00276690,f794);
+        fA04->func_00165E20(&m2,f790,0.98f,D_00276690,f794);
+        fA04->func_00165EF0(&m3,f790,1.0f,D_00276690,f794);
+        fA04->func_00165EF0(&m4,f790,0.98f,D_00276690,f794);
+        m2=*f230->func_00197F70(&temp,&m2);
+        m1=*f230->func_00197F70(&temp,&m1);
+        {
+        const V4_08690 &d=SubXY_08690(m1,m2);
+        temp.z=m1.z-m2.z;
+        scale=1.0f/(f790->f38*0.01999998092651367f);
         _ReadWriteBarrier();
-        w.dir.x=d.x*w.scale;
-        w.dir.y=d.y*w.scale;
-        w.dir.z=w.temp.z*w.scale;
-        w.dir.w=1.0f;
-        f230->func_00197B90(&w.q);
-        w.q=*func_00104B00(&w.temp,&w.q,&w.m3);
-        f230->func_00199300(&w.q);
-        w.v1.z=0;w.v1.y=0;w.v1.x=0;w.v1.w=1.0f;
-        w.v2.z=0;w.v2.y=0;w.v2.x=0;w.v2.w=1.0f;
-        f230->func_00197B40(&w.v1,&w.v2);
-        if(w.v1.y<D_00282AB8) {
-            w.dir.x=0.0f;
-            w.dir.z=0.0f;
-            AddDt_08690(w, *(volatile float *)&w.dir.z*dt, *(volatile float *)&w.dir.y*dt, *(volatile float *)&w.dir.x*dt);
-            f230->func_00199650(&w.m1);
+        dir.x=d.x*scale;
+        dir.y=d.y*scale;
+        dir.z=temp.z*scale;
+        dir.w=1.0f;
+        }
+        f230->func_00197B90(&q);
+        q=*func_00104B00(&temp,&q,&m3);
+        f230->func_00199300(&q);
+        v1.z=0;v1.y=0;v1.x=0;v1.w=1.0f;
+        v2.z=0;v2.y=0;v2.x=0;v2.w=1.0f;
+        f230->func_00197B40(&v1,&v2);
+        if(v1.y<D_00282AB8) {
+            dir.x=0.0f;
+            dir.z=0.0f;
+            _ReadWriteBarrier();
+            const V4_08690 &t=MulDt_08690(dir,dt);
+            temp.z=*(volatile float *)&dir.z*dt;
+            m1.x+=t.x; m1.y+=t.y; m1.z+=temp.z;
+            f230->func_00199650(&m1);
         }
         __declspec(align(16)) M4_08690 mat;
         f1E0->f22C->func_00199C20(0,&mat);
         fA00->f4->func_0019AD60(0,&mat);
         f1E0->v40();
-        f1E0->f238=w.dir;
+        f1E0->f238=dir;
         f1E0->f268=*(V4_08690 *)&D_002A3A3C;
     }
 }
@@ -881,17 +886,12 @@ int C_001091D0::func_001091D0(void)
     S_001091D0_V a = Normalized_001091D0(f1e8->f1a0);
     Normalized_001091D0(f874);
     if (f1e8->has_surface(D_002B9108)) {
-        if (f874.y > D_00282AC8 && a.y > D_00282AC8) {
-            return 1;
-        }
+        if (f874.y > D_00282AC8 && a.y > D_00282AC8) return 1;
     } else {
-        if (f874.y > D_00282AC4 && a.y > D_00282AC4) {
-            return 1;
-        }
+        if (f874.y > D_00282AC4 && a.y > D_00282AC4) return 1;
     }
     return 0;
 }
-
 void C_001092D0::func_001092D0(int a0) {
     unk20C0 = a0;
 }

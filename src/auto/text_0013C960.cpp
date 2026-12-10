@@ -238,7 +238,7 @@ int C_0013C960::func_0013CC80(int name, int a2, int compress, int encrypt, int a
     int remaining, handle, directorySize, readSize, version, found;
     unsigned chunkIndex;
     int tablePosition, markerFlag, chunks, tableSize;
-    char filename[0x104];
+    char filename[0x108];
     void *fp;
     char *buffer;
     i=0;

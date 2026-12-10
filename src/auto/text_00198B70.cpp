@@ -297,20 +297,21 @@ void C_00198B70::func_00199110(C_00198B70 *other, float *a, float *b, int c, int
 {
  float t[4];
  __declspec(align(16)) float m[16];
- int y = ((int *)fB0.m)[7];
- _ReadWriteBarrier(); t[0]=fB0.m[3]; t[2]=fB0.m[11]; t[3]=1.0f; ((int *)t)[1]=y;
+ int x = ((volatile int *)fB0.m)[3];
+ int y = ((volatile int *)fB0.m)[7];
+ ((int *)t)[0]=x; t[2]=fB0.m[11]; t[3]=1.0f; ((int *)t)[1]=y;
  if(!c && e) {
  float cross[4];
  cross[2]=0; cross[1]=0; cross[0]=0; cross[3]=1;
  AsmVec3Cross(cross,b,a);
- m[4]=cross[1]; m[0]=cross[0]; m[8]=cross[2]; m[12]=0;
+ m[0]=cross[0]; m[4]=cross[1]; m[8]=cross[2]; m[12]=0;
  m[1]=b[0]; m[5]=b[1]; m[9]=b[2]; m[13]=0;
  m[2]=a[0]; m[6]=a[1]; m[10]=a[2]; m[14]=0;
  m[3]=t[0]; m[7]=t[1]; m[11]=t[2]; m[15]=1;
  } else func_000265C0(m,t,a,b,c,d);
  if(other==this) func_0011ACC0(&fB0,m,fB0.m);
  else {
- if(other) { other->func_00197AA0(); func_0011ACC0(m,m,other->fF0.m); }
+ if(other) { other->func_00197AA0(); float *src=other->fF0.m; float *const &ref=src; float *mid=m; float *const &midref=mid; float *dst=m; float *const &dstref=dst; func_0011ACC0(dstref,midref,ref); }
  func_00198EF0(&fB0,this,m);
  fB0.m[3]=t[0]; fB0.m[7]=t[1]; fB0.m[11]=t[2];
  }

@@ -164,6 +164,8 @@ struct S_000E1070_Mgr {
     int f138;
     char pad13C[0x25C - 0x13C];
     S_000E1070_Owner *f25C;
+    char pad260[4];
+    int f264;
     S_000E1070_Ctl *func_000BA9D0(int idx);
     void func_000BB7C0(int a);
 };
@@ -214,7 +216,9 @@ struct C_000E1550 {
 /* BmxUIPageNumHorsePlayers */
 struct C_000E1770 {
     void *vtbl;
-    char pad4[0x27C];
+    char pad4[0x120];
+    S_000E1070_Mgr *f124;
+    char pad128[0x158];
     int f280;
     int f284;
     int f288;
@@ -226,7 +230,9 @@ struct C_000E1770 {
     char pad2A0[8];
     int f2A8;
     int f2AC;
-    char pad2B0[8];
+    int f2B0;
+    int f2B4;
+    int func_000E1970(int a,int b);
     int f2B8;
     int f2BC;
     int f2C0;
@@ -375,7 +381,6 @@ int C_000E1070::func_000E1070(int a0, int a1)
     S_000E1070_Mgr *mgr = f124;
     S_000E1070_Snd *snd = mgr->f24;
     S_000E1070_Ctl *c;
-    int handled=0;
 
     if (mgr->f25C->f74->func_000301D0() || f124->f138 == 4 || f124->f138 == 3 || !f2A8) return 0;
     if ((f28C || f290) && !f294) return 0;
@@ -411,8 +416,7 @@ int C_000E1070::func_000E1070(int a0, int a1)
                 f124->f134 = 1;
             }
         }
-        handled=1;
-        goto exit;
+        goto done;
     }
     if (!f28C) {
         f2A4 = 1;
@@ -473,11 +477,9 @@ int C_000E1070::func_000E1070(int a0, int a1)
     c->f5A0 = 0;
     mgr->func_000BB7C0(D_002A8490->p2E0->f190);
 done:
-    handled=1;
-exit:
-    return handled;
+    return 1;
 }
-
+#pragma optimize("", on)
 void C_000E1550::func_000E1550(void)
 {
     int ids[3];
@@ -618,6 +620,35 @@ void C_000E1770::func_000E1850()
     (*(C_E1850_Text **)((char *)D_002B91AC + 0x38))->func_0005E840(*(int *)((char *)D_002A8490->p2E8->p4 + 0x7C8));
     ((C_E1850_Ui *)D_002B91AC)->func_000BF860(1, 0x17B, 0x184, 0);
     (*(C_E1850_Text **)((char *)D_002B91AC + 0x3C))->func_0005E840(*(int *)((char *)D_002A8490->p2E8->p4 + 0x838));
+}
+
+int C_000E1770::func_000E1970(int a,int b)
+{
+ S_000E1070_Mgr *mgr=f124;
+ S_000E1070_Snd *ui=mgr->f24;
+ if(mgr->f25C->f74->func_000301D0() || f124->f138==4 || f124->f138==3 || !f2A8) return 0;
+ if((f28C || f290) && !f294) return 0;
+ if(b==D_002A8490->f8->func_00136170(4,2,0) || b==D_002A8490->f8->func_00136170(0x17,2,0)) goto confirm;
+ if(b==D_002A8490->f8->func_00136170(2,2,0)) {
+ ui->func_000B9A80(2,1); f2AC=1; if(++f29C>8) f29C=2;
+ } else if(b==D_002A8490->f8->func_00136170(3,2,0)) {
+ ui->func_000B9A80(2,1); f2AC=1; if(--f29C<2) f29C=8;
+ } else if(b==D_002A8490->f8->func_00136170(5,2,0) || b==D_002A8490->f8->func_00136170(0x18,2,0)) {
+ if(!f290) {ui->func_000B9A80(1,1);f2B4=1;}
+ f290=1; f288=0; f280=b; f284=a;
+ if(!f294) return 0;
+ f124->f138=7; mgr->func_000BA9D0(10)->f304=1.0f; f124->f134=10;
+ }
+ goto done;
+confirm:
+ if(!f28C) { ui->func_000B9A80(4,1); f2B4=1; }
+ f28C=1; f288=0; f280=b; f284=a;
+ if(!f294) return 0;
+ D_002A8490->p2E0->f0=f29C;
+ mgr->f264=1;
+ f124->f138=7; f124->f134=0x15;
+done:
+ return 1;
 }
 
 void C_000E1770::func_000E1C20()

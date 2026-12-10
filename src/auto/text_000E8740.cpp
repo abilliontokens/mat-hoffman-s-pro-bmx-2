@@ -7,6 +7,7 @@ struct C_000E8740_UI {
  void SetAlpha(float value) { if(alpha!=value) { alpha=value;flags|=1; } }
  float GetAlpha() { return alpha; }
  void func_0005E840(char *);
+ void SetText(char *text) { func_0005E840(text); }
 };
 static __forceinline void SetAlpha_000E8740(C_000E8740_UI *p,float v) {if(p->alpha!=v) {p->alpha=v;p->flags|=1;}}
 struct C_000E8740_Model {
@@ -20,6 +21,7 @@ struct C_000E8740 {
 extern float D_00275994, D_00275544;
 extern char D_00281A58, D_0027F2AC;
 int func_001ADCC0(char *,int,const char *,...);
+static __forceinline void RoundTo_000E8740(int *dst,float f) { AsmFloatToIntRound(f,dst); }
 static __forceinline void Round_000E8740(int * volatile out,float f) { *out=_mm_cvt_ss2si(*(__m128 *)&f); }
 
 void C_000E8740::func_000E8740() {
@@ -69,11 +71,11 @@ ui[11]->SetAlpha(b1);
 ui[12]->SetAlpha(b2);
 ui[13]->SetAlpha(b3);
 ui[14]->SetAlpha(b4);
-char buf[5];int n;float f;
-f=b[0]*100.0f;AsmFloatToIntRound(f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[20]->func_0005E840(buf);
-f=b[1]*100.0f;AsmFloatToIntRound(f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[21]->func_0005E840(buf);
-AsmFloatToIntRound(b[2]*100.0f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[22]->func_0005E840(buf);
-AsmFloatToIntRound(b[3]*100.0f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[23]->func_0005E840(buf);
+char buf[5];int n;float f;double d;double d2;float g;
+d=b[0]*100.0f;f=(float)d;d2=f;g=(float)d2;AsmFloatToIntRound(g,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[20]->func_0005E840(buf);
+d=b[1]*100.0f;f=(float)d;AsmFloatToIntRound(f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[21]->func_0005E840(buf);
+d=b[2]*100.0f;f=(float)d;AsmFloatToIntRound(f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[22]->func_0005E840(buf);
+d=b[3]*100.0f;f=(float)d;AsmFloatToIntRound(f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[23]->func_0005E840(buf);
 AsmFloatToIntRound(b[4]*100.0f,&n);func_001ADCC0(buf,5,&D_0027F2AC,n,&D_00281A58);ui[24]->func_0005E840(buf);
 float c0=ui[15]->GetAlpha()*b[0];
 float c1=ui[16]->GetAlpha()*b[1];

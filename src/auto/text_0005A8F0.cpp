@@ -336,52 +336,62 @@ int BmxGame::func_0005A8F0()
     case 1:
         mem = func_001E8A44(0x2a4);
         obj = mem ? ((S_ModeObj *)mem)->func_0004BAB0(1) : 0;
-        break;
+        f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
+        return 1;
     case 0:
         mem = func_001E8A44(0x360);
         obj = mem ? ((S_ModeObj *)mem)->func_000511A0(1) : 0;
-        break;
+        f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
+        return 1;
     case 2:
         mem = func_001E8A44(0x28c);
         obj = mem ? ((S_ModeObj *)mem)->func_000536A0(1) : 0;
-        break;
+        f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
+        return 1;
     case 3:
         mem = func_001E8A44(0x1254);
         obj = mem ? ((S_ModeObj *)mem)->func_0004C610(1) : 0;
-        break;
+        f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
+        return 1;
     case 4:
         mem = func_001E8A44(0x788);
         obj = mem ? ((S_ModeObj *)mem)->func_0004D930(1) : 0;
-        break;
+        f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
+        return 1;
     case 5:
         mem = func_001E8A44(0x2ec);
         obj = mem ? ((S_ModeObj *)mem)->func_00053D20(1) : 0;
-        break;
+        f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
+        return 1;
     case 6:
         mem = func_001E8A44(0xd78);
         obj = mem ? ((S_ModeObj *)mem)->func_0004ECC0(1) : 0;
-        break;
+        f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
+        return 1;
     case 7:
         mem = func_001E8A44(0x29c);
         obj = mem ? ((S_ModeObj *)mem)->func_00050A10(1) : 0;
-        break;
+        f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
+        return 1;
     case 8:
     case 9:
         mem = func_001E8A44(0x2e4);
         obj = mem ? ((S_ModeObj *)mem)->func_0004F220(1) : 0;
-        break;
+        f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
+        return 1;
     case 10:
         mem = func_001E8A44(0x2ec);
         obj = mem ? ((S_ModeObj *)mem)->func_00049C00(1) : 0;
-        break;
+        f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
+        return 1;
     case 11:
         mem = func_001E8A44(0x94c);
         obj = mem ? ((S_ModeObj *)mem)->func_000378D0(1) : 0;
-        break;
+        f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
+        return 1;
     default:
         return 1;
     }
-    f2A4 = f14->func_001577A0((void *)obj->v10(), -1);
     _ReadWriteBarrier();
     return 1;
 }

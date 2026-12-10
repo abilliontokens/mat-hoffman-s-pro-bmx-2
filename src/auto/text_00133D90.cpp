@@ -479,12 +479,10 @@ int Mgr_00134770::func_00134770(int count, Ent_00134770 **list)
             Ent_00134770 *c = list[i] ? (Ent_00134770 *)((char *)list[i] - 0x24) : 0;
             c->flags |= 0x10;
             if (func_00133DF0((Coll_00133D90 *)this, (Coll_00133D90 *)c) == D_00275544) {
-                if (!func_001332E0(c)) continue;
-                int accepted = v29(c);
-                if (accepted) {
-                    signed char f = flags;
+                if (func_001332E0(c) && v29(c)) {
                     int d = D_002BA144;
-                    f |= 0x20;
+                    unsigned char f = flags;
+                    f = f + ((~f) & 0x20);
                     *(volatile unsigned char *)&flags = f;
                     if (d) c->flags |= 0x40;
                     if (cb9c) cb9c(this, c);
@@ -516,7 +514,7 @@ int Mgr_00134770::func_00134770(int count, Ent_00134770 **list)
             }
         }
     }
-    return ((unsigned char)flags >> 5) & 1;
+    return (flags >> 5) & 1;
 }
 
 C_00134980::C_00134980()

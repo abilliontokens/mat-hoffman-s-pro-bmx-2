@@ -56,6 +56,7 @@ extern void *__cdecl func_001E8A44(unsigned int);
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int size);
 extern "C" int __cdecl memcmp(const void *a, const void *b, unsigned int size);
 extern "C" int __cdecl strcmp(const char *a, const char *b);
+
 struct C_001488F0 {
     undefined4 func_001488F0(byte param_1);
 };
@@ -407,6 +408,7 @@ undefined4 C_001488F0::func_001488F0(byte param_1)
   return in_ECX;
 }
 
+#pragma optimize("t", on)
 int DXShaderDescriptor::func_00148910(int a0, Parser_00148910 *p, int id, int idx, int arg4)
 {
     Item12_00148910 items[128];
@@ -499,10 +501,13 @@ int DXShaderDescriptor::func_00148910(int a0, Parser_00148910 *p, int id, int id
             f20[i] = flag2;
         }
     }
-    size = count1 * 12;
-    f2C = (Item12_00148910 *)func_001E8A44(size);
-    memcpy(f2C, items, size);
-    f38 = count1;
+    {
+        int bytes = count1 * 12;
+        f2C = (Item12_00148910 *)func_001E8A44(bytes);
+        int *count = &count1;
+        memcpy(f2C, items, bytes);
+        f38 = *count;
+    }
     fl0 = (fA == 2);
     func_001458E0(p, sd, (Entry8_00148910 *)items, &count2);
     size = count2 * 8;
@@ -519,7 +524,7 @@ int DXShaderDescriptor::func_00148910(int a0, Parser_00148910 *p, int id, int id
     f8 = func_001B0710(p);
     return 1;
 }
-
+#pragma optimize("", on)
 int DXShaderDescriptor::func_00148E80(const char *name) {
     int count = 0;
     int count2 = 0;
@@ -790,42 +795,36 @@ void *C_00149450::func_00149450(unsigned int flags)
     return this;
 }
 
-void C_00149480::func_00149480(void)
-{
+void C_00149480::func_00149480(void) {
  int __fastcall func_001FEBD0(int,void*);
  void __fastcall func_0001E860(void*);
  extern undefined4 D_002EFDB8;
- int off;
- int one=1;
+ unsigned char *offset; unsigned int one=1;
  C_00149480 * volatile self=this;
  D_002BF0AC=0;
- if (!(D_002BF0DC & one)) {
- D_002BF0DC |= one; D_002BF0D8=unk4;
- }
- D_002BF0B4=0; D_002BF0B8=0; D_002BF0BC=0; D_002BF0C0=0; D_002BF0C4=0;
+ if(!(D_002BF0DC&one)){D_002BF0DC|=one;D_002BF0D8=unk4;}
+ D_002BF0B4=0;D_002BF0B8=0;D_002BF0BC=0;D_002BF0C0=0;D_002BF0C4=0;
  int p=*(int*)(D_002EFDB8+4);
- float v[8]; v[0]=0.0f;v[1]=0.0f;v[2]=0.0f;v[3]=1.0f;v[4]=0.5f;v[5]=0.5f;v[6]=0.5f;v[7]=0.5f;
- func_001FEBD0(0,v); func_001FEBD0(one,v+4);
- func_001FEBD0(0x21,(void*)(p+0x170)); func_001FEBD0(3,(void*)(D_002EFDB8+0x74));
+ float v[8];v[0]=0.0f;v[1]=0.0f;v[2]=0.0f;v[3]=1.0f;v[4]=0.5f;v[5]=0.5f;v[6]=0.5f;v[7]=0.5f;
+ func_001FEBD0(0,v);func_001FEBD0(one,v+4);
+ func_001FEBD0(0x21,(void*)(p+0x170));func_001FEBD0(3,(void*)(D_002EFDB8+0x74));
  int n=self->unk4;
- if(n>0) { off=0x10; for(;n>0;--n) {
- Item_00149480 *obj=*(Item_00149480**)(off+(char*)self);
- if(obj) {
- if(obj->f4 && !obj->fC) ((VObj_00148780*)((char*)obj->f4+12))->f1();
+ if(n>0){offset=(unsigned char*)0x10;for(;n>0;n-=one){
+ Item_00149480 *obj=*(Item_00149480**)(offset + (unsigned int)self);
+ if(obj){
+ if(obj->f4&&!obj->fC)((VObj_00148780*)((char*)obj->f4+12))->f1();
  int frame=obj->f18;
- if(frame==self->unk8) {
- if(obj->f4 && obj->fC) {
+ if(frame==self->unk8){
+ if(obj->f4&&obj->fC){
  ((VObj_00148780*)((char*)obj->f4+12))->f1();
- if(!obj->f24) {obj->v1(); ((C_001493E0*)obj)->func_001493E0();}
- else {obj->v2(); ((C_001493E0*)obj)->func_001493E0();}
- } else {
- if(!obj->f24) obj->v1(); else obj->v2();
+ if(!obj->f24){obj->v1();((C_001493E0*)obj)->func_001493E0();}
+ else {obj->v2();((C_001493E0*)obj)->func_001493E0();}
+ }else{if(!obj->f24)obj->v1();else obj->v2();}
  }
+ if(!obj->f4&&obj->fC)((C_001493E0*)obj)->func_001493E0();
  }
- if(!obj->f4 && obj->fC) ((C_001493E0*)obj)->func_001493E0();
- }
- off+=4;
- } }
- func_0001E860(self->unkC); self->unk8++;
+ offset+=sizeof(Item_00149480*);
+ }}
+ func_0001E860(self->unkC);self->unk8++;
 }
-
+#pragma optimize("", on)

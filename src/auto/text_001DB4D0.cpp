@@ -2,6 +2,13 @@
 #include "common.h"
 #include <string.h>
 #include <new>
+struct WaterVec { float x,y,z,w; WaterVec(){ x=y=z=0; w=1; } WaterVec(float a,float b,float c,float d):x(a),y(b),z(c),w(d){} };
+struct WaterPosition { void func_00199A70(int,WaterVec*); };
+struct WaterGlobals { char pad[0x2c]; char *entries; };
+extern WaterGlobals *D_002F08BC;
+extern float D_002AC808,D_002AC804,D_002AC800,D_002AC7FC;
+extern const float D_002AC828,D_002AC824,D_002AC820,D_002AC81C;
+extern const float D_002AC818,D_002AC814,D_002AC810,D_002AC80C;
 struct WaterConfig {
  char pad0[0x54]; int f54; char pad58[0x10]; int f68;
  char pad6C[0x64]; void *fD0;
@@ -94,6 +101,56 @@ void XboxWaterDisplacement::func_001DB4D0(float *pos, float scale, float *v)
     }
 }
 
+#pragma optimize("", on)
+int func_001DB560(char *owner,char *arg) {
+ char *node=*(char**)(arg+0x1c);
+ char *out=*(char**)(node+0x20);
+ WaterVec *a=(WaterVec*)(out+4),*b=(WaterVec*)(out+0x18),*c=(WaterVec*)(out+0x2c);
+ int index=*(int*)(owner+0xd4);
+ if(*(int*)(node+8)==*(int*)(owner+0x4c4+index*4)) {
+ char *entry=D_002F08BC->entries+index*72;
+ static WaterVec offset(-64,0,64,0);
+ WaterVec p;
+ (*(WaterPosition***)(owner+0x4c))[0]->func_00199A70(0,&p);
+ float x=(p.x-*(float*)(entry+8))*D_002AC804+offset.x;
+ float z=(p.z-*(float*)(entry+16))*D_002AC800+offset.z;
+ *a=WaterVec(D_002AC808,0,0,0);
+ *b=WaterVec(0,D_002AC7FC,0,0);
+ *c=WaterVec(x,z,1,0);
+ return 0;
+ } return 1;
+}
+int func_001DB700(char *owner,char *arg) {
+ char *node=*(char**)(arg+0x1c);
+ char *out=*(char**)(node+0x20);
+ WaterVec *a=(WaterVec*)(out+4),*b=(WaterVec*)(out+0x18),*c=(WaterVec*)(out+0x2c);
+ int index=*(int*)(owner+0xd4);
+ if(*(int*)(node+8)==*(int*)(owner+0x4cc+index*4)) {
+ static WaterVec offset(0,0,256,0);
+ WaterVec p,q;
+ (*(WaterPosition***)(owner+0x4c))[0]->func_00199A70(0,&p);
+ (*(WaterPosition**)(owner+0x30+index*4))->func_00199A70(0,&q);
+ double x=(p.x-q.x)*D_002AC824+offset.x;
+ double z=(p.z-q.z)*D_002AC820+offset.z;
+ { WaterVec v(D_002AC828,0,0,0); *a=v; }
+ *b=WaterVec(0,D_002AC81C,0,0);
+ *c=WaterVec(x,z,1,0);
+ return 0;
+ }
+ if(*(int*)(node+8)==*(int*)(owner+0x4b4+index*4)||*(int*)(node+8)==*(int*)(owner+0x4bc+index*4)) {
+ char *entry=D_002F08BC->entries+index*72;
+ static WaterVec offset(-64,0,64,0);
+ WaterVec p;
+ (*(WaterPosition***)(owner+0x4c))[0]->func_00199A70(0,&p);
+ double x=(p.x-*(float*)(entry+8))*D_002AC814+offset.x;
+ double z=(p.z-*(float*)(entry+16))*D_002AC810+offset.z;
+ { WaterVec v(D_002AC818,0,0,0); *a=v; }
+ *b=WaterVec(0,D_002AC80C,0,0);
+ *c=WaterVec(x,z,1,0);
+ return 0;
+ } return 1;
+}
+#pragma optimize("", on)
 void XboxWaterDisplacement::func_001DBA40(void)
 {
     int i;

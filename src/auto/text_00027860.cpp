@@ -346,20 +346,21 @@ void C_00027C30::func_00027C30(void) {
 
 #pragma optimize("a", on)
 void C_00027C50::func_00027C50(float scale) {
-    V4_00027C50 c;
-    V4_00027C50 b;
-    V4_00027C50 a;
-    float d;
-    a.z = 0.0f; a.y = 0.0f; a.x = 0.0f; a.w = 1.0f;
-    b.z = 0.0f; b.y = 0.0f; b.x = 0.0f; b.w = 1.0f;
-    unk230->func_00197B40(&a.x, &b.x);
-    a = *(V4_00027C50 *)func_0001E9E0(&c.x, &a.x);
-    d = a.y * -1.0f;
-    d += a.x * 0.0f;
-    unk580 = (d + a.z * 0.0f) * scale;
-    if (unk580 < 0.0f) unk580 = 0.0f;
-    unk56C = 1;
-    unk588 = unk584;
+ V4_00027C50 a,b,c;
+ a.z=0.0f;a.y=0.0f;a.x=0.0f;a.w=1.0f;
+ b.z=0.0f;b.y=0.0f;b.x=0.0f;b.w=1.0f;
+ unk230->func_00197B40(&a.x,&b.x);
+ V4_00027C50 *p=(V4_00027C50*)func_0001E9E0(&c.x,&a.x);
+ a=*p;
+ float d=a.y*-1.0f;
+ d+=a.x*0.0f;
+ unsigned int w=*(unsigned int*)&a.w;
+ float z=*(volatile float*)&a.z;
+ *(volatile unsigned int*)&a.w=w;
+ if(w) unk580=(d+z*0.0f)*scale; else unk580=(d+z*0.0f)*scale;
+ if(unk580<0.0f)unk580=0.0f;
+ unk56C=1;
+ if(unk584)unk588=unk584;else unk588=unk584;
 }
 #pragma optimize("", on)
 void C_00027D40::func_00027D40(void) {

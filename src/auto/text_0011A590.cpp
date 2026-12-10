@@ -76,10 +76,28 @@ struct C_0011A590_f28 {
     void func_00198040(void *a, void *b);
     void func_00199CF0(Vec4 v, float a);
 };
-float *func_0001E9E0(float *out, float *v);
-Vec4 func_0001E9E0(const Vec4*);
+float func_0001E960(float);
+__declspec(noinline) float *func_0001E9E0(float *out, float *v) {
+    float t=v[0]*v[0]+v[1]*v[1]+v[2]*v[2];
+    float inv=func_0001E960(t);
+    out[3]=1.0f; out[0]=inv*v[0]; out[1]=inv*v[1]; out[2]=inv*v[2];
+    return out;
+}
+float func_0001E960(float);
+__declspec(noinline) Vec4 func_0001E9E0(const Vec4* v) {
+    float t=v->x*v->x+v->y*v->y+v->z*v->z;
+    float inv=func_0001E960(t);
+    return Vec4(inv*v->x,inv*v->y,inv*v->z);
+}
 struct InitVec11 : Vec4 { InitVec11() { z=0;y=0;x=0;w=1; } };
-Vec4 func_0001C610(float *a, float *b);
+__declspec(noinline) Vec4 func_0001C610(float *a, float *b) {
+    Vec4 r;
+    r.x=b[2]*a[1]-b[1]*a[2];
+    r.y=b[0]*a[2]-b[2]*a[0];
+    r.z=b[1]*a[0]-b[0]*a[1];
+    r.w=1.0f;
+    return r;
+}
 float* func_0001C610(float*out,float*a,float*b);
 static __forceinline Vec4 Normalize11A590(const Vec4 &v) { return func_0001E9E0(&v); }
 static __forceinline Vec4 Scale11A590(const Vec4 &v,float k) { return Vec4(v.x*k,v.y*k,v.z*k); }

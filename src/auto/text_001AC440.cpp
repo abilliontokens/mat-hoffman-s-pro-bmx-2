@@ -172,7 +172,7 @@ int StringTable::func_001AC680(const char *name, int value)
 
 void StringTable::func_001AC750(int index, int data)
 {
-    entries[index].refCount++;
+    entries[index].refCount += 1;
     entries[index].data = data;
 }
 
@@ -256,9 +256,10 @@ void *DynamicStringTable::func_001AC920(int flags)
 
 double func_001EA2BA(double value, double *ipart);
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma optimize("a", off)
 static __declspec(noinline) char *func_001AC940(int *sign, char *buf, double arg, int ndigits, int *decpt, int eflag)
 {
-    char *p1;
     char *p;
     double fi, fj;
     int dp;
@@ -269,7 +270,7 @@ static __declspec(noinline) char *func_001AC940(int *sign, char *buf, double arg
     if (arg < 0.0) { *sign = 1; arg = -arg; }
     arg = func_001EA2BA(arg, &fi);
     if (fi != 0.0) {
-        p1 = buf + 0x50;
+        char *p1 = buf + 0x50;
         while (p1 > buf && fi != 0.0) {
             fj = func_001EA2BA(fi * 0.1, &fi);
             *--p1 = '0' - (int)((fj + 0.03) * -10.0);
@@ -279,8 +280,7 @@ static __declspec(noinline) char *func_001AC940(int *sign, char *buf, double arg
     } else if (arg > 0.0) {
         while ((fj = arg * 10.0) < 1.0) { arg = fj; dp--; }
     }
-    int offset = ndigits;
-    p1 = buf + offset;
+    char *p1 = (char *)((__int64)ndigits - -(__int64)(int)buf);
     if (eflag == 0) p1 += dp;
     *decpt = dp;
     if (p1 < buf) { buf[0] = 0; return buf; }
@@ -303,8 +303,6 @@ static __declspec(noinline) char *func_001AC940(int *sign, char *buf, double arg
     *p = 0;
     return buf;
 }
-
-#pragma optimize("", on)
 char *func_001ACB40(double value, int digits, char *out, int alternate)
 {
     int result[2];

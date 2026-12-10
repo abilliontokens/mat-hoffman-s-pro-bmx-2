@@ -364,8 +364,8 @@ void C_001684B0::func_001684F0(int count)
 
 int C_00168280::func_00168550(const char *name, char *dst, int size)
 {
-    char key[0x400];
     char val[0x400];
+    char key[0x400];
     S_00168550_Tokenizer tok;
     char *t;
     char *e;
@@ -401,6 +401,7 @@ int C_00168280::func_00168550(const char *name, char *dst, int size)
             t = f4c0;
             do {
                 int cmp;
+
                 e = t + mid * 0x2b;
                 cmp = strcmp(key, e);
                 if (cmp == 0) {

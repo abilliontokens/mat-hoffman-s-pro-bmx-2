@@ -1,5 +1,7 @@
 /* 10 functions from 0x00017CE0 to 0x000186F0, found by Ghidra. */
 #include "common.h"
+#include <string.h>
+
 
 int func_00011260(int lo, int hi);
 
@@ -154,11 +156,15 @@ struct S_00017DA0_Ref {
 struct C_00016E40 { S_00017DA0_Vec func_00016E40(); };
 struct S_TikiControl { char pad0[0x10]; int f10; };
 
+struct S_00017FA0_Ref;
 /* owner of the Tiki AI states: vtable-less game object */
 struct S_TikiOwner {
     char pad0[0x3c];
     S_TikiControl *f3c;
-    char pad40[0x398-0x40];
+    char pad40[0x384-0x40];
+    S_00017FA0_Ref *f384;
+    int f388, f38c;
+    char pad390[8];
     C_00016E40 *f398;
     S_00017DA0_Item *f39c[2];
     char pad3a4[0x498-0x3a4];
@@ -169,7 +175,8 @@ struct S_TikiOwner {
     int f4d4;
     int f4d8;
     int f4dc;
-    char pad4e0[0x4f0 - 0x4e0];
+    int f4e0;
+    char pad4e4[0x4f0 - 0x4e4];
     int f4f0;
     int f4f4;
     char pad4f8[0x730 - 0x4f8];
@@ -178,6 +185,7 @@ struct S_TikiOwner {
     int f73c;
     int f740;
     int f744;
+    int func_00017AD0(S_00017DA0_Vec *, S_00017DA0_Vec *, S_00017DA0_Vec *, int);
     void func_00017760();
     void func_00017700();
     void func_00017DA0();
@@ -209,6 +217,16 @@ struct TikiHuntState {
     int func_00018140(float dt);
 };
 
+struct TikiPoseState {
+ void *vtbl;
+ int f4;
+ S_TikiOwner *owner;
+ unsigned fc;
+ int func_00018430(float dt);
+};
+extern int D_002A0700[];
+int __stdcall func_00017AD0(S_00017DA0_Vec *, S_00017DA0_Vec *, S_00017DA0_Vec *, int);
+
 /* TikiBlockState */
 struct TikiBlockState {
     void *vtbl;
@@ -216,6 +234,7 @@ struct TikiBlockState {
     S_TikiOwner *owner;
     int fc;
     void func_00018390();
+    int func_000183E0(float dt);
 };
 
 extern float D_00275818;
@@ -413,15 +432,62 @@ void TikiEvadeState::func_00018340()
 
 void TikiBlockState::func_00018390()
 {
-    S_TikiOwner *o = owner;
-    if (o->f4d4 > 500) {
-        fc = D_002A8490->f238 + 2000;
-    } else {
-        fc = D_002A8490->f238 + 0xdac;
-    }
-    o->func_001C6DA0(o->f73c, 1);
+ if(owner->f4d4>500) fc=D_002A8490->f238+2000;
+ else fc=D_002A8490->f238+3500;
+ owner->func_001C6DA0(owner->f73c,1);
 }
 
+int TikiBlockState::func_000183E0(float dt)
+{
+ S_TikiOwner *p = owner;
+ for (int i=0;i<11;++i) {
+  if (*(int *)((char *)p->f398 + 0x194 + i*0x60)==1) goto found;
+ }
+ goto change;
+found:
+ if ((unsigned)D_002A8490->f238 <= (unsigned)fc) return 1;
+change:
+ S_00017FA0_this *obj=(S_00017FA0_this *)p;
+ obj->f384->func_0008AB90(obj->f38c);
+ return 1;
+}
+
+#pragma optimize("b", off)
+int TikiPoseState::func_00018430(float dt)
+{
+ if(owner->f3c->f10==1) owner->func_001C6DA0(owner->f730,1);
+ int i; int *p;
+ for(i=0,p=(int *)((char *)owner+0x3b4);i<6;i++,p+=10) {
+  if(p[-1]==1 && p[0]==0) goto found;
+ }
+ goto done;
+ found: {
+  *(int *)((char *)owner+0x3b4+i*0x28)=1;
+  S_00017DA0_Vec out;
+  out.z=0;out.y=0;out.x=0;out.w=1.0f;
+  S_00017DA0_Vec *src=(S_00017DA0_Vec *)(*(char **)((char *)owner+0x3a4+i*0x28)+0x24);
+  S_00017DA0_Vec b;
+  S_00017DA0_Vec a=*src;
+  b.x=src->x;b.y=src->y;
+  __int64 zw=*(__int64 *)&src->z;
+  *(__int64 *)&b.z=zw;
+  b.y=0;
+  if(owner->func_00017AD0(&a,&b,&out,1)==1)
+   *(float *)((char *)owner+0x3ac+i*0x28)=out.y;
+  else *(float *)((char *)owner+0x3ac+i*0x28)=0;
+ }
+ done:
+ if((unsigned)D_002A8490->f238>fc) {
+  S_TikiOwner *o=owner;
+  if((o->f4e0=o->f4e0+1)>=4) o->f4e0=0;
+  switch(D_002A0700[o->f4e0]) {
+  case 1: o->f384->func_0008AB90(o->f388);break;
+  default: o->f384->func_0008AB90(o->f38c);break;
+  }
+ }
+ return 1;
+}
+#pragma optimize("", on)
 extern int D_00275854;
 AiTikiGod *AiTikiGod::func_000185A0(int a0)
 {

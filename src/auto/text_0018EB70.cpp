@@ -26,6 +26,7 @@ struct Node_0018EB70 {
 struct Result_0018EB70 {
  char data[0x104]; Node_0018EB70 *first,*last; int count;
 };
+struct ParserC_0018EB70 : Parser_0018EB70 { ParserC_0018EB70() {} };
 struct C_0018EB70 {
  int func_0018EB70(int,char*,Result_0018EB70*);
  void func_0018DE60(char*,Node_0018EB70*,int,int,char*,int);
@@ -158,9 +159,8 @@ if(node->f28<node->f24+1){node->f28=node->f24+30;*(void**)(node->data+0x20)=func
 done:
 D_002BEAAC->func_0013C110(file);
 if(!binary)func_001E8390(allocation);
-if(!out->last)out->first=node;else out->last->next=node;
-out->last=node;
-return 1;
+if(!out->last){out->first=node;out->last=node;return 1;}
+out->last->next=node;out->last=out->last->next;return 1;
 }
 C_0018F350* C_0018F350::func_0018F350(void) {
     unk178 = 0;

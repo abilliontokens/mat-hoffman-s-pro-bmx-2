@@ -158,10 +158,9 @@ void func_001271E0(S_00126DD0_Tri *tris, int count, float *matrix, float *split,
         if (mx.y - mn.y > best) { best = mx.y - mn.y; axis = 1; }
         if (mx.z - mn.z > best) { best = mx.z - mn.z; axis = 2; }
     }
-    int bytes = count * sizeof(S_00126DD0_Tri);
     int bestJ = 3;
-    S_00126DD0_Tri *a = (S_00126DD0_Tri *)func_001E8AA5(bytes);
-    S_00126DD0_Tri *b = (S_00126DD0_Tri *)func_001E8AA5(bytes);
+    S_00126DD0_Tri *a = (S_00126DD0_Tri *)func_001E8AA5(count * sizeof(S_00126DD0_Tri));
+    S_00126DD0_Tri *b = (S_00126DD0_Tri *)func_001E8AA5(count * sizeof(S_00126DD0_Tri));
     switch (axis) {
     case 0: *split = (bestJ + 1) * ((mx.x - mn.x) * 0.05f) + mn.x; break;
     case 1: *split = (bestJ + 1) * ((mx.y - mn.y) * 0.05f) + mn.y; break;

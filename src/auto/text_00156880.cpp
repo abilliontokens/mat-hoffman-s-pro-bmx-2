@@ -16,11 +16,33 @@ struct C_00157290 {
     undefined4 func_00157290(byte param_1);
 };
 
+extern unsigned int D_002DF910, D_002DF90C;
+extern int D_002DF914, D_002A7A7C, D_002A7A80;
+extern char D_00287088[], D_00276F28[], D_00287078[], D_00287070[], D_00287050[], D_00287040[], D_00287038[], D_00287024[], D_00287010[], D_00286FF8[], D_00286FE0[], D_00286FC8[], D_00286FB0[], D_00286F98[], D_00286F94[], D_00286F90[], D_00286F7C[];
+struct FrameStats { int count; char *names; int *sizes; int *counts; };
+extern FrameStats *D_002A83E0;
+extern char *D_002A8490;
+struct Render_00156950 { void func_00182830(void *p); };
+struct Update_00156950 { void func_0012A840(); };
+struct Text_00156950 { void func_0013E2D0(); };
+struct Finish_00156950 { virtual void v0(); virtual void v1(); virtual void v2(); virtual int v3(); };
+void __cdecl func_0013E260(void *, int, const char *, ...);
+void __cdecl func_0013E1F0(void *, int, const char *, ...);
+void __stdcall func_001DD0C8(void *);
+extern "C" int __cdecl strcmp(const char *, const char *);
+#define FIELD569(o,t,n) (*(t *)((char *)(o)+(n)))
+#define CALL569(o,n) ((int (__fastcall *)(void *))(*(void ***)o)[(n)/4])(o)
 /* globally owned objects the Game destroys */
 struct Obj_00156FC0 {
     virtual void destroyObject(int flags);
     virtual void v1();
     virtual void update(float);
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
     void func_001D0D60();
     void func_00182810();
 };
@@ -116,6 +138,7 @@ struct Game {
     float f244, f248;
     char pad24c[0x10];
     float f25c;
+    int func_00156950();
     int func_00157420();
     volatile int f260;
     volatile int f264;
@@ -304,12 +327,89 @@ int Game::func_001568A0(int a, int b, int c, int d)
 
 void Game::func_00156920(int *out)
 {
-    out[0] = f260;
-    out[1] = f264;
-    out[2] = f268;
-    out[3] = f26c;
+ out[0] = f260;
+ out[1] = f264;
+ out[2] = f268;
+ out[3] = f26c;
 }
 
+int Game::func_00156950()
+{
+ FIELD569(this,int,0x27c)=FIELD569(this,int,0x280);
+ FIELD569(this,int,0x280)=0; FIELD569(this,int,0x284)=0;
+ for(int i=0;i<4;i++) { void *p=FIELD569(this,void*,0x260+i*4); if(p) CALL569(p,0x10); }
+ for(FIELD569(this,int,0x10)=0;FIELD569(this,int,0x10)<4;FIELD569(this,int,0x10)++) {
+ int i=FIELD569(this,int,0x10);
+ if(FIELD569(this,void*,0x260+i*4)) {
+ FIELD569(this,int,0x274)=i;
+ if(i>0) CALL569(FIELD569(this,void*,0x25c+i*4),0x10);
+ ((Render_00156950*)D_002EFDB8)->func_00182830(FIELD569(this,void*,0x260+FIELD569(this,int,0x10)*4));
+ CALL569(FIELD569(this,void*,0x260+FIELD569(this,int,0x10)*4),0x18);
+ f234=3; f278->v14(); f234=0;
+ if(FIELD569(this,int,0x10)==0 && D_002DF914) {
+ CALL569(D_002F07B8,0xc);
+ unsigned int now=func_001DC974(), delta=now-D_002DF910;
+ if(delta>1000) {
+ unsigned int count=FIELD569(D_002F07B8,unsigned int,0x6bc);
+ float fps=(float)(count-D_002DF90C)*1000.0f/(float)delta;
+ D_002DF910=now; D_002DF90C=count; FIELD569(this,float,0x240)=fps;
+ }
+ }
+ FIELD569(D_002EFDB8,Update_00156950*,4)->func_0012A840();
+ f234=4; f278->v15(); f234=0;
+ if(!CALL569(D_002EFDB8,8)) return 0;
+ CALL569(this,0x1c);
+ f234=5; f278->v16();
+ if(FIELD569(this,int,0x10)==0 && f18) ((Text_00156950*)f18)->func_0013E2D0();
+ f234=0; D_002DF914=1;
+ if(!CALL569(D_002EFDB8,0xc)) return 0;
+ FIELD569(this,int,0x280)+=FIELD569(D_002EFDB8,int,0x48);
+ }
+ }
+ for(int j=0;j<4;j++){void*p=FIELD569(this,void*,0x260+j*4);if(p) CALL569(p,0x18);}
+ f234=6; f278->v17(); f234=0;
+ if((f230&4) && f18) {
+ void *text=(void*)f18;
+ if((FIELD569(text,unsigned char,0x21)&1) && FIELD569(text,int,0x1938)==D_002A7A7C) {
+ func_0013E260(text,D_002A7A7C,D_00287088,0x52,0x280,0x1c0,FIELD569(D_002F07B8,int,4),FIELD569(D_002F07B8,int,0x28));
+ func_0013E1F0((void*)f18,D_002A7A7C,D_00276F28,(char*)D_002F07B8+0x388);
+ func_0013E1F0((void*)f18,D_002A7A7C,D_00287078,(double)(float &)pad240);
+ }
+ int line=D_002A7A80; if(line&1) line=D_002A7A80; else line=D_002A7A80;
+ if(line<0) { void *p=(void*)f18; if(FIELD569(p,int,0x1934)) line=FIELD569(p,int,0x1934); else line=FIELD569(p,int,0x1934); D_002A7A80=line; FIELD569(p,int,0x1934)=line+1; }
+ if(line&1) text=(void*)f18; else text=(void*)f18;
+ if((FIELD569(text,unsigned char,0x21)&1) && FIELD569(text,int,0x1938)==line) {
+ int memory[8]; func_001DD0C8(memory);
+ func_0013E260((void*)f18,D_002A7A80,D_00287070);
+ func_0013E1F0((void*)f18,D_002A7A80,D_00287050);
+ int limit=D_002A83E0->count; int total=0, count=0, special=0;
+ for(int k=0;k<limit;k++){
+ func_0013E1F0((void*)f18,D_002A7A80,D_00287040,D_002A83E0->sizes[k],D_002A83E0->counts[k],D_002A83E0->names+k*128);
+ total+=D_002A83E0->sizes[k]; count+=D_002A83E0->counts[k];
+ if(!strcmp(D_002A83E0->names+k*128,"Debug")) special=D_002A83E0->sizes[k];
+ }
+ func_0013E1F0((void*)f18,D_002A7A80,D_00287024,total-special);
+ func_0013E1F0((void*)f18,D_002A7A80,D_00287010,count);
+ func_0013E1F0((void*)f18,D_002A7A80,D_00286FF8,memory[2]);
+ func_0013E1F0((void*)f18,D_002A7A80,D_00286FE0,memory[3]);
+ func_0013E1F0((void*)f18,D_002A7A80,D_00286FC8,memory[6]);
+ func_0013E1F0((void*)f18,D_002A7A80,D_00286FB0,memory[7]);
+ func_0013E1F0((void*)f18,D_002A7A80,D_00286F98,memory[1]);
+ func_0013E1F0((void*)f18,D_002A7A80,D_00276F28,(char*)D_002F07B8+0x388);
+ func_0013E1F0((void*)f18,D_002A7A80,D_00286F7C,(D_002A8490[0x230]&0x20)?D_00286F94:D_00286F90);
+ }
+ }
+ return 1;
+}
+
+#pragma optimize("y", off)
+int func_00156E60(void)
+{
+    D_002EFDB8->v8();
+    D_002F07B8->v3();
+    return 1;
+}
+#pragma optimize("", on)
 void C_00156E80::func_00156E80(void)
 {
   int func_001DC974(...);

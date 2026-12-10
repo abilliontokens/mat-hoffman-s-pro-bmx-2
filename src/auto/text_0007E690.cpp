@@ -65,6 +65,12 @@ struct C_VertexBuffer {
 };
 
 struct C_Audio2FC {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(int);
+    void func_00094990(int);
     int func_00094A00(void);
     void func_00094960(int a);
     int func_000952A0(int a);
@@ -73,12 +79,16 @@ struct C_Audio2FC {
 };
 
 struct C_Sub2E0 {
-    char pad0[0x2fc];
+    int f0;
+    int f4;
+    char pad8[0x2f4];
     C_Audio2FC *f2fc;
 };
 
 struct C_Global8490 {
-    char pad0[0x270];
+    char pad0[8];
+    struct C_7EObjects *f8;
+    char padC[0x264];
     int f270;
     int f274;
     char pad278[0x68];
@@ -186,6 +196,31 @@ struct C_0007E690 {
     undefined4 func_0007E690(void);
 };
 
+struct C_7EObject {
+ virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+ virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+ virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+ virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+ virtual int v16();
+};
+struct C_7EObjects { char pad0[0x14]; C_7EObject *items[1]; };
+struct C_7EHelper { void func_000601D0(); void func_00069BB0(); };
+struct C_7EOwner {
+ char pad0[0x64]; char *f64; char pad68[0x28]; int f90;
+ char pad94[0x84]; int f118; char pad11C[4]; int f120;
+ char pad124[0x38]; C_7EHelper *f15C; C_7EHelper *f160;
+ char pad164[0x160]; C_7EHelper *f2C4;
+};
+struct C_0007E803 {
+ virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+ char pad4[0x94]; int f98; char pad9C[8]; C_7EOwner *fA4; int fA8;
+ char padAC[8]; float fB4,fB8,fBC; int fC0,fC4,fC8;
+ char padCC[0x70]; int f13C;
+ void func_0007E810(float dt);
+ void func_0005EA10(float dt);
+};
+extern float D_00278500;
+
 undefined4 C_0007E690::func_0007E690(void)
 {
  if(D_002A8490->f274<D_002A8490->f270-1)return 1;
@@ -201,6 +236,53 @@ undefined4 C_0007E690::func_0007E690(void)
  func_000724E0();func_0007E2B0();func_00157960();
  if(D_002A8490->f270>1)view->func_0012B2B0(&saved,0);
  return 1;
+}
+
+void C_0007E803::func_0007E810(float dt)
+{
+ fBC += dt;
+ int found=0;
+ if(D_002A8490->f2e0->f4!=4 && D_002A8490->f2e0->f4!=9){
+  if(fC4==-1){
+   for(int i=0;i<fA4->f90;i++){
+    int id=*(int*)((char*)D_002A8490->f2e0+0x300+i*4);
+    C_7EObject *obj=D_002A8490->f8->items[id];
+    if(!fC8){
+     if(!obj->v16()){fC4=id;fC0=1;fC8=1;}
+    }
+    if(fC8 && obj->v16()){
+     for(int j=0;j<fA4->f90;j++){
+      id=*(int*)((char*)D_002A8490->f2e0+0x300+j*4);
+      if(!D_002A8490->f8->items[id]->v16()){
+       fC4=id;fC0=1;fC8=1;found=1;
+      }else if(!found) fC8=0;
+     }
+    }
+   }
+  }else fC8=!D_002A8490->f8->items[fC4]->v16();
+ }else{
+  int id=*(int*)((char*)D_002A8490->f2e0+0x300+fA4->f120*4);
+  if(!D_002A8490->f8->items[id]->v16()){
+   fC4=id;fC0=1;fC8=1;
+  }else fC8=0;
+ }
+ if(fA8) fB4+=dt;
+ if(f98){
+  fB8+=dt;
+  if(fB8>=D_00278500){
+   v4();f13C=0;
+   int mode=D_002A8490->f2e0->f4;
+   if(mode==0)fA4->f160->func_000601D0();
+   else if(mode==11)fA4->f2C4->func_00069BB0();
+   else fA4->f15C->func_000601D0();
+   if(*(int*)(fA4->f64+0x594) && fA4->f118){
+    D_002A8490->f2e0->f2fc->func_00094990(0);
+   }
+   D_002A8490->f2e0->f2fc->v18(1);
+   f98=0;
+  }
+ }
+ func_0005EA10(dt);
 }
 
 undefined4 C_0007EAE0::func_0007EAE0(byte param_1)

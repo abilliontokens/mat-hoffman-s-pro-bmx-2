@@ -10,7 +10,8 @@ struct V4_001AB670 { float x, y, z, w; V4_001AB670() { z = 0.0f; y = 0.0f; x = 0
 V4_001AB670 operator-(const V4_001AB670 &v) const { V4_001AB670 r; r.x=x-v.x; r.y=y-v.y; r.z=z-v.z; return r; }
 float Dot(const V4_001AB670 &v) const { return (v.y*y + x*v.x) + v.z*z; }
 V4_001AB670 operator*(float s) const { return V4_001AB670(x*s, y*s, z*s, 1.0f); }
-V4_001AB670 operator+(const V4_001AB670 &v) const { return V4_001AB670(x+v.x, y+v.y, z+v.z, 1.0f); } };
+V4_001AB670 operator+(const V4_001AB670 &v) const { return V4_001AB670(x+v.x, y+v.y, z+v.z, 1.0f); }
+V4_001AB670 &operator+=(const V4_001AB670 &v) { x += v.x; y += v.y; z += v.z; return *this; } };
 struct V4P_001AB670 { float x, y, z, w; };
 static __forceinline V4_001AB670 Scale_001AB670(const float *v, float s) { V4_001AB670 r; r.x = v[0]*s; r.y = v[1]*s; r.z = v[2]*s; return r; }
 struct Body_001AB670 {
@@ -227,8 +228,12 @@ void C_001AB670::func_001AB670(float *v, int a, int b)
     float t;
     float *fv;
     { V4P_001AB670 p;
-
-    dot = Dot2_001AB670(field_24->n, v);
+    fv = field_24->n;
+    {
+        float dy = fv[1] * v[1];
+        double vx = v[0];
+        dot = (dy + (float)(vx * fv[0])) + fv[2] * v[2];
+    }
     t = -AsmMinF(dot, zero);
     p.x = t * v[0];
     p.y = t * v[1];
@@ -238,7 +243,11 @@ void C_001AB670::func_001AB670(float *v, int a, int b)
     }
     V4P_001AB670 p;
     fv = field_24->vel;
-    dot = ((V4_001AB670 *)v)->Dot(*(V4_001AB670 *)fv);
+    {
+        float dy = fv[1] * v[1];
+        double vx = fv[0];
+        dot = (dy + (float)(vx * v[0])) + fv[2] * v[2];
+    }
     float t2 = -AsmMinF(dot, zero2);
     p.x = t2 * v[0];
     p.y = t2 * v[1];
@@ -248,7 +257,6 @@ void C_001AB670::func_001AB670(float *v, int a, int b)
     fv[1] += p.y;
     fv[2] += p.z;
 }
-
 void *SpringCollisionModel::func_001AB7B0(unsigned int flags)
 {
     vtbl = (void *)&D_0028BFC4;

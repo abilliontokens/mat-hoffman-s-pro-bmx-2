@@ -439,9 +439,9 @@ void C_00102370::func_00102370(float dt)
             f38C = 0.0f;
             f390 = 0.25f;
             func_000EBE90();
-            { unsigned short *timer = (unsigned short *)&f328;
+            { unsigned char *timer = (unsigned char *)&f328;
               int k = 0;
-              do { timer[k++] = 0; } while (k < sizeof(f328) / sizeof(*timer));
+              do { timer[k++] = 0; } while (k < sizeof(f328));
             }
         } else if (!f344->func_00092A10() && (_ReadWriteBarrier(), f348 == 1)) {
             func_000EC6F0();

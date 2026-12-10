@@ -50,7 +50,7 @@ struct Elem_448D0 { char pad0[0x358]; int f358,f35c,f360; };
 struct Cam_448D0 {
     int f0,f4;
     void func_00194E60(V4_000448D0);
-    void func_00194EB0(V4_000448D0);
+    void func_00194EB0(const V4_000448D0);
     void func_00194F60(V4_000448D0);
     void func_00194F90(float);
 };
@@ -242,7 +242,9 @@ static __forceinline void Camera_448D0(Sub_448D0 *o, Object_448D0 *a1, Object_44
     t = t * D_002766C8;
     v40.y = a5;
     v60.x = v40.x;
-    v60.y = D_00276220 * t + a5;
+    double height = a5;
+    double offset = D_00276220 * t;
+    v60.y = (float)offset + (float)height;
     v60.z = v40.z - t * D_00276D50;
     v30 = v40 - v60;
     o->f38 = AsmSqrtF(v30.LengthSq());

@@ -122,37 +122,26 @@ extern float D_00275548;
 extern float D_00275AEC;
 extern float D_00275460;
 
-int C_00038760::func_00038760(float x, float y, float z, int unused, int *out)
-{
-    int ret = 0;
-    int i;
-    int j;
-
-    for (i = 0; i < arr.count; i++) {
-        S_00038760_Entry *e = (S_00038760_Entry *)arr.atv(i);
-        if (e->type == 1) {
-            S_00038760_Vec *v = &((S_00038760_Data *)e->data)->pos;
-            if (x == v->x && y == v->y && z == v->z) {
-                ret = 1;
-                for (j = 0; j < arr.count; j++) {
-                    S_00038760_Entry *e2 = (S_00038760_Entry *)arr.atv(j);
-                    if (e2->type == 2) {
-                        if (e2->owner->fE8 == e->data) {
-                            *out = j;
-                            goto done;
-                        }
-                        if (e2->owner->fEC == e->data) {
-                            *out = j;
-                            goto done;
-                        }
-                    }
-                }
-                goto done;
-            }
-        }
-    }
-done:
-    return ret;
+int C_00038760::func_00038760(float x,float y,float z,int unused,int *out) {
+ int ret=0;
+ for(int i=0;i<arr.count;i++) {
+ S_00038760_Entry *e=(S_00038760_Entry *)arr.atv(i);
+ if(e->type==1) {
+ S_00038760_Vec *v=&((S_00038760_Data *)e->data)->pos;
+ if(x==v->x && y==v->y && z==v->z) {
+ ret=1;
+ for(int j=0;j<arr.count;j++) {
+ S_00038760_Entry *e2=(S_00038760_Entry *)arr.atv(j);
+ if(e2->type==2) {
+ S_00038760_Owner *const &owner=e2->owner;
+ void *data=e->data;
+ if(owner->fE8==data) { *out=j; goto done; }
+ if(owner->fEC==data) { *out=j; goto done; }
+ }
+ } goto done;
+ }
+ }
+ } done: return ret;
 }
 
 extern "C" void _ReadWriteBarrier(void);

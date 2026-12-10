@@ -3,6 +3,23 @@
 #include "ghidra.h"
 #include <string.h>
 
+struct C_001CA28D_item {
+ virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
+};
+struct C_001CA28D_mgr {
+ virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28();
+ char pad4[0x1cc]; float f1D0; char pad1D4[0x24]; int f1F8; int f1FC;
+ void func_0012AAE0(int,int); void func_0012B3D0();
+};
+struct S_001CA28D_global { int f0; C_001CA28D_mgr *f4; };
+extern S_001CA28D_global *D_002EFDB8;
+extern float D_002F08D0;
+struct S_001CA28D_owner { char pad[0x2c]; int f2C; };
+struct C_001CA28D {
+ char pad0[0x2c]; S_001CA28D_owner *f2C; char pad30[0x14]; C_001CA28D_item **f44; C_001CA28D_item **f48; C_001CA28D_item **f4C; char pad50[0x78]; float fC8; int fCC;
+ void func_001CA290(); void func_001578D0();
+};
+
 struct S_002A8490 {
     char pad0[0x124];
     int unk124;
@@ -350,9 +367,10 @@ C_001C9920 *C_001C9920::func_001C9B10(int a, int b, int c, int d, int e, int f, 
     if (!vt->func_001C8960(a))
         return 0;
     float step = (float)d;
+    char **const &entrySlot = (char ** const &)*(char ***)(self + 0x2c);
     *(float *)(self + 0xc0) = step * D_002755E8;
     *(int *)(self + 0xbc) = d;
-    if (*(char **)(self + 0x2c) == 0)
+    if (entrySlot == 0)
         return 0;
 #define E(o) ((*(char (**)[0x48])(self + 0x2c))[i] + (o))
     for (i = 0; i < c; i++) {
@@ -431,26 +449,28 @@ C_001CA1D0* C_001CA1D0::func_001CA1D0(int a0, int a1, int a2, int a3, int a4, in
 
 int C_001CA1F0::func_001CA1F0(float a0)
 {
-    float f;
-    int n[6];
-    C_001CA1F0_elem *e;
-    int i;
-    if (D_002A8490->unk124 != 0) {
-        return 1;
-    }
-    unk38 += a0;
-    f = unk38 * D_002F08BC->unk9C;
-    n[0] = (int)f;
-    unk3C = (float)fmod(f, D_002766B8);
-    unk40 = D_00275460 - unk3C;
-    e = unk44[0];
-    i = 0;
-    while (e != 0) {
-        i++;
-        e->func_00194520(a0, n);
-        e = unk44[i];
-    }
-    return func_00157A00(a0);
+ float f; int n[6]; C_001CA1F0_elem *e; int i;
+ if (D_002A8490->unk124 != 0) return 1;
+ unk38 += a0; f = unk38 * D_002F08BC->unk9C; n[0] = (int)f;
+ unk3C = (float)fmod(f, D_002766B8); unk40 = D_00275460 - unk3C;
+ e = unk44[0]; i = 0;
+ while (e != 0) { i++; e->func_00194520(a0,n); e=unk44[i]; }
+ return func_00157A00(a0);
+}
+
+void C_001CA28D::func_001CA290()
+{
+ C_001CA28D_mgr *m = D_002EFDB8->f4;
+ m->func_0012AAE0(m->f1FC, f2C->f2C);
+ fC8=m->f1D0; fCC=m->f1F8;
+ m->f1D0=D_002F08D0+fC8; m->v28();
+ C_001CA28D_item **p=f4C;
+ if(p) { while(*p) { C_001CA28D_item *e=*p++; e->v14(); } }
+ int i=0; C_001CA28D_item *e=f44[0];
+ while(e) { f48[i]=e; i += 1; e->v14(); e=f44[i]; }
+ f48[i]=0; m->func_0012B3D0();
+ m->f1D0=fC8; m->f1F8=fCC; m->v28();
+ func_001578D0();
 }
 
 int func_001CA360(float *n, float *p, float *a, float *b, V4_001CA360 *out)

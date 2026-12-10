@@ -48,7 +48,8 @@ struct DA_Page {
  int f2d4,f2d8,f2dc;
  float f2e0,f2e4;
  char pad2e8[0x44]; float positions[11];
- int func_000DAAB0(int,int);
+   int func_000DAAB0(int,int);
+  void func_000DA9B0(void);
  void func_000DA800(float dt);
  void func_001BED00(float dt);
 };
@@ -60,8 +61,23 @@ struct LookupObj_DA {
     int *func_0018C160(int a);
 };
 
+struct DA_Settings {
+    char pad0[0x410];
+    char *f410;
+    char pad414[0x7C8 - 0x414];
+    char *f7C8;
+    char pad7CC[0x838 - 0x7CC];
+    char *f838;
+};
+
+struct DA_Mid {
+    int f0;
+    DA_Settings *f4;
+};
+
 struct GObjRoot_DA {
-    char pad0[0x2ec];
+    char pad0[0x2e8];
+    DA_Mid *f2E8;
     LookupObj_DA *p2EC;
 };
 
@@ -84,12 +100,14 @@ struct MidObj_DA {
 
 struct C_001D6600_DA {
     void func_001D6600();
+    void func_0005E840(char *s);
 };
 
 struct HudObj_DA {
     char pad0[0x34];
     C_001D6600_DA *f34;
     C_001D6600_DA *arr38[2];
+    void func_000BF860(int a, int b, int c, int d);
 };
 
 extern HudObj_DA *D_002B91AC;
@@ -286,6 +304,26 @@ void DA_Page::func_000DA800(float dt)
         }
     }
     func_001BED00(dt);
+}
+
+void DA_Page::func_000DA9B0(void)
+{
+    f29c = 1;
+    f2b4 = f2b0;
+    f2b8 = -1;
+    f2bc = 1;
+    f280 = 0;
+    f284 = 0;
+    f288 = 0;
+    f2a4 = 0;
+    f2ac = 0;
+    f2a8 = 0;
+    f2d0 = 0;
+    D_002B91AC->f34->func_0005E840(D_002A8490->f2E8->f4->f410);
+    D_002B91AC->func_000BF860(0, 0x1EB, 0x184, 0);
+    D_002B91AC->arr38[0]->func_0005E840(D_002A8490->f2E8->f4->f7C8);
+    D_002B91AC->func_000BF860(1, 0x17B, 0x184, 0);
+    D_002B91AC->arr38[1]->func_0005E840(D_002A8490->f2E8->f4->f838);
 }
 
 int DA_Page::func_000DAAB0(int a, int key) {

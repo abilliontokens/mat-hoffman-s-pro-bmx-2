@@ -1,5 +1,12 @@
 /* 6 functions from 0x00183AF0 to 0x00184930, found by Ghidra. */
 #include "common.h"
+#include <string.h>
+extern char D_00289558[], D_0027AE94[], D_00289540[], D_00275630[], D_0027AE7C[], D_00289534[];
+extern "C" char *func_001E8AC0(const char *, int);
+extern "C" int func_001EA426(const char *, const char *);
+struct SceneName { char pad0[4]; char name[0x140]; int f144; };
+struct SceneNameElem { char pad0[12]; SceneName *f0c; };
+struct SceneNameGroup { char pad0[0x24]; int count; SceneNameElem **items; };
 
 extern "C" int func_001ADCC0(char *buf, int size, const char *fmt, ...);
 int __stdcall func_001577A0(int a, int b);
@@ -17,6 +24,7 @@ void *func_001E83E8(void *ptr, int size);
 struct C_00169710 {
     void func_00169710(char *name);
     void func_00168C20(char *key, int flag, int *out);
+    void func_00168BE0(char *key, char *def, char *out, int size);
 };
 
 struct C_001691E0 {
@@ -147,6 +155,18 @@ virtual void slot67(int);
 struct SceneRecord {
  char pad0[0x124]; int f124; int f128; char pad12c[0x160-0x12c];
 };
+struct Rec160 {
+    char pad0[0x114];
+    int f114;
+    int f118;
+    int f11c;
+    int f120;
+    char pad124[0x150 - 0x124];
+    int f150;
+    int f154;
+    int f158;
+    int f15c;
+};
 struct SceneNode {
     char pad0[0x3c]; int f3c;
     SceneNode *func_00192900(int);
@@ -175,6 +195,11 @@ struct SceneResult {
 extern SceneBounds *D_002F07E8;
 extern SceneResult *D_002EFE78;
 extern SceneNode *D_002EFE4C;
+struct SceneNotifier {
+    void func_001B7010(void *scene);
+    void func_001B70D0(BmxSceneMgr *arg);
+};
+
 struct BmxScene {
     char pad0[0x28];
     int f28;
@@ -196,6 +221,9 @@ struct BmxScene {
     SceneNode *f4a4;
     SceneNode **f4a8, **f4ac;
     void **f4b0, **f4b4, **f4b8, **f4bc;
+    void func_00183D30(void);
+    void func_00183D50(void);
+    void func_00183BC0(void);
     void func_00183AF0(void);
     void func_00183E90(void);
     void func_00183D70(void *a0);
@@ -204,6 +232,8 @@ struct BmxScene {
     int func_00184880(void);
     int func_00183EC0();
     int func_00184380();
+    int func_00184480(int idx);
+    int func_00184680(int idx);
 };
 
 void BmxScene::func_00183AF0(void)
@@ -230,6 +260,53 @@ void BmxScene::func_00183AF0(void)
             func_001ADCC0(buf, 0x40, D_0028951C, i + 1);
             ((C_00169710 *)f28)->func_00169710(buf);
             ((C_00169710 *)f28)->func_00168C20(D_00289510, 1, &f3d8[i]);
+        }
+    }
+}
+
+void BmxScene::func_00183BC0(void)
+{
+    int n;
+    int index;
+    char name[0x104];
+    char buf[0x104];
+    ((C_00169710 *)f28)->func_00169710(D_00289558);
+    ((C_00169710 *)f28)->func_00168C20(D_0027AE94, 0, &n);
+    int i = 0;
+    if (n > 0) {
+        do {
+            func_001ADCC0(buf, 0x104, D_00289540, i + 1);
+            ((C_00169710 *)f28)->func_00169710(buf);
+            ((C_00169710 *)f28)->func_00168BE0(D_0027AE7C, D_00275630, name, -1);
+            char *dot = func_001E8AC0(name, '.');
+            if (dot) memset(dot, 0, strlen(dot));
+            ((C_00169710 *)f28)->func_00168C20(D_00289534, 0, &index);
+            --index;
+            for (int j = 0; j < f340; ++j) {
+                for (int k = 0; k < (*(SceneNameGroup ***)(pad3b0))[j]->count; ++k) {
+                    SceneNameElem *e = (*(SceneNameGroup ***)(pad3b0))[j]->items[k];
+                    if (func_001EA426(name, e->f0c->name) == 0) e->f0c->f144 = index;
+                }
+            }
+            ++i;
+        } while (i < n);
+    }
+}
+
+void BmxScene::func_00183D30(void)
+{
+    SceneNotifier *notifier = *(SceneNotifier **)(pad3b0 + 4);
+    if (notifier) {
+        notifier->func_001B7010(this);
+    }
+}
+
+void BmxScene::func_00183D50(void)
+{
+    SceneNotifier *notifier = *(SceneNotifier **)(pad3b0 + 4);
+    if (notifier) {
+        if (f3ac) {
+            notifier->func_001B70D0(f3ac);
         }
     }
 }
@@ -384,6 +461,94 @@ int BmxScene::func_00184380()
     return 1;
 }
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma optimize("b", on)
+int BmxScene::func_00184480(int index)
+{
+    SceneBounds *b;
+    int off;
+    unsigned int idx = index;
+    if (*(int *)((char *)f344 + idx * 0x160 + 0x11c) == 1) {
+        void *m = func_001E8A44(0x44);
+        off = idx * 4;
+        *(void **)((char *)f4b0 + off) = b = m ? ((SceneBounds *)m)->func_001923F0(0x400) : 0;
+        (*(SceneNode **)((char *)f4a8 + off))->func_00192A90(*(void **)((char *)f4b0 + off));
+    } else if (*(int *)((char *)f344 + idx * 0x160 + 0x11c) == 2) {
+        void *m = func_001E8A44(0x8b8);
+        b = m ? ((SceneBounds *)m)->func_001C4F40() : 0;
+        D_002F07E8->func_001C4F70(*(int *)((char *)f344 + idx * 0x160 + 0x150), 0xff7fffff,
+                                   *(int *)((char *)f344 + idx * 0x160 + 0x158), *(int *)((char *)f344 + idx * 0x160 + 0x154),
+                                   0x7f7fffff, *(int *)((char *)f344 + idx * 0x160 + 0x15c), 0x42c00000);
+        b->func_001C4FA0(1000);
+        off = idx * 4;
+        (*(SceneNode **)((char *)f4a8 + off))->func_00192A90(b);
+        b->slot2();
+    } else {
+        return 0;
+    }
+    if (*(int *)((char *)f344 + idx * 0x160 + 0x120) == 1) {
+        off = idx * 4;
+        void *m = func_001E8A44(0x44);
+        *(void **)((char *)f4b4 + off) = b = m ? ((SceneBounds *)m)->func_001923F0(0x400) : 0;
+        (*(SceneNode **)((char *)f4ac + off))->func_00192A90(*(void **)((char *)f4b4 + off));
+        return 1;
+    } else if (*(int *)((char *)f344 + idx * 0x160 + 0x120) == 2) {
+        void *m = func_001E8A44(0x8b8);
+        b = m ? ((SceneBounds *)m)->func_001C4F40() : 0;
+        D_002F07E8->func_001C4F70(*(int *)((char *)f344 + idx * 0x160 + 0x150), 0xff7fffff,
+                                   *(int *)((char *)f344 + idx * 0x160 + 0x158), *(int *)((char *)f344 + idx * 0x160 + 0x154),
+                                   0x7f7fffff, *(int *)((char *)f344 + idx * 0x160 + 0x15c), 0x42c00000);
+        b->func_001C4FA0(1000);
+        off = idx * 4;
+        (*(SceneNode **)((char *)f4ac + off))->func_00192A90(b);
+        b->slot2();
+        return 1;
+    }
+    return 0;
+}
+int BmxScene::func_00184680(int index)
+{
+    SceneBounds *b;
+    int off;
+    unsigned int idx = index;
+    if (*(int *)((char *)f344 + idx * 0x160 + 0x114) == 1) {
+        void *m = func_001E8A44(0x44);
+        off = idx * 4;
+        *(void **)((char *)f4b8 + off) = b = m ? ((SceneBounds *)m)->func_001923F0(0x400) : 0;
+        (*(SceneNode **)((char *)f4a8 + off))->func_00192AC0(*(void **)((char *)f4b8 + off));
+    } else if (*(int *)((char *)f344 + idx * 0x160 + 0x114) == 2) {
+        void *m = func_001E8A44(0x8b8);
+        b = m ? ((SceneBounds *)m)->func_001C4F40() : 0;
+        D_002F07E8->func_001C4F70(*(int *)((char *)f344 + idx * 0x160 + 0x150), 0xff7fffff,
+                                   *(int *)((char *)f344 + idx * 0x160 + 0x158), *(int *)((char *)f344 + idx * 0x160 + 0x154),
+                                   0x7f7fffff, *(int *)((char *)f344 + idx * 0x160 + 0x15c), 0x42c00000);
+        b->func_001C4FA0(1000);
+        off = idx * 4;
+        (*(SceneNode **)((char *)f4a8 + off))->func_00192AC0(b);
+        b->slot2();
+    } else {
+        return 0;
+    }
+    if (*(int *)((char *)f344 + idx * 0x160 + 0x118) == 1) {
+        off = idx * 4;
+        void *m = func_001E8A44(0x44);
+        *(void **)((char *)f4bc + off) = b = m ? ((SceneBounds *)m)->func_001923F0(0x400) : 0;
+        (*(SceneNode **)((char *)f4ac + off))->func_00192AC0(*(void **)((char *)f4bc + off));
+        return 1;
+    } else if (*(int *)((char *)f344 + idx * 0x160 + 0x118) == 2) {
+        void *m = func_001E8A44(0x8b8);
+        b = m ? ((SceneBounds *)m)->func_001C4F40() : 0;
+        D_002F07E8->func_001C4F70(*(int *)((char *)f344 + idx * 0x160 + 0x150), 0xff7fffff,
+                                   *(int *)((char *)f344 + idx * 0x160 + 0x158), *(int *)((char *)f344 + idx * 0x160 + 0x154),
+                                   0x7f7fffff, *(int *)((char *)f344 + idx * 0x160 + 0x15c), 0x42c00000);
+        b->func_001C4FA0(1000);
+        off = idx * 4;
+        (*(SceneNode **)((char *)f4ac + off))->func_00192AC0(b);
+        b->slot2();
+        return 1;
+    }
+    return 0;
+}
 int BmxScene::func_00184880(void)
 {
     int i = 0;
@@ -395,8 +560,8 @@ int BmxScene::func_00184880(void)
         } while (i < f38c->count);
     }
     for (i = 0; i < f340; i++) {
-        float *f = f38c->floats;
-        int *n = f38c->ints;
+        float *const &f = f38c->floats;
+        int *const &n = f38c->ints;
         if (f[i * 4] >= D_0028957C) {
             D_002E2930->func_0015E300(i, (int)&f[i * 4], (int)&n[i]);
         } else {

@@ -14,6 +14,8 @@ struct C_0013B210 {
 extern C_0013B210 *D_002BEAAC;
 extern f32 D_00275544;
 extern f32 D_00276544;
+extern f32 D_002756DC;
+extern f32 D_002755E4;
 
 struct Vec4w1_0012F460 {
     f32 x, y, z, w;
@@ -76,6 +78,7 @@ struct S_0012F0F0_Key {
 };
 
 extern V4_0012FCF0 D_002A4130;
+extern V4_0012FCF0 D_002A4110;
 struct S_12F670_Spline {
     unsigned int count;
     int f4;
@@ -121,10 +124,12 @@ struct C_CarProceduralExtended {
     S_0012F518 *f51C;
     void func_0012F600(f32 param_1, int param_2);
     V4C_0012F0F0 func_0012F0F0(f32 t);
+    V4C_0012F0F0 func_0012F880(f32 t);
     void func_0012E5A0(f32 u, f32 *a, f32 *b, f32 *c, f32 *d);
     int func_0012FCF0(u32 param_1, f32 param_2);
     void func_0012FBF0(int param_1);
     void func_0012FCB0(int param_1);
+    void func_0012F490();
 };
 
 struct C_CarProceduralExtendedVT {
@@ -319,8 +324,32 @@ V4C_0012F0F0 C_CarProceduralExtended::func_0012F0F0(f32 t)
     return (const V4C_0012F0F0 &)D_002A4130;
 }
 
-C_0012F460::C_0012F460() { f8.x=f8.y=f8.z=0; f8.w=1.0f; f18.x=f18.y=f18.z=0; f18.w=1.0f; }
+C_0012F460::C_0012F460() {}
 
+#pragma optimize("e", off)
+void C_CarProceduralExtended::func_0012F490()
+{
+V4_0012FCF0 p; f32 dt; u32 i; f32 t0;
+i=0;
+if(f518->count-1!=0) do {
+S_0012F518 *ar=*(S_0012F518* volatile*)&f518; register S_0012F0F0_Key *k=(S_0012F0F0_Key*)ar->arr+i;
+t0=k->time*f4C4;
+dt=k[1].time*f4C4; dt-=t0;
+k->f4=0;
+((C_CarProceduralOutVT*)this)->v52(&p,t0);
+for(u32 j=1;j<=10;j++){
+V4_0012FCF0 tmp;
+V4_0012FCF0 cur=*((C_CarProceduralOutVT*)this)->v52(&tmp,t0+((f32)j*dt)*D_002756DC);
+f32 dx=cur.x-p.x; double dy=cur.y-p.y; double dz=cur.z-p.z;
+double length=dz*dz; length+=dy*dy; length+=dx*dx;
+((S_0012F0F0_Key*)f518->arr)[i].f4+=AsmSqrtF(length);
+p=cur;
+}
+i++;
+}while(i<f518->count-1);
+((S_0012F0F0_Key*)f518->arr)[f518->count-1].f4=0;
+}
+#pragma optimize("", on)
 void C_CarProceduralExtended::func_0012F600(f32 param_1, int param_2)
 {
     if (this->f518 != 0) {
@@ -378,6 +407,71 @@ f32 C_0012F670::func_0012F670(f32 a, f32 b)
         }
     }
     return D_00275544;
+}
+
+V4C_0012F0F0 C_CarProceduralExtended::func_0012F880(f32 t)
+{
+    S_0012F518 *ar = f518;
+    f32 r;
+    f32 x;
+
+    x = ((S_0012F0F0_Key *)ar->arr)[ar->count - 1].time * f4C4;
+    r = (f32)fmod(t, x);
+    if (r < D_00275544) {
+        r += x;
+    }
+    if (ar->count > 0) {
+        S_0012F0F0_Key *keys;
+        S_0012F0F0_Key *k0;
+        S_0012F0F0_Key *k1;
+        f32 u;
+        f32 h00, h01, h10;
+        u32 j;
+        u32 cur;
+
+        r *= f4C0;
+        for (j = f4B8 + 1; j < f518->count; j++) {
+            if (!(r > ((S_0012F0F0_Key *)ar->arr)[j].time)) {
+                break;
+            }
+            f4B8++;
+        }
+        while (f4B8 > 0 && r < ((S_0012F0F0_Key *)ar->arr)[f4B8].time) {
+            f4B8--;
+            j--;
+        }
+        k0 = &((S_0012F0F0_Key *)ar->arr)[f4B8];
+        u32 offset = j * sizeof(S_0012F0F0_Key);
+        k1 = (S_0012F0F0_Key *)((char *)ar->arr + offset);
+        u = (r - k0->time) / (k1->time - k0->time);
+        func_0012E5A0(u, &h00, &h01, &h10, &t);
+        ar = f518;
+        cur = f4B8;
+        keys = (S_0012F0F0_Key *)ar->arr;
+        k1 = (S_0012F0F0_Key *)((char *)keys + offset);
+        k0 = &keys[cur];
+        const V4C_0012F0F0 &P0 = (const V4C_0012F0F0 &)k0->f8;
+        const V4C_0012F0F0 &P1 = (const V4C_0012F0F0 &)k1->f8;
+        V4C_0012F0F0 d1(P1.x - P0.x, P1.y - P0.y, P1.z - P0.z, 1.0f);
+        V4_0012FCF0 t0;
+        if (cur == 0) {
+            t0 = d1;
+        } else {
+            f32 k = (k1->time - k0->time) / (k1->time - k0[-1].time);
+            V4C_0012F0F0 p(P0.x - k0[-1].f8.x, P0.y - k0[-1].f8.y, P0.z - k0[-1].f8.z, 1.0f);
+            t0 = (p + d1) * k;
+        }
+        V4_0012FCF0 t1;
+        if (j == ar->count - 1) {
+            t1 = d1;
+        } else {
+            f32 k = (k1->time - k0->time) / (k1[1].time - k0->time);
+            V4C_0012F0F0 p(k1[1].f8.x - P1.x, k1[1].f8.y - P1.y, k1[1].f8.z - P1.z, 1.0f);
+            t1 = (p + d1) * k;
+        }
+        return ((P0 * h00 + P1 * h01) + (const V4C_0012F0F0 &)t0 * h10) + (const V4C_0012F0F0 &)t1 * t;
+    }
+    return (const V4C_0012F0F0 &)D_002A4110;
 }
 
 void C_CarProceduralExtended::func_0012FBF0(int param_1)

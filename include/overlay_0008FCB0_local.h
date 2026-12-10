@@ -16,7 +16,7 @@ struct S_0008FCB0_Engine { int f0; S_0008FCB0_Render *f4; };
 struct C_0008FCB0 {
  char pad0[0x24]; S_0008FCB0_Text *a24[4]; char pad34[4]; int f38,f3C; char pad40[4];
  S_0008FCB0_Rider *f44; S_0008FCB0_Strings *f48; int f4C,f50; char pad54[0x80]; int fD4;
- int fD8; char textDC[0x4C]; int f128; float f12C; int f130,f134,f138,f13C;
+ int fD8; char textDC[0x4C]; int f128; float f12C; int f130,f134; float f138; int f13C;
  char pad140[0x14]; int f154,f158,f15C,f160; S_0008FCB0_Text *f164,*f168,*f16C,*f170,*f174,*f178; char pad17C[8]; float f184;
  S_0008FCB0_Text *f188,*f18C; char pad190[4]; S_0008FCB0_Text *f194;
  char pad198[0x68]; int f200,f204; S_0008FCB0_Text *f208;

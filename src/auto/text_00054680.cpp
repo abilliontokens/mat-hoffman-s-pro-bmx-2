@@ -282,7 +282,6 @@ void C_000549F0::func_000549F0(float dt)
             }
         }
     } else {
-        V549 positions[2];
         V549 tmp;
         func_00054680();
         edi = 1;
@@ -312,15 +311,13 @@ void C_000549F0::func_000549F0(float dt)
             func_00031260(dt);
             return;
         }
-        Items549 *items = f64->f4e0;
-        *(V_000551B0 *)&positions[1] = *(V_000551B0 *)&items->items[0]->f834;
-        *(V_000551B0 *)&positions[0] = *(V_000551B0 *)&items->items[1]->f834;
         {
-            float dx = positions[0].x - positions[1].x;
-            float dy = positions[0].y - positions[1].y;
-            float dz = positions[0].z - positions[1].z;
-            float sum = dx * dx + dy * dy + dz * dz;
-            float dist = AsmSqrtF(sum);
+            V549 p0 = f64->f4e0->items[0]->f834;
+            V549 p1 = f64->f4e0->items[1]->f834;
+            double dx = p1.x - p0.x;
+            double dy = p1.y - p0.y;
+            double dz = p1.z - p0.z;
+            float dist = AsmSqrtF((float)(dz * dz + dy * dy + dx * dx));
             if (dist <= f2e0 && f2cc <= D_00275544) {
                 f2c4 = (f2c4 == 0);
                 f2cc = f2e4;
@@ -348,6 +345,7 @@ void C_000549F0::func_000549F0(float dt)
             f284[i]->func_0008BB50(f2c4);
         }
         {
+            V549 sret;
             Obj983549 *o;
             void *obj;
             Obj983549 *os;
@@ -358,7 +356,7 @@ void C_000549F0::func_000549F0(float dt)
             os = (Obj983549 *)obj;
             tmp = D_002A1988;
             os->func_00197E70(&tmp);
-            ret = os->func_00197F70(&positions[1], &tmp);
+            ret = os->func_00197F70(&sret, &tmp);
             tmp = *ret;
             ((BxSub549 *)bx->f1a4arr[0])->f4->func_00199600(*ret);
             ((BxSub549 *)bx->f1a4arr[0])->f4->func_0019AC50();
@@ -406,20 +404,16 @@ void func_00055140(float *out, float *in) {
 
 void func_000551B0(Q_000551B0_Owner *a, Q_000551B0_Item *b)
 {
-    Q_000551B0_Src *d;
-    Q_000551B0_Dst *s;
-    if (b->f68 == D_002BA160 || b->f68 == D_002B9118 ||
-        b->f68 == D_002B9108 || b->f68 == D_002B9114 ||
-        b->f68 == D_002B9110) {
-        d = a->f54;
-        s = a->f60;
-        s->f11c = D_002A1A64;
-        s->f10c = D_002A1A64;
-        if (d->count > 0) {
-            s->f10c = d->f54;
-            s->f11c = d->f24;
-        }
-        s->f12c = 1;
-    }
+ int kind = b->f68;
+ if (kind != D_002BA160 && kind != D_002B9118 && kind != D_002B9108 && kind != D_002B9114 && kind != D_002B9110) return;
+ Q_000551B0_Src *d = a->f54;
+ Q_000551B0_Dst *s = a->f60;
+ s->f11c = D_002A1A64;
+ s->f10c = D_002A1A64;
+ for (int remaining = d->count; remaining > 0; remaining = -7) {
+  s->f10c = d->f54;
+  s->f11c = d->f24;
+ }
+ s->f12c = 1;
 }
 

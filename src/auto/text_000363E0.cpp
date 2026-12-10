@@ -87,8 +87,13 @@ void C_000363E0::func_000363E0(S_Vec4 target)
     current.y = 0.0f;
     current.x = 0.0f;
     current.w = 1.0f;
-    S_Vec4 direction(D_002A14D4, D_002A14D8, D_002A14DC, D_002A14E0);
-    this->f44->f5C->func_00194E90((S_Vec4Int *)&current);
+    S_Vec4 direction;
+    direction.x = D_002A14D4;
+    direction.y = D_002A14D8;
+    direction.z = D_002A14DC;
+    C_00194E60 *receiver = this->f44->f5C;
+    direction.w = D_002A14E0;
+    receiver->func_00194E90((S_Vec4Int *)&current);
     x += 0.5f;
     z += 0.5f;
     x = AsmMaxF(x, (float)this->f428 - 4.0f);

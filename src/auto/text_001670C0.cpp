@@ -4,6 +4,7 @@
 #include <xmmintrin.h>
 #include <string.h>
 #include "asm_helpers.h"
+
 struct Vec4_165EF0 { float x,y,z,w; };
 /* the engine's file wrapper (D_002BEAAC) */
 struct C_0013B210_1673B0 {
@@ -419,6 +420,8 @@ void C_001670C0::func_001670C0(float dt, int remap, int *mask)
  if(finished) { f10=1; f34=0; f38=0; }
 }
 
+#pragma optimize("", on)
+#pragma optimize("t", on)
 C_001673B0_Base *C_001673B0::func_001673B0(const char * name, const char * slt, void *unused, int id, int arg4)
 {
     C_001673B0_Found *found;
@@ -444,10 +447,12 @@ C_001673B0_Base *C_001673B0::func_001673B0(const char * name, const char * slt, 
         int selected;
         if (slt) {
             D_002BEAAC->func_0013AC40(buf, 0, 0, 0, &key2, 0);
-            selected = key2;
-        } else selected = key;
-        D_002BEAAC->func_0013B1F0(selected, this);
-        D_002BEAAC->func_0013C110(key);
+            D_002BEAAC->func_0013B1F0(key2, this);
+            D_002BEAAC->func_0013C110(key);
+        } else {
+            D_002BEAAC->func_0013B1F0(key, this);
+            D_002BEAAC->func_0013C110(key);
+        }
     }
     mem = (C_00168280 *)func_001E8A44(0x4cc);
     this->f8 = mem ? mem->func_00168280() : 0;
@@ -489,7 +494,7 @@ fallback:
     }
     goto fallback;
 }
-
+#pragma optimize("", on)
 C_001676D0 *C_001676D0::func_001676D0(int n)
 {
     float t;

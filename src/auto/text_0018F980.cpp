@@ -301,50 +301,28 @@ void C_0018F980::func_0018F980(int a1, char *str)
     this->func_001D3F50();
 }
 
-int C_0018FF10::func_0018FF10(char *src, char *volatile name, volatile int idx, int *volatile out)
-{
-    char *key = name;
-    C_0018FF10 *volatile self = this;
-    struct { volatile int a, b, r; } t;
-    Node0018FF10 *n;
-    int count;
-    int found = 0;
-    if (!key || strcmp(key, "") == 0) return 0;
-    for (n = this->head; n; n = n->next) {
-        if (!strcmp(key, n->name)) { found = 1; break; }
-    }
-    if (!found) {
-        int id = D_002BEAAC->func_0013C9F0(key, D_00275FB4);
-        if (id == -1) { *out = 0; return 0; }
-        n = (Node0018FF10 *)func_001E8A44(0x110);
-        if (self->func_0018EB70(id, src, n) != 1) {
-            func_001E891B(n);
-            *out = 0;
-            return 0;
-        }
-        t.a = strlen(name);
-        t.b = 0x103;
-        {
-            int vb = t.b;
-            int va = t.a;
-            t.r = vb > va ? va : vb;
-        }
-        count = t.r;
-        func_001E8920(n, name, count);
-        ((volatile char *)n->name)[count] = 0;
-        self->ents[idx].node = n;
-        C_0018FF10 *s = self;
-        Node0018FF10 *tl = s->tail;
-        if (!tl) { s->head = n; self->tail = n; *out = 1; return 1; }
-        tl->next = n;
-        self->tail = n;
-        *out = 1;
-        return 1;
-    } else {
-        this->ents[idx].node = n;
-        *out = 0;
-        return 1;
-    }
+int C_0018FF10::func_0018FF10(char *src,char *name,int idx,int *out) {
+ char *key=name;
+ Node0018FF10 *n;
+ int found=0;
+ if(!key || strcmp(key,"")==0) goto fail;
+ for(n=head;n;n=n->next) {if(!strcmp(key,n->name)) {found=1; break;}}
+ if(!found) {
+ int id=D_002BEAAC->func_0013C9F0(key,D_00275FB4);
+ if(id==-1) {fail: *out=0; return 0;}
+ n=(Node0018FF10*)func_001E8A44(0x110);
+ if(func_0018EB70(id,src,n)!=1) {func_001E891B(n); *out=0; return 0;}
+ int max=0x103; int len=strlen(name);
+ int count=AsmMinI(max,len);
+ func_001E8920(n,name,count);
+ n->name[count]=0;
+ ents[idx].node=n;
+ Node0018FF10 *tl=tail;
+ if(!tl) {head=n; tail=n; *out=1; return 1;}
+ tl->next=n; tail=n; *out=1; return 1;
+ } else {
+ ents[idx].node=n; *out=0; return 1;
+ }
 }
 
 void C_00190200::func_001900E0(int a0, int a1, int a2, C_190200_Rec *rec, unsigned int flags, int a5, C_1900E0_Ctx *ctx)

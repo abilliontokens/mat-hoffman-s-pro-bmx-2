@@ -2,7 +2,7 @@
 #include "common.h"
 #include "asm_helpers.h"
 extern int D_002B911C, D_002B9110;
-static inline float abs_150970(float v) { volatile float t = v; int bits = *(volatile int *)&t & 0x7fffffff; return *(float *)&bits; }
+static inline float abs_150970(float v) { return AsmAbsF(v); }
 struct C_00150F60 {
     char pad0[0x24];
     int unk24;
@@ -12,6 +12,10 @@ struct C_00150F60 {
 
 extern int D_00286B04;
 extern float D_00275460;
+extern float D_002755E0;
+extern float D_00275544;
+extern int D_002DF8C0;
+int func_00135C70(int a, int b, int c, int d);
 void func_001E891B(void *);
 
 struct C_001507E0 {
@@ -21,6 +25,10 @@ struct C_001507E0 {
 };
 
 extern int D_0020C6DC, D_0020CA50, D_0020CA54;
+static __forceinline unsigned int SetChannel_1504D0(unsigned int col, int shift, const int &value)
+{
+    return (col & ~(0xff << shift)) | (value << shift);
+}
 void __stdcall func_001FD400(int);
 struct C_00150480 {
     char pad0[0x21];
@@ -54,6 +62,8 @@ struct C_00150810 {
     float unk4C;
     int unk50;
     C_00150810 *func_00150810(int a0, float a1, float a2, float a3, float a4, float a5);
+    int func_001504D0(int a0, int a1);
+    void func_00150390(int a0, float a1, float a2, int a3);
     void func_001D3F50();
 };
 
@@ -165,7 +175,7 @@ static __forceinline void ResetVec_150F80(int *p) {
 
 int C_00150480::func_00150480()
 {
-    if ((unk21 & 1) && unk3C != 0) {
+    if ((unk21 & 1) != 0 && unk3C != 0) {
         D_0020C6DC |= 0x2000;
         D_0020CA50 = 1;
         func_001FD400(unk24);
@@ -173,6 +183,87 @@ int C_00150480::func_00150480()
         D_0020CA54 = 0;
     }
     return 1;
+}
+
+int C_00150810::func_001504D0(int a0, int a1)
+{
+    if (func_00135C70(0x21, 0, a0, 0x80))
+        D_002DF8C0 = 1 - D_002DF8C0;
+    if (D_002DF8C0 == 0)
+        return 0;
+    if (func_00135C70(0x2f, 0, a0, 1)) {
+        unk30 = unk30 + 0.01f;
+        if (unk30 > D_00275460) unk30 = 1.0f;
+        double s, t;
+        unk30 = (float)(s = unk30);
+        unk34 = (float)(t = unk34);
+        unk2C = (unk44 - unk48) * s + unk48;
+        unk28 = (D_00275460 - t) * (unk2C - unk4C);
+        D_002EFDB8->unk2C = unk24;
+        unk50 = 1;
+        return 1;
+    }
+    if (func_00135C70(0x2f, 0, a0, 4)) {
+        unk30 -= D_002755E0;
+        if (unk30 < D_00275544) unk30 = 0.0f;
+        func_00150390(unk24, unk30, unk34, 1);
+        return 1;
+    }
+    if (func_00135C70(0x23, 0, a0, 1)) {
+        unk34 = unk34 + 0.01f;
+        if (unk34 > D_00275460) unk34 = 1.0f;
+        func_00150390(unk24, unk30, unk34, 1);
+        return 1;
+    }
+    if (func_00135C70(0x23, 0, a0, 4)) {
+        unk34 -= D_002755E0;
+        if (unk34 < D_00275544) unk34 = 0.0f;
+        func_00150390(unk24, unk30, unk34, 1);
+        return 1;
+    }
+    if (func_00135C70(0x13, 0, a0, 1)) {
+        int c = ((unsigned char *)&unk24)[2];
+        if (c >= 0xff) return 0;
+        unk24 = (unk24 & 0xff00ffff) | ((c + 1) << 16);
+        func_00150390(unk24, unk30, unk34, 1);
+        return 1;
+    }
+    if (func_00135C70(0x13, 0, a0, 4)) {
+        int c = ((unsigned char *)&unk24)[2];
+        if (c <= 0) return 0;
+        unk24 = (unk24 & 0xff00ffff) | ((short)(c - 1) << 16);
+        func_00150390(unk24, unk30, unk34, 1);
+        return 1;
+    }
+    if (func_00135C70(0x22, 0, a0, 1)) {
+        int c = ((unsigned char *)&unk24)[1];
+        if (c >= 0xff) return 0;
+        unk24 = (unk24 & 0xffff00ff) | ((c + 1) << 8);
+        func_00150390(unk24, unk30, unk34, 1);
+        return 1;
+    }
+    if (func_00135C70(0x22, 0, a0, 4)) {
+        int c = ((unsigned char *)&unk24)[1];
+        if (c <= 0) return 0;
+        unk24 = (unk24 & 0xffff00ff) | ((short)(c - 1) << 8);
+        func_00150390(unk24, unk30, unk34, 1);
+        return 1;
+    }
+    if (func_00135C70(0x30, 0, a0, 1)) {
+        int c = unk24 & 0xff;
+        if (c >= 0xff) return 0;
+        unk24 = (unk24 & 0xffffff00) | (c + 1);
+        func_00150390(unk24, unk30, unk34, 1);
+        return 1;
+    }
+    if (func_00135C70(0x30, 0, a0, 4)) {
+        int c = unk24 & 0xff;
+        if (c <= 0) return 0;
+        unk24 = (unk24 & 0xffffff00) | (c - 1);
+        func_00150390(unk24, unk30, unk34, 1);
+        return 1;
+    }
+    return 0;
 }
 
 void *C_001507E0::func_001507E0(int flags) {
@@ -186,11 +277,11 @@ void *C_001507E0::func_001507E0(int flags) {
 
 C_00150810 *C_00150810::func_00150810(int a0, float a1, float a2, float a3, float a4, float a5) {
     func_001D3F50();
-    unk4C = a5;
+    *(int *)&unk4C = *(volatile int *)&a5;
     unk44 = a3;
-    unk48 = a4;
-    unk30 = a1;
+    *(int *)&unk48 = *(volatile int *)&a4;
     unk2C = (a3 - a4) * a1 + a4;
+    *(int *)&unk30 = *(volatile int *)&a1;
     float t = (unk2C - a5) * (D_00275460 - a2);
     unk3C = 1;
     unk24 = a0;
@@ -244,36 +335,28 @@ void func_00150970(char *a, char *b) {
 }
 
 #pragma optimize("g", off)
-void func_00150A80(Arg_150A80 *a, Arg_150A80 *b)
-{
-    Vec4_150900 t;
-    if (b->f68 == D_002B911C || b->f68 == D_002B9110)
-        return;
-    {
-        State_150A80 *state = a->f60;
-        state->f64 = b;
-        Path_150A80 *path = a->f54;
-        Vec4_150900 *p94 = &state->f94;
-        Vec4_150900 *p84 = &state->f84;
-        t = *(Vec4_150900 *)&D_002A789C;
-        *p94 = t;
-        t = *(Vec4_150900 *)&D_002A789C;
-        *p84 = t;
-        if (path->f80 > 0) {
-            *p84 = path->f78[0];
-            *p94 = path->f74[0];
-        }
-        state->fd8 = 1;
-        if (b->f50 == 1 && b->f68 == D_002BA148) {
-            Check_150A80 *check = *(Check_150A80 **)((char *)D_002B9120 + 0x528);
-            if (check) {
-                if (check->f4f4 == 1)
-                    state->fd8 = 0;
-                else
-                    state->fdc = 1;
-            }
-        }
-    }
+void func_00150A80(Arg_150A80 *a,Arg_150A80 *b) {
+ int ignored=D_002B911C;
+ if(b->f68==ignored) return;
+ if(b->f68==D_002B9110) return;
+ State_150A80 *state=a->f60;
+ state->f64=b;
+ Path_150A80 *path=a->f54;
+ Vec4_150900 *p94=&state->f94,*p84=&state->f84;
+ p94->reset_150A80();
+ p84->reset_150A80();
+ if(path->f80>0) {
+ *p84=path->f78[0];
+ *p94=path->f74[0];
+ }
+ state->fd8=1;
+ if(b->f50==1 && b->f68==D_002BA148) {
+ Check_150A80 *check=*(Check_150A80**)((char*)D_002B9120+0x528);
+ if(check) {
+ if(check->f4f4==1) state->fd8=0;
+ else state->fdc=1;
+ }
+ }
 }
 #pragma optimize("", on)
 

@@ -33,6 +33,7 @@ struct Mgr162B70 {
 extern Mgr162B70 *D_002BEAAC;
 extern char D_00282960[];
 void func_001E891B(void *p);
+struct C_00162F31 { char data[0x18]; void func_0015BA90(); void *func_00162F40(unsigned int flags); };
 struct Elem162ED0 { void func_0015B990(); };
 struct C_00162ED0 { void *func_00162ED0(unsigned int flags); };
 extern "C" void *memcpy(void *, const void *, unsigned int);
@@ -318,10 +319,10 @@ void *C_00162ED0::func_00162ED0(unsigned int flags)
         char *p = (char *)this + n * 0x18;
         if (--n >= 0) {
             int k = n + 1;
-            for (; k; --k) {
+            do {
                 p -= 0x18;
                 ((Elem162ED0 *)p)->func_0015B990();
-            }
+            } while (--k);
         }
         if (flags & 1) func_001E891B(base);
         return base;
@@ -331,10 +332,25 @@ void *C_00162ED0::func_00162ED0(unsigned int flags)
     return this;
 }
 
+void *C_00162F31::func_00162F40(unsigned int flags)
+{
+ if (flags & 2) {
+ int *base=(int*)this-1;
+ int i=*base;
+ C_00162F31 *p=this+i;
+ while (--i>=0) { --p; p->func_0015BA90(); }
+ if(flags&1) func_001E891B(base);
+ return base;
+ }
+ func_0015BA90();
+ if(flags&1) func_001E891B(this);
+ return this;
+}
+
 void *func_001E8AA5(int size);
 extern "C" void _ReadWriteBarrier(void);
-#pragma optimize("a", on)
-int __stdcall func_00162FB0(Src162FB0 *volatile src, char *volatile name, Pack162FB0 *volatile pack)
+#pragma optimize("", on)
+int __stdcall func_00162FB0(Src162FB0 *volatile src, char *name, Pack162FB0 *volatile pack)
 {
     int handle;
     int table[0x100];
@@ -439,8 +455,8 @@ int __stdcall func_00162FB0(Src162FB0 *volatile src, char *volatile name, Pack16
     while (((Mgr162FB0 *)D_002BEAAC)->func_0013C6E0(handle, buf, 0xff) && cnt < pack->f34) {
         func_001EA1EE(buf);
         func_001E95A4(buf, D_002789B8);
-        if (count2 > 0) {
-            n = count2;
+        if (*(volatile int *)&count2 > 0) {
+            n = *(volatile int *)&count2;
             do {
                 ((Mgr162FB0 *)D_002BEAAC)->func_0013C6E0(handle, buf, 0xff);
                 func_001E95A4(buf, D_002789B8);
@@ -463,7 +479,7 @@ int __stdcall func_00162FB0(Src162FB0 *volatile src, char *volatile name, Pack16
                 func_000265C0(mats + (i << 4), v20, v30, v44, 1, 1);
 nextRecord:
                 n--;
-            } while (n != 0);
+            } while (*(volatile int *)&n != 0);
         }
         Src162FB0 *current = src;
         for (i = 0; i < current->count1E8; i++) {
@@ -508,7 +524,6 @@ nextRecord:
     }
     return 1;
 }
-#pragma optimize("", on)
 int __stdcall func_00163780(int name, P163780 *p)
 {
     int mode;

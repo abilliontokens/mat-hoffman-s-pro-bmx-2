@@ -151,6 +151,7 @@ void C_0003BC90::func_0003BC90() {
  V4 pos, a, b, middle, center;
  setV4(&pos,0,0,0,1);setV4(&a,0,0,0,1);setV4(&b,0,0,0,1);
  int j;
+ int index;
  int n;
  char path[0x104],fullPath[0x104];
  LoaderScratchBC scratch;
@@ -266,9 +267,11 @@ void C_0003BC90::func_0003BC90() {
  int count = entry->count;
  for(j=0;j<count;j++){
  DataBC *data = f64;
- int index=data->entries[i].index+j;
- char *str=getStringBC(data,index)->name;
- char *second=getStringBC(data,index)->second;
+ index=data->entries[i].index+j;
+ char *str;
+ char *second;
+ {str=getStringBC(data,index)->name;}
+ {second=getStringBC(data,index)->second;}
  func_001ADCC0(D_002A5EA0,0x104,D_00276BB4,D_002A5870);
  func_001ADCC0(D_002A60B0,0x104,D_00276F58,D_002A5870);
  func_001ADCC0(D_002A4C10,0x104,D_00276BB4,D_002A5870);
@@ -319,13 +322,15 @@ void C_0003BC90::func_0003BC90() {
  len=strlen(third);
  if(len){func_00035C10(first,1,third,&pos,&a,&b,0,1);f570->vf4();}
  DataBC *resourceData = f64;
- if(getStringBC(resourceData,index)->f364){
+ StringBC *resourceString=getStringBC(resourceData,index);
+ int resourceFlag=resourceString->f364;
+ if(resourceFlag){
  func_001ADCC0(path,0x104,getStringBC(resourceData,index)->name);
  char *dot=func_001E8AC0(path,'.');
  if(dot){unsigned int n=strlen(dot);memset(dot,0,n);}
  func_001ADCC0(fullPath,0x104,D_00276F0C,D_002A5EA0,path);
- int resource=D_002BEAAC->func_0013C9F0(fullPath,D_00276274);
- if(resource!=-1)D_002BEAAC->func_0013C110(resource);
+ int resource;
+ if((resource=D_002BEAAC->func_0013C9F0(fullPath,D_00276274))!=-1)D_002BEAAC->func_0013C110(resource);
  }
  if(getStringBC(f64,index)->f36C)first->func_00199600(center);else first->func_00199600(pos);
  first->func_00198F50(&a,&b,1,0,0);first->func_00198390();first->func_0019ABA0(f54C,2);

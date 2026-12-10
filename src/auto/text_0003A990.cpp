@@ -93,6 +93,7 @@ struct S_3AE40_List {
 struct C_3AE40 {
     char pad0[0x484]; int f484; char pad488[0x5A0-0x488]; S_3AE40_List list;
     unsigned short func_00038A70(void *p, int *o);
+    __forceinline unsigned short LookupIdRef(S_3AE40_Obj *o, int &out) { return func_00038A70((char *)o + 0x28, &out); }
     __forceinline unsigned short LookupId(S_3AE40_Obj *o) { int out; return func_00038A70((char *)o + 0x28, &out); }
     void func_0003AE40(S_3AE40_Rec * volatile dst);
 };
@@ -246,6 +247,7 @@ void C_3AE40::func_0003AE40(S_3AE40_Rec *dst)
         S_3AE40_Ent *e = list.at(i);
         dst[n].idx = n;
         dst[n].kind = e->kind + 1;
+        int tmp[1];
         switch (dst[n].kind) {
         case 2:
             CopyVec4_0003AE40(&dst[n].v30, &e->f10->v24);
@@ -255,9 +257,9 @@ void C_3AE40::func_0003AE40(S_3AE40_Rec *dst)
             CopyVec4_0003AE40(&dst[n].v50, &e->f10->v34);
             break;
         case 3: {
-            { int len = strlen(e->f4->name0); int lim = 0x13; int cnt = AsmMinI(lim, len);
+            { int len = strlen(e->f4->name0); tmp[0] = 0x13; int cnt = AsmMinI(tmp[0], len);
               func_001E8920(dst[n].name0, e->f4->name0, cnt); dst[n].name0[cnt] = 0; }
-            { int len = strlen(e->f4->name1); int lim = 0x13; int cnt = AsmMinI(lim, len);
+            { int len = strlen(e->f4->name1); tmp[0] = 0x13; int cnt = AsmMinI(tmp[0], len);
               func_001E8920(dst[n].name1, e->f4->name1, cnt); dst[n].name1[cnt] = 0; }
             dst[n].f60 = e->f4->fDC;
             dst[n].f62 = n - 2;
@@ -268,7 +270,7 @@ void C_3AE40::func_0003AE40(S_3AE40_Rec *dst)
         case 4:
         case 5:
         case 6:
-            dst[n].f4 = LookupId(e->f8);
+            dst[n].f4 = LookupIdRef(e->f8, tmp[0]);
             e->f8->func_00197E70(&dst[n].v30.x);
             e->f8->func_00197B40(&dst[n].f40, D_002A14F4);
             break;

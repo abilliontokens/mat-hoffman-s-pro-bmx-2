@@ -50,6 +50,23 @@ struct S_ADFD0_Tex {
     char padA8[0x10];
     int fB8;
     __forceinline int Format() const { return fA4; }
+    __forceinline int IsLinear() const {
+        int linear = 1;
+        switch (fA4) {
+        case 6:
+        case 0xc:
+        case 0xe:
+        case 0xf:
+            linear = 0;
+            break;
+        case 0x12:
+        case 0x1c:
+        case 0x1e:
+            linear = 1;
+            break;
+        }
+        return linear;
+    }
 };
 
 static __forceinline int IsLinear_001ADFD0(int format) {
@@ -94,6 +111,18 @@ void __stdcall func_00200390(int index, int value);
 void *__stdcall func_001FF410(void *buffer, int flags);
 void __stdcall func_001FEE00(int stream, void *data, int stride);
 void __stdcall func_00200A90(int a, int b, int c);
+
+static __forceinline void SetDepthTestB_001ADFD0(bool enable) {
+    func_001FD020(&D_00040354, enable ? 0x203 : 0x207);
+}
+
+static __forceinline void SetDepthTest_001ADFD0(int enable) {
+    if (enable) {
+        func_001FD020(&D_00040354, 0x203);
+    } else {
+        func_001FD020(&D_00040354, 0x207);
+    }
+}
 
 struct C_001ADFD0 {
     char pad0[0x10];
@@ -399,21 +428,23 @@ struct C_001AE810 {
 };
 
 
-#pragma optimize("a", on)
+#pragma optimize("p", off)
 void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4, int a5, int a6)
 {
+    int format;
+    S_ADFD0_Tex *t;
+    int b;
     S_ADFD0_Mat mat;
     int bounds[4];
     int dest[4];
     float u0, v0, u1, v1;
     float fx, fy, fz, fw;
-    int b;
     int q0, q1;
     unsigned char cr, cg, cb;
     S_ADFD0_Vtx *p;
 
     AsmIdentityMatrix(mat.m);
-    S_ADFD0_Tex *t = tex;
+    t = tex;
     if (rect != 0) {
         bounds[0] = rect[0];
         bounds[2] = rect[2];
@@ -453,19 +484,20 @@ void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4,
     if(a6) func_001FD020(&D_00040354, 0x203);
     else func_001FD020(&D_00040354, 0x207);
     func_00200390(0, t->fB8);
-    q0 = t->fA4;
+    format = t->fA4;
     fx = (float)dest[0];
     fz = (float)dest[2];
     fy = (float)dest[1];
     fw = (float)dest[3];
     b = 1;
-    switch (q0) {
+    switch (format) {
     case 6:
     case 0xc:
     case 0xe:
     case 0xf:
         b = 0;
         break;
+        b = format;
     case 0x12:
     case 0x1c:
     case 0x1e:

@@ -381,7 +381,7 @@ int BmxObjectivesMenu::func_00064BA0(float dt)
                             ++f26C;
                     }
                 }
-                if (!f250->func_00092AC0()) f26C += 4;
+                if (!f250->func_00092AC0()) f26C = f26C + 2 + 2;
                 if (f25C && f64 == 2) {
                     f270 = 2;
                 } else if (f260 && f64 == 6) {

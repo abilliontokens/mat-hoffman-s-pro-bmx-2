@@ -158,6 +158,8 @@ struct C_001334E0 {
 };
 
 extern float D_002755E8;
+extern u32 D_002B92E0;
+extern u32 D_002B92F0;
 
 struct S_00133B90_Node {
     char pad0[2];
@@ -265,6 +267,7 @@ struct C_00133070 {
     void func_00157BF0(int a, int b);
     void func_00133070(void);
     void func_00133090(int a, int b);
+    int func_00133120(void);
     void func_00133140(int a, int b);
     void func_00133210(void);
 };
@@ -392,6 +395,14 @@ void C_00133070::func_00133090(int a, int b)
         }
     }
     func_00157BF0(a, b);
+}
+
+int C_00133070::func_00133120(void)
+{
+    fA7 &= 0xdf;
+    D_002B92E0 = 0;
+    D_002B92F0 = 0;
+    return 0;
 }
 
 void C_00133070::func_00133140(int a, int b)

@@ -13,7 +13,22 @@ extern int D_002B911C;
 extern char *D_002A8490;
 
 int func_001E8858(double x);
-float func_0001C870(float a, float b, float c, float d, float e);
+__declspec(noinline) float func_0001C870(float a, int bits_b, float c, float d, float e)
+{
+    float b = *(float *)&bits_b;
+    if (d != b) {
+        double r = (a-b)*(e-c)/(d-b)+c;
+        if (e > c) {
+            if ((float)r > e) return e;
+            if ((float)r < c) return c;
+        } else {
+            if ((float)r < e) return e;
+            if ((float)r > c) return c;
+        }
+        return r;
+    }
+    return D_00275544;
+}
 void __stdcall func_00028CD0(void *a);
 
 struct VSlot10_00117160 {
@@ -287,7 +302,7 @@ finish_score:
 extern "C" int __cdecl strcmp(const char *, const char *);
 void Rider_00117160::func_00117160(float dt)
 {
-    int sign;
+    volatile int sign;
     if (RI(0x680)) {
         if (AsmAbsF(f964) < f4D8) {
             f964 = 0;
@@ -297,13 +312,13 @@ void Rider_00117160::func_00117160(float dt)
                 sign = -1;
                 if (!(f968 < 0.0f))
                     sign = 1;
-                f968 = func_0001C870(AsmAbsF(f968), f4D8, 0.0f, 1.0f, 1.0f) * sign;
+                f968 = func_0001C870(AsmAbsF(f968), RI(0x4d8), 0.0f, 1.0f, 1.0f) * sign;
             }
         } else {
             sign = -1;
             if (!(f964 < 0.0f))
                 sign = 1;
-            f964 = func_0001C870(AsmAbsF(f964), f4D8, 0.0f, 1.0f, 1.0f) * sign;
+            f964 = func_0001C870(AsmAbsF(f964), RI(0x4d8), 0.0f, 1.0f, 1.0f) * sign;
             f968 = 0;
         }
     }
@@ -324,7 +339,7 @@ void Rider_00117160::func_00117160(float dt)
     if (RI(0x1190) == 0) {
         *(int *)(RP(0x1ec) + 0x24) = 0;
         func_00027850(0x3f800000);
-        f1248 = func_0001C870(AsmAbsF(f760), f4B8, f4C0, f4BC, f4C4);
+        f1248 = func_0001C870(AsmAbsF(f760), RI(0x4b8), f4C0, f4BC, f4C4);
         f4B0 = f9F8 * 0.523598731f;
         f4B4 = f1248 * f4B0;
         *(int *)(RP(0x208) + 0x2c) = 0;
@@ -405,7 +420,7 @@ void Rider_00117160::func_00117160(float dt)
         f4B0 = f4B0 * 0.8f;
     else
         f4B0 = f9F8 * 0.523598731f;
-    f1248 = func_0001C870(AsmAbsF(f760), f4B8, f4C0, f4BC, f4C4);
+    f1248 = func_0001C870(AsmAbsF(f760), RI(0x4b8), f4C0, f4BC, f4C4);
     if (AsmAbsF(f9F8) < 1.0f) {
         f4B4 = f1254 * f1248 * f9F8;
         f1250 = 0;

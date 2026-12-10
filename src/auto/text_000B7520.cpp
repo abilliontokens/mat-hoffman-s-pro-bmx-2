@@ -67,7 +67,7 @@ int C_000B7520::func_000B7520(int a)
     if (bothContacts) {
         bool bothWheels = f40 && f44;
         if (bothWheels) {
-            (*(S_000B7520_Vec4 *)&f1a0)=S_000B7520_Vec4(f190+f180,f184+f194,f188+f198)*half;
+            (*(S_000B7520_Vec4 *)&f1a0)=S_000B7520_Vec4(f190+f180,f184+f194,f188+f198)*D_002755E8;
             ((Body7520 *)f88)->func_0001C710((*(S_000B7520_Vec4 *)&f1a0)*(-(*(S_000B7520_Vec4 *)((char *)f88+0x130)).dot((*(S_000B7520_Vec4 *)&f1a0))));
             S_000B7520_Vec4 y,x;
             (*(Transform7520 **)((char *)f88+0x22c))->func_001994C0(0,&x,&y);

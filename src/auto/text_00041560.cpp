@@ -404,6 +404,7 @@ struct S_3D910_Base {
     void func_0003D910(int a0);
 };
 
+#pragma optimize("a", on)
 int BmxEventEditor::func_00041560()
 {
     S_41F00_V4 a;
@@ -416,6 +417,7 @@ int BmxEventEditor::func_00041560()
     void *blk;
     int w, h;
     int i, j, k;
+    int column;
     int idx;
     int flag;
     S_41F00_Entry *save564;
@@ -449,16 +451,17 @@ int BmxEventEditor::func_00041560()
         f570 = 0;
     }
     for (i = 0; i < h; i++) {
-        for (j = 0; j < w; j++) {
+        for (column = 0; column < w; column++) {
+            j = column;
             if (b.x > D_00276E9C || b.x < D_00276E98) {
-                idx = f45C * (i + px); idx += py; idx *= f460; idx += j; idx += pz;
+                idx = f45C * (i + px); idx += py; idx *= f460; idx += pz + j;
                 pos.x = (float)(i + px) * D_00275AEC + (float)f428;
-                { double y = py; y *= D_00275548; pos.y = y + (float)f42C; }
+                { double y = (float)py * D_00275548 + (float)f42C; pos.y = (float)y; }
                 { double z = pz + j; z *= D_00275AEC; z += f430; pos.z = z; }
             } else {
-                idx = f45C * (px + j); idx += py; idx *= f460; idx += i; idx += pz;
+                idx = f45C * (px + j); idx += py; idx *= f460; idx += i + pz;
                 pos.x = (float)(px + j) * D_00275AEC + (float)f428;
-                { double y = py; y *= D_00275548; pos.y = y + (float)f42C; }
+                { double y = (float)py * D_00275548 + (float)f42C; pos.y = (float)y; }
                 { double z = i + pz; z *= D_00275AEC; z += f430; pos.z = z; }
             }
             if (f49C[idx] != 0) {
@@ -553,7 +556,7 @@ int BmxEventEditor::func_00041560()
     f48c = -1;
     return flag == 0;
 }
-
+#pragma optimize("", on)
 void BmxEventEditor::func_00041CF0()
 {
     int idx = D_002A8490->f2e0->f300;

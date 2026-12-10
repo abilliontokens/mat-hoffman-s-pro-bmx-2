@@ -31,6 +31,7 @@ struct V4_382D0 {
     void init() { x = y = z = 0.0f; w = 1.0f; }
     bool operator!=(const V4_382D0 &v) const { return x != v.x || y != v.y || z != v.z; }
 };
+inline f32 Scale_382D0(f32 v) { return 1.0f + (v > 1.0f ? v - 5.0f : v - 1.0f) * 0.2f; }
 struct S_000382D0_Item {
     char pad0[0x44];
     int f44;
@@ -41,8 +42,20 @@ struct S_000382D0_Pool {
     int f5A8;
     int *f5AC;
 };
+struct V3_382D0 {
+    f32 x, y, z;
+};
 struct S_000382D0_Render {
     void func_0019A0A0(f32, f32, f32);
+    void func_0019A0A0(f32, f32, unsigned int);
+    void func_0019A0A0(unsigned int, f32, unsigned int);
+    void func_0019A0A0(f32, unsigned int, unsigned int);
+    void SetScale(f32 x, f32 y, unsigned int z) { func_0019A0A0(x, y, z); }
+    void func_0019A0A0(unsigned int, unsigned int, unsigned int);
+    void SetScaleYXZ(f32 y, f32 x, unsigned int z) { func_0019A0A0(x, y, z); }
+    void SetScaleF(f32 x, f32 y, f32 z) { func_0019A0A0(x, y, z); }
+    void SetScaleP(f32 x, f32 y, f32 z) { func_0019A0A0(x, y, *(unsigned int *)&z); }
+    void SetScaleRef(const f32 &x, const f32 &y, const f32 &z) { func_0019A0A0(x, y, z); }
     void func_00199600(V4_382D0);
     void func_00198F50(V4_382D0 *, V4_382D0 *, int, int, int);
     void func_0019AC50();
@@ -246,8 +259,13 @@ C_000378D0 *C_000378D0::func_000378D0(int a)
     arr[0].alloc(200);
     arr[1].alloc(300);
     arr[2].alloc(50);
-    arr[3].alloc(50);
-    float defaultValue = *(float *)&D_00276CA4;
+    arr[3].data = func_001E8A44(200);
+    arr[3].owned = 1;
+    arr[3].cap = 50;
+    arr[3].grow = 16;
+    const float *defaultPtr = &D_00276CA4;
+    const float *const &defaultRef = defaultPtr;
+    float defaultValue = *defaultRef;
     f910 = 0; f920 = 0; f924 = 0;
     *(float *)&f918 = defaultValue;
     f91C = 0; f914 = 0;
@@ -296,9 +314,10 @@ void BmxEventEditor::func_000380B0()
 #pragma optimize("a", on)
 void BmxEventEditor::func_000382D0(int mode)
 {
-    float scale[3];
     V4_382D0 v;
     V4_382D0 a, b, c, d;
+    float sy, sx;
+    float sz;
     a.init(); b.init(); c.init(); d.init();
     a = *(V4_382D0 *)((char *)f564->f10 + 0x24);
     d = v4BC;
@@ -322,14 +341,19 @@ void BmxEventEditor::func_000382D0(int mode)
     case 4: if (d.y > 5.0f) d.y -= 5.0f; break;
     }
     if (v4BC != d) {
-        scale[0] = 1.0f + ((d.x > 1.0f ? d.x - 5.0f : d.x - 1.0f) * 0.2f);
-        scale[1] = 1.0f + (d.y - 5.0f) * 0.2f;
-        scale[2] = 1.0f + ((d.z > 1.0f ? d.z - 5.0f : d.z - 1.0f) * 0.2f);
-        f564->f8->func_0019A0A0(scale[0], scale[1], scale[2]);
+        goto doX;
+doY:
+        sx = 1.0f + (d.y - 5.0f) * 0.2f;
+        goto doZ;
+doX:
+        sy = 1.0f + ((d.x > 1.0f ? d.x - 5.0f : d.x - 1.0f) * 0.2f);
+        goto doY;
+doZ:
+        double z = d.z > 1.0f ? d.z - 5.0f : d.z - 1.0f;
+        sz = 1.0f + (float)z * 0.2f;
+        f564->f8->func_0019A0A0(sy, sx, *(unsigned int *)&sz);
         v = a;
-        double y = a.y;
-        y -= d.y;
-        v.y = y;
+        v.y = a.y - d.y;
         f564->f8->func_00199600(v);
         if (mode == 0) {
             f564->f8->func_00198F50(&b, &c, 0, 1, 0);

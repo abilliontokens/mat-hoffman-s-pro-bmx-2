@@ -252,7 +252,7 @@ u32 _func_00176630(u8 *src, int fmt, int width, int height, int srcWidth, int ds
         p565 = out565 + y * dstWidth;
         p555 = out555 + y * dstWidth;
         p8 = outPal + y * dstWidth;
-        u8 *srcRow = src + (y + 1) * ((bpp * srcWidth) >> 3);
+        u8 *srcRow = src + ((bpp * srcWidth) >> 3);
         if (y != height - 1) {
             if (fmt == 0x22b)
                 func_00175210((u16 *)srcRow, width, nxt);
@@ -265,15 +265,15 @@ u32 _func_00176630(u8 *src, int fmt, int width, int height, int srcWidth, int ds
             r = cur[2];
             if (r < 0) qR = 0;
             else if (r >= 0x1000000) qR = 0xffffff;
-            else { qR = r / 0x80000 * 0x80000; if (r - qR > 0x40000) qR += 0x80000; }
+            else { qR = r / 0x80000 * 0x80000; if (r - qR > (int)&D_00040000) qR += (int)&D_00080000; }
             g = cur[1];
             if (g < 0) qG = 0;
             else if (g >= 0x1000000) qG = 0xffffff;
-            else { qG = g / 0x80000 * 0x80000; if (g - qG > 0x40000) qG += 0x80000; }
+            else { qG = g / 0x80000 * 0x80000; if (g - qG > (int)&D_00040000) qG += (int)&D_00080000; }
             b = cur[0];
             if (b < 0) qB = 0;
             else if (b >= 0x1000000) qB = 0xffffff;
-            else { qB = b / 0x80000 * 0x80000; if (b - qB > 0x40000) qB += 0x80000; }
+            else { qB = b / 0x80000 * 0x80000; if (b - qB > (int)&D_00040000) qB += (int)&D_00080000; }
             if (pal != 0) {
                 u16 p;
                 iR = Upper_00176630(qR);
@@ -332,6 +332,7 @@ u32 _func_00176630(u8 *src, int fmt, int width, int height, int srcWidth, int ds
             cur += 3;
             nxt += 3;
         }
+        src += (bpp * srcWidth) >> 3;
     }
     return 1;
 }

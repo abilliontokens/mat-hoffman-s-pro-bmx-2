@@ -42,6 +42,7 @@ void *func_001E8A44(unsigned int);
 struct C_0004BF00_Object {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6();
+    void func_000874D0();
     C_0004BF00_Object *func_00088530(int);
     C_0004BF00_Object *func_00088570(void *);
     C_0004BF00_Object *func_0005ECA0(int);
@@ -62,8 +63,18 @@ struct C_0004BF00_Object {
     void func_00086E60(void *, void *, int);
 };
 
+struct C_0004BE30_Rider {
+    char pad0[0xa40];
+    int fA40;
+    char padA44[0x7b0];
+    int f11F4;
+    void func_00108FF0();
+};
+
 struct C_0004BF00_Riders {
-    char pad0[0x1a8];
+    char pad0[0x24];
+    int f24;
+    char pad28[0x180];
     void *f1A8[1];
 };
 
@@ -117,10 +128,24 @@ struct C_0004BAF0 {
     C_0004BF00_Object *f190;
     char pad194[0xc];
     C_0004BF00_Object *f1A0;
-    char pad1A4[0xe0];
+    char pad1A4[0x50];
+    int f1F4;
+    char pad1F8[0x8c];
     C_0004BF00_Object *f284[1];
     void func_00031630();
     void func_0004BAF0();
+    void func_00031640();
+    void func_001577A0(void *, int);
+    void func_0004BD00();
+    void func_00031450();
+    void func_0004BD50();
+    void func_000314A0();
+          void func_0004BDA0();
+    int func_0004BDF0();
+    void func_00034090();
+    void func_0004BE30(float dt);
+    void func_00157A00(float dt);
+    void func_00031260(float dt);
 };
 
 /* the base class whose virtual functions the parts below are called through */
@@ -237,6 +262,77 @@ void C_0004BAF0::func_0004BAF0() {
         f284[i]->v6();
         ++i;
     }
+}
+
+void C_0004BAF0::func_0004BD00()
+{
+    func_00031640();
+    int index = 0;
+    while (index < D_002A8490->f2e0->count) {
+        C_0004BF00_Object *entry = f284[index];
+        if (entry) {
+            func_001577A0(entry, -1);
+        }
+        ++index;
+    }
+}
+
+void C_0004BAF0::func_0004BD50()
+{
+    int i = 0;
+    if (D_002A8490->f2e0->count > 0) {
+        do {
+            if (f284[i]) f284[i]->v4();
+            ++i;
+        } while (i < D_002A8490->f2e0->count);
+    }
+    func_00031450();
+}
+
+void C_0004BAF0::func_0004BDA0()
+{
+    int i = 0;
+    while (i < D_002A8490->f2e0->count) {
+        if (f284[i] != 0) {
+            f284[i]->v6();
+        }
+        i += 1;
+    }
+    return func_000314A0();
+}
+
+int C_0004BAF0::func_0004BDF0()
+{
+    int rider = 0;
+    if (f90 > 0) {
+        do {
+            if (f284[rider] != 0) {
+                f284[rider]->func_000874D0();
+            }
+            rider++;
+        } while (rider < f90);
+    }
+    func_00034090();
+    return 1;
+}
+
+void C_0004BAF0::func_0004BE30(float dt)
+{
+    if (f1F4) {
+        func_00157A00(dt);
+        return;
+    }
+    if (f64->f4E0) {
+        for (int i = 0; i < f64->f4E0->f24; ++i) {
+            C_0004BE30_Rider *r = (C_0004BE30_Rider *)f64->f4E0->f1A8[i];
+            if (r->f11F4 == 1)
+                r->fA40 = 0;
+            r = (C_0004BE30_Rider *)f64->f4E0->f1A8[i];
+            if (r->f11F4 == 3 || r->f11F4 == 2)
+                r->func_00108FF0();
+        }
+    }
+    func_00031260(dt);
 }
 
 void *C_0004BED0::func_0004BED0(int flags) {

@@ -1,7 +1,12 @@
 /* 30 functions from 0x000A84A0 to 0x000A91C0, found by Ghidra. */
 #include "common.h"
+int func_00011260(int lo, int hi);
 
 struct S_000A8D90_Mgr;
+extern char D_000A7FA0;
+struct C_000A8F7C { int func_000A8F80(void *a, S_000A8D90_Mgr *b); };
+extern char D_000A7FE0;
+struct C_000A900C { int func_000A9010(void *a, S_000A8D90_Mgr *b); };
 extern char D_000A8800;
 struct BikeResetTriggerAction {
     int func_000A89A0(void *a, S_000A8D90_Mgr *b);
@@ -73,6 +78,7 @@ struct C_000A89F0 {
     char pad4[0x108];
     int unk10C;
     C_000A89F0 *func_000A89F0();
+    int func_000A8A40(void *a, S_000A8D90_Mgr *b);
     void func_001B5A00(void *a, void *b);
     void func_000A8A10(S_TriggerStream *stream, void *b);
 };
@@ -89,6 +95,7 @@ struct C_000A8C90 {
 int __stdcall func_001BBAA0(void *a, void *b);
 extern char D_000A8D40;
 extern char D_000A7EC0;
+void func_000A82F0(int a, int b, int c, int d);
 
 /* the object the trigger registers its callback with */
 struct S_000A8D90_Mgr {
@@ -96,6 +103,7 @@ struct S_000A8D90_Mgr {
 };
 
 extern char D_000A8C30;
+extern char D_000A82C0;
 struct C_000A8D20 {
     int func_000A8D20(void *a, S_000A8D90_Mgr *b);
 };
@@ -179,6 +187,7 @@ struct S_000A8A60_Mgr {
     char pad128[0x1c8 - 0x128];
     int f1C8;
     void func_000323C0(C_000A88A0_Vec v, void *a, void *b);
+    void func_000323C0(void *a, void *b, C_000A88A0_Vec v);
     void func_000324C0(int a);
     void func_00032360(void *id, int a1, int a2);
     void func_00032460(void *a, char *name);
@@ -259,6 +268,7 @@ struct C_000A9030 {
     C_000A9030 *func_000A9030();
     void func_001B5A00(void *a, void *b);
     void func_000A9050(S_TriggerStream *stream, void *b);
+    int func_000A9090(void *a, S_000A8D90_Mgr *b);
 };
 
 /* BikeWreckTriggerAction */
@@ -298,6 +308,7 @@ struct C_000A90B0 {
     C_000A90B0 *func_000A90B0();
     void func_001B5A00(void *a, void *b);
     void func_000A90D0(S_TriggerStream *stream, void *b);
+    int func_000A9100(void *a, S_000A8D90_Mgr *b);
 };
 
 struct C_00157660 {
@@ -496,8 +507,9 @@ void S_000A8710_Arg2::func_000A8790(S_TriggerStream *stream, void *b)
 
 int C_000A87E0::func_000A87E0(void *a, S_000A8D90_Mgr *b)
 {
-    if (b) b->func_001BBAA0(this, (void *)&func_000A8710);
-    return 1;
+    if (b == 0) return 1;
+    b->func_001BBAA0(this, (void *)&func_000A8710);
+    return b != 0;
 }
 
 C_000A88A0 *C_000A88A0::func_000A88A0() {
@@ -565,6 +577,13 @@ void C_000A89F0::func_000A8A10(S_TriggerStream *stream, void *b)
     func_001B5A00(stream, b);
 }
 
+int C_000A89F0::func_000A8A40(void *a, S_000A8D90_Mgr *b)
+{
+ extern char D_000A89C0;
+ if(b) b->func_001BBAA0(this, &D_000A89C0);
+ return 1;
+}
+
 /* 0xA8A40 and 0xA8A60: the analysis merged them into func_000A8A10 */
 struct C_000A8A40 {
     int func_000A8A40(void *param1, void *param2);
@@ -596,7 +615,7 @@ void __cdecl func_000A8A60(void *a0, void *unused, C_000A88A0 *obj, int flag)
             r = func_00011260(0, 2);
             i++;
         } while (obj->items[r].unk0 == 0 && i < 10);
-        D_002A8490->f2A4->func_000323C0(obj->unk1C0, a0, &obj->items[r]);
+        D_002A8490->f2A4->func_000323C0(a0, &obj->items[r], obj->unk1C0);
     }
 }
 
@@ -710,7 +729,9 @@ void C_000A8C90::func_000A8CC0(C_00168550 *a, void *b)
 
 int C_000A8D20::func_000A8D20(void *a, S_000A8D90_Mgr *b)
 {
-    if (b) b->func_001BBAA0(this, (void *)&func_000A8C30);
+    if (!b)
+        return 1;
+    b->func_001BBAA0(this, (void *)&func_000A8C30);
     return 1;
 }
 
@@ -793,17 +814,16 @@ C_000A8EB0 *C_000A8EB0::func_000A8EB0() {
     return this;
 }
 
-void C_000A8EB0::func_000A8F20(S_TriggerStream *stream, void *b)
-{
-    extern int D_0027C3A8;
-    extern int D_0027C398;
-    extern int D_0027C388;
-    extern float D_002A2734;
-    stream->func_00168CB0(&D_0027C3A8, &D_002A2734, &vec10C);
-    stream->func_00168C50(&D_0027C398, 0, &unk11C);
-    stream->func_00168C50(&D_0027C388, 0, &unk120);
-    func_001B5A00(stream, b);
+void C_000A8EB0::func_000A8F20(S_TriggerStream *stream, void *b) {
+extern int D_0027C3A8, D_0027C398, D_0027C388;
+extern float D_002A2734;
+stream->func_00168CB0(&D_0027C3A8,&D_002A2734,&vec10C);
+stream->func_00168C50(&D_0027C398,0,&unk11C);
+stream->func_00168C50(&D_0027C388,0,&unk120);
+func_001B5A00(stream,b);
 }
+
+int C_000A8F7C::func_000A8F80(void *a, S_000A8D90_Mgr *b) { if (b) { b->func_001BBAA0(this, &D_000A7FA0); } return 1; }
 
 C_000A8FA0 *C_000A8FA0::func_000A8FA0() {
     extern int D_0027C3BC;
@@ -824,6 +844,8 @@ void C_000A8FA0::func_000A8FC0(S_TriggerStream *stream, void *b)
     func_001B5A00(stream, b);
 }
 
+int C_000A900C::func_000A9010(void *a, S_000A8D90_Mgr *b) { void *owner = this; if (b) b->func_001BBAA0(owner, &D_000A7FE0); return 1; }
+
 C_000A9030 *C_000A9030::func_000A9030() {
     extern int D_0027C3E4;
     ((C_001B59E0 *)this)->func_001B59E0();
@@ -832,12 +854,12 @@ C_000A9030 *C_000A9030::func_000A9030() {
     return this;
 }
 
-void C_000A9030::func_000A9050(S_TriggerStream *stream, void *b)
+void C_000A9030::func_000A9050(S_TriggerStream *stream, void *b){extern int D_0027C3EC;extern int D_0027C3F8;stream->func_00168BE0(&D_0027C3EC,&D_0027C3F8,&unk10C,0x3b);func_001B5A00(stream,b);}
+
+int C_000A9030::func_000A9090(void *a, S_000A8D90_Mgr *b)
 {
-    extern int D_0027C3EC;
-    extern int D_0027C3F8;
-    stream->func_00168BE0(&D_0027C3EC, &D_0027C3F8, &unk10C, 0x3b);
-    func_001B5A00(stream, b);
+ if (b) { b->func_001BBAA0(this, &D_000A82C0); return 1; }
+ return 1;
 }
 
 C_000A90B0 *C_000A90B0::func_000A90B0() {
@@ -854,6 +876,14 @@ void C_000A90B0::func_000A90D0(S_TriggerStream *stream, void *b)
     unsigned char *p = (unsigned char *)this + 0x10c;
     stream->func_00168C20(&D_0027823C, 0, (void *)p);
     func_001B5A00(stream, b);
+}
+
+int C_000A90B0::func_000A9100(void *a, S_000A8D90_Mgr *b)
+{
+    if (b) {
+        b->func_001BBAA0(static_cast<void *>(this), reinterpret_cast<void *>(&func_000A82F0));
+    }
+    return 1;
 }
 
 void C_000A9120::func_000A9120(void)

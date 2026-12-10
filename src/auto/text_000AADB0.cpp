@@ -383,7 +383,8 @@ void C_000ABBC0::func_000AB4F0(C_000AADB0_Parser *p)
  { bias=1-start;
  for(int i=start;i<total;i++) {
  func_001ADCC0(name,260,D_0027C7A4,i+bias);
- if(p->func_00169710(name)) {
+ if(!p->func_00169710(name)) continue;
+ {
  p->func_00168BE0(D_0027C4D0,D_002764F0,item,-1);
  p->func_00168C20(D_0027C4BC,1,&n);
  p->func_00168C20(D_00275680,0,&a);

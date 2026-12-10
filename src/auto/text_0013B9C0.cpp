@@ -163,7 +163,8 @@ int C_0013B9C0::func_0013BBA0(S_0013B9C0_Ent28 *p, int a1, int a2, int a3)
     S_0013B9C0_Cache *entry;
     int dest = a2;
     int count;
-    int n, d, size, block, sum, i;
+    int n, d, size, block, sum, extra, i;
+    unsigned short wl;
 
     if (!(p->fC & 0x100)) {
     if (a1 == -1 || (unsigned int)a3 >= 0x6000) {
@@ -230,8 +231,6 @@ cached_copy:
 main_loop:
     d = p->f8 - entry->f8;
     if (d < 0 || d >= 0x6000) {
-        unsigned short wl;
-        int extra;
         block = p->f8 / 0x6000;
         if (block < f74 || block > f78) {
             func_0013B9C0(p, block);

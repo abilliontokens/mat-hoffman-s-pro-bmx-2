@@ -1,6 +1,38 @@
 /* 15 functions from 0x00184930 to 0x001858A0, found by Ghidra. */
 #include "common.h"
 
+struct S_001852C0_Notify {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28(void *scene, int arg);
+};
+
 extern "C" int memcmp(const void *a, const void *b, unsigned int n);
 extern "C" int strcmp(const char *a, const char *b);
 extern "C" char *__cdecl strcpy(char *dst, const char *src);
@@ -95,6 +127,25 @@ struct S_00184CC0_Item {
     virtual void v28(void *scene);
     char pad4[0x20];
     int f24;
+};
+
+/* object notified through vtable slot 29 by func_00185220 */
+struct S_00185220_Notify {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual void v28(); virtual void v29();
+};
+
+/* element of the lists at BasicScene+0x3a8 */
+struct S_00185220_Elem {
+    void *vtbl;
+    int f4;
+    S_00185220_Notify *f8;
 };
 
 struct S_00184D10_Info {
@@ -243,7 +294,10 @@ struct C_00184930 {
     S_00184D10_Info *f388;
     char pad38c[4];
     S_00184930_Col *f390;
-    char pad394[0x3a8 - 0x394];
+    char pad394[0x39c - 0x394];
+    S_00184C00_Obj *f39c;
+    void *f3a0;
+    void *f3a4;
     S_00184BB0_List **f3a8;
     S_00184C00_Obj *f3ac;
     S_00184CC0_Item **f3b0;
@@ -270,6 +324,11 @@ struct C_00184930 {
     char pad3f4[0x484 - 0x3f4];
     S_00184C00_Mgr *f484;
     S_00184C00_Obj *f488;
+    char pad48c[0x4c0 - 0x48c];
+    void *f4c0;
+    void func_001852F0(void);
+    int func_001852A0(void);
+    int func_001852C0(int arg);
     int func_00184A60();
     int func_00184EF0(int a0, int a1);
     void func_00184BB0(void);
@@ -279,6 +338,8 @@ struct C_00184930 {
     int func_00184CC0(void);
     int func_00184D10(void);
     int func_00185110(int a);
+    int func_00185220(void);
+    int func_00185280(void);
     int func_00184DD0(int a0, int a1, int a2);
     int func_00184FC0(void);
     int func_00184930(float a, float b);
@@ -633,6 +694,50 @@ int C_00184930::func_00185200(void)
     return 1;
 }
 
+int C_00184930::func_00185220(void)
+{
+    for (int i = 0; i < f340; i++) {
+        S_00184BB0_List *list = f3a8[i];
+        for (int j = 0; j < list->f24; j++) {
+            S_00185220_Elem *e = (S_00185220_Elem *)list->f28[j];
+            if (e->f4 == 2) {
+                e->f8->v29();
+            }
+        }
+    }
+    return 1;
+}
+
+
+int C_00184930::func_00185280(void) { S_00184C00_Obj *p=*(S_00184C00_Obj **)((char*)this+0x398); if(p) p->v28(*(void **)((char*)this+0x4c0)); return 1; }
+
+int C_00184930::func_001852A0(void)
+{
+    int enabled_1852 = f39c != 0;
+    if (enabled_1852) {
+        f39c->v28(f4c0);
+    }
+    return 1;
+}
+
+int C_00184930::func_001852C0(int arg)
+{
+    S_001852C0_Notify *volatile receiver = (S_001852C0_Notify *)f3a0;
+    if (receiver)
+        receiver->v28(f4c0, arg);
+    return 1;
+}
+
+void C_00184930::func_001852F0(void)
+{
+    S_00185220_Notify *notification = static_cast<S_00185220_Notify *>(f3a0);
+    if (!notification)
+        return;
+    return notification->v29();
+}
+
+extern "C" void * __cdecl memcpy(void *, const void *, unsigned int);
+#pragma optimize("t", on)
 void S_00185610_Scene::func_00185610(S_00185610_Out *out)
 {
     S_00185610_Cam *cam = D_002EFDB8->f4;
@@ -646,18 +751,18 @@ void S_00185610_Scene::func_00185610(S_00185610_Out *out)
     S_00185610_Link *l = node->f24;
     float dist;
     float inv;
-
     for (; l != 0; l = l->next) {
         if (l->test->func_0017A1D0(pos, D_002A9118, &dist) != 0) {
             float w = (D_002A9118 - dist) / D_002A9118;
             S_00185610_Elem *o = &f344[l->node->f3c];
             S_00185610_Vec4 q = o->f134;
+            float *scalars = &o->f144;
             total += w;
             v.x += q.x * w;
             v.y += q.y * w;
             v.z += q.z * w;
-            px += w * o->f144;
-            py += w * o->f148;
+            px += w * scalars[0];
+            py += w * scalars[1];
         }
     }
     inv = D_00275460 / total;
@@ -667,7 +772,7 @@ void S_00185610_Scene::func_00185610(S_00185610_Out *out)
     out->f14 = px * inv;
     out->f18 = py * inv;
 }
-
+#pragma optimize("", on)
 C_00185790 *C_00185790::func_00185790(void)
 {
     u32 *p;

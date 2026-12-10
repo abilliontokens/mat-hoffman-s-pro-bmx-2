@@ -300,10 +300,12 @@ void C_000EBE30::func_000EBE90()
     unk308 = 0;
     unk314 = 0;
     unk324 = 0;
-    for (int i = 0; i < 8; i++) {
+    int i = 0;
+    do {
         D_002A8490->f2E0->f2C8->flags[i] = 0;
         arr2E0[i] = 0;
-    }
+        ++i;
+    } while (i < 8);
     unk330 = 0;
     unk334 = 0;
     unk344 = ctx->f274;
@@ -334,8 +336,7 @@ void C_000EBE30::func_000EBE90()
     unk388 = 0;
     unk38C = 0;
     unk390 = 0;
-    int selected = D_002A8490->f2E8->f4->fa50;
-    D_002B91AC->unk34->func_0005E840(selected);
+    D_002B91AC->unk34->func_0005E840(D_002A8490->f2E8->f4->fa50);
     D_002B91AC->func_000BF860(0, 0x1eb, 0x184, 0);
     D_002B91AC->unk38->func_0005E840(D_002A8490->f2E8->f4->f7c8);
     D_002B91AC->func_000BF860(1, 0x17b, 0x184, 0);

@@ -17,8 +17,13 @@ struct C_001C10D0 {
     virtual void v7();
     char pad4[0x28];
     int f2c;
-    int f30;
-    int f34;
+    union {
+        struct {
+            int f30;
+            int f34;
+        };
+        int unk30[2];
+    };
     void func_001C10D0(void);
 };
 
@@ -38,14 +43,8 @@ struct C_001C1110 {
     void *f3c;
     __forceinline void Check(void)
     {
-        if (f38 == 0 || f3c == 0) {
-            if (f38 != 0) {
-                v7();
-            }
-            if (f3c != 0) {
-                v5();
-            }
-        }
+        if (f38 != 0) v7();
+        if (f3c != 0) v5();
     }
     void func_001C1110(void);
 };
@@ -455,20 +454,25 @@ void C_001C1030::func_001C1030(int slot, int value, int key)
 
 void C_001C10D0::func_001C10D0(void)
 {
- f2c=1;
- if (f30 == 0 || f34 == 0) {
-   if (f30 != 0 && f30 != 0) v7();
-   if (f34) v5();
- }
- v7();
+    f2c = 1;
+    if (f30 == 0 || f34 == 0) {
+        if (f30 != 0) {
+            v7();
+        }
+        if (f34 != 0) {
+            v5();
+        }
+    }
+    v7();
 }
-#pragma optimize("g", on)
+extern "C" void _ReadWriteBarrier(void);
+#pragma optimize("a", off)
 void C_001C1110::func_001C1110(void)
 {
  f2c=0;
- if(!f38 || !f3c) {
-  switch((int)f38) { default: v7(); break; case 0: break; }
-  if(f3c) v5();
+ if (f38 == 0 || f3c == 0) {
+  if (f38 != 0) v7();
+  if (f3c != 0) v5();
  }
  v5();
 }

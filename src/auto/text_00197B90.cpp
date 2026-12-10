@@ -132,8 +132,23 @@ struct C_00197EC0 {
 };
 
 void func_0011AC30(void *out, void *in);
-void func_0011F540(C_00197EC0_Vec4 *out, C_00197EC0_Vec4 pos, float *m);
-void func_00030A30(C_00197EC0_Vec4 *out, C_00197EC0_Vec4 v, float *m);
+void func_0011F4B0(float *out, C_00197EC0_Vec4 *pos, float *m);
+__declspec(noinline) void func_0011F540(C_00197EC0_Vec4 *out, C_00197EC0_Vec4 pos, float *m)
+{
+    C_00197EC0_Vec4 r(0,0,0);
+    func_0011F4B0(&r.x, &pos, m);
+    *out = r;
+}
+__declspec(noinline) void func_00030A30(C_00197EC0_Vec4 *out, C_00197EC0_Vec4 v, float *m)
+{
+    C_00197EC0_Vec4 r;
+    r.x = v.y*m[4]+v.z*m[8]+v.x*m[0];
+    r.y = v.x*m[1]+(v.y*m[5]+v.z*m[9]);
+    float t=v.y*m[6], u=v.z*m[10];
+    r.z=t+u+v.x*m[2];
+    r.w=1.0f;
+    *out=r;
+}
 
 extern float D_00275544;
 
@@ -318,7 +333,7 @@ C_00197EC0_Vec4 C_00197EC0::func_00197F70(float *vin)
 }
 
 void func_0001C680(C_00197EC0_Vec4 *out, C_00197EC0_Vec4 v, float *m);
-#pragma optimize("a", on)
+#pragma optimize("t",on)
 C_00197EC0_Vec4 *C_00197EC0::func_00198040(C_00197EC0_Vec4 *out, C_00197EC0_Vec4 *v)
 {
     C_00197EC0_Vec4 q;
@@ -334,7 +349,6 @@ C_00197EC0_Vec4 *C_00197EC0::func_00198040(C_00197EC0_Vec4 *out, C_00197EC0_Vec4
     dst[0]=x; x=src[2]; dst[1]=y; y=src[3]; dst[2]=x; dst[3]=y;
     return out;
 }
-#pragma optimize("", on)
 C_00197EC0_Vec4 C_00197EC0::func_00198120(float *v)
 {
  C_00197EC0_Vec4 q;
@@ -480,8 +494,8 @@ void C_00197EC0::func_00198440(float *pos, float *maxDist, int recurse)
  }
  if(recurse) for(C_00197EC0 *c=this->f174;c;c=c->f178) c->func_00198440(pos,maxDist,1);
 }
-#pragma optimize("", on)
-void C_00197EC0::func_001985D0(int *flag, C_00197EC0_Vec4 *mn, C_00197EC0_Vec4 *mx, float *m, int n)
+#pragma optimize("a", on)
+void C_00197EC0::func_001985D0(int *flag, C_00197EC0_Vec4 *mn, C_00197EC0_Vec4 *mx, float * volatile m, int n)
 {
     if (f180 & 4) {
         float sy=f140[1], sz=f140[2];
@@ -515,8 +529,8 @@ void C_00197EC0::func_001985D0(int *flag, C_00197EC0_Vec4 *mn, C_00197EC0_Vec4 *
         } else {
             *mn=Sub_001985D0(*(C_00197EC0_Vec4*)&p,e);
             *mx=Add_001985D0(*(C_00197EC0_Vec4*)&p,e);
+            *flag=1;
         }
-        *flag=1;
     }
     if (n) {
         C_00197EC0 *child=f174;
@@ -526,3 +540,4 @@ void C_00197EC0::func_001985D0(int *flag, C_00197EC0_Vec4 *mn, C_00197EC0_Vec4 *
         }
     }
 }
+#pragma optimize("", on)

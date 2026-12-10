@@ -144,7 +144,7 @@ off+=step;
 }while(++i<d->f10);
 }else{
 if(d->f10<=0)goto success;
-int j;
+short j;
 int off=0; int step=stride*2;
 do{
 unsigned short *p=(unsigned short*)((char*)d->f14+off);

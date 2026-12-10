@@ -48,10 +48,20 @@ struct S_3B10_Snd {
     virtual void v12(int a);
     virtual void v13();
     virtual void v14(int a);
+    virtual void v15();
+    virtual void v16();
+    virtual int v17();
 };
 struct S_3B10_Elem {
     S_3B10_Snd *snd;
-    char pad4[0x20];
+    int f4;
+    int f8;
+    int fC;
+    int f10;
+    int f14;
+    int f18;
+    float f1C;
+    int f20;
     int f24;
     int f28;
 };
@@ -161,6 +171,7 @@ struct V_001A34D0 {
  virtual void v47(int a);
 };
 extern int D_0028B6BC;
+int func_00011260(int lo, int hi);
 void *func_001E8A44(int size);
 struct S_30D0_Block {
     int count;
@@ -234,9 +245,12 @@ struct MaterialSoundEmitter {
     }
     int func_001A34D0(int idx, S_001A33A0_Vec3 pos, int a5, int a6, int vol, int flag);
     int func_001A3610(int idx, S_001A2C00_Vec pos, int a5, int a6, int flag);
+    void func_001A3920(int idx, int a1, int *outPos, int *outVol);
     int func_001A3B10(void);
     int func_001A3790(int idx);
     int func_001A3830(S_001A2C00_Vec pos, int a5, int a6);
+    int func_001A3A70(int idx);
+    int func_001A3490(int idx);
     void func_001A3210(void);
     int func_001A33A0(int idx, S_001A33A0_Vec3 pos, int a4, int vol);
 };
@@ -528,6 +542,12 @@ int MaterialSoundEmitter::func_001A33A0(int idx, S_001A33A0_Vec3 pos, int a4, in
     return 0;
 }
 
+int MaterialSoundEmitter::func_001A3490(int idx)
+{
+    if (idx >= 1 && idx <= list1c0.count) return (int)list1c0.at(idx - 1)->snd;
+    return 0;
+}
+
 int MaterialSoundEmitter::func_001A34D0(int idx, S_001A33A0_Vec3 pos, int a5, int a6, int vol, int flag)
 {
     S_3B10_Elem *e;
@@ -627,6 +647,49 @@ int MaterialSoundEmitter::func_001A3830(S_001A2C00_Vec pos, int a5, int a6)
     e->snd->v12(a5 * a6 / 100);
     e->snd->v9(a5 * a6 / 100);
     f1a4->func_0001CE80((S_001A33A0_Snd*)e->snd, (S_001A33A0_Vec3*)&pos, D_002A9ECC, e->f24, e->f28);
+    return 1;
+}
+
+void MaterialSoundEmitter::func_001A3920(int idx, int a1, int *outPos, int *outVol)
+{
+    S_3B10_Elem *e = f200 ? a.at(idx - 1) : b.at(idx - 1);
+    S_3B10_Snd *snd = e->snd;
+    float t = (float)snd->v17();
+
+    if (e->f20 == -1) {
+        AsmFloatToIntRound((float)(snd->v17() / e->f8) * e->f1C, &e->f20);
+    }
+    int r = (a1 - e->f8) * e->f20 - func_00011260(0, e->f20);
+    AsmFloatToInt((float)r + t, outPos);
+
+    int vol;
+    if (a1 <= e->f18) {
+        vol = e->fC + (100 - e->fC) / (e->f18 - e->f10) * (a1 - e->f10);
+    } else {
+        vol = e->fC - (100 - e->fC) / (e->f14 - e->f18) * (a1 - e->f14);
+    }
+    *outVol = AsmMaxI(AsmMinI(vol, 100), 0);
+}
+
+int MaterialSoundEmitter::func_001A3A70(int idx)
+{
+    S_3B10_Elem *e;
+    S_3B10_Snd *snd;
+    if (f200 != 0) {
+        if (idx < 1 || idx > a.count) return 0;
+    } else {
+        if (idx < 1 || idx > b.count) return 0;
+    }
+    
+    if (f200) {
+        e = a.at(idx - 1);
+        snd = e->snd;
+    } else {
+        e = b.at(idx - 1);
+        snd = e->snd;
+    }
+    f1fc = -1;
+    if (snd->v7() != 0) { int value = snd->v6(0); return value; }
     return 1;
 }
 

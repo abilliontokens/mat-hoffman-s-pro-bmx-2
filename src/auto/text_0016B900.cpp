@@ -248,7 +248,8 @@ int S_0016B900_This::func_0016B900(float a)
     if (((C_00169E10*)this)->func_00169E10(a)) return 1;
     if (this->f68) {
         void *q = this->f68->f18C;
-        if (q && D_002EFE50 == *(u16 *)(*(int *)((char *)q + 4) + 0x90)) goto emit;
+        if (q) { if (D_002EFE50 != *(u16 *)(*(int *)((char *)q + 4) + 0x90)) goto finish; }
+        goto emit;
         if (q) return 1;
     }
 emit:
@@ -257,8 +258,7 @@ emit:
     delta.z = this->f24.z - this->f34.z;
     len = AsmSqrtF(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
     inv = len / a;
-    if (len < D_002A8734) return 1;
-    {
+    if (!(len < D_002A8734)) {
         if (this->f1F0 == D_00275544)
             this->f178 = inv * 0.013333f;
         else
@@ -296,8 +296,8 @@ emit:
             float fc = (float)count;
             AsmFloatToInt(AsmMaxF(this->f180, fc), &count);
         }
+        i = 0;
         if (count > 0) {
-            i = 0;
             int idx = D_002EFB64;
             do {
                 C_Pool *pool = this->f64;
@@ -308,8 +308,8 @@ emit:
                 p->f0 = delta;
                 p->f28 = this->f188;
                 *(float *)&p->f3C = acc;
-                *(float *)&p->f38 = acc;
                 p->f48 = this;
+                *(float *)&p->f38 = acc;
                 idx++;
                 p->f30 = x - (float)((idx & 3) + 2) * D_002A8748 * x;
                 p->f34 = 1.0f / p->f30;
@@ -318,9 +318,9 @@ emit:
                 if (p->f40 == D_00275544) p->f44 &= ~8;
                 p->f4C = *(u32 *)&this->f18C;
                 p->f10 = *(V4f *)((char *)this + 0x54);
-                delta.x += step.x;
-                delta.y += step.y;
-                delta.z += step.z;
+                delta.x = step.x + delta.x;
+                delta.y = step.y + delta.y;
+                delta.z = step.z + delta.z;
                 acc += rate;
                 this->f64->f11C++;
                 this->f188++;
@@ -330,6 +330,7 @@ emit:
             D_002EFB64 = idx;
         }
     }
+finish:
     return 1;
 }
 

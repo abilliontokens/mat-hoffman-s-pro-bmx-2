@@ -115,6 +115,12 @@ float C_00111C60::func_00108CE0(int idx)
  return D_00275460;
 }
 
+__declspec(noinline) float *func_00011110(float *out, float *a, float *b) { float x=a[0]-b[0],y=a[1]-b[1],z=a[2]-b[2]; out[3]=1.0f; out[0]=x; out[1]=y; out[2]=z; return out; }
+__declspec(noinline) float func_00011170(float *v) { float s=v[0]*v[0]+v[1]*v[1]+v[2]*v[2]; return AsmSqrtF(s); }
+__declspec(noinline) void func_00104A90(float *out,float *in) { AsmVec3Normalize(out,in); }
+
+static __forceinline void Set_111C60(float *out,float x,float y,float z) { out[3]=1.0f; out[0]=x; out[1]=y; out[2]=z; }
+__declspec(noinline) float *func_0001C5E0(float *out,float s,float *in) { Set_111C60(out,s*in[0],s*in[1],s*in[2]); return out; }
 #pragma optimize("a", off)
 void __fastcall func_00111C60(char *self, int, float dt)
 {
@@ -131,7 +137,8 @@ void __fastcall func_00111C60(char *self, int, float dt)
  float height=0.0f; if(*(int *)(self+0x2024)) height=(*(float *)(self+0x2048))-(*(float *)(self+0x202c));
  if(height>(*(float *)(self+0xa4c)))(*(float *)(self+0xa4c))=height;
  if((*(int *)(self+0x1054))){
- *(V4 *)a=*(V4 *)(self+8232); *(V4 *)b=*(V4 *)(self+8248);
+ V4 localA=*(V4 *)(self+8232),localB=*(V4 *)(self+8248);
+ float *a=&localA.x,*b=&localB.x;
  a[1]=0;b[1]=0;
  float length=func_00011170(func_00011110(c,b,a));
  if(length>(*(float *)(self+0xa54)))(*(float *)(self+0xa54))=length;
@@ -185,7 +192,7 @@ void __fastcall func_00111C60(char *self, int, float dt)
  angle = AsmAbsF(angle);
  if(special)angle=D_002757F4-angle;
  (*(int *)(self+0x1174))=0;
- if(angle>D_00275AE8){
+ if(angle>20.0f){
  ((C_00111C60 *)(*(char **)(*(char **)(D_002A8490+0x2a4)+(*(int *)(self+0xa2c))*4+0x170)))->func_00083950();
  int *record=*(int **)(self+0xa64);if(record[0]>=1)record[record[0]+0xf0/4]=1;
  (*(int *)(self+0x1174))=1;
@@ -240,7 +247,7 @@ void __fastcall func_00111C60(char *self, int, float dt)
  if((*(int *)(self+0x162c))){
  (*(int *)(self+0x162c))=0;(*(int *)(self+0x1630))=1;
  int repeat=!((C_00111C60 *)(*(void **)(self+0x1084)))->func_001093B0(*(int *)(*(char **)(self+0x1084)+0x2c),(*(int *)(self+0xa44)));
- if(!repeat)((C_00111C60 *)(*(void **)(self+0x5f0)))->func_000261F0((*(float *)(self+0x608))*1.33f);
+ if(!repeat)((C_00111C60 *)(*(void **)(self+0x5f0)))->func_000261F0((*(float *)(self+0x608))*D_00283CE8);
  switch((*(int *)(self+0xa44))){
 case 0:case 1:{
  char *rider=*(char **)(*(char **)(D_002A8490+0x2a4)+(*(int *)(self+0xa2c))*4+0x170);

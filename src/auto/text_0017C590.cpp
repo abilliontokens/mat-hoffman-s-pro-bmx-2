@@ -3,6 +3,8 @@
 #include "asm_helpers.h"
 
 extern int D_002890E8;
+extern float D_00275544;
+extern float D_002755E8;
 
 struct S_QuadTreeListNode {
     S_QuadTreeListNode *next;
@@ -113,6 +115,8 @@ struct QuadTree {
     void func_0017D120(S_QuadTreeListNode *node);
     void func_0017D1B0(void);
     void func_0017C590(int *position, int unused);
+    unsigned func_0017C6F0(float *a, float *b, int unused);
+    void func_0017C990(int unused, unsigned key, float *a, float *b);
 };
 
 struct C_0017D190 {
@@ -153,6 +157,130 @@ unsigned QuadTree::func_0017C5B0(float x, float y, float z, int unused)
     if (parentX >= 0x8000) parentX = 0x7fff;
     if (parentZ >= 0x8000) parentZ = 0x7fff;
     return (((parentX << 12) | parentZ) << 5) | f4C | flags;
+}
+
+unsigned QuadTree::func_0017C6F0(float *a, float *b, int unused)
+{
+    float x0;
+    float x1;
+    float z0;
+    float z1;
+    int i0;
+    int i1;
+    int i2;
+    int i3;
+    int dx;
+    int dz;
+    int n;
+    int level;
+    int size;
+    int mask;
+    unsigned flags;
+    int *p;
+
+    x0 = a[0] - b[0];
+    x1 = a[0] + b[0];
+    z0 = a[2] - b[2];
+    z1 = b[2] + a[2];
+    if (x0 < f28) x0 = f28;
+    if (x1 > f2C) x1 = f2C;
+    if (z0 < f30) z0 = f30;
+    if (z1 > f34) z1 = f34;
+    x0 -= f28;
+    z0 -= f30;
+    x1 -= f28;
+    z1 -= f30;
+    if (x1 < D_00275544 || x0 > f40 || z1 < D_00275544 || z0 > f44) return 0;
+    z0 *= f54;
+    x1 *= f54;
+    z1 *= f54;
+    x0 *= f54;
+    AsmFloatToInt(x0, &i0);
+    AsmFloatToInt(z0, &i1);
+    AsmFloatToInt(x1, &i2);
+    AsmFloatToInt(z1, &i3);
+    i2++;
+    i3++;
+    dx = i2 - i0;
+    dz = i3 - i1;
+    n = f4C;
+    level = 0;
+    if (n >= 0) {
+        p = a58;
+        do {
+            if (dx >= *p || dz >= *p) break;
+            level++;
+            p++;
+        } while (level <= n);
+    }
+    if (level > f4C) level = f4C;
+    size = a58[level];
+    mask = ~(size - 1);
+    i2 &= mask;
+    i1 &= mask;
+    i0 &= mask;
+    i3 &= mask;
+    if ((i2 - i0 > size || i3 - i1 > size) && level != 0) {
+        mask = ~(size * 2 - 1);
+        i1 &= mask;
+        level--;
+        i0 &= mask;
+        i2 &= mask;
+        i3 &= mask;
+    }
+    flags = 0x10;
+    if (i3 != i1) flags = 0x30;
+    if (i2 != i0) flags |= 0x40;
+    if ((flags & 0x60) == 0x60) flags |= 0x80;
+    if (i0 >= 0x8000) i0 = 0x7fff;
+    if (i1 >= 0x8000) i1 = 0x7fff;
+    return (((i0 << 12) | i1) << 5) | flags | level;
+}
+
+void QuadTree::func_0017C990(int unused, unsigned key, float *a, float *b)
+{
+    float low, high;
+    if (a && b) {
+        low = a[1] - b[1];
+        high = a[1] + b[1];
+    }
+    if (!key || low > high) return;
+    int x = key;
+    int z = key;
+    int level = key;
+    x = (unsigned)x >> 17;
+    z = (unsigned)z >> 5;
+    level &= 15;
+    x &= 0x7ff8;
+    z &= 0x7ff8;
+    int size = a58[level];
+    for (int child = 0, flag = 16; child < 4; ++child, flag <<= 1) {
+        if (!(flag & key)) continue;
+        QuadTreeNode *node = f8C;
+        if (low < high) {
+            float lo = *(float *)&node->fc - *(float *)&node->f10;
+            float hi = *(float *)&node->fc + *(float *)&node->f10;
+            if (low < lo) lo = low;
+            if (high > hi) hi = high;
+            *(float *)&node->fc = (lo + hi) * D_002755E8;
+            *(float *)&f8C->f10 = (hi - lo) * D_002755E8;
+        }
+        int cx = x + ((child & 2) ? size : 0);
+        int cz = z + ((child & 1) ? size : 0);
+        int mask = 0x4000;
+        for (int i = 0; i <= level; ++i, mask >>= 1) {
+            if (!node->f4) break;
+            node = (QuadTreeNode *)node->f4[((mask & cx) != 0) * 2 + ((mask & cz) != 0)];
+            if (low < high) {
+                float lo = *(float *)&node->fc - *(float *)&node->f10;
+                float hi = *(float *)&node->fc + *(float *)&node->f10;
+                if (low < lo) lo = low;
+                if (high > hi) hi = high;
+                *(float *)&node->fc = (lo + hi) * D_002755E8;
+                *(float *)&node->f10 = (hi - lo) * D_002755E8;
+            }
+        }
+    }
 }
 
 QuadTreeNode *QuadTreeNode::func_0017CE10(void)
@@ -336,7 +464,6 @@ void C_0017D190::func_0017D190(void)
 }
 
 void QuadTree::func_0017D1B0(void) { if(flagsE & 1) { f94->func_0001E860(); flagsE ^= 1; f9C=0; fA0=0; fA4=0; fAC=0; f8A0=0x80000000; f8A4=0x80000000; f8A8=0x80000000; f8AC=0x80000000; } }
-
 S_QuadTreeListNode **QuadTreeNode::func_0017D210(int x, int y, S_QuadTreeListNode **r, int cx, int cy, int size)
 {
     int half;

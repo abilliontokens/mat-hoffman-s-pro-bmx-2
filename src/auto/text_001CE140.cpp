@@ -274,21 +274,23 @@ struct XboxSound {
 
 int Voice::func_001CE140(int arg)
 {
-    RtlEnterCriticalSection(D_002F08EC->f138->Lock());
+    void (__stdcall *enter)(void *) = _imp__RtlEnterCriticalSection;
+    enter(D_002F08EC->f138->Lock());
     if (!(flags & 8)) {
         if (flags & 4) {
             if (!D_002F08EC->f138->l38.func_001CDED0((int)this)) {
-                RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+                _imp__RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
                 return 0;
             }
             flags = (flags & 0xef) | 0x20;
-            RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+            _imp__RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
             return 1;
         }
-        RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+        _imp__RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
         return 0;
     }
-    RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+    void (__stdcall *leave)(void *) = _imp__RtlLeaveCriticalSection;
+    leave(D_002F08EC->f138->Lock());
     if (f13c) {
         v20(f1a0);
         v24(f1ac);
@@ -296,34 +298,28 @@ int Voice::func_001CE140(int arg)
             flags = (flags & 0xef) | 0x20;
             return 1;
         }
-        int dsbFlags;
+        int mode;
         if (flags & 1) {
-            if (arg & 1)
-                dsbFlags = 3;
-            else
-                dsbFlags = 1;
-        } else {
-            if (arg & 1)
-                dsbFlags = 2;
-            else
-                dsbFlags = 0;
+            if (arg & 1) { mode = 3; goto play; }
+            mode = 1; goto play;
         }
-        if (func_00220A12(f13c, 0, 0, dsbFlags)) {
-            return 0;
-        }
+        if (arg & 1) { mode = 2; goto play; }
+        mode = 0;
+play:
+        if (func_00220A12(f13c,0,0,mode)) return 0;
         flags &= 0xef;
         f120 = 0;
         return 1;
     }
-    RtlEnterCriticalSection(D_002F08EC->f138->Lock());
+    enter(D_002F08EC->f138->Lock());
     if (f140) {
         v48(0);
-        RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+        leave(D_002F08EC->f138->Lock());
         v20(f1a0);
         f120 = 0;
         return 1;
     }
-    RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+    leave(D_002F08EC->f138->Lock());
     return 1;
 }
 
@@ -442,46 +438,37 @@ int XboxSound::func_001CE660(float dt)
 int Voice::func_001CE770(int buf)
 {
     int handle = -1;
-
     if (f144 == 0) {
         handle = D_002BEAAC->func_0013C9F0(path, &D_00275FB4);
-        if (handle == -1) {
-            return 0;
-        }
+        if (handle == -1) return 0;
         if (D_002BEAAC->func_0013C8A0(handle, f158, 0x2c, 1) != 1 ||
             (f16c == 0x69 && D_002BEAAC->func_0013C8A0(handle, f184, 0x10, 1) != 1)) {
             D_002BEAAC->func_0013C110(handle);
             return 0;
         }
     }
-    if (f16c == 0x69) {
-        f118 = f190;
-    } else {
-        f118 = f180;
-    }
+    if (f16c == 0x69) f118 = f190;
+    else f118 = f180;
     f11c = (float)f118 / (float)f174;
-    if ((f10c & 0x100) && f150) {
-        f19c = f170;
-        f1a0 = f170;
-        if (func_001CCAC0(buf, handle, 0, *(volatile unsigned int *)&f118)) {
-            if (handle != -1) {
-                D_002BEAAC->func_0013C110(handle);
+    void *buffer = (void *)buf;
+if ((f10c & 0x100) && f150) {
+        _ReadWriteBarrier();
+        f19c = f170; f1a0 = f170;
+        do {
+            if (func_001CCAC0((int)buffer, handle, 0, *(volatile unsigned int *)&f118)) {
+                if (handle != -1) D_002BEAAC->func_0013C110(handle);
+                return 1;
             }
-            return 1;
-        }
-    } else if (func_001CCC50(&f13c, 0, f170, f17a, f178, f16c, (flags >> 1) & 1,
-                             (f10c & 8) == 8, 1, f110)) {
-        buf = *(volatile int *)&f13c;
-        if (func_001CCAC0(buf, handle, 0, *(volatile unsigned int *)&f118)) {
-            if (handle != -1) {
-                D_002BEAAC->func_0013C110(handle);
-            }
+            break;
+        } while (0);
+    } else if (func_001CCC50(&f13c, 0, f170, f17a, f178, f16c, (flags >> 1) & 1, (f10c & 8) == 8, 1, f110)) {
+        buffer = (void *)*(volatile int *)&f13c;
+        if (func_001CCAC0((int)buffer, handle, 0, *(volatile unsigned int *)&f118)) {
+            if (handle != -1) D_002BEAAC->func_0013C110(handle);
             return 1;
         }
     }
-    if (handle != -1) {
-        D_002BEAAC->func_0013C110(handle);
-    }
+    if (handle != -1) D_002BEAAC->func_0013C110(handle);
     return 0;
 }
 
