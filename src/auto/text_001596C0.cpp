@@ -347,7 +347,6 @@ void GrindLineManager::func_0015A250(GrindLine *a)
         center=v4scale(tmp,0.5f);
     }
     ext = v4scale(q->d,0.5f);
-*(volatile float*)&ext.w=1.0f;
     func_00159480(&q->d,&q->d);
     ext.x=AsmAbsF(ext.x);
     ext.y=AsmAbsF(ext.y);

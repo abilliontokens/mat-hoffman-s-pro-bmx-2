@@ -717,7 +717,7 @@ void __stdcall func_001DE7E6(S_002ACBBC_Node *node, int add)
     }
     _imp__RtlLeaveCriticalSection(D_002ACBA0);
 }
-#pragma optimize("y", off)
+#pragma optimize("c", off)
 void func_001DE82F(int (__stdcall *start)(int), int param)
 {
     S_KThread *thread;
@@ -736,8 +736,6 @@ void func_001DE82F(int (__stdcall *start)(int), int param)
         func_001DE6B8(0);
     } __except (func_001DE6F0(_exception_info())) {
     }
-    _imp__PsTerminateSystemThread(result);
-    __assume(0);
+    switch (param) { default: _imp__PsTerminateSystemThread(result); __assume(0); }
 }
-
 #pragma optimize("", on)

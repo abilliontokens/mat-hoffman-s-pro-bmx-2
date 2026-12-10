@@ -122,6 +122,8 @@ struct GrindTrigger_000A8360 {
 struct Node_000A7E30 {
     char pad0[0x1E0];
     int f1E0;
+    char pad1E4[0x1214 - 0x1E4];
+    int f1214;
     void func_00118410(void *position, int value, float amount);
 };
 struct List_000A7E30 {
@@ -140,6 +142,7 @@ struct Sub_000A82C0 {
     char pad68[0x160];
     int f1C8;
     void func_00032410(int a, int b);
+    int func_00052590(int idx);
 };
 
 struct Game_000A82C0 {
@@ -149,6 +152,11 @@ struct Game_000A82C0 {
 
 extern Game_000A82C0 *D_002A8490;
 void __stdcall func_00052630(int p);
+
+struct Ctx_000A7EC0 {
+    char pad0[0x10c];
+    int f10C;
+};
 
 struct Target_000A8320 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
@@ -668,6 +676,30 @@ void func_000A7E30(char *a, char *b, int c, volatile int d)
             } while (i < count);
         }
         if (found) node->func_00118410(b + 0x24, *(int *)(b + 0xd8), (float)*(int *)(b + 0xdc));
+    }
+}
+
+void func_000A7EC0(char *a, char *b, char *c, volatile int d)
+{
+    if (d && D_002A8490->f2A4->f1C8 == 0) {
+        Sub_000A82C0 *sub = D_002A8490->f2A4;
+        int id = *(int *)(a + 0x64);
+        List_000A7E30 *list = sub->f64->f4E0;
+        int count = list->count;
+        int found = 0;
+        Node_000A7E30 *node;
+        int i = 0;
+        if (count > 0) {
+            node = (Node_000A7E30 *)d;
+            do {
+                if (found) break;
+                node = list->items[i];
+                if (node->f1E0 == id) found = 1;
+                ++i;
+            } while (i < count);
+        }
+        if (found) node->f1214 = 1;
+        sub->func_00052590((*(int *)(c + 0x10c)) + -1);
     }
 }
 

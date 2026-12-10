@@ -186,16 +186,18 @@ struct SoultreeCollisionObject {
 extern "C" void __stdcall func_0019BBD0(unsigned short param_1, int *param_2, int param_3, char *param_4, char *param_5);
 extern "C" void __stdcall func_0019BD20(unsigned short param_1, int *param_2, char *param_3, char *param_4, int param_5);
 
+#pragma optimize("t", on)
 int SoultreeCollisionObject::func_0019D680(void *param_1)
 {
     int result;
-    if (((int *)param_1)[0x14] != 6) {
-        return 0;
+    if (((int *)param_1)[0x14] != 6) return 0;
+    if ((result = func_0019BB80(param_1)) == 0) goto done;
+    {
+        SoultreeCollisionObject &object = *this;
+        object.func_0019BA70();
+        object.func_0019B890();
     }
-    result = func_0019BB80(param_1);
-    if (result != 0) {
-        func_0019BA70();
-        func_0019B890();
-    }
+done:
     return result;
 }
+#pragma optimize("", on)

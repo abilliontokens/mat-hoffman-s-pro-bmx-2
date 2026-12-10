@@ -19,6 +19,9 @@ void *func_001E8A44(unsigned int size);
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 
+extern float D_00275AEC;
+struct HOF2Range { char pad[0x10]; float low, high; void Clamp() { if (D_00275AEC > low) low = 10.0f; if (D_00275AEC < high || high > low) high = 10.0f; } };
+struct HOF2Resource { HOF2Range *func_0018C070(); };
 struct ElemHOF2 {
     virtual void Destroy(int a0);
     int f4;
@@ -35,6 +38,7 @@ struct ElemHOF2 {
     float m48;
     char pad4c[0xc];
     unsigned char b58;
+    HOF2Range *func_001D5AA0();
     ElemHOF2 *func_001D5760();
     void func_001D5810(char *name, float x, float y, int z);
     void func_001D5AD0();
@@ -133,6 +137,8 @@ struct BmxUIPageHOF2 {
     void func_000D5C70();
     void func_000D6710();
     void func_000D6860();
+    void func_000D62A0();
+    void func_001578D0();
 };
 
 struct NodeHOF2 {
@@ -306,6 +312,22 @@ BmxUIPageHOF2 *BmxUIPageHOF2::func_000D5E80(int a, int b, int c)
     arr2CC[1]->func_001D5810(D_00279AD0, 0, 0, 0);
     arr2CC[1]->SetPos(0x43cd8000, 0x42e40000);
     return this;
+}
+
+void BmxUIPageHOF2::func_000D62A0()
+{
+ char *resourceNames[3] = { D_00278690, D_002786A0, D_00278678 };
+ for (int index=0;3>index;++index) {
+ S_59A0_Res *resources = D_002A8490->res;
+ HOF2Resource **resource = (HOF2Resource **)resources->func_0018C160(resourceNames[index]);
+ if(resource && *resource) (*resource)->func_0018C070()->Clamp();
+ }
+ for(int pair=0;2>pair;++pair) {
+ if(arr2C4[pair]) arr2C4[pair]->func_001D5AA0()->Clamp();
+ if(arr2CC[pair]) arr2CC[pair]->func_001D5AA0()->Clamp();
+ }
+ for(int entry=0;2>entry;++entry) if(arr2FC[entry]) arr2FC[entry]->func_001D5AA0()->Clamp();
+ func_001578D0();
 }
 
 void BmxUIPageHOF2::func_000D6710()

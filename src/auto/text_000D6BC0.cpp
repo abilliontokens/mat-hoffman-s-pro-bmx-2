@@ -17,6 +17,7 @@ struct C_000D6D50_Item {
 
 struct C_001D6600 {
     void func_001D6600(void);
+    void func_0005E840(int a);
 };
 
 struct C_000D6BC0_Global {
@@ -34,6 +35,7 @@ struct C_000D6BC0_Global {
     char pad58[0x10];
     C_000D6D50_Item *unk68;
     C_000D6D50_Item *unk6c;
+    void func_000BF860(int a, int b, int c, int d);
 };
 
 extern C_000D6BC0_Global *D_002B91AC;
@@ -72,7 +74,16 @@ struct S_000D7900_Res {
     void func_00103260(int a);
 };
 
+struct S_D7240_Sound { void func_000B9A80(int a, int b); };
+struct S_D7240_Input { int func_000301D0(); };
+struct S_D7240_Link { char pad[0x74]; S_D7240_Input *f74; };
 struct S_000D7900_Owner {
+    char pad0[0x24];
+    S_D7240_Sound *f24;
+    char pad28[0x134-0x28];
+    int f134, f138;
+    char pad13c[0x25c-0x13c];
+    S_D7240_Link *f25c;
     S_000D7900_Res *func_000BA9B0(int a);
 };
 
@@ -80,7 +91,8 @@ struct S_7710_Q { void func_0005BED0(int a, int b, float *f, char *s); };
 struct S_7710_A { char pad[0x2c0]; S_7710_Q *q; };
 struct S_7710_X { char pad[0xf68]; int v; };
 struct S_7710_Y { char pad[4]; S_7710_X *x; };
-struct S_7710_B { char pad[0x2e0]; S_7710_A *a; char pad2[4]; S_7710_Y *b; };
+struct S_D7240_Manager { int func_00136170(int a, int b, int c); };
+struct S_7710_B { char pad0[8]; S_D7240_Manager *f8; char pad[0x2e0-12]; S_7710_A *a; char pad2[4]; S_7710_Y *b; };
 extern S_7710_B *D_002A8490;
 extern float D_0027F2BC, D_00279F74, D_0027F2B8;
 extern char D_0027F2C0[];
@@ -120,6 +132,8 @@ struct BmxUIPageHOF3 {
     BmxUIPageHOF3 *func_000D6DD0(int a, int b, int c);
     void func_001BE4F0(int a, int b, int c);
     void func_001577A0(int w, int z);
+    int func_000D7240(int a, int b);
+    void func_000D71B0(void);
     void func_000D75D0(void);
     void func_000D7710(void);
     void func_000D7900(void);
@@ -319,6 +333,43 @@ BmxUIPageHOF3 *BmxUIPageHOF3::func_000D6DD0(int a, int b, int c)
  q=(S_6DD0_Spr *)func_001E8A44(0x64);
  s3=q?q->func_001D5760():0;s3->func_001D5810(D_00279AD0,427.0f,114.0f,0);
  return this;
+}
+
+void BmxUIPageHOF3::func_000D71B0(void)
+{
+    unk2a4 = 1;
+    unk284 = 0;
+    unk280 = 0;
+    unk2ac = 0;
+    unk2a0 = 0;
+    unk29c = 0;
+    D_002B91AC->unk34->func_0005E840(*(int *)((char *)D_002A8490->b->x + 0x928));
+    D_002B91AC->func_000BF860(1, 0x17b, 0x184, 0);
+    D_002B91AC->unk3c->func_0005E840(*(int *)((char *)D_002A8490->b->x + 0x838));
+}
+
+int BmxUIPageHOF3::func_000D7240(int a, int b)
+{
+ S_D7240_Sound *sound=f124->f24;
+ if(f124->f25c->f74->func_000301D0()) return 0;
+ if(f124->f138==4 || f124->f138==3) return 0;
+ if(!unk2ac) return 0;
+ if((unk280 || unk298 || unk294) && !unk284) return 0;
+ if(b==D_002A8490->f8->func_00136170(0,2,0)){
+ if(!unk298){sound->func_000B9A80(2,1);unk2a8=1;}
+ if(!unk284){unk298=1;unk290=0;unk288=b;unk28c=a;return 0;}
+ f124->f138=7;f124->f134=0x10;unk298=0;unk284=0;return 1;
+ }
+ if(b==D_002A8490->f8->func_00136170(1,2,0)){
+ if(!unk294){sound->func_000B9A80(2,1);unk2a8=1;}
+ if(!unk284){unk294=1;unk290=0;unk288=b;unk28c=a;return 0;}
+ f124->f138=7;f124->f134=0x12;unk294=0;unk284=0;return 1;
+ }
+ if(b!=D_002A8490->f8->func_00136170(5,2,0) && b!=D_002A8490->f8->func_00136170(0x18,2,0)) return 1;
+ if(!unk280){unk2a8=1;sound->func_000B9A80(1,1);}
+ unk280=1;unk290=0;unk288=b;unk28c=a;
+ if(unk284){f124->f138=7;f124->f134=0x17;return 1;}
+ return 0;
 }
 
 void BmxUIPageHOF3::func_000D75D0(void)

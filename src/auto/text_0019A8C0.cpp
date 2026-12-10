@@ -42,7 +42,27 @@ static __forceinline float AbsSum_0019A8C0(float x, float y, float z)
 {
     return AsmAbsF(x)+AsmAbsF(y)+AsmAbsF(z);
 }
-void func_0001C680(S_0019A8C0_V4 *out, S_0019A8C0_V4 v, float *m);
+__declspec(noinline) void func_0001C680(S_0019A8C0_V4 *out, S_0019A8C0_V4 v, float *m)
+{
+    S_0019A8C0_V4 r;
+    r.x = v.y*m[1] + v.z*m[2] + v.x*m[0];
+    r.y = v.y*m[5] + v.z*m[6] + v.x*m[4];
+    r.z = v.y*m[9] + v.z*m[10] + v.x*m[8];
+    r.w = 1.0f;
+    *out = r;
+}
+struct TransformValue_19A8C0 { int x,y,z,w; };
+__declspec(noinline) void func_0001C680(void *dst, TransformValue_19A8C0 value, void *matrix)
+{
+    float *m = (float *)matrix;
+    const S_0019A8C0_V4 &v = *(const S_0019A8C0_V4 *)&value;
+    S_0019A8C0_V4 r;
+    r.x = v.y*m[1]+v.z*m[2]+v.x*m[0];
+    r.y = v.y*m[5]+v.z*m[6]+v.x*m[4];
+    r.z = v.y*m[9]+v.z*m[10]+v.x*m[8];
+    r.w=1.0f;
+    *(S_0019A8C0_V4*)dst=r;
+}
 void func_00030AC0(float *out, float *v, float *m);
 void func_0013E4A0(void *dst, void *src);
 
@@ -245,39 +265,28 @@ static __forceinline void Transpose_0019B1A0(float *src, float *dst)
 
 void SoultreeObject::func_0019A8C0(void *vecA, void *vecB)
 {
-  if (f180 & 0x80)
-  {
-    if ((!(f180 & 8)) && (f180 & 0x40))
-    {
-      func_00197AA0();
-    }
-    else
-    {
-      ((S_0019B1A0_VThis *) this)->v31();
-    }
+  if (f180 & 0x80) {
+    if (!(f180 & 8) && (f180 & 0x40)) func_00197AA0();
+    else ((S_0019B1A0_VThis *)this)->v31();
   }
   S_0019A8C0_V4 axes[3];
   S_0019A8C0_V4 a0;
   S_0019A8C0_V4 temp;
-  temp.Set(f160, 0, 0, 1);
-  a0 = temp;
-  temp.Set(0, f164, 0, 1);
-  axes[1] = temp;
-  temp.Set(0, 0, f168, 1);
-  axes[0] = a0;
-  axes[2] = temp;
+  temp.Set(f160,0,0,1);
+  a0=temp;
+  temp.Set(0,f164,0,1);
+  axes[1]=temp;
+  temp.Set(0,0,f168,1);
+  axes[0]=a0;
+  axes[2]=temp;
   func_00197AA0();
-  func_00030AC0((float *) vecA, f150, fF0);
-  func_0001C680(&axes[0], a0, fF0);
-  func_0001C680(&axes[1], axes[1], fF0);
-  func_0001C680(&axes[2], axes[2], fF0);
-  float outX = (AsmAbsF(axes[0].x) + AsmAbsF(axes[1].x)) + AsmAbsF(axes[2].x);
-  int ay = *((int *) (&axes[0].y));
-  ((float *) vecB)[0] = outX;
-  float outY = (AsmAbsF(*((float *) (&ay))) + AsmAbsF(axes[1].y)) + AsmAbsF(axes[2].y);
-  int az = *((int *) (&axes[0].z));
-  ((float *) vecB)[1] = outY;
-  ((float *) vecB)[2] = (AsmAbsF(*(&az)) + AsmAbsF(axes[1].z)) + AsmAbsF(axes[2].z);
+  func_00030AC0((float*)vecA,f150,fF0);
+  func_0001C680(&axes[0],*(TransformValue_19A8C0*)&a0,fF0);
+  func_0001C680(&axes[1],*(TransformValue_19A8C0*)&axes[1],fF0);
+  func_0001C680(&axes[2],*(TransformValue_19A8C0*)&axes[2],fF0);
+  ((float*)vecB)[0]=AsmAbsF(axes[0].x)+AsmAbsF(axes[1].x)+AsmAbsF(axes[2].x);
+  ((float*)vecB)[1]=AsmAbsF(axes[0].y)+AsmAbsF(axes[1].y)+AsmAbsF(axes[2].y);
+  ((float*)vecB)[2]=AsmAbsF(axes[0].z)+AsmAbsF(axes[1].z)+AsmAbsF(axes[2].z);
 }
 #pragma optimize("", on)
 void SoultreeObject::func_0019ABA0(int a1, int a2)

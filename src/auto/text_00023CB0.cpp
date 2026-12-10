@@ -152,7 +152,10 @@ void _func_00011060();
 void __stdcall func_00011FF0(S_00024210_Vec *p, int a, int b, void *fn);
 int func_00134DE0(S_00024210_Vec *a, S_00024210_Vec *b, S_00024210_Vec *c, int d, int e, int f, int g, int h, int i);
 S_00024210_Vec *func_0001E9E0(S_00024210_Vec *a, S_00024210_Vec *b);
-float func_00011170(S_00024210_Vec *a);
+__declspec(noinline) float func_00011170(S_00024210_Vec *a) {
+    float s = a->x * a->x + a->y * a->y + a->z * a->z;
+    return AsmSqrtF(s);
+}
 void func_00021330(C_00023C30 *a, C_00023C30 *b, S_00024210_Vec *c);
 S_00024210_Vec *func_00011140(S_00024210_Vec *a, C_00023C30 *b, float c);
 
@@ -175,16 +178,17 @@ int C_00023C30::func_00023CB0(float a, S_00024210_Vec v, float len)
     if (f14 != 0) {
         S_00024210_Vec pair[2];
         V4_23CB0 tmp;
+        V4_23CB0 end;
         V4_23CB0 v1 = vel * 0.06f;
         len = (float)(f44 + 1);
         f14 = 0;
-        V4_23CB0 end = vr + (v1 * len) * 1.5f;
+        end = vr + (v1 * len) * 1.5f;
         func_00011FF0(&pair[0], 0x10, 2, _func_00011060);
         pair[0] = v;
         *(V4_23CB0 *)&pair[1] = end;
         int flags = D_002B9114 | D_002B9108 | D_002B9118 | D_002BA160;
-        V4_23CB0 *hitPos = (V4_23CB0 *)&f20;
         S_00024210_Vec *hitNorm = &f30;
+        V4_23CB0 *hitPos = (V4_23CB0 *)&f20;
         if (func_00134DE0(&pair[0], (S_00024210_Vec *)hitPos, hitNorm, 1, 0, 0, flags, 0, 1)) {
             V4_23CB0 diff = vr - *hitPos;
             if (func_00011170((S_00024210_Vec *)&diff) < 0.08f) {
@@ -209,8 +213,8 @@ int C_00023C30::func_00023CB0(float a, S_00024210_Vec v, float len)
     out.z = 0; out.y = 0; out.x = 0; out.w = 1.0f;
     switch (f1C) {
     case 0:
-        f4C->func_00199600(v);
-        return 1;
+        out = vr;
+        break;
     case 1:
         out = (a * vel) + vr;
         break;
@@ -220,8 +224,7 @@ int C_00023C30::func_00023CB0(float a, S_00024210_Vec v, float len)
         if (func_00011170((S_00024210_Vec *)&move) > func_00011170((S_00024210_Vec *)&diff)) {
             func_00021330(this, this, &f30);
             f14 = 1;
-            f4C->func_00199600(f20);
-            return 1;
+            out = *(V4_23CB0 *)&f20;
         } else {
             S_00024210_Vec tmp2;
             S_00024210_Vec *r = func_00011140(&tmp2, this, a);

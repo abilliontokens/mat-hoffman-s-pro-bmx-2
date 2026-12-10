@@ -299,9 +299,8 @@ int C_000B8C90::func_000B8C90(float dt)
         float trig[4];
         func_0014F760(*(int *)((char *)this+0x5C),&trig[0],&trig[1],&trig[2]);
         double mass[2];
-        mass[0]=f3C;
         mass[1]=f38;
-        mass[0]*=mass[1];
+        mass[0]=f3C*mass[1];
         float force[2];
         force[0] = (v.x*trig[1]-v.z*trig[0])*mass[0];
         force[1] = w.x*mass[0];

@@ -2,6 +2,8 @@
 #include "common.h"
 #include <math.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct S_0015E300_V3 {
     int x, y, z;
@@ -122,6 +124,17 @@ struct LightEmitter {
     unsigned int func_0015CF60();
     float func_0015E4B0(float a1, S_0015E4B0_V4 v, LightEmitter *e);
 };
+
+__declspec(noinline) unsigned int LightEmitter::func_0015CF60()
+{
+    float *c = (float *)((char *)this + (f28 == 4 ? 0x50 : 0x30));
+    unsigned int r = (int)c[0] & 0xff;
+    r |= (int)c[3] << 8;
+    r <<= 8;
+    r |= (int)c[1] & 0xff;
+    r <<= 8;
+    return ((int)c[2] & 0xff) | r;
+}
 
 extern int D_002E2940;
 extern float D_002756C0;
@@ -298,14 +311,15 @@ void LightEmitter::func_0015E420(float *dir, float *mat, int unk)
     mat[14] = f48;
 }
 
+#pragma optimize("t", on)
 float LightEmitter::func_0015E4B0(float a1, S_0015E4B0_V4 v, LightEmitter *e)
 {
  S_0015E4B0_V4 n;
  n.x=-e->f6C; n.y=-e->f70; n.z=-e->f74;
  func_0015CD90(&v.x,&v.x);
+ _ReadWriteBarrier();
  float dot=v.x*n.x;
- dot+=v.y*n.y;
- dot+=v.z*n.z;
+ dot+=v.y*n.y; dot+=v.z*n.z;
  float t1=func_0014F510(e->f90 * 0.5f);
  if(dot<t1) return D_002A80A4*a1;
  float t2=func_0014F510(e->f8C * 0.5f);
@@ -316,7 +330,7 @@ float LightEmitter::func_0015E4B0(float a1, S_0015E4B0_V4 v, LightEmitter *e)
  result+=D_00275460-ratio;
  return result*a1;
 }
-
+#pragma optimize("", on)
 int C_0015E300::func_0015E5B0(void)
 {
     unsigned int min = f24[0].f4;
@@ -519,8 +533,13 @@ void LightEmitter::func_0015EB90(float dt)
             func_0015CD90(&q.x, &q.x);
             q.x *= radius; q.y *= radius; q.z *= radius;
             work.d.w = 1.0f;
-            work.d.x = pos.x-q.x; work.d.y=pos.y-q.y; work.d.z=pos.z-q.z;
+            work.d.x = pos.x-q.x;
+            { double y = pos.y; work.d.y=y-q.y; }
+            { float z = *(volatile float *)&pos.z;
+            unsigned int y = *(volatile unsigned int *)&work.d.y;
+            work.d.z = z - q.z;
             work.col = (const LS_Vec4 &)work.d;
+            *(unsigned int *)&work.col.y = y; }
             work.q.Cross(work.dir, D_002A804C);
             if (func_000262C0(&q, D_002A801C))
                 work.q.Cross(work.dir, D_002A803C);
@@ -529,7 +548,7 @@ void LightEmitter::func_0015EB90(float dt)
     }
     ((LightSource *)this)->func_00157A00(dt);
 }
-
+#pragma optimize("", on)
 void LightManager::func_0015F080()
 {
     vtbl = &D_00287934;

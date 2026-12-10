@@ -42,7 +42,9 @@ struct C_Lst { C_Lim *func_0018C160(char *name); };
 struct C_Ptr { C_Lim *func_0018C070(); };
 struct C_Obj2 { C_Lim *func_001D5AA0(); };
 struct S_DB820_Config { int f0; int *f4; };
-struct C_G { char pad0[0x2e8]; S_DB820_Config *f2e8; C_Lst *f2ec; };
+struct S_DB_Input { int func_00136170(int,int,int); };
+struct S_DB_Config { char pad0[0x324]; int f324; };
+struct C_G { char pad0[8]; S_DB_Input *f8; char padC[0x2d4]; S_DB_Config *f2e0; int f2e4; S_DB820_Config *f2e8; C_Lst *f2ec; };
 struct C_Pg { char pad0[0x29c]; C_Obj2 *f29c; void func_001578D0(); void func_000DBE00(); };
 extern C_G *D_002A8490;
 extern float D_00275AEC;
@@ -67,6 +69,8 @@ struct C_000DB5B0 {
     C_000DB5B0 *func_000DB5B0(int a);
     void func_001BE4F0(int a, int b, int c);
     C_000DB5B0 *func_000DB820(int a, int b, int c);
+    int func_000DBC00();
+    int func_000DBEF0(int a,int b);
 };
 
 struct C_000DB310_Widget {
@@ -122,10 +126,15 @@ struct S_000DBC00_B {
     S_000DBC00_C *f484;
 };
 
+struct S_DB_Sound { void func_000B9A80(int,int); };
+struct S_DB_Service { int func_000301D0(); };
+struct S_DB_Owner { char pad0[0x74]; S_DB_Service *f74; };
 struct S_000DBC00_A {
-    char pad0[0x150];
-    S_000DBC00_B *f150;
+ char pad0[0x24]; S_DB_Sound *f24; char pad28[0x10c]; int f134,f138; char pad13C[0x14];
+ S_000DBC00_B *f150; char pad154[0x108]; S_DB_Owner *f25c;
+ void func_000BB3B0(void*,void*);
 };
+extern char D_0027F830[],D_00278084[],D_0027F818[],D_0027F800[],D_0027F7E4[];
 
 struct C_000DB310 {
     char pad0[0x124];
@@ -302,17 +311,16 @@ C_000DB5B0 *C_000DB5B0::func_000DB820(int a, int b, int c)
     *((char *)s + 0x3b) = 0;
     s->f58 = flags;
     func_001577A0((C_000DB310_Widget *)f2B4, -1);
-    for (i = 0; i < 10; ++i) {
-        NewWidget_DB820((C_000DB310_Widget **)&a310[i]);
-        ((C_000DB310_Widget *)a310[i])->func_001B13A0(D_00278690, D_0027F7C0, 0, 15);
-        ((C_000DB310_Widget *)a310[i])->func_001B1A30(320.0f, i * D_00275800 + D_0027554C, 0);
-        ((C_000DB310_Widget *)a310[i])->func_001B19A0(D_0028F5E0);
-        func_001577A0((C_000DB310_Widget *)a310[i], -1);
-        a338[i] = 0;
+    for (int row = 0; row < 10; ++row) {
+        NewWidget_DB820((C_000DB310_Widget **)&a310[row]);
+        ((C_000DB310_Widget *)a310[row])->func_001B13A0(D_00278690, D_0027F7C0, 0, 15);
+        ((C_000DB310_Widget *)a310[row])->func_001B1A30(320.0f, row * D_00275800 + D_0027554C, 0);
+        ((C_000DB310_Widget *)a310[row])->func_001B19A0(D_0028F5E0);
+        func_001577A0((C_000DB310_Widget *)a310[row], -1);
+        a338[row] = 0;
     }
     S_000DBC00_B *owner = f124->f150;
-    int count;
-    GetCount_DB820(owner, &count);
+    int count = owner->f3ac->count;
     for (i = 0; i < count; ++i) {
         if (strcmp((char *)owner->f484->f2c->f28[i] + 0xa0, "Scrapbook") == 0) {
             for (int j = 0; j < 8; ++j) {
@@ -386,5 +394,45 @@ void C_Pg::func_000DBE00() {
         if (D_00275AEC < l->f14 || l->f14 > l->f10) l->f14 = 10.0f;
     }
     func_001578D0();
+}
+
+int C_000DB5B0::func_000DBEF0(int a,int b)
+{
+ S_000DBC00_A *mgr=f124;
+ S_DB_Sound *ui=mgr->f24;
+ if(!f2C0 || mgr->f138==4 || mgr->f138==3 || !((C_000DB310*)this)->func_000DBC00() || mgr->f25c->f74->func_000301D0()) return 0;
+ if((f2AC || f2B0 || f28C || f290) && !f294) return 0;
+ if(b==D_002A8490->f8->func_00136170(4,2,0) || b==D_002A8490->f8->func_00136170(0x17,2,0)) goto confirm;
+ if(b==D_002A8490->f8->func_00136170(5,2,0) || b==D_002A8490->f8->func_00136170(0x18,2,0)) goto cancel;
+ if(b==D_002A8490->f8->func_00136170(0,2,0)) {
+ if(!f2D4 && D_002A8490->f2e0->f324==1) return 0;
+ if(!f28C) ui->func_000B9A80(2,1);
+ if(!f294) { f28C=1; f280=0; f284=b; f288=a; return 0; }
+ if(!D_002A8490->f2e0->f324) {
+ f124->f138=7; f124->f134=0x18; mgr->func_000BB3B0(D_00278084,D_0027F830);
+ }
+ goto done;
+ }
+ else if(b==D_002A8490->f8->func_00136170(1,2,0)) {
+ if(!f2D4 && D_002A8490->f2e0->f324==1) return 0;
+ if(!f290) ui->func_000B9A80(2,1);
+ if(!f294) {f290=1; f280=0; f284=b; f288=a; return 0;}
+ if(!D_002A8490->f2e0->f324) {
+ f124->f138=7; f124->f134=0x17; mgr->func_000BB3B0(D_00278084,D_0027F818);
+ }
+ }
+ goto done;
+cancel:
+ if(!f2B0 && (f2D4 || D_002A8490->f2e0->f324==1)) ui->func_000B9A80(1,1);
+ if(!f294) { f2B0=1;
+ f280=0; f284=b; f288=a; return 0;
+ }
+ f2B0=0; f294=0; f124->f138=7; f124->f134=2; mgr->func_000BB3B0(D_0027F7E4,D_0027F800);
+ goto done;
+confirm:
+ if(!f28C) {f2C8=1;ui->func_000B9A80(4,1);}
+ f2AC=1; f280=0;
+done:
+ return 1;
 }
 

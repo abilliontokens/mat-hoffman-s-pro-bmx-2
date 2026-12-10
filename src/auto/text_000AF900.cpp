@@ -134,7 +134,7 @@ int C_AF900::func_000AF900(int * out)
 {
     Config_AF900 cfg;
     char path[260], section[50], key[50];
-    int n, i, j;
+    int n;
 
     cfg.func_00168280();
     func_001ADCC0(path, 260, D_00275678, D_002A5870, D_0027CDF0);
@@ -193,10 +193,9 @@ int C_AF900::func_000AF900(int * out)
     }
     this->count = n;
     this->entries = (Entry_AF900 *)func_001E8A44(n * 72);
-    int off;
     if (n > 0) {
-    i = 1;
-    off = 0;
+    int off = 0;
+    int i = 1;
     do {
         func_001ADCC0(section, 50, D_0027CD34, i);
         if (cfg.func_00169710(section)) {
@@ -211,7 +210,7 @@ int C_AF900::func_000AF900(int * out)
                 (*(Entry_AF900 *)((char *)s->entries + off)).start = 0;
             else
                 (*(Entry_AF900 *)((char *)s->entries + off)).start = c;
-            for (j = 0; j < (*(Entry_AF900 *)((char *)this->entries + off)).count;) {
+            for (int j = 0; j < (*(Entry_AF900 *)((char *)this->entries + off)).count;) {
                 ++j;
                 func_001ADCC0(key, 50, D_0027CCE0, i, j);
                 if (cfg.func_00169710(key)) {

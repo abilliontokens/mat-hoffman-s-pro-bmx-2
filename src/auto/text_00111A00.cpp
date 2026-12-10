@@ -56,7 +56,10 @@ void BmxVehicle::func_00111A00() {
  I(this,0x1584)=-1;
  }
  *((char*)this+0x1fc4)=0;
- *(Reset_11A00 *)dest = D_002A3A3C;
+ I(dest,0)=D_002A3A3C.a;
+ I(dest,4)=D_002A3A40;
+ I(dest,8)=D_002A3A44;
+ I(dest,12)=D_002A3A48;
  I(this,0x958)=0x3f000000;
  goto done;
 setFading:

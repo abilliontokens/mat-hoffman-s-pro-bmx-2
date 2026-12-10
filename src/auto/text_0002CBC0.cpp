@@ -224,8 +224,9 @@ void S2CBC0::func_0002CBC0(float dt)
         dot += b.x * f210->f34->v40[0];
         dot += b.z * f210->f34->v40[2];
         V4_2CBC0 nearest2 = Sub_2CBC0(f210->f34->v20, Scale_2CBC0(f210->f34->v40, dot));
-        { V4_2CBC0 delta = SubRef_2CBC0(f210->f34->v20, nearest2);
-        memcpy(&b, &delta, sizeof(b)); }
+        { V4_2CBC0 delta; const float *v = f210->f34->v20;
+ double x = v[0]-nearest2.x; double y = v[1]-nearest2.y;
+ delta.x=x; delta.y=y; delta.w=1.0f; delta.z=v[2]-nearest2.z; memcpy(&b,&delta,8); memcpy(&b.z,&delta.z,8); }
         a = Sub_2CBC0(f210->f34->v30, nearest2);
             s = b.y * b.y;
         s += b.x * b.x;
@@ -257,15 +258,15 @@ void S2CBC0::func_0002CBC0(float dt)
         f48c = f48c + av * dt;
     }
 }
-#pragma optimize("", on)
+#pragma optimize("ay", on)
 void S2CBC0::func_0002D270()
 {
   V4_2D270 position = Pt_2D270(m1[3], m1[7], m1[11]);
   V4_2D270 d = (position - Pt_2D270(m2[3], m2[7], m2[11])) * D_002A8490->f248;
   V4_2D270 forwardCross;
   V4_2D270 upCross;
-  __declspec(align(16)) V4_2D270 currentUp = Pt_2D270(m1[1], m1[5], m1[9]);
-  __declspec(align(16)) V4_2D270 oldUp = Pt_2D270(m2[1], m2[5], m2[9]);
+  V4_2D270 currentUp = Pt_2D270(m1[1], m1[5], m1[9]);
+  V4_2D270 oldUp = Pt_2D270(m2[1], m2[5], m2[9]);
   V4_2D270 forward = Pt_2D270(m1[2], m1[6], m1[10]);
   V4_2D270 oldForward = Pt_2D270(m2[2], m2[6], m2[10]);
   AsmVec3Cross(&forwardCross.x, &oldForward.x, &forward.x);

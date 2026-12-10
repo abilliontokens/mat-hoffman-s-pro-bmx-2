@@ -230,15 +230,18 @@ float func_00011000(float x)
 {
     return AsmSqrtF(x);
 }
-#pragma optimize("t", on)
-float func_00011020(float a, float b) {
-    float r = AsmMinF(a, b);
-    return r;
-}
-#pragma optimize("gwty", on)
+#pragma optimize("p", on)
+float func_00011020(float a,float b) { return AsmMinF(a,b); }
+#pragma optimize("", on)
 float func_00011040(float a, float b)
 {
-    return AsmMaxF(a, b);
+    float result;
+    {
+        float x = a;
+        float y = b;
+        result = AsmMaxF(x, y);
+    }
+    return result;
 }
 #pragma optimize("", on)
 C_00011060* C_00011060::func_00011060(void) {
@@ -597,10 +600,10 @@ int C_00011D30::func_00011D30(void)
 C_00017680_Vec C_00011E30::func_00011E30(void)
 {
  C_00017680_Vec pos, tmp, a, ret;
- struct { volatile int cur; int idx; float distance; } L;
+ struct { int cur; int idx; float distance; } L;
  f3C->f4->func_00199B00(&pos,0);
  if ((float)D_002B9120->cnt->count >= pos.y) {
- ret=v404; L.cur=f3B8;
+ ret=v404; *(volatile int*)&L.cur=f3B8;
  ((C_00011BE0*)this)->func_00011BE0(&L.idx,&L.distance);
  if(L.idx!=-1) {
  *(volatile float*)&a.z=0; *(volatile float*)&a.y=0; *(volatile float*)&a.x=0; *(volatile float*)&a.w=1;
@@ -609,8 +612,7 @@ C_00017680_Vec C_00011E30::func_00011E30(void)
  else a=actor->pos;
  int c=((C_000115F0*)this)->func_000115F0((float*)&a,33.0f,f3B8,1);
  C_00017680_Vec *points=(C_00017680_Vec*)D_002B9120->paths[f3B4]->pts;
- L.cur=c;
- ret=*(C_00017680_Vec *)((unsigned int)points + ((unsigned int)c << 4));
+ ret=points[L.cur=c];
  _ReadWriteBarrier();
  }
  f3C->f4->func_00199600(ret); f3B0=L.cur;

@@ -94,10 +94,13 @@ struct C_001D27F0 {
     char pad30[0x20];
     C_001D27F0_Obj *unk50;
     void func_001D2840(const char *name, int x, int y);
+    void func_001D28F0(const char *name, int x, int y);
+    void func_001D29A0(const char *name, int alpha);
     void func_001D27F0(void);
     int func_001D1BD0(void);
 };
 
+#pragma float_control(precise, on)
 int C_001D27F0::func_001D1BD0(void)
 {
     Reader1D1BD0 r;
@@ -183,8 +186,12 @@ int C_001D27F0::func_001D1BD0(void)
             r.func_00168C20(D_0028F384, 0, &v1c);
             (*(LoadingRecord *)((char *)records + offset)).pong1 = v1c;
             if (f24 > D_00275544) {
-                float delta = (float)((*(LoadingRecord *)((char *)records + offset)).posHi[0] - (*(LoadingRecord *)((char *)records + offset)).posLo[0]);
-                float k = 1.0f / (f24 * 58.823528289794921875f);
+                LoadingRecord &track = *(LoadingRecord *)((char *)records + offset);
+                short high = track.posHi[0];
+                short low = track.posLo[0];
+                int delta = high - low;
+                float k = 1.0f;
+                k /= f24 * 58.823528289794921875f;
                 (*(LoadingRecord *)((char *)records + offset)).step[1] = (float)delta * k;
                 (*(LoadingRecord *)((char *)records + offset)).step[2] = (float)((*(LoadingRecord *)((char *)records + offset)).posHi[1] - (*(LoadingRecord *)((char *)records + offset)).posLo[1]) * k;
             } else {
@@ -218,8 +225,12 @@ int C_001D27F0::func_001D1BD0(void)
             r.func_00168C20(D_0028F328, 0, &v1c);
             (*(LoadingRecord *)((char *)records + offset)).pong2 = v1c;
             if (f24 > D_00275544) {
-                float delta = (float)((*(LoadingRecord *)((char *)records + offset)).sizeHi[0] - (*(LoadingRecord *)((char *)records + offset)).sizeLo[0]);
-                float k = 1.0f / (f24 * 58.823528289794921875f);
+                LoadingRecord &track = *(LoadingRecord *)((char *)records + offset);
+                short high = track.sizeHi[0];
+                short low = track.sizeLo[0];
+                int delta = high - low;
+                float k = 1.0f;
+                k /= f24 * 58.823528289794921875f;
                 (*(LoadingRecord *)((char *)records + offset)).step[3] = (float)delta * k;
                 (*(LoadingRecord *)((char *)records + offset)).step[4] = (float)((*(LoadingRecord *)((char *)records + offset)).sizeHi[1] - (*(LoadingRecord *)((char *)records + offset)).sizeLo[1]) * k;
             } else {
@@ -265,7 +276,6 @@ int C_001D27F0::func_001D1BD0(void)
     r.func_001691E0();
     return 1;
 }
-
 void C_001D27F0::func_001D27F0(void)
 {
     unk18 = 0;
@@ -294,5 +304,36 @@ void C_001D27F0::func_001D2840(const char *name, int x, int y)
         }
     } while(++i<count);
     if (unk18 != 0) RtlLeaveCriticalSection(pad30);
+}
+
+void C_001D27F0::func_001D28F0(const char *name, int x, int y)
+{
+    if (unk18) RtlEnterCriticalSection(pad30);
+    int index = 0;
+    while (index < count) {
+        if (records[index].name && !strcmp(name, records[index].name)) {
+            records[index].val[3] = x * D_002ABC38;
+            records[index].val[4] = y * D_002ABC3C;
+            goto done;
+        }
+        ++index;
+    }
+done:
+    if (unk18) RtlLeaveCriticalSection(pad30);
+}
+
+void C_001D27F0::func_001D29A0(const char *name, int alpha)
+{
+    if (unk18) RtlEnterCriticalSection(pad30);
+    int index = 0;
+    while (index < count) {
+        if (records[index].name && !strcmp(name, records[index].name)) {
+            records[index].val[5] = (float)alpha;
+            goto done;
+        }
+        ++index;
+    }
+done:
+    if (unk18) RtlLeaveCriticalSection(pad30);
 }
 

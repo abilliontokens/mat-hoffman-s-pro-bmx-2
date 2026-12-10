@@ -208,11 +208,12 @@ struct SpriteTweak {
     void func_001ADF30(int a, int b);
 };
 
-int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmt, void *b)
+int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmtArg, void *b)
 {
+ const char *&fmt=fmtArg;
  unsigned int *&args=(unsigned int *&)b;
- char *out=range->cur;
  char *end=range->end;
+ char *out=range->cur;
  char sign, pad;
  char small[2];
  char buffer[512];
@@ -220,7 +221,8 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmt,
  int length,negative;
  int precision=0,width=0;
  unsigned int count=0;
- volatile unsigned int value=0;
+ unsigned int value;
+ *(volatile unsigned int *)&value=0;
  double number;
  char c=*fmt;
  if(c) do {
@@ -236,7 +238,7 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmt,
   }
   {
    int alternate,plus,space,right,emit,hasWidth,hasPrecision,kind;
-   right=emit=1; alternate=plus=space=0; sign=0; pad=' ';
+   emit=right=1; space=plus=alternate=0; sign=0; pad=' ';
    ++fmt;
    if(!func_001EA23F(*fmt)) {
     for(;;) {
@@ -254,7 +256,7 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmt,
      hasWidth=1;
     } else if(*fmt=='*') {
      width=(int)*args++; ++fmt; hasWidth=1;
-     if(width<0) {width=-width;right=0;}
+     if(width<0) {right=0;width=-width;}
     } else hasWidth=0;
     if(*fmt=='.') {
      ++fmt; hasPrecision=1;
@@ -274,6 +276,7 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmt,
    else kind=3;
    c=*fmt;
    switch(c) {
+   case 'U':
    case 'u':
     if(kind==0) {
      unsigned int n=*args++;
@@ -341,16 +344,14 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmt,
     if(alternate && original) {*--s=*fmt;*--s='0';length+=2;}
     break;
    }
-   case 'p':
-    ++fmt;
-    if(!*fmt) goto done;
-    if(*fmt!='p'){s=D_0028C168;length=8;sign=0;break;}
-    value=*args++;s=buffer+512;
-    do {*--s=D_0028C118[value&15];value>>=4;}while(value);
-    length=buffer+512-s;pad=' ';break;
+   case 's':
+    s=(char *)*args++;
+    if(s) {length=strlen(s);if(hasPrecision && precision<length)length=precision;}
+    else {s=D_0028C174;length=6;}
+    pad=' ';break;
    case 'e': case 'E': case 'f': {
-    number=*(double *)args;
     args+=2;
+    number=*(double *)(args-2);
     s=func_001ACD40(hasPrecision?precision:6,*fmt,number,alternate,&negative,buffer+1,&length);
     if(negative)sign='-';else if(plus)sign='+';else if(space)sign=' ';
     break;
@@ -366,17 +367,19 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmt,
     if(*fmt=='G'){e=func_001E9260(s,'e');if(e)*e='E';}
     break;
    }
-   case 's':
-    s=(char *)*args++;
-    if(s) {length=strlen(s);if(hasPrecision && precision<length)length=precision;}
-    else {s=D_0028C174;length=6;}
-    pad=' ';break;
    case 'c': small[0]=(char)*args++;s=small;length=1;pad=' ';break;
    case '%': small[0]='%';s=small;length=1;pad=' ';break;
    case 'n':
     if(kind==2) *(short *)*args++=(short)count;
     else *(int *)*args++=count;
     emit=0;break;
+   case 'p':
+    ++fmt;
+    if(!*fmt) goto done;
+    if(*fmt!='p'){s=D_0028C168;length=8;sign=0;break;}
+    value=*args++;s=buffer+512;
+    do {*--s=D_0028C118[value&15];value>>=4;}while(value);
+    length=buffer+512-s;pad=' ';break;
    case 0: goto done;
    default: small[0]='%';small[1]=c;s=small;length=2;pad=' ';break;
    }

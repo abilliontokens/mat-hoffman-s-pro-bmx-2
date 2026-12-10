@@ -13,8 +13,6 @@ struct C_00148750 {
 #pragma optimize("s", on)
 void C_00148750::func_00148750(unsigned int flags)
 {
-    C_00148780 *p;
-    *(unsigned int *)&p = (unsigned int)this - 0x1Cu;
-    p->func_00148780(flags);
+    unsigned int off = 0x1C;
+    ((C_00148780 *)((char *)this - off))->func_00148780(flags);
 }
-#pragma optimize("", on)

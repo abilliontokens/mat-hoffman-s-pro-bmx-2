@@ -453,35 +453,34 @@ static __declspec(noinline) void func_00161170(S_00161170 *table)
     D_002EB250 = 0x1ff;
 }
 
-#pragma optimize("a", off)
+#pragma optimize("a", on)
 void func_001611C0(char *out, void *data, int size)
 {
     S_001611C0_State state;
     S_001611C0_BitReader br;
-    S_00161170 table[0x8900];
+    S_00161170 table[35072u];
     unsigned int code, len, c, n, idx, hi, lo;
-    int first;
+    signed long first;
     state.out = out;
-    br.func_0001E3F0((u32 *)data, size * 8, 0);
+    br.func_0001E3F0((u32 *)data, 4 * (size + size), 0);
     br.func_0001E550(0x20);
-    goto start;
-    do {
-        {
-            char *write = state.out;
-            *write++ = (char)state.prev;
-            first = state.prev;
-            state.out=write;
-        }
+    for (;;) {
+        func_00161170(table);
+        state.prev = br.func_0001E550(D_002E2978);
+        if (state.prev == 0x100) { br.func_0001E460(); return; }
+        char *write = state.out;
+        *write++ = (char)state.prev;
+        first = state.prev;
+        state.out=write;
         for (;;) {
             code = br.func_0001E550(D_002E2978);
-            if (code == 0x100) goto done;
+            if (code == 0x100) { br.func_0001E460(); return; }
             if (code == 0x102) break;
             if (code == 0x101) { D_002E2978++; continue; }
             unsigned int previous = state.prev;
             if (code >= D_002EB254) {
                 D_002E2980[0] = (char)first;
-                c = previous;
-                len = 1;
+                c = previous; len = 1;
                 n=DecodeStringB_001611C0(len,table,c);
             } else {
                 len = 0; c = code;
@@ -492,15 +491,10 @@ void func_001611C0(char *out, void *data, int size)
             hi = D_002EB254 >> 8; lo = D_002EB254 & 0xff; idx = (hi << 8) + lo;
             table[idx].unk4 = previous;
             table[idx].unk8 = (char)first;
-            D_002EB254++;
+            D_002EB254 = D_002EB254 + 1u;
             state.prev = code;
         }
-start:
-        func_00161170(table);
-        state.prev = br.func_0001E550(D_002E2978);
-    } while (state.prev != 0x100);
-done:
-    br.func_0001E460();
+    }
 }
 #pragma optimize("", on)
 void func_001613B0(void)

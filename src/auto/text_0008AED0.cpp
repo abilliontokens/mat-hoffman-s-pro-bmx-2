@@ -130,7 +130,22 @@ struct C_0008BB80 {
 };
 
 struct C_0005E840 {
+    char *str;
     void func_0005E840(int param_1);
+};
+extern char D_002789C4[38], D_002789C0[], D_002789BC[];
+int func_001361E0(int, int, int, unsigned int);
+char *func_001E8AF0(const char *, const char *);
+struct C_0008B425 {
+    char pad0[0x24];
+    C_0005E840 *f24, *f28;
+    char pad2c[0x1c];
+    float f48;
+    int f4c, f50, f54;
+    void func_0008B430(int a, int b);
+    void func_0008B630(float dt);
+    void func_00157A00(float dt);
+    void func_00157BF0(int a, int b);
 };
 
 struct C_0008B670 {
@@ -423,7 +438,62 @@ C_0008AED0 *C_0008AED0::func_0008AED0()
 
     return this;
 }
+
+#pragma optimize("a", off)
+void C_0008B425::func_0008B430(int a, int b)
+{
+    char ch[4];
+    char alphabet[38];
+    char text[44];
+    char old[44];
+    int len = strlen(f24->str);
+    strcpy(text, f24->str);
+    memcpy(alphabet, D_002789C4, 38);
+    if (!f54) {
+        if (func_001361E0(2, 2, a, 0x80000000)) {
+            if (++f50 >= 37) f50 = 0;
+            func_001ADCC0(ch, 2, D_002789C0, alphabet[f50]);
+            f28->func_0005E840((int)ch);
+        } else if (func_001361E0(3, 2, a, 0x80000000)) {
+            if (--f50 < 0) f50 = 36;
+            func_001ADCC0(ch, 2, D_002789C0, alphabet[f50]);
+            f28->func_0005E840((int)ch);
+        } else if (func_001361E0(0, 2, a, 0x80000000)) {
+            if (len > 0) {
+                strcpy(old, f24->str);
+                text[len-1] = 0;
+                char *last = old + len - 1;
+                f28->func_0005E840((int)last);
+                f50 = func_001E8AF0(alphabet, last) - alphabet;
+                f24->func_0005E840((int)text);
+            } else {
+                f28->func_0005E840((int)D_002789BC);
+                f50 = 0;
+            }
+        } else if (func_001361E0(1, 2, a, 0x80000000)) {
+            if (len < 40) strcat(text, f28->str);
+            f24->func_0005E840((int)text);
+            f4c = 1;
+            f48 = 0;
+            f50 = 0;
+            f28->func_0005E840((int)D_002789BC);
+        }
+    }
+    func_00157BF0(a,b);
+}
+
 #pragma optimize("", on)
+void C_0008B425::func_0008B630(float dt)
+{
+    if (!f54) {
+        f48 += dt;
+        if (f48 >= 0.5f) {
+            f48 -= 0.5f;
+            f4c = !f4c;
+        }
+    }
+    func_00157A00(dt);
+}
 void C_0008B670::func_0008B670(int param_1) {
     ((C_0005E840 *)f24)->func_0005E840(param_1);
 }
@@ -453,12 +523,12 @@ if(unk4c && (int)strlen(unk24->str)<40) {
 int w=unk24->func_001D6290();
 float pos[4]; pos[0]=unk24->x; float y0=unk24->y;
 int half; *(volatile int *)&half=w/2; *(volatile float *)&pos[1]=(float)(y0+0.0);
-float x=pos[0]; int ybits=*(volatile int *)&pos[1]; float y=*(float *)&ybits;
+float x=pos[0]; float y=pos[1]; float offset=(float)half;
 C_0008B710_Item *p=unk28;
-p->func_0005E920(x+(float)half,y);
+p->func_0005E920(x+offset,y);
 p=unk28;
 if(p->unk44!=D_0028F5DC) {p->unk44=D_0028F5DC;p->unk4e|=6;}
-unk2c->func_0005E920(x+(float)half,y);
+unk2c->func_0005E920(x+offset,y);
 p=unk2c;
 if(p->unk44!=D_0028F5DC) {p->unk44=D_0028F5DC;p->unk4e|=6;}
 unk2c->func_001D6600();

@@ -94,6 +94,8 @@ struct C_0004EC40Item {
     virtual void dummy2();
     virtual void dummy3();
     virtual void func_0004EC40(void);
+    virtual void dummy5();
+    virtual void stop();
 };
 
 struct C_0004F5B0_Obj {
@@ -260,6 +262,8 @@ struct C_0004EBA0 {
     int func_0004EBA0(void);
     void func_0004EBE0(void);
     void func_0004EC40(void);
+    void func_0004EC80(void);
+    void func_000314A0(void);
 };
 
 struct C_0004EDB0Obj {
@@ -402,6 +406,7 @@ void C_0004E7B0::func_0004E7B0(void)
  fD30[1]->func_00088A40((int)angle, &b);
 }
 
+#pragma optimize("a", off)
 void C_0004EBA0::func_0004EA20(int a)
 {
     S_0004EA20_Vec v;
@@ -436,7 +441,7 @@ void C_0004EBA0::func_0004EA20(int a)
     obj->f1a4->f4->func_00199600(v);
     obj->f1a4->f4->func_0019AC50();
 }
-
+#pragma optimize("", on)
 int C_0004EBA0::func_0004EBA0(void)
 {
     fD54 = 0;
@@ -469,6 +474,14 @@ void C_0004EBA0::func_0004EC40(void)
         }
     }
     func_00031450();
+}
+
+void C_0004EBA0::func_0004EC80(void) {
+    int i=0;
+    for (; i<f90; ++i) {
+        if (fD58[i]) ((C_0004EC40Item*)fD58[i])->stop();
+    }
+    func_000314A0();
 }
 
 C_0004ECC0 *C_0004ECC0::func_0004ECC0(int a0)

@@ -89,6 +89,7 @@ struct C_0023EA00 {
     int fAC;
     void func_0023EA00(void);
     void func_0023EED3(void);
+    void func_0023EE2D(int a);
 };
 
 /* maps a byte offset into a buffer made of blocks of f50 bytes */
@@ -285,6 +286,7 @@ int __stdcall func_001DD3A1(int h, int a, int b, int c);
 int __stdcall func_001DD15A(int h, int buf, int len, int *n, void *ovl);
 int __stdcall func_001DD670(int h, void *ovl, int *n, int wait);
 int func_001DD603(void);
+unsigned int __stdcall func_001DD5C8(void *h, unsigned int *out);
 int __stdcall func_0023F724(void *p, void *self);
 int __stdcall func_0024001F(void *h);
 int __stdcall func_0023F770(void *h, int *p);
@@ -514,6 +516,25 @@ int __stdcall func_0023EDD1(C_0023EC0D *self, int a, int b, unsigned int *out)
     return 0;
 }
 
+int __stdcall func_0023EDE7(C_0023EC0D *self, int *out)
+{
+    int r = 0;
+    int hr = func_001DD5C8((void *)self->f50, 0);
+
+    *out = hr;
+    if (hr == -1) {
+        if (func_001DD603() <= 0)
+            r = func_001DD603();
+        else
+            r = (func_001DD603() & (int)&D_0000FFFF) | 0x80070000;
+    }
+    return r;
+}
+
+void C_0023EA00::func_0023EE2D(int a)
+{
+}
+
 int __stdcall func_0023EE30(int fmt)
 {
     int rate;
@@ -616,27 +637,20 @@ int __stdcall func_0023EF7B(S_0023EF7B_Src *src, S_0023EF7B_Out *out)
 
 void C_0023EFB0_Pump::func_0023EFB0(int a0, int a1, int a2)
 {
-    int r;
-
-    if (f8C > 0) {
-        do {
-            if (func_001DDDD6(f4C, 0) == 0) {
-                break;
-            }
-            RtlEnterCriticalSection(f6c);
-            if (fA4.next != &fA4) {
-                r = func_0023EC71(f34, f94, fA4.next);
-                RtlLeaveCriticalSection(f6c);
-                if (r == 0x80004004) {
-                    break;
-                }
-            } else {
-                RtlLeaveCriticalSection(f6c);
-            }
-        } while (f8C > 0);
-    }
-    f68 = 0;
-    func_001DE7C2(0);
+ unsigned int result;
+ if(f8C > 0) {
+ do {
+ if(func_001DDDD6(f4C,0)==0) break;
+ RtlEnterCriticalSection(f6c);
+ if(fA4.next != &fA4) {
+ result=func_0023EC71(f34,f94,fA4.next);
+ RtlLeaveCriticalSection(f6c);
+ if(result==0x80004004u) break;
+ } else { RtlLeaveCriticalSection(f6c); }
+ } while(f8C > 0);
+ }
+ f68=0;
+ func_001DE7C2(0);
 }
 
 unsigned int __stdcall func_0023F0F4(int p1, C_0023EC0D *obj, unsigned int a, unsigned int b, int *out)

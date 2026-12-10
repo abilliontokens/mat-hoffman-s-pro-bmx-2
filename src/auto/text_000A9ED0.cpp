@@ -44,7 +44,7 @@ struct BMXCameraFacingObjects {
 extern void *D_002EFDB8;
 extern float D_0027ADC0,D_0027ADB0,D_0027ADA0;
 extern float D_002A2734,D_002A2738,D_002A273C;
-extern float D_002A2744,D_002A2748,D_002A274C;
+extern Vec4_A9ED0 D_002A2744, D_002A2764;
 extern Vec4_A9ED0 D_002A2754;
 extern float D_00275544;
 static inline bool IsZero_A9ED0(const Vec4_A9ED0 &v) { return v.x == D_002A2734 && v.y == D_002A2738 && v.z == D_002A273C; }
@@ -68,6 +68,24 @@ static __forceinline void cross_A9ED0(Vec4_A9ED0 * volatile out,const Vec4_A9ED0
     __m128 c=_mm_sub_ps(_mm_mul_ps(va,_mm_shuffle_ps(vb,vb,0xc9)),_mm_mul_ps(vb,_mm_shuffle_ps(va,va,0xc9)));
     _mm_storeu_ps(&out->x,_mm_shuffle_ps(c,c,0xc9));
 }
+
+struct Tmp4_A9ED0 { float x, y, z, w; };
+extern float D_002A2748, D_002A274C, D_002A2750;
+extern float D_002A2758, D_002A275C, D_002A2760;
+extern float D_002A2768, D_002A276C, D_002A2770;
+struct WaterBox_A9ED0 { Vec4_A9ED0 lo, hi; float f20, f24; };
+struct WaterInclusionBoxes_A9ED0 {
+    char pad[0x24];
+    int f24;
+    WaterBox_A9ED0 *f28;
+    void func_000AAA80();
+    void func_001578D0();
+};
+__declspec(noinline) void func_000A0980(Vec4_A9ED0 *out, Vec4_A9ED0 *in) { AsmVec3Normalize(&out->x, &in->x); }
+Vec4_A9ED0 *func_000110B0(Vec4_A9ED0 *out, Vec4_A9ED0 *in);
+Vec4_A9ED0 func_000110B0(const Vec4_A9ED0 &in);
+float func_0014F7E0(float x);
+extern int D_002AB7EC;
 
 #pragma intrinsic(acos)
 void BMXCameraFacingObjects::func_000A9ED0()
@@ -96,7 +114,8 @@ void BMXCameraFacingObjects::func_000A9ED0()
                     this->f28[i]->f15C[j]->func_001994C0(0,&axis.x,&v2.x);
                     double d=Dot_A9ED0(P,axis);
                     B=axis;
-                    axis=axis-P*d;
+                    const Vec4_A9ED0 &plane=P;
+                    axis=axis-plane*d;
                     AsmVec3Normalize(&axis.x,&axis.x);
                     q=q-P*Dot_A9ED0(P,q);
                     AsmVec3Normalize(&q.x,&q.x);
@@ -148,5 +167,53 @@ void BMXCameraFacingObjects::func_000A9ED0()
 
 CameraVectors_A9ED0::CameraVectors_A9ED0()
 {
+}
+
+void WaterInclusionBoxes_A9ED0::func_000AAA80()
+{
+    Vec4_A9ED0 up;
+    Vec4_A9ED0 dir;
+    Vec4_A9ED0 cam = *(Vec4_A9ED0*)(*(char**)((char*)D_002EFDB8 + 4) + 0x170);
+    int i;
+    int found = 0;
+
+    if (f24) {
+        i = 0;
+        if (i < f24) do {
+            WaterBox_A9ED0 *b = f28 + i;
+            Vec4_A9ED0 lo = b->lo, hi = b->hi;
+            if (cam.x > lo.x && cam.x < hi.x && cam.y > lo.y && cam.y < hi.y && cam.z > lo.z && cam.z < hi.z) {
+                if (cam.x - lo.x < b->f20) {
+                    dir = func_000110B0(D_002A2744);
+                } else if (hi.x - cam.x < b->f20) {
+                    dir = D_002A2744;
+                } else if (cam.z - lo.z < b->f20) {
+                    dir = func_000110B0(D_002A2764);
+                } else if (hi.z - cam.z < b->f20) {
+                    dir = D_002A2764;
+                } else if (cam.y - lo.y < b->f20) {
+                    dir = func_000110B0(D_002A2754);
+                } else if (hi.y - cam.y < b->f20) {
+                    dir = D_002A2754;
+                } else {
+                    goto foundBox;
+                }
+                if (b->f24 == 0.0f) { found = 1; break; }
+                up = *(Vec4_A9ED0*)(*(char**)((char*)D_002EFDB8 + 4) + 0x180);
+                func_000A0980(&up, &up);
+                long double z = up.z;
+                long double dotZ = z * dir.z;
+                if (func_0014F7E0((up.x * dir.x + up.y * dir.y) + dotZ) > f28[i].f24) {
+                    goto foundBox;
+                }
+            }
+        } while (++i < f24);
+        goto storeFound;
+foundBox:
+        found = 1;
+storeFound:
+        D_002AB7EC = found;
+    }
+    func_001578D0();
 }
 

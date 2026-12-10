@@ -35,15 +35,22 @@ struct Vec4_587F0 {
     Vec4_587F0 operator+(const Vec4_587F0 &o) const { return Vec4_587F0(x + o.x, y + o.y, z + o.z); }
     Vec4_587F0 operator-(const Vec4_587F0 &o) const { return Vec4_587F0(x - o.x, y - o.y, z - o.z); }
 };
+struct FireballVectors { Vec4_587F0 rotated, dir, axis, delta; };
 struct S_R {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+    virtual void v5(int); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
     virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
     virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
     virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24();
     virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29();
     virtual void v30(); virtual void v31(); virtual void v32();
     void func_0011CA60(Vec4_587F0);
+    void func_0016D8A0(Vec4_587F0);
+    void func_00133ED0();
+    void func_0014AC30(Vec4_587F0 *, int);
+    float func_00133F10(int);
+    Vec4_587F0 *func_00016E40(Vec4_587F0 *);
+    void func_00153D30(int);
 };
 struct C_001587F0 {
     char pad0[0x24];
@@ -62,11 +69,37 @@ struct C_001587F0 {
     char pad7c[0x9c - 0x7c];
     unsigned char unk9c_0 : 1;
     unsigned char unk9c_1 : 1;
+    void func_00158CA0(float dt);
+    void func_00157A00(float dt);
     void func_001587F0(int a0, Vec4_587F0 pos, Vec4_587F0 dir);
 };
 extern "C" int func_001E8833(void);
 __declspec(noinline) void func_001584A0(Vec4_587F0 *out, const Vec4_587F0 *in) { AsmVec3Normalize((float *)out, (const float *)in); }
 extern float D_002754B0;
+extern float D_002A7B74, D_002A7B70, D_0028746C, D_00287470, D_00287474;
+void func_0014F6E0(float, float *, float *);
+__declspec(noinline) int func_00158390(float angle, Vec4_587F0 axis, Vec4_587F0 v, Vec4_587F0 *out)
+{
+ float s, c; Vec4_587F0 p, kd, cr; float d;
+ if (!out) return 0;
+ func_0014F6E0(angle,&s,&c);
+ d=axis.z*v.z+axis.x*v.x+axis.y*v.y;
+ kd.x=axis.x*d; kd.y=axis.y*d; kd.z=axis.z*d;
+ p.x=v.x-kd.x; p.y=v.y-kd.y; p.z=v.z-kd.z;
+ cr.x=p.z*axis.y-p.y*axis.z;
+ cr.y=p.x*axis.z-p.z*axis.x;
+ cr.z=p.y*axis.x-p.x*axis.y;
+ out->x=p.x*c+cr.x*s+kd.x;
+ out->y=cr.y*s+p.y*c+kd.y;
+ out->z=cr.z*s+p.z*c+kd.z;
+ return 1;
+}
+void __stdcall func_00011060(void *);
+void __stdcall func_00011FF0(void *, int, int, void (__stdcall *)(void *));
+void func_001CE881(void *, Vec4_587F0 *, float *, float, float);
+extern float D_002A7B80[];
+#define FIELD58(o,t,n) (*(t *)((char *)(o)+(n)))
+
 
 struct S_P {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -174,6 +207,7 @@ struct S_00158C10_Obj {
 struct S_00158C10_Scene {
     char pad0[0xb4];
     void *fB4;
+    void func_001CE881(void *, Vec4_587F0 *, float *, float, float);
 };
 struct S_00158C10_Root {
     char pad0[4];
@@ -196,6 +230,7 @@ struct C_00158C10 {
     void func_00158C10(int a, int b);
 };
 
+#pragma optimize("t", on)
 void C_001587F0::func_001587F0(int a0, Vec4_587F0 pos, Vec4_587F0 dir)
 {
     unk5c = pos;
@@ -219,7 +254,7 @@ void C_001587F0::func_001587F0(int a0, Vec4_587F0 pos, Vec4_587F0 dir)
     unk38->v31();
     unk38->v32();
 }
-
+#pragma optimize("", on)
 void C_00158A60::func_00158A60(int a) {
     S_P *p = (S_P *)func_001E8A44(0x218);
     unk24 = p ? p->func_0016CE80(1) : 0;
@@ -273,6 +308,67 @@ void C_00158C10::func_00158C10(int a, int b)
     unk3c = obj;
     obj->v4(D_002758E4, 1, 1, 0, 0);
     func_001D3F50();
+}
+
+void C_001587F0::func_00158CA0(float dt)
+{
+ if(unk9c_1) {
+ Vec4_587F0 old=unk5c;
+ { Vec4_587F0 delta; delta.x=unk4c.x*dt; delta.y=unk4c.y*dt; delta.z=unk4c.z*dt;
+ unk5c=unk5c+delta;
+ unk24->func_0011CA60(unk5c);
+ unk6c=unk6c+delta; }
+ {
+ Vec4_587F0 axis=unk6c-unk5c;
+ func_001584A0(&axis,&axis);
+ Vec4_587F0 dir=unk4c;
+ func_001584A0(&dir,&dir);
+ Vec4_587F0 rotated(0,0,0);
+ func_00158390(D_002A7B74*dt,dir,axis,&rotated);
+ unk28->func_0011CA60(unk5c+axis*unk48);
+ unk2c->func_0011CA60(unk5c-rotated*unk48);
+ unk6c=unk5c+rotated*unk48;
+ }
+ if(unk48<0.75f) { unk48+=D_002A7B70*dt;
+ unk48=AsmMinF(0.75f,unk48); }
+ unk9c_0=0;
+ if(FIELD58(this,S_R*,0x40)) {
+ Vec4_587F0 line[2];
+ line[0]=old;line[1]=unk5c;
+ FIELD58(this,S_R*,0x40)->func_00133ED0();
+ FIELD58(this,S_R*,0x40)->func_0014AC30(line,0);
+ FIELD58(this,S_R*,0x40)->func_00133F10(0);
+ }
+ { Vec4_587F0 temp;
+ S_R *player=FIELD58(D_002B9120,S_R*,0x4e4);
+ Vec4_587F0 *p=player->func_00016E40(&temp);
+ double dx=unk5c.x-p->x; float dy=unk5c.y-p->y; double dz=unk5c.z-p->z;
+ float dist=AsmSqrtF(dy*dy+dx*dx+dz*dz);
+ if(dist<16.0f) {
+ unk9c_0=1;
+ dist=50.0f-dist;
+ FIELD58(D_002B9120,S_R*,0x4e4)->func_00153D30((int)(dist*6.0f));
+ FIELD58(FIELD58(D_002B9120,S_R*,0x4e4),int,0x6d0)+=(int)(dist*6.0f);
+ FIELD58(FIELD58(D_002B9120,S_R*,0x4e4),int,0x6d8)++;
+ }
+ }
+ int outside=0;
+ if(unk5c.x<200.0f || unk5c.y<50.0f || unk5c.z<D_00287474 || unk5c.x>D_00287470 || unk5c.y>500.0f || unk5c.z>D_0028746C) outside=1;
+ if(unk9c_0 || outside || FIELD58(this,float,0x44)<0.0f) {
+ unk9c_1=0;
+ unk24->v31();unk28->v31();unk2c->v31();
+ unk34->func_0011CA60(unk5c);unk34->func_0011CA60(unk5c);unk34->v30();
+ unk38->func_0011CA60(unk5c);unk38->func_0011CA60(unk5c);
+ Vec4_587F0 &scale=FIELD58(this,Vec4_587F0,0x8c);
+ unk38->func_0016D8A0(Vec4_587F0(scale.x*5.0f,scale.y*5.0f,scale.z*5.0f));unk38->v30();
+ FIELD58(this,S_R*,0x30)->v31();FIELD58(this,S_R*,0x30)->v32();FIELD58(this,S_R*,0x30)->v4();
+ FIELD58(this,S_R*,0x30)->func_0011CA60(unk5c);FIELD58(this,S_R*,0x30)->v6();FIELD58(this,S_R*,0x30)->v30();FIELD58(this,S_R*,0x30)->func_0011CA60(unk5c);
+ D_002A8490->f4->func_001CE881(FIELD58(this,void*,0x3c),&unk5c,D_002A7B80,50.0f,300.0f);
+ FIELD58(this,S_R*,0x3c)->v5(4);
+ }
+ FIELD58(this,float,0x44)-=dt;
+ }
+ func_00157A00(dt);
 }
 
 void func_00159480(float *out, const float *in) {

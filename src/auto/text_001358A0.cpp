@@ -78,13 +78,13 @@ static __forceinline V4_001358A0 Scale_001358A0(const V4_001358A0 &a, double k)
     r.x=a.x*k; r.y=a.y*k; r.z=a.z*k; r.w=1.0f;
     return r;
 }
-static inline V4_001358A0 Sub_001358A0(const S_Vec3_001358A0 &a, const S_Vec3_001358A0 &b)
+static inline const V4_001358A0 Sub_001358A0(const S_Vec3_001358A0 &a, const S_Vec3_001358A0 &b)
 {
     V4_001358A0 r;
-    r.x = a.x - b.x;
-    r.y = a.y - b.y;
     r.w = 1.0f;
-    { double z = a.z; z -= b.z; r.z = z; }
+    r.x = a.x - b.x;
+    { double z = a.z; double bz = b.z; r.z = z - bz; }
+    r.y = a.y - b.y;
     return r;
 }
 static __forceinline float Sqrt_001358A0(const float &x) { float r; _mm_store_ss(&r, _mm_sqrt_ss(_mm_load_ss(&x))); return r; }
@@ -282,39 +282,30 @@ struct C_00135E00 {
 
 void C_001358A0::func_001358A0()
 {
-    V4_001358A0 d;
-    S_Vec3_001358A0 *c = fC;
-    if (c) {
-        d = Sub_001358A0(f14->pos, *c);
-    } else {
-        d = Sub_001358A0(f14->pos, f10->pos);
-    }
-    float l2 = d.y*d.y; l2 += d.z*d.z; l2 += d.x*d.x;
-    if (l2 != 0.0f) {
-        float len = AsmSqrtF(l2);
-        V4_001358A0 n = Scale_001358A0(d, 1.0f / len);
-        if (fC == 0 && f4 == 0) {
-            float k = (f8 - len) * 0.5f;
-            S_Vec3_001358A0 s;
-            S_Vec3_001358A0 *b = &f10->pos;
-            s.x = n.x * k;
-            s.y = n.y * k;
-            s.z = n.z * k;
-            b->x -= s.x;
-            b->y -= s.y;
-            b->z -= s.z;
-            S_Body_001358A0 *a = f14;
-            a->pos.Add(s);
-        } else {
-            float k = f8 - len;
-            S_Vec3_001358A0 s;
-            S_Body_001358A0 *a = f14;
-            s.x = n.x * k;
-            s.y = n.y * k;
-            s.z = n.z * k;
-            a->pos.Add(s);
-        }
-    }
+ V4_001358A0 d;
+ S_Vec3_001358A0 *c = fC;
+ if (c) d = Sub_001358A0(f14->pos, *c);
+ else d = Sub_001358A0(f14->pos, f10->pos);
+ float l2 = d.y*d.y; l2 += d.z*d.z; l2 += d.x*d.x;
+ if (l2 != 0.0f) {
+ float len = AsmSqrtF(l2);
+ V4_001358A0 n = Scale_001358A0(d, 1.0f / len);
+ if (fC == 0 && f4 == 0) {
+ float k = (f8 - len) * 0.5f;
+ S_Vec3_001358A0 s;
+ S_Vec3_001358A0 *b = &f10->pos;
+ s.x = n.x * k; s.y = n.y * k; s.z = n.z * k;
+ b->x -= s.x; b->y -= s.y; b->z -= s.z;
+ S_Body_001358A0 *a = f14;
+ a->pos.Add(s);
+ } else {
+ float k = f8 - len;
+ S_Vec3_001358A0 s;
+ S_Body_001358A0 *a = f14;
+ s.x = n.x * k; s.y = n.y * k; s.z = n.z * k;
+ a->pos.Add(s);
+ }
+ }
 }
 
 undefined4 C_00135A60::func_00135A60(byte param_1)
@@ -375,6 +366,13 @@ void *C_00135BD0::func_00135BD0(unsigned int flags)
     vtbl = &D_002847E4;
     if (flags & 1) func_001E891B(this);
     return this;
+}
+
+int _func_00135BF0(char *s) { int sum=0; for(;*s!=0;s++) sum+=*s; return sum; }
+
+int func_00135C10(const char *a, const char *b)
+{
+    return !strcmp(a, b);
 }
 
 int func_00135C70(int param_1, int param_2, int *param_3, int param_4)
@@ -740,8 +738,7 @@ int C_00136370::func_00136370()
     else
         p = 0;
     fCC0 = p;
-    unkC = 1;
-    return true;
+    return unkC = 1;
 }
 
 int func_00136460(int param_1, int param_2, int param_3)

@@ -27,6 +27,15 @@ struct V4k_0002B1C0 {
     }
 };
 
+struct V4v_0002B1C0 {
+    volatile float x, y, z, w;
+};
+
+struct V4c_0002B1C0 {
+    float x, y, z, w;
+    V4c_0002B1C0(float px, float py, float pz, float pw) { x = px; y = py; z = pz; w = pw; }
+};
+
 struct C_0002C100 {
     char pad0[0x570];
     V4k_0002B1C0 f570;
@@ -133,7 +142,7 @@ void *C_0002C100::func_0002B1C0(int param)
     ((unsigned int *)this)[0x14d] = 0x3dcccccd; ((unsigned int *)this)[0x14e] = 0; ((unsigned int *)this)[0x13d] = 0; ((unsigned int *)this)[0x13e] = 0; ((unsigned int *)this)[0x13f] = 0;
     *(V4_0002B1C0 *)((char *)this + 0x53c) = *(V4_0002B1C0 *)&D_002A10F0;
     *(V4_0002B1C0 *)((char *)this + 0x54c) = *(V4_0002B1C0 *)&D_002A10F0;
-    ((unsigned int *)this)[0x15b] = 0; ((unsigned int *)this)[0x162] = 0; ((unsigned int *)this)[0x160] = 0; { V4k_0002B1C0 t(0.0f, 0.0f, 5000.0f, 1.0f); V4k_0002B1C0 *dst = &f570; __assume((unsigned int)dst == (unsigned int)this + 0x570); dst->operator=(t); } ((unsigned int *)this)[0x161] = 0x3e4ccccd;
+    ((unsigned int *)this)[0x15b] = 0; ((unsigned int *)this)[0x162] = 0; ((unsigned int *)this)[0x160] = 0; { V4v_0002B1C0 t; t.x = 0.0f; t.y = 0.0f; t.z = 5000.0f; t.w = 1.0f; *(V4v_0002B1C0 *)((char *)this + 0x570) = t; } ((unsigned int *)this)[0x161] = 0x3e4ccccd;
     ((unsigned int *)this)[0x184] = 0x3f060a91; ((unsigned int *)this)[0x187] = 0x418ba057; ((unsigned int *)this)[0x186] = 0x418ba057; ((unsigned int *)this)[0x188] = 0x41200000; ((unsigned int *)this)[0x189] = 0; ((unsigned int *)this)[0x18a] = 0; ((unsigned int *)this)[0x18b] = 0;
     ((unsigned int *)this)[0x18c] = 0x40400000; ((unsigned int *)this)[0x18d] = 0; ((unsigned int *)this)[0x18e] = 0x3f060a91; ((unsigned int *)this)[400] = 0; ((unsigned int *)this)[0x191] = 0; ((unsigned int *)this)[0x192] = 0; ((unsigned int *)this)[0x185] = 0x3f490fd9;
     ((unsigned int *)this)[0x88] = 0; ((unsigned int *)this)[0x89] = 0; ((unsigned int *)this)[0x8a] = 0; ((unsigned int *)this)[0x163] = 0; ((unsigned int *)this)[0x164] = 0; ((unsigned int *)this)[0x165] = 0; ((unsigned int *)this)[0x166] = 0; ((unsigned int *)this)[0x168] = 0; ((unsigned int *)this)[0x169] = 0; ((unsigned int *)this)[0x16b] = 0; ((unsigned int *)this)[0x16c] = 0; ((unsigned int *)this)[0x16d] = 0; ((unsigned int *)this)[0x170] = 0;

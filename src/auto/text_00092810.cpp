@@ -148,9 +148,11 @@ struct S_000929A0_Clamp {
 
 struct S_000929A0_Mid {
     int unk0;
+    S_000929A0_Clamp *func_0018C070(void);
 };
 
 S_000929A0_Clamp *__fastcall func_0018C070(S_000929A0_Mid *self);
+
 
 struct C_00092890 {
     void *vtbl;
@@ -252,43 +254,39 @@ int C_000928E0::func_000928E0(void) {
 void *C_00092890::func_000928F0(void)
 {
     void *name = &D_0027958C;
-    C_001B1980 **p;
-    int i;
     D_002A8490->f2ec->func_0018C780(1, &name, 0);
     D_002A8490->f2ec->func_0018C160(&D_0027958C);
-    p = f24;
-    i = 8;
+    C_001B1980 **p = f24;
+    unsigned int remaining = 88;
     do {
         C_001B12C0 *o = (C_001B12C0 *)func_001E8A44(0x184);
-        if (o != 0) {
-            o = o->func_001B12C0(1);
-        } else {
-            o = 0;
-        }
+        if (o) o = o->func_001B12C0(1);
+        else o = 0;
         *p = (C_001B1980 *)o;
         o->func_001B13A0(&D_0027958C, &D_0027958C, 0, 0x28);
         ((C_001B12C0 *)*p)->func_001B2270(0xffcccccc);
         func_001577A0(*p, -1);
-        p++;
-    } while (--i);
+        ++p;
+        remaining -= 11;
+    } while (remaining);
     return func_001D3F50();
 }
 
 /* vtable slot 14 (0x929A0): the analysis merged it into func_000928F0.
    Only diff left: target keeps *r in eax (`mov eax,[eax]; test eax,eax; ...
    mov ecx,eax`), this builds `mov ecx,[eax]; test ecx,ecx`. */
+#pragma optimize("c", off)
 void C_00092890::func_000929A0(void)
 {
     S_00093140_Obj **r = D_002A8490->f2ec->func_0018C160(&D_0027958C);
-
     if (r != 0 && *r != 0) {
-        S_000929A0_Clamp *o = func_0018C070((S_000929A0_Mid *)*r);
+        S_000929A0_Clamp *o = ((S_000929A0_Mid *)*r)->func_0018C070();
         if (D_00275AEC > o->f10) o->f10 = 10.0f;
         if (D_00275AEC < o->f14 || o->f14 > o->f10) o->f14 = 10.0f;
     }
     func_001578D0();
 }
-
+#pragma optimize("", on)
 int func_00092A10(void)
 {
     if (D_002A8490->f2e0->f2cc->func_001D4300(8) != 0) {

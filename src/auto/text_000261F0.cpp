@@ -238,11 +238,11 @@ void func_00026340(float *out, float *in) {
 #pragma optimize("g", on)
 void func_000263B0(float *out, float *a, float *b)
 {
-    float temp[16];
-    for (int row = 0; row < 4; ++row)
-        for (int col = 0; col < 4; ++col)
-            temp[row*4+col] = ((b[row*4]*a[col] + b[row*4+1]*a[col+4]) + b[row*4+2]*a[col+8]) + b[row*4+3]*a[col+12];
-    for (int i = 0; i < 16; ++i) out[i] = temp[i];
+ float temp[16];
+ for (int row=0;row<4;++row)
+ for(int col=0;col<4;++col)
+ temp[row*4+col]=((b[row*4]*a[col]+b[row*4+1]*a[col+4])+b[row*4+2]*a[col+8])+b[row*4+3]*a[col+12];
+ for(int i=0;i<16;++i) out[i]=temp[i];
 }
 C_000264C0 *C_000264C0::func_000264C0(S_000264C0_Mat *src)
 {
@@ -360,6 +360,7 @@ void C_000269B0::func_000269B0(float a, float b, float c)
     }
 }
 
+#pragma optimize("p", on)
 float C_00026A10::func_00026A10(float a, float b)
 {
  f8 = min_ss_00026A10(b, f4) / f4;

@@ -1,6 +1,8 @@
 /* 27 functions from 0x0008A190 to 0x0008AED0, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern int D_00278664, D_00278668, D_0027866C, D_00278670;
 extern unsigned char D_00278674, D_002A60C0;
 extern int D_002A60B0, D_002A60B4, D_002A60B8, D_002A60BC, D_0028F5DC;
@@ -296,7 +298,7 @@ int C_0008A190::func_0008A190()
  T190 *o=t9c; if(t!=o->f28){o->f28=t;o->b58|=1;}
  unsigned int col;
  if(v<=D_00279B54){col=((int)(double(v)*D_00279B50)<<16)|0xff00ff00;}
- else{int m=-(int)((v-D_00279B54)*D_00279B4C);col=(~(m<<8)&0xffffff00)|0xffff0000;}
+ else{int m=(int)((v-D_00279B54)*D_00279B4C); if(m&1) m=-m<<8; else m=-m<<8; _ReadWriteBarrier(); col=(-1-m)&0xffffff00;col|=0xffff0000;}
  o=t9c;unsigned int old=o->c38;o->c38=old^((o->c38^col)&0xffffff);o->b58|=2;
  t9c->func_001D5AD0();return 1;
 }
@@ -503,32 +505,24 @@ C_0008ABF0 *C_0008ABF0::func_0008ABF0(int a0) {
 
 C_0008AC10 *C_0008AC10::func_0008AC10()
 {
-    int local = (int)&D_0027958C;
-    D_002A8490->lookup->func_0018C780(1, &local, 0);
-    int *r = D_002A8490->lookup->func_0018C160((int)&D_0027958C);
-    int name = r ? *r : 0;
-    void *mem = func_001E8A44(0x60);
-    NodeObj *o;
-    o = mem ? ((AllocObj8 *)mem)->func_001D5E90() : 0;
-    unk24 = o;
-    o->func_001D5FA0(name, (int)&D_0027958C, 0x4b, (int)&D_00275630);
-    o = unk24;
-    if (o->f4 != 0x43a00000 || o->f8 != 0x43b18000) {
-        o->f4 = 0x43a00000;
-        o->f8 = 0x43b18000;
-        o->b4e |= 6;
-    }
-    o = unk24;
-    if (o->u48 != 0xffff8000) {
-        o->b4e |= 8;
-        o->u48 = (o->u48 & 0xffff8000) | 0xff8000;
-    }
-    o = unk24;
-    if (o->f44 != D_0028F5E0) {
-        o->f44 = D_0028F5E0;
-        o->b4e |= 6;
-    }
-    return this;
+ int local=(int)&D_0027958C; D_002A8490->lookup->func_0018C780(1,&local,0);
+ int *r=D_002A8490->lookup->func_0018C160((int)&D_0027958C); int name=r?*r:0;
+ void *mem=func_001E8A44(0x60); NodeObj *o; o=mem?((AllocObj8*)mem)->func_001D5E90():0;
+ unk24=o; o->func_001D5FA0(name,(int)&D_0027958C,0x4b,(int)&D_00275630);
+ o=unk24; if(o->f4!=0x43a00000 || o->f8!=0x43b18000){o->f4=0x43a00000;o->f8=0x43b18000;o->b4e|=6;}
+ o=unk24;if(o->u48!=0xffff8000){o->b4e|=8;o->u48=(o->u48&0xffff8000)|0xff8000;}
+ o=unk24;if(o->f44!=D_0028F5E0){o->f44=D_0028F5E0;o->b4e|=6;}return this;
+}
+
+void C_0008ACF0::func_0008ACF0()
+{
+    int *res = D_002A8490->lookup->func_0018C160((int)&D_0027958C);
+    MidObj *font = res ? (MidObj *)*res : 0;
+    ClampObj *r = font->func_0018C070();
+    if (D_00275AEC > r->f10) r->f10 = 10.0f;
+    int lower = D_00275AEC < r->f14;
+    if (lower || r->f14 > r->f10) r->f14 = 10.0f;
+    func_001578D0();
 }
 
 void C_0008AD60::func_0008AD60() {

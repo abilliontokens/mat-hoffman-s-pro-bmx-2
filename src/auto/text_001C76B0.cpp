@@ -212,4 +212,3 @@ nextEntry:
     }
     func_00167750();
 }
-#pragma optimize("", on)

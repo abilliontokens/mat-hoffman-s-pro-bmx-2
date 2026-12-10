@@ -429,7 +429,7 @@ int C_00025240::func_00025240(void)
         j = 0;
         acc = 0;
         m = 0;
-        if (acc < n2) do {
+        if (n2 > (const int &)acc) do {
             if (j >= f6c[i].f4)
                 break;
             k = 0;

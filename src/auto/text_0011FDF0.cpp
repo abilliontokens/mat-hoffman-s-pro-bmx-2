@@ -73,6 +73,7 @@ extern S_001206E0_Hit *D_002B92EC;
 struct P4_0011FF30 {
     float x, y, z, w;
     P4_0011FF30() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+    explicit P4_0011FF30(bool) {}
     P4_0011FF30(float ax, float ay, float az) { x = ax; y = ay; z = az; w = 1.0f; }
     void Cross(const P4_0011FF30 &a, const P4_0011FF30 &b) { AsmVec3Cross(&x, &a.x, &b.x); }
 };
@@ -94,6 +95,7 @@ static __forceinline P4_0011FF30 Scale_0011FDF0(const P4_0011FF30 &a, float t)
     return P4_0011FF30(t*a.x, y*t, z*t);
 }
 static __forceinline P4_0011FF30 Mul_001206E0(const P4_0011FF30 &a, float s) { return P4_0011FF30(a.x * s, a.y * s, a.z * s); }
+struct Edges_0011FF30 { P4_0011FF30 e2, e1; Edges_0011FF30() : e2(false), e1(false) { e1.z=0.0f; e1.y=0.0f; e1.x=0.0f; e1.w=1.0f; e2.z=0.0f; e2.y=0.0f; e2.x=0.0f; e2.w=1.0f; } };
 struct Triangle_0011FF30 { S_0011F4B0_V4 c, b, n, a; Triangle_0011FF30() { a.x=a.y=a.z=0.0f; b.x=b.y=b.z=0.0f; c.x=c.y=c.z=0.0f; } };
 static __forceinline P4_0011FF30 &CrossPoint_0011FF30(P4_0011FF30 &out, const P4_0011FF30 &a, const P4_0011FF30 &b) { AsmVec3Cross(&out.x, &a.x, &b.x); return out; }
 static __forceinline float CrossDot_0011FF30(P4_0011FF30 &out, const P4_0011FF30 &a, const P4_0011FF30 &b, const S_0011F4B0_V4 &n)
@@ -124,27 +126,28 @@ float func_0011FDF0(float *p, float *a, float *b)
 int func_0011FF30(S_0011F4B0_V4 *p, void *t)
 {
     short *tri = (short *)t;
-    P4_0011FF30 e1, e2, d;
+    Edges_0011FF30 edges;
+    P4_0011FF30 d;
     Triangle_0011FF30 triangle;
     triangle.n.x = (float)tri[6] * D_002B9348;
     triangle.n.y = (float)tri[7] * D_002B9348;
     triangle.n.z = (float)tri[8] * D_002B9348;
     func_0011F0E0(&triangle.a, &triangle.b, &triangle.c, tri, D_002B92F4);
-    e1 = Sub_0011FF30(&triangle.c.x, &triangle.b.x);
-    e2 = Sub_0011FF30(&triangle.a.x, &triangle.b.x);
+    edges.e1 = Sub_0011FF30(&triangle.c.x, &triangle.b.x);
+    edges.e2 = Sub_0011FF30(&triangle.a.x, &triangle.b.x);
     d = Sub_0011FF30(&p->x, &triangle.b.x);
     {
         P4_0011FF30 x;
-        AsmVec3Cross(&x.x, &e1.x, &d.x);
+        AsmVec3Cross(&x.x, &edges.e1.x, &d.x);
         if (x.z * triangle.n.z + (x.x * triangle.n.x + x.y * triangle.n.y) < D_00275544) return 0;
-        AsmVec3Cross(&x.x, &d.x, &e2.x);
+        AsmVec3Cross(&x.x, &d.x, &edges.e2.x);
         if (x.z * triangle.n.z + (x.x * triangle.n.x + x.y * triangle.n.y) < D_00275544) return 0;
-        e1 = Sub_0011FF30(&triangle.a.x, &triangle.c.x);
-        e2 = Sub_0011FF30(&triangle.b.x, &triangle.c.x);
+        edges.e1 = Sub_0011FF30(&triangle.a.x, &triangle.c.x);
+        edges.e2 = Sub_0011FF30(&triangle.b.x, &triangle.c.x);
         d = Sub_0011FF30(&p->x, &triangle.c.x);
-        AsmVec3Cross(&x.x, &e1.x, &d.x);
+        AsmVec3Cross(&x.x, &edges.e1.x, &d.x);
         if (x.z * triangle.n.z + (x.x * triangle.n.x + x.y * triangle.n.y) < D_00275544) return 0;
-        AsmVec3Cross(&x.x, &d.x, &e2.x);
+        AsmVec3Cross(&x.x, &d.x, &edges.e2.x);
         if (x.z * triangle.n.z + (x.x * triangle.n.x + x.y * triangle.n.y) < D_00275544) return 0;
     }
     return 1;

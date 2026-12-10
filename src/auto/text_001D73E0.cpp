@@ -581,7 +581,7 @@ int func_001D7D40()
 }
 
 extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
+#pragma optimize("t", on)
 XboxVideoCard_001D7D50 *XboxVideoCard_001D7D50::func_001D7D50(void)
 {
     ((C_001C3D90 *)this)->func_001C3D90();
@@ -600,6 +600,7 @@ XboxVideoCard_001D7D50 *XboxVideoCard_001D7D50::func_001D7D50(void)
     memset(a6D4, 0, 0x300);
     return this;
 }
+#pragma optimize("", on)
 int __stdcall func_001D7DD0(Vec4_001D7DD0 *p, int b, int c, float d)
 {
     Vec4_001D7DD0 v;

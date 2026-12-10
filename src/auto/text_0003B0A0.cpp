@@ -31,7 +31,7 @@ struct Vec4_3B0A0 {
     Vec4_3B0A0() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
     Vec4_3B0A0(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
     float LengthSq() const { return z*z + y*y + x*x; }
-    Vec4_3B0A0 operator-(const Vec4_3B0A0 &v) const { return Vec4_3B0A0(x-v.x, y-v.y, z-v.z, 1.0f); }
+    Vec4_3B0A0 operator-(const Vec4_3B0A0 &v) const { double dz=z; return Vec4_3B0A0(x-v.x, y-v.y, (float)dz-v.z, 1.0f); }
 };
 struct S_3B0A0_Gfx {
     int f0;
@@ -79,7 +79,7 @@ extern double D_002766C8;
 extern float D_00276220;
 extern float D_00276D50;
 extern float D_002A14E4[4];
-void func_00034820(void *a, void *b);
+__declspec(noinline) void func_00034820(void *a, void *b) { AsmVec3Normalize((float *)a, (float *)b); }
 static __forceinline char *Get_3B0A0(int *p, int i)
 {
     if (p[0] > 0 && p[1] != 0 && i < p[0])

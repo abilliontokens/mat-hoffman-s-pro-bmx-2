@@ -550,9 +550,11 @@ void C_B70::func_00022B70()
             e->a.x = p->x; e->a.y = p->y; e->a.z = p->z; e->a.w = 1.0f;
             Own_B70 *o = ents[i]->own;
             Hold_B70 *h = o->h;
-            Y_B70 *y = o->y;
-            if (h->f10 == 0) func_00166C80(y->f8, 1);
-            else func_00164820(y->f8);
+            Y_B70 *y = *(Y_B70 *volatile *)&o->y;
+            int state = *(volatile int *)&h->f10;
+            void *handle = y->f8;
+            if (state == 0) func_00166C80(handle, 1);
+            else func_00164820(handle);
         } else {
             e->f79 = 0;
             e = ents[i];
@@ -562,8 +564,12 @@ void C_B70::func_00022B70()
             e = ents[i];
             e->a = e->b;
             Own_B70 *o = ents[i]->own;
-            if (o->h->f10 == 0) func_00166C80(o->y->f0, 1);
-            else func_00164820(o->y->f0);
+            Hold_B70 *h = *(Hold_B70 *volatile *)&o->h;
+            int state = h->f10;
+            Y_B70 *y = o->y;
+            void *handle = y->f0;
+            if (state == 0) func_00166C80(handle, 1);
+            else func_00164820(handle);
         }
         e = ents[i];
         P_B70 *p = &e->t->pts[e->f34];

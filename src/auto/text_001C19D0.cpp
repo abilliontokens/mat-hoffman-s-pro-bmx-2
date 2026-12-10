@@ -1,6 +1,8 @@
 /* 12 functions from 0x001C19D0 to 0x001C26B0, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern char D_00275AD4[], D_00275AC8[], D_0027CEE4[];
 extern char D_00284A98[], D_0028E23C[], D_00277268[], D_0028E234[];
 extern char D_0028E220[], D_0028E210[], D_0028E1F8[], D_0028E1E8[];
@@ -157,8 +159,8 @@ struct C_001C2250 {
     char pad4[0x28];
     u32 unk2C;
     char pad30[0x8];
-    void *unk38;
-    void *unk3C;
+    u32 unk38;
+    u32 unk3C;
     void func_001C2250();
     void ReleaseChildren()
     {
@@ -330,20 +332,27 @@ void C_001C21F0::func_001C21F0(int a0) {
     func_00157A00(a0);
 }
 
+#pragma optimize("a", off)
 void C_001C2210::func_001C2210() {
-    ((C_001C21B0 *)this)->func_001C21B0();
-}
-
-void C_001C2250::func_001C2250()
-{
-    unk2C = 0;
-    if (unk38 == 0 || unk3C == 0) {
-        if (unk38 != 0)
-            ((VCall8 *)this)->v7();
-        if (unk3C != 0)
-            ((VCall8 *)this)->v5();
+    unk2C = 1;
+    if (!(unk30 && unk34)) {
+        unsigned int child = unk30;
+        switch (child) {
+        case 0: break;
+        default: ((VCall8 *)this)->v7(); break;
+        }
+        if (unk34) ((VCall8 *)this)->v5();
     }
 }
+#pragma optimize("", on)
+void C_001C2250::func_001C2250() {
+ unk2C = 0;
+ if (!(unk38 && unk3C)) {
+ if ((int)unk38 != unk2C) ((VCall8 *)this)->v7();
+ if (unk3C) ((VCall8 *)this)->v5();
+ }
+}
+#pragma optimize("", on)
 void C_001C2290::func_001C2290(void) {
     unk2C = 0;
 }

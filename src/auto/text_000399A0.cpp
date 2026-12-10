@@ -59,10 +59,170 @@ struct C_000399A0 {
     void func_000363E0(S_000392B0_Vec4);
     int func_00038A70(int *, void **);
     int func_000395A0(S_000392B0_Vec4 pos);
-    void func_000399A0(int mode);
+    int func_000399A0(int mode);
 };
 
 struct Vec4_399 { float x, y, z, w; };
-void C_000399A0::func_000399A0(int mode) {
-    (void)mode;
+int C_000399A0::func_000399A0(int mode) {
+    S_000392B0_Vec4 a, b, dv;
+
+    S_000392B0_Block *blk;
+    int ix, iy, iz;
+    int dx, dz, m;
+    float t;
+    int cx, cy, cz, gx, gy, gz;
+
+    a.x = D_002A14D4;
+    a.y = D_002A14D8;
+    a.z = D_002A14DC;
+    a.w = D_002A14E0;
+    b.x = 0.0f;
+    b.y = 0.0f;
+    b.z = 0.0f;
+    b.w = 1.0f;
+
+    if (f564 != 0) {
+        if (f564->type == 0 || f564->type >= 3) {
+            f564->obj->func_00197E70(&a);
+        } else if (f564->type == 1) {
+            a = *(S_000392B0_Vec4 *)((char *)f564->f10 + 0x24);
+        } else if (f564->type == 2) {
+            Vec4_399 c, d;
+            S_000399A0_Obj2 *o = (S_000399A0_Obj2 *)f564->f4;
+            c = *(Vec4_399 *)((char *)o->fE8 + 0x24);
+            d = *(Vec4_399 *)((char *)o->fEC + 0x24);
+            if (!(c.x > d.x || c.z > d.z)) {
+                dx = (int)(d.x - c.x);
+                dz = (int)(d.z - c.z);
+                a.x = c.x + (float)(dx / 2);
+                a.y = c.y + (float)((int)(d.y - c.y) / 2);
+                a.z = c.z + (float)(dz / 2);
+            } else {
+                dx = (int)(c.x - d.x);
+                dz = (int)(c.z - d.z);
+                a.x = d.x + (float)(dx / 2);
+                a.y = d.y + (float)((int)(c.y - d.y) / 2);
+                a.z = d.z + (float)(dz / 2);
+            }
+            if (dx > 0) f4a0 = ((dx / 10) % 2) != 0;
+            else if (dz > 0) f4a0 = ((dz / 10) % 2) != 0;
+        }
+    }
+
+    f948 = f468;
+    
+    if (a.x != D_002A14D4 || a.y != D_002A14D8 || a.z != D_002A14DC) {
+        AsmFloatToIntRound(a.x, &ix);
+        AsmFloatToIntRound(a.y, &iy);
+        AsmFloatToIntRound(a.z, &iz);
+        a.x = (float)ix;
+        a.y = (float)iy;
+        a.z = (float)iz;
+        f4b0 = a.y;
+        if (f4ac != D_002A14D4 || f4b0 != D_002A14D8 || f4b4 != D_002A14DC) {
+            if (mode == 0) {
+                switch (f4a8) {
+                case 0: f4ac = a.x - f468; f4b4 = a.z; break;
+                case 1: f4ac = a.x + f468; f4b4 = a.z; break;
+                case 2: f4ac = a.x; f4b4 = a.z - f468; break;
+                case 3: f4ac = a.x; f4b4 = a.z; break;
+                case 4: f4ac = a.x - f468; f4b4 = a.z - f468; break;
+                case 5: f4ac = a.x - f468; f4b4 = a.z + f468; break;
+                case 6: f4ac = a.x + f468; f4b4 = a.z + f468; break;
+                case 7: f4ac = a.x + f468; f4b4 = a.z - f468; break;
+                }
+            } else if (mode == 1) {
+                switch (f4a8) {
+                case 0: f4ac = a.x + f468; f4b4 = a.z + f468; f4a8 = 7; break;
+                case 1: f4ac = a.x; f4b4 = a.z + f468; f4a8 = 3; break;
+                case 2: f4ac = a.x - f468; f4b4 = a.z - f468; f4a8 = 4; break;
+                case 3: f4ac = a.x - f468; f4b4 = a.z + f468; f4a8 = 5; break;
+                case 4: f4ac = a.x + f468; f4b4 = a.z - f468; f4a8 = 6; break;
+                case 5: f4ac = a.x - f468; f4b4 = a.z; f4a8 = 0; break;
+                case 6: f4ac = a.x + f468; f4b4 = a.z; f4a8 = 1; break;
+                case 7: f4ac = a.x; f4b4 = a.z - f468; f4a8 = 2; break;
+                }
+            } else if (mode == 2) {
+                switch (f4a8) {
+                case 0: f4ac = a.x - f468; f4b4 = a.z - f468; f4a8 = 4; break;
+                case 1: f4ac = a.x - f468; f4b4 = a.z + f468; f4a8 = 5; break;
+                case 2: f4ac = a.x; f4b4 = a.z + f468; f4a8 = 3; break;
+                case 3: f4ac = a.x + f468; f4b4 = a.z + f468; f4a8 = 7; break;
+                case 4: f4ac = a.x + f468; f4b4 = a.z; f4a8 = 1; break;
+                case 5: f4ac = a.x + f468; f4b4 = a.z - f468; f4a8 = 6; break;
+                case 6: f4ac = a.x; f4b4 = a.z - f468; f4a8 = 2; break;
+                case 7: f4ac = a.x - f468; f4b4 = a.z; f4a8 = 0; break;
+                }
+            }
+            if (f564->type != 0 && f564->type >= 3) {
+                blk = 0;
+                func_00038A70(&f564->obj->f28, (void **)&blk);
+                if (blk == 0) {
+                    f4b0 = f4b0 + f464;
+                } else {
+                    m = AsmMaxI(blk->w, blk->h);
+                    t = (float)(m - 1) * D_00275AEC;
+                    f948 = f948 + t;
+                    f4b0 = f4b0 + f464 + (float)blk->d * D_00275548;
+                    switch (f4a8) {
+                    case 0: f4ac = f4ac - t; break;
+                    case 1: f4ac = f4ac + t; break;
+                    case 2: f4b4 = f4b4 - t; break;
+                    case 3: f4b4 = f4b4 + t; break;
+                    case 4: f4ac = f4ac - t; f4b4 = f4b4 - t; break;
+                    case 5: f4ac = f4ac - t; f4b4 = f4b4 + t; break;
+                    case 6: f4ac = f4ac + t; f4b4 = f4b4 - t; break;
+                    case 7: f4ac = f4ac + t; f4b4 = f4b4 + t; break;
+                    }
+                }
+            }
+            if (f564->type == 0 || f564->type >= 3) {
+                dv.x = D_002A14D4;
+                dv.y = D_002A14D8;
+                dv.z = D_002A14DC;
+                dv.w = D_002A14E0;
+                if (func_000395A0(dv) != 0) {
+                    f948 = f948;
+                }
+            }
+            f4ac = a.x - f468;
+            f4b0 = f464;
+            f4b4 = a.z;
+            Vec4_399 c;
+            c.x = 0.0f;
+            c.y = 0.0f;
+            c.z = 0.0f;
+            c.w = 1.0f;
+            this->f44->camera->func_00194F10((S_000392B0_Vec4 *)&c);
+            AsmFloatToIntRound(c.x, &cx);
+            AsmFloatToIntRound(c.y, &cy);
+            AsmFloatToIntRound(c.z, &cz);
+            AsmFloatToIntRound(f4ac, &gx);
+            AsmFloatToIntRound(f4b0, &gy);
+            AsmFloatToIntRound(f4b4, &gz);
+            if (cx == gx && cy == gy && cz == gz) {
+                this->f44->camera->func_00194EE0(a);
+                this->f44->camera->dirty = 1;
+                return 1;
+            }
+            if (mode == 0) {
+                f4b0 = AsmMaxF(f4b0, c.y);
+            }
+            if (f564 != 0 && f564->type == 1) {
+                a.y = a.y - f4c0;
+            }
+            f938 = a;
+            f928 = a;
+            f924 = 1;
+            f918 = D_00276CA4;
+            func_000363E0(*(S_000392B0_Vec4 *)((char *)this + 0x4ac));
+            this->f44->camera->dirty = 1;
+            return 1;
+        }
+        this->f44->camera->dirty = 1;
+        return 1;
+    }
+    this->f44->camera->dirty = 1;
+    return 1;
 }
+

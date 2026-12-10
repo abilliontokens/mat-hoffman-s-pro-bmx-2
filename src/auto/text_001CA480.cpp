@@ -9,6 +9,7 @@ struct XboxSound {
     char pad0[0x1AC];
     int f1AC;
     int func_001CB410();
+    int func_001CB420(int value);
 };
 
 static __forceinline float Sqrt_001CA480(float x) { float r; _mm_store_ss(&r, _mm_sqrt_ss(_mm_load_ss(&x))); return r; }
@@ -79,7 +80,7 @@ struct SndBank_1CB290 {
     virtual void v1();
     virtual void v2();
     virtual void v3();
-    virtual void v4();
+    virtual int v4(const char *name);
     int f4;
     int f8;
     int fC;
@@ -91,7 +92,7 @@ struct SndBank_1CB290 {
 struct XboxSndIf_1CB290 {
     char pad0[0x13C];
     SndBank_1CB290 *f13C;
-    void func_001CB290(void);
+    int func_001CB290(const char *name);
     void func_001CB2D0(void);
 };
 
@@ -217,6 +218,8 @@ struct WaterObject {
     void func_00143540(int a0, int a1, int a2);
     void func_001435D0();
     void *func_001CB070(int flags);
+    void func_001CB050();
+    void func_00182750();
 };
 
 struct VCall_1CAFF0 {
@@ -367,13 +370,24 @@ void *WaterObject::func_001CAFD0(int a0)
 
 WaterObject *WaterObject::func_001CAFF0(int a0, int a1, int a2)
 {
-    char buf[260];
-    strcpy(buf, D_002A5EA0);
-    D_002A5EA0[0] = 0;
-    func_00143540(a0, 0, 0);
-    ((VCall_1CAFF0 *)this)->v31();
-    strcpy(D_002A5EA0, buf);
-    return this;
+ char buf[260];
+ strcpy(buf, D_002A5EA0);
+ D_002A5EA0[0] = 0;
+ func_00143540(a0, 0, 0);
+ ((VCall_1CAFF0 *)this)->v31();
+ strcpy(D_002A5EA0, buf);
+ return this;
+}
+
+void func_00182750();
+void WaterObject::func_001CB050()
+{
+    return this->func_00182750();
+}
+
+void func_001CB060(void) {
+    int func_00143660(...);
+    func_00143660();
 }
 
 void *WaterObject::func_001CB070(int flags) {
@@ -462,20 +476,15 @@ int XboxSoundInterface::func_001CB280(int a, int b, int c, int d)
     return 0;
 }
 
-void XboxSndIf_1CB290::func_001CB290(void)
+int XboxSndIf_1CB290::func_001CB290(const char *name)
 {
-    if (f13C != 0) {
-        f13C->v2();
-    }
-    void *mem = func_001E8A44(0x20);
-    SndBank_1CB290 *p;
-    if (mem != 0) {
-        p = ((SndBank_1CB290 *)mem)->func_001AC3A0();
-    } else {
-        p = 0;
-    }
-    f13C = p;
-    p->v4();
+ if(f13C) f13C->v2();
+ void *mem=func_001E8A44(0x20);
+ SndBank_1CB290 *p;
+ if(mem) p=((SndBank_1CB290*)mem)->func_001AC3A0();
+ else p=0;
+ f13C=p;
+ return p->v4(name);
 }
 
 void XboxSndIf_1CB290::func_001CB2D0(void)
@@ -526,8 +535,10 @@ int __stdcall func_001CB400(int a, int b, int c, int d, int e, int f, int g)
     return D_002F08EC != 0;
 }
 
-int XboxSound::func_001CB410()
+int XboxSound::func_001CB410() { return f1AC; }
+
+int XboxSound::func_001CB420(int value)
 {
-    return f1AC;
+    return (f1AC = value), 1;
 }
 

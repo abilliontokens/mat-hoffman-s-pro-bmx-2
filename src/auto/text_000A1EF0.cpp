@@ -409,9 +409,9 @@ void C_000A26B0::func_000A26B0(void)
                 f28->func_00168BE0(D_0027B064, D_002764F0, buffers.buf5, 0x104);
                 f28->func_00168C50(D_0027B058, 100.0f, &v48);
                 f57C[i]->func_00014170(buffers.buf2, params.v6c, params.v60, buffers.buf0, buffers.buf1, buffers.buf5, v48, first + X - 1, params.v68 - 1, 0, &params.v70);
-                const V4_26B0 &pos=V4_26B0(0.0f,0.0f,1.0f,1.0f);
-                const V4_26B0 &dir=V4_26B0(0.0f,1.0f,0.0f,1.0f);
-                f57C[i]->f3C->f4->func_00199110(0,pos,dir,0,1,0);
+                V4_26B0 pos(0.0f,0.0f,1.0f,1.0f);
+                V4_26B0 dir(0.0f,1.0f,0.0f,1.0f);
+                f57C[i]->f3C->f4->func_00199110(0,&pos,&dir,0,1,0);
                 if (f584 < f580 && first + X - 1 >= f584) {
                     h = D_002BEAAC->func_0013C9F0(buffers.buf4, D_00276274);
                     if (h != -1) {

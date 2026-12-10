@@ -1,6 +1,8 @@
 /* 33 functions from 0x001CB440 to 0x001CC3C0, found by Ghidra. */
 #include "common.h"
 #include <string.h>
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern int D_0028ED78;
 extern float D_00276098;
@@ -17,6 +19,7 @@ struct S_001CB440_Global {
 };
 
 extern S_001CB440_Global *D_002F08EC;
+
 
 void func_001E891B(void *p);
 
@@ -269,6 +272,7 @@ int __stdcall func_0021FB83(int a);
 extern int D_0028EECC;
 void func_001CBC10(int e, void *file, int line);
 int __stdcall func_0022195C(int a);
+int __stdcall func_00220A4E(int a, unsigned int *status);
 int __stdcall func_0022095F(int a, void *b);
 
 struct S_001CBF20_Vec4 {
@@ -339,7 +343,7 @@ struct S_001CBB50_Stream {
     virtual unsigned long __stdcall v0();
     virtual unsigned long __stdcall v1();
     virtual int __stdcall v2();
-    virtual int __stdcall v3();
+    virtual int __stdcall v3(unsigned int *status);
     virtual int __stdcall v4(S_001CBB50_Packet *packet, void *out);
     virtual int __stdcall v5();
 };
@@ -408,6 +412,7 @@ struct C_001CC0C0 {
     unsigned char f208;
     int func_001CC0C0(float v);
     int func_001CC1E0(void);
+    int func_001CC200(void);
     void func_001CC140(void);
     int func_001CC320(unsigned int v);
     void func_001CB510(void);
@@ -637,67 +642,27 @@ void C_001CB9A0::func_001CB9A0(void)
     f20 &= 0xf0;
 }
 
-int C_001CB9A0::func_001CB9F0(unsigned int idx)
-{
-    void (__stdcall *enter)(void *) = _imp__RtlEnterCriticalSection;
-    void (__stdcall *leave)(void *) = _imp__RtlLeaveCriticalSection;
-    struct {
-        unsigned int total;
-        struct {
-            unsigned int buffer;
-            unsigned int size;
-            unsigned int *completed;
-            unsigned int *status;
-            void *context;
-            void *timestamp;
-        } pkt;
-    } st;
-    S_001CB9A0_Owner *owner;
-    int flag;
-    int hr;
-
-    memset(&st.pkt, 0, sizeof(st.pkt));
-    st.pkt.buffer = idx * 0x4800 + (unsigned int)f10;
-    st.total = 0;
-    st.pkt.size = 0x4800;
-    st.pkt.completed = &idx;
-    do {
-        if (f0 >= 0) {
-            hr = f8->v7(f0, 0, 0);
-            if (hr < 0) {
-                return hr;
-            }
-            f0 = -1;
-        }
-        hr = f8->v4(0, (S_001CBB50_Packet *)&st.pkt);
-        if (hr < 0) {
-            return hr;
-        }
-        st.total += idx;
-        if (idx < st.pkt.size) {
-            owner = f4;
-            enter((void *)(D_002F08EC->f138 + 0x50));
-            flag = owner->f208 & 1;
-            leave((void *)(D_002F08EC->f138 + 0x50));
-            if (flag == 0) {
-                f20 = (f20 & 0xfd) | 1;
-                char *destination = (char *)st.pkt.buffer;
-                unsigned int completed = idx;
-                destination += completed;
-                memset(destination, 0, st.pkt.size - completed);
-                return 0;
-            }
-            st.pkt.buffer += idx;
-            st.pkt.size -= idx;
-            hr = f8->v7(0, 0, 0);
-            if (hr < 0) {
-                return hr;
-            }
-        }
-    } while (st.total < 0x4800);
-    return 0;
+#pragma optimize("a", off)
+int C_001CB9A0::func_001CB9F0(unsigned int idx) {
+void (__stdcall *enter)(void *) = _imp__RtlEnterCriticalSection;
+void (__stdcall *leave)(void *) = _imp__RtlLeaveCriticalSection;
+struct { unsigned total; struct { unsigned buffer,size; unsigned *completed,*status; void *context,*timestamp; } pkt; } st;
+S_001CB9A0_Owner *owner; int flag,hr;
+memset(&st.pkt,0,sizeof(st.pkt));
+*(unsigned __int64 *)&st.total=(unsigned __int64)(idx*0x4800+(unsigned)f10)<<32;
+st.pkt.size=0x4800;
+st.pkt.completed=&idx;
+do {
+if(f0>=0){hr=f8->v7(f0,0,0);if(hr<0)return hr;f0=-1;}
+hr=f8->v4(0,(S_001CBB50_Packet*)&st.pkt);if(hr<0)return hr;
+st.total+=idx;
+if(idx<st.pkt.size){
+owner=f4;enter((void*)(D_002F08EC->f138+0x50));flag=owner->f208&1;leave((void*)(D_002F08EC->f138+0x50));
+if(flag==0){f20=(f20&0xfd)|1; unsigned off=idx; unsigned start=*(volatile unsigned*)&st.pkt.buffer; unsigned n=st.pkt.size-off; memset((void*)((__int64)(int)off+(__int64)(int)start),0,n);return 0;}
+st.pkt.buffer+=idx;st.pkt.size-=idx;hr=f8->v7(0,0,0);if(hr<0)return hr;
+}}while(st.total<0x4800);return 0;
 }
-
+#pragma optimize("", on)
 int C_001CB9A0::func_001CBB50(int idx)
 {
     S_001CBB50_Packet pkt;
@@ -935,36 +900,73 @@ int C_001CC0C0::func_001CC1E0(void)
 {
     return f1A0;
 }
-#pragma optimize("", on)
-int C_001CC0C0::func_001CC320(unsigned int v)
-{
-    int r;
 
-    if (f13C != 0) {
-        if (f19C == v)
-            return 1;
-        if (v < 0xbc || v > (unsigned int)&D_0002EDEF)
-            return 0;
-        r = func_00221974(f13C, v);
-        if (r < 0) {
-            func_001CBC10(r, &D_0028EECC, 0x621);
-            return 0;
-        }
-        f19C = v;
-        return 1;
+int __stdcall func_001CC1F0(int a0, int a1, int a2, int a3, int a4) {
+    /* 0x1CC1F0 is a 5-byte stub: xor eax,eax; ret 0x14. The rest of this
+       symbol's extent (11 nops + the XboxSound slot-15 method at 0x1CC200)
+       is another function; boundary reported to 0x001CC1F5. */
+    (void)a0;
+    (void)a1;
+    (void)a2;
+    (void)a3;
+    (void)a4;
+    return 0;
+}
+
+#pragma optimize("ty", on)
+int C_001CC0C0::func_001CC200(void)
+{
+ unsigned int status;
+ if (f13C) {
+  int hr = func_00220A4E(f13C, (unsigned int *)&status);
+  if (hr < 0) { func_001CBC10(hr, &D_0028EECC, 0x5ad); return 0; }
+  if (status & 1) return 1;
+ } else {
+  _imp__RtlEnterCriticalSection((void *)(D_002F08EC->f138 + 0x50));
+  if (f140) {
+   if (f140->fC->v3((unsigned int *)&status) == 0) {
+    if (status & 0x10000) {
+     _imp__RtlLeaveCriticalSection((void *)(D_002F08EC->f138 + 0x50)); return 1;
     }
-    if (f140 != 0) {
-        if (f19C != v) {
-            if (v < 0xbc || v > (unsigned int)&D_0002EDEF)
-                return 0;
-            r = D_00221B4C(f140->fC, v);
-            if (r < 0) {
-                func_001CBC10(r, &D_0028EECC, 0x630);
-                return 0;
-            }
-            f19C = v;
-        }
+    if (!((f208 | 0xef) & 0x10)) {
+     if (status != 1) goto failure;
+     goto success;
     }
-    return 1;
+   } else {
+    _imp__RtlLeaveCriticalSection((void *)(D_002F08EC->f138 + 0x50)); return 0;
+   }
+  } else if ((f208 & 0x20) && !(f208 & 0x10)) {
+success:
+   _imp__RtlLeaveCriticalSection((void *)(D_002F08EC->f138 + 0x50)); return 1;
+  }
+failure:
+  _imp__RtlLeaveCriticalSection((void *)(D_002F08EC->f138 + 0x50));
+ }
+ return 0;
+}
+int C_001CC0C0::func_001CC320(unsigned int v) {
+ int r;
+ unsigned int value;
+ _ReadWriteBarrier();
+ if(f13C) {
+ if(v) value=v; else value=v;
+ if(f19C==value) return 1;
+ if(value<0xbc || value>(unsigned int)&D_0002EDEF) return 0;
+ r=func_00221974(f13C,value);
+ if(r<0) {func_001CBC10(r,&D_0028EECC,0x621); return 0;}
+ f19C=value;
+ _ReadWriteBarrier();
+ goto done;
+ } else if(f140) {
+ if(v) value=v; else value=v;
+ if(f19C==value) return 1;
+ if(value<0xbc || value>(unsigned int)&D_0002EDEF) return 0;
+ r=D_00221B4C(f140->fC,value);
+ if(r<0) {func_001CBC10(r,&D_0028EECC,0x630); return 0;}
+ f19C=value;
+ _ReadWriteBarrier();
+ goto done;
+ }
+ done:return 1;
 }
 

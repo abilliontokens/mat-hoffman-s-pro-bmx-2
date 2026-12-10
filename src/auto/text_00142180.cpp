@@ -299,24 +299,22 @@ void C_001425B0::func_00142180(int buffer, int dst, int src, int count, int clea
     int i = 0;
     int j;
     int s = src + 1;
-
 #define COPY_00142180(D, S) \
-    out[D].x = ((Particle_00142180 *)f10)[S].x; \
-    out[D].y = ((Particle_00142180 *)f10)[S].y; \
-    out[D].z = ((Particle_00142180 *)f10)[S].z; \
-    out[D].a = *(float *)&f58 - ((Particle_00142180 *)f10)[S].d; \
-    out[D].b = ((Particle_00142180 *)f10)[S].a; \
-    out[D].c = ((Particle_00142180 *)f10)[S].b; \
-    out[D].d = ((Particle_00142180 *)f10)[S].c; \
-    out[D].e = ((Particle_00142180 *)f10)[S].h; \
-    out[D].f = ((Particle_00142180 *)f10)[S].g * 2.0f; \
-    out[D].g = ((Particle_00142180 *)f10)[S].e; \
+    out[D].x = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).x; \
+    out[D].y = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).y; \
+    out[D].z = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).z; \
+    out[D].a = *(float *)&f58 - (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).d; \
+    out[D].b = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).a; \
+    out[D].c = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).b; \
+    out[D].d = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).c; \
+    out[D].e = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).h; \
+    out[D].f = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).g * 2.0f; \
+    out[D].g = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).e; \
     out[D].l = fEC; \
     out[D].h = f64.y; \
     out[D].i = f70.y; \
     out[D].j = f7C; \
     out[D].k = f80;
-
     if (count >= 4) {
         do {
             COPY_00142180(dst + i, s - 1)

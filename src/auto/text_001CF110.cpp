@@ -541,14 +541,16 @@ __forceinline void C_001CF3C0::ReleaseVoice(SoundVoiceList *list, SoundVoice *vo
 
 __forceinline int C_001CF3C0::StartVoice(SoundVoiceList *list, SoundVoice *voice, SoundVoice *sound, int index)
 {
-    if (!voice->func_001CD940(sound)) {
+          if (!voice->func_001CD940(sound)) {
         if (index >= 0 || list->func_001CDE90(voice)) {
             return 1;
         }
+        ReleaseVoice(list, voice);
+    } else {
+        ReleaseVoice(list, voice);
     }
-    ReleaseVoice(list, voice);
-    return 0;
-}
+      return 0;
+  }
 
 void XboxMusic::func_001CF110(IntArray *list)
 {
@@ -606,25 +608,16 @@ void XboxSoundGroup::func_001CF2A0()
     func_001E891B(copy.items);
 }
 
+#pragma optimize("w", on)
 int C_001CF3C0::func_001CF3C0(SoundVoice *voice)
 {
-    SoundVoice *found;
-    int index;
-    SoundVoiceList *list;
-    int x;
-    if (voice->f10c & 8) {
-        x = f8;
-        list = (SoundVoiceList *)f10;
-    } else {
-        x = fc;
-        list = (SoundVoiceList *)f24;
-    }
-    if (func_001CDD50(list, x, &found, &index, &found)) {
-        return StartVoice(list, found, voice, index);
-    }
-    return 0;
+ SoundVoice *found; int index; SoundVoiceList *list; int x;
+ if (voice->f10c & 8) { x=f8; list=(SoundVoiceList*)f10; }
+ else { x=fc; list=(SoundVoiceList*)f24; }
+ if (func_001CDD50(list,x,&found,&index,&found)) return StartVoice(list,found,voice,index);
+ return 0;
 }
-
+#pragma optimize("", on)
 int C_001CF3C0::func_001CF450(void)
 {
     SoundPending_001CF450 *s;

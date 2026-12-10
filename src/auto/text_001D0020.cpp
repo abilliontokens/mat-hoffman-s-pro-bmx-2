@@ -350,7 +350,6 @@ C_001D01A0 *C_001D01A0::func_001D01A0(int n)
 {
     char buf[0x104];
     int i;
-
     f28 = n;
     fA8 = 1;
     fA4 = 0;

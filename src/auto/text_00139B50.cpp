@@ -354,7 +354,7 @@ len = strlen((char *)a2);
                 
                 func_001ADCC0(b5,64,D_00284AB0,j+1);
                 ui->func_00168C20(b5,0,(int *)&index3); --index3;
-                index3=AsmMaxI(0,AsmMinI(index3,this->f70-1));
+                { int upper=this->f70-1; index3=AsmMaxI(0,AsmMinI(index3,upper)); }
                 *(int *)((char *)((UIItem *)this->f40)[i].f18+j*12)=index3;
                 func_001ADCC0(b5,64,D_00284AA0,j+1);
                 ui->func_00168C50(b5,0,((char *)((UIItem *)this->f40)[i].f18+j*12)+4);
@@ -390,7 +390,7 @@ len=strlen((char *)a5); limit = 0x103; n = AsmMinI(limit, len);
         this->f50=p?((C_001C3E50o *)p)->func_001C3E50(1):0;
         ((C_001C3E50o *)this->f50)->func_001C3EA0(1);
         ((C_001C3E50o *)this->f50)->func_001C4D90();
-        { void *effect = this->f50; func_001577A0(effect ? effect : 0,-1); }
+        func_001577A0(this->f50,-1);
     } else {
         this->f50=(void *)a4;
         if(!((C_001C3E50o *)this->f50)->func_001C3F50()) ((C_001C3E50o *)this->f50)->func_001C4D90();

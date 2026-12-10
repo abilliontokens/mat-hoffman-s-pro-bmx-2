@@ -26,6 +26,16 @@ void func_001E891B(void *);
 
 struct Vec12C { float x,y,z; };
 struct Vec16C { float x,y,z,w; };
+struct C_0012CC80 {
+    char pad[0x3c];
+    Vec16C f3c;
+    void func_0012CC80(Vec16C *p);
+};
+struct C_0012CC2D {
+    char pad[0x9c];
+    Vec16C f9c;
+    void func_0012CC30(Vec16C value);
+};
 struct C_0012C540 {
  char pad[0x24];
  Vec12C *a,*b,*c;
@@ -323,7 +333,20 @@ C_0012C940 *C_0012C940::func_0012C940(int a0)
 
 void C_0012CC20::func_0012CC20(int a)
 {
-    unk228 = a;
+ unk228 = a;
+}
+
+void C_0012CC2D::func_0012CC30(Vec16C value) { f9c = value; }
+
+void __fastcall func_0012CC60(char *self, int, const Vec16C *value) {
+    unsigned short *dst = (unsigned short *)(self + 0x2c);
+    const unsigned short *src = (const unsigned short *)value;
+    for (int i = 0; i < 8; ++i) dst[i] = src[i];
+}
+
+void C_0012CC80::func_0012CC80(Vec16C *p)
+{
+    f3c = *p;
 }
 
 void C_0012CCA0::func_0012CCA0()

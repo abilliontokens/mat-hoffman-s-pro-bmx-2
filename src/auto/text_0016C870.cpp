@@ -47,6 +47,7 @@ struct C_0016C870 {
     int func_00169E10(float dt);
     int func_0016C870(float dt);
     int func_0016CDB0(Stream_0016CDB0 *stream);
+    int func_0016D550(Stream_0016CDB0 *stream);
     int func_0016A3A0(Stream_0016CDB0 *stream);
 };
 
@@ -316,14 +317,16 @@ int C_0016C870::func_0016C870(float dt)
     fv = AsmMaxF(unk180, (float)n);
     AsmFloatToInt(fv, &n);
 
-    for (i = 0; i < n; i++) {
+    i = 0;
+    if (n > 0) do {
         Particle_0016D140 *p;
         C_Quad v;
-        int k, found, j;
+        int k, j;
+        bool found;
 
         pool = (Pool_0016D140 *)unk64;
         if (pool->count >= pool->max)
-            break;
+            return 1;
         D_002EFB68++;
         r0 = (float)func_001E8833() * 0.000030517578125f;
         r1 = (float)func_001E8833() * 0.000030517578125f;
@@ -336,10 +339,10 @@ int C_0016C870::func_0016C870(float dt)
         if (r2 > 0.66f)
             idx = 2;
         if (unk1BC) {
-            found = 0;
+            found = false;
             for (k = 0; k < unk1C0; k++) {
                 if (idx == unk1BC[k])
-                    found = 1;
+                    found = true;
             }
             if (!found) {
                 AsmFloatToIntRound((float)(unk1C0 - 1) * r2, &j);
@@ -377,7 +380,8 @@ int C_0016C870::func_0016C870(float dt)
         if (unk218)
             p->f10.b += r1 * unk210;
         ((Pool_0016D140 *)unk64)->count++;
-    }
+        ++i;
+    } while (i < n);
     return 1;
 }
 
@@ -549,6 +553,33 @@ int C_0016D140::func_0016D140(float dt)
         f64->count++;
     }
     return 1;
+}
+
+int C_0016C870::func_0016D550(Stream_0016CDB0 *stream)
+{
+    if (stream) {
+        stream->func_00169710(D_00277298);
+        stream->func_00168CB0(D_0028860C, D_002A8754, &unk1F0);
+        stream->func_00168CB0(D_00288600, D_002A8754, &unk200);
+        stream->func_00168C20(D_002886C4, 1, &unk214);
+        func_0016A3A0(stream);
+        unk210 = unk58;
+        Info_0016CDB0 *info = *(Info_0016CDB0 *volatile *)&unk64;
+        Entry_0016CDB0 *entry = info->entries;
+        if (entry) entry += unk1B0;
+        int value;
+        if (entry) {
+            unk1AC = entry->f8;
+            value = entry->f4;
+        } else {
+            unk1AC = 0x55;
+            value = 0x64;
+        }
+        unk1A8 = value;
+        unk188 = value;
+        return 1;
+    }
+    return 0;
 }
 
 C_0016D620 *C_0016D620::func_0016D620(void *param)

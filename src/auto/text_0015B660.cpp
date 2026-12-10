@@ -1,5 +1,6 @@
 /* 20 functions from 0x0015B660 to 0x0015C640, found by Ghidra. */
 #include "common.h"
+struct C_0015B6C2 { char pad0[0x14]; int *keys; void func_0015B6D0(int index, const int *position, const int *time, int a, int b); };
 extern int D_0028779C;
 extern int D_00287778;
 extern int D_002877C0;
@@ -8,6 +9,12 @@ extern int D_002877E4;
 void func_001E8390(void *p);
 void func_001E891B(void *p);
 void func_0001B2E0(void *p, int a);
+void func_0001B250(void *p, int a);
+
+struct RotationController {
+    void *vtbl;
+    void *func_0015BE30(unsigned char flags);
+};
 
 /* PositionController: scalar deleting destructor in vtable slot 0 */
 struct C_0015BDB0 {
@@ -31,6 +38,9 @@ struct ByteAxisRotationController {
     u32 unk10;
     void *unk14;
     void func_0015B990();
+    void func_0015BA00(int index, int *time, void *q);
+    void func_0015BA40(int count);
+    int func_0015BE50(float t);
 };
 
 struct C_0015C5C0_Entry {
@@ -122,6 +132,7 @@ struct C_0015B660 {
     ~C_0015B660();
     void func_0015B660();
     void func_0015B680();
+    int func_0015BDD0(float t);
 };
 
 struct C_0015B7A0 {
@@ -135,6 +146,22 @@ struct C_0015B7A0 {
     void func_0015B7A0();
 };
 
+struct S_0015BEB0_Vec3 { float x, y, z; };
+struct S_0015BEB0_Key { float t; S_0015BEB0_Vec3 pos; };
+struct C_0015BEB0 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7(int count);
+    int unk4, unk8, unkC, unk10;
+    S_0015BEB0_Key *unk14;
+    void func_0015BEB0(S_0015BEB0_Vec3 *pos, float t);
+};
+
 struct LinearPositionController {
     void *vtbl;
     u32 unk4;
@@ -143,6 +170,19 @@ struct LinearPositionController {
     u32 unk10;
     void *unk14;
     LinearPositionController();
+    void func_0015B720(int index, int *position, int *time, int a, int b);
+    void func_0015B770(int count);
+};
+
+struct ShortAxisRotationController {
+    void *vtbl;
+    u32 unk4;
+    u32 unk8;
+    u32 unkC;
+    u32 unk10;
+    void *unk14;
+    void func_0015BB40(int count);
+    int func_0015BE80(float t);
 };
 
 struct BezierPositionController {
@@ -153,7 +193,11 @@ struct BezierPositionController {
     u32 unk10;
     void *unk14;
     BezierPositionController();
+    void func_0015B940(int idx);
+    int func_0015BE00(float t);
 };
+
+void *func_001E83E8(void *p, int size);
 
 void func_0001B1D0(void *p, int a);
 
@@ -169,6 +213,7 @@ struct C_0015BAC0 {
     u32 *unk14;
     char pad18[0x8];
     void func_0015BAC0(int a0, u32 *a1, int a2);
+    void func_0015BB00(int a0, u32 *a1, int a2);
 };
 
 struct S_0015C190_Vec3 {
@@ -200,6 +245,7 @@ struct C_0015C190 {
     S_0015C190_Key *unk14;
     void func_0015C190(S_0015C190_Vec3 *pos, float t);
     void func_0015C2F0(S_0015C190_Vec3 *pos, float t, S_0015C190_Vec3 *a3, S_0015C190_Vec3 *in);
+    void func_0015C3B0(float t, float *out);
     void func_0015B7F0(int idx, S_0015C190_Vec3 *pos, float *t, S_0015C190_Vec3 *in, S_0015C190_Vec3 *out);
     void func_0015B8A0(int idx, S_0015C190_Vec3 *pos, float *t, S_0015C190_Vec3 *in, S_0015C190_Vec3 *out);
 };
@@ -236,6 +282,26 @@ void C_0015B660::func_0015B680() {
 void C_0015B6B0::func_0015B6B0(int a0, int a1, int a2, int a3)
 {
     v2(a0, a1);
+}
+
+void C_0015B6C2::func_0015B6D0(int index, const int *position, const int *time, int a, int b) { if(position) { keys[index*4+1]=position[0]; keys[index*4+2]=position[1]; keys[index*4+3]=position[2]; } if(time) keys[index*4]=*time; }
+
+void LinearPositionController::func_0015B720(int index, int *position, int *time, int a, int b)
+{
+    if (position) {
+        position[0] = ((int *)unk14)[(unsigned int)index * 4 + 1];
+        position[1] = ((int *)unk14)[(unsigned int)index * 4 + 2];
+        position[2] = ((int *)unk14)[(unsigned int)index * 4 + 3];
+    }
+    if (time) {
+        *time = ((int *)unk14)[(unsigned int)index * 4];
+    }
+}
+
+void LinearPositionController::func_0015B770(int count)
+{
+    unk10 = count;
+    unk14 = func_001E83E8(unk14, count * 16);
 }
 
 BezierPositionController::BezierPositionController() {
@@ -301,6 +367,14 @@ void C_0015C190::func_0015B8A0(int idx, S_0015C190_Vec3 *pos, float *t, S_0015C1
     }
 }
 
+void BezierPositionController::func_0015B940(int idx)
+{
+    void *previousAllocation = unk14;
+    unk10 = idx;
+    unsigned int bytes = (unsigned int)idx * 5u * 8u;
+    unk14 = func_001E83E8(previousAllocation, bytes);
+}
+
 void ByteAxisRotationController::func_0015B990()
 {
     void *p = unk14;
@@ -317,6 +391,18 @@ void C_0015B9C0::func_0015B9C0(int a0, u32 *a1, int a2) {
     if (a2 != 0) {
         func_0001B1D0(&unk14[a0 * 2 + 1], a2);
     }
+}
+
+void ByteAxisRotationController::func_0015BA00(int index, int *time, void *q) {
+ if(time) ((int*)unk14)[index*2]=*time;
+ if(q) func_0001B130(&((int*)unk14)[index*2+1],q);
+}
+
+void ByteAxisRotationController::func_0015BA40(int count) {
+    unk10 = count;
+    void *oldBuffer = unk14;
+    unsigned int byteCount = (unsigned int)count * 8u;
+    unk14 = func_001E83E8(oldBuffer, byteCount);
 }
 
 void C_0015BA90::func_0015BA90() {
@@ -336,6 +422,18 @@ void C_0015BAC0::func_0015BAC0(int a0, u32 *a1, int a2) {
     if (a2 != 0) {
         func_0001B2E0(&unk14[a0 * 3 + 1], a2);
     }
+}
+
+void C_0015BAC0::func_0015BB00(int a0, u32 *a1, int a2) {
+ if(a1) { u32 value = *a1; u32 *keys = unk14; keys[a0*3] = value; }
+ if(a2) func_0001B250(&unk14[a0*3+1], a2);
+}
+
+void ShortAxisRotationController::func_0015BB40(int count)
+{
+    void *p = unk14;
+    unk10 = count;
+    unk14 = func_001E83E8(p, count * 12);
 }
 
 void func_0015BB70(Path_0015BB70 *path)
@@ -396,11 +494,67 @@ void func_0015BB70(Path_0015BB70 *path)
 
 void *C_0015BDB0::func_0015BDB0(unsigned char flags)
 {
-    vtbl = &D_00287778;
-    if (flags & 1) {
+ vtbl = &D_00287778;
+ if (flags & 1) { func_001E891B(this); }
+ return this;
+}
+
+int C_0015B660::func_0015BDD0(float t)
+{
+ if (((S_0015BF70_Node *)unk14)[unkC - 1].f0 < t) return 1;
+ return 0;
+}
+
+int BezierPositionController::func_0015BE00(float t)
+{
+    if (((Key_0015BB70 *)unk14)[unkC - 1].t < t)
+        return 1;
+    return 0;
+}
+
+void *RotationController::func_0015BE30(unsigned char flags)
+{
+    unsigned int deleteObject = flags & 1;
+    vtbl = &D_002877E4;
+    if (deleteObject != 0)
         func_001E891B(this);
-    }
     return this;
+}
+
+int ByteAxisRotationController::func_0015BE50(float t)
+{
+    const float *lastKey = (const float *)unk14 + (int)unkC * 2 - 2;
+    if (*lastKey < t)
+        return 1;
+    return 0;
+}
+
+int ShortAxisRotationController::func_0015BE80(float t)
+{
+    float last = ((float *)unk14)[unkC * 3 - 3];
+    return t > last ? 1 : 0;
+}
+
+void C_0015BEB0::func_0015BEB0(S_0015BEB0_Vec3 *pos, float t)
+{
+    S_0015BEB0_Key key;
+    S_0015BEB0_Key *arr;
+    int n;
+    int idx;
+    int i;
+    if (unkC >= unk10) {
+        v7(unk10 + 1);
+    }
+    key.pos = *pos;
+    key.t = t;
+    n = unkC;
+    arr = unk14;
+    idx = func_0015BF70((S_0015BF70_Node *)arr, n, t);
+    for (i = n; i > idx; i++) {
+        arr[i] = arr[i - 1];
+    }
+    arr[idx] = key;
+    unkC++;
 }
 
 int func_0015BF70(S_0015BF70_Node *arr, int n, float t)
@@ -564,6 +718,34 @@ void C_0015C190::func_0015C2F0(S_0015C190_Vec3 *pos, float t, S_0015C190_Vec3 *a
     }
     arr[idx] = key;
     unkC++;
+}
+
+void C_0015C190::func_0015C3B0(float t, float *out)
+{
+ float *lo, *hi;
+ int idx;
+ if (unk8 != 0 && unkC > 1) {
+  if (func_0015C530((float*)unk14,t,unkC,&hi,&lo,&t)) {
+   float t2=t*t;
+   float t3=t*t2;
+   float a=3.0f*t2-(t3+t3);
+   float b=1.0f-a;
+   float c=t3-t2;
+   float d=c-t2+t;
+   out[0]=d*hi[7]+c*lo[4]+b*hi[1]+a*lo[1];
+   out[1]=d*hi[8]+c*lo[5]+b*hi[2]+a*lo[2];
+   out[2]=d*hi[9]+c*lo[6]+b*hi[3]+a*lo[3];
+   return;
+  }
+  out[0]=(lo[1]-hi[1])*t+lo[1];
+  out[1]=(lo[2]-hi[2])*t+lo[2];
+  out[2]=(lo[3]-hi[3])*t+lo[3];
+  return;
+ }
+ idx=func_0015C260((float*)unk14,unkC,t);
+ out[0]=unk14[idx-1].pos.x;
+ out[1]=unk14[idx-1].pos.y;
+ out[2]=unk14[idx-1].pos.z;
 }
 
 int func_0015C530(float *base, float v, int hi, float **lo, float **up, float *t)

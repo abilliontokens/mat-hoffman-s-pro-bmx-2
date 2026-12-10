@@ -3,7 +3,7 @@
 #include <xmmintrin.h>
 #include "asm_helpers.h"
 extern float D_00275AEC;
-struct V4 { float x,y,z,w; V4(){z=0.0f;y=0.0f;x=0.0f;w=1.0f;} };
+struct V4 { float x,y,z,w; V4(float a=0.0f,float b=0.0f,float c=0.0f,float d=1.0f){z=c;y=b;x=a;w=d;} };
 struct Backup3EB20 { V4 p,q,r; };
 struct Work3EB20 { V4 a,b,c; };
 struct __declspec(align(16)) Mat3EB20 { float m[16]; };
@@ -19,16 +19,16 @@ int __stdcall func_00038B10(void *, V4, V4, int *, int *, int *, int);
 #pragma optimize("y", on)
 void __fastcall func_0003EB20(char* self, int edx, int a0)
 {
-    V4 a,b,c;
+    V4 a,b,c,p,s,t;
     int z=0,y=0,x=0;
-    int left=*(int*)(self+0x428),top=*(int*)(self+0x430),right=*(int*)(self+0x434),bottom=*(int*)(self+0x43c);
+    int left=*(int*)(self+0x428),right=*(int*)(self+0x434),top=*(int*)(self+0x430),bottom=*(int*)(self+0x43c);
     void *block=0;
-    float height=*(float*)(self+0x464);
-    V4 p,q,r;
-    V4 s,t;
+    V4 q,r;
     int w=0,h=0;
-    float low=0,high=0;
+    float low,high;
+    float height=*(float*)(self+0x464);
     char *slot=*(char**)(self+0x564);
+    low=high=0;
     if(!slot)return;
     if(**(int**)(self+0x564)==2 && a0)return;
     D_002EFDB8->v7(1);
@@ -103,9 +103,9 @@ void __fastcall func_0003EB20(char* self, int edx, int a0)
         } else {
             if(width==depth) { if(width>2) {float m=((width-1)/2)*10.0f;left=(int)(left+m);right=(int)(right-m);top=(int)(top+m);bottom=(int)(bottom-m);} }
             else if(b.x>0.9f) {  if(width%2) {float m=((width-1)/2)*10.0f; top=(int)(top+m);bottom=(int)(bottom-m);}
-else { half=width/2; top=(int)(top+(half-0)*10.0f); bottom=(int)(bottom-(half-1)*10.0f); }  if(depth>2) { if(depth%2) {float m=((depth-1)/2)*10.0f; left=(int)(left+m);right=(int)(right-m);} else { left=(int)(left+(depth/2)*10.0f); right=(int)(right-((depth-1)/2)*10.0f); } } }
+else { half=width/2; top=(int)(top+(half-0)*10.0f); bottom=(int)(bottom-(half-1)*10.0f); }  if(depth>2) { if(!(depth%2)) { left=(int)(left+(depth/2)*10.0f); right=(int)(right-((depth-1)/2)*10.0f); } else {float m=((depth-1)/2)*10.0f; left=(int)(left+m);right=(int)(right-m);} } }
             else if(b.x<-0.9f) {  if(width%2) {float m=((width-1)/2)*10.0f; top=(int)(top+m);bottom=(int)(bottom-m);}
-else { half=width/2; top=(int)(top+(half-1)*10.0f); bottom=(int)(bottom-(half-0)*10.0f); }  if(depth>2) { if(depth%2) {float m=((depth-1)/2)*10.0f; left=(int)(left+m);right=(int)(right-m);} else { left=(int)(left+((depth-1)/2)*10.0f); right=(int)(right-(depth/2)*10.0f); } } }
+else { half=width/2; top=(int)(top+(half-1)*10.0f); bottom=(int)(bottom-(half-0)*10.0f); }  if(depth>2) { if(!(depth%2)) { left=(int)(left+((depth-1)/2)*10.0f); right=(int)(right-(depth/2)*10.0f); } else {float m=((depth-1)/2)*10.0f; left=(int)(left+m);right=(int)(right-m);} } }
             else if(b.z>0.9f) {  if(width%2) {float m=((width-1)/2)*10.0f; left=(int)(left+m);right=(int)(right-m);}
 else { half=width/2; left=(int)(left+(half-1)*10.0f); right=(int)(right-(half-0)*10.0f); }  if(depth>2) { if(depth%2) {float m=(depth/2)*10.0f; top=(int)(top+m);bottom=(int)(bottom-m);} else { top=(int)(top+(depth/2)*10.0f); bottom=(int)(bottom-((depth-1)/2)*10.0f); } } }
             else if(b.z<-0.9f) {  if(width%2) {float m=((width-1)/2)*10.0f; left=(int)(left+m);right=(int)(right-m);}
@@ -117,10 +117,11 @@ else { half=width/2; left=(int)(left+(half-0)*10.0f); right=(int)(right-(half-1)
     float *old=(float*)(self+0x4ac);
     switch(a0) {
     case 0:
-        if(w>3 || h>3) {
+        {
             float offset;
             if(w>3)offset=(w-3)*10.0f;
-            else offset=(h-3)*10.0f;
+            else if(h>3)offset=(h-3)*10.0f;
+            else goto noOffset;
             height=offset+*(float*)(self+0x464);
             if(*(float*)(self+0x4ac)==a.x) {
                 if(*(float*)(self+0x4b4)>a.z)low=offset+*(float*)(self+0x468);
@@ -130,6 +131,7 @@ else { half=width/2; left=(int)(left+(half-0)*10.0f); right=(int)(right-(half-1)
                 else high=*(float*)(self+0x468)-offset;
             }
         }
+noOffset:
         switch(*(int*)(self+0x4a8)) {
         case 0: if(high>-.1f && high<.1f)high=*(float*)(self+0x468);(*(float*)(self+0x4ac))=a.x-high;(*(float*)(self+0x4b4))=a.z;break;
         case 1: if(high>-.1f && high<.1f)high=*(float*)(self+0x468);(*(float*)(self+0x4ac))=a.x+high;(*(float*)(self+0x4b4))=a.z;break;

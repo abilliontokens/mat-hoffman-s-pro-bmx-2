@@ -402,37 +402,43 @@ void C_000B3410::func_000B3410(int a)
     func_001ADCC0(b.path, 260, D_0027D170, *(char **)(((char *)this) + 0x40) + 4);
     {
     int len1 = strlen(D_002A5EA0);
+    int n1;
     limit = 259;
-    int n1 = AsmMinI(limit, len1);
+    n1 = vehicle_min_asm(len1, limit);
     func_001E8920(b.old1, D_002A5EA0, n1); b.old1[n1] = 0;
     }
     {
     int len2 = strlen(D_002A60B0);
+    int n2;
     limit = 259;
-    int n2 = AsmMinI(limit, len2);
+    n2 = vehicle_min_asm(len2, limit);
     func_001E8920(b.old2, D_002A60B0, n2); b.old2[n2] = 0;
     }
     {
     int len3 = strlen(D_002A4C10);
+    int n3;
     limit = 259;
-    int n3 = AsmMinI(limit, len3);
+    n3 = vehicle_min_asm(len3, limit);
     func_001E8920(b.old3, D_002A4C10, n3); b.old3[n3] = 0;
     }
     {
     int len4 = strlen(D_002A48F8);
+    int n4;
     limit = 259;
-    int n4 = AsmMinI(limit, len4);
+    n4 = vehicle_min_asm(len4, limit);
     func_001E8920(b.old4, D_002A48F8, n4); b.old4[n4] = 0;
     }
     {
     int len5 = strlen(D_002A46E8);
+    int n5;
     limit = 259;
-    int n5 = AsmMinI(limit, len5);
+    n5 = vehicle_min_asm(len5, limit);
     func_001E8920(b.old5, D_002A46E8, n5); b.old5[n5] = 0;
     }
     {
+    int n6;
     limit = 259;
-    int n6 = AsmMinI(limit, 0);
+    n6 = vehicle_min_asm(0, limit);
     func_001E8920(D_002A46E8, D_00275630, n6); D_002A46E8[n6] = 0;
     }
     if (*(int *)(*(char **)(((char *)this) + 0x40) + 0x108)) {
@@ -476,7 +482,8 @@ void C_000B3410::func_000B3410(int a)
     V *q = *(V **)(((char *)this) + 0x44);
     if (q) {
         void *p400 = *(void **)(*(char **)(((char *)this) + 0x3c) + 0x400);
-        int flag = (*(char **)(*(char **)((char *)q + 0x28) + 0xc))[0x26c] != 0;
+        int flag = 0;
+        if ((*(char **)(*(char **)((char *)q + 0x28) + 0xc))[0x26c]) flag = 1;
         q->v28(D_002B9120, p400, D_00275630, *(int *)(D_002B9120 + 0x4c0));
         if (*(C_001A2A10 **)(*(char **)(*(char **)(((char *)this) + 0x44) + 0x28) + 8) && flag == 1)
             (*(C_001A2A10 **)(*(char **)(*(char **)(((char *)this) + 0x44) + 0x28) + 8))->func_001A2A10(flag);
@@ -498,32 +505,37 @@ void C_000B3410::func_000B3410(int a)
     *(void **)(((char *)this) + 0x40) = 0;
     {
     int len7 = strlen(b.old1);
+    int n7;
     limit = 259;
-    int n7 = AsmMinI(limit, len7);
+    n7 = vehicle_min_asm(len7, limit);
     func_001E8920(D_002A5EA0, b.old1, n7); D_002A5EA0[n7] = 0;
     }
     {
     int len8 = strlen(b.old2);
+    int n8;
     limit = 259;
-    int n8 = AsmMinI(limit, len8);
+    n8 = vehicle_min_asm(len8, limit);
     func_001E8920(D_002A60B0, b.old2, n8); D_002A60B0[n8] = 0;
     }
     {
     int len9 = strlen(b.old3);
+    int n9;
     limit = 259;
-    int n9 = AsmMinI(limit, len9);
+    n9 = vehicle_min_asm(len9, limit);
     func_001E8920(D_002A4C10, b.old3, n9); D_002A4C10[n9] = 0;
     }
     {
     int len10 = strlen(b.old4);
+    int n10;
     limit = 259;
-    int n10 = AsmMinI(limit, len10);
+    n10 = vehicle_min_asm(len10, limit);
     func_001E8920(D_002A48F8, b.old4, n10); D_002A48F8[n10] = 0;
     }
     {
     int len11 = strlen(b.old5);
+    int n11;
     limit = 259;
-    int n11 = AsmMinI(limit, len11);
+    n11 = vehicle_min_asm(len11, limit);
     func_001E8920(D_002A46E8, b.old5, n11); D_002A46E8[n11] = 0;
     }
     ((V_000B3410_Finish *)this)->Finish();

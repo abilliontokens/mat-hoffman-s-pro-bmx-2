@@ -378,7 +378,9 @@ void C_00096AB0::func_00096AB0()
       char c;
       do {
         c = *name;
-      } while ((name[delta] = c), ++name, c);
+        memcpy((char *)delta + (unsigned int)name, &c, sizeof(c));
+        ++name;
+      } while(c);
       found = -1;
       for (k = 0; (k < (*((Q_List **) (((char *) mgr->f64) + 0x3b4)))->count) && (found == (-1)); k++) {
         o = (*((Q_List **) (((char *) mgr->f64) + 0x3b4)))->items[k];

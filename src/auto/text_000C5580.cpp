@@ -209,6 +209,8 @@ struct C_5E40_Dst {
 struct C_6420_Q {
     char pad0[0x30];
     int f30;
+    void func_001BDF00(int);
+    void func_001BDE90(int);
 };
 
 struct C_6420_P {
@@ -249,7 +251,7 @@ struct C_5E40_G {
 extern C_5E40_G *D_002B91AC;
 
 struct C_NumHorse_Lookup { int *func_0018C160(int a); };
-struct C_59C0_Ctl { int func_00094F00(); int func_00094EE0(); void func_00094A10(int a, void *b); void func_00094C60(); };
+struct C_59C0_Ctl { void func_00094E40(int, int, int); int func_00094F00(); int func_00094EE0(); void func_00094A10(int a, void *b); void func_00094C60(); };
 struct C_5580_Q { char pad0[4]; int f4; char pad8[0x2C0 - 8]; struct C_5580_R *f2C0; char pad2C4[0x2FC - 0x2C4]; C_59C0_Ctl *f2FC; };
 struct C_5580_R { int func_0005C0E0(); int func_0005C1E0(int i); int func_0005C1D0(int i); };
 
@@ -297,6 +299,19 @@ struct E5EA0_H { E5EA0_F *func_0018C070(); };
 struct E5EA0_W { E5EA0_F *func_001D5AA0(); };
 extern float D_00275AEC;
 
+#include "asm_helpers.h"
+struct C_C5FA0_Action { void func_000B9A80(int, int); };
+struct C_C5FA0_Mgr {
+ char pad0[0x24]; C_C5FA0_Action *f24;
+ char pad28[0x10c]; int f134, f138;
+ char pad13C[0x120]; C_5E40_B *f25C;
+ char pad260[0x44]; int f2A4;
+ void func_000BB380(const char *);
+};
+struct C_C5FA0_Input { int func_00136170(int, int, int); };
+extern char D_00278070[], D_0027E1DC[], D_00278400[], D_002782AC[];
+extern "C" void *func_001E8920(void *, const void *, int);
+int __stdcall func_001BF050(int);
 struct BmxUIPageParkEditor {
     void func_000C59C0();
     void func_000C5EA0();
@@ -334,6 +349,11 @@ struct BmxUIPageParkEditor {
     BmxUIPageParkEditor *func_000C58E0(int a);
     void func_000C5980();
     void func_000C5E40();
+    int func_000C5FA0(int a, int b);
+    __forceinline int GetConfirm() { return f280; }
+    __forceinline int GetReady() { return f284; }
+    __forceinline void SetConfirm() { f280=1; }
+    __forceinline void SetPending() { f2A0=1; }
 };
 
 BmxUIPageParkEditor *BmxUIPageParkEditor::func_000C58E0(int a)
@@ -404,24 +424,32 @@ void BmxUIPageParkEditor::func_000C59C0()
             if (off == 0x1a8 || off == 0x4f8 || off == 0x9f0 || off == 0xd40 || off == 0x13e0 || off == 0x18d8) {
                 int arg = sub->f27c + off;
                 C_59C0_Tab3 *t = sub->f150->f484;
-                int index = t->func_0001B3C0(arg);
+                arg = t->func_0001B3C0(arg);
                 C_59C0_Res **entries = sub->f150->f484->f2c->f28;
                 _ReadWriteBarrier();
-                char *obj = (char *)entries[index]->f1a4;
+                char *obj = (char *)entries[arg]->f1a4;
                 __assume(obj != 0);
-                S59_Base &base = *(S59_Obj *)obj;
+                const int *table = *(const int **)obj;
+                int adjustment = table[1];
+                __assume(table[0] != (int)obj);
+                __assume(table[1] != (int)table);
+                S59_Base &base = *(S59_Base *)(obj + adjustment);
                 base.v5();
             }
         } else {
             if (off == 0x1a8 || off == 0x4f8 || off == 0x9f0 || off == 0xd40 || off == 0x13e0 || off == 0x18d8) {
                 int arg = sub->f27c + off;
                 C_59C0_Tab3 *t = sub->f150->f484;
-                int index = t->func_0001B3C0(arg);
+                arg = t->func_0001B3C0(arg);
                 C_59C0_Res **entries = sub->f150->f484->f2c->f28;
                 _ReadWriteBarrier();
-                char *obj = (char *)entries[index]->f1a4;
+                char *obj = (char *)entries[arg]->f1a4;
                 __assume(obj != 0);
-                S59_Base &base = *(S59_Obj *)obj;
+                const int *table = *(const int **)obj;
+                int adjustment = table[1];
+                __assume(table[0] != (int)obj);
+                __assume(table[1] != (int)table);
+                S59_Base &base = *(S59_Base *)(obj + adjustment);
                 base.v7();
             }
         }
@@ -490,7 +518,8 @@ void BmxUIPageParkEditor::func_000C5EA0(void)
     ids[1] = (int)&D_002786A0;
     ids[2] = (int)&D_00278678;
     for (int i = 0; i < 3; i++) {
-        S_C5EA0_Obj *o = ((S_C5EA0_Mgr *)D_002A8490)->f2ec->func_0018C160(ids[i]);
+        S_C5EA0_Disp *disp = ((S_C5EA0_Mgr *)D_002A8490)->f2ec;
+        S_C5EA0_Obj *o = disp->func_0018C160(ids[i]);
         if (o && o->f0) {
             S_C5EA0_Clamp *c = o->f0->func_0018C070();
             if (D_00275AEC > c->f10) c->f10 = 10.0f;
@@ -508,6 +537,47 @@ void BmxUIPageParkEditor::func_000C5EA0(void)
         }
     }
     func_001578D0();
+}
+
+int BmxUIPageParkEditor::func_000C5FA0(int a, int b)
+{
+ C_C5FA0_Mgr *mgr = (C_C5FA0_Mgr *)f124;
+ C_C5FA0_Action *action = mgr->f24;
+ if (mgr->f138 == 4 || mgr->f138 == 3 || !f2A4 || mgr->f25C->f74->func_000301D0()) return 0;
+ if ((f280 || f294 || f298) && !f284) return 0;
+ if (b == (*(C_C5FA0_Input **)((char *)D_002A8490+8))->func_00136170(4,2,0) ||
+     b == (*(C_C5FA0_Input **)((char *)D_002A8490+8))->func_00136170(23,2,0)) goto confirm;
+ else if (b == (*(C_C5FA0_Input **)((char *)D_002A8490+8))->func_00136170(2,2,0)) {
+ action->func_000B9A80(2,1); f140->f4->func_001BDF00(0); f2B0=f140->f4->f30;
+ } else if (b == (*(C_C5FA0_Input **)((char *)D_002A8490+8))->func_00136170(3,2,0)) {
+ action->func_000B9A80(2,1); f140->f4->func_001BDE90(0); f2B0=f140->f4->f30;
+ } else if (b == (*(C_C5FA0_Input **)((char *)D_002A8490+8))->func_00136170(0,2,0)) {
+ if (!f294) { f2A0=1; action->func_000B9A80(2,1); }
+ if (!f284) { f294=1; f288=0; f290=b; f28C=a; return 0; }
+ ((C_C5FA0_Mgr *)f124)->f138=7; ((C_C5FA0_Mgr *)f124)->f134=1; mgr->func_000BB380(D_00278070);
+ } else if (b == (*(C_C5FA0_Input **)((char *)D_002A8490+8))->func_00136170(1,2,0)) {
+ if (!f298) { f2A0=1; action->func_000B9A80(2,1); }
+ if (!f284) { f298=1; f288=0; f290=b; f28C=a; return 0; }
+ ((C_C5FA0_Mgr *)f124)->f138=7; ((C_C5FA0_Mgr *)f124)->f134=24; mgr->func_000BB380(D_0027E1DC);
+ }
+ goto done;
+confirm:
+ if (!f280) { if (!mgr->f2A4) f2A0=1; action->func_000B9A80(1,1); }
+ if (!f284) { f280=1; f288=0; f290=b; f28C=a; return 0; }
+ switch (func_001BF050(1)) {
+ case 1:
+ f2B0=1;
+ D_002A8490->p2E0->f4=11;
+ { int n=7; n=AsmMinI(n,3); func_001E8920((char *)D_002A8490->p2E0+0x150,D_00278400,n); ((char *)D_002A8490->p2E0+0x150)[n]=0; }
+ { int n=7; n=AsmMinI(n,5); func_001E8920((char *)D_002A8490->p2E0+0x1F4,D_002782AC,n); ((char *)D_002A8490->p2E0+0x1F4)[n]=0; }
+ ((C_C5FA0_Mgr *)f124)->f138=7; ((C_C5FA0_Mgr *)f124)->f134=9;
+ D_002A8490->p2E0->f2FC->func_00094E40(2,100,500); break;
+ case 2:
+ f2B0=2; ((C_C5FA0_Mgr *)f124)->f138=7; ((C_C5FA0_Mgr *)f124)->f134=25;
+ D_002A8490->p2E0->f2FC->func_00094E40(2,100,500); break;
+ }
+done:
+ return 1;
 }
 
 void BmxUIPageParkEditor::func_000C6420()

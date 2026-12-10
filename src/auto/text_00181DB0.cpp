@@ -19,6 +19,21 @@ struct C_00182810 {
 };
 
 extern int D_0028933C;
+extern int D_002EFDC8;
+extern int D_002A90B4, D_002A90B8, D_002A90BC, D_002A90C0;
+struct C_00182750;
+struct C_00182890_Manager {
+    int func_0001CE80(void *obj, void *pos, void *color, int a, int b);
+    C_00182750 *func_0001D450(int key);
+};
+struct C_00182890_Obj {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5(int);
+};
 void func_001E891B(void *p);
 struct RenderTarget {
     void *vtbl;
@@ -764,6 +779,32 @@ void *RenderTarget::func_00182870(unsigned int flags)
     vtbl = &D_0028933C;
     if (flags & 1) func_001E891B(this);
     return this;
+}
+
+void func_00182890(int a, char *pos, char *obj, int enabled)
+{
+    int color[4];
+    if (enabled) {
+        if (D_002EFDC8 && *(int *)(*(int *)(D_002EFDC8 + 0x4c0) + 0x44)) return;
+        color[0]=D_002A90B4; color[1]=D_002A90B8; color[2]=D_002A90BC; color[3]=D_002A90C0;
+        if (*(int *)(obj+0x214)) {
+            if (((C_00182890_Manager *)*((int *)D_002A8490+1))->func_0001CE80(*(void **)(obj+0x210),pos+0x24,color,*(int *)(obj+0x21c),*(int *)(obj+0x220))) {
+                (*(C_00182890_Obj **)(obj+0x210))->v5(4);
+            }
+        } else {
+            (*(C_00182890_Obj **)(obj+0x210))->v5(0);
+        }
+    }
+}
+
+void func_00182950(int a0, int a1, int key, int enabled)
+{
+    if (enabled) {
+        C_00182750 *obj = ((C_00182890_Manager *)*((int *)D_002A8490 + 1))->func_0001D450(key);
+        if (obj) {
+            obj->v32();
+        }
+    }
 }
 
 #pragma intrinsic(strcmp)

@@ -269,25 +269,17 @@ void __cdecl func_001EB3D9(char *buffer)
 
 void __cdecl func_001EB431(char *buf)
 {
-    char *stop;
-
-    while (*buf && *buf != D_002AEA3C) {
-        buf++;
-    }
-    if (*buf++) {
-        while (*buf && *buf != 'e' && *buf != 'E') {
-            buf++;
-        }
-        stop = buf--;
-        while (*buf == '0') {
-            buf--;
-        }
-        if (*buf == D_002AEA3C) {
-            buf--;
-        }
-        while ((*++buf = *stop++) != '\0') {
-        }
-    }
+ char *stop;
+ char dp = D_002AEA3C;
+ while (*buf && *buf != dp) buf++;
+ if (*buf++) {
+   while (*buf && *buf != 'e' && *buf != 'E') buf++;
+   stop = buf;
+   buf--;
+   while (*buf == '0') buf--;
+   if (*buf == dp) buf--;
+   while ((*++buf = *stop++) != '\0') ;
+ }
 }
 
 void __cdecl func_001EB496(int flag, char *argument, char *number)

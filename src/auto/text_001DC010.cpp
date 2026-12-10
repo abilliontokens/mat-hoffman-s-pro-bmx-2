@@ -68,6 +68,7 @@ extern PFN_LaunchCallback D_002A0440[];
 extern PFN_LaunchCallback D_002A0444[];
 extern char D_0028FA24;
 extern char D_001DC7F0;
+extern "C" void *func_001EA1A1(int, int);
 extern char D_001DC810;
 
 struct S_TimeFields {
@@ -220,8 +221,7 @@ void XboxWaterDisplacement::func_001DC010()
     W_001DC010(this, 0x54, S_WaterVector) = *func_0001E9E0(&frame.scratch[0], func_0001C610(&frame.scratch[1], D_002AC750, cam + 0x180));
     W_001DC010(this, 0x64, S_WaterVector) = *func_0001E9E0(&frame.scratch[2], func_0001C610(&frame.scratch[0], cam + 0x180, &W_001DC010(this, 0x54, S_WaterVector)));
     float d = Dot_001DC010(&W_001DC010(this, 0x64, float), &W_001DC010(this, 0xb4, float));
-    d = AsmMaxF(-1.0f, d);
-    d = AsmMinF(1.0f, d);
+    d = AsmMinF(1.0f, AsmMaxF(-1.0f, d));
     d = AsmAbsF(d);
     float s = AsmSqrtF(1.0f - d * d);
     float a = AsmAbsF(func_0014F4B0(W_001DC010(this, 0xc4, int)));
@@ -335,6 +335,10 @@ void XboxWaterDisplacement::func_001DC560() {
  func_00200230(D_002EFDB8[1]+0x1e0/4);
  ((S_WaterVirtual*)D_002A8490)->slot7();
  func_00157960();
+}
+
+extern "C" void func_001DC7F0(int unused, int num, int size) {
+    func_001EA1A1(num, size);
 }
 
 void func_001DC810(int a, int b) {

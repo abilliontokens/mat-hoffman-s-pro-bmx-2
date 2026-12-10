@@ -300,11 +300,12 @@ void C_166830::func_001664C0(float t, int *b, int flag)
     }
 }
 
-#pragma optimize("a", on)
+#pragma optimize("a", off)
 void C_166830::func_00166830(float t, int *b, int flag)
 {
     int i;
-    Vec4_166830 v1, v2;
+    Vec4_166830 v2;
+    Vec4_166830 v1;
     C_166830_Item *item;
     int *p;
     float f;

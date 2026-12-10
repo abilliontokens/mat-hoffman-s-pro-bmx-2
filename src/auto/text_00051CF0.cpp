@@ -1,12 +1,22 @@
 /* 12 functions from 0x00051CF0 to 0x00052C10, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+#include "string.h"
 extern float D_00275544;
+extern float D_002B8F90, D_002B8F98, D_002B8FA0, D_002A18EC, D_002A18E8;
+struct Rect_523D0 { int left, top, right, bottom; };
+struct Render_523D0 {
+ virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+ virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+ virtual void v10(Rect_523D0 *, int);
+};
 int func_001361E0(int a, int b, int c, unsigned int d);
 static const float D_00277924 = 64.0f;
+static const float D_00277928 = 200.0f;
+static const float D_0027792C = 150.0f;
 extern float D_002A8F40;
 extern float D_002756B8, D_002756D0, D_002756E8;
-extern const float D_00277928, D_0027792C, D_002779FC, D_00277A00;
+extern const float D_002779FC, D_00277A00;
 extern char D_002769DC[], D_00277A24[], D_00277A30[], D_00277A38[], D_00277A44[];
 extern char D_00277A48[], D_00277A4C[], D_00277A54[], D_00277A5C[];
 extern char D_00275678[], D_002A5870[], D_002A5348[], D_002A5FA8[], D_002A60B0[];
@@ -48,8 +58,9 @@ struct Img_51F {
         u8 flags;
         struct { u8 f58_0 : 1; u8 f58_1 : 1; u8 f58_2 : 1; };
     };
-    Img_51F *func_001D5760(void);
-    void func_001D5810(const char *name, float x, float y, int z);
+                     Img_51F *func_001D5760(void);
+    Img_51F *func_001D5810(const char *name, float x, float y, int z);
+    void func_001D5AD0();
     
     void SetX(float x) { if (f28 != x) { f28 = x; f58_0 = 1; } }
     void SetY(float y) { if (f2C != y) { f2C = y; f58_0 = 1; } }
@@ -220,6 +231,8 @@ struct C_00051CF0 {
     float m2[4][4];                   /* 0x318 */
     int unk358;                       /* 0x358 */
     int func_00052360(int a, int b);
+    void func_000523D0();
+    void func_00031410();
     int func_00033320(int a, int b);
     void func_00031450();
     void func_00032860();
@@ -362,6 +375,7 @@ void R_00051CF0::func_00051CF0()
     f294 = (int)func_001E8A44((int)&D_00080000);
 }
 
+#pragma optimize("w", on)
 void C_00051CF0::func_00051F10()
 {
     C_00168280 reader;
@@ -406,11 +420,8 @@ void C_00051CF0::func_00051F10()
     }
     func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5348, D_002A5FA8);
     p = func_001E8A44(0x64);
-    Img_51F *image = p ? ((Img_51F *)p)->func_001D5760() : 0;
-    double top = D_0027792C;
-    double height = D_002779FC - top;
-    unk2A8 = image;
-    image->func_001D5810(D_00277A38, D_00277A00 - D_00277928, height, 0);
+    unk2A8 = p ? ((Img_51F *)p)->func_001D5760() : 0;
+    unk2A8->func_001D5810(D_00277A38, 640.0f - D_00277928, 448.0f - D_0027792C, 0);
     unk2A8->SetX(D_00277928);
     unk2A8->SetY(D_0027792C);
     unk2A8->SetDepth(0.0f);
@@ -436,7 +447,7 @@ void C_00051CF0::func_00051F10()
     unk2B4->SetDepth(0.0f);
     
 }
-
+#pragma optimize("", on)
 int C_00051CF0::func_00052360(int a, int b)
 {
     if (func_001361E0(0x17, 2, a, 0x80000000) && unk1C0 && !unk1C0->func_00097700()) {
@@ -444,6 +455,31 @@ int C_00051CF0::func_00052360(int a, int b)
         unk1C0->func_0009A100(unk290, *(int *)((char *)state + 0x48));
     }
     return func_00033320(a, b);
+}
+
+void C_00051CF0::func_000523D0() {
+ Rect_523D0 r;
+ if (unk358 && !*(int *)((char *)D_002A8490 + 0x274)) {
+   r.left=0; r.right=640; r.top=0; r.bottom=448;
+   ((Render_523D0 *)D_002EFDB8)->v10(&r,241);
+ } else if (unk358) {
+   Img_51F *img = unk2A8;
+   double alpha = D_002B8F90 + 0.5f;
+   img->f3C=1.0f; img->f40=1.0f; img->f44=D_002B8F90;
+   img->f58_2=1;
+   img->f48=alpha;
+   D_002B8F90 += D_002A18E8 * *(float *)((char *)D_002A8490+0x244);
+   if (D_002B8F90 > 0.5f) D_002B8F90=0.0f;
+   unk2A8->func_001D5AD0(); unk2AC->func_001D5AD0();
+   unk2B0->func_001D5AD0(); unk2B4->func_001D5AD0();
+   r.left=0; r.right=640; r.top=0;
+   r.bottom=(int)(D_002779FC-D_002B8F98);
+   ((Render_523D0 *)D_002EFDB8)->v10(&r,241);
+   r.top=r.bottom;
+   r.right=(int)(D_00277A00-D_002B8FA0); r.bottom=448;
+   ((Render_523D0 *)D_002EFDB8)->v10(&r,241);
+ }
+ func_00031410();
 }
 
 int C_00051CF0::func_00052590(int idx)

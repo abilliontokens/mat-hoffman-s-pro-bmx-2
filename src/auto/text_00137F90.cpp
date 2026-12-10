@@ -319,9 +319,8 @@ int DrawableCube::func_00137F90()
           int vertex = ((k * 16) + j) * 6;
           if (((S_137F90_Obj **) c)[(0x13 + (k * 0x3f)) + j]->v11() != 0)
           {
-            S_137F90_Obj **objects = (S_137F90_Obj **)this->f28;
-            S_137F90_Obj *obj = objects[0x13 + k * 0x3f + j];
-            obj->v21(0);
+            int slot = ((0x13 + k * 0x3f) + j) * 4;
+            (*(S_137F90_Obj **)(slot + (char *)this->f28))->v21(0);
             if (D_002BEA90 != 0)
             {
               void *buffer = this->f7d8;

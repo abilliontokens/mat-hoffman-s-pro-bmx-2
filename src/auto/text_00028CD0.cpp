@@ -189,9 +189,17 @@ struct C_000298F0 {
 };
 
 
+#pragma optimize("a", on)
 void C_28CD0::func_00028CD0(void *arg0)
 {
-    V4_000298F0 a, b, c, d, e, f, g, h, up;
+    V4_000298F0 g, e, b;
+    V4_000298F0 vectors[6];
+#define h vectors[0]
+#define f vectors[1]
+#define a vectors[2]
+#define c vectors[3]
+#define d vectors[4]
+#define up vectors[5]
     V4_000298F0 neg, cross;
     V4_000298F0 *p;
     S_28CD0 *state;
@@ -212,7 +220,11 @@ void C_28CD0::func_00028CD0(void *arg0)
     if (active == 0) {
         return;
     }
-    if (THIS->f760 < 0.0f || ARG->f8 == 0) {
+    if (THIS->f760 < 0.0f) {
+        THIS->f470 = 0;
+        return;
+    }
+    if (ARG->f8 == 0) {
         THIS->f470 = 0;
         return;
     }
@@ -221,13 +233,13 @@ void C_28CD0::func_00028CD0(void *arg0)
     f.y = 0;
     func_00026340((Q_292C0 *)&f, (Q_292C0 *)&f);
     p = (V4_000298F0 *)&SELF->f1e0->f238;
-    c = *p;
+    pair_copy_295D0(*(Q_292C0 *)&c, *(Q_292C0 *)p);
     e = c;
     e.y = 0;
     func_00026340((Q_292C0 *)&e, (Q_292C0 *)&e);
     func_00026340((Q_292C0 *)&d, (Q_292C0 *)&c);
     p = (V4_000298F0 *)&ARG->f40;
-    g = *p;
+    pair_copy_295D0(*(Q_292C0 *)&g, *(Q_292C0 *)p);
     func_00026340((Q_292C0 *)&g, (Q_292C0 *)&g);
     if (AsmAbsF(g.y) > 0.1f) goto fail;
     h = g;
@@ -238,7 +250,7 @@ void C_28CD0::func_00028CD0(void *arg0)
     up.x = neg.x * D_00275F58;
     up.y = neg.y * D_00275F58;
     up.z = neg.z * D_00275F58;
-    if (func_0014F510((float)(1.5707961469888687 - SELF->f4ac)) < AsmAbsF(g.x * d.x + d.y * g.y + g.z * d.z)) goto fail;
+    if (func_0014F510((float)(1.5707961469888687 - SELF->f4ac)) < AsmAbsF(g.x * d.x + g.y * d.y + g.z * d.z)) goto fail;
     SELF->f210->func_0005DA40(ARG);
     SELF->f210->func_0005DA80(2);
     state = this;
@@ -253,7 +265,7 @@ void C_28CD0::func_00028CD0(void *arg0)
         } else {
             state->f480 = (state->f684 != 0) + 2;
             if (ARG->f10 == 1) {
-                if (neg.x * e.x + neg.y * e.y + neg.z * e.z >= 0.0f) {
+                if ((float)((double)neg.x * e.x + neg.y * e.y + neg.z * e.z) >= 0.0f) {
 fail:
                     SELF->f470 = 0;
                     return;
@@ -279,11 +291,17 @@ done:
     SELF->f740 = 0;
     p = (V4_000298F0 *)&SELF->f1e0->f238;
     *p = *(V4_000298F0 *)&D_002A10F0;
+#undef h
+#undef f
+#undef a
+#undef c
+#undef d
+#undef up
 #undef THIS
 #undef SELF
 #undef ARG
 }
-
+#pragma optimize("", on)
 undefined4 C_00029290::func_00029290(void)
 {
   int in_ECX = (int)this;

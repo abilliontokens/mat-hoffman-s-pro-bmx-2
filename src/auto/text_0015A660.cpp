@@ -423,6 +423,7 @@ struct JoystickDevice {
 };
 
 
+#pragma optimize("a", on)
 void *C_0015A660::func_0015A660()
 {
  S_0015A660_Counters b;
@@ -445,7 +446,7 @@ void *C_0015A660::func_0015A660()
  }
  return 0;
 }
-
+#pragma optimize("", on)
 void C_0015A740::func_0015A740(void)
 {
     for (int i = 0; i < 150; i++) {

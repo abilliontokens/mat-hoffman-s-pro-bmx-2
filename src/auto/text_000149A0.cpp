@@ -14,6 +14,8 @@ struct AIPedestrian {
 
 struct Vec4_149A0 {
     float x, y, z, w;
+    Vec4_149A0() {}
+    Vec4_149A0(float a,float b,float c,float d):x(a),y(b),z(c),w(d){}
 };
 
 struct ScaredVec_14B40 : Vec4_149A0 {
@@ -103,7 +105,7 @@ struct AIPedScaredState_14B40 {
     int func_00014B40(float dt);
 };
 
-void __cdecl func_000111B0(Vec4_149A0 *a, Vec4_149A0 *b);
+__declspec(noinline) void __cdecl func_000111B0(Vec4_149A0 *a, Vec4_149A0 *b) { AsmVec3Normalize((float *)a, (float *)b); }
 extern float D_002756C0;
 extern float D_002755F8;
 
@@ -114,6 +116,22 @@ struct AIPedCurseState {
     int func_000151F0(float dt);
 };
 struct Vec4Src_151F0 { Vec4_149A0 *func_00199B00(Vec4_149A0 *out, int a); };
+extern float D_00275544,D_002756CC,D_002755FC;
+extern char *D_002B9134;
+extern Vec4_149A0 D_002A04FC;
+struct PedTailOwner {
+ int func_000119D0(void *);
+ void func_00011BE0(int *,float *);
+ float func_00012510(void *,int);
+ void func_00011440(Vec4_149A0);
+ void func_001C6DA0(int,int);
+ void func_000149A0(int,float);
+};
+struct PedTailState {
+ char pad[8]; PedTailOwner *owner; float timer;
+ int func_000153CB(float dt);
+};
+struct PedTailSound { void func_00164840(int,float,int); };
 struct Ped_151F0 {
     int func_00011BE0(int *idx, float *dist);
     void func_001C6B30(Vec4_149A0 v, float f);
@@ -162,7 +180,8 @@ void AIPedestrian::func_000149A0(int idx, float scale)
     }
 }
 
-#pragma optimize("a", on)
+#pragma optimize("", on)
+#pragma optimize("a", off)
 int AIPedScaredState_14B40::func_00014B40(float dt)
 {
     float dist;
@@ -176,7 +195,7 @@ int AIPedScaredState_14B40::func_00014B40(float dt)
     int r = 1;
 
     int mode = *(int *)(*(char **)((char *)D_002A8490 + 0x2a4) + 0x1c8);
-    if (mode == 1) return mode;
+    switch (mode) { default:
     owner->func_00011BE0(&idx, &dist);
     if (idx == -1)
         return r;
@@ -221,7 +240,10 @@ int AIPedScaredState_14B40::func_00014B40(float dt)
         }
     }
     owner->func_001C6B30(v, dt * 6.28318548f);
-    return r;
+    mode = 1;
+    case 1: break;
+    }
+    return mode;
 }
 #pragma optimize("", on)
 void AIPedFleeState::func_00014EA0()
@@ -318,14 +340,88 @@ int AIPedCurseState::func_000151F0(float dt)
                     ((Ped_151F0 *)owner)->func_000149A0(idx, -13.0f);
                     SetAnimState_14EF0((char *)owner, 6, 0x390);
                 }
-                float *timer = (float *)((char *)owner + 0x3d8);
-                *timer = dt + *timer;
+                ((PedObj_14B40 *)owner)->f3d8 += dt;
             }
         }
     }
     return true;
 }
 
+#pragma optimize("t", on)
+int PedTailState::func_000153CB(float dt)
+{
+ float dist; int idx; float range;
+ Vec4_149A0 delta;
+ *(int*)((char*)owner+0x3b0)=owner->func_000119D0((char*)owner+0x3e4);
+ owner->func_00011BE0(&idx,&dist);
+ if(idx!=-1) {
+ ScaredVec_14B40 v;
+ char *rider=*(char**)(*(char**)(D_002B9120+0x4e0)+idx*4+0x1a8);
+ if(*(int*)(*(char**)(rider+0x950)+0xbc)) {
+ Vec4_149A0 tmp;
+ (Vec4_149A0&)v=*(*(VecSrc_14B40**)(*(char**)(*(char**)(*(char * volatile *)(D_002B9120+0x4e0)+idx*4+0x1a8)+0xa00)+4))->func_00199B00(&tmp,0); }
+ else (Vec4_149A0&)v=*(Vec4_149A0*)(rider+0x834);
+ char *path=*(char**)(*(char**)(D_002B9120+0x588)+*(int*)((char*)owner+0x3b4)*4);
+ int point=owner->func_000119D0(&v);
+ range=owner->func_00012510(&v,point);
+ Vec4_149A0 *pos=(Vec4_149A0*)((char*)owner+0x3e4);
+ double dz=v.z-pos->z, dy=v.y-pos->y;
+ delta.x=v.x-pos->x;delta.y=(float)dy;delta.z=(float)dz;delta.w=1;
+ if(*(int*)(*(char**)((char*)D_002A8490+0x2a4)+0x1c8)==0)owner->func_00011440(delta);
+ if(dist<D_00275548 && *(int*)(*(char**)(*(char**)(*(char**)(D_002B9120+0x4e0)+idx*4+0x1a8)+0x950)+0xbc)==0
+ && *(int*)((char*)owner+0xc4)!=*(int*)((char*)owner+0x424)) {
+ *(int*)(*(char**)((char*)owner+0x3c)+0x10)=1;
+ owner->func_001C6DA0(*(int*)((char*)owner+0x424),1);
+ }
+ { double elapsed = timer + dt; timer = (float)elapsed; }
+ int flag=0;
+ if(timer>D_00275544) {
+ timer+=dt;
+ if(timer>D_002756CC)timer=0;
+ if(dist<D_002756C8)flag=1;
+ }
+ if((dist<D_002756BC || flag==1) && *(int*)(*(char**)(*(char**)(*(char**)(D_002B9120+0x4e0)+idx*4+0x1a8)+0x950)+0xbc)==0) {
+ owner->func_000149A0(idx,15.0f);
+ char *a=(char*)owner;
+ (*(PedTailSound**)(a+0x3c))->func_00164840(*(int*)(*(char**)(a+0xc0)+*(int*)(a+0x424)*0x58+0x40),0.1f,1);
+ *(int*)((char*)owner+0xc8)=*(int*)((char*)owner+0xc4);
+ *(int*)((char*)owner+0xc4)=*(int*)((char*)owner+0x424);
+ *(float*)((char*)owner+0xcc)=0.6f;
+ *(float*)(*(char**)((char*)owner+0x3c)+0x34)=0.6f;
+ *(Vec4_149A0*)((char*)owner+0xd4)=D_002A04FC;
+ } else if(*(int*)(*(char**)((char*)D_002A8490+0x2a4)+0x1c8)==0 && (dist>D_002756C0 || range>*(float*)(path+8))) {
+ char *o=(char*)owner; char *p=*(char**)((char*)D_002A8490+0x2a4);
+ if(p) *(int*)(o+0x3bc)=2;
+ (*(PedAnim**)(o+0x384))->func_0008AB90(*(int*)(o+0x398));
+ }
+ char *local=*(char**)((char*)D_002A8490+0x2a4);
+ if(*(int*)(local+0x1c8)==0) {
+ char *a=(char*)owner;
+ if((*(int*)(*(char**)(a+0x3c)+0x10)==1 && timer==D_00275544 && *(int*)(a+0xc4)==*(int*)(a+0x424)) ||
+ (*(int*)(*(char**)(*(char**)(*(char**)(D_002B9120+0x4e0)+idx*4+0x1a8)+0x950)+0xbc)!=0 && *(int*)(a+0xc4)!=*(int*)(a+0x424)))
+ {if(local) *(int*)(a+0x3bc)=3; (*(PedAnim**)(a+0x384))->func_0008AB90(*(int*)(a+0x39c));}
+ if(D_002B9134) {
+ func_000111B0(&delta,&delta);
+ for(int i=0;i<*(int*)(D_002B9134+0x38);i++) {
+ Vec4_149A0 tmp;
+ char *p=*(char**)(*(char**)(D_002B9134+0x48)+i*4);
+ Vec4_149A0 *pos=(Vec4_149A0*)((char*)owner+0x3e4);
+ Vec4_149A0 *other=(Vec4_149A0*)(p+0x7c);
+ double tz=other->z-pos->z, ty=other->y-pos->y;
+ tmp.x=other->x-pos->x;tmp.y=ty;tmp.z=tz;tmp.w=1;
+ double yy=ty,zz=tz;
+ float len=tmp.x*tmp.x+yy*yy+zz*zz;
+ float root=AsmSqrtF(len);
+ if(root<=D_002755FC) {
+ func_000111B0(&tmp,&tmp);
+ if(tmp.x*delta.x+tmp.y*delta.y+tmp.z*delta.z>D_002755F8) {SetAnimState_14EF0((char*)owner,3,0x39c);return 1;}
+ }
+ }
+ }
+ }
+ }return 1;
+}
+#pragma optimize("", on)
 void *AIPedestrian::func_00015960(unsigned int flags)
 {
     func_00014020();

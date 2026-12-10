@@ -7,8 +7,11 @@ struct V4 { float x, y, z, w; void identity(); };
 struct Blk { char pad[0x358]; int w; int h; int d; char pad2[4]; int flag; };
 struct Q { char pad[0x28]; void func_00197E70(V4*); void func_00197B40(V4*, V4*); };
 struct Sub { int a; int b; Q* q; };
+struct GridLookup;
 struct Obj {
-    char pad0[0x438];
+    char pad00[0x64];
+    GridLookup *f64;
+    char pad0[0x438 - 0x68];
     int f438;
     char pad1[0x45c - 0x43c];
     int f45c;
@@ -18,7 +21,7 @@ struct Obj {
     char pad3[0x564 - 0x4a0];
     Sub* f564;
     int func_00038B10(Q*, V4, V4, int*, int*, int*, int);
-    void func_00038A70(Q*, Blk**);
+    int func_00038A70(Q*, Blk**);
     int _func_0003E410();
 };
 extern float D_00276E9C;
@@ -92,6 +95,18 @@ struct ArrD {
     __forceinline int Get(int i) { return (count > 0 && items != 0 && i < count) ? items[i] : 0; }
     __forceinline void RemoveAt(int i) { if (count > 0 && items != 0 && i < count) { items[i] = items[count - 1]; count--; } }
 };
+struct GridLookup { char pad0[0x5a8]; ArrD arr2; };
+int func_001EA426(void *, void *);
+__declspec(noinline) int Obj::func_00038A70(Q *key, Blk **out)
+{
+    for (int i=0; i<f64->arr2.count; i++) {
+        if (func_001EA426(key, (void *)f64->arr2.Get(i))==0) {
+            *out=(Blk *)f64->arr2.Get(i);
+            return i;
+        }
+    }
+    return -1;
+}
 struct GObjD {
     virtual void g0(); virtual void g1(); virtual void g2(); virtual void g3();
     virtual void g4(); virtual void g5(); virtual void g6();
@@ -363,56 +378,40 @@ int Obj::_func_0003E410()
     int px, py, pz;
     Blk *blk;
     int w, h, d;
-    int top;
-    int i, j;
-    int row, col;
-    int t;
-
-    a.z = 0.0f; a.y = 0.0f; a.x = 0.0f; a.w = 1.0f;
-    b.z = 0.0f; b.y = 0.0f; b.x = 0.0f; b.w = 1.0f;
-    c.z = 0.0f; c.y = 0.0f; c.x = 0.0f; c.w = 1.0f;
-    t = f564->a;
-    blk = 0;
-    if (t != 0)
-        return 0;
+    a.z=0.0f; a.y=0.0f; a.x=0.0f; a.w=1.0f;
+    b.z=0.0f; b.y=0.0f; b.x=0.0f; b.w=1.0f;
+    c.z=0.0f; c.y=0.0f; c.x=0.0f; c.w=1.0f;
+    int t=f564->a;
+    blk=0;
+    if(t!=0) return 0;
     f564->q->func_00197E70(&a);
-    f564->q->func_00197B40(&b, &c);
-    if ((float)f438 <= a.y)
-        return 0;
-    if (func_00038B10(f564->q + 1, a, b, &px, &py, &pz, 1) == 0)
-        return 0;
-    func_00038A70(f564->q + 1, &blk);
-    if (!blk->flag)
-        return 0;
-    w = blk->w;
-    h = blk->h;
-    d = blk->d;
-    if (d > f45c)
-        d = f45c;
-    top = py + d;
-    if (top >= f45c)
-        return 0;
-    i = 0;
-    if (h <= 0)
-        return 0;
+    f564->q->func_00197B40(&b,&c);
+    if((float)f438<=a.y) return 0;
+    if(func_00038B10(f564->q+1,a,b,&px,&py,&pz,1)==0) return 0;
+    func_00038A70(f564->q+1,&blk);
+    if(!blk->flag) return 0;
+    w=blk->w; h=blk->h; d=blk->d;
+    if(d>f45c) d=f45c;
+    int top=py+d;
+    if(top>=f45c) return 0;
+    int i=0;
+    if(h<=0) return 0;
     do {
-        row = (px + i) * f45c;
-        j = 0;
-        if (w > 0) {
-            col = px * f45c;
+        int row=(px+i)*f45c;
+        int j=0;
+        if(w>0) {
+            int col=px*f45c;
             do {
-                if (b.x > D_00276E9C || b.x < D_00276E98) {
-                    if (grid[(row + top) * f460 + j + pz])
-                        return 1;
+                if(b.x>D_00276E9C || b.x<D_00276E98) {
+                    if(grid[(row+top)*f460+j+pz]) return 1;
                 } else {
-                    if (grid[(col + top) * f460 + i + pz])
-                        return 1;
+                    if(grid[(col+top)*f460+i+pz]) return 1;
                 }
                 j++;
-                col += f45c;
-            } while (j < w);
+                col+=f45c;
+            } while(j<w);
         }
-    } while (++i < h);
+    } while(++i<h);
     return 0;
 }
 #pragma optimize("", on)

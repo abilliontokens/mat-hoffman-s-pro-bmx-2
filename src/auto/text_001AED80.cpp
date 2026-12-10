@@ -471,6 +471,7 @@ C_001AF360 *C_001AF360::func_001AF360(S_001AF360_Stream *stream, int owner, int 
     return this;
 }
 
+#pragma optimize("n", off)
 void C_001AF530::func_001AF530(int a)
 {
     int idx = f14->v7(a);
@@ -482,7 +483,7 @@ void C_001AF530::func_001AF530(int a)
     f10 = D_002A8490->t;
     if (len > 0) {
         float flen;
-        float r;
+        float r = 0.0f;
         dt *= f0;
         if (f4 & 4) { fC -= dt; } else { fC += dt; }
         flen = (float)len;
@@ -508,7 +509,7 @@ void C_001AF530::func_001AF530(int a)
         }
     }
 }
-
+#pragma optimize("", on)
 void C_001AF710::func_001AF710(void)
 {
     extern int D_0028C444;

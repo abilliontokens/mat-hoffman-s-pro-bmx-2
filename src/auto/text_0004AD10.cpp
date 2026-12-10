@@ -166,7 +166,7 @@ struct BmxEventFPS {
     int f2E0;
     char *f2E4;
     char *f2E8;
-    int func_00031260(float dt);
+    void func_00031260(float dt);
     void func_0004A360();
     void func_0004A590();
     void func_0004A6A0();
@@ -352,6 +352,7 @@ void C_0004AD10::func_0004AD10()
 void BmxEventFPS::func_0004B760(float dt)
 {
     int i;
+    int done = 0;
 
     if (D_002A8490->f124 == 1) {
         func_00031260(dt);
@@ -361,7 +362,12 @@ void BmxEventFPS::func_0004B760(float dt)
         if (f2E0 == 1 && f2DC == 0 &&
             ((C_4B760_A *)*(void **)((char *)D_002A8490->f2E0 + 0x2c0))->func_0005C0A0() == 0) {
             func_0004A360();
-            this->i3();
+            {
+                void *v;
+                if (this) v = *(void **)this;
+                else v = *(void **)this;
+                ((void (__fastcall *)(void *))((void **)v)[35])(this);
+            }
             f2D4 = 1;
             f2DC = 1;
             ((V8Bmx *)f2CC)->b2();
@@ -374,51 +380,48 @@ void BmxEventFPS::func_0004B760(float dt)
         }
         if (f2D4 == 1) {
             if (*(int *)(f2CC + 0x34) == 0) {
-                (*(Obj **)f2E4)->func_001670C0(dt, 0, 0);
-                (*(Obj **)(*(Obj **)f2E4 + 4))->func_0019AC50();
+                ((Obj *)*(char **)(f2E4))->func_001670C0(dt, 0, 0);
+                ((Obj *)*(char **)(*(char **)(f2E4) + 4))->func_0019AC50();
                 ((Obj *)*(char **)(f2E8))->func_001670C0(dt, 0, 0);
                 ((Obj *)*(char **)(*(char **)(f2E8) + 4))->func_0019AC50();
-                goto L;
+                done = 1;
+            } else {
+                f2D4 = 0;
+                ((V8Bmx *)f2CC)->b0();
+                this->g3();
+                func_0004A590();
+                this->i2();
+                this->j3();
+                func_00031260(0.0f);
+                return;
             }
-            f2D4 = 0;
-            ((V8Bmx *)f2CC)->b0();
-            this->g3();
-            func_0004A590();
-            this->i2();
-            this->j3();
-            func_00031260(0.0f);
-            return;
-        }
-        if (f2D8 == 1) {
+        } else if (f2D8 == 1) {
             if (*(int *)(f2D0 + 0x34) == 0) {
-                (*(Obj **)f2E4)->func_001670C0(dt, 0, 0);
-                (*(Obj **)(*(Obj **)f2E4 + 4))->func_0019AC50();
-                goto L;
+                ((Obj *)*(char **)(f2E4))->func_001670C0(dt, 0, 0);
+                ((Obj *)*(char **)(*(char **)(f2E4) + 4))->func_0019AC50();
+                done = 1;
+            } else {
+                ((V8Bmx *)f2C8)->b1(0);
+                f2D8 = 0;
+                ((V8Bmx *)f2D0)->b0();
+                this->g3();
+                func_0004A590();
+                this->i2();
+                *(int *)(f284 + 0x60) = 200;
+                ((C_4B760_D *)f168)->func_000788D0();
+                D_002A8490->f124 = 1;
+                done = 1;
             }
-            ((V8Bmx *)f2C8)->b1(0);
-            f2D8 = 0;
-            ((V8Bmx *)f2D0)->b0();
-            this->g3();
-            func_0004A590();
-            this->i2();
-            *(int *)(f284 + 0x60) = 200;
-            ((C_4B760_D *)f168)->func_000788D0();
-            D_002A8490->f124 = 1;
-        } else {
-            goto Idle;
         }
-    } else {
-Idle:
-        if (f114 == 1)
-            this->j3();
     }
-L:
+    if (!done && f114 == 1)
+        this->j3();
     if (f2D4 == 0 && f2D8 == 0) {
         f2C4 += dt;
         for (i = 0; i < D_002B9120->f560; i++) {
-            if (((S_4B760_Item *)D_002B9120->f524[i])->f84 > 0.0f) {
+            if (((S_4B760_Item *)D_002B9120->f524[i])->f84 > D_00275544) {
                 ((S_4B760_Item *)D_002B9120->f524[i])->f84 -= dt;
-                if (((S_4B760_Item *)D_002B9120->f524[i])->f84 < 0.0f) {
+                if (((S_4B760_Item *)D_002B9120->f524[i])->f84 < D_00275544) {
                     ((S_4B760_Item *)D_002B9120->f524[i])->f84 = 0;
                     ((V8Bmx *)((S_4B760_Item *)D_002B9120->f524[i])->f80)->b2();
                     ((C_4B760_C *)*(char **)(*(char **)(((S_4B760_Item *)D_002B9120->f524[i])->f4 + 0x1a4) + 4))->func_001983A0();

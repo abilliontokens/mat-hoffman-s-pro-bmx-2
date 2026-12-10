@@ -80,6 +80,7 @@ struct C_000F83C0 {
     int func_000F83C0(void);
 };
 
+#pragma optimize("", on)
 int C_000F83C0::func_000F83C0(void) {
  S_F83C0_Owner *owner=f124;
  if (!owner->f25c->f74->func_000301D0()) {
@@ -112,14 +113,15 @@ int C_000F83C0::func_000F83C0(void) {
    (f4a4?D_002B91AC->f74:D_002B91AC->f5c)->func_001D5AD0();
  }
  if(!owner->f25c->f74->func_000301D0()&&!f484) {
-  for(int i=0;i<8;i++) if(i==f490) {
-   S_F83C0_Table &table=*D_002A8490->f2e0;
-   int n = table.f300[i];
-   if(n!=-1) {
+  for(int i=0;i<8;++i) if(i==f490) {
+   int n = ((const int*)D_002A8490->f2e0->f300)[i];
+   __assume((unsigned)i < 8);
+   switch(n) { default: {
     S_F83C0_Node *p=((S_F83C0_Node**)pad3b0)[n];
-    p->f38=(p->f38&0xffffff)|(f4cc<<24); p->f58|=2;
+    int alpha = f4cc * 0x1000000;
+    p->f38=alpha|(p->f38&0xffffff); p->f58|=2;
     ((S_F83C0_Node**)pad3b0)[n]->func_001D5AD0();
-   }
+   } case -1: break; }
    S_F83C0_Node *p=f390[i];
    p->f38=(p->f38&0xffffff)|(f4cc<<24); p->f58|=2;
    f390[i]->func_001D5AD0();

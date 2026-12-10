@@ -14,7 +14,7 @@ struct V4_001AA270 {
     V4_001AA270() { x = y = z = 0.0f; w = 1.0f; }
     explicit V4_001AA270(int) {}
     V4_001AA270(float a,float b,float c) { x=a; y=b; z=c; w=1.0f; }
-    __forceinline V4_001AA270 operator*(double s) const { return V4_001AA270(x*s, y*s, z*s); }
+    __forceinline V4_001AA270 operator*(double s) const { double a=x; double b=y; double c=z; return V4_001AA270(a*s, b*s, c*s); }
     __forceinline V4_001AA270 MulR(const float &s) const { return V4_001AA270(x*s, y*s, z*s); }
     __forceinline V4_001AA270 operator-() const { return V4_001AA270(-x, -y, -z); }
     __forceinline V4_001AA270 ScaleFloat(float s) const { return V4_001AA270(s*x, s*y, s*z); }
@@ -97,15 +97,15 @@ int C_001AA270::func_001AA270(float depth, V4_001AA270 normal, V4_001AA270 point
  float d1x=n1.x*v2.x;
  float d1xy=d1x+n1.y*v2.y;
  denom1=d1xy+n1.z*v2.z;
- } else {mass1=0;n1=*(V4_001AA270*)&D_002AA248;denom1=D_00275544;}
- float inv=D_00275460/(mass1+denom1+denom+mass);
+ } else {mass1=0;n1=*(V4_001AA270*)&D_002AA248;denom1=0.0f;}
+ float inv=1.0f/(mass1+denom1+denom+mass);
  float doty=normal.y*f128;
  float dotxy=normal.x*f124+doty;
  float dot=dotxy+normal.z*f12c;
- if(dot<D_00275544) {
+ if(dot<0.0f) {
  if(!(*(int*)((char*)f24+0x204)&mask)) {
- float scale=-((bounce+D_00275460)*dot*inv);
- imp=normal.ScaleFloat(scale);
+ float scale=-((bounce+1.0f)*dot*inv);
+ imp=normal*scale;
  ((Body_001AA270*)f24)->func_00030B20(imp.ScaleFloat(*(float*)((char*)f24+0x214)));
  out1=((Xf_001AA270*)*(void**)((char*)f24+0x22c))->func_00198040(&imp);
  AsmVec3Cross(&out2.x,&r0.x,&out1.x);
@@ -132,7 +132,7 @@ int C_001AA270::func_001AA270(float depth, V4_001AA270 normal, V4_001AA270 point
  float sy=normal.y**(float*)((char*)f24+0x134);
  float sxy=normal.x**(float*)((char*)f24+0x130)+sy;
  speed=sxy+normal.z**(float*)((char*)f24+0x138);
- if(speed<D_00275544) {
+ if(speed<0.0f) {
  func_001A96D0(f24,tmp=normal.ScaleFloat(-speed**(float*)((char*)this+0x9c)),point,*(int*)((char*)this+0xb8));
  if(!other || !*(int*)((char*)this+0x54) || (*(int*)((char*)this+0x7c)&*(int*)((char*)other+0x204))) {
  goto finishResponse;
@@ -158,7 +158,7 @@ int C_001AA270::func_001AA270(float depth, V4_001AA270 normal, V4_001AA270 point
  float sy=relative.y*normal.y;
  float sxy=relative.x*normal.x+sy;
  speed=sxy+relative.z*normal.z;
- if(speed<D_00275544) {
+ if(speed<0.0f) {
  func_001A96D0(f24,tmp=normal.ScaleFloat(-speed**(float*)((char*)this+0x9c)*inv),point,*(int*)((char*)this+0xb8));
  if(other && *(int*)((char*)this+0x54)) {
  goto applyOther;
@@ -169,7 +169,7 @@ int C_001AA270::func_001AA270(float depth, V4_001AA270 normal, V4_001AA270 point
 applyOther:
  func_001A96D0(other,*func_000110B0(&out0,&tmp),point,*(int*)((char*)this+0xb8));
 finishResponse:
- if(*(int*)((char*)this+0x60) && depth>D_00275544) {
+ if(*(int*)((char*)this+0x60) && depth>0.0f) {
  float q=inv*depth;
  ((Body_001AA270*)f24)->func_00171BA0(((t1=normal.ScaleFloat(q)).ScaleFloat(*(float*)((char*)this+0xd0))).ScaleFloat(*(float*)((char*)f24+0x214)));
  depthVel=((Xf_001AA270*)*(void**)((char*)f24+0x22c))->func_00198040(&t1);

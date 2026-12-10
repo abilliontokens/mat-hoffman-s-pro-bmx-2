@@ -323,7 +323,7 @@ C_00087760 *C_00087760::func_00087760(int a, Owner_87760 *b, int c)
     } else {
         goto sprites_done;
     }
-    { Spr_87760 *q=f30; q->f48=1.0f; q->f3C=1.0f; unsigned char flags=q->f58|4; for(int i=0;i<2;++i) (&q->f40)[i]=0.0f; q->f58=flags; }
+    { Spr_87760 *q=f30; q->f48=1.0f; q->f3C=1.0f; signed char flags=q->f58; for(int i=0;i<2;++i) (&q->f40)[i]=0.0f; q->f58=flags|4; }
 sprites_done:
     f2C->SetF34(0x40c00000);
     f30->SetF34(0x40c00000);

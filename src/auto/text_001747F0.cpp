@@ -205,10 +205,10 @@ int R_001747F0::func_001747F0(int a)
 
         R_001747F0 *self = this;
         len2 = Dot_001747F0(self->v268, self->v268);
-        if (len2 > f224) {
-            v268 *= AsmSqrtF(f224 / len2);
+        if (len2 > self->f224) {
+            v268 *= AsmSqrtF(self->f224 / len2);
         }
-        self = this;
+        self = (R_001747F0 *)((char *)&v1A0 - 0x1a0);
         self->v2C8 = func_001742F0(&self->v1A0, &self->v268);
         fn234(a, 4, &v1A0, &v2C8);
 

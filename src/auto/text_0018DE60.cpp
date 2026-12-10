@@ -236,9 +236,10 @@ void C_0018E0E0::func_0018DE60(int a, C_0018DE60_Arg *arg, int idx, int kind, co
         && (valueKind == 13 || valueKind == 14 || valueKind == 10 || valueKind == 11 || valueKind == 12
             || valueKind == 2 || valueKind == 19 || valueKind == 20 || valueKind == 21)) {
         C_0018E0E0 *self = this;
+        int const &id = a;
         _ReadWriteBarrier();
-        int id = a;
-        r = self->func_0018D900(id);
+        int lookup = id;
+        r = self->func_0018D900(lookup);
         if (r != -1) {
             unsigned int out = 0;
             C_0018DA90_Result res = self->func_0018DA90(1, r, valueName, &out);
@@ -263,6 +264,7 @@ void C_0018E0E0::func_0018DE60(int a, C_0018DE60_Arg *arg, int idx, int kind, co
         }
     } else if (valueKind == 3) {
         int id = a;
+        int lookup = id;
         C_0018E0E0 *self = this;
         _ReadWriteBarrier();
         r = self->func_0018D900(id);

@@ -384,16 +384,14 @@ C_001C4F40::C_001C4F40(void)
 
 int S_001C4560_This::func_001C4560()
 {
-    if (f34 != D_002A8490->f10 && f34 != -1) {
+    if (f34 != D_002A8490->f10 && f34 != -1)
         return ((S_1C4560_Call *)this)->func_00157920();
-    }
     int alpha;
-    if (f34 == -1 && D_002A8490->f274 < D_002A8490->f270 - 1) {
-        ((S_CrossFadeFx *)this)->v4();
-        return 1;
-    }
-    AsmFloatToIntRound(255.0f - f30 * f30 * f30 * 255.0f, &alpha);
+    if (f34 == -1 && D_002A8490->f274 < D_002A8490->f270 - 1)
+        goto zeroAlpha;
+    AsmFloatToIntRound(255.0f - (f30 * f30) * f30 * 255.0f, &alpha);
     if (alpha == 0) {
+zeroAlpha:
         ((S_CrossFadeFx *)this)->v4();
         return 1;
     }
@@ -415,16 +413,10 @@ int S_001C4560_This::func_001C4560()
     }
     float w = (float)renderer->viewport.w / D_002AB4EC;
     q = (FadeQuad_001C4560 *)f24;
-    if (w != q->w) {
-        q->w = w;
-        q->flags |= 1;
-    }
+    if (w != q->w) { q->w = w; q->flags |= 1; }
     float h = (float)renderer->viewport.h / D_002AB4F0;
     q = (FadeQuad_001C4560 *)f24;
-    if (h != q->h) {
-        q->h = h;
-        q->flags |= 1;
-    }
+    if (h != q->h) { q->h = h; q->flags |= 1; }
     q = (FadeQuad_001C4560 *)f24;
     q->color = (q->color & 0xffffff) | ((short)alpha << 24);
     q->flags |= 2;
@@ -436,9 +428,8 @@ int S_001C4560_This::func_001C4560()
                  (float)(renderer->viewport.y + renderer->viewport.h));
     }
     ((FadeQuad_001C4560 *)f24)->func_001D5AD0();
-    if (f34 == -1 && D_002A8490->f270 > 1) {
+    if (f34 == -1 && D_002A8490->f270 > 1)
         renderer->func_0012B2B0(&saved, 0);
-    }
     return ((S_1C4560_Call *)this)->func_00157960();
 }
 

@@ -757,9 +757,7 @@ void C_0001E0E0::func_0001E0E0(int n)
             *next = ((b[0] << 8 | b[1]) << 8 | b[2]) << 8 | b[3];
             u.i = *next >> m;
             if (u.i != 0) {
-                union { unsigned int word; unsigned short halves[2]; unsigned char bytes[4]; } carry;
-                carry.word = u.i;
-                *first |= ((carry.bytes[0] << 8 | carry.bytes[1]) << 8 | (unsigned char)carry.halves[1]) << 8 | (unsigned char)(carry.halves[1] >> 8);
+                *first |= ((u.c[0] << 8 | u.c[1]) << 8 | (unsigned char)u.s[1]) << 8 | (unsigned char)(u.s[1] >> 8);
             }
             first++;
             if ((*next <<= n) == 0) continue;

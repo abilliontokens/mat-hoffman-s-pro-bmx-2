@@ -4,6 +4,7 @@
 
 extern int D_0028F1F0;
 extern int D_0028F154;
+extern "C" char *strcpy(char *, const char *);
 void func_001E891B(void *p);
 void *func_001E8A44(int size);
 
@@ -125,6 +126,10 @@ struct XboxGame : Game {
     void *func_001D1390(int flags);
     int func_001D13D0(int a0);
     V_002EFDB8 *func_001D1290();
+    float func_001D1350(int a0, float a1);
+    int func_001D1360(int a0, int a1);
+    int func_001D1370(int a0, char *src, char *dst);
+    int func_001D1370(int a0, char *src, char *dst, int a3);
 };
 
 struct C_001D1460 {
@@ -179,6 +184,7 @@ struct C_001D14C0 {
     void *f6DC;
     u16 f6E0;
     u16 f6E2;
+    int func_001D1A70(int a,int b,int c,int d,int e,int f,int g,int h,int i);
     void func_0015AD10(int a0);
     C_001D14C0 *func_001D14C0(int a0);
 };
@@ -228,7 +234,9 @@ struct S_15D0_Pad {
     int f320;
     S_15D0_Btn btn[32];
     float axis[6];
-    char pad63C[0x7C];
+    char pad63C[0x78];
+    unsigned char f6B4;
+    char pad6B5[3];
     void *f6B8;
     unsigned short f6BC;
     char pad6BE[2];
@@ -246,7 +254,11 @@ struct S_15D0_Pad {
     char pad6EC[0x3A];
     S_15D0_Rumble rumbleOut;
     void func_0015AFC0(int a0, float a1, float a2);
-    int func_001D15D0(float dt);
+          int func_001D15D0(float dt);
+      int func_001D1A80(int index);
+    int func_001D1AB0(int index, float value, int strength);
+    int func_001D1B50();
+    int func_001D1B60();
 };
 struct S_15D0_Pkt { int id; unsigned short buttons; unsigned char a[8]; short lx, ly, rx, ry; };
 struct S_15D0_State { unsigned short buttons; unsigned char a[8]; short lx, ly, rx, ry; };
@@ -358,6 +370,22 @@ int XboxGame::func_001D12F0(void)
             return ((V_XboxGame *)this)->v34() ? 1 : 0;
         }
     }
+}
+
+float XboxGame::func_001D1350(int a0, float a1)
+{
+    return a1;
+}
+
+int XboxGame::func_001D1360(int a0, int a1)
+{
+    return a1;
+}
+
+int XboxGame::func_001D1370(int a0, char *src, char *dst, int a3)
+{
+    strcpy(dst, src);
+    return 0;
 }
 
 void __fastcall func_00156FC0(void *p);
@@ -584,6 +612,18 @@ int S_15D0_Pad::func_001D15D0(float dt)
     return 1;
 }
 
+int __stdcall func_001D1A00(int a0, float *a1)
+{
+    a1[0] = -1.0f;
+    return 1;
+}
+
+int __stdcall func_001D1A20(int a0, int *out, int a2)
+{
+    *out = 0;
+    return 0;
+}
+
 int __stdcall func_001D1A30(int a0) {
     return 0;
 }
@@ -598,6 +638,40 @@ int __stdcall func_001D1A50(int a0, int a1, int a2) {
 
 #pragma optimize("y", off)
 __declspec(noinline) int __stdcall func_001D1A60(int a0, int a1) { return 0; }
+
+int C_001D14C0::func_001D1A70(int a,int b,int c,int d,int e,int f,int g,int h,int i) { return 0; }
+
+#pragma optimize("y", on)
+int S_15D0_Pad::func_001D1A80(int index)
+{
+    if (index == 0)
+        f6C4 = 0.0f;
+    else if (index == 1)
+        f6C8 = 0.0f;
+    return 0;
+}
+
+int S_15D0_Pad::func_001D1AB0(int index, float value, int strength)
+{
+    if ((f6B4 & 6) == 6) {
+        if (value > 1.0f) value = 1.0f;
+        if (value < 0.0f) value = 0.0f;
+        if (strength > 255) strength = 255;
+        if (strength < 0) strength = 0;
+        switch (index) {
+        case 0: f6C4 = value; f6CC = (float)strength; break;
+        case 1: f6C8 = value; f6D0 = (float)strength; break;
+        }
+    }
+    return 0;
+}
+
+int S_15D0_Pad::func_001D1B60()
+{
+    f6C0 = 0;
+    return 1;
+}
+
 #pragma optimize("", on)
 void *C_001D1B70::func_001D1B70(unsigned int flags)
 {

@@ -239,9 +239,8 @@ struct DirectionArrowOverlay {
 void C_00087D20::func_00087D20()
 {
     S_00087D20_Frame fr;
-    int val;
-    S_00087D20_Label *p;
-
+    int alignment;
+    S_00087D20_Label *label;
     fr.vLabel1.z = 0.0f;
     fr.vLabel1.y = 0.0f;
     fr.vLabel1.x = 0.0f;
@@ -261,10 +260,10 @@ void C_00087D20::func_00087D20()
     fr.cfg.func_00168280();
     func_001ADCC0(fr.path, 0x104, D_0027953C, D_002A5348);
     if (fr.cfg.func_00169490(fr.path, 0) == 0) goto done;
-    val = *(int *)(*(int *)((char *)D_002A8490 + 0x2e0) + 8);
-    if (val == 0) {
+    alignment = *(int *)(*(int *)((char *)D_002A8490 + 0x2e0) + 8);
+    if (alignment == 0) {
         func_001ADCC0(fr.section, 0x104, D_00279870);
-    } else if (val == 2) {
+    } else if (alignment == 2) {
         func_001ADCC0(fr.section, 0x104, D_00279854);
     } else {
         func_001ADCC0(fr.section, 0x104, D_00279838);
@@ -284,48 +283,22 @@ void C_00087D20::func_00087D20()
     f24->SetPos(fr.vLabel1.x, fr.vLabel1.y);
     f28->SetPos(fr.vLabel2.x, fr.vLabel2.y);
     switch (fr.c1[0]) {
-    case 'l':
-    case 'L':
-        val = D_0028F5DC;
-        break;
-    case 'R':
-    case 'r':
-        val = D_0028F5EC;
-        break;
-    case 'C':
-    case 'c':
-        val = D_0028F5E0;
-        break;
-    default:
-        goto second;
+    case 'l': case 'L': alignment = D_0028F5DC; break;
+    case 'R': case 'r': alignment = D_0028F5EC; break;
+    case 'C': case 'c': alignment = D_0028F5E0; break;
+    default: goto second;
     }
-    p = f24;
-    if (p->f44 != val) {
-        p->f44 = val;
-        p->b4e |= 6;
-    }
+    label = f24;
+    if (label->f44 != alignment) { label->f44 = alignment; label->b4e |= 6; }
 second:
     switch (fr.c2[0]) {
-    case 'l':
-    case 'L':
-        val = D_0028F5DC;
-        break;
-    case 'R':
-    case 'r':
-        val = D_0028F5EC;
-        break;
-    case 'C':
-    case 'c':
-        val = D_0028F5E0;
-        break;
-    default:
-        goto done;
+    case 'l': case 'L': alignment = D_0028F5DC; break;
+    case 'R': case 'r': alignment = D_0028F5EC; break;
+    case 'C': case 'c': alignment = D_0028F5E0; break;
+    default: goto done;
     }
-    p = f28;
-    if (p->f44 != val) {
-        p->f44 = val;
-        p->b4e |= 6;
-    }
+    label = f28;
+    if (label->f44 != alignment) { label->f44 = alignment; label->b4e |= 6; }
 done:
     fr.cfg.func_001691E0();
 }

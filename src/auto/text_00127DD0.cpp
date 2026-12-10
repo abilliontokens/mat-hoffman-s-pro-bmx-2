@@ -170,11 +170,11 @@ void func_00127DD0(S_00127DD0_Node *node, int *nodes, S_00127DD0_V4 *a2, S_00127
       pos[i] = posA[i];
     }
     cntB = nB;
-    for (i = 0; i < cntB; i++)
+    for (i = cntB; i > 0; i--)
     {
-      entries[cntA + i].a = bufB[i].a;
-      entries[cntA + i].b = bufB[i].b;
-      pos[cntA + i] = posB[i];
+      entries[cntA + cntB - i].a = bufB[cntB - i].a;
+      entries[cntA + cntB - i].b = bufB[cntB - i].b;
+      pos[cntA + cntB - i] = posB[cntB - i];
     }
     func_001E8390(bufA);
     func_001E8390(bufB);

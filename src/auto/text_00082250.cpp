@@ -73,40 +73,18 @@ struct C_000831C0 {
 
 
 extern "C" int abs(int);
-void func_00082250(char *out, float value, int fractions)
-{
-    const char *text;
-    float t;
-    int n;
-    int a;
-
-    if (value != D_00275544 && !(value > D_00279150)) {
-        t = value * 100.0f;
-        AsmFloatToIntRound(t, (int *)&value);
-        n = *(int *)&value;
-        if (n < 0) {
-            *out++ = '-';
-            a = *(int *)&value;
-            n = AsmMaxI(a, -a);
-        }
-        out[0] = n / 60000 + '0';
-        out[1] = n / 6000 % 10 + '0';
-        out[2] = ':';
-        out[3] = n / 100 % 60 / 10 + '0';
-        out[4] = n / 100 % 10 + '0';
-        if (fractions) {
-            out[5] = '.';
-            out[6] = n % 100 / 10 + '0';
-            out[7] = n % 10 + '0';
-            out[8] = 0;
-        } else {
-            out[5] = 0;
-        }
-        return;
-    }
-    if (value == D_00275544) text = D_00279144;
-    else text = fractions ? D_00279138 : D_00279130;
-    while ((*out++ = *text++) != 0) ;
+void func_00082250(char *out, float value, int fractions) {
+ const char *text; float t; int n; int a;
+ if(value != D_00275544 && !(value > D_00279150)) {
+ t=value*100.0f; AsmFloatToIntRound(t,(int*)&value); n=*(int*)&value;
+ if(n<0) { *out++='-'; a=*(int*)&value; n=AsmMinI(*(int*)&value,0); n=(int)(0u-(unsigned int)n); }
+ out[0]=n/60000+'0'; out[1]=n/6000%10+'0'; out[2]=':';
+ out[3]=n/100%60/10+'0'; out[4]=n/100%10+'0';
+ if(fractions) {out[5]='.';out[6]=n%100/10+'0';out[7]=n%10+'0';out[8]=0;}else out[5]=0;
+ return;
+ }
+ if(value==D_00275544)text=D_00279144;else text=fractions?D_00279138:D_00279130;
+ do { char c = *text++; *out++ = c; if (!c) break; } while (1);
 }
 
 void C_000823C0::func_000823C0(int param_1, int param_2)

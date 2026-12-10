@@ -668,59 +668,55 @@ float func_00021AB0(V4_000212A0 *v, float maxLen, int idx)
 #pragma optimize("", on)
 int C_00021B90::func_00021B90(float dt, V4_000212A0 v, float a6)
 {
-    f40 += dt;
-    V4_000212A0 delta(0);
-    delta = *(V4_000212A0 *)&D_002A0F74;
-    if (!(a6 < 3.0f)) goto fallback;
-    {
-        int idx = *(int *)(*(char **)(D_002A8490 + 0x2a4) + 0x120);
-        char *p = *(char **)(*(char **)(*(char **)((char *)D_002B9120 + 0x4e0) + 0x1a8 + idx * 4) + 0x1e0);
-        float speed = Length_21B90(*(V4_000212A0 *)(p + 0x238));
-        if (!(f50->f1c * 2.0f < speed)) goto fallback;
-    }
+ f40 += dt;
+ V4_000212A0 delta(0);
+ delta=*(V4_000212A0*)&D_002A0F74;
+ S_00021A50_Mgr *g;
+ bool active=false;
+ if(a6<3.0f) {
+  int idx=*(int*)(*(char**)(D_002A8490+0x2a4)+0x120);
+  char *p=*(char**)(*(char**)(*(char**)((char*)D_002B9120+0x4e0)+0x1a8+idx*4)+0x1e0);
+  float speed=Length_21B90(*(V4_000212A0*)(p+0x238));
+  active = f50->f1c*2.0f<speed;
+ }
+ if(!active) {
+  g=D_002B7E18;
+  int divisor=g->f50;
+  int slot=f48;
+  int begin=(g->f4c*3)%divisor;
+  int end=(g->f4c*3+3)%divisor;
+  if(end<begin) end+=divisor;
+  if(slot<begin) slot+=divisor;
+  if(slot<begin || slot>=end) return 0;
+ }
 move:
-    func_000212C0((float *)&v, (float *)&v);
-    AddTo_21B90(delta, Scale_21B90(v, 10.0f));
-    if (Length_21B90(*(V4_000212A0 *)&D_002B7E18->f84) > f50->f20) {
-        V4_000212A0 dir;
-        float angle = (float)func_001E8833() * 0.000030517578125f;
-        angle *= 0.5235988f;
-        func_00158390(angle, *(V4_000212A0 *)&D_002A0F94, *(V4_000212A0 *)&D_002B7E18->f84, &dir);
-        float r = (float)func_001E8833() * 0.000030517578125f;
-        AddTo_21B90(delta, Sub_21B90(Scale_21B90(Scale_21B90(dir, 230.0f), f40), Scale_21B90(Scale_21B90(dir, r), 30.0f)));
-    }
-    delta.y -= f40 * 6.44f;
-    if (f10) {
-        V4_000212A0 n;
-        func_00021330(&n, (V4_000212A0 *)this, &f30);
-        float len = AsmSqrtF(n.y * n.y + n.z * n.z + n.x * n.x);
-        if ((0.4f / f50->f1c) * f40 > len) {
-            SubFrom_21B90(delta, n);
-            goto done_proj;
-        fallback:
-            {
-                S_00021A50_Mgr *g = D_002B7E18;
-                int divisor = g->f50;
-                int slot = f48;
-                int begin = (g->f4c * 3) % divisor;
-                int end = (g->f4c * 3 + 3) % divisor;
-                if (end < begin) end += divisor;
-                if (slot < begin) slot += divisor;
-                if (slot >= begin && slot < end) goto move;
-                return 0;
-            }
-        }
-        {
-            V4_000212A0 normalized(0);
-            V4_000212A0 *p = (V4_000212A0 *)func_0001E9E0(&normalized, &n);
-            SubFrom_21B90(delta, Scale_21B90(*p, (0.4f / f50->f1c) * f40));
-        }
-    }
-done_proj:
-    *(V4_000212A0 *)this = Add_21B90(delta, *(V4_000212A0 *)this);
-    float height = func_00021AB0((V4_000212A0 *)this, f50->f24, f48) * 0.035f;
-    f4 = height + f4;
-    f40 = 0.0f;
-    return 1;
+ func_000212C0((float*)&v,(float*)&v);
+ AddTo_21B90(delta,Scale_21B90(v,10.0f));
+ g=D_002B7E18;
+ if(Length_21B90(*(V4_000212A0*)&g->f84)>f50->f20) {
+  V4_000212A0 dir;
+  float angle=(float)func_001E8833()*0.000030517578125f;
+  angle*=0.5235988f;
+  func_00158390(angle,*(V4_000212A0*)&D_002A0F94,*(V4_000212A0*)&D_002B7E18->f84,&dir);
+  float r=(float)func_001E8833()*0.000030517578125f;
+  AddTo_21B90(delta,Sub_21B90(Scale_21B90(Scale_21B90(dir,230.0f),f40),Scale_21B90(Scale_21B90(dir,r),30.0f)));
+ }
+ delta.y-=f40*6.44f;
+ if(f10) {
+  V4_000212A0 n;
+  func_00021330(&n,(V4_000212A0*)this,&f30);
+  float len=AsmSqrtF(n.y*n.y+n.z*n.z+n.x*n.x);
+  if((0.4f/f50->f1c)*f40>len) SubFrom_21B90(delta,n);
+  else {
+   V4_000212A0 normalized(0);
+   V4_000212A0 *p=(V4_000212A0*)func_0001E9E0(&normalized,&n);
+   SubFrom_21B90(delta,Scale_21B90(*p,(0.4f/f50->f1c)*f40));
+  }
+ }
+ *(V4_000212A0*)this=Add_21B90(delta,*(V4_000212A0*)this);
+ float height=func_00021AB0((V4_000212A0*)this,f50->f24,f48)*0.035f;
+ f4=height+f4;
+ f40=0.0f;
+ return 1;
 }
 #pragma optimize("", on)

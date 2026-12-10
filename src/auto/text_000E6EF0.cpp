@@ -160,7 +160,7 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
             }
             if (f4D4 == c->i288) return 0;
             f4E0 = 1;
-        f4EC = 0;
+        *(unsigned int *)&f4EC = 0;
         f470 = 1;
         s->func_000B9A80(2, 1);
         goto handled;
@@ -177,7 +177,7 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
             }
             if (f4D0 == c->i28C) return 0;
             f4E4 = 1;
-        f4EC = 0;
+        *(unsigned int *)&f4EC = 0;
         f470 = 1;
         s->func_000B9A80(2, 1);
         goto handled;
@@ -217,7 +217,7 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
             f470 = 1;
             s->func_000B9A80(2, 1);
             f4DC = 1;
-            f4EC = 0;
+            *(unsigned int *)&f4EC = 0;
             goto handled;
         } else {
             if (D_002A8490->p2E0->i4 == 0) {
@@ -233,7 +233,7 @@ int BmxUIPageRiderOps::func_000E6EF0(int a, int b)
             f470 = 1;
             s->func_000B9A80(2, 1);
             f4E8 = 1;
-            f4EC = 0;
+            *(unsigned int *)&f4EC = 0;
             goto handled;
         }
     }

@@ -566,7 +566,7 @@ void C_000B25D0::func_000B25D0(void)
     }
 }
 
-#pragma optimize("a", on)
+#pragma optimize("a", off)
 void C_000B2630::func_000B2630(void)
 {
     float best = 10000.0f;

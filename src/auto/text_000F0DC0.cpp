@@ -23,6 +23,7 @@ struct C_000F0DC0 {
 extern int D_0028248C;
 
 struct C_001D6600 {
+    void func_0005E840(int);
     void func_001D6600(void);
 };
 
@@ -37,10 +38,12 @@ struct S_002B91AC_000F1B60 {
     char pad0[0x24];
     C_001D5AD0 *unk24, *unk28, *unk2C, *unk30;
     C_001D6600 *f34;
-    char pad38[0x18];
+    C_001D6600 *unk38, *unk3C;
+    char pad40[0x10];
     C_001D5AD0 *unk50, *unk54;
     char pad58[0x10];
     C_001D5AD0 *unk68, *unk6C;
+    void func_000BF860(int,int,int,int);
 };
 struct C_000F1BA0 {
     char pad0[0x280];
@@ -71,8 +74,17 @@ struct S_Bubble_000F1580 {
     void func_00094D90(int a);
 };
 
+struct S_Videos_000F1430 { int func_0005C330(int); };
+struct S_Strings_000F1430 {
+    char pad0[0x7c8]; int f7c8;
+    char pad7cc[0x838-0x7cc]; int f838;
+    char pad83c[0x1178-0x83c]; int f1178;
+};
+struct S_2E8_000F1430 { int f0; S_Strings_000F1430 *f4; };
 struct S_2E0_000F1580 {
-    char pad0[0x2fc];
+    char pad0[0x2c0];
+    S_Videos_000F1430 *f2c0;
+    char pad2c4[0x2fc-0x2c4];
     S_Bubble_000F1580 *f2fc;
     char pad300[0x464 - 0x300];
     int f464;
@@ -83,7 +95,8 @@ struct GObjRoot_000F1980 {
     S_KeyMap_000F1580 *f8;
     char padC[0x2e0 - 0xC];
     S_2E0_000F1580 *f2E0;
-    char pad2E4[0x2ec - 0x2e4];
+    int f2e4;
+    S_2E8_000F1430 *f2E8;
     LookupObj_000F1980 *p2EC;
 };
 
@@ -253,6 +266,7 @@ struct C_000F1170 {
     int func_001BF050(int);
     void func_001BED00(float);
     void func_000F1170(float dt);
+    void func_000F1430();
 };
 
 /* BmxUIPageOtherVideos, slot 28 */
@@ -383,6 +397,32 @@ void C_000F1170::func_000F1170(float dt)
         }
     }
     func_001BED00(dt);
+}
+
+void C_000F1170::func_000F1430()
+{
+    S_Ctx_000F1580 *ctx = f124;
+    for (int i = 0; i < 4; ++i)
+        f3d8[i] = D_002A8490->f2E0->f2c0->func_0005C330(i) != 0;
+    f280 = 0;
+    f284 = 0;
+    f288 = 0;
+    f2a4 = 0;
+    f2ac = 0;
+    f2a8 = 0.0f;
+    f29c = 1;
+    ctx->f270->f40 = 0;
+    f3c0 = 1;
+    f3c4 = 0;
+    f3c8 = 0;
+    f3cc = 0;
+    f3d0 = 0.0f;
+    f3d4 = 0.0f;
+    D_002B91AC->f34->func_0005E840(D_002A8490->f2E8->f4->f1178);
+    D_002B91AC->func_000BF860(0, 0x1EB, 0x184, 0);
+    D_002B91AC->unk38->func_0005E840(D_002A8490->f2E8->f4->f7c8);
+    D_002B91AC->func_000BF860(1, 0x17B, 0x184, 0);
+    D_002B91AC->unk3C->func_0005E840(D_002A8490->f2E8->f4->f838);
 }
 
 #pragma optimize("", on)

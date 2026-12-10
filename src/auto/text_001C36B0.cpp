@@ -1,5 +1,6 @@
 /* 36 functions from 0x001C36B0 to 0x001C4560, found by Ghidra. */
 #include "common.h"
+#include <string.h>
 #include "ghidra.h"
 extern char *D_002A8490;
 extern float D_0027A060;
@@ -183,6 +184,8 @@ struct C_001C3720 {
     int f10;
     S_001C3720_Data *f14;
     int func_001C3720(int offset, int count, int a2);
+    void func_001C3760(void *src, int index, int size);
+    int func_001C37A0(C_001C3720 *src, int dstIndex, int srcIndex, int size);
 };
 
 struct DXVertexBufferCache {
@@ -488,6 +491,21 @@ int C_001C3720::func_001C3720(int offset, int count, int a2)
     return 0;
 }
 
+#pragma optimize("g", off)
+void C_001C3720::func_001C3760(void *src, int index, int size)
+{
+    char *dst = (char *)f14->f4;
+    memcpy(dst + index * fC, src, (unsigned int)size);
+}
+
+#pragma optimize("", on)
+int C_001C3720::func_001C37A0(C_001C3720 *src, int dstIndex, int srcIndex, int size)
+{
+    int srcBase = src->f14->f4;
+    int dstBase = f14->f4;
+    memcpy((void *)(dstBase + fC * dstIndex), (void *)(srcBase + fC * srcIndex), size);
+    return size;
+}
 C_001C37F0* C_001C37F0::func_001C37F0(int a0) {
     extern int D_0028E360;
     unk4 = a0;

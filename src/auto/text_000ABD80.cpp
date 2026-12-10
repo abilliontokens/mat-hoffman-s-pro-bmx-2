@@ -363,6 +363,12 @@ struct C_000AC780_Quad {
     int a, b, c, d;
 };
 
+struct C_000AC290_Video {
+    int func_001D7DD0(C_000AC780_Quad *p, int b, int c, float d);
+};
+extern C_000AC290_Video *D_002F07B8;
+extern int D_002A2C88;
+
 /* PipZmask */
 struct C_000AC780_Obj {
     virtual void v0();
@@ -373,6 +379,8 @@ struct C_000AC780_Obj {
     void func_00157600(int v);
     char pad0[0x24 - 4];
     C_000AC780_Quad field_24;
+    void func_000AC290(void);
+    void func_00157960(void);
 };
 
 struct C_000AC780 {
@@ -422,12 +430,32 @@ struct C_0005C1D0 {
     int func_0005C1D0(int v);
 };
 
+/* sound / music director driven through D_002A8490->field_2E0->field_2FC */
+struct S_ABE60_Snd {
+    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
+    virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();
+    virtual void v08(); virtual void v09(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17();
+    virtual void v18(int a0);
+    char pad4[0x24 - 4];
+    int f24;
+    int func_00094900(float a0, float a1, int a2);
+    void func_000949B0(float a0, float a1, int a2);
+    int func_00094C60(void);
+    int func_00094E40(int idx, int a, int b);
+    int func_00094E70(int *ids, int count, int a, int b);
+    int func_00094EE0(void);
+};
+
 struct C_002A8490_B {
     int field_0;
     char pad4[0x48 - 4];
     int field_48;
     char pad4C[0x2c0 - 0x4c];
     C_0005C1D0 *field_2C0;
+    char pad2C4[0x2fc - 0x2c4];
+    S_ABE60_Snd *field_2FC;
 };
 
 struct C_002A8490_C {
@@ -435,8 +463,24 @@ struct C_002A8490_C {
     int field_1DC;
 };
 
+/* trigger / level lookup object at +0x1C0 of the state at +0x2A4 */
+struct C_002A8490_Ctl {
+    int func_000976A0(void);
+    int func_00097DA0(char *name);
+    int func_00097E90(char *a, char *b);
+};
+
+struct C_002A8490_Mgr {
+    char pad0[0x1c0];
+    C_002A8490_Ctl *field_1C0;
+    int field_1C4;
+    int field_1C8;
+};
+
 struct C_002A8490 {
-    char pad0[0x2e0];
+    char pad0[0x2a4];
+    C_002A8490_Mgr *field_2A4;
+    char pad2A8[0x2e0 - 0x2a8];
     C_002A8490_B *field_2E0;
     char pad2E4[0x2f0 - 0x2e4];
     C_002A8490_C *field_2F0;
@@ -514,15 +558,18 @@ struct C_000AC160 {
     char field_198[1][0x78];
     void func_001B5A00(void *a, void *b);
     void func_000AC160(C_000AC160_P1 *a, void *b);
+    int func_000AC270(void *a, TriggerCallback_ABE40 *b);
 };
 
-void C_000ABD80::func_000ABD80(C_000ABD80_P1 *a, void *b)
+#pragma optimize("t", on)
+void C_000ABD80::func_000ABD80(C_000ABD80_P1 *reader, void *context)
 {
-    a->func_00168C20(&D_0027C80C, 0, &field_10C);
-    a->func_00168C50(&D_0027C800, 0, &field_110);
-    func_001B5A00(a, b);
+    C_000ABD80_P1 &input = *reader;
+    input.func_00168C20(&D_0027C80C, 0, &field_10C);
+    input.func_00168C50(&D_0027C800, 0, &field_110);
+    func_001B5A00(&input, context);
 }
-
+#pragma optimize("", on)
 C_000ABE10 *C_000ABE10::func_000ABE10()
 {
     ((C_001B59E0 *)this)->func_001B59E0();
@@ -541,6 +588,62 @@ int C_000ABE10::func_000ABE40(void *a, TriggerCallback_ABE40 *b)
     if (b != 0)
         b->func_001BBAA0(this, D_000ABDF0);
     return 1;
+}
+
+void func_000ABE60(void *a0, void *a1, C_000AC160 *act, int flag)
+{
+    int ids[4];
+
+    if (D_002A8490->field_2A4->field_1C0->func_000976A0() < act->field_190) {
+        return;
+    }
+    if (D_002A8490->field_2A4->field_1C8 != 0) {
+        return;
+    }
+    if (flag != 0) {
+        if (D_002A8490->field_2E0->field_2FC->func_00094EE0() &&
+            D_002A8490->field_2E0->field_2FC->f24 == 0) {
+            D_002A8490->field_2E0->field_2FC->func_00094900(1.0f, 2.0f, 0);
+            return;
+        }
+        D_002A8490->field_2E0->field_2FC->func_00094900(1.0f, 2.0f, 0);
+        D_002A8490->field_2E0->field_2FC->func_00094C60();
+        if (D_002A8490->field_2A4->field_1C0->func_00097DA0(act->field_198[0]) != 0) {
+            D_002A8490->field_2E0->field_2FC->func_00094E40(1, 100, 2000);
+            D_002A8490->field_2E0->field_2FC->func_00094E40(3, 100, 2000);
+            D_002A8490->field_2E0->field_2FC->func_00094E40(4, 100, 2000);
+            D_002A8490->field_2E0->field_2FC->func_00094E40(2, 100, 2000);
+            return;
+        }
+        for (int i = 1; i <= act->field_194; i++) {
+            if (D_002A8490->field_2A4->field_1C0->func_00097E90(act->field_118, act->field_198[i - 1]) != 0) {
+                switch (i) {
+                case 1:
+                    D_002A8490->field_2E0->field_2FC->func_00094E40(3, 100, 2000);
+                    break;
+                case 2:
+                    D_002A8490->field_2E0->field_2FC->func_00094E40(4, 100, 2000);
+                    break;
+                case 3:
+                    D_002A8490->field_2E0->field_2FC->func_00094E40(2, 100, 2000);
+                    break;
+                }
+            }
+        }
+        return;
+    }
+    if (D_002A8490->field_2E0->field_2FC->func_00094EE0()) {
+        ids[0] = 1;
+        ids[1] = 2;
+        ids[2] = 3;
+        ids[3] = 4;
+        D_002A8490->field_2E0->field_2FC->func_00094E70(ids, 4, 1, 2000);
+        D_002A8490->field_2E0->field_2FC->v18(0);
+        D_002A8490->field_2E0->field_2FC->func_000949B0(100.0f, 2.0f, 0);
+    } else {
+        D_002A8490->field_2E0->field_2FC->v18(0);
+        D_002A8490->field_2E0->field_2FC->func_000949B0(100.0f, 2.0f, 0);
+    }
 }
 
 C_000AC140 *C_000AC140::func_000AC140()
@@ -565,6 +668,20 @@ void C_000AC160::func_000AC160(C_000AC160_P1 *a, void *b)
         a->func_00168BE0(buf, &D_00275630, field_198[i - 1], 0x78);
     }
     func_001B5A00(a, b);
+}
+
+int C_000AC160::func_000AC270(void *a, TriggerCallback_ABE40 *b)
+{
+    if (b) b->func_001BBAA0(this, (void *)func_000ABE60);
+    return 1;
+}
+
+void C_000AC780_Obj::func_000AC290(void)
+{
+    if (D_002A2C88 != 0) {
+        D_002F07B8->func_001D7DD0(&field_24, 0, 1, 1.0f);
+    }
+    func_00157960();
 }
 
 C_000AC2C0 *C_000AC2C0::func_000AC2C0(int flags)

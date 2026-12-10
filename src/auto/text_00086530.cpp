@@ -35,6 +35,8 @@ struct C_86A40_Obj4 {
     char *f1050;
     char pad1054[4];
     char *f1058;
+    char pad105C[0x94];
+    char *f10F0;
 };
 extern char D_00279728[];
 struct C_00086B20 {
@@ -63,6 +65,8 @@ struct C_Lookup_00086C80 {
 struct C_86530_Prof {
     char pad0[0x254];
     char name[1];
+    char pad255[0x7F];
+    int f2D4;
 };
 C_Clamp_00086C80 *__fastcall func_0018C070(C_Mid_00086C80 *self);
 struct C_86A40_G {
@@ -172,6 +176,17 @@ struct BestScoreOverlay {
     void func_00086E00(void);
     void func_00086C40(float a0);
     void func_000873C0(void);
+};
+
+struct MountVertOverlay {
+    char pad0[0x28];
+    BestScoreOverlay_Text *f28, *f2C;
+    BestScoreOverlay_Text *f30[4];
+    int f40, f44;
+    char pad48[0x40];
+    int f88;
+    int func_00086CF0();
+    int func_00157960();
 };
 
 struct C_00086C70 {
@@ -383,14 +398,40 @@ int C_00086C70::func_00086C70(int a0) {
     return 1;
 }
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma optimize("a", off)
 void C_00086C80::func_00086C80()
 {
- int *r; C_Clamp_00086C80 *o; C_Lookup_00086C80 *lk;
- lk=D_002A8490->f2EC; r=lk->func_0018C160((int)&D_00278690);
- if(!r || !*r) { func_001578D0(); return; }
- { o=((C_Mid_00086C80 *)*r)->func_0018C070(); if (D_00275AEC > o->f10) *(int *)&o->f10 = 0x41200000;
- if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14 = 0x41200000; }
- func_001578D0();
+    int *r = D_002A8490->f2EC->func_0018C160((int)&D_00278690);
+    if (r) {
+        int value;
+        if ((unsigned int)r > 0) value = *r;
+        else value = *r;
+        if (value) {
+            C_Clamp_00086C80 *o = ((C_Mid_00086C80 *)value)->func_0018C070();
+            if (D_00275AEC > o->f10) o->f10 = 10.0f;
+            if (D_00275AEC < o->f14 || o->f14 > o->f10) o->f14 = 10.0f;
+        }
+    }
+    func_001578D0();
+}
+#pragma optimize("", on)
+int MountVertOverlay::func_00086CF0()
+{
+    char buf[0x104];
+    if (D_002A8490->f2E0->f2D4) return 0;
+    if (f88) {
+        func_001ADCC0(buf, 0x104, D_002A8490->f2E8->f4->f10F0);
+        f28->func_0005E840(buf);
+        f28->func_001D6600();
+        func_001ADCC0(buf, 0x104, D_00277038, f44);
+        f2C->func_0005E840(buf);
+        f2C->func_001D6600();
+    }
+    if (f40) {
+        for (int i=0; i<4; ++i) f30[i]->func_001D6600();
+    }
+    return func_00157960();
 }
 
 BestScoreOverlay *BestScoreOverlay::func_00086DC0(int a0) {

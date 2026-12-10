@@ -36,12 +36,9 @@ void *func_001ECFEC(unsigned int size)
     void *res;
     if (D_002FB364 == 3) {
         func_001EB390(4);
-        __try {
-            fSbh = 0;
-        } __finally {
-            func_001ED03C();
-        }
-        if (fSbh) goto done;
+        __try { fSbh = 0; }
+        __finally { func_001ED03C(); }
+        if (fSbh != 0) goto done;
     }
     res = func_001E013E(func_001DF5B3(), 0, size);
 done:

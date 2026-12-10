@@ -465,13 +465,13 @@ void C_00142D90::func_00142D90(int param_1)
     }
 }
 
-#pragma optimize("s", on)
+#pragma optimize("g", off)
 void C_00142D00::func_00142D00(void *a0)
 {
-    void *value = a0;
-    if (value == unk0) return;
-    func_00201350(value);
-    unk0 = value;
+    void **dst = &unk0;
+    if (*dst == a0) return;
+    func_00201350(a0);
+    *dst = a0;
 }
 #pragma optimize("", on)
 void C_00142D20::func_00142D20() {

@@ -61,7 +61,10 @@ extern float D_002756BC;
 extern float D_002755E0;
 extern float D_00275544;
 
-void func_000111B0(Vec4_15980 *dst, Vec4_15980 *src);
+#include "asm_helpers.h"
+__declspec(noinline) void func_000111B0(Vec4_15980 *dst, Vec4_15980 *src) {
+    AsmVec3Normalize((float *)dst, (float *)src);
+}
 
 struct S_15980_Obj {
     void func_00011BE0(int *i, float *f);
@@ -77,6 +80,7 @@ struct C_00015CB0 {
     char pad0[8];
     C_00015980 *f8;
     int func_00015CB0(float dt);
+    int func_00015E80(float dt);
     int IsPointTaken(int index);
     int NextIndex(int index);
 };
@@ -200,6 +204,17 @@ int C_00015CB0::func_00015CB0(float dt)
     f8->func_001C6B30(D_002B9120->f588[f8->f3b4]->points[next], dt * 3.14159274f);
     if (!f8->func_00015980() && !changed) {
         f8->SetIdleAnim();
+    }
+    return 1;
+}
+
+int C_00015CB0::func_00015E80(float dt)
+{
+    if (D_002A8490->f2a4->f1c8 != 1) {
+        if (*(int *)((char *)*(void **)((char *)f8 + 0x3c) + 0x10) == 1) {
+            f8->SetIdleAnim();
+        }
+        f8->func_00015980();
     }
     return 1;
 }

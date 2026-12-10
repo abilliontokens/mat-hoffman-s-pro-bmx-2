@@ -74,8 +74,9 @@ void C_00062070::func_00062070(int a)
 {
  if(f224<=1 || f22C==0) return;
  if(f234==D_002A1D04) f22C=0;
- float inv=1.0f/D_002A1D04;
- AsmFloatToInt(inv*f234*3.0f,&f284);
+ float inv;
+ AsmFloatToInt((inv=1.0f/D_002A1D04)*f234*3.0f,&f284);
+
  float m=AsmMinF(1.0f,inv*f234);
  float t;
  ControlPair_62070 endpoints, scales;

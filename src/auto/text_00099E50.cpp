@@ -139,8 +139,8 @@ void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
     last = j = i = 0;
     for (; i < 3; i++, j = 0) {
         func_00098E80(i);
-        list = List(i);
-        n = Count(i);
+        list = List(i - j);
+        n = Count(i - j);
         ok = 1;
         limit = n;
         if (limit >= 4) {
@@ -209,7 +209,9 @@ void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
         }
         if (ok != 0) {
             last = i + 1;
+            continue;
         }
+        continue;
     }
     f18 = last;
 }

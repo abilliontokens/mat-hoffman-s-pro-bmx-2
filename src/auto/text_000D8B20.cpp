@@ -174,6 +174,20 @@ extern float D_00275544, D_0027F2BC, D_00279F74, D_0027F2B8;
 extern char D_00277038[];
 extern int D_0028F5DC;
 extern "C" int func_001ADCC0(char *buf, int n, char *fmt, ...);
+
+struct S_D92E0_Sound { void func_000B9A80(int a, int b); };
+struct S_D92E0_Check { int func_000301D0(); };
+struct S_D92E0_Part { char pad0[0x74]; S_D92E0_Check *f74; };
+struct S_D92E0_Owner { char pad0[0x24]; S_D92E0_Sound *f24; char pad28[0x134 - 0x28]; int f134; int f138; char pad13c[0x25c - 0x13c]; S_D92E0_Part *f25c; };
+struct S_D92E0_Input { int func_00136170(int a, int b, int c); };
+struct S_D92E0_Mgr { char pad0[8]; S_D92E0_Input *f8; };
+struct S_D92E0_Page {
+    char pad0[0x124];
+    S_D92E0_Owner *f124;
+    char pad128[0x280 - 0x128];
+    int u280, u284, u288, u28C, u290, u294, u298, u29C, u2A0, u2A4, u2A8, u2AC, u2B0, u2B4, u2B8, u2BC, u2C0;
+    int func_000D92E0(int a, int b);
+};
 struct S_000D9FE0_Widget {
     void func_001B1980();
     void func_001B17D0(char *s);
@@ -438,6 +452,32 @@ void C_000D8DB0::func_000D9150()
         }
     }
     func_001578D0();
+}
+
+int S_D92E0_Page::func_000D92E0(int a, int b)
+{
+    S_D92E0_Sound *sound = f124->f24;
+    if (f124->f25c->f74->func_000301D0()) return 0;
+    if (f124->f138 == 4 || f124->f138 == 3) return 0;
+    if (!u2A4) return 0;
+    if ((u280 || u298 || u294) && !u284) return 0;
+    if (b == ((S_D92E0_Mgr *)D_002A8490)->f8->func_00136170(0, 2, 0)) {
+        if (!u298) { sound->func_000B9A80(2, 1); u2A0 = 1; }
+        if (!u284) { u298=1; u290=0; u288=b; u28C=a; return 0; }
+        f124->f138=7; f124->f134=0x12; u298=0; u284=0; return 1;
+    }
+    if (b == ((S_D92E0_Mgr *)D_002A8490)->f8->func_00136170(1, 2, 0)) {
+        if (!u294) { sound->func_000B9A80(2, 1); u2A0 = 1; }
+        if (!u284) { u294=1; u290=0; u288=b; u28C=a; return 0; }
+        f124->f138=7; f124->f134=0x20; u294=0; u284=0; return 1;
+    }
+    if (b == ((S_D92E0_Mgr *)D_002A8490)->f8->func_00136170(5, 2, 0) || b == ((S_D92E0_Mgr *)D_002A8490)->f8->func_00136170(0x18, 2, 0)) {
+        if (!u280) { u2A0=1; sound->func_000B9A80(1, 1); }
+        u280=1; u290=0; u288=b; u28C=a;
+        if (u284) { f124->f138=7; f124->f134=0x17; u280=0; u284=0; return 1; }
+        return 0;
+    }
+    return 1;
 }
 
 void C_000D9750::func_000D9530()

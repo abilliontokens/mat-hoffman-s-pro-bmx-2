@@ -1,5 +1,8 @@
 /* 5 functions from 0x000B6180 to 0x000B6A70, found by Ghidra. */
 #include "common.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+
 
 extern int D_002BA154;
 extern int D_002BA148;
@@ -213,26 +216,25 @@ void *C_000B6810::func_000B6810(int flags)
     return this;
 }
 
+#pragma optimize("", on)
 void C_000B6640::func_000B6840(float a0, float a1, C_000B6840_Arg *a2)
 {
-    V4Init_000B6840 line[2];
-    if (f7C == D_00275544) {
-        C_000B6840_Node *n = ((C_000B6840_Owner *)unk88)->f22c->func_00198330(D_0027D3F0);
-        n->func_00199A70(((C_000B6840_Owner *)unk88)->f22c, &vA);
-        vA.x = 0;
-        f7C = n->f144;
-        f80 = D_00275460 / f7C;
-        n = ((C_000B6840_Owner *)unk88)->f22c->func_00198330(D_0027D3FC);
-        n->func_00199A70(((C_000B6840_Owner *)unk88)->f22c, &vB);
-        vB.x = 0;
-        Box(&vE0, &vA);
-        Box(&vF0, &vB);
-    }
-    f78 = a0;
-    line[0] = V4Init_000B6840(0.0f, a1, 0.0f, 1.0f);
-    line[1] = V4Init_000B6840(0.0f, -a0, 0.0f, 1.0f);
-    unk1D0->func_00180E00(1, line, 1, 0);
-    unk1D4->func_00180E00(1, line, 1, 0);
-    unk1D0->func_00133140(*a2->f4ac, 2);
-    unk1D4->func_00133140(*a2->f4ac, 2);
+ V4Init_000B6840 line[2];
+ if(f7C == D_00275544) {
+ C_000B6840_Node *n=((C_000B6840_Owner*)unk88)->f22c->func_00198330(D_0027D3F0);
+ n->func_00199A70(((C_000B6840_Owner*)unk88)->f22c,&vA);
+ vA.x=0; f7C=n->f144; f80=D_00275460/f7C;
+ n=((C_000B6840_Owner*)unk88)->f22c->func_00198330(D_0027D3FC);
+ n->func_00199A70(((C_000B6840_Owner*)unk88)->f22c,&vB);
+ 
+ { V4_000B6840 *p=&vA; float y=-f7C; _ReadWriteBarrier(); vB.x=0; y+=p->y; vE0=V4Init_000B6840(p->x,y,p->z,1.0f); }
+ Box(&vF0,&vB);
+ }
+ f78=a0;
+ line[0]=V4Init_000B6840(0.0f,a1,0.0f,1.0f);
+ line[1]=V4Init_000B6840(0.0f,-a0,0.0f,1.0f);
+ unk1D0->func_00180E00(1,line,1,0);
+ unk1D4->func_00180E00(1,line,1,0);
+ unk1D0->func_00133140(*a2->f4ac,2);
+ unk1D4->func_00133140(*a2->f4ac,2);
 }

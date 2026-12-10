@@ -410,7 +410,8 @@ void C_000B1350::func_000B1350(void)
             S_000B1350_Node **nodes = *(S_000B1350_Node **volatile *)&f4C;
             S_000B1350_Node *node = nodes[id];
             if (node->f4 > 0) {
-                float t = s->f4 - (float)cur;
+                double integral = (double)cur;
+                float t = s->f4 - (float)integral;
                 S_000B1350_Tbl *tbl = node->fC[0]->f3C->f518;
                 unsigned int next = cur + 1;
                 if (next >= tbl->count) {
@@ -534,69 +535,38 @@ void C_000B1A40::func_000B1A40(S_000B1A40_Stream * volatile stream)
 }
 void C_000B1B80::func_000B1B80(void)
 {
-  char buf[0x104];
-  S_000B1B80_Slot *new_var;
-  if (func_001EA426(name, D_002764F0) != 0) {
-    {
-      int len = strlen(D_002A4C10);
-      int limit = sizeof(buf)-1;
-      int n = AsmMinI(limit, len);
-      func_001E8920(buf, D_002A4C10, n);
-      buf[n] = 0;
-    }
-    if (this->f3C->f8 != 0)
-      func_001ADCC0(D_002A4C10,0x104,D_00275678,D_002A5348,D_002A45E0);
-    else
-      func_001ADCC0(D_002A4C10,0x104,D_00275678,D_002A5870,D_002A45E0);
-    {
-      void *mem=func_001E8A44(0x1e0);
-      this->f44->f8=mem?((S_000B1B80_Obj *)mem)->func_0019B700(1):0;
-    }
-    if(this->f44->f8->func_00133020(0xd)!=0) {
-      this->f44->f8->f68=D_002BA160;
-      if(this->f44->Get()->func_0019D7B0(0,this->name)==0) {
-        this->f44->f8->v2();
-        this->f44->f8=0;
-      }
-    }
-    new_var=this->f44;
-    bool present=new_var->Get()!=0;
-    if(present) {
-      func_001577A0(this->f44->Get(),0);
-      S_000B1B80_Mat mat;
-      func_000265C0(&mat,this->f3C->fC,this->f3C->f1C,this->f3C->f2C,0,1);
-      this->f44->f8->v31(&mat);
-      this->f44->f8->v31(&mat);
-      this->f44->f8->func_00133140(D_002B9120->f4AC[D_002B9120->f348],1);
-    }
-    {
-      int len=strlen(buf);
-      int limit=0x103;
-      int n=AsmMinI(limit,len);
-      func_001E8920(D_002A4C10,buf,n);
-      D_002A4C10[n]=0;
-    }
-  }
+ char buf[0x104];
+ S_000B1B80_Slot *new_var;
+
+ if(func_001EA426(name,D_002764F0)!=0) {
+ {int len=strlen(D_002A4C10); int limit=sizeof(buf)-1; int n=AsmMinI(limit,len); func_001E8920(buf,D_002A4C10,n); buf[n]=0;}
+ if(this->f3C->f8!=0) func_001ADCC0(D_002A4C10,0x104,D_00275678,D_002A5348,D_002A45E0);
+ else func_001ADCC0(D_002A4C10,0x104,D_00275678,D_002A5870,D_002A45E0);
+ {void *mem=func_001E8A44(0x1e0); this->f44->f8=mem?((S_000B1B80_Obj*)mem)->func_0019B700(1):0;}
+ {int loaded=this->f44->f8->func_00133020(0xd); if(loaded!=0) {
+ this->f44->f8->f68=D_002BA160;
+ if(this->f44->Get()->func_0019D7B0(0,this->name)==0) {this->f44->f8->v2(); this->f44->f8=0;}
+ }
+ }
+ new_var=this->f44; if(new_var->Get()!=0)
+ {
+ S_000B1B80_Obj *attached=this->f44->Get();
+ { func_001577A0(attached,0); }
+ S_000B1B80_Mat mat;
+ func_000265C0(&mat,this->f3C->fC,this->f3C->f1C,this->f3C->f2C,0,1);
+ this->f44->f8->v31(&mat); this->f44->f8->v31(&mat);
+ this->f44->f8->func_00133140(D_002B9120->f4AC[D_002B9120->f348],1);
+ }
+ {int len=strlen(buf);int limit=0x103;int n=AsmMinI(limit,len);func_001E8920(D_002A4C10,buf,n);D_002A4C10[n]=0;}
+ }
 }
 
 #pragma optimize("g", on)
 int VehicleAI::func_000B1DA0(int a) {
-    if (((S_000B1DA0_Root *)D_002A8490)->f124 == 0) {
-        if (f5C == 0) {
-            int h = D_002A829C->func_001617F0(&f64, 1);
-            ((S_000B1DA0_Obj *)f40)->f8->func_00181DB0(h);
-            ((S_000B1DA0_Obj *)f40)->f8->func_001820B0((void *)func_000B1740, this, h);
-            f5C = 1;
-        }
-        if (f60 == 0) {
-            int h = D_002A829C->func_001617F0((char *)this + 0x168, 1);
-            ((S_000B1DA0_Obj *)f40)->f8->func_00181DB0(h);
-            ((S_000B1DA0_Obj *)f40)->f8->func_001820B0((void *)D_000B17D0, this, h);
-            f60 = 1;
-        }
-        func_0018C900(a);
-    }
-    return 1;
+ if (((S_000B1DA0_Root *)D_002A8490)->f124) return 1;
+ if (!f5C) { int h=D_002A829C->func_001617F0(&f64,1); ((S_000B1DA0_Obj*)f40)->f8->func_00181DB0(h); ((S_000B1DA0_Obj*)f40)->f8->func_001820B0((void*)func_000B1740,this,h); f5C=1; }
+ if (!f60) { int h=D_002A829C->func_001617F0((char*)this+0x168,1); ((S_000B1DA0_Obj*)f40)->f8->func_00181DB0(h); ((S_000B1DA0_Obj*)f40)->f8->func_001820B0((void*)D_000B17D0,this,h); f60=1; }
+ func_0018C900(a); return 1;
 }
 
 #pragma optimize("g", on)

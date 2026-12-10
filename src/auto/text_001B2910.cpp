@@ -47,6 +47,7 @@ int func_001B2F10(S_001B3560 *item, int a);
 int func_001B3150(S_001B3560 *item, int a);
 void func_001E8390(void *ptr);
 
+#pragma optimize("j", off)
 int func_001B2910(int param_1)
 {
     if (param_1 <= 0x22b) {
@@ -109,7 +110,7 @@ int func_001B2910(int param_1)
             case 0x3f:
             case 0x40:
             case 0x41:
-            ret20:
+                _ReadWriteBarrier();
                 return 0x20;
             case 0x64:
                 return 0;
@@ -131,8 +132,10 @@ int func_001B2910(int param_1)
         return 0;
     }
     return 0x10;
+ret20:
+    return 0x20;
 }
-
+#pragma optimize("", on)
 extern "C" char D_0000F800, D_0000FF00, D_0000F000;
 void func_001B29F0(int format, int *a, int *r, int *g, int *b)
 {
@@ -432,17 +435,18 @@ int func_001B3150(S_001B3560 *item, int a)
         }
     } else {
         while (p < end) {
+            int handle = *(volatile int *)&a;
             unsigned char packet;
             unsigned short pixel;
-            D_002BEAAC->func_0013C8A0(a, &packet, 1, 1);
+            D_002BEAAC->func_0013C8A0(handle, &packet, 1, 1);
             unsigned int n = packet;
             if (n & 0x80) {
                 n &= 0x7f;
-                if (D_002BEAAC->func_0013C8A0(a, &pixel, 2, 1) != 1) return 0;
+                if (D_002BEAAC->func_0013C8A0(handle, &pixel, 2, 1) != 1) return 0;
                 do { *p++ = pixel; } while (n--);
             } else {
                 ++n;
-                if (D_002BEAAC->func_0013C8A0(a, p, 2, n) != (int)n) return 0;
+                if (D_002BEAAC->func_0013C8A0(handle, p, 2, n) != (int)n) return 0;
                 p += n;
             }
         }

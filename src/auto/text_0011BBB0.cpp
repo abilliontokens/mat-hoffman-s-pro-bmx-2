@@ -389,7 +389,8 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
     fA4->v31(m);
     fA4->func_00133F10(0);
     if (fA4->fA7 & 0x20) {
-        t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
+        S_0011C3F0_Obj54 *o = fA4->f54;
+        t = o->f30;
         V4_0011C3F0 p = VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t);
         f104->func_001A0C90(p);
     }
@@ -404,10 +405,10 @@ void C_0011C3F0::func_0011C3F0(float *m, float dt)
         this->f80->func_000BA430(&buf, &dir, 0, 0);
     }
     V4_0011C3F0 seg[2];
-    seg[0] = this->f24;
-    seg[0].y = seg[0].y + 5.0f;
-    seg[1] = this->f24;
-    seg[1].y = seg[1].y - 1000.0f;
+    *seg = this->f24;
+    seg->y += 5.0f;
+    *(seg + 1) = this->f24;
+    (seg + 1)->y -= 1000.0f;
     V4_0011C3F0 hit;
     V4_0011C3F0 nrm;
     if (func_00134DE0(seg, &hit, &nrm, 0, this->fF4, this->fF0, -1, 0, 1) == 0) {

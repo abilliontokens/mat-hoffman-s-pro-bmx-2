@@ -1,8 +1,6 @@
 /* 14 functions from 0x0013D780 to 0x0013E6F0, found by Ghidra. */
 #include "common.h"
 #include <stdarg.h>
-extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void *__cdecl memset(void *dst, int val, unsigned int size);
 void func_001E891B(void *p);
@@ -239,6 +237,7 @@ int C_0013D780::func_0013D780(char *name, int a2, int a3, int *a4, void *a5, int
 {
     volatile int result = 1;
     int fileTotal = 0;
+    int zero = 0;
     int selected = -1;
     int remain = 0;
     int flags = 0;
@@ -464,17 +463,18 @@ close_file:
     func_0014FED0(fp, 0, 2);
     fileTotal = D_0014FEE0(fp);
     func_0014FE50(fp);
+    zero = 0;
 done:
     active = selected;
-    if (result != 0) {
+    if (result != zero) {
         row = &ents[currentIndex];
         row->flagsC = flags | 2;
-        row->f10 = 0;
+        row->f10 = (void *)zero;
         row->name = (void *)func_001E8AA5((int)strlen(name) + 1);
         strcpy((char *)row->name, name);
         row->f14 = fileTotal;
         row->f18 = chunkEnd;
-        row->f8 = 0;
+        row->f8 = zero;
         row->f20 = extraSize;
         row->f1C = extraStart;
         row->f24 = (unsigned char)key;

@@ -2,6 +2,11 @@
 #include "common.h"
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+extern "C" void _ReadBarrier(void);
+extern "C" void _WriteBarrier(void);
+#pragma intrinsic(_ReadBarrier, _WriteBarrier)
 static __forceinline void SqrtR_00171D00(float *r,const float &x);
 static __forceinline void MaxR_00171D00(float *r,const float &a,const float &b);
 void func_001712D0(float *out, void *in);
@@ -339,11 +344,12 @@ void PhysicsBody::func_00171D00(V3_00171BA0 input)
  float dx=input.x; dx*=v[0];
  float d=dy+dx;
  double dz=input.z; dz*=v[2]; d+=dz;
- V3_00171BA0 r=input-up*d;
+ V3_00171BA0 r=input-up.ScaleAll(d);
  float len2=f160*f160+f164*f164+f168*f168;
  float len=AsmSqrtF(len2);
- d=AsmMaxF(d-len,0.0f);
- V3_00171BA0 add=up.ScaleNext(d)+r;
+ float t=AsmMaxF(d-len,0.0f);
+ V3_00171BA0 add=up.ScaleNext(t)+r;
+ float z=add.z; _ReadWriteBarrier(); add.z=z;
  *(V3_00171BA0 *)&f160+=add;
 }
 void *PhysicsBody::func_00171E60(int flags)
@@ -365,13 +371,7 @@ void func_00171EA0(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }
 
-void func_00171F10(S_00171F10_Arg0 *arg)
-{
-    C_00171D00_C4VT *obj = arg->f64;
-    if (arg->f60->f28 != 0) {
-        obj->v34(1);
-    }
-}
+void func_00171F10(S_00171F10_Arg0 *arg) { C_00171D00_C4VT *obj=arg->f64; if(!arg->f60->f28) return; obj->v34(1); }
 
 void PhysicsBody::func_00171F50(int a1, int a2)
 {
@@ -519,10 +519,10 @@ void PhysicsBody::func_001724B0(float dt)
             W3_001729D0 &normal=*(W3_001729D0 *)&f94;
             W3_001729D0 &velocity=*(W3_001729D0 *)&((C_001724B0_C4 *)fC4)->f238;
             W3_001729D0 projected=normal*Dot_001724B0(velocity,normal);
-            *(W3_001729D0 *)&fB4=MulR_001724B0(projected, -(f10C+1.0f));
+            *(W3_001729D0 *)&fB4=MulR_001724B0(projected, -(double)(f10C+1.0f));
             *(V3_00171BA0 *)&((C_001724B0_C4 *)fC4)->f238 += *(V3_00171BA0 *)&fB4;
             W3_001729D0 &updated=*(W3_001729D0 *)&((C_001724B0_C4 *)fC4)->f238;
-            *(W3_001729D0 *)&a=W3_001729D0(updated.x-projected.x,updated.y-projected.y,updated.z-projected.z);
+            *(W3_001729D0 *)&a=W3_001729D0((double)updated.x-(float)projected.x,(double)updated.y-projected.y,updated.z-projected.z);
             AsmVec3Cross(&((C_001724B0_C4 *)fC4)->f268, (float *)((char *)node + 0x20), &a.x);
             AsmVec3Normalize(&((C_001724B0_C4 *)fC4)->f268, &((C_001724B0_C4 *)fC4)->f268);
             {

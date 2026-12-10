@@ -304,6 +304,14 @@ struct C_000B4300 {
 };
 
 
+__declspec(noinline) void C_000B4300::func_000B2510(int param_1)
+{
+    int in_ECX = (int)this;
+    if (*(int *)(in_ECX + 0x5c) != param_1) {
+        *(char *)(in_ECX + 0x1a1) = 1;
+        *(int *)(in_ECX + 0x58) = param_1;
+    }
+}
 
 void C_000B4300::func_000B3E10(void)
 {
@@ -311,7 +319,8 @@ void C_000B4300::func_000B3E10(void)
     char path2[0x104];
     S_B3E10_Info *info;
     S_B3E10_Obj *o;
-    int limit;
+    long limit;
+    B4300_Cb callback;
 
     if (func_001EA426(this->f3c->f3c, D_002764F0) == 0)
         return;
@@ -376,7 +385,8 @@ void C_000B4300::func_000B3E10(void)
         D_002A60B0[n4] = 0;
     }
     if (D_002EFE08->func_0018E740(this, D_0027D1E0) == 0) {
-        B4300_Cb volatile cb = &C_000B4300::func_000B3330;
+        callback = &C_000B4300::func_000B3330;
+        B4300_Cb volatile &cb = callback;
         B4300_Reg(cb, D_0027D1BC, D_0027D1D0, D_0027D1D8);
         cb = B4300_CbOf(D_000B1E50);
         B4300_Reg(cb, D_0027D1AC, D_0027D1D0, D_0027D1D8);
@@ -523,18 +533,23 @@ int C_000B4300::func_000B4530(float dt)
                 int i;
                 i=0;
                 if (n > zero) {
-                u32 key = f50;
-                S_B4530_Ent **rows=l->f50;
-                S_B4530_Ent **scan=rows;
+                u32 key;
+                S_B4530_Ent **volatile rows=l->f50;
+                S_B4530_Ent **scan=l->f50;
+                key=f50;
                 do {
-                    if ((*scan)->f0 == key && (*scan)->f4 == k && info->f518->f14 == 0)
-                        goto found;
+                    if ((*scan)->f0 == key && (*scan)->f4 == k) {
+                        S_B3E10_Info *current=info;
+                        int flag=current->f518->f14;
+                        if(flag == 0) goto found;
+                    }
                     ++i;
                     ++scan;
                 } while (i<n);
                 goto done;
 found:
-                func_000B2C20(rows[i]->fC, rows[i]->f10);
+                S_B4530_Ent *selected=rows[i];
+                func_000B2C20(selected->fC, selected->f10);
 done:
                 ;
                 }

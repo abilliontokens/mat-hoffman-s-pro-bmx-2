@@ -292,14 +292,11 @@ struct C_00113F00 {
 #pragma optimize("a", off)
 void C_00113F00::func_00113F00(float dt)
 {
-    int i125c = 0, i1260 = 0, i1268 = 0, i127c = 0;
     float v = unk9F8;
     int s18 = 0;
-    float s38 = 0.0f;
-    int s2c = 0, s28 = 0, s14 = 0, s34 = 0, s30 = 0, s20 = 0;
+    int i125c = 0, i1260 = 0, s2c = 0, s28 = 0, i127c = 0, s14 = 0, s34 = 0, s30 = 0, s20 = 0;
+    float s38;
     char *q;
-    int mag;
-    float step;
     float phase;
 
     if (v > D_00276E9C) {
@@ -313,7 +310,7 @@ void C_00113F00::func_00113F00(float dt)
         s2c = unk1264;
         i125c = unk125C;
         i1260 = unk1260;
-        i1268 = unk1268;
+        s28 = unk1268;
         i127c = unk127C;
         s14 = unk1280;
         s34 = unk1284;
@@ -392,7 +389,7 @@ void C_00113F00::func_00113F00(float dt)
     case 3:
         i125c = unk169C;
         i127c = unk1838;
-        { double d = *(float *)(i125c + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
+        { float d = *(float *)(i125c + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
         goto Lflags0;
     case 17:
         i125c = unk16D0;
@@ -404,21 +401,21 @@ void C_00113F00::func_00113F00(float dt)
     case 5:
         i125c = unk16A0;
         i127c = unk183C;
-        { double d = *(float *)(i125c + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
+        { float d = *(float *)(i125c + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
         unk2084 = 1;
         unk2088 = 0;
         goto Lend;
     case 6:
         i125c = unk16A4;
         i127c = unk1840;
-        { double d = *(float *)(i125c + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
+        {  unk15F4 = D_00275460 / *(float *)(i125c + 0x38) * dt + unk15F4; }
         unk2084 = 1;
         unk2088 = 0;
         goto Lend;
     case 7:
         i125c = unk16A8;
         i127c = unk1844;
-        { double d = *(float *)(i125c + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
+        { float d = *(float *)(i125c + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
         unk2084 = 1;
         unk2088 = 0;
         goto Lend;
@@ -434,7 +431,7 @@ void C_00113F00::func_00113F00(float dt)
             i1260 = unk16B0;
             unk15E8 = v + 1.0f;
         }
-        { double d = *(float *)(unk16AC + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
+        { float d = *(float *)(unk16AC + 0x38); unk15F4 = (D_00275460 / d) * dt + unk15F4; }
 Lflags0:
     unk2084 = 1;
     unk2088 = 0;
@@ -442,7 +439,6 @@ Lflags0:
 
 
     case 8:
-Lcommon:
     q = unk208;
     if (*(int *)(q + 0xdc) != 0) {
         if (*(float *)(q + 0x54) > 0.0f) {
@@ -662,14 +658,14 @@ Lcommon:
             case 2:
                 i125c=unk16E4; i127c=unk1880; break;
             case 1:
-                i125c=unk16EC; i127c=unk1888;
-                i1260=unk16B8; s14=unk1854; unk2088=-1; break;
+                s14=unk1854; i125c=unk16EC; i127c=unk1888;
+                i1260=unk16B8; unk2088=-1; break;
             case 0:
                 i125c=unk16E8; i127c=unk1884;
                 i1260=unk16B8; s14=unk1854; unk2088=-1; break;
             case 3:
-                i125c=unk16F8; i127c=unk1894;
-                i1260=unk16B8; s14=unk1854; unk2088=0; break;
+                s14=unk1854; i125c=unk16F8; i127c=unk1894;
+                i1260=unk16B8; unk2088=0; break;
             case 4:
                 i125c=unk16F0; i127c=unk188C;
                 i1260=unk16B8; s14=unk1854; unk2088=0; break;
@@ -702,7 +698,7 @@ Lcommon:
                 i1260=unk16B8; s14=unk1854; unk2088=0; break;
             case 4:
                 i125c=unk16F4; i127c=unk1890;
-                i1260=unk16B8; s14=unk1854; unk2088=0; break;
+                s14=unk1854; i1260=unk16B8; unk2088=0; break;
             }
             if (unk1140>0.0f) unk1140-=dt;
             if (unk1140<0.0f) *(int *)&unk1140=0;
@@ -771,27 +767,28 @@ Lcommon:
     case 1:
         if (unk1130) {
             if (unk15F4 >= 1.0f) {
+                int repeats;
+                int selection;
                 *(int *)&unk15F4 = 0;
-                if (unk15FC <= 0) {
-                    int choice = func_00011260(1, 11) - 1;
-                    int selection;
-                    int repeats;
-                    switch (choice) {
-                    case 0: case 1: selection = SelectIdle(1, &repeats); break;
-                    case 2: selection = SelectIdle(2, &repeats); break;
-                    case 3: case 4: selection = SelectIdle(3, &repeats); break;
-                    case 5: case 6: selection = SelectIdle(4, &repeats); break;
-                    case 7: case 8: selection = SelectIdle(5, &repeats); break;
-                    case 9: case 10: selection = SelectIdle(6, &repeats); break;
-                    default: selection = SelectIdle(0, &repeats); break;
+                repeats = unk15FC;
+                if (repeats <= 0) {
+                    switch (func_00011260(1, 11) - 1) {
+                    case 0: case 1: selection = 1; repeats = func_00011260(2, 4); break;
+                    case 2: selection = 2; repeats = func_00011260(2, 4); break;
+                    case 3: case 4: selection = 3; repeats = func_00011260(2, 4); break;
+                    case 5: case 6: selection = 4; repeats = func_00011260(2, 4); break;
+                    case 7: case 8: selection = 5; repeats = func_00011260(2, 4); break;
+                    case 9: case 10: selection = 6; repeats = func_00011260(2, 4); break;
+                    default: selection = *(int *)&dt; repeats = func_00011260(2, 4); break;
                     }
-                    unk15FC = repeats - 1;
-                    unk15F8 = selection;
-                    unk1608 = 1;
-                    unk1610 = 1;
                 } else {
-                    --unk15FC;
+                    repeats--;
+                    selection = 0;
                 }
+                unk15FC = repeats;
+                unk15F8 = selection;
+                unk1608 = 1;
+                unk1610 = 1;
             }
             int index = unk15F8;
             i125c = unk166C[index];
@@ -961,7 +958,6 @@ Lend:
         unk15EC = 1.0f;
         unk1610 = 0;
     }
-    i1268 = s28;
 Lfinal:
     if (unk15EC > 0.0f)
         unk15EC -= dt * 4.0f;
@@ -976,8 +972,8 @@ Lfinal:
     else if (unk15EC < 0.0f) unk15EC = 0.0f;
     if (i125c) {
         if (i1260) {
-            if (s2c && i1268)
-                ((C_00113F00_Fx *)unkA00)->func_001653E0(i125c,i1260,s2c,i1268,unk15F4,unk15E8,unk15E4,s18,unk15EC);
+            if (s2c && s28)
+                ((C_00113F00_Fx *)unkA00)->func_001653E0(i125c,i1260,s2c,s28,unk15F4,unk15E8,unk15E4,s18,unk15EC);
             else if (s20)
                 ((C_00113F00_Fx *)unkA00)->func_00164F80(i125c,i1260,unk15F4,unk1614,1.0f-unk1618,s18,s20,unk15EC);
             else
@@ -1002,3 +998,4 @@ Lfinal:
         unk15EC = 1.0f;
     }
 }
+#pragma optimize("a", off)

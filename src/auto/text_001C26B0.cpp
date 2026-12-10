@@ -553,12 +553,13 @@ DXVertexBuffer *DXVertexBuffer::func_001C3550(int type, int count)
     return 0;
 }
 
-#pragma optimize("s", on)
+#pragma optimize("t", on)
 unsigned int DXVertexBuffer::func_001C35B0(void *src, int index, unsigned int count)
 {
     int offset = fC * index;
     void *buffer = (void *)f14;
-    char *dst = (char *)func_001FF410(buffer, 0) + offset;
+    char *dst = (char *)func_001FF410(buffer, 0);
+    dst += offset;
     memcpy(dst, src, count);
     return count;
 }

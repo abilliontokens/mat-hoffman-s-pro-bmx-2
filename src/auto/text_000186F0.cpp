@@ -595,7 +595,6 @@ void C_00019070::func_00019070()
         angle = 0;
         first = 1;
         for (int i = 0; i < 6; i++) {
-            
             if (this->f3a4[i].fc != 1) {
                 if (first == 1) {
                     first = 0;
@@ -648,8 +647,15 @@ int C_000192D0::func_000192D0(int a, int b) {
     best = -1;
     for (int i = 0; i < f4d8; i++) {
         if (a == 1 && i == f4dc) continue;
-        vectors[1] = *(V4_00018EB0 *)&f49c[i].f4;
-        pos[1] += D_002757FC;
+        const Vec4_00018D40 &src = f49c[i].f4;
+        pos[0] = src.x;
+        pos[1] = src.y;
+        double py = pos[1] + D_002757FC;
+        int pz = *(const int *)&src.z;
+        int pw = *(const int *)&src.w;
+        *(int *)&pos[2] = pz;
+        pos[1] = py;
+        *(int *)&pos[3] = pw;
         if (b == 0 && this->func_00017AD0(pos, other, out, 0)) continue;
         float x = other[0] - pos[0];
         float y = other[1] - pos[1];

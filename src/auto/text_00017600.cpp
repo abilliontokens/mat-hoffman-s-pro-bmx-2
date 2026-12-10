@@ -336,21 +336,18 @@ void C_00017760::func_00017760(void)
 
 void __stdcall func_00017810(C_00017810_Obj *obj, C_00017680_Vec *pos)
 {
-  C_00017680_Vec t;
-  V4_00017AD0 u;
-  u.x = -D_002A0738;
-  u.y = -D_002A073C;
-  u.z = -D_002A0740;
-  vec3_set(&t.x, u.x * 180.0f, u.y * 180.0f, u.z * 180.0f);
-  obj->f18 = t;
-  obj->f14 = D_002A8490->f238 + 10000;
-  obj->fC = 1;
-  obj->f10 = 0;
-  obj->f0->v31();
-  obj->f0->v32();
-  obj->f0->func_0011CA60(*pos);
-  obj->f0->v30();
-  obj->f0->func_0011CA60(*pos);
+ C_00017680_Vec t;
+ V4_00017AD0 u;
+ u.x=-D_002A0738; u.y=-D_002A073C; u.z=-D_002A0740;
+ double x=u.x;
+ vec3_set(&t.x,(float)x*180.0f,u.y*180.0f,u.z*180.0f);
+ obj->f18=t;
+ obj->f14=D_002A8490->f238+10000;
+ obj->fC=1; obj->f10=0;
+ obj->f0->v31(); obj->f0->v32();
+ obj->f0->func_0011CA60(*pos);
+ obj->f0->v30();
+ obj->f0->func_0011CA60(*pos);
 }
 
 void C_00017910::func_00017910()

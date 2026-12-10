@@ -493,7 +493,7 @@ void func_001BB4F0(S_1BB4F0_Arg1 *a1, int a2, S_1BB4F0_Arg3 *a3, int enable)
     S_1BB4F0_List *list;
     S_1BB4F0_Obj *obj;
     S_1BB4F0_Obj **pp;
-    bool found;
+    int *found;
     int idx;
     int i;
     int key;
@@ -503,14 +503,14 @@ void func_001BB4F0(S_1BB4F0_Arg1 *a1, int a2, S_1BB4F0_Arg3 *a3, int enable)
     key = a1->f64;
     list = D_002A8490->f2A4->f64->f4E0;
     n = list->f24;
-    found = false;
+    found = 0;
     i = 0;
     if (n > 0) {
         pp = list->f1A8;
         do {
             if (found) break;
             obj = *pp;
-            if (obj->f1E0 == key) { found = true; idx = i; }
+            if (obj->f1E0 == key) { found = &enable; idx = i; }
             i++; pp++;
         } while (i < n);
     }
@@ -524,7 +524,11 @@ void func_001BB4F0(S_1BB4F0_Arg1 *a1, int a2, S_1BB4F0_Arg3 *a3, int enable)
     }
     if (a3->fF0[idx] != 0) {
         if (a3->fF0[idx] != a2) {
-            a3->f110(a1, a3, a3->f114, 1);
+            int context = a3->f114;
+            _ReadWriteBarrier();
+            S_1BB4F0_Arg1 *arg = a1;
+            _ReadWriteBarrier();
+            a3->f110(arg, a3, context, 1);
             a3->fE0 = 1;
         }
     } else {
@@ -719,40 +723,20 @@ void C_001BBDD0::func_001BBDD0(int *a, int b)
     func_00157BF0(a, b);
 }
 
-void C_001BBAA0::func_001BBE20(int a)
-{
-    int i;
-    int *p0;
-    unk2E8 = a;
-    for (i = 0; i < unk2E4->unk88; i++) {
-        if (unk2E4->unk84[i] == a) return;
-    }
-    if (unk2EC & 2) {
-        for (i = 0; i < unk98; i++) {
-            int x = unkBC[i];
-            if (x == -1 && unkC0[i] == x) {
-                if (unkC4[i] > D_00275544) {
-                    unkCC[i] = a;
-                    int value = ((int *)unkC4)[i];
-                    ((int *)unkC8)[i] = value;
-                } else {
-                    ((void (*)(int, void *, void *, int))unkB8[i])(a, this, unkB4[i], 1);
-                }
-            } else if (x == unkD0 || ((p0 = *(int * volatile *)&unkC0)[i] != -1 && unkD0 > p0[i])) {
-                if (unkC4[i] > D_00275544) {
-                    unkCC[i] = a;
-                    _ReadWriteBarrier();
-                    ((int *)unkC8)[i] = ((volatile int *)unkC4)[i];
-                } else {
-                    ((void (*)(int, void *, void *, int))unkB8[i])(a, this, unkB4[i], 1);
-                }
-            }
-        }
-    }
-    if (unk2EC & 4) {
-        unk2E4->func_00133580(a);
-        ((S_001BBE20_2E4 *)a)->func_00133580((int)unk2E4);
-    }
+void C_001BBAA0::func_001BBE20(int a) {
+int *p0; short unused; int i;
+unk2E8=a;
+for(i=0;i<unk2E4->unk88;i++) if(unk2E4->unk84[i]==a) return;
+if(unk2EC&2) for(i=0;i<unk98;i++){
+int x=unkBC[i];
+if(x==-1 && unkC0[i]==x){
+if(unkC4[i]>D_00275544){unkCC[i]=a; int value=((int*)unkC4)[i]; ((int*)unkC8)[i]=value;}
+else ((void(*)(int,void*,void*,int))unkB8[i])(a,this,unkB4[i],1);
+} else if(x==unkD0 || ((p0=*(int* volatile*)&unkC0)[i]!=-1 && unkD0>p0[i])){
+if(unkC4[i]>D_00275544){*(int*)((char*)unkCC+4*i)=a; int value=((volatile int*)unkC4)[i]; ((int*)unkC8)[i]=value;}
+else ((void(*)(int,void*,void*,int))unkB8[i])(a,this,unkB4[i],1);
+}}
+if(unk2EC&4){unk2E4->func_00133580(a); ((S_001BBE20_2E4*)a)->func_00133580((int)unk2E4);}
 }
 
 void func_001BBF90(S_001BBF90_Arg *a, int b)

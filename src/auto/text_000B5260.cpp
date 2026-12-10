@@ -31,6 +31,12 @@ struct V16_000B5260 {
     int a, b, c, d;
 };
 
+struct C_000B6020 {
+    char pad0[0x44];
+    V16_000B5260 unk44;
+    V16_000B5260 func_000B6020(void);
+};
+
 struct C_000B5880 {
     char pad0[0x34];
     V16_000B5260 unk34;
@@ -131,9 +137,10 @@ float *func_0001C610(float *out, float *a, float *b);
 float func_0014F7E0(float x);
 extern float D_00275544, D_00275F58;
 
-float *func_0001E9E0(float *,float *);
+float func_0001E960(float);
+__declspec(noinline) float *func_0001E9E0(float *out,float *v) { float t; *(volatile float *)&t=v[0]*v[0]+v[1]*v[1]+v[2]*v[2]; float inv=func_0001E960(t); out[3]=1.0f;out[0]=inv*v[0];out[1]=inv*v[1];out[2]=inv*v[2];return out; }
 V4_000B5260 func_0001E9E0(const V4_000B5260 *);
-V16_000B5260 func_0001E9E0(const V16_000B5260 *);
+__declspec(noinline) V16_000B5260 func_0001E9E0(const V16_000B5260 *v) { const float *p=(const float*)v; float t; *(volatile float*)&t=p[0]*p[0]+p[1]*p[1]+p[2]*p[2];float inv=func_0001E960(t); V16_000B5260 out;float *o=(float*)&out;o[3]=1.0f;o[0]=inv*p[0];o[1]=inv*p[1];o[2]=inv*p[2];return out; }
 float *func_0001E9E0(float *out, const V16_000B5260 &in);
 V4_000B5260 func_0001C610(float *, float *);
 static __forceinline V4_000B5260 AddB52(const V4_000B5260&a,const V4_000B5260&b) {return V4_000B5260(a.x+b.x,a.y+b.y,a.z+b.z);}
@@ -204,7 +211,7 @@ int C_000B5260::func_000B5260(float dt)
     q.b=func_0001E9E0(&q.b),
     *(V16_000B5260*)&q.up=func_0001E9E0((V16_000B5260*)&q.up);
     *(V16_000B5260*)&q.axis=*(V16_000B5260*)func_0001E9E0(&d.x,(float*)&func_0001C610(&q.b.x,&q.up.x));
-    { double z=q.up.z; float pz=z*q.b.z; double x=q.up.x; x*=q.b.x; float xy=x+q.up.y*q.b.y; angle=func_0014F7E0(xy+pz); }
+    { double z=q.up.z; float pz=z*q.b.z; double y=q.up.y; y*=q.b.y; double x=q.up.x; float xy=y+x*q.b.x; angle=func_0014F7E0(pz+xy); }
     if(AsmAbsF(angle)>f64) {
         float step;
         if(AsmAbsF(angle)<f5C) step=angle;
@@ -227,27 +234,21 @@ V16_000B5260 C_000B5880::func_000B5880(void)
   return unk34;
 }
 
+#pragma optimize("a", on)
 void C_000B58B0::func_000B58B0(void)
 {
-  int in_ECX = (int)this;
-  float w[4], vec4[4], vec3[4];
-  V4_000B5260 d;
-  float *m;
-  V4_000B5260 *r;
-  float t;
-  m = (float *)v27();
-  v28(vec4);
-  ((C_00197F70 *)*(int *)(in_ECX + 0x30))->func_00197F70(vec3, vec4);
-  d.x = vec3[0] - m[8];
-  d.y = vec3[1] - m[9];
-  d.z = vec3[2] - m[10];
-  r = (V4_000B5260 *)(m + 16);
-  func_0001E9E0(w, V16_000B5260(*(V16_000B5260 *)r));
-  t = d.y * r->y;
-  t += d.x * r->x;
-  t += d.z * r->z;
-  *(float *)(in_ECX + 0x54) = t;
+int in_ECX=(int)this;
+float vec3[4],vec4[4],w[4];
+V4_000B5260 d; float *m; V4_000B5260 *r; float t;
+m=(float*)v27(); v28(vec4);
+((C_00197F70*)*(int*)(in_ECX+0x30))->func_00197F70(vec3,vec4);
+d=V4_000B5260(vec3[0]-m[8],vec3[1]-m[9],(double)(vec3[2]-m[10]));
+r=(V4_000B5260*)(m+16);
+func_0001E9E0(w,V16_000B5260(*(V16_000B5260*)r));
+t=d.y*r->y; t+=d.x*r->x; t+=d.z*r->z;
+*(float*)(in_ECX+0x54)=t;
 }
+#pragma optimize("", on)
 int C_000B5950::func_000B5950(void)
 {
   struct {
@@ -291,14 +292,14 @@ int C_000B59E0::func_000B59E0(float dt)
     float *func_0001E9E0(float*,float*);
     ((C_00197F70*)body)->func_00197F70(&q.world.x,offset);
     float *o=object;
-    V4_000B5260 scaled;
     float dist=distance;
-    scaled.x=dist*o[16]; q.d.w=1;
-    scaled.y=dist*o[17]; scaled.z=dist*o[18];
-    V4_000B5260 target=AddB52(scaled,*(V4_000B5260*)(o+8));
+    double sx=dist*o[16]; q.d.w=1;
+    q.w.y=dist*o[17]; q.w.z=dist*o[18];
+    V4_000B5260 target(sx+o[8],q.w.y+o[9],q.w.z+o[10]);
+    q.w.z=target.z;
     q.d.x=target.x-q.world.x;
     q.d.y=target.y-q.world.y;
-    q.d.z=target.z-q.world.z;
+    double dz=q.w.z-q.world.z;q.d.z=dz;
     q.zero2.z=0;q.zero2.y=0;q.zero2.x=0;q.zero2.w=1;
     q.zero1.z=0;q.zero1.y=0;q.zero1.x=0;q.zero1.w=1;
     q.up=V4_000B5260(0,1,0,1);
@@ -327,17 +328,29 @@ int C_000B59E0::func_000B59E0(float dt)
     }
     body->func_00197B40(&q.zero2.x,&q.zero1.x);
     func_0001E9E0(&q.vec2.x,func_0001C610(&q.temp.x,object+16,&q.up.x));
-    if(q.vec2.x*q.zero1.x+q.vec2.y*q.zero1.y+q.vec2.z*q.zero1.z<D_00275544) {q.vec2.x*=-1.0f;q.vec2.y*=-1.0f;q.vec2.z*=-1.0f;}
+    double vy=q.vec2.y,vx=q.vec2.x,vz=q.vec2.z; float dot=vy*q.zero1.y;dot+=vx*q.zero1.x;dot+=vz*q.zero1.z; if(dot<D_00275544) {q.vec2.x*=-1.0f;q.vec2.y*=-1.0f;q.vec2.z*=-1.0f;}
     func_0001E9E0(&q.V.x,body->func_00198040(&q.temp.x,&q.vec2.x));
     V4_000B5260 fin=*(V4_000B5260*)func_0001E9E0(&q.w.x,func_0001C610(&q.temp.x,&q.w.x,&q.V.x));
-    { double xy=q.V.x*D_00275544+q.V.y; ang=func_0014F7E0(xy+q.V.z*D_00275544); }
+    { double vx=q.V.x; double xy=vx*D_00275544+q.V.y; ang=func_0014F7E0(xy+q.V.z*D_00275544); }
     if(AsmAbsF(ang)>f64) {
         float step;
         if(AsmAbsF(ang)<f5C) step=ang;
-        else {float sign=ang<D_00275544?-1.0f:1.0f;step=sign*AsmMinF(AsmAbsF(ang),dt*f6C);}
+        else {float sign=ang<D_00275544?-1.0f:1.0f;double ds=sign;step=ds*AsmMinF(AsmAbsF(ang),dt*f6C);}
         body->func_00199CF0(fin,step);
     }
     return 1;
+}
+
+int __fastcall func_000B6010(void *self)
+{
+    volatile int *stallValue = reinterpret_cast<volatile int *>(static_cast<char *>(self) + 0x28);
+    return *stallValue;
+}
+
+#pragma optimize("a", off)
+V16_000B5260 C_000B6020::func_000B6020(void)
+{
+    return unk44;
 }
 #pragma optimize("", on)
 void C_000B6050::func_000B6050(int param_1)
@@ -381,8 +394,8 @@ void func_000B60D0(float *out, float *in) {
 
 void func_000B6140(int param_1, int param_2)
 {
-    int p = *(int *)(param_1 + 0x60);
-    *(int *)(p + 0x1e4) = param_2;
-    *(int *)(p + 0x8c) = *(int *)(param_2 + 0x64);
+    int *p = *(int **)(param_1 + 0x60);
+    p[0x79] = param_2;
+    p[0x23] = *(int *)(param_2 + 0x64);
 }
 

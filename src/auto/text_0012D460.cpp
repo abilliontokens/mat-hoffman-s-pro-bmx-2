@@ -28,8 +28,9 @@ static __forceinline V4_0012D620 operator+(const V4_0012D620 &a, const V4_0012D6
 {
     V4_0012D620 r;
     r.x = a.x + b.x;
+    double z = a.z;
     r.y = a.y + b.y;
-    r.z = a.z + b.z;
+    r.z = z + b.z;
     return r;
 }
 static __forceinline V4_0012D620 operator-(const V4_0012D620 &a, const V4_0012D620 &b)
@@ -137,7 +138,18 @@ struct Attach_0012D620 {
 
 void __stdcall func_00011FF0(void *arr, int size, int count, void *ctor);
 void func_00011060();
-void func_00030A30(V4_0012D620 *out, V4_0012D620 v, void *m);
+__declspec(noinline) void func_00030A30(V4_0012D620 *out, V4_0012D620 v, void *matrix)
+{
+    float *m = (float *)matrix;
+    V4_0012D620 r;
+    r.x = v.y * m[4] + v.z * m[8] + v.x * m[0];
+    r.y = v.x * m[1] + (v.y * m[5] + v.z * m[9]);
+    float t = v.y * m[6];
+    float u = v.z * m[10];
+    r.z = t + u + v.x * m[2];
+    r.w = 1.0f;
+    *out = r;
+}
 static __forceinline V4_0012D620 Transform_0012D620(V4_0012D620 v, void *m, bool clearX)
 {
     float data[4];
@@ -150,7 +162,18 @@ static __forceinline V4_0012D620 Transform_0012D620(V4_0012D620 v, void *m, bool
 struct V4P_0012D620 {
     float x, y, z, w;
 };
-void func_00030A30(V4_0012D620 *out, V4P_0012D620 v, void *m);
+__declspec(noinline) void func_00030A30(V4_0012D620 *out, V4P_0012D620 v, void *matrix)
+{
+    float *m = (float *)matrix;
+    V4_0012D620 r;
+    r.x = v.y * m[4] + v.z * m[8] + v.x * m[0];
+    r.y = v.x * m[1] + (v.y * m[5] + v.z * m[9]);
+    float t = v.y * m[6];
+    float u = v.z * m[10];
+    r.z = t + u + v.x * m[2];
+    r.w = 1.0f;
+    *out = r;
+}
 static __forceinline V4_0012D620 Transform_0012D620(V4P_0012D620 v, void *m, bool clearX)
 {
     float data[4];
@@ -231,6 +254,7 @@ struct C_0012D620 {
     int func_00171230(float dt);
     int func_0012D620(float dt);
     void func_0012D480();
+    void func_0012D5F0(float time, int mode);
     void UpdateDir_0012D620(const V4_0012D620 &dir);
     float ScaleTime(float t) { return t * f4c4; }
 };
@@ -272,6 +296,15 @@ void C_0012D620::func_0012D480()
     }
     f414->arr[f414->count - 1].f4 = 0.0f;
 }
+
+void C_0012D620::func_0012D5F0(float time, int mode)
+{
+    if (f414) {
+        f414->fC = time;
+    }
+    f4ac = mode;
+}
+
 #pragma optimize("y", on)
 int C_0012D620::func_0012D620(float dt)
 {
@@ -319,10 +352,10 @@ int C_0012D620::func_0012D620(float dt)
         V4P_0012D620 d;
         const V4_0012D620 &cur = f438;
         V4_0012D620 &prev = f428;
+        d.w = 1.0f;
         d.x = cur.x - prev.x;
         d.y = 0.0f;
         d.z = cur.z - prev.z;
-        d.w = 1.0f;
         prev = cur;
         if (f4b4 > 0) {
             f4dc += Transform_0012D620(d, (char *)f400 + 0xf0, false).z * f4d4 * dt;

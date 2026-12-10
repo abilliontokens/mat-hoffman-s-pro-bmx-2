@@ -205,15 +205,16 @@ int C_295D0::func_000295D0(int activate) {
  if (f200->fa7 & 0x20) {
  char *s=(char*)f200->f54;
  f6cc=**(Q_292C0**)(s+0x78); f6dc=**(Q_292C0**)(s+0x74);
- Q_292C0 a, X, b, pos, Y, t5, t6, t7; Q_292C0 *normal=&f6dc;
+ Q_292C0 a, b, pos, c, e, t5, t6, t7; Q_292C0 *normal=&f6dc;
  f6f4=0; f230->func_00198120(&t5,&f6cc);
  a.x=a.y=a.z=0; a.w=1; b.x=b.y=b.z=0; b.w=1;
  f230->func_00197B40(&a,&b);
- a=*func_0001E9E0(&Y,&a); b=*func_0001E9E0(&X,&b);
- Q_292C0 c=*func_0001E9E0(&t6,func_0001C610(&X,&a,&b));
- Q_292C0 d=f1e0->f238;
- Q_292C0 *r=func_0001E9E0(&t7,&d);
- Q_292C0 e; e.y=r->y;e.x=r->x;e.z=r->z;e.w=r->w;
+ { Q_292C0 Y; a=*func_0001E9E0(&Y,&a); }
+ { Q_292C0 X; b=*func_0001E9E0(&X,&b);
+ c=*func_0001E9E0(&t6,func_0001C610(&X,&a,&b)); }
+ e=f1e0->f238;
+ Q_292C0 *r=func_0001E9E0(&t7,&e);
+ e=*r;
  pos.x=pos.y=pos.z=0; pos.w=1; f230->func_00197E70(&pos);
  Q_292C0 delta = subtract_295D0(pos, f6cc);
  float side=delta.y*normal->y;side+=delta.x*normal->x;side+=delta.z*normal->z;

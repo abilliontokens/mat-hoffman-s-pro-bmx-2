@@ -378,19 +378,21 @@ void C_0017E920::func_0017E920(V4C_0017E7C0 *centre, float *extent)
   V4C_0017E7C0 *new_var;
   V4C_0017E7C0 a = (*((V4C_0017E7C0 *) (&fF0))) * f11C;
   V4C_0017E7C0 b = (*((V4C_0017E7C0 *) (&f100))) * f11C;
+  const V4C_0017E7C0 &end = b;
   V4C_0017E7C0 lo;
   V4C_0017E7C0 hi;
   float r;
   r = f118 * f110;
-  if (a.x < b.x) { lo.x = a.x - r; hi.x = b.x + r; }
-  else { lo.x = b.x - r; hi.x = a.x + r; }
-  if (a.y < b.y) { lo.y = a.y - r; hi.y = b.y + r; }
-  else { lo.y = b.y - r; hi.y = a.y + r; }
-  if (a.z < b.z) { lo.z = a.z - r; hi.z = b.z + r; }
-  else { lo.z = b.z - r; hi.z = a.z + r; }
-  c = (hi + lo) * 0.5f;
+  if (a.x < end.x) { lo.x = a.x - r; hi.x = end.x + r; }
+  else { lo.x = end.x - r; hi.x = a.x + r; }
+  if (a.y < end.y) { lo.y = a.y - r; hi.y = end.y + r; }
+  else { lo.y = end.y - r; hi.y = a.y + r; }
+  if (a.z < end.z) { lo.z = a.z - r; hi.z = end.z + r; }
+  else { lo.z = end.z - r; hi.z = a.z + r; }
+  double scale = 0.5f;
+  c = (hi + lo) * scale;
   V4C_0017E7C0 e;
-  e = (hi - lo) * 0.5f;
+  e = (hi - lo) * scale;
   v[0] = V4C_0017E7C0(e.x, 0.0f, 0.0f, 1.0f);
   v[1] = V4C_0017E7C0(0.0f, e.y, 0.0f, 1.0f);
   v[2] = V4C_0017E7C0(0.0f, 0.0f, e.z, 1.0f);

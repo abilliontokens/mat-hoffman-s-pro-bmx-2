@@ -1,5 +1,9 @@
 /* 1 function from 0x0001EFA0 to 0x000212A0, found by Ghidra. */
 #include "common.h"
+struct C_0002128C {
+ int unk0, unk4, unk8;
+ C_0002128C* func_00021290();
+};
 #include "asm_helpers.h"
 struct AirVec { float x,y,z,w; void func_0001C5B0(AirVec*); };
 struct AirMotion {
@@ -34,16 +38,36 @@ extern AirVec D_002A0E84,D_002B7DF8,D_002B7DE8,D_002B7DD8,D_002B7DC8;
 extern float D_002A0E88, D_002A0E8C, D_002A0E90;
 extern int D_002B7E08,D_002A0E70;
 extern float D_002755F4;
-AirVec *func_0001E9E0(AirVec*,AirVec*);
+__declspec(noinline) void AirVec::func_0001C5B0(AirVec *p) {
+ x-=p->x;y-=p->y;z-=p->z;
+}
+float func_0001E960(float);
+__declspec(noinline) AirVec *func_0001E9E0(AirVec *out,AirVec *in) {
+ float inv=func_0001E960(in->x*in->x+in->y*in->y+in->z*in->z);
+ out->w=1.0f;out->x=inv*in->x;out->y=inv*in->y;out->z=inv*in->z;
+ return out;
+}
 extern float D_002A0E78, D_00275994, D_002760A0, D_002A0E74, D_00275544;
-AirVec *func_000110B0(AirVec*,AirVec*);
-AirVec *func_0001C5E0(AirVec*,float,AirVec*);
+__declspec(noinline) AirVec *func_000110B0(AirVec *out,AirVec *in) {
+ float x=-in->x,y=-in->y,z=-in->z;
+ out->x=x;out->y=y;out->z=z;out->w=1.0f;return out;
+}
+__declspec(noinline) AirVec *func_0001C5E0(AirVec *out,float s,AirVec *in) {
+ float x=s*in->x,y=s*in->y,z=s*in->z;
+ out->x=x;out->y=y;out->z=z;out->w=1.0f;return out;
+}
 extern float D_002756DC,D_00275F64,D_002A0E34,D_00276080;
 extern AirVec D_002A0EA4;
 extern float D_002A0E6C,D_002A0E68,D_002B7DC4,D_002A0E64,D_002A0E60,D_002A0E5C;
-AirVec *func_0001C610(AirVec*,AirVec*,AirVec*);
+__declspec(noinline) AirVec *func_0001C610(AirVec *out,AirVec *a,AirVec *b) {
+ float x=b->z*a->y-b->y*a->z,y=b->x*a->z-b->z*a->x,z=b->y*a->x-b->x*a->y;
+ out->x=x;out->y=y;out->z=z;out->w=1.0f;return out;
+}
 float func_0014F7E0(float);
-float func_00011170(AirVec*);
+__declspec(noinline) float func_00011170(AirVec *v) {
+ float s=v->x*v->x+v->y*v->y+v->z*v->z;
+ return AsmSqrtF(s);
+}
 extern float D_002A0E58,D_00275460,D_002A0E54,D_002755EC,D_002A0E50;
 extern float D_002B7DBC,D_002B7DB8,D_002B7DC0;
 float func_00011000(float);
@@ -69,8 +93,11 @@ static __forceinline double AirDot(const AirVec &a,const AirVec &b) {
  return (a.y*b.y+b.x*a.x)+z;
 }
 static __forceinline float AirAngle(const AirVec &a,const AirVec &b) {
- double z=a.z*b.z;
- return func_0014F7E0((a.y*b.y+b.x*a.x)+z);
+ double z=a.z;z*=b.z;
+ float y=a.y;y*=b.y;
+ float x=b.x;x*=a.x;
+ float d=y+x;
+ return func_0014F7E0(d+z);
 }
 
 int BmxAirborneControlModel::func_0001EFA0(float dt) {
@@ -108,7 +135,8 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
  body->func_0001C710(*func_0001C5E0(&scaled,f84,&tmp));
  }
  float dot=body->direction.y*normal.y+body->direction.x*normal.x+body->direction.z*normal.z;
- volatile float x=dot*normal.x,z=dot*normal.z;
+ double x=dot*normal.x;
+ float z=dot*normal.z;
  AirVec damping;
  damping.x=(body->direction.x-x)*D_002A0E74;
  damping.y=D_002A0E74*D_00275544;
@@ -146,10 +174,10 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
  AirVec dir; func_0001E9E0(&dir,&velocity);
  float angle=AirAngle(D_002A0EA4,dir);
  if(angle<D_002A0E6C) {
- AirVec b,c;
+ AirVec b;
  b.z=0;b.y=0;b.x=0;b.w=1;
- c.z=0;c.y=0;c.x=0;c.w=1;
- body->motion->func_00197B40(&b,&c);
+ w.z=0;w.y=0;w.x=0;w.w=1;
+ body->motion->func_00197B40(&b,&w);
  b=*func_0001E9E0(&t1,&b);
  dot=b.y*D_002B7DE8.y+b.x*D_002B7DE8.x+b.z*D_002B7DE8.z;
  b.func_0001C5B0(func_0001C5E0(&t0,dot,&D_002B7DE8));
@@ -414,7 +442,9 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
  }
  }
 
- float scale=multiplier*((f4c||f50)&&!fdc?f74:f70);
+ float scale;
+ if((f4c||f50)&&!fdc) scale=multiplier*f74;
+ else scale=multiplier*f70;
  AirBody *p=body;
  AirVec velocity;
  velocity.x=scale*p->velocity.x;velocity.y=scale*p->velocity.y;velocity.z=scale*p->velocity.z;
@@ -428,4 +458,14 @@ int BmxAirborneControlModel::func_0001EFA0(float dt) {
  }
  return 1;
 }
+
+C_0002128C* C_0002128C::func_00021290() {
+ int zero = 0;
+ unk8 = zero;
+ unk4 = zero;
+ unk0 = zero;
+ return this;
+}
+
 #pragma optimize("", on)
+

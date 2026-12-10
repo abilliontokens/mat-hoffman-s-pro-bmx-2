@@ -201,8 +201,7 @@ int EcoSystem::func_0014D720(void)
     int *outp;
     float lb, la, lc;
     int edi;
-    int fade; 
-    int posX;
+    int fade;
     if (D_002A7690 == 0 || unk3C == 0) {
         return 1;
     }
@@ -262,7 +261,7 @@ int EcoSystem::func_0014D720(void)
             else if (dist < D_002BF260) fade = 0;
             else AsmFloatToInt((AsmSqrtF((float)dist) - D_002BF25C) * D_002BF270, &fade);
             char *model = (char *)arr54[ent->fE];
-            posX = ent->f8;
+            int posX = ent->f8;
             EcoVec4 pos;
             EcoVec4 end;
             float px = posX * D_002BF250->f578;

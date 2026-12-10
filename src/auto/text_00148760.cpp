@@ -25,11 +25,10 @@ struct DXPixelAnimationData : PixelAnimationData, DXVSDataItem {
     void func_00148850(void *param);
 };
 
-#pragma optimize("w", on)
+#pragma optimize("", on)
 void C_00148760::func_00148760(void *param)
 {
-    char *p = (char *)this;
-    p -= 0xC;
-    ((C_00148850 *)p)->func_00148850(param);
+    __assume(this != 0);
+    DXPixelAnimationData *whole = static_cast<DXPixelAnimationData *>((DXVSDataItem *)this);
+    ((C_00148850 *)whole)->func_00148850(param);
 }
-#pragma optimize("", on)

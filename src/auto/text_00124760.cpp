@@ -109,7 +109,8 @@ void func_00124760(Vec4 *out, const Vec4 *p, const Vec4 *n, const Vec4 *a, const
         for (j = 0; j < 2; j++) {
             t = (p->z - vtx[2 * j]->z) / (vtx[2 * j + 1]->z - vtx[2 * j]->z);
             Vec4 m = (*vnm[2 * j] + *vnm[2 * j + 1]) * 0.5f;
-            float d = m.x * n->x + m.y * n->y + m.z * n->z;
+            double dy = m.y;
+            float d = m.x * n->x + dy * n->y + m.z * n->z;
             d = d + d;
             Vec4 r = *n * d - m;
             pos[j] = *vtx[2 * j + 1] * t + *vtx[2 * j] * (1.0f - t);
@@ -119,8 +120,11 @@ void func_00124760(Vec4 *out, const Vec4 *p, const Vec4 *n, const Vec4 *a, const
             t = (p->x - pos[0].x) / (pos[1].x - pos[0].x);
         else
             t = (p->y - pos[0].y) / (pos[1].y - pos[0].y);
-        Vec4 m = (nrm[0] + nrm[1]) * 0.5f;
-        float d = m.x * n->x + m.y * n->y + m.z * n->z;
+        Vec4 m = (nrm[1] + nrm[0]) * 0.5f;
+        double dx = m.x;
+        float dy = m.y * n->y;
+        float d = dy + dx * n->x;
+        d += m.z * n->z;
         d = d + d;
         Vec4 r = *n * d - m;
         *out = (r * t + nrm[0]) + (nrm[1] * t) * t;
@@ -140,7 +144,8 @@ void func_00124760(Vec4 *out, const Vec4 *p, const Vec4 *n, const Vec4 *a, const
         for (j = 0; j < 2; j++) {
             t = (p->x - vtx[2 * j]->x) / (vtx[2 * j + 1]->x - vtx[2 * j]->x);
             Vec4 m = (*vnm[2 * j] + *vnm[2 * j + 1]) * 0.5f;
-            float d = m.x * n->x + m.y * n->y + m.z * n->z;
+            double dx = m.x;
+            float d = dx * n->x + m.y * n->y + m.z * n->z;
             d = d + d;
             Vec4 r = *n * d - m;
             pos[j] = *vtx[2 * j + 1] * t + *vtx[2 * j] * (1.0f - t);
@@ -150,8 +155,11 @@ void func_00124760(Vec4 *out, const Vec4 *p, const Vec4 *n, const Vec4 *a, const
             t = (p->z - pos[0].z) / (pos[1].z - pos[0].z);
         else
             t = (p->y - pos[0].y) / (pos[1].y - pos[0].y);
-        Vec4 m = (nrm[0] + nrm[1]) * 0.5f;
-        float d = m.x * n->x + m.y * n->y + m.z * n->z;
+        Vec4 m = (nrm[1] + nrm[0]) * 0.5f;
+        double dx = m.x;
+        float dy = m.y * n->y;
+        float d = dy + dx * n->x;
+        d += m.z * n->z;
         d = d + d;
         Vec4 r = *n * d - m;
         *out = (r * t + nrm[0]) + (nrm[1] * t) * t;

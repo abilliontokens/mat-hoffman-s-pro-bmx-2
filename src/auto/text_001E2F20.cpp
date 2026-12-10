@@ -63,30 +63,26 @@ int func_001E3000(void) {
 
 int __stdcall func_001E3010(int size)
 {
-  int aligned = (size + 31) & (~31);
-  unsigned long new_var;
-  int base = func_0025BBC0(D_002F47D8 + aligned);
-  D_002F47D8 = 0;
-  if (base)
-  {
-    unsigned count = D_002F47DC;
-    int addr = base + aligned;
-    if (count > 0)
-    {
-      int *sizes = D_002AE4F4;
-      aligned = ((char *) D_002AE4F0) - ((char *) sizes);
-      new_var = aligned;
-      do
-      {
-        int *dst = *((int **) (((char *) sizes) + new_var));
-        *dst = addr;
-        addr += *(sizes++);
-      }
-      while (--count);
-    }
+ int aligned = (size + 31) & ~31;
+ int base = func_0025BBC0(D_002F47D8 + aligned);
+ D_002F47D8 = 0;
+ if (base) {
+  unsigned count = D_002F47DC;
+  int addr = base + aligned;
+  if (count > 0) {
+   int *sizes = D_002AE4F4;
+   aligned = (char *)D_002AE4F0 - (char *)sizes;
+   unsigned long offset = aligned;
+   do {
+    int *dst = *(int **)(offset + (char *)sizes);
+    *dst = addr;
+    if ((unsigned)sizes & 31) { addr += *sizes; ++sizes; }
+    else { addr += *sizes; ++sizes; }
+   } while (--count);
   }
-  D_002F47DC = 0;
-  return base;
+ }
+ D_002F47DC = 0;
+ return base;
 }
 
 extern int D_002AE520;
@@ -170,7 +166,6 @@ static __declspec(noinline) void func_001E3240(int n, int *ip, float *c)
     }
 }
 
-#pragma optimize("e", off)
 static __declspec(noinline) void func_001E32D0(int n, int *ip, float *a)
 {
     int j, j1, k, k1, l, m, m2;
@@ -232,43 +227,42 @@ static __declspec(noinline) void func_001E32D0(int n, int *ip, float *a)
             }
             j1 = 2 * k + m2 + ip[k];
             k1 = j1 + m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                yr = a[k1];
-                yi = a[k1 + 1];
-                a[j1] = yr;
-                a[j1 + 1] = yi;
-                a[k1] = xr;
-                a[k1 + 1] = xi;
+            xr = a[j1];
+            xi = a[j1 + 1];
+            yr = a[k1];
+            yi = a[k1 + 1];
+            a[j1] = yr;
+            a[j1 + 1] = yi;
+            a[k1] = xr;
+            a[k1 + 1] = xi;
         }
     } else {
         for (k = 1; k < m; k++) {
             for (j = 0; j < k; j++) {
-                j1 = 2 * j + ip[k];
-                k1 = 2 * k + ip[j];
-                xr = a[j1];
-                xi = a[j1 + 1];
-                yr = a[k1];
-                yi = a[k1 + 1];
-                a[j1] = yr;
-                a[j1 + 1] = yi;
-                a[k1] = xr;
-                a[k1 + 1] = xi;
-                j1 += m2;
+                k1 = 2 * j + ip[k];
+                j1 = 2 * k + ip[j];
+                xr = a[k1];
+                xi = a[k1 + 1];
+                yr = a[j1];
+                yi = a[j1 + 1];
+                a[k1] = yr;
+                a[k1 + 1] = yi;
+                a[j1] = xr;
+                a[j1 + 1] = xi;
                 k1 += m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                yr = a[k1];
-                yi = a[k1 + 1];
-                a[j1] = yr;
-                a[j1 + 1] = yi;
-                a[k1] = xr;
-                a[k1 + 1] = xi;
+                j1 += m2;
+                xr = a[k1];
+                xi = a[k1 + 1];
+                yr = a[j1];
+                yi = a[j1 + 1];
+                a[k1] = yr;
+                a[k1 + 1] = yi;
+                a[j1] = xr;
+                a[j1 + 1] = xi;
             }
         }
     }
 }
-#pragma optimize("", on)
 void func_001E70B0(float *,float *,int,int);
 void func_001E7170(float *,float *,int,int);
 void func_001E3240(int, int *, float *);

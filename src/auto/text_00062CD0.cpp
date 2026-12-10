@@ -1,6 +1,31 @@
 /* 6 functions from 0x00062CD0 to 0x00063CD0, found by Ghidra. */
 #include "common.h"
 #include <string.h>
+struct Texture_633 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void *Lock(int, int, int);
+    virtual void Unlock(int);
+};
+struct Resource_633 { Texture_633 *func_001D5AA0(); };
+struct Item_633 { int f0; void *f4; int f8, fC; };
+struct Manager_633 { char pad[0x14]; Item_633 *items; int func_001AC7B0(char *, int); };
+struct Audio_633 { void func_001C3D30(int); };
+struct Inner_633 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); };
+struct Owner_633 { char pad[0x64]; Inner_633 *inner; };
+struct C_000633BB {
+    char pad0[0x64]; int f64; char pad68[0x13C];
+    Resource_633 *items[11]; Owner_633 *owner; char pad1D4[0x54];
+    int f228; int f22C; int f230; char pad234[0x4C];
+    int f280; int f284; int f288; char pad28C[0x28]; int f2B4;
+    void func_000633C0(); void func_00157920();
+};
+extern Manager_633 *D_002A71C0;
+extern char D_0027878C[];
+extern Audio_633 *D_002F07B8;
+extern "C" int __stdcall func_001FCEA0(void *, int, void *, int, int);
 
 #include <xmmintrin.h>
 #include "asm_helpers.h"
@@ -195,15 +220,38 @@ void C_00062CD0::func_00062CD0(float dt)
 void C_00063080::func_00063080() {
     const int ids[2]={(int)&D_00278690,(int)&D_002786A0}; int i; int *r; Clamp_63 *o; W_63 **e; Lookup_63 *lk;
     
-    for(i=0;i<2;i++) { lk=D_002A8490->p2EC; r=lk->func_0018C160(ids[i]); if(r && *r) { o=((Mid_63 *)*r)->func_0018C070(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; } }
-    e=&f[0]; i=2; do { o=(*e)->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; ++e; } while(--i);
-    e=&f[(0x108-0xfc)/4]; i=3; do { if(e[3]) { o=e[3]->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; } if(*e) { o=(*e)->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; } ++e; } while(--i);
-    if(f[(0x1ec-0xfc)/4]) { o=f[(0x1ec-0xfc)/4]->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; }
-    o=f[(0x1f0-0xfc)/4]->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f;
-    e=&f[(0x12c-0xfc)/4]; i=4; do { o=(*e)->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; ++e; } while(--i);
-    e=&f[(0x190-0xfc)/4]; i=5; do { if(e[-5]) { o=e[-5]->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; } if(*e) { o=(*e)->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; } ++e; } while(--i);
-    e=&f[(0x1b4-0xfc)/4]; i=2; do { if(*e) { o=(*e)->func_001D5AA0(); if (10.0f > o->f10) o->f10=10.0f; if (10.0f < o->f14 || o->f14 > o->f10) o->f14=10.0f; } ++e; } while(--i);
+    for(i=0;i<2;i++) { lk=D_002A8490->p2EC; r=lk->func_0018C160(ids[i]); if(r && *r) { o=((Mid_63 *)*r)->func_0018C070(); if (D_00275AEC > o->f10) *(int *)&o->f10=0x41200000; if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14=0x41200000; } }
+    e=&f[0]; i=2; do { o=(*e)->func_001D5AA0(); if (D_00275AEC > o->f10) *(int *)&o->f10=0x41200000; if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14=0x41200000; ++e; } while(--i);
+    e=&f[(0x108-0xfc)/4]; i=3; do { if(e[3]) { o=e[3]->func_001D5AA0(); if (D_00275AEC > o->f10) *(int *)&o->f10=0x41200000; if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14=0x41200000; } if(*e) { o=(*e)->func_001D5AA0(); if (D_00275AEC > o->f10) *(int *)&o->f10=0x41200000; if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14=0x41200000; } ++e; } while(--i);
+    if(f[(0x1ec-0xfc)/4]) { o=f[(0x1ec-0xfc)/4]->func_001D5AA0(); if (D_00275AEC > o->f10) *(int *)&o->f10=0x41200000; if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14=0x41200000; }
+    o=f[(0x1f0-0xfc)/4]->func_001D5AA0(); if (D_00275AEC > o->f10) *(int *)&o->f10=0x41200000; if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14=0x41200000;
+    e=&f[(0x12c-0xfc)/4]; i=4; do { o=(*e)->func_001D5AA0(); if (D_00275AEC > o->f10) *(int *)&o->f10=0x41200000; if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14=0x41200000; ++e; } while(--i);
+    e=&f[(0x190-0xfc)/4]; i=5; do { if(e[-5]) { o=e[-5]->func_001D5AA0(); if (D_00275AEC > o->f10) *(int *)&o->f10=0x41200000; if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14=0x41200000; } if(*e) { o=(*e)->func_001D5AA0(); if (D_00275AEC > o->f10) *(int *)&o->f10=0x41200000; if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14=0x41200000; } ++e; } while(--i);
+    e=&f[(0x1b4-0xfc)/4]; i=2; do { if(*e) { o=(*e)->func_001D5AA0(); if (D_00275AEC > o->f10) *(int *)&o->f10=0x41200000; if (D_00275AEC < o->f14 || o->f14 > o->f10) *(int *)&o->f14=0x41200000; } ++e; } while(--i);
     func_001578D0();
+}
+
+void C_000633BB::func_000633C0() {
+    if (f288) {
+        Texture_633 *texture = items[f228]->func_001D5AA0();
+        void *dest = texture->Lock(0, 0, 0);
+        int id = D_002A71C0->func_001AC7B0(D_0027878C, 1);
+        struct { int pitch; void *bits; } locked;
+        func_001FCEA0(D_002A71C0->items[id].f4, 0, &locked, 0, 0);
+        memcpy(dest, locked.bits, 0x20000);
+        texture->Unlock(0);
+        if (f64 == 4 && f230 == 0 && f280 == 0) {
+            owner->inner->v4();
+            f288 = 0;
+        }
+    } else if (f64 == 5 && !f230) {
+        f288 = 1;
+    }
+    if (f2B4) {
+        D_002F07B8->func_001C3D30(0);
+        f2B4 = 0;
+    }
+    func_00157920();
 }
 
 void C_000634D0::func_000634D0(void)

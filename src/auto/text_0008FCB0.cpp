@@ -7,6 +7,12 @@ struct S_0008FCB0_Font { void func_001B1980(); void func_001B2270(unsigned int);
 extern char *D_002A8490;
 extern float D_0027912C, D_00279128, D_002B90A4;
 extern int D_002B90A8;
+struct OverlaySound { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void play(int); };
+struct OverlayScoreList { void func_00109C70(void *); };
+struct OverlayScore { void func_001094B0(); };
+struct OverlayUpdate : C_0008FCB0 { void func_00090EC0(float); void func_00157A00(float); };
+extern float D_0027A0B4,D_0027A0A0,D_00279B54,D_00275548,D_00275994;
+extern char D_00277038[],D_0027A0A4[];
 struct V4_0008FCB0 { float x, y, z, w; };
 /* the vector helpers' bodies, visible here as in the original build: the compiler sees that they keep no
    pointer they get, which lets the score-colour copies below be scheduled as in the game */
@@ -92,11 +98,8 @@ int C_0008FCB0::func_0008FCB0()
             fD9C = 1;
         }
         if (fC54) {
-            const char *message;
-            const char *strings = f48->f52C;
-            if (fC58) message = strings + 0x6358;
-            else message = strings + 0x638a;
-            fC50->func_0005E840(message);
+            if (fC58) fC50->func_0005E840(f48->f52C + 0x6358);
+            else fC50->func_0005E840(f48->f52C + 0x638a);
             fC50->func_001D6600();
             fC54 = 0;
             fD9C = 1;
@@ -219,13 +222,13 @@ int C_0008FCB0::func_0008FCB0()
                 t = f178;
                 float scale = t->f34;
                 float px = t->f4, py = t->f8;
-                short alpha = t->f4C;
-                if (alpha >= 4) alpha -= 4; else alpha = 0;
+                int alpha = t->f4C;
+                if ((short)alpha >= 4) alpha -= 4; else alpha = 0;
                 py -= 1.0f;
                 if (!fD90 && !fD94 &&
-                    ((fD98 == 0 && alpha <= 64) ||
-                     (fD98 == 1 && alpha <= 100) ||
-                     (fD98 == 2 && alpha <= 64))) {
+                    ((fD98 == 0 && (short)alpha <= 64) ||
+                     (fD98 == 1 && (short)alpha <= 100) ||
+                     (fD98 == 2 && (short)alpha <= 64))) {
                     fD90 = 2; fD94 = 1;
                 }
                 f178->func_00082400(alpha);
@@ -295,3 +298,120 @@ int C_0008FCB0::func_0008FCB0()
 done:
     return 1;
 }
+
+#pragma optimize("t", on)
+void OverlayUpdate::func_00090EC0(float dt) {
+ int score=0;
+ const int mode=f44->f11F4;
+ if(f128) f12C=dt+f12C;
+ if(f50==1) fD30=dt+fD30;
+ if(fC28>0) fC34=dt+fC34;
+ if(fC28==0)goto messages;
+ if(*(int*)((char*)this+0x610)==0) {
+ messages:
+ for(int i=0;i<4;i++) {
+ if(*(int*)((char*)this+0x808+i*4)) {
+ strcpy((char*)this+0x614,(char*)this+0x678+i*100);
+ *(int*)((char*)this+0x60c)=1;
+ *(int*)((char*)this+0x808+i*4)=0;
+ }
+ }
+ }
+ int pending=*(int*)((char*)f44+0xa3c);
+ int blocked=0;
+ if(pending && mode==3)blocked=1;
+ if(blocked)goto process;
+ if(mode==2) {
+ process:
+ f50=1;
+ score=f134;
+ if(f138>1.0f) AsmFloatToIntRound(score*f138,&score);
+ if(*(int*)(*(char**)(D_002A8490+0x2e0)+4)!=3 && score>*(int*)((char*)f44+0xa5c))*(int*)((char*)f44+0xa5c)=score;
+ if(f134<*(float*)((char*)this+0x120)) { f134=(int)*(float*)((char*)this+0x120); f134=(int)(f134*f138);fD9C=1; }
+ else {f134=(int)(f134*f138);fD9C=1;}
+ f13C=1;
+ (*(OverlaySound**)((char*)this+0xd38))->play(0);
+ }
+ if(mode==3 && !blocked) {
+ f50=1;
+ if(f134<*(float*)((char*)this+0x120))f134=(int)*(float*)((char*)this+0x120);
+ score=f134;
+ if(f138>1.0f)AsmFloatToIntRound(score*f138,&score);
+ f134=(int)(f134*f138);fD9C=1;f160=2;f130=score;
+ if(*(int*)(*(char**)(D_002A8490+0x2e0)+4)!=3) {
+ *(int*)((char*)f44+0xa40)+=score;
+ if(score>*(int*)((char*)f44+0xa58))*(int*)((char*)f44+0xa58)=score;
+ (*(OverlayScoreList**)((char*)f44+0xa60))->func_00109C70(*(void**)((char*)f44+0xa64));
+ (*(OverlayScore**)((char*)f44+0xa64))->func_001094B0();
+ }
+ if(f134>=D_0027A0B4)(*(OverlaySound**)((char*)this+0xd34))->play(0);
+ if(!fD8)func_000843E0(0);
+ }
+ if(fD9C) {
+ char digits[15]={0};
+ for(int i=0;i<64;i++)textDC[i]=0;
+ func_001ADCC0(digits,15,D_00277038,f134);
+ char mult[25];
+ unsigned int first=strlen(mult)%3;
+ int n=0;
+ for(int i=0;i<(int)strlen(digits);i++) {
+ if(i<=(int)first-1)textDC[n]=digits[i];
+ else {
+ int k=i-(int)first;
+ if(i && k && k%3==0)textDC[n++]=',';
+ textDC[n]=digits[i];
+ }++n;
+ }
+ func_001ADCC0(mult,25,D_0027A0A4,(double)f138);
+ f16C->func_0005E840(mult);
+ fD9C=0;
+ }
+ if(f184>0) {f184-=dt;if(f184<= D_0027A0A0 && *(int*)((char*)this+0x190))*(int*)((char*)this+0x190)=0;}
+ if(*(float*)((char*)this+0xca0)>0)*(float*)((char*)this+0xca0)-=dt;
+ if(mode==2 && !*(int*)(*(char**)(D_002A8490+0x2e0)+0x2d0)) {
+ fD64=0;(*(float*)((char*)this+0xd60))=0;(*(float*)((char*)this+0xd54))=0;fD50=0;(*(float*)((char*)this+0xd58))=0;(*(float*)((char*)this+0xd5c))=0;
+ }
+ if(fD64>0 && !*(int*)(*(char**)(D_002A8490+0x2e0)+0x2d0)) {
+ fD64-=dt;(*(float*)((char*)this+0xd68))=dt+(*(float*)((char*)this+0xd68));
+ if((*(float*)((char*)this+0xd68))>=D_00279B54 && !(*(int*)((char*)this+0xd6c))){(*(OverlaySound**)((char*)this+0xd78))->play(0);(*(int*)((char*)this+0xd6c))=1;}
+ if(mode!=3) {
+ if(f134*f138>(*(float*)((char*)this+0xd54))) {
+ int denom=((*(int*)((char*)this+0xd74))*2+1)**(int*)(f48->f52C+0x634c);
+ fD64=fD64+((f134*f138-(*(float*)((char*)this+0xd54)))/denom)**(float*)(f48->f52C+0x6350);
+ if(fD64>=*(float*)(f48->f52C+0x6350))fD64=*(float*)(f48->f52C+0x6350);
+ ++(*(int*)((char*)this+0xd74));(*(float*)((char*)this+0xd54))=f134*f138;
+ }
+ }
+ fD50=fD64 / *(float*)(f48->f52C+0x6350);
+ if(fD64<0)fD64=0;
+ if(fD64==0) {
+ fD50=0;(*(float*)((char*)this+0xd58))=0;(*(float*)((char*)this+0xd5c))=0;(*(int*)((char*)this+0xd74))=0;
+ if(mode==1)(*(float*)((char*)this+0xd54))=f134*f138;else (*(float*)((char*)this+0xd54))=0;
+ }
+ }
+ if(fD64==0 && fD50>0 && fD50<1) {
+ (*(float*)((char*)this+0xd60))=dt+(*(float*)((char*)this+0xd60));
+ if((*(float*)((char*)this+0xd60))>=D_00275548) {
+ (*(float*)((char*)this+0xd58))-=D_00275994;(*(float*)((char*)this+0xd60))=0;
+ fD50=(*(float*)((char*)this+0xd58)) * (1.0 / *(int*)(f48->f52C+0x634c));
+ }
+ }
+ if(fD64==0 && fD50<1) {
+ float score=f134*f138;
+ if(score>0 && score>(*(float*)((char*)this+0xd54)) && *(int*)((char*)this+0xd4c)) {
+ if(mode==1) {
+ if(score-(*(float*)((char*)this+0xd54))!=(*(float*)((char*)this+0xd5c))) {
+ (*(float*)((char*)this+0xd58))=(*(float*)((char*)this+0xd58))+(score-(*(float*)((char*)this+0xd54))-(*(float*)((char*)this+0xd5c)));
+ (*(float*)((char*)this+0xd5c))=f134*f138-(*(float*)((char*)this+0xd54));
+ fD50=(*(float*)((char*)this+0xd58)) * (1.0 / *(int*)(f48->f52C+0x634c));
+ if(fD50>1)fD50=1;
+ if(*(int*)&fD50==0x3f800000) {
+ fD64=*(float*)(f48->f52C+0x6350);(*(float*)((char*)this+0xd68))=0;(*(int*)((char*)this+0xd6c))=0;(*(float*)((char*)this+0xd54))=f134*f138;
+ }
+ }
+ }else {(*(float*)((char*)this+0xd54))=0;(*(float*)((char*)this+0xd5c))=0;}
+ }
+ }
+ func_00157A00(dt);
+}
+#pragma optimize("", on)

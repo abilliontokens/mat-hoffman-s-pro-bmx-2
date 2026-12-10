@@ -124,6 +124,7 @@ struct AmbientDebris {
     AmbientDebris *func_00024140(int a, int b);
     void func_00024380(Ini_24380 *ini);
     void func_00021600(const char *path, int index);
+    void func_001577A0(void *obj, int a);
 };
 
 void *func_001E8A44(int size);
@@ -198,22 +199,22 @@ void AmbientDebris::func_00024380(Ini_24380 *ini)
     if (cnt > 0) {
     if (this->f64 == 0) {
         this->f34 = cnt;
-        memset(&start, 0, sizeof(start));
-        base = start;
+        base = 0;
         n = this->f34;
         this->f64 = (Debris_24380 **)func_001E8A44(n * 4);
     } else {
-        base = start = this->f34;
+        start = this->f34;
+        base = start;
         this->f34 = start + cnt;
         n = this->f34;
         this->f64 = (Debris_24380 **)func_001E83E8(this->f64, n * 4);
     }
     
-    for (i = start; i < n; i++) {
+    for (i = base; i < n; i++) {
         int t, idx, toggle;
         Debris_24380 *o = new Debris_24380;
         this->f64[i] = o;
-        func_001ADCC0(buf, 0x20, D_002764F8, i - start + 1);
+        func_001ADCC0(buf, 0x20, D_002764F8, i - base + 1);
         ini->func_00169710(buf);
         ini->func_00168BE0(D_002764EC, D_002764F0, this->f64[i]->f30, 0x104);
         ini->func_00168C20(D_002764DC, 1, &idx);
@@ -225,13 +226,13 @@ void AmbientDebris::func_00024380(Ini_24380 *ini)
         ini->func_00168C20(D_002764A8, 0, &t);
         this->f64[i]->f8 = t - 1;
         if (this->f64[i]->f8 != -1)
-            this->f64[i]->f8 += start;
+            this->f64[i]->f8 += base;
         ini->func_00168C20(D_0027649C, 0, &t);
         this->f64[i]->fC = t - 1;
         ini->func_00168C20(D_00276490, 0, &t);
         this->f64[i]->f10 = t - 1;
         if (this->f64[i]->f10 != -1)
-            this->f64[i]->f10 += start;
+            this->f64[i]->f10 += base;
         ini->func_00168C20(D_00276488, 0, &t);
         this->f64[i]->f14 = t - 1;
         this->f64[i]->f18 = 0;
@@ -291,7 +292,7 @@ void AmbientDebris::func_00024380(Ini_24380 *ini)
                 func_001ADCC0(buf,0x10,D_00276424,i-start+1);
                 ini->func_00169710(buf);
                 p=this->f60[i]; p->func_001D3F50(); p->func_00021890(ini,base);
-                func_001577A0(this->f60[i],-1);
+                this->func_001577A0(this->f60[i],-1);
             }
         }
         ini->func_00168C20(D_00276410,0,&cnt);
@@ -323,7 +324,7 @@ void AmbientDebris::func_00024380(Ini_24380 *ini)
     if(ini->func_00169710(D_002763D0)) {
         ini->func_00168C20(D_002763BC,0,&cnt);
         if(cnt>0 && base!=-1) {
-            if(!this->f6C) { this->f3C=cnt;n=this->f3C;start=0;this->f6C=(int(*)[2])func_001E8A44(n*8); }
+            if(!this->f6C) { this->f3C=cnt;start=0;n=this->f3C;this->f6C=(int(*)[2])func_001E8A44(n*8); }
             else {start=this->f3C;this->f3C=start+cnt;n=this->f3C;this->f6C=(int(*)[2])func_001E83E8(this->f6C,n*8);}
             int sum=0;
             for(i=start;i<n;i++) {
@@ -340,14 +341,14 @@ void AmbientDebris::func_00024380(Ini_24380 *ini)
                 else this->f60=(D217F0_24380**)func_001E83E8(this->f60,(this->f30+sum)*4);
                 int k=this->f30;
                 for(i=start;i<n;i++) {
-                    func_001ADCC0(key,0x20,D_00276378,i-start+1);
+                    func_001ADCC0(key,0x20,D_00276378,i+(1-start));
                     ini->func_00169710(key);
                     for(int j=0;j<this->f6C[i][1];k++,j++) {
                         D217F0_24380 *p=(D217F0_24380*)func_001E8A44(0x7c);
                         this->f60[k]=p?p->func_000217F0(1):0;
                         *((char*)this->f60[k]+0x7a)=1;
                         p=this->f60[k];p->func_001D3F50();p->func_00021890(ini,base);
-                        func_001577A0(this->f60[k],-1);
+                        this->func_001577A0(this->f60[k],-1);
                     }
                 }
                 this->f30+=sum;
@@ -379,7 +380,7 @@ void AmbientDebris::func_00024380(Ini_24380 *ini)
                 for(int k=0;k<this->f50;k++) {
                     AmbientDebris *a=(AmbientDebris*)func_001E8A44(0x38);
                     this->f70[i]->f18[k]=a?a->func_00024140(k,this->f50/3):0;
-                    func_001577A0(this->f70[i]->f18[k],-1);
+                    this->func_001577A0(this->f70[i]->f18[k],-1);
                 }
             }
         }

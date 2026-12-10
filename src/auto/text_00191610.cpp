@@ -243,16 +243,9 @@ void func_001917E0(int name, C_0018F390 *obj)
 
 void func_00191810(int a, C_00191470 *b, int op, C_0018F390 *out)
 {
-    int x = ((C_00191470 *)a)->f20.y;
-    int y = b->f20.y;
-    int r = -1;
-    switch (op) {
-    case 22: r = x + y; break;
-    case 23: r = x - y; break;
-    case 24: r = x * y; break;
-    case 25: if (y) r = x / y; break;
-    }
-    out->func_0018F390(&D_00275630, 0x200, &r);
+ int x=((C_00191470*)a)->f20.y; int y=b->f20.y; a=-1;
+ switch(op){case 22:a=y+x;break;case 23:a=x-y;break;case 24:a=y*x;break;case 25:if(y!=0)a=x/y;break;}
+ out->func_0018F390(&D_00275630,0x200,&a);
 }
 
 void func_00191970(int a0, int a1, int a2, C_0018F390 *obj)
@@ -278,19 +271,7 @@ void func_00191C20(int name, C_0018F390 *obj)
     obj->func_0018F390(&D_00275630, 0x700, &value);
 }
 
-void func_00191C50(C_00191C50_Node *a, C_00191C50_Node *b, int op, C_0018F390 *obj)
-{
-    unsigned int x = a->unk130;
-    unsigned int y = b->unk130;
-    unsigned int r = 0;
-    switch (op) {
-    case 0x16: r = y + x; break;
-    case 0x17: r = x - y; break;
-    case 0x18: r = y * x; break;
-    case 0x19: if (y != 0) r = x / y; break;
-    }
-    obj->func_0018F390(&D_00275630, 0x700, (int *)&r);
-}
+void func_00191C50(C_00191C50_Node *a, C_00191C50_Node *b, int op, C_0018F390 *obj) { unsigned x=a->unk130,y=b->unk130,r=0; switch(op) {case 0x16:r=x+y;break;case 0x17:r=x-y;break;case 0x18:r=x*y;break;case 0x19:if(y!=0)r=x/y;break;} obj->func_0018F390(&D_00275630,0x700,(int*)&r); }
 
 void func_00191DA0(int name, C_0018F390 *obj)
 {
@@ -390,22 +371,11 @@ void func_00191F50(C_00191F50_Node *a, C_00191F50_Node *b, int op, C_0018F390 *o
     int x = a->unk12c;
     int y = b->unk12c;
     int r = 0;
-
     switch (op) {
-    case 0x16:
-        r = y + x;
-        break;
-    case 0x17:
-        r = x - y;
-        break;
-    case 0x18:
-        r = y * x;
-        break;
-    case 0x19:
-        if (y != 0) {
-            r = x / y;
-        }
-        break;
+    case 0x16: r = y + x; break;
+    case 0x17: r = x - y; break;
+    case 0x18: r = y * x; break;
+    case 0x19: if (y != 0) r = x / y; break;
     }
     obj->func_0018F390(&D_00275630, 0x600, &r);
 }

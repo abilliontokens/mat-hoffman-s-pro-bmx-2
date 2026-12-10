@@ -1,6 +1,8 @@
 /* 31 functions from 0x001BEF90 to 0x001BFF40, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern char D_002A63C8[];
 extern char D_00275678[];
 extern char D_0028762C[];
@@ -761,8 +763,8 @@ void *C_001BF430::func_001BF430(int a0, int a1)
 
 void C_001BF490::func_001BF490(C_001BF490_Item *a0)
 {
-    int off = 0;
-    int * volatile flag = a0->unk44;
+    long off = 0;
+    const int * volatile flag = a0->unk44;
     do {
         if (*flag != 0) {
             S_001BF3C0_List *list = *(S_001BF3C0_List **)((char *)unk2C + off);
@@ -779,7 +781,8 @@ void C_001BF490::func_001BF490(C_001BF490_Item *a0)
                 list->tail = node;
                 node->unk0 = a0;
                 list->tail->unk4 = 0;
-                list->tail->unk8 = 0;
+                if (list->tail->unk8) list->tail->unk8 = 0;
+                else list->tail->unk8 = 0;
             }
         }
         off += 4;

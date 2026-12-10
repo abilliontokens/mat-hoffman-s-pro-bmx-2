@@ -584,10 +584,12 @@ int __stdcall func_00186260(const char *s)
 
 C_001862E0 *C_001862E0::func_001862E0(void)
 {
-    vtbl = &D_00289830;
-    f4 = 0;
-    f8 = 0;
-    return this;
+    C_001862E0 *self = this;
+
+    self->vtbl = &D_00289830;
+    self->f4 = (void *)0;
+    self->f8 = (void *)0;
+    return self;
 }
 
 int Light_186330::func_00186330(int a, int b)

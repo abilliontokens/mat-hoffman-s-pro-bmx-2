@@ -2,6 +2,7 @@
 #include "common.h"
 #include "ghidra.h"
 #include "asm_helpers.h"
+#include <string.h>
 struct C_00029290 {
     undefined4 func_00029290(void);
 };
@@ -17,7 +18,12 @@ struct Q_292C0_Obj {
 };
 struct Q_292C0_Orient { void func_00197E70(Q_292C0 *out); void func_00197B40(Q_292C0 *a, Q_292C0 *b); Q_292C0 *func_00198120(Q_292C0 *out, Q_292C0 *in); };
 struct Q_292C0_Aux { char pad0[0x238]; Q_292C0 f238; };
-Q_292C0 *func_0001E9E0(Q_292C0 *out, Q_292C0 *in);
+float func_0001E960(float);
+__declspec(noinline) Q_292C0 *func_0001E9E0(Q_292C0 *out, Q_292C0 *in) {
+    float inv = func_0001E960(in->x*in->x + in->y*in->y + in->z*in->z);
+    out->w=1.0f; out->x=inv*in->x; out->y=inv*in->y; out->z=inv*in->z;
+    return out;
+}
 struct C_000292C0 {
     char pad0[0x1e0]; Q_292C0_Aux *f1e0; char pad1e4[0x18]; Q_292C0_Obj *f1fc; char pad200[0x30]; Q_292C0_Orient *f230;
     char pad234[0x69c - 0x234]; int f69c; char pad6a0[4]; int f6a4; int f6a8; char pad6ac[8]; float f6b4, f6b8, f6bc, f6c0; int f6c4, f6c8; Q_292C0 f6cc, f6dc; char pad6ec[0x6fc - 0x6ec]; int f6fc; char pad700[0x760 - 0x700]; float f760;
@@ -178,46 +184,41 @@ struct C_000298F0 {
 };
 
 int C_000292C0::func_000292C0() {
+    int result = 0;
     if (f6a8) {
         f1fc->func_00133ED0();
         f1fc->func_00133F10(0);
         if (f1fc->fa7 & 0x20) {
-            if (!f69c) {
-                f6c8++;
-                f6fc = 0;
-            }
+            if (!f69c) { f6c8++; f6fc = 0; }
             if (f6c8 <= f6c4 && !(f760 < D_00275544)) {
-                copy_295D0(&f6cc, f1fc->f54->f78);
-                copy_295D0(&f6dc, f1fc->f54->f74);
-                if (f69c) {
-                    goto hit;
-                } else {
-                    Q_292C0 a, b, c, d;
-                    a.x = 0; a.y = 0; a.z = 0; a.w = 1.0f;
-                    b.x = 0; b.y = 0; b.z = 0; b.w = 1.0f;
-                    f230->func_00197B40(&a, &b);
-                    c = f1e0->f238;
-                    c.w = 0;
-                    d = *func_0001E9E0(&a, &c);
-                    Q_292C0 e = *func_0001E9E0(&a, &d);
-                    Q_292C0 g = *func_0001E9E0(&a, &f6dc);
-                    float p = g.y * b.y + g.x * b.x + g.z * b.z;
-                    float q = e.y * d.y + e.x * d.x + e.z * d.z;
-                    float ap = abs_28CD0(p);
-                    float aq = abs_28CD0(q);
-                    if (!(aq > f6bc) && !(aq < f6c0) && !(ap > f6b4) && !(ap < f6b8)) {
-                    hit:
-                        Q_292C0 r;
-                        f230->func_00198120(&r, &f6cc);
-                        f6a4 = r.w < D_00275544 ? 1 : 0;
-                        f69c = 1;
-                        return 1;
-                    }
+                Q_292C0 q,c,p,r,t1,t2;
+                Q_292C0_Src *s = f1fc->f54;
+                f6cc = *s->f78;
+                f6dc = *s->f74;
+                if (!f69c) {
+                    float a1, a2;
+                    q.x = q.y = q.z = 0; q.w = 1.0f;
+                    p.x = p.y = p.z = 0; p.w = 1.0f;
+                    f230->func_00197B40(&q, &p);
+                    memcpy(&c, &f1e0->f238, sizeof(c));
+                    c.y = 0;
+                    { Q_292C0 tmp; c = *func_0001E9E0(&tmp, &c); }
+                    q = *func_0001E9E0(&t1, &q);
+                    Q_292C0 g = *func_0001E9E0(&t2, &f6dc);
+                    double gy=g.y;
+                    a1 = AsmAbsF((gy*q.y + g.x*q.x) + g.z*q.z);
+                    double dy=g.y, dx=g.x, dz=g.z;
+                    a2 = AsmAbsF((dy*c.y + dx*c.x) + dz*c.z);
+                    if (a2 > f6bc || a2 < f6c0 || a1 > f6b4 || a1 < f6b8) goto fail;
                 }
+                f230->func_00198120(&r, &f6cc);
+                f6a4 = r.x < D_00275544;
+                result = 1;
             }
         }
     }
-    f69c = 0;
-    return 0;
+fail:
+    f69c = result;
+    return result;
 }
 

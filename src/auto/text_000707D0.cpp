@@ -208,7 +208,7 @@ int C_000707D0::func_000707D0(float dt)
         f68 = 0.0f;
         f6C = (f6C == 0);
     }
-    float repeatTime = D_002B9034 + dt;
+    double repeatTime = D_002B9034 + dt;
     int repeating = f11C;
     D_002B9034 = repeatTime;
     f110 += dt;
@@ -248,7 +248,11 @@ after118:
     if (f104 != 0) {
         f104 = 0;
         fC0 = 0;
-        g2e0 = KeyboardResetMode();
+        ((KB_Obj *)*(int *)(*(char **)(D_002A8490 + 0x2E0) + 0x2FC))->func_00094960(0);
+        ((KB_VT *)*(int *)(*(int *)(*(char **)(D_002A8490 + 0x2A4) + 0x64) + 0x4C0))->v31(0, 1);
+        ((KB_VT *)*(int *)(*(char **)(D_002A8490 + 0x2E0) + 0x2FC))->v18(0);
+        *(int *)(*(char **)(D_002A8490 + 0x2A4) + 0x154) = 1;
+        g2e0 = *(char **)(D_002A8490 + 0x2E0);
         *(int *)(g2e0 + 0x324) = (*(int *)(g2e0 + 4) == 0);
         ((KB_Obj *)*(int *)(D_002A8490 + 0x2F0))->func_0001EDC0(4);
         goto tail;

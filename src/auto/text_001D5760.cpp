@@ -491,10 +491,8 @@ void C_001D5760::func_001D5AD0()
         } else {
             v[1].x=v[0].x=p*D_002ABDD0;
             v[2].y=v[0].y=D_002ABDD4*q;
-            float bottom=D_002ABDD4*t;
-            v[1].y=bottom; v[3].y=bottom;
-            float right=D_002ABDD0*s;
-            v[2].x=right; v[3].x=right;
+            v[3].y=v[1].y=D_002ABDD4*t;
+            v[3].x=v[2].x=D_002ABDD0*s;
             *(float *)&v[0].z=zz; *(float *)&v[1].z=zz; *(float *)&v[2].z=zz;
         }
         *(float *)&v[3].z=zz; f58&=~1;

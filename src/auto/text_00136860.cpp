@@ -400,50 +400,16 @@ D_002BA728[face*96+n+0].pos=v[idx].pos; D_002BA728[face*96+n+0].color=-1; D_002B
  return 1;
 }
 #pragma optimize("", on)
-int C_001376B0::func_001376B0(Cube *arg)
-{
- float *p;
- int i,j,k;
- f28=arg;
- arg->func_001369E0(f7C0);
- if(func_001B2810(f28->unk3C)) {
- p=D_002BA73C;
- do {
- for(k=0;k<4;k++) {
- float *q=p; p+=0x240/4;
- for(j=0;j<4;j++) {
- q[-1]=0.03125f; q[0]=0.03125f;
- q[5]=0.96875f; q[6]=0.03125f;
- q[11]=0.96875f; q[12]=0.96875f;
- q[17]=0.03125f; q[18]=0.96875f;
- q[23]=0.03125f; q[24]=0.03125f;
- q[29]=0.96875f; q[30]=0.96875f;
- q+=0x90/4;
- }
- }
- }while((int)p<(int)D_002BDD3C);
- return 1;
- }
- int g=0; p=D_002BA73C;
- do {
- i=0;
- do {
- j=0;
- Vtx_00136FE0 *q=(Vtx_00136FE0 *)(p-5); p+=0x240/4; *(Cube *volatile *)&arg=(Cube *)p;
- do {
- float v=D_00275460/(float)func_00136460(((CubeGroup *)((char *)f28->groups + g))->sizes,j,i);
- q[0].u=v; q[0].v=v;
- float w=D_00275460-v;
- q[1].u=w; q[1].v=v;
- q[2].u=w; q[2].v=w; q[3].u=v; q[3].v=w;
- q[4].u=v; q[4].v=v; q[5].u=w; q[5].v=w;
- ++j;
- q+=6;
- }while(j<4);
- p=(float *)*(Cube *volatile *)&arg;
- }while(++i<4);
- g+=sizeof(CubeGroup);
- }while((int)p<(int)D_002BDD3C);
- return 1;
-}
+int C_001376B0::func_001376B0(Cube *arg){
+float *p;int i,j,k;f28=arg;arg->func_001369E0(f7C0);
+if(func_001B2810(f28->unk3C)){
+p=D_002BA73C;do{for(k=0;k<4;k++){
+float *q=p;short count=4;p+=0x240/4;do{
+q[-1]=0.03125f;q[0]=0.03125f;q[5]=0.96875f;q[6]=0.03125f;q[11]=0.96875f;q[12]=0.96875f;q[17]=0.03125f;q[18]=0.96875f;q[23]=0.03125f;q[24]=0.03125f;q[29]=0.96875f;q[30]=0.96875f;q+=0x90/4;
+}while(--count);}}while((int)p<(int)D_002BDD3C);return 1;}
+int g=0;arg=(Cube *)D_002BA73C;do{i=0;do{j=0;
+do{Vtx_00136FE0 *q=(Vtx_00136FE0 *)((float*)arg-5);float v=D_00275460/(float)func_00136460(((CubeGroup *)((char *)f28->groups+g))->sizes,j,i);
+q[0].u=v;q[0].v=v;float w=D_00275460-v;q[1].u=w;q[1].v=v;q[2].u=w;q[2].v=w;q[3].u=v;q[3].v=w;q[4].u=v;q[4].v=v;q[5].u=w;q[5].v=w;++j;arg=(Cube *)((float*)arg+0x90/4);
+}while(j<4); arg=(Cube *)*(float *volatile *)&arg;
+}while(++i<4);g+=sizeof(CubeGroup);}while((int)arg<(int)D_002BDD3C);return 1;}
 

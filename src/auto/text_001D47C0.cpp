@@ -5,6 +5,8 @@
 #include <string.h>
 
 void __stdcall func_00200230(int a);
+void __stdcall func_001FF4E0(int count, int *rect, int flags, int color, float depth, int stencil);
+struct ClearRect_001D5010 { int left, top, right, bottom; };
 struct InitResource {
     InitResource *func_001C37F0(int);
     InitResource *func_001C3810(int);
@@ -29,6 +31,7 @@ struct XboxRenderTarget {
     void *f8C;
     XboxRenderTarget *func_001D4980(int);
     int func_001D4FF0(int a);
+    int func_001D5010(int *rect, int flags);
     int func_001D4F00(int rect, int *pitch, int flags);
     int func_001D4B40(int *rect, int *src, int *dst, int unused);
 };
@@ -638,8 +641,22 @@ void C_001D4F40::func_001D4F40(void)
     f70->func_00142D00(0);
 }
 
-#pragma optimize("y", off)
-int XboxRenderTarget::func_001D4FF0(int a) { func_00200230(a); return 1; }
+#pragma optimize("y", on)
+int XboxRenderTarget::func_001D4FF0(int a)
+{
+    func_00200230(a);
+    return 1;
+}
+
+int XboxRenderTarget::func_001D5010(int *rect, int flags) {
+ int r[4]; int *self=(int*)this;
+ self[13]=0;self[14]=0;self[15]=0;self[16]=0;
+ if(!flags){if(f60==0x1b01)flags=0xf3;else flags=(self[12]?0xf0:0)|3;}
+ if(rect){r[0]=rect[0];r[2]=rect[2];r[1]=rect[1];r[3]=rect[3];func_001FF4E0(1,r,flags,self[11],1.0f,0);}
+ else {double z=f28;r[0]=0;if(f4){int *p=(int*)f4;r[2]=p[0x1e8/4]+p[0x1e0/4];r[1]=0;r[3]=p[0x1ec/4]+p[0x1e4/4];func_001FF4E0(1,r,flags,self[11],(float)z,0);}else{r[2]=f8;r[1]=0;r[3]=fC;func_001FF4E0(1,r,flags,self[11],(float)z,0);}}
+ return 1;
+}
+
 #pragma optimize("", on)
 
 int __stdcall func_001D5110(int param)
@@ -847,10 +864,9 @@ void C_001D5660::func_001D5660(int count, int arg2)
     fC = count;
     slot = &f14;
     *slot = func_001FF3C0(f8 * 0x18);
-    int size = fC;
-    size += size;
-    short *indices = (short *)func_001E8A44(size);
-    f64 = indices;
+    unsigned int size = fC;
+    size = (unsigned int)((short *)0 + size);
+    f64 = (short *)func_001E8A44(size);
     for (i = 0; i < fC; i++) {
         short *indices = f64;
         indices[i] = (short)i;

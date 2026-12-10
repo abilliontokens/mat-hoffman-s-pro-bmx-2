@@ -87,6 +87,7 @@ static inline void Normalize153(Vec153DF0&v) { func_00150890(&v.x,&v.x); }
 static inline float DotCopies153(const Vec153DF0&a,float b) { double y=a.y; double z=a.z; float yy=y*b; float x=b*a.x; return yy+x+z*b; }
 extern int D_002A789C, D_002A78A0, D_002A78A4, D_002A78A8;
 static inline C153DF0_Self* Player153(int index) { return D_002B9120->players[index]; }
+static inline C153DF0_Self* PlayerB153(int index) { return (*(C153DF0_B9120 * volatile *)&D_002B9120)->players[index]; }
 static inline Vec153DF0 Position153(C153DF0_Self* a) {
     if(!a->f2C) return *(Vec153DF0*)&D_002A789C;
     return ((X153DF0_9B00*)a->f2C->f1A4_2[1])->func_00199B00(0);
@@ -179,13 +180,13 @@ void C153DF0_Self::func_00153DF0(float dt)
                     slots[slot].f1A4->func_0011CA60(*(Vec153DF0*)slots[slot].f154);
                     slots[slot].f1A4->func_0011CA60(*(Vec153DF0*)slots[slot].f154);
                     for(int p=0;p<*D_002A8490->f2E0;p++) {
-                        float dist=LengthDifference153(Sub153(*(Vec153DF0*)slots[slot].f154,Position153(Player153(p))));
+                        float dist=LengthDifference153(Sub153(*(Vec153DF0*)slots[slot].f154,Position153(PlayerB153(p))));
                         if(dist<30.0f) {
                             int damage=(int)((30.0f-dist)*6.0f);
-                            Player153(p)->func_00153D30(damage);
+                            PlayerB153(p)->func_00153D30(damage);
                             if(p!=f24) {
-                                Player153(p)->f6D0+=damage;
-                                ++Player153(p)->f6D8;
+                                PlayerB153(p)->f6D0+=damage;
+                                ++PlayerB153(p)->f6D8;
                             }
                         }
                     }

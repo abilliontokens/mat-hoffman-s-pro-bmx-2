@@ -61,39 +61,26 @@ struct DXMesh {
 
 int func_001E958D(const char *s, char **end, int base);
 
+
 int func_00140B60(C_00168BE0 *cfg, const char *key, int def, int &out)
 {
-    char buf[256];
-    char *tok;
-    cfg->func_00168BE0(key, "undefined", buf, 256);
-    out = 0;
-    if (strcmp(buf, "undefined") == 0) {
-        out = def;
-    } else {
-        tok = func_001E95A4(buf, D_002789B8);
-        if (strcmp(tok, "0") != 0) {
-            if (strcmp(tok, "1") == 0) {
-                out |= 1;
-            } else if (strcmp(tok, "2") == 0) {
-                out |= 2;
-            } else if (strcmp(tok, "3") == 0) {
-                out |= 3;
-            }
-        }
-        if (func_001E95A4(0, D_002789B8)) {
-            tok = func_001E95A4(0, D_002789B8);
-            if (strcmp(tok, "D3DTSS_TCI_PASSTHRU") != 0) {
-                if (strcmp(tok, "D3DTSS_TCI_CAMERASPACENORMAL") == 0) {
-                    out |= (int)&D_00010000;
-                } else if (strcmp(tok, "D3DTSS_TCI_CAMERASPACEPOSITION") == 0) {
-                    out |= (int)&D_00020000;
-                } else if (strcmp(tok, "D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR") == 0) {
-                    out |= (int)&D_00030000;
-                }
-            }
-            func_001E95A4(0, D_002789B8);
-        }
-    }
-    return out;
+ char buf[256]; char *tok;
+ cfg->func_00168BE0(key, "undefined", buf, 256);
+ out = 0;
+ if (strcmp(buf, "undefined") == 0) { out = def; }
+ else {
+ tok = func_001E95A4(buf,D_002789B8);
+ if(strcmp(tok,"0")==0) {} else if(strcmp(tok,"1")==0) out |= 1;
+ else if(strcmp(tok,"2")==0) out |= 2; else if(strcmp(tok,"3")==0) out |= 3;
+ if(func_001E95A4(0,D_002789B8)) {
+ tok=func_001E95A4(0,D_002789B8);
+ if(strcmp(tok,"D3DTSS_TCI_PASSTHRU")==0) {}
+ else if(strcmp(tok,"D3DTSS_TCI_CAMERASPACENORMAL")==0) out |= (int)&D_00010000;
+ else if(strcmp(tok,"D3DTSS_TCI_CAMERASPACEPOSITION")==0) out |= (int)&D_00020000;
+ else if(strcmp(tok,"D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR")==0) out |= (int)&D_00030000;
+ func_001E95A4(0,D_002789B8);
+ }
+ }
+ return out;
 }
 

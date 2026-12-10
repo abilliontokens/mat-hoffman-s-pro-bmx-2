@@ -250,9 +250,10 @@ int func_001325D0(float *v);
 int func_00132650(float *out, float *in, int n)
 {
     int i, plane, ca, cb, neg, axis, bit;
-    unsigned int cnt;
+    int cnt;
     float *src, *dst, *prev, *cur, *s, *d;
-    float da, db, t, k;
+    double da;
+    float db, t, k;
 
     if (!(D_002BA020 & 1)) {
         D_002BA020 |= 1;
@@ -273,8 +274,8 @@ int func_00132650(float *out, float *in, int n)
     }
     for (plane = 5; plane >= 0; plane--) {
         neg = plane & 1;
-        axis = plane >> 1;
         bit = 1 << plane;
+        axis = plane >> 1;
         dst = (float *)((char *)D_002B9E20 + neg * 0x100);
         src = (float *)((char *)D_002B9E20 + (neg ^ 1) * 0x100);
         prev = src + n * 4 - 4;
@@ -307,9 +308,8 @@ int func_00132650(float *out, float *in, int n)
                     dst[1] = prev[1];
                     dst[2] = prev[2];
                     dst[3] = prev[3];
-                    cnt++;
                     dst += 4;
-                    cnt++;
+                    cnt += 2;
                     dst[0] = prev[0] + (cur[0] - prev[0]) * k;
                     dst[1] = prev[1] + (cur[1] - prev[1]) * k;
                     dst[2] = prev[2] + (cur[2] - prev[2]) * k;

@@ -276,11 +276,11 @@ static __forceinline float Sqrt_00128930(float x) { float r; _mm_store_ss(&r, _m
 static __forceinline float Min_00128930(float a, float b) { float r; _mm_store_ss(&r, _mm_min_ss(_mm_load_ss(&a), _mm_load_ss(&b))); return r; }
 static __forceinline float Max_00128930(float a, float b) { float r; _mm_store_ss(&r, _mm_max_ss(_mm_load_ss(&a), _mm_load_ss(&b))); return r; }
 
+void func_00030AC0(void *out, void *v, void *m);
 extern "C" void * __cdecl memcpy(void *, const void *, unsigned int);
 #pragma optimize("y", on)
 int func_00128930(S_00128930_Leaf *arg, float *seg, short id, S_00128930_Mat *mat)
 {
-    int func_00030AC0(...);
     int func_00125540(S_00128930_Leaf *l, S_00129050_Vec4 dir, S_00129050_Vec4 org, float len, S_00129050_Vec4 *b, S_00129050_Vec4 *a, float *t);
     S_00129050_Vec4 hitB;
     S_00129050_Vec4 hitA;
@@ -297,9 +297,10 @@ int func_00128930(S_00128930_Leaf *arg, float *seg, short id, S_00128930_Mat *ma
     h = D_002B92EC;
     AsmTransformPoint(&q[0].x, seg, (float *)mat);
     func_00030AC0(&q[1], seg + 4, mat);
-    S_00129050_Vec4 d(q[1].x-q[0].x, q[1].y-q[0].y, q[1].z-q[0].z, 1.0f);
+    S_00129050_Vec4 vectors[2] = { S_00129050_Vec4(), S_00129050_Vec4(q[1].x-q[0].x, q[1].y-q[0].y, q[1].z-q[0].z, 1.0f) };
+    S_00129050_Vec4 &d = vectors[1];
     t = -1.0f;
-    S_00129050_Vec4 dn;
+    S_00129050_Vec4 &dn = vectors[0];
     dn = d;
     len = AsmSqrtF(d.x * d.x + d.y * d.y + d.z * d.z);
     inv = D_00275460 / len;
@@ -393,8 +394,10 @@ int func_00129110(unsigned short a0, unsigned short a1)
     } else if (!bLeaf) {
         float aMin[4];
         float bMin[4];
-        float aMax[4];
-        float bMax[4];
+        S_001293F0_Vec4 aMaxV;
+        float *aMax = (float *)&aMaxV;
+        S_001293F0_Vec4 bMaxV;
+        float *bMax = (float *)&bMaxV;
 
         na = &((S_00129110_Node *)D_002B92E8->nodes)[a0];
         nb = &((S_00129110_Node *)D_002B9290->nodes)[a1];
@@ -417,8 +420,7 @@ int func_00129110(unsigned short a0, unsigned short a1)
         ((unsigned *)bMax)[0] = bx;
         ((unsigned *)bMax)[1] = by;
         ((unsigned *)bMax)[2] = bz;
-        aMax[3] = 1.0f;
-        bMax[3] = 1.0f;
+        aMaxV.w = bMaxV.w = 1.0f;
         if (func_00122400(aMin, aMax, bMin, nb->f4, radius * radius, &D_002B92A0)) {
             if (func_00122400(bMin, bMax, aMin, na->f4, na->f4 * na->f4, &D_002B9300)) {
                 r = 0;

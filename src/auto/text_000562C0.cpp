@@ -147,16 +147,21 @@ void __fastcall func_001089C0(void *self, V4_000562C0 *out);
 void __fastcall func_00199A70(void *self, int a, V4_000562C0 *out);
 void __fastcall func_001994C0(void *self, int a, V4_000562C0 *b, V4_000562C0 *c);
 void __fastcall func_000560A0(void *self);
-V4_000562C0 *func_000110B0(float *a, float *b);
-void func_0001EAB0(float *a, float *b, float *c);
+__declspec(noinline) V4_000562C0 *func_000110B0(float *a, float *b) {
+    float x=-b[0], y=-b[1], z=-b[2];
+    a[0]=x; a[1]=y; a[2]=z; a[3]=1.0f;
+    return (V4_000562C0 *)a;
+}
+__declspec(noinline) void func_0001EAB0(float *a, float *b, float *c) { AsmVec3Cross(a,b,c); }
 void func_00158390(void *a, V4_000562C0 b, V4_000562C0 c, float *d);
 int func_00158390(float angle, V4_000562C0 axis, V4_000562C0 value, V4_000562C0 *out);
 float func_0014F7E0(float);
-float func_00011170(V4_000562C0 *);
+__declspec(noinline) float func_00011170(V4_000562C0 *v) { float s = v->x*v->x + v->y*v->y + v->z*v->z; return AsmSqrtF(s); }
 extern float D_00275600, D_002756D4, D_00277F40, D_002756D0, D_002B8FC4;
 static __forceinline V4_000562C0 Camera562C0Scale(const V4_000562C0 &a, float s)
 {
-    return V4_000562C0(a.x*s,a.y*s,a.z*s);
+    double x = a.x*s; double y = a.y*s;
+    return V4_000562C0(x,y,a.z*s);
 }
 static __forceinline V4_000562C0 Camera562C0Add(const V4_000562C0 &a, const V4_000562C0 &b)
 {
@@ -175,7 +180,7 @@ static __forceinline V4_000562C0 Camera562C0Neg(const V4_000562C0 &a)
 {
     return V4_000562C0(-a.x,-a.y,-a.z);
 }
-void func_00055140(float *dst, const float *src);
+__declspec(noinline) void func_00055140(float *dst, const float *src) { AsmVec3Normalize(dst, src); }
 void __fastcall func_00197E70(void *self, V4_000562C0 *out);
 V4_000562C0 *__fastcall func_00197F70(void *self, float *a, V4_000562C0 *b);
 void __fastcall func_00199600(void *self, V4_000562C0 v);
@@ -192,13 +197,12 @@ void BmxFollowCamera::func_000562C0(float dt, int *a3, V4_000562C0 *a4, V4_00056
         D_002B8FDC = D_002B8FDC | 1;
         D_002B8FD8 = (int)((Camera562C0Obj *)D_002A7CB8)->func_00026500(&D_00277F44, -1);
     }
-    scale = D_00275460 / dt;
+    scale = 1.0f / dt;
     V4s_000562C0 vA8;
     V4s_000562C0 v24;
     V4s_000562C0 v34;
     V4s_000562C0 v98;
-    V4_000562C0 d;
-    V4_000562C0 temp120;
+        V4_000562C0 temp120;
 
 
     if (!(D_002B8FDC & 2)) {
@@ -257,10 +261,10 @@ void BmxFollowCamera::func_000562C0(float dt, int *a3, V4_000562C0 *a4, V4_00056
         *(V4_000562C0 *)((char *)this + 0x1c) = vA8;
         *(V4_000562C0 *)((char *)this + 0x2c) = v24;
     }
-    V4s_000562C0 vF8, v68, v88, v78, vD8, vB8;
+    V4s_000562C0 v78, vD8, v88, v68, vF8, vB8;
     float angularMax = dt * f180;
     float pitchMax = angularMax;
-    float turnRate = f60;
+    double turnRate = f60;
     float angle;
     if ((*(float *)((char *)this + 0x7c) == D_002A1A64
         && *(float *)((char *)this + 0x80) == D_002A1A68
@@ -277,14 +281,14 @@ void BmxFollowCamera::func_000562C0(float dt, int *a3, V4_000562C0 *a4, V4_00056
             }
         }
     }
-    int alternate = 0;
+    bool alternate = false;
     if (fC) {
         if (*(int *)((char *)f4 + 0x680)) {
             if (!(*(int *)((char *)f4 + 0x470)) && !f1E4) alternate = 1;
         }
     }
     if (alternate == 0) {
-        float speedFactor = AsmMinF(AsmSqrtF(v98.x*v98.x + v98.z*v98.z + v98.y*v98.y) / f64, 1.0f);
+        float speedFactor = AsmMinF(AsmSqrtF(v98.y*v98.y + v98.x*v98.x + v98.z*v98.z) / f64, 1.0f);
         int special = 0;
         func_00055140((float *)&f7C, (float *)&f7C);
         if (fC && (!(*(int *)((char *)f4 + 0x1178)) || (*(int *)((char *)f4 + 0x11d0))) && (!f1E4 || (*(int *)((char *)f4 + 0x11dc))) && !f40) {
@@ -398,7 +402,7 @@ void BmxFollowCamera::func_000562C0(float dt, int *a3, V4_000562C0 *a4, V4_00056
         func_00055140((float *)&f9C, (float *)&f9C);
         *(V4_000562C0 *)&v78 = f7C;
         *(V4_000562C0 *)&vD8 = f9C;
-        *(V4_000562C0 *)&v78 = Camera562C0Sub(v78, Camera562C0Scale(fBC, v78.y*fBC.y + v78.x*fBC.x + v78.z*fBC.z));
+        *(V4_000562C0 *)&v78 = Camera562C0Sub(v78, Camera562C0Scale(fBC, (float)((double)(v78.y*fBC.y + v78.x*fBC.x) + (double)(v78.z*fBC.z))));
         func_00055140((float *)&v78, (float *)&v78);
         AsmVec3Cross((float *)&v68, (float *)&v78, (float *)&vD8);
         func_00055140((float *)&v68, (float *)&v68);
@@ -486,7 +490,7 @@ void BmxFollowCamera::func_000562C0(float dt, int *a3, V4_000562C0 *a4, V4_00056
         func_00055140((float *)&f9C, (float *)&f9C);
         *(V4_000562C0 *)&v78 = f7C;
         *(V4_000562C0 *)&vD8 = f9C;
-        *(V4_000562C0 *)&v78 = Camera562C0Sub(v78, Camera562C0Scale(fBC, v78.y*fBC.y + v78.x*fBC.x + v78.z*fBC.z));
+        *(V4_000562C0 *)&v78 = Camera562C0Sub(v78, Camera562C0Scale(fBC, (float)((double)(v78.y*fBC.y + v78.x*fBC.x) + (double)(v78.z*fBC.z))));
         func_00055140((float *)&v78, (float *)&v78);
         AsmVec3Cross((float *)&v68, (float *)&v78, (float *)&vD8);
         func_00055140((float *)&v68, (float *)&v68);
@@ -537,9 +541,9 @@ apply_roll:
 finish_rotation:
     {
         V4_000562C0 vE8 = *(V4_000562C0 *)&D_002A1A64;
-        V4s_000562C0 v108, vC8;
+        V4s_000562C0 vC8, v108;
         V4_000562C0 up;
-        float t = f1C4;
+        const float t0 = f1C4; float t = t0;
         if (f40) t = 1.0f;
         if (fC) {
             up = Camera562C0Add(Camera562C0Scale(Camera562C0Sub(vA8, fFC), t), fFC);
@@ -559,7 +563,7 @@ finish_rotation:
         } else if (f1E8) {
             up = Camera562C0Add(Camera562C0Scale(Camera562C0Sub(vA8, fFC), t), fFC);
             fFC = up;
-            vE8.y += f158 * D_002755E8;
+            vE8.y += f158 * 0.5f;
             ((Camera562C0Obj *)*(void **)((char *)*(void **)((char *)f4 + 0xa00) + 4))->func_00197E70(&vC8);
             ((Camera562C0Obj *)*(void **)((char *)*(void **)((char *)f4 + 0xa00) + 4))->func_00199600(up);
             up = *((Camera562C0Obj *)*(void **)((char *)*(void **)((char *)f4 + 0xa00) + 4))->func_00197F70((float *)&temp120, &vE8);

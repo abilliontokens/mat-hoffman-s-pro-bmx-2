@@ -426,7 +426,7 @@ static __forceinline void UploadBones_1432B0(Alloc190 *self)
 
 void Alloc190::func_001432B0()
 {
-    int i;
+    register int i;
     func_001FEC30(0x10, (char *)this + 0x50);
     func_001FEC30(0x18, (char *)this + 0x90);
     func_001FEC30(0x1c, (char *)this->f4 + 0xf0);
@@ -465,7 +465,7 @@ void Alloc190::func_001432B0()
                 }
             }
             if (D_002BECB0) {
-                for (int k = f4->BoneCount(); k < 31; k++) {
+                for (register int k = f4->BoneCount(); k < 31; k++) {
                     if (k * 3 + 3 < 0x60)
                         SetVSMatrix_1432B0(0x60 + k * 3, f4->Matrix());
                 }

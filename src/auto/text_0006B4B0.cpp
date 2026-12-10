@@ -456,7 +456,7 @@ int C_0006BD40::func_0006BD40(S_0006BD40_Msg *m, int a)
             if(++unk188>=37) unk188=0;
             func_001ADCC0(formatted,0x104,D_002789C0,alpha[unk188]);
             unk178->func_0005E840(formatted);
-            if(!unk1f0) { unk1f0=1; unk1e8=0; unk1f8=mm; unk1f4=a; return func_00157BF0(mm,a); }
+            if(!unk1f0) { unk1f0=1; unk1e8=0; unk1f8=mm; return func_00157BF0(mm,unk1f4=a); }
         } else if(func_001361E0(3,2,mm,0x80000000)) {
             unk15C->func_00031610(2,1);
             if(--unk188<0) unk188=36;
@@ -468,8 +468,9 @@ int C_0006BD40::func_0006BD40(S_0006BD40_Msg *m, int a)
             if(len>0) {
                 strcpy(name,*unk174);
                 tmp[len-1]=0;
-                unk178->func_0005E840(name+len-1);
-                unk188=(int)(func_001E8AF0(alpha,name+len-1)-alpha);
+                char *last=&name[len-1];
+                unk178->func_0005E840(last);
+                unk188=(int)(func_001E8AF0(alpha,last)-alpha);
                 ((C_0005E840*)unk174)->func_0005E840(tmp);
                 return func_00157BF0(mm,a);
             } else { unk178->func_0005E840(D_002789BC); unk188=0; return func_00157BF0(mm,a); }

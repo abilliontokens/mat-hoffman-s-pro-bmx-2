@@ -272,12 +272,11 @@ int __stdcall func_001E285A(u32 *buffer, u32 *size, u32 value, unsigned int coun
     return 0;
 }
 
-#pragma optimize("s", on)
+#pragma optimize("g", on)
+#pragma optimize("y", on)
 void Class_002901A0::func_001E29C5(unsigned int flags)
 {
-    unsigned int p = (unsigned int)this;
-    p -= 8;
-    ((C_00224F6E *)p)->func_00224F6E(flags);
+    ((C_00224F6E *)((char *)this - 8))->func_00224F6E(flags);
 }
 #pragma optimize("", on)
 int __stdcall func_001E29CD(S_func_001E29CD_arg0 *obj)

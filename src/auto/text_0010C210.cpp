@@ -155,9 +155,10 @@ void Owner10C::func_0010C210()
     cfg->func_00169490(((char *)this) + 0x33c, 0);
     cfg->func_00169710(D_00283B28);
     float v3c;
-    float v38;
-    cfg->func_00168B90(D_00283B20, &v38);
-    cfg->func_00168B90(D_00283B18, &v3c);
+    struct { float value; } speed;
+    cfg->func_00168B90(D_00283B20, &speed.value);
+    float *gravity = &v3c;
+    cfg->func_00168B90(D_00283B18, gravity);
     cfg->func_00168B90(D_00283B08, ((char *)this) + 0x4a8);
     cfg->func_00168B90(D_00283AF4, ((char *)this) + 0x1198);
     cfg->func_00168B90(D_00283AE0, ((char *)this) + 0x119c);
@@ -169,9 +170,9 @@ void Owner10C::func_0010C210()
     cfg->func_00168B90(D_00283A98, ((char *)this) + 0xfc);
     cfg->func_00168B90(D_00283A8C, ((char *)this) + 0x100);
     cfg->func_00168B90(D_00283A80, ((char *)this) + 0x104);
-    *(float *)((char *)this + 0x28) = v3c * 32.2f;
+    *(float *)((char *)this + 0x28) = *gravity * 32.2f;
     f1E0->f190 = fEC;
-    (*(VObj10 **)(((char *)this) + 0x1e0))->v28(v38 * 0.0310558993f);
+    (*(VObj10 **)(((char *)this) + 0x1e0))->v28(speed.value * 0.0310558993f);
     Q10C q1;
     Q10C q2;
     { char *t=((char *)this); (*(Node230 **)(t + 0x230))->func_0019A680(&q1, t + 0x7c); }

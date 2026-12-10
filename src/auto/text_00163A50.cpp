@@ -607,48 +607,26 @@ void C_00164820::func_00164820(int a0) {
     unk34 = 0;
 }
 
+#pragma optimize("t", on)
 void C_00164650::func_00164840(S_00164650_Scale *scale, float time, int rescale)
 {
   float ratio;
-  if (rescale != 0)
-  {
-    float r = f34 / f18->f38;
-    ratio = r * scale->f38;
-  }
+  S_00164650_Scale *oldScale;
+  if (rescale != 0) { float r = f34 / f18->f38; ratio = r * scale->f38; }
   if (time != 0.0f)
   {
-    *((volatile float *) (&f44)) = time;
-    S_00164650_Scale *oldScale = *((S_00164650_Scale * volatile *) (&f18));
-    { double duration = time; f3c = duration + f34; }
+    *((volatile unsigned int *) (&f44)) = *((unsigned int *)&time);
+    oldScale = *((S_00164650_Scale * volatile *) (&f18));
+    f3c = time + f34;
     *((volatile float *) (&f40)) = f34;
     *((volatile float *) (&f38)) = f34;
     f1c = oldScale;
-    if ((f1c == 0) || (f30 != 0))
-    {
-      f1c = 0;
-      func_00164770();
-    }
+    if ((f1c == 0) || (f30 != 0)) { f1c = 0; func_00164770(); }
     f30 = 1;
   }
-  else
-  {
-    f30 = 0;
-  }
-  if (rescale)
-  {
-    f34 = 0;
-    f18 = scale;
-    f10 = 0;
-  }
-  else
-  {
-    f34 = 0;
-    f18 = scale;
-    f10 = 0;
-  }
-  if (rescale != 0)
-  {
-    f34 = ratio;
-  }
+  else { f30 = 0; }
+  if (rescale) { f34 = 0; f18 = scale; f10 = 0; }
+  else { f34 = 0; f18 = scale; f10 = 0; }
+  if (rescale != 0) { f34 = ratio; }
 }
-
+#pragma optimize("", on)
