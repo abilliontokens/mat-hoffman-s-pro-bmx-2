@@ -58,10 +58,24 @@ struct V4_0014BA80 {
     V4_0014BA80 operator-(const V4_0014BA80 &o) const { return V4_0014BA80(x - o.x, y - o.y, z - o.z, 1.0f); }
     V4_0014BA80 operator+(const V4_0014BA80 &o) const { return V4_0014BA80(x + o.x, y + o.y, z + o.z, 1.0f); }
     V4_0014BA80 operator*(f32 s) const { return V4_0014BA80(x * s, y * s, z * s, 1.0f); }
+    float Dot(const V4_0014BA80 &o) const { return z * o.z + y * o.y + x * o.x; }
+    float Length() const { return AsmSqrtF(Dot(*this)); }
 };
-void func_0001C680(V4_0014BA80 *out, V4_0014BA80 v, float *m);
-V4_0014BA80 func_0011EEE0(const V4_0014BA80 &a, const V4_0014BA80 &b);
-V4_0014BA80 func_0014AA70(const V4_0014BA80 &a, const V4_0014BA80 &b);
+/* body visible here, as the original's file saw it: the caller knows that `out` isn't kept */
+__declspec(noinline) void func_0001C680(V4_0014BA80 *out, V4_0014BA80 v, float *m)
+{
+    *out = V4_0014BA80(m[1] * v.y + m[2] * v.z + m[0] * v.x,
+                       m[5] * v.y + m[6] * v.z + m[4] * v.x,
+                       m[9] * v.y + m[10] * v.z + m[8] * v.x, 1.0f);
+}
+__declspec(noinline) V4_0014BA80 func_0011EEE0(const V4_0014BA80 &a, const V4_0014BA80 &b)
+{
+    return V4_0014BA80(AsmMinF(a.x,b.x), AsmMinF(a.y,b.y), AsmMinF(a.z,b.z), 1.0f);
+}
+__declspec(noinline) V4_0014BA80 func_0014AA70(const V4_0014BA80 &a, const V4_0014BA80 &b)
+{
+    return V4_0014BA80(AsmMaxF(a.x,b.x), AsmMaxF(a.y,b.y), AsmMaxF(a.z,b.z), 1.0f);
+}
 static __forceinline void XformV4_0014BA80(V4_0014BA80 *out, const M44_0014BA80 *mat, const float *v)
 {
     __m128 t = _mm_loadu_ps(v);
@@ -299,8 +313,6 @@ void DynamicRayCollisionObject::func_0014BA80(Vec4 *centre, float *extent)
     V4_0014BA80 c;
     V4_0014BA80 a;
     V4_0014BA80 b;
-    V4_0014BA80 h;
-    {
     V4_0014BA80 mn;
     V4_0014BA80 mx;
     mn.Set(3.4028235e+38f, 3.4028235e+38f, 3.4028235e+38f);
@@ -319,15 +331,13 @@ void DynamicRayCollisionObject::func_0014BA80(Vec4 *centre, float *extent)
         } else {
             b = *(V4_0014BA80 *)&fB0[i * 2 + 1];
         }
-        { const V4_0014BA80 &r = func_0011EEE0(func_0011EEE0(mn, b), a); *(Vec4 *)&mn = *(const Vec4 *)&r; }
-        { const V4_0014BA80 &r = func_0014AA70(func_0014AA70(mx, b), a); *(Vec4 *)&mx = *(const Vec4 *)&r; }
+        mn = func_0011EEE0(func_0011EEE0(mn, b), a);
+        mx = func_0014AA70(func_0014AA70(mx, b), a);
     }
-    h = (mx - mn) * 0.5f;
+    V4_0014BA80 h = (mx - mn) * 0.5f;
     c = (mx + mn) * 0.5f;
-    }
     f28 = *(Vec4 *)&c;
-    float rad = AsmSqrtF(h.z * h.z + h.y * h.y + h.x * h.x);
-    f48 = rad;
+    f48 = h.Length();
     M44_0014BA80 m;
     AsmIdentityMatrix(&m);
     const V4_0014BA80 &axis0 = V4_0014BA80(h.x, 0.0f, 0.0f, 1.0f);

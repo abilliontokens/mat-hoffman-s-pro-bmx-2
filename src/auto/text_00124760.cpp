@@ -5,10 +5,10 @@
 struct Vec4 {
     float x, y, z, w;
     Vec4() { z = 0; y = 0; x = 0; w = 1.0f; }
-    Vec4(float ax, float ay, float az) { x = ax; y = ay; z = az; w = 1.0f; }
-    Vec4 operator+(const Vec4 &o) const { return Vec4(x + o.x, y + o.y, z + o.z); }
-    Vec4 operator-(const Vec4 &o) const { return Vec4(x - o.x, y - o.y, z - o.z); }
-    Vec4 operator*(float s) const { return Vec4(x * s, y * s, z * s); }
+    Vec4(float ax, float ay, float az, float aw) { x = ax; y = ay; z = az; w = aw; }
+    Vec4 operator+(const Vec4 &o) const { return Vec4(x + o.x, y + o.y, z + o.z, 1.0f); }
+    Vec4 operator-(const Vec4 &o) const { return Vec4(x - o.x, y - o.y, z - o.z, 1.0f); }
+    Vec4 operator*(float s) const { return Vec4(x * s, y * s, z * s, 1.0f); }
 };
 
 struct Vec3 {
@@ -84,6 +84,66 @@ static __forceinline void EdgeEval(Vec4 &P, Vec4 &N, float *v0, float *v1, float
     N = (r * t + *(Vec4 *)v1) + (*(Vec4 *)v1 * t) * t;
 }
 
+static __forceinline float DotXYZ(const Vec4 &a, const Vec4 &b)
+{
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+static __forceinline float DotZXY(const Vec4 &a, const Vec4 &b)
+{
+    float xy = a.x * b.x + a.y * b.y;
+    return a.z * b.z + xy;
+}
+
+static __forceinline float DotHack(const Vec4 &m, const Vec4 *n)
+{
+    double dx = m.x;
+    float dy = m.y * n->y;
+    float d = dy + dx * n->x;
+    d += m.z * n->z;
+    return d;
+}
+
+static __forceinline float DotHackF(const Vec4 &m, const Vec4 *n)
+{
+    float dx = m.x;
+    float dy = m.y * n->y;
+    float d = dy + dx * n->x;
+    d += m.z * n->z;
+    return d;
+}
+
+/* reflects the mean normal about n and blends between the two edge samples */
+static __forceinline void BlendHack(Vec4 *out, const Vec4 *n, const Vec4 *nrm, float t)
+{
+    Vec4 m = (nrm[1] + nrm[0]) * 0.5f;
+    float d = DotHack(m, n);
+    d += d;
+    Vec4 r(*n * d - m);
+    *out = (r * t + nrm[0]) + (nrm[1] * t) * t;
+    func_0011EFA0(out, out);
+}
+
+static __forceinline void BlendHackF(Vec4 *out, const Vec4 *n, const Vec4 *nrm, float t)
+{
+    Vec4 m = (nrm[1] + nrm[0]) * 0.5f;
+    float d = DotHackF(m, n);
+    d += d;
+    Vec4 r(*n * d - m);
+    *out = (r * t + nrm[0]) + (nrm[1] * t) * t;
+    func_0011EFA0(out, out);
+}
+
+static __forceinline void BlendZXY(Vec4 *out, const Vec4 *n, const Vec4 *nrm, float t)
+{
+    Vec4 m = (nrm[1] + nrm[0]) * 0.5f;
+    float d = DotZXY(m, *n);
+    d += d;
+    Vec4 r(*n * d - m);
+    *out = (r * t + nrm[0]) + (nrm[1] * t) * t;
+    func_0011EFA0(out, out);
+}
+
 void func_00124760(Vec4 *out, const Vec4 *p, const Vec4 *n, const Vec4 *a, const Vec4 *b, const Vec4 *c, const Vec4 *na, const Vec4 *nb, const Vec4 *nc)
 {
     Vec4 nrm[2];
@@ -94,7 +154,7 @@ void func_00124760(Vec4 *out, const Vec4 *p, const Vec4 *n, const Vec4 *a, const
     int j;
     float t;
 
-    if (Fabs(n->x) > Fabs(n->z)) {
+    if (AsmAbsF(n->x) > AsmAbsF(n->z)) {
         if ((a->z <= p->z && b->z > p->z) || (a->z >= p->z && b->z < p->z)) {
             vtx[0] = a; vtx[1] = b; vnm[0] = na; vnm[1] = nb;
             cnt = 2;
@@ -108,23 +168,24 @@ void func_00124760(Vec4 *out, const Vec4 *p, const Vec4 *n, const Vec4 *a, const
         }
         for (j = 0; j < 2; j++) {
             t = (p->z - vtx[2 * j]->z) / (vtx[2 * j + 1]->z - vtx[2 * j]->z);
-            Vec4 m = (*vnm[2 * j] + *vnm[2 * j + 1]) * 0.5f;
-            float d = m.x * n->x + m.y * n->y + m.z * n->z;
-            d = d + d;
-            Vec4 r = *n * d - m;
+            Vec4 m;
+            m = (*vnm[2 * j + 1] + *vnm[2 * j]) * 0.5f;
+            float dx = m.x * n->x;
+            float dy = m.y * n->y;
+            float d = dx + dy;
+            d += m.z * n->z;
+            d += d;
+            Vec4 r(*n * d - m);
             pos[j] = *vtx[2 * j + 1] * t + *vtx[2 * j] * (1.0f - t);
             nrm[j] = (r * t + *vtx[2 * j + 1]) + (*vtx[2 * j + 1] * t) * t;
         }
-        if (Fabs(n->y) > Fabs(n->x))
+        if (AsmAbsF(n->y) > AsmAbsF(n->x)) {
             t = (p->x - pos[0].x) / (pos[1].x - pos[0].x);
-        else
+            BlendHack(out, n, nrm, t);
+        } else {
             t = (p->y - pos[0].y) / (pos[1].y - pos[0].y);
-        Vec4 m = (nrm[0] + nrm[1]) * 0.5f;
-        float d = m.x * n->x + m.y * n->y + m.z * n->z;
-        d = d + d;
-        Vec4 r = *n * d - m;
-        *out = (r * t + nrm[0]) + (nrm[1] * t) * t;
-        func_0011EFA0(out, out);
+            BlendHack(out, n, nrm, t);
+        }
     } else {
         if ((a->x <= p->x && b->x > p->x) || (a->x >= p->x && b->x < p->x)) {
             vtx[0] = a; vtx[1] = b; vnm[0] = na; vnm[1] = nb;
@@ -139,22 +200,23 @@ void func_00124760(Vec4 *out, const Vec4 *p, const Vec4 *n, const Vec4 *a, const
         }
         for (j = 0; j < 2; j++) {
             t = (p->x - vtx[2 * j]->x) / (vtx[2 * j + 1]->x - vtx[2 * j]->x);
-            Vec4 m = (*vnm[2 * j] + *vnm[2 * j + 1]) * 0.5f;
-            float d = m.x * n->x + m.y * n->y + m.z * n->z;
-            d = d + d;
-            Vec4 r = *n * d - m;
+            Vec4 m;
+            m = (*vnm[2 * j + 1] + *vnm[2 * j]) * 0.5f;
+            float dx = m.x * n->x;
+            float dy = m.y * n->y;
+            float d = dx + dy;
+            d += m.z * n->z;
+            d += d;
+            Vec4 r(*n * d - m);
             pos[j] = *vtx[2 * j + 1] * t + *vtx[2 * j] * (1.0f - t);
             nrm[j] = (r * t + *vtx[2 * j + 1]) + (*vtx[2 * j + 1] * t) * t;
         }
-        if (Fabs(n->y) > Fabs(n->z))
+        if (AsmAbsF(n->y) > AsmAbsF(n->z)) {
             t = (p->z - pos[0].z) / (pos[1].z - pos[0].z);
-        else
+            BlendZXY(out, n, nrm, t);
+        } else {
             t = (p->y - pos[0].y) / (pos[1].y - pos[0].y);
-        Vec4 m = (nrm[0] + nrm[1]) * 0.5f;
-        float d = m.x * n->x + m.y * n->y + m.z * n->z;
-        d = d + d;
-        Vec4 r = *n * d - m;
-        *out = (r * t + nrm[0]) + (nrm[1] * t) * t;
-        func_0011EFA0(out, out);
+            BlendZXY(out, n, nrm, t);
+        }
     }
 }

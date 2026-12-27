@@ -422,6 +422,8 @@ struct C_00194190 {
     char pad30[0x10];
     int *f40;
     void func_00194190(int a0);
+    void func_001941A0(int count);
+    void func_001941D0(int value);
 };
 
 /* SelectiveGravityModel */
@@ -506,9 +508,20 @@ C_00194130 *C_00194130::func_00194130(int a0)
 void C_00194190::func_00194190(int a0)
 {
     f2c = a0;
-    f28 = a0;
-    f24 = 0;
-    f40 = (int *)func_001E8A44(a0 * 4);
-    if (f24 < f28)
-        f40[f24++] = a0;
 }
+
+void C_00194190::func_001941A0(int count)
+{
+    f28 = count;
+    f24 = 0;
+    f40 = (int *)func_001E8A44(count * 4);
+}
+
+void C_00194190::func_001941D0(int value)
+{
+    if (f24 < f28) {
+        f40[f24] = value;
+        f24++;
+    }
+}
+

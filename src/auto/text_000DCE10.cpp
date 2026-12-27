@@ -27,6 +27,9 @@ void *func_001E8A44(int size);
 int func_001ADCC0(char *buf, int size, const char *fmt, ...);
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int size);
 extern "C" void *__cdecl memset(void *dst, int value, unsigned int size);
+#pragma optimize("", on)
+#pragma optimize("t", on)
+
 extern char D_00277A04;
 extern char D_00277A0C;
 extern int D_00080000;
@@ -69,6 +72,7 @@ extern S_000DCC20_Root *D_002A8490;
 struct C_000928D0 {
     int func_000928D0(void);
 };
+
 
 /* object whose slot 0x40 returns a writable buffer */
 struct I_000DCC20_Buf {
@@ -187,6 +191,8 @@ struct C_000DCBF0 {
     void func_000DCBF0(void);
 };
 
+#pragma optimize("", on)
+#pragma optimize("t", on)
 int C_000DCC20::func_000DCE10(void)
 {
     char buf[0x104];
@@ -215,13 +221,13 @@ int C_000DCC20::func_000DCE10(void)
         int r = D_002A8490->f2E0->f2CC->func_001D4590((char *)unk2BC->func_000928D0(), buf, (int)mem, (int)&D_00080000);
         if (r != 1) {
             if (r == -1) {
-                float *tmp = (float *)func_001E8A44((int)&D_00080000);
-                __assume(tmp != 0);
-                float *z = tmp;
-                int n;
-                for (n = (int)&D_00020000; n > 0; n--) {
-                    *z++ = 0.0f;
-                }
+                void *tmp;
+                if (mem) tmp = func_001E8A44((int)&D_00080000);
+                else tmp = func_001E8A44((int)&D_00080000);
+                unsigned int *z = (unsigned int *)tmp;
+                unsigned int n = (unsigned int)&D_00020000;
+                __assume(n > 0);
+                while (n--) *z++ = 0;
                 D_002A8490->f2E0->f2CC->func_001D4440((char *)unk2BC->func_000928D0(), buf, (int)tmp, (int)&D_00080000);
                 func_001E891B(tmp);
             } else {
@@ -244,4 +250,3 @@ done:
     }
     return ret;
 }
-

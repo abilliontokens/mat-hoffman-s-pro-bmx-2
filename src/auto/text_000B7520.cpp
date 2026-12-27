@@ -7,17 +7,27 @@
 struct S_000B7520_Vec4 {
     float x, y, z, w;
     S_000B7520_Vec4() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
-    S_000B7520_Vec4(float a,float b,float c,float d = 1.0f) { x=a; y=b; z=c; w=d; }
+    S_000B7520_Vec4(float a,float b,float c) { x=a; y=b; z=c; w=1.0f; }
     S_000B7520_Vec4 operator+(const S_000B7520_Vec4 &b) const { return S_000B7520_Vec4(b.x+x,b.y+y,b.z+z); }
     S_000B7520_Vec4 operator-(S_000B7520_Vec4 b) const { return S_000B7520_Vec4(x-b.x,y-b.y,z-b.z); }
     S_000B7520_Vec4 operator*(float s) const { return S_000B7520_Vec4(s*x,s*y,s*z); }
     void Scale(float s) { *this = *this * s; }
     float length() const { float c=z, b=y, a=x; return AsmSqrtF(a*a+b*b+c*c); }
+    float magnitude() const { return AsmSqrtF(x*x+(z*z+y*y)); }
     float dot(const S_000B7520_Vec4 &b) const { float dx = x*b.x; float dy = y*b.y; float dz = z*b.z; return (dx+dy)+dz; }
+    /* the products of single components */
+    float mulX(const S_000B7520_Vec4 &b) const { return x*b.x; }
+    float mulY(const S_000B7520_Vec4 &b) const { return y*b.y; }
+    float mulZ(const S_000B7520_Vec4 &b) const { return z*b.z; }
+    /* the same product with a local for y only */
+    float dotSum(const S_000B7520_Vec4 &b) const { float dy = y*b.y; return z*b.z+(x*b.x+dy); }
+    /* the same product with the x factors the other way round */
+    float dotSwapX(const S_000B7520_Vec4 &b) const { float dx = b.x*x; float dy = y*b.y; float dz = z*b.z; return (dx+dy)+dz; }
 };
 
 static __forceinline void cross7520(S_000B7520_Vec4 *out, const S_000B7520_Vec4 *a, const S_000B7520_Vec4 *b) { AsmVec3Cross(&out->x, &a->x, &b->x); }
-S_000B7520_Vec4 func_000110E0(const S_000B7520_Vec4 &, const S_000B7520_Vec4 &);
+/* the game's vector sum, called out of line where the inliner gives up */
+__declspec(noinline) inline S_000B7520_Vec4 func_000110E0(const S_000B7520_Vec4 &a, const S_000B7520_Vec4 &b) { return S_000B7520_Vec4(a.x+b.x,a.y+b.y,a.z+b.z); }
 struct Transform7520 {
     void func_001994C0(int, S_000B7520_Vec4 *, S_000B7520_Vec4 *);
     void func_00199110(int,S_000B7520_Vec4 *,S_000B7520_Vec4 *,int,int,int);
@@ -30,7 +40,10 @@ struct Transform7520 {
     S_000B7520_Vec4 func_00198040(const S_000B7520_Vec4 *);
     void func_00199E50(S_000B7520_Vec4,S_000B7520_Vec4,float);
 };
-struct Body7520 { char pad0[0x130]; S_000B7520_Vec4 velocity; char pad140[0xec]; Transform7520 *transform; void func_0001C710(S_000B7520_Vec4); };
+struct Body7520 { char pad0[0x130]; S_000B7520_Vec4 velocity; char pad140[0xec]; Transform7520 *transform; char pad230[8]; S_000B7520_Vec4 f238;
+    /* adds v to the velocity: called out of line where the inliner gives up */
+    __declspec(noinline) void func_0001C710(S_000B7520_Vec4 v) { velocity.x+=v.x; velocity.y+=v.y; velocity.z+=v.z; }
+};
 static inline void func_000B60D0(S_000B7520_Vec4 *out, const S_000B7520_Vec4 *in) { AsmVec3Normalize(&out->x, &in->x); }
 float func_00011170(const S_000B7520_Vec4 *);
 extern float D_002755E8, D_002A303C;
@@ -40,16 +53,26 @@ struct C_000B7520 {
     char pad58[0x24];
     float f7c;
     char pad80[8];
-    void *f88;
+    Body7520 *const f88;
     char pad8c[0x94];
-    float f120, f124, f128, f12c;
-      float f130, f134, f138;
-    char pad13c[0x44];
-    float f180, f184, f188, f18c;
-      float f190, f194, f198, f19c;
-      float f1a0, f1a4, f1a8, f1ac;
+    S_000B7520_Vec4 f120, f130;
+    char pad140[0x40];
+    S_000B7520_Vec4 f180, f190, f1a0;
     int func_000B67C0();
     int func_000B7520(int a);
+    /* world position of a wheel's contact point */
+    __forceinline void frontWheel(S_000B7520_Vec4 &out) {
+        if(f48) out=((Body7520 *)f88)->transform->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xa0))+S_000B7520_Vec4(0,-f7c,0);
+        else out=((Body7520 *)f88)->transform->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xe0));
+    }
+    __forceinline void rearWheel(S_000B7520_Vec4 &out) {
+        if(f4c) out=((Body7520 *)f88)->transform->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xb0))+S_000B7520_Vec4(0,-f7c,0);
+        else out=((Body7520 *)f88)->transform->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xf0));
+    }
+    __forceinline void rearWheelSum(S_000B7520_Vec4 &out) {
+        if(f4c) out=func_000110E0(((Body7520 *)f88)->transform->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xb0)),S_000B7520_Vec4(0,-f7c,0));
+        else out=((Body7520 *)f88)->transform->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xf0));
+    }
 };
 
 extern float D_002755E8;
@@ -58,103 +81,101 @@ extern float D_00275544;
 extern float D_002A3038;
 extern float D_002A3034;
 extern void *D_002B910C;
+#pragma optimize("a", on)
 int C_000B7520::func_000B7520(int a)
 {
-    const float half = 0.5f;
     func_000B67C0();
-    S_000B7520_Vec4 forward, v5, side, front, rear, v6, v7, v8;
+    float d;
+    S_000B7520_Vec4 forward, side, front, rear, v6, v5, v7, v8, p, q;
     bool bothContacts = (f50 && f54) || (f38 && f3c);
     if (bothContacts) {
         bool bothWheels = f40 && f44;
         if (bothWheels) {
-            (*(S_000B7520_Vec4 *)&f1a0)=S_000B7520_Vec4(f190+f180,f184+f194,f188+f198)*half;
-            ((Body7520 *)f88)->func_0001C710((*(S_000B7520_Vec4 *)&f1a0)*(-(*(S_000B7520_Vec4 *)((char *)f88+0x130)).dot((*(S_000B7520_Vec4 *)&f1a0))));
-            S_000B7520_Vec4 y,x;
-            (*(Transform7520 **)((char *)f88+0x22c))->func_001994C0(0,&x,&y);
+            f1a0=(f190+f180)*D_002755E8;
+            Body7520 *body = f88;
+            d=-body->velocity.dot(f1a0);
+            body->func_0001C710(f1a0*d);
+            S_000B7520_Vec4 x,y;
+            f88->transform->func_001994C0(0,&x,&y);
             S_000B7520_Vec4 z;
-            AsmVec3Cross(&(z).x,&(x).x,&(y).x);
-            S_000B7520_Vec4 t=(*(S_000B7520_Vec4 *)&f1a0)-z*z.dot((*(S_000B7520_Vec4 *)&f1a0));
+            AsmVec3Cross(&z.x,&x.x,&y.x);
+            S_000B7520_Vec4 t=f1a0-z*z.dot(f1a0);
             func_000B60D0(&t,&t);
-            AsmVec3Cross(&(x).x,&(t).x,&(z).x);
-            (*(Transform7520 **)((char *)f88+0x22c))->func_00199110(0,&x,&t,0,1,0);
-            S_000B7520_Vec4 p, p2;
-            if(f48) p=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xa0))+S_000B7520_Vec4(0,-f7c,0);
-            else p=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xe0));
-            front=y*y.dot(*(S_000B7520_Vec4 *)&f120-p);
-            if(f4c) p2=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xb0))+S_000B7520_Vec4(0,-f7c,0);
-            else p2=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xf0));
-            rear=y*y.dot(*(S_000B7520_Vec4 *)&f130-p2);
+            AsmVec3Cross(&x.x,&t.x,&z.x);
+            f88->transform->func_00199110(0,&x,&t,0,1,0);
+            frontWheel(p);
+            front=y*y.dot(f120-p);
+            rearWheel(q);
+            rear=y*y.dot(f130-q);
             if(func_00011170(&front)<func_00011170(&rear)) {
                 front=front*D_002A303C;
-                (*(Transform7520 **)((char *)f88+0x22c))->func_00199960(0,&front);
+                f88->transform->func_00199960(0,&front);
             } else {
                 rear=rear*D_002A303C;
-                (*(Transform7520 **)((char *)f88+0x22c))->func_00199960(0,&rear);
+                f88->transform->func_00199960(0,&rear);
             }
         } else {
-            { Body7520 *body = (Body7520 *)f88; float d=-body->velocity.dot((*(S_000B7520_Vec4 *)&f180)); S_000B7520_Vec4 delta = (*(S_000B7520_Vec4 *)&f180)*d; body->velocity.x+=delta.x; body->velocity.y+=delta.y; body->velocity.z+=delta.z; }
-            { Body7520 *body = (Body7520 *)f88; float d=-body->velocity.dot((*(S_000B7520_Vec4 *)&f190)); S_000B7520_Vec4 delta = (*(S_000B7520_Vec4 *)&f190)*d; body->velocity.x+=delta.x; body->velocity.y+=delta.y; body->velocity.z+=delta.z; }
-            (*(S_000B7520_Vec4 *)&f1a0)=(*(S_000B7520_Vec4 *)&f180);
-            S_000B7520_Vec4 q,p;
-            if(f48) p=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xa0))+S_000B7520_Vec4(0,-f7c,0);
-else p=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xe0));
-            front=(*(S_000B7520_Vec4 *)&f180)*(*(S_000B7520_Vec4 *)&f180).dot(*(S_000B7520_Vec4 *)&f120-p);
-            (*(Transform7520 **)((char *)f88+0x22c))->func_00199960(0,&front);
-            if(f48) p=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xa0))+S_000B7520_Vec4(0,-f7c,0);
-else p=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xe0));
-            if(f4c) q=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xb0))+S_000B7520_Vec4(0,-f7c,0);
-else q=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xf0));
-            S_000B7520_Vec4 projected=q+(*(S_000B7520_Vec4 *)&f190)*(*(S_000B7520_Vec4 *)&f190).dot(*(S_000B7520_Vec4 *)&f130-q);
-            v5=q-p;
-            v6=projected-p;
-            func_000B60D0(&v5,&v5);
+            { Body7520 *body = f88; d=-body->velocity.dot(f180); S_000B7520_Vec4 delta = f180*d; body->velocity.x+=delta.x; body->velocity.y+=delta.y; body->velocity.z+=delta.z; }
+            { Body7520 *body = f88; d=-body->velocity.dot(f190); S_000B7520_Vec4 delta = f190*d; body->velocity.x+=delta.x; body->velocity.y+=delta.y; body->velocity.z+=delta.z; }
+            f1a0=f180;
+            frontWheel(p);
+            front=f180*f180.dot(f120-p);
+            f88->transform->func_00199960(0,&front);
+            frontWheel(p);
+            rearWheel(q);
+            S_000B7520_Vec4 projected=q+f190*f190.dot(f130-q);
+            v6=q-p;
+            v5=projected-p;
             func_000B60D0(&v6,&v6);
-            AsmVec3Cross(&(v7).x,&(v6).x,&(v5).x);
-            float angle=v7.length();
+            func_000B60D0(&v5,&v5);
+            AsmVec3Cross(&v7.x,&v6.x,&v5.x);
+            float angle=v7.magnitude();
             if(angle>0.0f) {
                 func_000B60D0(&v8,&v7);
-                v8=(*(Transform7520 **)((char *)f88+0x22c))->func_00198040(&v8);
-                float result[4];
-                S_000B7520_Vec4 *point = (*(Transform7520 **)((char *)f88+0x22c))->func_00198120((S_000B7520_Vec4 *)result,(S_000B7520_Vec4 *)&f120);
-                (*(Transform7520 **)((char *)f88+0x22c))->func_00199E50(*point,v8,angle);
+                {
+                    float result[4];
+                    v8=*f88->transform->func_00198040((S_000B7520_Vec4 *)result,&v8);
+                }
+                {
+                    float result[4];
+                    S_000B7520_Vec4 *point = f88->transform->func_00198120((S_000B7520_Vec4 *)result,&f120);
+                    f88->transform->func_00199E50(*point,v8,angle);
+                }
             }
         }
     } else if(f50 || f38) {
-        { Body7520 *body = (Body7520 *)f88; float d=-(*(S_000B7520_Vec4 *)&f180).dot(body->velocity); S_000B7520_Vec4 delta = (*(S_000B7520_Vec4 *)&f180)*d; body->velocity.x+=delta.x; body->velocity.y+=delta.y; body->velocity.z+=delta.z; }
-        (*(S_000B7520_Vec4 *)&f1a0)=(*(S_000B7520_Vec4 *)&f180);
-        S_000B7520_Vec4 p, p2;
-        if(f48) p=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xa0))+S_000B7520_Vec4(0,-f7c,0);
-else p=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xe0));
-        front=(*(S_000B7520_Vec4 *)&f180)*(*(S_000B7520_Vec4 *)&f180).dot(*(S_000B7520_Vec4 *)&f120-p);
-        (*(Transform7520 **)((char *)f88+0x22c))->func_00199960(0,&front);
+        { Body7520 *body = f88; d=-f180.dot(body->velocity); S_000B7520_Vec4 delta = f180*d; body->velocity.x+=delta.x; body->velocity.y+=delta.y; body->velocity.z+=delta.z; }
+        f1a0=f180;
+        frontWheel(p);
+        front=f180*f180.dot(f120-p);
+        f88->transform->func_00199960(0,&front);
     } else if(f54 || f3c) {
-        ((Body7520 *)f88)->func_0001C710((*(S_000B7520_Vec4 *)&f190)*(-(*(S_000B7520_Vec4 *)&f190).dot((*(S_000B7520_Vec4 *)((char *)f88+0x130)))));
-        (*(S_000B7520_Vec4 *)&f1a0)=(*(S_000B7520_Vec4 *)&f190);
-        S_000B7520_Vec4 q;
-        if(f4c) q=func_000110E0((*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xb0)),S_000B7520_Vec4(0,-f7c,0));
-else q=(*(Transform7520 **)((char *)f88+0x22c))->func_00197F70((S_000B7520_Vec4 *)((char *)this+0xf0));
-        front=(*(S_000B7520_Vec4 *)&f190)*(*(S_000B7520_Vec4 *)&f190).dot(*(S_000B7520_Vec4 *)&f130-q);
-        (*(Transform7520 **)((char *)f88+0x22c))->func_00199960(0,&front);
+        f88->func_0001C710(f190*(-f190.dot(f88->velocity)));
+        f1a0=f190;
+        rearWheelSum(q);
+        front=f190*f190.dot(f130-q);
+        f88->transform->func_00199960(0,&front);
     }
 
-    if(AsmAbsF(f1a4)<D_002A3038 && *(void **)((char *)this+0x1d8) &&
+    if(AsmAbsF(f1a0.y)<D_002A3038 && *(void **)((char *)this+0x1d8) &&
         *(int *)((char *)*(void **)((char *)this+0x1d8)+0x68)!=(int)D_002B910C) {
-        f1a4=0; func_000B60D0(&(*(S_000B7520_Vec4 *)&f1a0),&(*(S_000B7520_Vec4 *)&f1a0));
+        f1a0.y=0; func_000B60D0(&f1a0,&f1a0);
     }
     bool anyContact = f50 || f54 || f38 || f3c;
     if(anyContact) {
-        func_000B60D0(&forward,&(*(S_000B7520_Vec4 *)((char *)f88+0x238)));
-        if(AsmAbsF(forward.dot((*(S_000B7520_Vec4 *)&f1a0)))>D_002A3034) {
-            AsmVec3Cross(&(side).x,&((*(S_000B7520_Vec4 *)((char *)f88+0x238))).x,&((*(S_000B7520_Vec4 *)&f1a0)).x);
-            AsmVec3Cross(&(forward).x,&((*(S_000B7520_Vec4 *)&f1a0)).x,&(side).x);
+        func_000B60D0(&forward,&f88->f238);
+        if(AsmAbsF(forward.dot(f1a0))>D_002A3034) {
+            AsmVec3Cross(&side.x,&f88->f238.x,&f1a0.x);
+            AsmVec3Cross(&forward.x,&f1a0.x,&side.x);
             func_000B60D0(&forward,&forward);
-            (*(S_000B7520_Vec4 *)((char *)f88+0x238))=(*(S_000B7520_Vec4 *)((char *)f88+0x238))-(*(S_000B7520_Vec4 *)&f1a0)*(*(S_000B7520_Vec4 *)&f1a0).dot((*(S_000B7520_Vec4 *)((char *)f88+0x238)));
+            f88->f238=f88->f238-f1a0*f1a0.dot(f88->f238);
         } else {
-            AsmVec3Cross(&(side).x,&((*(S_000B7520_Vec4 *)((char *)f88+0x238))).x,&((*(S_000B7520_Vec4 *)&f1a0)).x);
-            AsmVec3Cross(&(forward).x,&((*(S_000B7520_Vec4 *)&f1a0)).x,&(side).x);
+            AsmVec3Cross(&side.x,&f88->f238.x,&f1a0.x);
+            AsmVec3Cross(&forward.x,&f1a0.x,&side.x);
             func_000B60D0(&forward,&forward);
-            (*(S_000B7520_Vec4 *)((char *)f88+0x238))=forward*(*(S_000B7520_Vec4 *)((char *)f88+0x238)).length();
+            f88->f238=forward*f88->f238.length();
         }
     }
     return true;
 }
+#pragma optimize("", on)

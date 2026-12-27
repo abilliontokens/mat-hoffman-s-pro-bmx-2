@@ -1,5 +1,25 @@
 /* 32 functions from 0x0012A870 to 0x0012B7D0, found by Ghidra. */
 #include "common.h"
+extern int D_002A3E2C;
+void __stdcall func_00193240(void *p);
+struct Args_00193240;
+struct Owner_00193240 {
+    int func_00193240(Args_00193240 *arg);
+};
+
+
+struct C_0012AA43 {
+    char pad0[0x2c];
+    void *f2c;
+    int func_001578D0();
+    int func_0012AA50();
+    int func_0012AA80();
+    int func_00157960();
+};
+struct SearchNode {
+    int func_00192F40(SearchNode *root);
+};
+
 #include "ghidra.h"
 #include <xmmintrin.h>
 #include "asm_helpers.h"
@@ -86,7 +106,7 @@ struct C_0012B330 {
 extern float D_00275544;
 extern int *D_002EFDB8;
 extern const float D_00284038;
-extern const float D_0028403C;
+extern "C" { static const float D_0028403C = 100000.0f; }
 
 void func_0012A380(void *dst, int param);
 extern int *D_002EFDB8;
@@ -453,6 +473,24 @@ int C_0012A870::func_0012A870(int a)
  func_00157A00(a);
 }
 
+#pragma optimize("t", on)
+int C_0012AA43::func_0012AA50()
+{
+    if (D_002A3E2C) {
+        Owner_00193240 *resource = (Owner_00193240 *)f2c;
+        if (resource) resource->func_00193240((Args_00193240 *)resource);
+    }
+    return func_001578D0();
+}
+#pragma optimize("", on)
+int C_0012AA43::func_0012AA80()
+{
+    if (!D_002A3E2C) return 1;
+    SearchNode *node = (SearchNode *)f2c;
+    if (node) node->func_00192F40(node);
+    return func_00157960();
+}
+
 void C_0012AAB0::func_0012AAB0(float param)
 {
     if (param != D_00275544) {
@@ -465,9 +503,8 @@ void C_0012AAB0::func_0012AAB0(float param)
 void C_0012AAE0::func_0012AAE0(float param1, float param2)
 {
     float maximum = AsmMaxF(D_00284038, param1);
-    int minimum = *(const int *)&D_0028403C;
     f1fc = maximum;
-    f200 = AsmMinF(*(float *)&minimum, param2);
+    f200 = AsmMinF(D_0028403C, param2);
     ((C_0012AAE0_VCall *)this)->v29(f1fc, f200);
 }
 #pragma optimize("", on)
@@ -505,4 +542,3 @@ void C_0012AC20::func_0012AC20(S_0012AB70Vec *p1, S_0012AB70Vec *p2, S_0012AB70V
     if (p4) *p4 = f1d4;
     if (p5) *p5 = f1d0;
 }
-

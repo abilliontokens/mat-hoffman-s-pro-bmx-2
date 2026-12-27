@@ -27,8 +27,20 @@ static __forceinline Scalar1800 StoreScalar1800(Scalar1800 next, float *out, dou
 static __forceinline float StoreAbsBits1800(int next, float *out, double sum) { *out=(float)sum; return AsmAbsF(*(float *)&next); }
 struct V_1800 { float x,y,z,w; __forceinline V_1800(){x=y=z=0;w=1;} V_1800(float a,float b,float c){x=a;y=b;z=c;w=1;} __forceinline V_1800 &operator=(const V3_1800 &a){x=a.x;y=a.y;z=a.z;w=1;return *this;} };
 struct RayCollisionObject { char pad[0xB0]; float matrix[16]; char padF0[12]; float *pFC; float *p100; void func_001800A0(float *out,float *extent); void func_001800A0(float *out,V3_1800 *extent); };
-extern "C" void func_0001C680(V_1800 *,V_1800,float *);
-V_1800 func_0001C680(V_1800,float *);
+/* same-TU body of the game's rotate-by-matrix (its own copy is at 0x1C680): seeing that `out` does not escape lets
+   MSVC move loads of the result over later stores, as in the original */
+struct Value1800 { float x, y, z, w; };
+__declspec(noinline) void func_0001C680(void *dst, Value1800 value, void *matrix)
+{
+    const float *m = (const float *)matrix;
+    const V_1800 &v = *(const V_1800 *)&value;
+    V_1800 r;
+    r.x = v.y*m[1] + v.z*m[2] + v.x*m[0];
+    r.y = v.y*m[5] + v.z*m[6] + v.x*m[4];
+    r.z = v.y*m[9] + v.z*m[10] + v.x*m[8];
+    r.w = 1.0f;
+    *(V_1800 *)dst = r;
+}
 static __forceinline float Abs1800(float f){int i=*(int *)&f & 0x7fffffff;return *(float *)&i;}
 static __forceinline float StoreAbs1800(Scalar1800 next,float *out,double value){*out=(float)value;return AsmAbsF(next.value);}
 static __forceinline V_1800 Add1800(float *a,float *b){double x=a[0]; double y=a[1]; double z=a[2];return V_1800(x+b[0],y+b[1],z+b[2]);}
@@ -136,21 +148,14 @@ void RayCollisionObject::func_001800A0(float *out, float *extent)
  if(pFC) { center=*(V3_1800*)(pFC+3); half=*(V3_1800*)(pFC+6); }
  else { center=Mul1800(Add1800(p100+4,p100)); half=Mul1800(Sub1800(p100+4,p100)); }
  axes[0]=V_1800(half.x,0,0); axes[1]=V_1800(0,half.y,0); axes[2]=V_1800(0,0,half.z);
- V_1800 first=axes[0];
+ Value1800 first=*(Value1800 *)&axes[0];
  AsmTransformPoint(out,&center.x,matrix);
  func_0001C680(&axes[0],first,matrix);
- func_0001C680(&axes[1],axes[1],matrix);
- func_0001C680(&axes[2],axes[2],matrix);
- float y;
- {
- float x=AsmAbsF(axes[0].x)+AsmAbsF(axes[1].x)+AsmAbsF(axes[2].x);
- volatile int y0=*(int*)&axes[0].y;
- extent[0]=(float)x;
- y=AsmAbsF(*(float*)&y0)+AsmAbsF(axes[1].y)+AsmAbsF(axes[2].y);
- }
- volatile int z0=*(int*)&axes[0].z;
- extent[1]=(float)y;
- extent[2]=AsmAbsF(*(float*)&z0)+AsmAbsF(axes[1].z)+AsmAbsF(axes[2].z);
+ func_0001C680(&axes[1],*(Value1800 *)&axes[1],matrix);
+ func_0001C680(&axes[2],*(Value1800 *)&axes[2],matrix);
+ extent[0]=AsmAbsF(axes[0].x)+AsmAbsF(axes[1].x)+AsmAbsF(axes[2].x);
+ extent[1]=AsmAbsF(axes[0].y)+AsmAbsF(axes[1].y)+AsmAbsF(axes[2].y);
+ extent[2]=AsmAbsF(axes[0].z)+AsmAbsF(axes[1].z)+AsmAbsF(axes[2].z);
 }
 #pragma auto_inline(off)
 C_001804F0 *C_001804F0::func_001804F0(float *p) {
@@ -211,6 +216,14 @@ static __forceinline F4_1800 UnpackF1800(C_001804F0 *s) {
     r.w = 1.0f;
     return r;
 }
+static __forceinline F4_1800 UnpackF3_1800(C_001804F0 *s) {
+    F4_1800 r;
+    r.x = (float)s->unk0 * D_002EFD9C * D_002AB30C;
+    r.y = (float)s->unk2 * D_002EFD9C * D_002AB30C;
+    r.z = (float)s->unk4 * D_002EFD9C * D_002AB30C;
+    r.w = 1.0f;
+    return r;
+}
 #pragma auto_inline(off)
 void C_00180600::func_00180600(int a0, int handle)
 {
@@ -267,12 +280,12 @@ void C_00180600::func_00180600(int a0, int handle)
             rounded.x = c.x;
             rounded.y = c.y;
             rounded.z = c.z;
-            V_1800 n = func_00104A00(Sub1800(&rounded.x, &A.x));
+            V_1800 n = func_00104A00(V_1800(rounded.x - A.x, rounded.y - A.y, (float)((double)rounded.z - A.z)));
             D_002BEAAC->func_0013C8A0(handle, &x, 4, 1);
             D_002BEAAC->func_0013C8A0(handle, &y, 4, 1);
             D_002BEAAC->func_0013C8A0(handle, &z, 4, 1);
             V_1800 B = AddInput1800(&n.x, V_1800(x,y,z));
-            Q = UnpackF1800(C_001804F0().func_001804F0(&B.x));
+            Q = UnpackF3_1800(C_001804F0().func_001804F0(&B.x));
             rec->f18 = Q.x;
             rec->f1C = Q.y;
             rec->f20 = Q.z;
@@ -282,6 +295,7 @@ void C_00180600::func_00180600(int a0, int handle)
             *(int *)&C.y = *(int *)&h.y;
             *(int *)&C.z = *(int *)&h.z;
             C.w=1.0f;
+            _ReadWriteBarrier();
             if (C.x < x)
                 C.x += D_00275460;
             if (C.y < y)

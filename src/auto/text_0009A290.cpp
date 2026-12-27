@@ -11,7 +11,9 @@ struct C_0009A290 {
         int w[0x400 / 4];
         struct {
             int f0, f4, f8, fC, f10, f14;
-            char pad18[0x194 - 0x18];
+            char pad18[0x2c - 0x18];
+            int f2C[3][15];
+            int fE0[3][15];
             int f194;
             void *f198;
         };
@@ -155,10 +157,48 @@ static __forceinline C_00168280 *CreateReader_0009A290()
     return 0;
 }
 
+#define OBJ_BODY(i) \
+            for(int i=0;i<count;i++) { \
+                C_00097A80 *mem=(C_00097A80 *)func_001E8A44(0x48e4); \
+                objects[i]=mem ? mem->func_00097A80() : 0; \
+            }
+
 struct C_00097A80 {
     union {
         char data[0x48e4];
         struct { char pad290[0x290]; char strings[10][12][0x78]; };
+        struct {
+            char pad0[0x1b8];
+            int f1B8;
+            char pad1BC[0xc];
+            struct C_00095BC0 **f1C8;
+            int f1CC;
+            int f1D0[12];
+            int f200[12];
+            int f230[12];
+            int f260[12];
+            char f290[12][0x78];
+            char f830[12][0x78];
+            char fDD0[12][0x78];
+            char f1370[12][0x78];
+            char f1910[12][0x78];
+            char f1EB0[12][0x78];
+            char f2450[12][0x78];
+            char f29F0[12][0x78];
+            char f2F90[12][0x78];
+            char f3530[12][0x78];
+            int f3AD0[12];
+            float f3B00[12];
+            char f3B30[12][0x78];
+            int f40D0[12];
+            struct { float x, y, z, w; } f4100[12];
+            char f41C0[12][0x78];
+            float f4760[12][4];
+            int f4820[12];
+            int f4850[12];
+            C_001B6570 *f4880[12];
+            void *f48B0[12];
+        };
     };
     C_00097A80 *func_00097A80();
 };
@@ -177,6 +217,8 @@ extern ResourceList_0009A290 *D_002B9134;
 extern float D_002A2400[4];
 void func_001E891B(void *);
 extern char D_0027A9D4;
+extern char D_0027A9D4;
+extern char D_0027A9D0[];
 extern char D_002A5870[];
 extern char D_0027A9D0[];
 extern C_0009A290_Obj *D_002BEAAC;
@@ -187,8 +229,8 @@ extern "C" char *__cdecl strcat(char *, const char *);
 C_0009A290::C_0009A290(int a1, char *a2, int *a3)
 {
     register int zero=0;
-    char buf[0x104];
     char key[0x28], value[0x104];
+    char buf[0x104];
     C_00168280 *iniObj;
     w[0x198/4] = a1;
     w[0x194/4] = zero;
@@ -204,8 +246,7 @@ C_0009A290::C_0009A290(int a1, char *a2, int *a3)
     }
     {
         C_00168280 *readerMemory=(C_00168280 *)func_001E8A44(0x4cc);
-        if (!readerMemory) iniObj=0;
-        else iniObj=readerMemory->func_00168280();
+        iniObj=readerMemory ? readerMemory->func_00168280() : 0;
     }
     iniObj->func_00169490(buf,zero);
     iniObj->func_00169710(D_002769F8);
@@ -213,14 +254,10 @@ C_0009A290::C_0009A290(int a1, char *a2, int *a3)
     iniObj->func_00168A10(D_0027A9BC,&w[3]);
     iniObj->func_00168A10(D_0027A9A8,&w[4]);
     iniObj->func_00168A10(D_0027A994,&w[5]);
-    int group=0;
-    int recordOffset=0xe0;
-    while(recordOffset<0x194) {
-        ++group;
-        int slot=1;
-        for(int remaining=15; remaining; recordOffset+=4, ++slot, --remaining) {
-            *(int *)((char *)this+recordOffset-0xb4)=-1;
-            func_001ADCC0(key,0x28,D_0027A980,group,slot);
+    for(int row=0; row<3; row++) {
+        for(int column=0; column<15; column++) {
+            f2C[row][column]=-1;
+            func_001ADCC0(key,0x28,D_0027A980,row+1,column+1);
             iniObj->func_00168BE0(key,D_00275630,value,0x77);
             if(value[0]) {
                 int found=-1;
@@ -229,10 +266,10 @@ C_0009A290::C_0009A290(int a1, char *a2, int *a3)
                     int obj=((int *)list[10])[n];
                     if(*(int *)(obj+4)==1 && !func_001EA426(value,(char *)(obj+0xa0))) found=n;
                 }
-                *(int *)((char *)this+recordOffset-0xb4)=found;
+                f2C[row][column]=found;
             }
-            *(int *)((char *)this+recordOffset)=-1;
-            func_001ADCC0(key,0x28,D_0027A968,group,slot);
+            fE0[row][column]=-1;
+            func_001ADCC0(key,0x28,D_0027A968,row+1,column+1);
             iniObj->func_00168BE0(key,D_00275630,value,0x77);
             if(value[0]) {
                 int found=-1;
@@ -241,7 +278,7 @@ C_0009A290::C_0009A290(int a1, char *a2, int *a3)
                     int obj=((int *)list[10])[n];
                     if(!func_001EA426(value,(char *)(obj+0x18))) found=n;
                 }
-                *(int *)((char *)this+recordOffset)=found;
+                fE0[row][column]=found;
             }
         }
     }
@@ -280,84 +317,89 @@ C_0009A290::C_0009A290(int a1, char *a2, int *a3)
                 iniObj->func_00168C20(D_0027A878,0,(int *)(objects[objectIndex]->data+0x1ac));
                 iniObj->func_00168C20(D_0027A85C,0,(int *)(objects[objectIndex]->data+0x1b0));
                 iniObj->func_00168C20(D_0027A84C,0,(int *)(objects[objectIndex]->data+0x1cc));
-                for(int k=0;k<*(int *)(objects[objectIndex]->data+0x1cc);k++) {
-                    func_001ADCC0(format,0x104,D_0027A83C,k+1);
-                    iniObj->func_00168550(format,objects[objectIndex]->data+0x290+k*0x78,0x77);
-                    func_001ADCC0(format,0x104,D_0027A828,k+1);
-                    iniObj->func_00168C20(format,-1,(int *)(objects[objectIndex]->data+0x1d0+k*4));
-                    func_001ADCC0(format,0x104,D_0027A810,k+1);
-                    iniObj->func_00168C20(format,-1,(int *)(objects[objectIndex]->data+0x260+k*4));
-                    func_001ADCC0(format,0x104,D_0027A7F8,k+1);
+                for(int entry=0;entry<*(int *)(objects[objectIndex]->data+0x1cc);entry++) {
+                    int row=entry;
+                    int number=row+1;
+                    int stringOffset=0x78*row;
+                    int k=number-1;
+                    int idx=k;
+                    func_001ADCC0(format,0x104,D_0027A83C,number);
+                    iniObj->func_00168550(format,objects[objectIndex]->data+0x290+stringOffset,0x77);
+                    func_001ADCC0(format,0x104,D_0027A828,number);
+                    iniObj->func_00168C20(format,-1,(int *)(objects[objectIndex]->data+0x1d0+idx*4));
+                    func_001ADCC0(format,0x104,D_0027A810,number);
+                    iniObj->func_00168C20(format,-1,(int *)(objects[objectIndex]->data+0x260+idx*4));
+                    func_001ADCC0(format,0x104,D_0027A7F8,number);
                     iniObj->func_00168C20(format,-1,(int *)(objects[objectIndex]->data+0x230+k*4));
-                    func_001ADCC0(format,0x104,D_0027A7E0,k+1);
+                    func_001ADCC0(format,0x104,D_0027A7E0,number);
                     iniObj->func_00168C20(format,-1,(int *)(objects[objectIndex]->data+0x200+k*4));
-                    func_001ADCC0(format,0x104,D_0027A7CC,k+1);
-                    iniObj->func_00168550(format,objects[objectIndex]->data+0x830+k*0x78,0x77);
-                    func_001ADCC0(format,0x104,D_0027A7BC,k+1);
-                    iniObj->func_00168550(format,objects[objectIndex]->data+0xdd0+k*0x78,0x77);
-                    func_001ADCC0(format,0x104,D_0027A7A4,k+1);
-                    iniObj->func_00168550(format,objects[objectIndex]->data+0x1910+k*0x78,0x77);
-                    func_001ADCC0(format,0x104,D_0027A78C,k+1);
-                    iniObj->func_00168550(format,objects[objectIndex]->data+0x1370+k*0x78,0x77);
-                    func_001ADCC0(format,0x104,D_0027A774,k+1);
-                    iniObj->func_00168550(format,objects[objectIndex]->data+0x1eb0+k*0x78,0x77);
-                    func_001ADCC0(format,0x104,D_0027A760,k+1);
-                    iniObj->func_00168550(format,objects[objectIndex]->data+0x2450+k*0x78,0x77);
-                    func_001ADCC0(format,0x104,D_0027A748,k+1);
-                    iniObj->func_00168550(format,objects[objectIndex]->data+0x29f0+k*0x78,0x77);
-                    func_001ADCC0(format,0x104,D_0027A730,k+1);
-                    iniObj->func_00168550(format,objects[objectIndex]->data+0x2f90+k*0x78,0x77);
-                    func_001ADCC0(format,0x104,D_0027A718,k+1);
-                    iniObj->func_00168550(format,objects[objectIndex]->data+0x3530+k*0x78,0x77);
+                    func_001ADCC0(format,0x104,D_0027A7CC,number);
+                    iniObj->func_00168550(format,objects[objectIndex]->data+0x830+stringOffset,0x77);
+                    func_001ADCC0(format,0x104,D_0027A7BC,number);
+                    iniObj->func_00168550(format,objects[objectIndex]->data+0xdd0+stringOffset,0x77);
+                    func_001ADCC0(format,0x104,D_0027A7A4,number);
+                    iniObj->func_00168550(format,objects[objectIndex]->data+0x1910+stringOffset,0x77);
+                    func_001ADCC0(format,0x104,D_0027A78C,number);
+                    iniObj->func_00168550(format,objects[objectIndex]->data+0x1370+stringOffset,0x77);
+                    func_001ADCC0(format,0x104,D_0027A774,number);
+                    iniObj->func_00168550(format,objects[objectIndex]->data+0x1eb0+stringOffset,0x77);
+                    func_001ADCC0(format,0x104,D_0027A760,number);
+                    iniObj->func_00168550(format,objects[objectIndex]->data+0x2450+stringOffset,0x77);
+                    func_001ADCC0(format,0x104,D_0027A748,number);
+                    iniObj->func_00168550(format,objects[objectIndex]->data+0x29f0+stringOffset,0x77);
+                    func_001ADCC0(format,0x104,D_0027A730,number);
+                    iniObj->func_00168550(format,objects[objectIndex]->data+0x2f90+stringOffset,0x77);
+                    func_001ADCC0(format,0x104,D_0027A718,number);
+                    iniObj->func_00168550(format,objects[objectIndex]->data+0x3530+stringOffset,0x77);
 
-                    func_001ADCC0(format,0x104,D_0027A700,k+1);
+                    func_001ADCC0(format,0x104,D_0027A700,number);
                     iniObj->func_00168C50(format,0.0f,(float *)(objects[objectIndex]->data+0x3b00+k*4));
-                    func_001ADCC0(format,0x104,D_0027A6E0,k+1);
-                    iniObj->func_00168550(format,objects[objectIndex]->data+0x3b30+k*0x78,0x77);
-                    func_001ADCC0(format,0x104,D_0027A6C0,k+1);
+                    func_001ADCC0(format,0x104,D_0027A6E0,number);
+                    iniObj->func_00168550(format,objects[objectIndex]->data+0x3b30+stringOffset,0x77);
+                    func_001ADCC0(format,0x104,D_0027A6C0,number);
                     iniObj->func_00168A10(format,(int *)(objects[objectIndex]->data+0x40d0+k*4));
                     float vec[4];
                     vec[2]=0.0f; vec[1]=0.0f; vec[0]=0.0f; vec[3]=1.0f;
-                    func_001ADCC0(format,0x104,D_0027A6A8,k+1);
+                    func_001ADCC0(format,0x104,D_0027A6A8,number);
                     iniObj->func_00168CB0(format,D_002A2400,vec);
                     if(vec[0]!=D_002A2400[0] || vec[1]!=D_002A2400[1] || vec[2]!=D_002A2400[2]) {
                         int rounded;
                         AsmFloatToIntRound(vec[0], &rounded);
-                        *(float *)(objects[objectIndex]->data+0x4100+k*16)=(float)rounded;
+                        *(float *)(objects[objectIndex]->data+0x4100+idx*16)=(float)rounded;
                         AsmFloatToIntRound(vec[1], &rounded);
-                        *(float *)(objects[objectIndex]->data+0x4104+k*16)=(float)rounded;
+                        *(float *)(objects[objectIndex]->data+0x4104+idx*16)=(float)rounded;
                         AsmFloatToIntRound(vec[2], &rounded);
-                        *(float *)(objects[objectIndex]->data+0x4108+k*16)=(float)rounded;
+                        *(float *)(objects[objectIndex]->data+0x4108+idx*16)=(float)rounded;
                     }
-                    func_001ADCC0(format,0x104,D_0027A694,k+1);
-                    iniObj->func_00168CB0(format,D_002A2400,(float *)(objects[objectIndex]->data+0x4760+k*16));
-                    func_001ADCC0(format,0x104,D_0027A678,k+1);
-                    iniObj->func_00168550(format,objects[objectIndex]->data+0x41c0+k*0x78,0x77);
-                    func_001ADCC0(format,0x104,D_0027A658,k+1);
+                    func_001ADCC0(format,0x104,D_0027A694,number);
+                    iniObj->func_00168CB0(format,D_002A2400,(float *)(objects[objectIndex]->data+0x4760+idx*16));
+                    func_001ADCC0(format,0x104,D_0027A678,number);
+                    iniObj->func_00168550(format,objects[objectIndex]->data+0x41c0+stringOffset,0x77);
+                    func_001ADCC0(format,0x104,D_0027A658,number);
                     iniObj->func_00168C20(format,-1,(int *)(objects[objectIndex]->data+0x4820+k*4));
-                    func_001ADCC0(format,0x104,D_0027A638,k+1);
+                    func_001ADCC0(format,0x104,D_0027A638,number);
                     iniObj->func_00168C20(format,-1,(int *)(objects[objectIndex]->data+0x4850+k*4));
 
-                    if (objects[objectIndex]->data[0x2450 + k*0x78]) {
-                        void *resource = ((World_0009A290 *)*(int *)(w[0x198/4]+0x64))->v96(objects[objectIndex]->data+0x1eb0+k*0x78);
+                    if (objects[objectIndex]->data[0x2450 + row*0x78]) {
+                        void *resource = ((World_0009A290 *)*(int *)(w[0x198/4]+0x64))->v96(objects[objectIndex]->data+0x1eb0+stringOffset);
                         if (!resource)
-                            resource = ((World_0009A290 *)*(int *)(w[0x198/4]+0x64))->v97(objects[objectIndex]->data+0x1eb0+k*0x78);
+                            resource = ((World_0009A290 *)*(int *)(w[0x198/4]+0x64))->v97(objects[objectIndex]->data+0x1eb0+stringOffset);
                         if (resource) {
                             C_001B6570 *mem = (C_001B6570 *)func_001E8A44(8);
                             *(C_001B6570 **)(objects[objectIndex]->data+0x4880+k*4) = mem ? mem->func_001B6570(resource,0) : 0;
-                            (*(C_001B6570 **)(objects[objectIndex]->data+0x4880+k*4))->func_001B6590(objects[objectIndex]->data+0x2450+k*0x78);
+                            (*(C_001B6570 **)(objects[objectIndex]->data+0x4880+k*4))->func_001B6590(objects[objectIndex]->data+0x2450+stringOffset);
                         }
                     }
-                    if (objects[objectIndex]->data[0x3530 + k*0x78]) {
+                    if (objects[objectIndex]->data[0x3530 + row*0x78]) {
                         ((World_0009A290 *)*(int *)(w[0x198/4]+0x64))->v94();
                         *(void **)(objects[objectIndex]->data+0x48b0+k*4) =
                             ((ResourceManager_0009A290 *)*(int *)(*(int *)(D_002A8490+4)+0xb4))->func_001CFE90(
-                                ((World_0009A290 *)*(int *)(w[0x198/4]+0x64))->f4c0, objects[objectIndex]->data+0x3530+k*0x78,1,1,0,0);
+                                ((World_0009A290 *)*(int *)(w[0x198/4]+0x64))->f4c0, objects[objectIndex]->data+0x3530+stringOffset,1,1,0,0);
                         if (!*(void **)(objects[objectIndex]->data+0x48b0+k*4)) {
                             ((World_0009A290 *)*(int *)(w[0x198/4]+0x64))->v93();
                             *(void **)(objects[objectIndex]->data+0x48b0+k*4) =
                                 ((ResourceManager_0009A290 *)*(int *)(*(int *)(D_002A8490+4)+0xb4))->func_001CFE90(
-                                    ((World_0009A290 *)*(int *)(w[0x198/4]+0x64))->f4c0, objects[objectIndex]->data+0x3530+k*0x78,1,1,0,0);
+                                    ((World_0009A290 *)*(int *)(w[0x198/4]+0x64))->f4c0, objects[objectIndex]->data+0x3530+stringOffset,1,1,0,0);
                         }
                     }
                 }

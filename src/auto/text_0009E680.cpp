@@ -268,10 +268,10 @@ int C_0009EDF0::func_0009E680(float dt)
             float r=(float)func_001E8833()*0.000030517578125f;
             vel=Scale9E(fwd,r*f218+f20c);
             r=(float)func_001E8833()*0.000030517578125f;
-            vel+=Scale9E(side,f210*0.5f-r*f210);
-            vel+=Scale9E(diff,-(speed*f214));
+            { Vec4f t=Scale9E(side,f210*0.5f-r*f210); double x=vel.x; double y=vel.y; double z=vel.z; vel.x=x+t.x; vel.y=y+t.y; vel.z=z+t.z; }
+            { double scale=-(speed*f214); double x=diff.x; double y=diff.y; double z=diff.z; Vec4f drag(x*scale,y*scale,z*scale); vel+=drag; }
             Particle9E *p=(Particle9E*)f64->arr12C[f64->count11C];
-            delta=Scale9E(Add9E(Scale9E(vel,step),start),n);
+            { Vec4f offset=Scale9E(vel,step); double y=offset.y; double z=offset.z; Vec4f pos(start.x+offset.x,y+start.y,z+start.z); delta=Scale9E(pos,n); }
             p->f2C=((float)func_001E8833()*0.000030517578125f)*(f170*0.5f);
             p->v0=Add9E(delta,v34);
             p->f28=f188;
@@ -357,10 +357,13 @@ int C_0009EDF0::func_0009EF60(float dt)
     }
     if (f1dc > f1e4) f1cc &= 0xfd;
     f1dc += dt;
-    Vec4f delta(0);
     Vec4f diff = Sub9E(v34, v24);
     ::func_00011170((float *)&diff);
-    delta = diff;
+    Vec4f delta(0);
+    delta.x = diff.x;
+    delta.y = diff.y;
+    delta.z = diff.z;
+    delta.w = diff.w;
     func_0009DA90((float *)&diff, (float *)&diff);
     float speed = f214;
     f1f0 = speed * f17c;
@@ -377,16 +380,22 @@ int C_0009EDF0::func_0009EF60(float dt)
     int i = 0;
     if (total > 0) do {
         if (f64->count11C < f64->cap124) {
-            Particle9E *p;
             float n = (float)i;
             Vec4f vel = *(Vec4f *)&f1fc;
-            vel.x += (((float)func_001E8833() * D_002754B0) * f210) * f1fc;
-            vel.y += (((float)func_001E8833() * D_002754B0) * f210) * f200;
-            vel.z += (((float)func_001E8833() * D_002754B0) * f210) * f204;
-            Vec4f velocity = Sub9E(vel * speed, Div9E(delta, dt));
-            Vec4f offset = Sub9E(AddC9E(start, Scale9E(velocity, step)) * n, (vel * speed) * dt);
-            Pool9E *pool = f64;
-            p = (Particle9E *)pool->arr12C[pool->count11C];
+            { float r = (float)func_001E8833() * D_002754B0;
+              r *= *(volatile float *)&f210; r *= f1fc; vel.x += r; }
+            { float r = (float)func_001E8833() * D_002754B0;
+              r *= f210; r *= f200; vel.y += r; }
+            { float r = (float)func_001E8833() * D_002754B0;
+              r *= f210; r *= f204; vel.z += r; }
+            double inv = 1.0f / dt;
+            Vec4f di(0);
+            di.x = delta.x * inv;
+            di.y = delta.y * inv;
+            di.z = delta.z * inv;
+            Vec4f velocity = vel * speed - di;
+            Vec4f offset = AddC9E(start, Scale9E(velocity, step)) * n - vel * speed * dt;
+            Particle9E *p = (Particle9E *)f64->arr12C[f64->count11C];
             p->f2C = ((float)func_001E8833() * D_002754B0) * (f170 * 0.5f);
             p->v0 = offset + v34;
             p->f28 = f188;
@@ -398,7 +407,7 @@ int C_0009EDF0::func_0009EF60(float dt)
             p->f34 = 1.0f / lifetime;
             p->v10 = velocity;
             p->f44 = f190;
-            ++f64->count11C;
+            f64->count11C++;
             f188++;
             if (f188 >= f1ac) f188 = f1a8;
         }

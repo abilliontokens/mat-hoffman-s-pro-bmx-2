@@ -1,5 +1,6 @@
 /* 9 functions from 0x00083B50 to 0x000849F0, found by Ghidra. */
 #include "common.h"
+extern "C" int func_00135C70(int, int, int, int);
 #include "asm_helpers.h"
 extern "C" char *strcpy(char *, const char *);
 extern "C" int func_001ADCC0(char *, int, const char *, ...);
@@ -98,6 +99,9 @@ struct C_00083B50 {
     char pad18C[0xD84 - 0x18C];
     WidgetObj_00083B50 *fD84;
     WidgetObj_00083B50 *fD88;
+    int fD8C;
+    void func_00084700(int a, int b);
+    void func_00157BF0(int a, int b);
     void func_001578D0(void);
     void func_00083B50(void);
 };
@@ -548,6 +552,18 @@ void C_000844B0::func_000844B0(void)
     f170->Show();
     f174->Show();
     fDA0 = 0;
+}
+
+void C_00083B50::func_00084700(int a,int b) {
+ if (func_00135C70(0x21,0,a,0x80)) {
+ if(D_002A8490->f2E0->f4!=3) {
+ if(++fD8C==1) fD8C=2;
+ if(fD8C>3) fD8C=0;
+ } else {
+ if(++fD8C>3) fD8C=1;
+ }
+ }
+ func_00157BF0(a,b);
 }
 
 void C_000847A0::func_000847A0(void) {

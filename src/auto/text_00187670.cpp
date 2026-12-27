@@ -30,7 +30,7 @@ struct C_00187670 {
     S_00187670_Elem *f28;
     int func_00187670(C_001877F0Param *stream);
     int func_00187774(int a, int b, int c, int d);
- int func_00187773(int a, int b, int c, int d);
+ int func_00187770(int a, int b, int c, int d);
 };
 
 extern int D_00289BE0;
@@ -317,6 +317,17 @@ struct C_001880A0 {
     int func_001880A0(S_001880A0_Stream *stream);
 };
 
+/* stream reader whose func_00168BE0 reports whether the key was found */
+struct S_00188420_Stream {
+    int func_00168BE0(void *key, void *def, char *dst, int size);
+};
+
+/* CollisionObjectTempData: StaticModelTempData loader plus a name fallback */
+struct C_00188420 : C_001880A0 {
+    int func_00188420(S_001880A0_Stream * volatile stream);
+};
+
+extern int D_00275AE0;
 extern int D_00276310;
 extern int D_0027CEF0;
 extern int D_002A90B4;
@@ -394,7 +405,7 @@ int C_00187670::func_00187670(C_001877F0Param *stream)
     n = f24;
     if (n == 0)
         return 0;
-    p = (S_00187670_Elem *)func_001E8A44(n * 0x10);
+    p = (S_00187670_Elem *)func_001E8A44(n * sizeof(*p));
     if (p != 0) {
         func_00011FF0(p, 0x10, n, (void *)&func_00187000);
         r = p;
@@ -412,7 +423,8 @@ int C_00187670::func_00187670(C_001877F0Param *stream)
     return 1;
 }
 
-int C_00187670::func_00187773(int a, int b, int c, int d)
+#pragma optimize("s", off)
+int C_00187670::func_00187770(int a, int b, int c, int d)
 {
     int i;
     for (i = 0; i < f24; i++) {
@@ -424,7 +436,7 @@ int C_00187670::func_00187773(int a, int b, int c, int d)
     }
     return 1;
 }
-
+#pragma optimize("", on)
 /* 0x187774, merged into func_00187670 by the analysis (draft, unverified until the boundary is cut) */
 int C_00187670::func_00187774(int a, int b, int c, int d)
 {
@@ -768,6 +780,20 @@ int C_00188250::func_00188300(S_00188300_Stream *stream)
     stream->func_00168C50(&D_00289F04, 0x3f800000, &f264);
     stream->func_00168C50(&D_00289EF0, 0x3f000000, &f268);
     stream->func_00168C50(&D_00289EE0, 0, &f26c);
+    return 1;
+}
+
+int C_00188420::func_00188420(S_001880A0_Stream * volatile stream)
+{
+    char buf[0x104];
+
+    C_001880A0::func_001880A0(stream);
+    if (((S_00188420_Stream *)stream)->func_00168BE0(&D_00275AE0, &D_002764F0, buf, -1) == 0)
+        ((S_00188420_Stream *)stream)->func_00168BE0(&D_00276310, &D_002764F0, buf, -1);
+    int len = func_001E9040(buf, (char *)&D_0027CEF0);
+    int count = AsmMinI(len, 0x32);
+    func_001E8920(f4, buf, count);
+    f4[count] = 0;
     return 1;
 }
 

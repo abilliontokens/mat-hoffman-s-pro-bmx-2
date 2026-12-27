@@ -37,6 +37,8 @@ extern int D_002B9120;
 
 static __forceinline int min_22E30(int limit, int length) { return AsmMinI(limit, length); }
 
+static __forceinline int MinRef_22E30(const int &limit, const int &length) { return AsmMinI(limit, length); }
+
 __forceinline void copy_22E30(char *dst, const char *src, int max)
 {
     int n = strlen(src);
@@ -53,6 +55,8 @@ struct C_00022E30_Cfg {
     char pad9[3];
     int fc;
     V4_00023340 f10;
+    ~C_00022E30_Cfg() {}
+    static void operator delete(void *ptr) { func_001E891B(ptr); }
 };
 
 struct C_00022E30_Rig {
@@ -94,7 +98,31 @@ struct C_00022E30 {
     unsigned char f7a;
     void func_00022E30(void);
     void func_000219E0(int idx);
+    inline void FreeCfg()
+    {
+        if (f24) {
+            func_001E891B(f24);
+            f24 = 0;
+        }
+    }
 };
+
+/* bounded string copy: at most size - 1 characters, always terminated */
+static __forceinline void StrCopy_22E30(char *dst, const char *src, int size)
+{
+    size--;
+    int n = AsmMinI(size, strlen(src));
+    func_001E8920(dst, src, n);
+    dst[n] = 0;
+}
+
+template <class T> static __forceinline void SafeFree_22E30(T *&p)
+{
+    if (p) {
+        func_001E891B(p);
+        p = 0;
+    }
+}
 
 void func_000212C0(V4_00023340 *out, V4_00023340 *in);
 static __forceinline float Min_239F0(float a,float b) { return _mm_min_ss(_mm_set_ss(a),_mm_set_ss(b)).m128_f32[0]; }
@@ -314,43 +342,68 @@ struct C_00023BE0 {
 
 void C_00022E30::func_00022E30(void)
 {
-  char *new_var;
-  char a[0x104];
-  char b[0x104];
-  char (*new_var2)[0x104];
-  char c[0x104];
-  char d[0x104];
-  int n;
-  n = strlen(D_002A5EA0);
-  if (n > 0x103)
-  {
-    n = 0x103;
-  }
-  new_var = a;
-  func_001E8920(new_var, D_002A5EA0, n);
-  a[n] = 0;
-  n = strlen(D_002A60B0);
-  if (n > 0x103)
-  {
-    n = 0x103;
-  }
-  func_001E8920(b, D_002A60B0, n);
-  new_var2 = &c;
-  b[n] = 0;
-  n = strlen(D_002A48F8);
-  if (n > 0x103)
-  {
-    n = 0x103;
-  }
-  func_001E8920(*new_var2, D_002A48F8, n);
-  c[n] = 0;
-  n = strlen(D_002A46E8);
-  if (n > 0x103)
-  {
-    n = 0x103;
-  }
-  func_001E8920(d, D_002A46E8, n);
-  d[n] = 0;
+#define COPY1(dst, src) { int len, lim, n; len = strlen(src); lim = 0x103; n = AsmMinI(lim, len); func_001E8920(dst, src, n); dst[n] = 0; }
+#define COPYN(dst, src) { int n, lim, len; len = strlen(src); lim = 0x103; n = AsmMinI(lim, len); func_001E8920(dst, src, n); dst[n] = 0; }
+    char bufD[0x104];
+    char bufC[0x104];
+    char bufB[0x104];
+    char bufA[0x104];
+
+    COPY1(bufA, D_002A5EA0)
+    COPYN(bufC, D_002A60B0)
+    COPYN(bufB, D_002A48F8)
+    COPYN(bufD, D_002A46E8)
+    if (f28->f1a8->f108) {
+        func_001ADCC0(D_002A5EA0, 0x104, D_00275678, D_002A5348, D_002A45E0);
+        func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5348, D_002A5FA8);
+        func_001ADCC0(D_002A48F8, 0x104, D_00275678, D_002A5348, D_002A47F0);
+        func_001ADCC0(D_002A46E8, 0x104, D_00275678, D_002A5348, D_002A45E0);
+    } else {
+        func_001ADCC0(D_002A5EA0, 0x104, D_00275678, D_002A5870, D_002A45E0);
+        func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
+        func_001ADCC0(D_002A48F8, 0x104, D_00275678, D_002A5870, D_002A47F0);
+        func_001ADCC0(D_002A46E8, 0x104, D_00275678, D_002A5870, D_002A45E0);
+    }
+    f28->v2(D_002B9120);
+    f28->f1a4->f4->func_00199600(f24->f10);
+    f5c = f24->f10;
+    f79 = f24->f8;
+    f44 = f24->fc;
+    f78 = 0;
+    if (f7a == 0) {
+        f30 = f24->f0;
+        f3c = f30;
+        f2c = D_002B7E18->f64[f30];
+        f34 = f24->f4;
+        f40 = f34;
+        f38 = f34 + 1;
+        if (f79 == 1) {
+            S_000235C0_V3 &p = f2c->elems[f38].p;
+            V4_00023340 &v = f4c;
+            v.x = p.x;
+            v.y = p.y;
+            v.z = p.z;
+            v.w = 1.0f;
+            func_000219E0(2);
+        } else {
+            if (f2c->f2c == 0) {
+                f2c->f2d = 1;
+                f28->f1a4->f4->func_00199110(0, f2c->f1c, &D_002A0F94, 0, 1, 1);
+            }
+            f4c = f24->f10;
+            func_000219E0(0);
+        }
+    }
+    if (f24) {
+        func_001E891B(f24);
+    }
+    f24 = 0;
+    COPYN(D_002A5EA0, bufA)
+    COPYN(D_002A60B0, bufC)
+    COPYN(D_002A48F8, bufB)
+    COPYN(D_002A46E8, bufD)
+#undef COPY1
+#undef COPYN
 }
 
 void C_00023340::func_00023340()
@@ -363,9 +416,10 @@ void C_00023340::func_00023340()
   V4_00023340 cr;
   V4_00023340 dir(p.x-f5c.x,p.y-f5c.y,p.z-f5c.z);
   func_000212C0(&dir,&dir);
-  e=&f2c->elems[f38];
-  crossref_00023340(cr,V4_00023340((const volatile float *)&e->dx),dir);
-  f4c = cr * f6c + p;
+  const volatile float *src = &f2c->elems[f38].dx;
+  const volatile float *const &next = src;
+  crossref_00023340(cr,V4_00023340(next),dir);
+  f4c = p + cr * f6c;
  } else {
   C_00023340_Elem *e=&f2c->elems[f38];
   V4_00023340 &dst=f4c; dst.x=e->px; dst.y=e->py; dst.z=e->pz; dst.w=1.0f;

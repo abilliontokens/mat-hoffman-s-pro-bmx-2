@@ -56,56 +56,61 @@ struct C_00062070 {
     float f234;
     char pad238[0x284 - 0x238];
     int f284;
-    __declspec(noinline) float func_0012BAE0(float t, float p0, float p1, float p2, float p3) {
-        float three=3.0f;
-        float t3=t*t*t;
-        const float &r3=t3;
-        float t2=t*t;
-        float m0=(p2-p0)*D_002755E8;
-        float m1=(p3-p1)*D_002755E8;
-        return m0*(((r3-(t2+t2))+t))+m1*(r3-t2)+(((r3+r3)-t2*three)+D_00275460)*p1+((t2*three)-(r3+r3))*p2;
-    }
+    float func_0012BAE0(float t, float p0, float p1, float p2, float p3);
     void func_00062070(int a);
     void func_00062070(float a);
 };
 
+__declspec(noinline) float C_00062070::func_0012BAE0(float t, float p0, float p1, float p2, float p3) {
+    float three=3.0f;
+    float t3=t*t*t;
+    const float &r3=t3;
+    float t2=t*t;
+    float m0=(p2-p0)*D_002755E8;
+    float m1=(p3-p1)*D_002755E8;
+    return m0*(((r3-(t2+t2))+t))+m1*(r3-t2)+(((r3+r3)-t2*three)+D_00275460)*p1+((t2*three)-(r3+r3))*p2;
+}
+
 #pragma optimize("a", off)
-void C_00062070::func_00062070(int a)
+void C_00062070::func_00062070(float a)
 {
- if(f224<=1 || f22C==0) return;
- if(f234==D_002A1D04) f22C=0;
- float inv=1.0f/D_002A1D04;
- AsmFloatToInt(inv*f234*3.0f,&f284);
- float m=AsmMinF(1.0f,inv*f234);
- float t;
- ControlPair_62070 endpoints, scales;
- if(f224==2) {endpoints.w=D_002A1DE8;endpoints.v=D_002A1D98;}
- else if(f224==3) {endpoints.w=D_002A1DF8;endpoints.v=D_002A1DA8;}
- else {endpoints.w=D_002A1E08;endpoints.v=D_002A1DB8;}
- float dy=endpoints.w.y-D_002A1DDC, vy=endpoints.v.y-D_002A1D8C;
+ if(f224<=1 || !f22C) return;
  
- scales.v[0]=D_002A1D10.x*D_002A1D90;scales.v[1]=D_002A1D14*D_002A1D90;scales.v[2]=D_002A1D18*D_002A1D90;scales.v[3]=D_002A1D1C*endpoints.v.z;
- scales.w[0]=D_002A1DE0*D_002A1D10.x;scales.w[1]=D_002A1DE0*D_002A1D14;scales.w[2]=D_002A1DE0*D_002A1D18;scales.w[3]=endpoints.w.z*D_002A1D1C;
- endpoints.v.x=endpoints.w.x=D_002A1E28;endpoints.v.y=endpoints.w.y=D_002A1E2C;endpoints.v.z=endpoints.w.z=D_002A1E30;
- endpoints.v.w=endpoints.w.w=(f224-1)*D_002A1E34;
- int i=f284, i0=i-1,i2=i+1,i3=i+2;
- t=inv*f234*3.0f-i;
- if(i==0)i0=0;else if(i==2)i3=i2;else if(i==3)i2=i3=i;
- float x=func_0012BAE0(t,((float*)&endpoints.w)[i0],((float*)&endpoints.w)[i],((float*)&endpoints.w)[i2],((float*)&endpoints.w)[i3]);
- float y=func_0012BAE0(t,((float*)&endpoints.v)[i0],((float*)&endpoints.v)[i],((float*)&endpoints.v)[i2],((float*)&endpoints.v)[i3]);
- float zs=func_0012BAE0(t,scales.v[i0],scales.v[i],scales.v[i2],scales.v[i3]);
- float qs=func_0012BAE0(t,scales.w[i0],scales.w[i],scales.w[i2],scales.w[i3]);
- x+=320.0f-zs*128.0f;
- y+=320.0f-qs*128.0f;
- f12C[f228]->pos(x,D_002A1D8C+vy*m);
- f12C[f228]->sizeY(zs*256.0f);f12C[f228]->sizeX(zs*256.0f);
- f1A4[f228]->pos(y,D_002A1DDC+dy*m);
- f1A4[f228]->sizeY(qs*256.0f);f1A4[f228]->sizeX(qs*256.0f);
+ if(f234==D_002A1D04) f22C=0;
+ int *index=&f284;
+ float inv=1.0f/D_002A1D04;
+ AsmFloatToInt(inv*f234*3.0f,index);
+ float m=AsmMinF(1.0f,inv*f234);
+ V4_62070 p,q,l,r,dv,dw,end;
+ if(f224==2) {end=D_002A1DE8;p=D_002A1D98;}
+ else if(f224==3) {end=D_002A1DF8;p=D_002A1DA8;}
+ else {end=D_002A1E08;p=D_002A1DB8;}
+ dw=end-D_002A1DD8;
+ dv=p-D_002A1D88;
+ l[0]=D_002A1D10.x*D_002A1D88.z;l[1]=D_002A1D14*D_002A1D88.z;l[2]=D_002A1D18*D_002A1D88.z;l[3]=p.z*D_002A1D1C;
+ double size=end.z;
+ r[0]=D_002A1D10.x*D_002A1DD8.z;r[1]=D_002A1D14*D_002A1DD8.z;r[2]=D_002A1D18*D_002A1DD8.z;r[3]=(float)size*D_002A1D1C;
+ q[0]=D_002A1E28;q[1]=D_002A1E2C;q[2]=D_002A1E30;q[3]=(f224-1)*D_002A1E34;
+ p[0]=D_002A1E28;p[1]=D_002A1E2C;p[2]=D_002A1E30;p[3]=(f224-1)*D_002A1E34;
+ int i=f284, i0=i-1,i2=i+1,i3=i2+1;
+ float t=inv*f234*3.0f-i;
+ if(i==0)i0=0;else if(i==2)i3=i2;else if(i==3)i3=i2=i;
+ q.x=func_0012BAE0(t,q[i0],q[i],q[i2],q[i3]);
+ p.x=func_0012BAE0(t,p[i0],p[i],p[i2],p[i3]);
+ q.z=func_0012BAE0(t,l[i0],l[i],l[i2],l[i3]);
+ p.z=func_0012BAE0(t,r[i0],r[i],r[i2],r[i3]);
+ q.x+=320.0f-q.z*128.0f;
+ p.x+=320.0f-p.z*128.0f;
+ q.y=dv.y*m+D_002A1D88.y;
+ p.y=dw.y*m+D_002A1DD8.y;
+ f12C[f228]->pos(q.x,q.y);
+ f12C[f228]->sizeY(q.z*256.0f);f12C[f228]->sizeX(q.z*256.0f);
+ f1A4[f228]->pos(p.x,p.y);
+ f1A4[f228]->sizeY(p.z*256.0f);f1A4[f228]->sizeX(p.z*256.0f);
  if(m>0.5f){f12C[f228]->layerBits(0x40e00000);f1A4[f228]->layerBits(0x41000000);}
  int n=f228+1;if(n>=f224)n=0;
- {
- V4_62070 &l=scales.v; l=D_002A1D88-D_002A1D98;
- V4_62070 &r=scales.w; r=D_002A1DD8-D_002A1DE8;
+ l=D_002A1D88-D_002A1D98;
+ r=D_002A1DD8-D_002A1DE8;
  l=l*m+D_002A1D98;
  r=r*m+D_002A1DE8;
  f12C[n]->pos(l.x,l.y);
@@ -114,12 +119,13 @@ void C_00062070::func_00062070(int a)
  f1A4[n]->sizeY(r.z*256.0f);f1A4[n]->sizeX(r.z*256.0f);
  if(m>0.5f){f12C[n]->layerBits(0x3f800000);f1A4[n]->layerBits(0x40000000);}
  if(++n>=f224)n=0;
- }
  if(n!=f228) {
- V4_62070 &l=scales.v; l=D_002A1D98-D_002A1DA8;
- V4_62070 &r=scales.w; r=D_002A1DE8-D_002A1DF8;
+ l=D_002A1D98-D_002A1DA8;
+ r=D_002A1DE8-D_002A1DF8;
  l=l*m+D_002A1DA8;
- r=r*m+D_002A1DF8;
+ V4_62070 step=r*m;
+ r=step;
+ r=V4_62070(step.x+D_002A1DF8.x,r.y+D_002A1DF8.y,r.z+D_002A1DF8.z);
  f12C[n]->func_0005E7C0(l.x,l.y);
  f12C[n]->sizeY(l.z*256.0f);f12C[n]->sizeX(l.z*256.0f);
  f1A4[n]->func_0005E7C0(r.x,r.y);
@@ -128,8 +134,8 @@ void C_00062070::func_00062070(int a)
  if(++n>=f224)n=0;
  }
  if(n!=f228) {
- V4_62070 &l=scales.v; l=D_002A1DA8-D_002A1DB8;
- V4_62070 &r=scales.w; r=D_002A1DF8-D_002A1E08;
+ l=D_002A1DA8-D_002A1DB8;
+ r=D_002A1DF8-D_002A1E08;
  l=l*m+D_002A1DB8;
  r=r*m+D_002A1E08;
  f12C[n]->func_0005E7C0(l.x,l.y);
@@ -137,9 +143,8 @@ void C_00062070::func_00062070(int a)
  f1A4[n]->func_0005E7C0(r.x,r.y);
  f1A4[n]->sizeY(r.z*256.0f);f1A4[n]->sizeX(r.z*256.0f);
  if(m>0.5f){f12C[n]->layerBits(0x40a00000);f1A4[n]->layerBits(0x40c00000);}
- 
  }
  if(!f22C){f234=0;f284=0;++f228;((S_62070_Control *)f1A4[11])->func_00052C10(0);if(f228>=f224)f228=0;}
- else {f234+=*(float *)&a;if(f234>D_002A1D04)f234=D_002A1D04;}
+ else {f234+=a;if(f234>D_002A1D04)f234=D_002A1D04;}
 }
 #pragma optimize("", on)

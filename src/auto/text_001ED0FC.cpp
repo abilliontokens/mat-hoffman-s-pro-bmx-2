@@ -302,10 +302,9 @@ int func_001ED48C(int fh) {
  }
  func_001EE70F(fh);
  __try {
- if (D_002FB260[fh>>5][fh&31].osfile&1) { retval=func_001ED40B(fh); goto done; }
- *func_001ED075()=9; retval=-1;
- done:;
- } __finally { func_001EE782(fh); }
+ if (D_002FB260[fh>>5][fh&31].osfile&1) { retval=func_001ED40B(fh); goto done; } else {
+ *func_001ED075()=9; retval=-1; }
+ done:; } __finally { func_001EE782(fh); }
  return retval;
 }
 

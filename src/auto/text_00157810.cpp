@@ -60,7 +60,7 @@ struct S_00157810_Child {
     virtual void v18(int a);
     virtual void v19();
     virtual void v20();
-    virtual void v21();
+    virtual int v21(int a);
     virtual int v22(int a, int b);
     virtual int v23(int a, int b);
     virtual int v24(int a, int b, int c, int d, int e);
@@ -103,6 +103,7 @@ struct C_00157810 {
     int func_00157A90(int a);
     int func_00157AE0(void);
     int func_00157B10(void);
+    int func_00157B40(int a);
     int func_00157B90(int a, int b);
     int func_00157BF0(int a, int b);
     int func_00157C50(int a, int b, int c, int d, int e);
@@ -372,15 +373,18 @@ int C_00157810::func_00157AE0(void)
 
 int C_00157810::func_00157B10(void)
 {
-    if (f1C & 0x40) {
-        for (S_00157810_Child *c = f10; c != 0; c = c->fC) {
-            if (!(c->f21 & 8)) {
-                c->v19();
-            }
-        }
-    }
-    return 1;
+ if (f1C & 0x40) {
+  S_00157810_Child *c = f10;
+  if (c) do {
+   if (!(c->f21 & 8)) c->v19();
+   c = c->fC;
+  } while(c);
+ }
+ return 1;
 }
+
+int C_00157810::func_00157B40(int a)
+{ if(f1C & 0x100) { S_00157810_Child *c=f10; if(c) do { if((c->f21 & 1) && !(c->f21 & 8)) { if(c->v21(a)) return 1; } c=c->fC; } while(c); } return 0; }
 
 int C_00157810::func_00157B90(int a, int b)
 {

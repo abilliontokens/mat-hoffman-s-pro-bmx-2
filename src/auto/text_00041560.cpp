@@ -193,6 +193,7 @@ struct S_41F00_Obj {
     void func_00197E70(S_41F00_V4 *v);
     void func_00197B40(S_41F00_V4 *a, S_41F00_V4 *b);
     S_41F00_V4 *func_00199B00(S_41F00_V4 *out, int a);
+    S_41F00_P4 func_00199B00(int a);
 };
 
 struct S_41560_Block {
@@ -404,18 +405,17 @@ struct S_3D910_Base {
     void func_0003D910(int a0);
 };
 
+#pragma optimize("a", on)
 int BmxEventEditor::func_00041560()
 {
     S_41F00_V4 a;
     S_41F00_V4 b;
     S_41F00_V4 c;
     S_41F00_V4 pos;
-    S_41F00_P4 tmp1;
-    S_41F00_P4 tmp2;
     int px, py, pz;
     void *blk;
     int w, h;
-    int i, j, k;
+    int i, j;
     int idx;
     int flag;
     S_41F00_Entry *save564;
@@ -451,14 +451,14 @@ int BmxEventEditor::func_00041560()
     for (i = 0; i < h; i++) {
         for (j = 0; j < w; j++) {
             if (b.x > D_00276E9C || b.x < D_00276E98) {
-                idx = f45C * (i + px); idx += py; idx *= f460; idx += j; idx += pz;
+                idx = f45C * (i + px); idx += py; idx *= f460; idx += pz + j;
                 pos.x = (float)(i + px) * D_00275AEC + (float)f428;
-                { double y = py; y *= D_00275548; pos.y = y + (float)f42C; }
+                { double y = (float)py * D_00275548 + (float)f42C; pos.y = (float)y; }
                 { double z = pz + j; z *= D_00275AEC; z += f430; pos.z = z; }
             } else {
-                idx = f45C * (px + j); idx += py; idx *= f460; idx += i; idx += pz;
+                idx = f45C * (px + j); idx += py; idx *= f460; idx += i + pz;
                 pos.x = (float)(px + j) * D_00275AEC + (float)f428;
-                { double y = py; y *= D_00275548; pos.y = y + (float)f42C; }
+                { double y = (float)py * D_00275548 + (float)f42C; pos.y = (float)y; }
                 { double z = i + pz; z *= D_00275AEC; z += f430; pos.z = z; }
             }
             if (f49C[idx] != 0) {
@@ -482,16 +482,11 @@ int BmxEventEditor::func_00041560()
                         f48c = save48C;
                         return -1;
                     }
-                    k = arr.count - 1;
-                    if (k >= 0) {
-                        do {
-                            S_41F00_Entry *e2 = arr.at(k);
-                            if (f564 == e2) {
-                                f48c = k;
-                                break;
-                            }
-                            k--;
-                        } while (k >= 0);
+                    for (int n = arr.count - 1; n >= 0; n--) {
+                        if (f564 == arr.at(n)) {
+                            f48c = n;
+                            break;
+                        }
                     }
                     if (f564->type == 0) {
                         if (func_001E8AF0(&f564->obj->f28, D_00276F78) != 0) {
@@ -504,36 +499,24 @@ int BmxEventEditor::func_00041560()
                                 *(S_41F00_P4 *)f2a4 = D_002A14D4;
                                 *(S_41F00_P4 *)f2b4 = D_002A14D4;
                             } else if (f48c == f28C) {
-                                k = f28C + 1;
-                                if (k < arr.count) {
-                                    do {
-                                        S_41F00_Entry *e2 = arr.at(k);
-                                        if (e2->type == 0) {
-                                            if (func_001E8AF0(&e2->obj->f28, D_00276F78) != 0) {
-                                                *(S_41F00_P4 *)f294 = *(S_41F00_P4 *)(e2->obj->func_00199B00((S_41F00_V4 *)&tmp1, 0));
-                                                e2->obj->func_00197B40((S_41F00_V4 *)f2a4, (S_41F00_V4 *)f2b4);
-                                                f28C = k;
-                                                break;
-                                            }
-                                        }
-                                        k++;
-                                    } while (k < arr.count);
+                                for (int k = f28C + 1; k < arr.count; k++) {
+                                    S_41F00_Entry *e2 = arr.at(k);
+                                    if (e2->type == 0 && func_001E8AF0(&e2->obj->f28, D_00276F78) != 0) {
+                                        *(S_41F00_P4 *)f294 = e2->obj->func_00199B00(0);
+                                        e2->obj->func_00197B40((S_41F00_V4 *)f2a4, (S_41F00_V4 *)f2b4);
+                                        f28C = k;
+                                        break;
+                                    }
                                 }
                                 if (f28C == f48c) {
-                                    k = 0;
-                                    if (f28C > 0) {
-                                        do {
-                                            S_41F00_Entry *e2 = arr.at(k);
-                                            if (e2->type == 0) {
-                                                if (func_001E8AF0(&e2->obj->f28, D_00276F78) != 0) {
-                                                    *(S_41F00_P4 *)f294 = *(S_41F00_P4 *)(e2->obj->func_00199B00((S_41F00_V4 *)&tmp2, 0));
-                                                    e2->obj->func_00197B40((S_41F00_V4 *)f2a4, (S_41F00_V4 *)f2b4);
-                                                    f28C = k;
-                                                    break;
-                                                }
-                                            }
-                                            k++;
-                                        } while (k < f28C);
+                                    for (int m = 0; m < f28C; m++) {
+                                        S_41F00_Entry *e3 = arr.at(m);
+                                        if (e3->type == 0 && func_001E8AF0(&e3->obj->f28, D_00276F78) != 0) {
+                                            *(S_41F00_P4 *)f294 = e3->obj->func_00199B00(0);
+                                            e3->obj->func_00197B40((S_41F00_V4 *)f2a4, (S_41F00_V4 *)f2b4);
+                                            f28C = m;
+                                            break;
+                                        }
                                     }
                                 }
                             }
@@ -553,7 +536,7 @@ int BmxEventEditor::func_00041560()
     f48c = -1;
     return flag == 0;
 }
-
+#pragma optimize("", on)
 void BmxEventEditor::func_00041CF0()
 {
     int idx = D_002A8490->f2e0->f300;

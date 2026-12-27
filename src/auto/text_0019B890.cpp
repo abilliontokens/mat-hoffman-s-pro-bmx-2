@@ -50,6 +50,7 @@ struct S_0019BBD0_V4 {
     float x, y, z, w;
     S_0019BBD0_V4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
     S_0019BBD0_V4 operator*(float s) const { return S_0019BBD0_V4(s*x,s*y,s*z,1.0f); }
+    S_0019BBD0_V4 operator+(const S_0019BBD0_V4 &b) const { return S_0019BBD0_V4(x+b.x,y+b.y,z+b.z,1.0f); }
     S_0019BBD0_V4 &operator+=(const S_0019BBD0_V4 &b) { x+=b.x; y+=b.y; z+=b.z; return *this; }
     S_0019BBD0_V4()
     {
@@ -328,6 +329,45 @@ void C_0019BBD0::func_0019BBD0(unsigned short idx, S_0019BBD0_Tree *tree, int de
 
 extern float D_002EFF1C, D_00283F50, D_002755EC;
 void func_0011F210(void *a, void *b, float *v1, float *v2, float *v3);
+static __forceinline void Rotate_0019BD20(S_0019C350_V4 v, float *m)
+{
+    func_0001C680(&v, v, m);
+}
+static __forceinline void Rotate_0019BD20(S_0019BBD0_V4 v, float *m)
+{
+    func_0001C680((S_0019C350_V4 *)&v, *(S_0019C350_V4 *)&v, m);
+}
+static __forceinline void Transform_0019BD20(S_0019BBD0_V4 &v, float *m)
+{
+    func_00030AC0(&v.x, &v.x, m);
+}
+static __forceinline S_0019BBD0_V4 Centre_0019BD20(const S_0019BBD0_V4 &a, const S_0019BBD0_V4 &b, const S_0019BBD0_V4 &c)
+{
+    return (a + b + c) * 0.333333343f;
+}
+static __forceinline S_0019BBD0_V4 operator/(const S_0019BBD0_V4 &v, float s)
+{
+    float r = 1.0f / s;
+    return S_0019BBD0_V4(v.x * r, v.y * r, v.z * r, 1.0f);
+}
+static __forceinline void Sum_0019BD20(S_0019BBD0_V4 *out, const S_0019BBD0_V4 &a, const S_0019BBD0_V4 &b)
+{
+    out->x = a.x + b.x;
+    out->y = a.y + b.y;
+    out->z = a.z + b.z;
+}
+static __forceinline void Scale_0019BD20(S_0019BBD0_V4 *out, const S_0019BBD0_V4 &v, float s)
+{
+    float x = v.x * s;
+    float y = v.y * s;
+    out->x = x;
+    out->y = y;
+    out->z = v.z * s;
+}
+static __forceinline void Rotate_0019BD20(S_0019BBD0_V4 *v, float *m)
+{
+    func_0001C680((S_0019C350_V4 *)v, *(S_0019C350_V4 *)v, m);
+}
 void func_0001C680(S_0019C350_V4 *out, S_0019C350_V4 v, const float *m);
 void C_0019BBD0::func_0019BD20(unsigned short idx, S_0019BBD0_Tree *tree, void *p, float *m, int depth)
 {
@@ -340,31 +380,31 @@ void C_0019BBD0::func_0019BD20(unsigned short idx, S_0019BBD0_Tree *tree, void *
     }
 
     char *leaf = tree->leaves + (idx & 0x7fff) * 20;
-    {
-    S_0019BBD0_Vec a;
-    a.x = (float)*(short *)(leaf + 0xc) * D_002EFF1C;
-    a.y = (float)*(short *)(leaf + 0xe) * D_002EFF1C;
-    a.z = (float)*(short *)(leaf + 0x10) * D_002EFF1C;
-    S_0019BBD0_V4 v3, v2, v1;
-    func_0011F0E0((S_0019BBD0_Vec *)&v3, (S_0019BBD0_Vec *)&v2, (S_0019BBD0_Vec *)&v1, leaf, p);
-    S_0019BBD0_V4 centre = Add_0019BD20(Add_0019BD20(v2,v3),v1) * 0.333333343f;
-    S_0019BBD0_V4 v = *(S_0019BBD0_V4 *)&a * 3.0f;
-    func_0001C680((S_0019C350_V4 *)&v, *(S_0019C350_V4 *)&v, m);
-    func_00030AC0((float *)&v3, (float *)&v3, m);
-    func_00030AC0((float *)&v2, (float *)&v2, m);
-    func_00030AC0((float *)&v1, (float *)&v1, m);
-    func_00030AC0((float *)&centre, (float *)&centre, m);
-    }
+    S_0019BBD0_V4 n;
+    n.x = (float)*(short *)(leaf + 0xc) * D_002EFF1C;
+    n.y = (float)*(short *)(leaf + 0xe) * D_002EFF1C;
+    n.z = (float)*(short *)(leaf + 0x10) * D_002EFF1C;
+    S_0019BBD0_V4 a, b, c;
+    S_0019BBD0_Vec t;
+    func_0011F0E0((S_0019BBD0_Vec *)&a, (S_0019BBD0_Vec *)&b, (S_0019BBD0_Vec *)&c, leaf, p);
+    S_0019BBD0_V4 centre = a + b;
+    S_0019BBD0_V4 sum = centre + c;
+    Scale_0019BD20(&centre, sum, 0.333333343f);
+    S_0019BBD0_V4 v = n * 3.0f;
+    Rotate_0019BD20(&v, m);
+    func_00030AC0(&a.x, &a.x, m);
+    func_00030AC0(&b.x, &b.x, m);
+    func_00030AC0(&c.x, &c.x, m);
+    func_00030AC0(&centre.x, &centre.x, m);
     if (*(int *)((char *)p + 4) != 0) {
-        S_0019BBD0_V4 d, c, b;
-        S_0019BBD0_Vec t;
-        func_0011F210(&d, &c, (float *)&b, (float *)leaf, (float *)p);
-        t = *(S_0019BBD0_Vec *)&d;
-        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&d, m);
-        t = *(S_0019BBD0_Vec *)&c;
-        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&c, m);
-        t = *(S_0019BBD0_Vec *)&b;
-        func_0001C680((S_0019C350_V4 *)&t, *(S_0019C350_V4 *)&b, m);
+        S_0019BBD0_V4 a2, b2, c2;
+        func_0011F210(&a2, &b2, &c2.x, (float *)leaf, (float *)p);
+        t = *(S_0019BBD0_Vec *)&a2;
+        Rotate_0019BD20((S_0019BBD0_V4 *)&t, m);
+        t = *(S_0019BBD0_Vec *)&b2;
+        Rotate_0019BD20((S_0019BBD0_V4 *)&t, m);
+        t = *(S_0019BBD0_Vec *)&c2;
+        Rotate_0019BD20((S_0019BBD0_V4 *)&t, m);
     }
 }
 
@@ -433,6 +473,18 @@ void C_0019C320::func_0019C320(undefined4 *param_1)
   return;
 }
 
+/* rotates v by m; seeing the body tells the compiler that out isn't kept */
+__declspec(noinline) void func_0001C680(S_0019C350_V4 &out, S_0019C350_V4 v, const S_0019C350_M &mat)
+{
+    const float *m = (const float *)&mat;
+    S_0019C350_V4 r;
+    r.x = v.y * m[1] + v.z * m[2] + v.x * m[0];
+    r.y = v.y * m[5] + v.z * m[6] + v.x * m[4];
+    r.z = v.y * m[9] + v.z * m[10] + v.x * m[8];
+    r.w = 1.0f;
+    out = r;
+}
+
 #pragma auto_inline(on)
 void SoultreeCollisionObject::func_0019C350(S_0019C350_V4 *centre, float *extent)
 {
@@ -443,16 +495,13 @@ void SoultreeCollisionObject::func_0019C350(S_0019C350_V4 *centre, float *extent
     axes[0] = S_0019C350_V4(e.x,0.0f,0.0f,1.0f);
     axes[1] = S_0019C350_V4(0.0f,e.y,0.0f,1.0f);
     axes[2] = S_0019C350_V4(0.0f,0.0f,e.z,1.0f);
-    S_0019C350_V4 a0=axes[0];
     AsmTransformPoint((float *)centre, &c.x, (float *)fB0);
-    func_0001C680(&axes[0], a0, (float *)fB0);
-    func_0001C680(&axes[1], axes[1], (float *)fB0);
-    func_0001C680(&axes[2], axes[2], (float *)fB0);
-    unsigned int y0;
-    { float a=AsmAbsF(axes[0].x); float b=AsmAbsF(axes[1].x); float c=AsmAbsF(axes[2].x); y0=*(unsigned int *)&axes[0].y; extent[0]=c+b+a; }
-    unsigned int z0;
-    { float a=AsmAbsF(*(float *)&y0); float b=AsmAbsF(axes[1].y); float c=AsmAbsF(axes[2].y); z0=*(unsigned int *)&axes[0].z; extent[1]=c+b+a; }
-    { float a=AsmAbsF(*(float *)&z0); float b=AsmAbsF(axes[1].z); float c=AsmAbsF(axes[2].z); extent[2]=c+b+a; }
+    func_0001C680(axes[0], axes[0], *(S_0019C350_M *)fB0);
+    func_0001C680(axes[1], axes[1], *(S_0019C350_M *)fB0);
+    func_0001C680(axes[2], axes[2], *(S_0019C350_M *)fB0);
+    extent[0]=AsmAbsF(axes[0].x)+AsmAbsF(axes[1].x)+AsmAbsF(axes[2].x);
+    extent[1]=AsmAbsF(axes[0].y)+AsmAbsF(axes[1].y)+AsmAbsF(axes[2].y);
+    extent[2]=AsmAbsF(axes[0].z)+AsmAbsF(axes[1].z)+AsmAbsF(axes[2].z);
 }
 #pragma auto_inline(off)
 void SoultreeCollisionObject::func_0019C690(int a1, S_0019C690_Arg *a2)

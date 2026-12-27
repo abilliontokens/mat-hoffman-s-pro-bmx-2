@@ -112,6 +112,7 @@ static __forceinline void Transition_79800(BmxInGameMenuSub **sub, int mode)
     (*sub)->v39();
 }
 
+#pragma optimize("", on)
 int BmxSinglePlayerInGameMenu::func_00079800(float dt)
 {
     int i;
@@ -219,11 +220,11 @@ int BmxSinglePlayerInGameMenu::func_00079800(float dt)
                     if (unk104->f68->func_0005B960(2, unk104->f64->p4E0->arr1a8[0]->f1058) != 0) goto fail1;
                     if (unk104->f68->func_0005B960(0, unk104->f64->p4E0->arr1a8[0]->fA54) != 0) goto fail1;
                 }
-                unk104->f16C->f64 = 0;
+                if (unk104->f16C->f64) unk104->f16C->f64 = 0;
+                else unk104->f16C->f64 = 0;
                 D_002A8490->f124 = 0;
                 unk104->f16C->func_00064A40();
                 unk104->v39();
-                _ReadWriteBarrier();
                 return 1;
             fail1:
                 unk104->f164->fFC = 1;
@@ -249,7 +250,8 @@ int BmxSinglePlayerInGameMenu::func_00079800(float dt)
                     if (unk104->f68->func_0005B960(2, unk104->f64->p4E0->arr1a8[0]->f1058) != 0) goto fail4;
                     if (unk104->f68->func_0005B960(0, unk104->f64->p4E0->arr1a8[0]->fA54) != 0) goto fail4;
                 }
-                unk104->f16C->f64 = 1;
+                if (unk104->f16C->f64) unk104->f16C->f64 = 1;
+                else unk104->f16C->f64 = 1;
                 D_002A8490->f124 = 0;
                 unk104->f16C->func_00064A40();
                 unk104->v39();
@@ -262,8 +264,7 @@ int BmxSinglePlayerInGameMenu::func_00079800(float dt)
             unkF4 = 0;
             unkF0 = 0;
         }
-        if (unkF8 != 0) {
-          if (unkF0 >= D_00278500) {
+        if (unkF8 != 0 && unkF0 >= D_00278500) {
             unk104->f64->p4C0->v31(0, 1);
             if (unk104->f64->f594 != 0) {
                     if (unk104->f118 == 0) {
@@ -275,10 +276,8 @@ int BmxSinglePlayerInGameMenu::func_00079800(float dt)
             func_00060220();
         }
     }
-    }
     return func_0005EA10(dt);
 }
-
 undefined4 C_0007A0D0::func_0007A0D0(byte param_1)
 {
   int func_00061590(...);

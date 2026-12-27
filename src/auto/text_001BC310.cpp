@@ -468,6 +468,60 @@ struct C_001BCFE0 {
     int func_001BD040(void);
 };
 
+struct S_001BCD00_Sub {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+};
+
+struct S_001BCD00_Panel {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual void v28();
+    virtual void v29(int a);
+    virtual int v30(float dt);
+    char pad4[0x124];
+    S_001BCD00_Sub *f128;
+};
+
+struct C_001D1A50 {
+    int func_001D1A50(int a0, int a1, int a2);
+};
+
+struct UIManager {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual void v28();
+    virtual void v29(int a);
+    virtual void v30();
+    virtual void v31(int a, int b, int c, int d);
+    char pad4[0x114];
+    S_001BCD00_Panel *f118;
+    int f11c;
+    char pad120[8];
+    int f128;
+    char pad12c[4];
+    int f130;
+    int f134;
+    int f138;
+    int f13c;
+    float f140;
+    int f144;
+    char pad148[4];
+    int f14c;
+    void func_001BCD00(float dt);
+    void func_00157A00(float dt);
+};
+
 struct C_00157600 {
     void func_00157600(void *param);
 };
@@ -538,13 +592,17 @@ void func_001BC310(S_001BC310_Ctx *a0, S_001BC310_Node *p2, S_001BC310_Pair *p3,
     V4Raw_001BC310 E2;
     new_var3 = &E2;
     RotT_001BC310(&E1, &C, new_var);
-    RotT_001BC310(new_var3, &B, new_var);
+    RotT_001BC310(&E2, &B, new_var2->Mat());
     V4_001BC310 F;
     V4_001BC310 G;
     m = (*(S_001BC310_Xf *volatile *)&other->f2e4)->Mat();
     func_00030AC0(&A.x, &D.x, m);
-    Rot_001BC310(&F, &E1, m);
-    Rot_001BC310(&G, new_var3, m);
+    F.x = E1.x * m[0] + ((volatile V4Raw_001BC310 *)&E1)->z * m[2] + ((volatile V4Raw_001BC310 *)&E1)->y * m[1];
+    F.y = ((volatile V4Raw_001BC310 *)&E1)->y * m[5] + ((volatile V4Raw_001BC310 *)&E1)->z * m[6] + E1.x * m[4];
+    F.z = ((volatile V4Raw_001BC310 *)&E1)->y * m[9] + ((volatile V4Raw_001BC310 *)&E1)->z * m[10] + E1.x * m[8];
+    G.x = E2.x * m[0] + ((volatile V4Raw_001BC310 *)&E2)->z * m[2] + ((volatile V4Raw_001BC310 *)&E2)->y * m[1];
+    G.y = ((volatile V4Raw_001BC310 *)&E2)->y * m[5] + ((volatile V4Raw_001BC310 *)&E2)->z * m[6] + E2.x * m[4];
+    G.z = ((volatile V4Raw_001BC310 *)&E2)->y * m[9] + ((volatile V4Raw_001BC310 *)&E2)->z * m[10] + E2.x * m[8];
     view->f22c->func_00199790(0, &A);
     view->f22c->func_00199110(0, &F, &G, 0, 1, 0);
     other->f2ec &= 0xfd;
@@ -784,6 +842,95 @@ void C_001BCFE0::func_001BCCC0(int idx)
     f118 = f110[(unsigned int)idx - 1];
     f118->v34();
     f118->v27();
+}
+
+void UIManager::func_001BCD00(float dt)
+{
+    if (f14c == 0) {
+        switch (f138) {
+        case 1:
+            v29(f134);
+            f118->v27();
+            v31(f138, 1, 0, 0);
+            f138 = 4;
+            f13c = 1;
+            f118->v29(1);
+            f118->f128->v5();
+            break;
+        case 2:
+            v31(f138, 1, 0, 0);
+            f138 = 4;
+            f13c = 1;
+            f118->v29(1);
+            f118->f128->v5();
+            break;
+        case 7:
+            f138 = 4;
+            f13c = 2;
+            f118->v29(2);
+            break;
+        case 6:
+            f138 = 3;
+            f13c = 2;
+            f118->v29(2);
+            break;
+        case 8:
+            f138 = 5;
+            f13c = 2;
+            f118->v29(2);
+            f118->f128->v5();
+            break;
+        case 3:
+            if (f118->v30(dt)) {
+                if (f13c == 2) {
+                    f118->f128->v5();
+                    f138 = 9;
+                }
+                f13c = 0;
+            }
+            break;
+        case 4:
+            if (f118->v30(dt)) {
+                if (f13c == 1) {
+                    f118->f128->v7();
+                    f138 = 0;
+                    f13c = 0;
+                } else {
+                    if (f13c == 2) {
+                        f118->f128->v5();
+                        f138 = 1;
+                    }
+                    f13c = 0;
+                }
+            }
+            break;
+        case 5:
+            if (f118->v30(dt)) {
+                if (f13c == 2) {
+                    f138 = 10;
+                }
+                f13c = 0;
+            }
+            break;
+        case 9:
+            ((C_001D1A50 *)D_002A8490)->func_001D1A50(2, f130, f134);
+            f128 = 1;
+            f144 = 0;
+            break;
+        case 10:
+            ((C_001D1A50 *)D_002A8490)->func_001D1A50(9, 0, 0);
+            f144 = 1;
+            f128 = 1;
+            break;
+        }
+    } else {
+        f138 = 2;
+        f14c = 0;
+    }
+    if (f128) {
+        v30();
+    }
+    func_00157A00(dt);
 }
 
 int C_001BCFE0::func_001BCFE0(int idx)

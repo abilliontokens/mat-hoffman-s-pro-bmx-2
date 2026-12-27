@@ -170,9 +170,27 @@ struct C_166830 {
    void func_00166830(float, int *, int);
   void func_001664C0(float, int *, int);
  void func_00165A20(C_166830_Arg *, int, float, int *, int);
- void func_00165D00(float);
-};
-void func_0015C7D0(Vec4_166830 *, Vec4_166830 *, Vec4_166830 *, float);
+   void func_00165D00(float);
+  void MirrorQuat(Vec4_166830 &v);
+  void BlendQuat(Vec4_166830 old, Vec4_166830 *value, float blend, int flag);
+ };
+ void func_0015C7D0(Vec4_166830 *, Vec4_166830 *, Vec4_166830 *, float);
+ __forceinline void C_166830::MirrorQuat(Vec4_166830 &v)
+ {
+  int axis = fC;
+  Vec4_166830 q;
+  q.x = v.y; double z = v.z, w = v.w;
+  if (axis == 0) q.x = -q.x;
+  else if (axis == 1) z = -z;
+  else if (axis == 2) w = -w;
+  v.y = -q.x; v.z = -z; v.w = -w;
+ }
+ __forceinline void C_166830::BlendQuat(Vec4_166830 old, Vec4_166830 *value, float blend, int flag)
+ {
+  if (flag) MirrorQuat(old);
+  func_0015C7D0(&old, value, value, blend);
+ }
+
 void func_001640D0(int, int, int, void *);
 extern int D_002A8450, D_002A8454, D_002A8458, D_002A845C;
 extern float D_00275460;
@@ -300,14 +318,11 @@ void C_166830::func_001664C0(float t, int *b, int flag)
     }
 }
 
-#pragma optimize("a", on)
+#pragma optimize("a", off)
 void C_166830::func_00166830(float t, int *b, int flag)
 {
     int i;
-    Vec4_166830 v1, v2;
     C_166830_Item *item;
-    int *p;
-    float f;
 
     if (f208) {
         for (i = 0; i < f20C; i++) {
@@ -319,30 +334,11 @@ void C_166830::func_00166830(float t, int *b, int flag)
     for (i = 0; i < f18->f20; i++) {
         if (b != 0 && b[f18->f18[i]->f4] != 0)
             continue;
+        Vec4_166830 v2;
         f18->f18[i]->v2(f34, &v2);
-        {
-        const volatile int *src=(int*)&f200[f18->f18[i]->f4];
-        volatile int *dst=(volatile int*)&v1;
-        int x=src[0],y=src[1];
-        dst[0]=x;
-        x=src[2]; dst[1]=y;
-        y=src[3]; dst[2]=x; dst[3]=y;
-        }
+        BlendQuat(f200[f18->f18[i]->f4], &v2, t, flag);
         if (flag) {
-            int axis=fC; Vec4_166830 q;
-            q.x=v1.y; double z=v1.z,w=v1.w;
-            if(axis==0)q.x=-q.x; else if(axis==1)z=-z; else if(axis==2)w=-w;
-            v1.y=-q.x; v1.z=-z; v1.w=-w;
-        }
-        func_0015C7D0(&v1, &v2, &v2, t);
-        if (flag) {
-            int axis = fC;
-            Vec4_166830 q;
-            q.x = v2.y; double z = v2.z, w = v2.w;
-            if (axis == 0) q.x = -q.x;
-            else if (axis == 1) z = -z;
-            else if (axis == 2) w = -w;
-            v2.y = -q.x; v2.z = -z; v2.w = -w;
+            MirrorQuat(v2);
             item = f18->f18[i];
             f1EC[f1F0[item->f4]].f34->func_00199300(&v2);
         } else {
@@ -353,6 +349,7 @@ void C_166830::func_00166830(float t, int *b, int flag)
     for (i = 0; i < f18->f1C; i++) {
         if (b != 0 && b[f18->f14[i]->f4] != 0)
             continue;
+        Vec4_166830 v1, v2;
         v1.z = 0; v1.y = 0; v1.x = 0; v1.w = 1.0f;
         f18->f14[i]->v3(f34, &v1);
         v2.z = 0; v2.y = 0; v2.x = 0; v2.w = 1.0f;

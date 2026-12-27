@@ -79,6 +79,67 @@ static __forceinline float Abs_00126DD0(volatile float f) {
     return *(float *)&result;
 }
 
+/* the helpers below live in the neighbouring files; seen here so the compiler knows they keep no address */
+__declspec(noinline) void func_0011F610(S_00126DD0_Vec *pts, int n, S_00126DD0_Vec *mn, S_00126DD0_Vec *mx)
+{
+    *mx = pts[0];
+    *mn = pts[0];
+    for (int i = 1; i < n; i++) {
+        if (pts[i].x > mx->x) mx->x = pts[i].x;
+        else if (pts[i].x < mn->x) mn->x = pts[i].x;
+        if (pts[i].y > mx->y) mx->y = pts[i].y;
+        else if (pts[i].y < mn->y) mn->y = pts[i].y;
+        if (pts[i].z > mx->z) mx->z = pts[i].z;
+        else if (pts[i].z < mn->z) mn->z = pts[i].z;
+    }
+}
+
+__declspec(noinline) int func_001268E0(S_00126DD0_Vec *src, S_00126DD0_Vec *pos, S_00126DD0_Vec *outA, S_00126DD0_Vec *outB, S_00126DD0_Vec *posA, S_00126DD0_Vec *posB, int count, int *cntA, int *cntB, float thr, int mode)
+{
+    int sel;
+    *cntA = 0; *cntB = 0;
+    for (int i = 0; i < count; i++) {
+        switch (mode) {
+        case 0: if (pos[i].x > thr) sel = 1; else sel = 0; break;
+        case 1: if (pos[i].y > thr) sel = 1; else sel = 0; break;
+        case 2: if (pos[i].z > thr) sel = 1; else sel = 0; break;
+        }
+        if (sel) {
+            outA[*cntA * 2] = src[i * 2]; outA[*cntA * 2 + 1] = src[i * 2 + 1];
+            posA[*cntA] = pos[i]; (*cntA)++;
+        } else {
+            outB[*cntB * 2] = src[i * 2]; outB[*cntB * 2 + 1] = src[i * 2 + 1];
+            posB[*cntB] = pos[i]; (*cntB)++;
+        }
+    }
+    if (*cntB && *cntA) return 1;
+    *cntA = count / 2; *cntB = count - count / 2;
+    return 0;
+}
+
+__declspec(noinline) void func_00126A80(S_00126DD0_Vec *pts, int count, S_00126DD0_Vec *center, S_00126DD0_Vec *extent, float *volume, float *radius, S_00126DD0_Mat *matrix)
+{
+    S_00126DD0_Vec mx = *pts;
+    S_00126DD0_Vec mn = *pts;
+    for (int i = 0; i < count; i++) {
+        S_00126DD0_Vec v = *pts;
+        if (matrix) AsmTransformPoint(&v.x, &v.x, &matrix->m[0][0]);
+        if (v.x > mx.x) mx.x = v.x;
+        if (v.y > mx.y) mx.y = v.y;
+        if (v.z > mx.z) mx.z = v.z;
+        if (v.x < mn.x) mn.x = v.x;
+        if (v.y < mn.y) mn.y = v.y;
+        if (v.z < mn.z) mn.z = v.z;
+        pts++;
+    }
+    *center = Mul_00126DD0(Add_00126DD0(mn, mx), 0.5f);
+    *extent = Mul_00126DD0(Sub_00126DD0(mx, mn), 0.5f);
+    *radius = Length_00126DD0(extent->x, extent->y, extent->z);
+    float ex = AsmMaxF(AsmAbsF(extent->x + extent->x), 0.01f);
+    float ey = AsmMaxF(AsmAbsF(extent->y + extent->y), 0.01f);
+    float ez = AsmMaxF(AsmAbsF(extent->z + extent->z), 0.01f);
+    *volume = ez * ey * ex;
+}
 void func_00126A80(float *verts, int count, float *center, float *extent, float *volume, float *radius, float *matrix);
 
 #pragma optimize("a", on)
@@ -119,6 +180,8 @@ void func_00126DD0(S_00126DD0_Tri *tris, int count, S_00126DD0_Vec *verts, S_001
     float ez = AsmMaxF(AsmAbsF(extent->z + extent->z), 0.01f);
     *volume = ez * ey * ex;
 }
+#pragma optimize("", on)
+#pragma optimize("a", off)
 float func_00127190(float *verts, int count)
 {
     float center[4];
@@ -133,7 +196,7 @@ float func_00127190(float *verts, int count)
     return volume;
 }
 
-void func_001271E0(S_00126DD0_Tri *tris, int count, float *matrix, float *split, int *axisOut)
+void func_001271E0(S_00126DD0_Tri *tris, int count, S_00126DD0_Vec *verts, float *split, int *axisOut)
 {
     S_00126DD0_V4 mn, mx;
     int i, j;
@@ -158,10 +221,9 @@ void func_001271E0(S_00126DD0_Tri *tris, int count, float *matrix, float *split,
         if (mx.y - mn.y > best) { best = mx.y - mn.y; axis = 1; }
         if (mx.z - mn.z > best) { best = mx.z - mn.z; axis = 2; }
     }
-    int bytes = count * sizeof(S_00126DD0_Tri);
     int bestJ = 3;
-    S_00126DD0_Tri *a = (S_00126DD0_Tri *)func_001E8AA5(bytes);
-    S_00126DD0_Tri *b = (S_00126DD0_Tri *)func_001E8AA5(bytes);
+    S_00126DD0_Tri *a = (S_00126DD0_Tri *)func_001E8AA5(count * sizeof(S_00126DD0_Tri));
+    S_00126DD0_Tri *b = (S_00126DD0_Tri *)func_001E8AA5(count * sizeof(S_00126DD0_Tri));
     switch (axis) {
     case 0: *split = (bestJ + 1) * ((mx.x - mn.x) * 0.05f) + mn.x; break;
     case 1: *split = (bestJ + 1) * ((mx.y - mn.y) * 0.05f) + mn.y; break;
@@ -174,11 +236,11 @@ void func_001271E0(S_00126DD0_Tri *tris, int count, float *matrix, float *split,
         float va, vb;
         {
             S_00126DD0_V4 center; S_00126DD0_Vec extent; float radius;
-            func_00126DD0(a, na, matrix, &center, &extent, &va, &radius, 0);
+            func_00126DD0(a, na, verts, (S_00126DD0_Vec *)&center, &extent, &va, &radius, (S_00126DD0_Mat *)0);
         }
         {
             S_00126DD0_V4 center; S_00126DD0_Vec extent; float radius;
-            func_00126DD0(b, nb, matrix, &center, &extent, &vb, &radius, 0);
+            func_00126DD0(b, nb, verts, (S_00126DD0_Vec *)&center, &extent, &vb, &radius, (S_00126DD0_Mat *)0);
         }
         bestVol = vb + va;
     }
@@ -190,14 +252,14 @@ void func_001271E0(S_00126DD0_Tri *tris, int count, float *matrix, float *split,
             case 2: *split = (j + 1) * ((mx.z - mn.z) * 0.05f) + mn.z; break;
             }
             func_00126770(tris, a, b, count, &na, &nb, *split, i);
-            float va, vb, radius;
+            float va, vb;
             {
-                S_00126DD0_V4 center; S_00126DD0_Vec extent;
-                func_00126DD0(a, na, matrix, &center, &extent, &va, &radius, 0);
+                S_00126DD0_V4 center; S_00126DD0_Vec extent; float radius;
+                func_00126DD0(a, na, verts, (S_00126DD0_Vec *)&center, &extent, &va, &radius, (S_00126DD0_Mat *)0);
             }
             {
-                S_00126DD0_V4 center; S_00126DD0_Vec extent;
-                func_00126DD0(b, nb, matrix, &center, &extent, &vb, &radius, 0);
+                S_00126DD0_V4 center; S_00126DD0_Vec extent; float radius;
+                func_00126DD0(b, nb, verts, (S_00126DD0_Vec *)&center, &extent, &vb, &radius, (S_00126DD0_Mat *)0);
             }
             float sum = vb + va;
             if (sum < bestVol) {
@@ -217,76 +279,52 @@ void func_001271E0(S_00126DD0_Tri *tris, int count, float *matrix, float *split,
     func_001E8390(b);
 }
 
-void func_00127980(float *a0, float *a1, int n, float *out, int *axisOut)
+void func_00127980(S_00126DD0_Vec *a0, S_00126DD0_Vec *a1, int n, float *out, int *axisOut)
 {
-    extern float D_00275544;
-    extern float D_00275AEC;
-    extern float D_00275994;
-    void *func_001E8AA5(int size);
-    void func_001E8390(void *p);
-    void func_0011F610(float *verts, int count, float *mn, float *mx);
-    int func_001268E0(float *a, float *b, float *b0, float *b1, float *b2, float *b3, int n, int *c0, int *c1, float split, int axis);
-    float func_00127190(float *verts, int count);
-    void func_00126A80(float *verts, int count, float *center, float *extent, float *volume, float *radius, float *matrix);
-
-    float mn[4];
-    float e0, e1, e2;
+    S_00126DD0_Vec mx, mn;
     int axis;
-    float *b0, *b1, *b2, *b3;
+    func_0011F610(a0, n * 2, &mn, &mx);
+
+    float largest = 0.0f;
+    if (mx.x - mn.x > largest) { largest = mx.x - mn.x; axis = 0; }
+    if (mx.y - mn.y > largest) { largest = mx.y - mn.y; axis = 1; }
+    if (mx.z - mn.z > largest) { largest = mx.z - mn.z; axis = 2; }
+
+    int bestI = 9;
+    S_00126DD0_Vec *b0 = (S_00126DD0_Vec *)func_001E8AA5(n * 32);
+    S_00126DD0_Vec *b1 = (S_00126DD0_Vec *)func_001E8AA5(n * 32);
+    S_00126DD0_Vec *b2 = (S_00126DD0_Vec *)func_001E8AA5(n * 16);
+    S_00126DD0_Vec *b3 = (S_00126DD0_Vec *)func_001E8AA5(n * 16);
+    switch (axis) {
+    case 0: *out = (bestI + 1) * ((mx.x - mn.x) * 0.05f) + mn.x; break;
+    case 1: *out = (bestI + 1) * ((mx.y - mn.y) * 0.05f) + mn.y; break;
+    case 2: *out = (bestI + 1) * ((mx.z - mn.z) * 0.05f) + mn.z; break;
+    }
     int cnt0, cnt1;
     float best;
-    int bestI;
-    int i, j;
-
-    {
-        float mx[4];
-        mx[2] = 0.0f; mx[1] = 0.0f; mx[0] = 0.0f; mx[3] = 1.0f;
-        mn[2] = 0.0f; mn[1] = 0.0f; mn[0] = 0.0f; mn[3] = 1.0f;
-        func_0011F610(a0, n * 2, mn, mx);
-        float largest = 0.0f;
-        e0 = mx[0] - mn[0];
-        if (e0 > largest) { axis = 0; largest = e0; }
-        e1 = mx[1] - mn[1];
-        if (e1 > largest) { axis = 1; largest = e1; }
-        e2 = mx[2] - mn[2];
-        if (e2 > largest) axis = 2;
-    }
-    bestI = 9;
-    b0 = (float *)func_001E8AA5(n * 32);
-    b1 = (float *)func_001E8AA5(n * 32);
-    b2 = (float *)func_001E8AA5(n * 16);
-    b3 = (float *)func_001E8AA5(n * 16);
-    switch (axis) {
-    case 0: { double extent = e0; float scaled = extent * D_0027954C; *out = scaled * D_00275AEC + mn[0]; break; }
-    case 1: { double extent = e1; float scaled = extent * D_0027954C; *out = scaled * D_00275AEC + mn[1]; break; }
-    case 2: { double extent = e2; float scaled = extent * D_0027954C; *out = scaled * D_00275AEC + mn[2]; break; }
-    }
     if (func_001268E0(a0, a1, b0, b1, b2, b3, n, &cnt0, &cnt1, *out, axis)) {
-        best = func_00127190(b0, cnt0 * 2);
-        best = func_00127190(b1, cnt1 * 2) + best;
+        float first = func_00127190((float *)b0, cnt0 * 2);
+        best = func_00127190((float *)b1, cnt1 * 2) + first;
     } else {
-        best = func_00127190(a0, n * 2) * D_00275994;
+        best = func_00127190((float *)a0, n * 2) * 100.0f;
     }
-    for (i = 0; i < 18; i++) {
-        for (j = 0; j < 3; j++) {
+    for (int i = 0; i < 18; i++) {
+        for (int j = 0; j < 3; j++) {
             switch (j) {
-            case 0: { double extent = e0; float scaled = extent * D_0027954C; *out = scaled * (i + 1) + mn[0]; break; }
-            case 1: { double extent = e1; float scaled = extent * D_0027954C; *out = scaled * (i + 1) + mn[1]; break; }
-            case 2: { double extent = e2; float scaled = extent * D_0027954C; *out = scaled * (i + 1) + mn[2]; break; }
+            case 0: *out = (i + 1) * ((mx.x - mn.x) * 0.05f) + mn.x; break;
+            case 1: *out = (i + 1) * ((mx.y - mn.y) * 0.05f) + mn.y; break;
+            case 2: *out = (i + 1) * ((mx.z - mn.z) * 0.05f) + mn.z; break;
             }
             if (func_001268E0(a0, a1, b0, b1, b2, b3, n, &cnt0, &cnt1, *out, j)) {
-                float center1[4];
-                float extent1[4];
-                float vol1, radius;
-                float center2[4];
-                float extent2[4];
-                float vol2;
-                extent1[2] = 0.0f; extent1[1] = 0.0f; extent1[0] = 0.0f; extent1[3] = 1.0f;
-                func_00126A80(b0, cnt0 * 2, center1, extent1, &vol1, &radius, 0);
-                extent2[2] = 0.0f; extent2[1] = 0.0f; extent2[0] = 0.0f; extent2[3] = 1.0f;
-                func_00126A80(b1, cnt1 * 2, center2, extent2, &vol2, &radius, 0);
-                if (vol2 + vol1 < best) {
-                    best = vol2 + vol1;
+                float volume0, volume1, radius0, radius1;
+                S_00126DD0_V4 center0, center1;
+                S_00126DD0_Vec extent0;
+                func_00126A80(b0, cnt0 * 2, (S_00126DD0_Vec *)&center0, &extent0, &volume0, &radius0, 0);
+                S_00126DD0_Vec extent1;
+                func_00126A80(b1, cnt1 * 2, (S_00126DD0_Vec *)&center1, &extent1, &volume1, &radius1, 0);
+                float volume = volume1 + volume0;
+                if (volume < best) {
+                    best = volume;
                     bestI = i;
                     axis = j;
                 }
@@ -295,9 +333,9 @@ void func_00127980(float *a0, float *a1, int n, float *out, int *axisOut)
     }
     *axisOut = axis;
     switch (axis) {
-    case 0: { *out = SplitPosition_00127980(e0, bestI, mn[0]); break; }
-    case 1: { *out = SplitPosition_00127980(e1, bestI, mn[1]); break; }
-    case 2: { *out = SplitPosition_00127980(e2, bestI, mn[2]); break; }
+    case 0: *out = (bestI + 1) * ((mx.x - mn.x) * 0.05f) + mn.x; break;
+    case 1: *out = (bestI + 1) * ((mx.y - mn.y) * 0.05f) + mn.y; break;
+    case 2: *out = (bestI + 1) * ((mx.z - mn.z) * 0.05f) + mn.z; break;
     }
     func_001E8390(b0);
     func_001E8390(b1);

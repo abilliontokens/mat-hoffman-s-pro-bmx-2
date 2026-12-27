@@ -74,6 +74,9 @@ struct C_0016A910 {
     char pad1CD[3];
     u32 f1D0, f1D4, f1D8, f1DC, f1E0, f1E4, f1E8, f1EC;
     void func_0016A910(C_0016A910 *src, int flag);
+    void func_0016A250(u32 value);
+    void func_0016A260();
+    void func_0016A280();
 };
 
 /* SmokeParticleEmitter */
@@ -126,6 +129,7 @@ struct EmitterLoad {
     int f1D0, f1D4, f1D8;
     float f1DC, f1E0, f1E4, f1E8, f1EC;
     int func_0016A3A0(EmitterReader *r);
+    void func_0016A2B0();
 };
 
 int EmitterLoad::func_0016A3A0(EmitterReader *r) {
@@ -332,6 +336,34 @@ void ParticleEmitter::func_0016A220(void *a, u32 *b)
     if (b) { V4u *d=(V4u *)&f44; *d=*(V4u *)b; }
 }
 
+void C_0016A910::func_0016A250(u32 value) { f64 = value; }
+
+void C_0016A910::func_0016A260() {
+    b1 = true;
+    f194 = 0u;
+}
+
+#pragma optimize("t", on)
+void C_0016A910::func_0016A280() {
+    unsigned char &flags = *((unsigned char *)this + 0x1CC);
+    flags &= (unsigned char)~6;
+    v34 = v24;
+    f194 = 0;
+}
+
+void EmitterLoad::func_0016A2B0() {
+    f1D4 = f1D8;
+    if (f1D0 == 1) {
+        f1DC = f1E4;
+    } else if (f1D0 == 2) {
+        double t = (float)func_001E8833() * D_002754B0;
+        f1DC = (f1E4 - f1E0) * t + f1E0;
+    } else if (f1D0 == 3) {
+        f1DC = f1E4;
+    }
+}
+
+#pragma optimize("", on)
 int ParticleEmitter::func_0016A330(char *buf) {
     C_00168280 obj;
 

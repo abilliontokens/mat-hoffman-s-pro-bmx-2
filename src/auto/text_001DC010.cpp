@@ -68,6 +68,7 @@ extern PFN_LaunchCallback D_002A0440[];
 extern PFN_LaunchCallback D_002A0444[];
 extern char D_0028FA24;
 extern char D_001DC7F0;
+extern "C" void *func_001EA1A1(int, int);
 extern char D_001DC810;
 
 struct S_TimeFields {
@@ -205,6 +206,11 @@ extern "C" void _ReadWriteBarrier(void);
 static __forceinline float Abs_001DC010(float a) { _ReadWriteBarrier(); volatile int i = *(volatile int *)&a & 0x7fffffff; _ReadWriteBarrier(); return *(float *)&i; }
 static __forceinline float Sqrt_001DC010(float x) { return sqrtf(x); }
 static __forceinline float Dot_001DC010(const float *a, const float *b) { float d = a[1] * b[1]; d += a[0] * b[0]; d += a[2] * b[2]; return d; }
+V4_001DC010 func_0001C610(const void *a, const void *b);
+V4_001DC010 func_0001E9E0(const V4_001DC010 &in);
+/* a cross product with a constant axis has a type of its own */
+struct AxisCross_001DC010 : V4_001DC010 { AxisCross_001DC010(float a, float b, float c, float d) : V4_001DC010(a, b, c, d) {} };
+AxisCross_001DC010 func_0001C610(const int *axis, const void *b);
 static __forceinline void Copy_001DC010(const S_WaterVector *src, S_WaterVector *dst) { *dst = *src; }
 
 struct C_001DC540 {
@@ -215,10 +221,10 @@ struct C_001DC540 {
 void XboxWaterDisplacement::func_001DC010()
 {
     char *cam = (char *)D_002EFDB8[1];
-    WaterFrame_001DC010 frame;
+    struct { Vtx_001DC010 verts[4]; S_WaterVector side; } frame;
 
-    W_001DC010(this, 0x54, S_WaterVector) = *func_0001E9E0(&frame.scratch[0], func_0001C610(&frame.scratch[1], D_002AC750, cam + 0x180));
-    W_001DC010(this, 0x64, S_WaterVector) = *func_0001E9E0(&frame.scratch[2], func_0001C610(&frame.scratch[0], cam + 0x180, &W_001DC010(this, 0x54, S_WaterVector)));
+    W_001DC010(this, 0x54, S_WaterVector) = *func_0001E9E0(&frame.side, (const S_WaterVector *)&(const V4_001DC010 &)func_0001C610(D_002AC750, cam + 0x180)),
+    W_001DC010(this, 0x64, V4_001DC010) = func_0001E9E0(*(V4_001DC010 *)func_0001C610(&frame.side, cam + 0x180, &W_001DC010(this, 0x54, S_WaterVector)));
     float d = Dot_001DC010(&W_001DC010(this, 0x64, float), &W_001DC010(this, 0xb4, float));
     d = AsmMaxF(-1.0f, d);
     d = AsmMinF(1.0f, d);
@@ -288,6 +294,7 @@ void XboxWaterDisplacement::func_001DC010()
         }
     }
 }
+
 undefined4 C_001DC540::func_001DC540(byte param_1)
 {
   int func_001DBA40(...);
@@ -335,6 +342,10 @@ void XboxWaterDisplacement::func_001DC560() {
  func_00200230(D_002EFDB8[1]+0x1e0/4);
  ((S_WaterVirtual*)D_002A8490)->slot7();
  func_00157960();
+}
+
+extern "C" void func_001DC7F0(int unused, int num, int size) {
+    func_001EA1A1(num, size);
 }
 
 void func_001DC810(int a, int b) {

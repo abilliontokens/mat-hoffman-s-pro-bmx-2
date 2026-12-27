@@ -31,6 +31,24 @@ struct S_1BB4F0_Arg3 {
     int f114;
 };
 
+/* one-word handles, as the slot table and its callback pass them */
+struct S_1BB4F0_Handle {
+    int id;
+    bool IsSet() const { return id != 0; }
+    bool operator==(const S_1BB4F0_Handle &other) const { return id == other.id; }
+    bool operator!=(const S_1BB4F0_Handle &other) const { return id != other.id; }
+};
+struct S_1BB4F0_Context {
+    int value;
+};
+typedef void (*S_1BB4F0_Callback)(S_1BB4F0_Arg1 *a, S_1BB4F0_Arg3 *b, S_1BB4F0_Context c, int d);
+/* a callback and the value it is called with, side by side at +0x110 */
+struct S_1BB4F0_Listener {
+    void (*notify)(S_1BB4F0_Arg1 *a, S_1BB4F0_Arg3 *b, int c, int d);
+    int context;
+    void Notify(S_1BB4F0_Arg1 *a, S_1BB4F0_Arg3 *b, int d) { notify(a, b, context, d); }
+};
+
 struct S_1BB4F0_Obj {
     char pad0[0x1E0];
     int f1E0;
@@ -490,29 +508,22 @@ struct C_001BBBE0 {
 
 void func_001BB4F0(S_1BB4F0_Arg1 *a1, int a2, S_1BB4F0_Arg3 *a3, int enable)
 {
-    S_1BB4F0_List *list;
     S_1BB4F0_Obj *obj;
-    S_1BB4F0_Obj **pp;
-    bool found;
+    int found;
     int idx;
     int i;
     int key;
-    int n;
     if (enable == 0) return;
     if (D_002A8490->f2E0->f4 == 10) return;
     key = a1->f64;
-    list = D_002A8490->f2A4->f64->f4E0;
-    n = list->f24;
-    found = false;
-    i = 0;
-    if (n > 0) {
-        pp = list->f1A8;
-        do {
-            if (found) break;
-            obj = *pp;
-            if (obj->f1E0 == key) { found = true; idx = i; }
-            i++; pp++;
-        } while (i < n);
+    S_1BB4F0_Sub64 *owner = D_002A8490->f2A4->f64;
+    found = 0;
+    for (i = 0; i < owner->f4E0->f24 && !found; i++) {
+        obj = owner->f4E0->f1A8[i];
+        if (obj->f1E0 == key) {
+            found = 1;
+            idx = i;
+        }
     }
     if (!found) return;
     if (a3->fE4 == 2) {
@@ -722,27 +733,30 @@ void C_001BBDD0::func_001BBDD0(int *a, int b)
 void C_001BBAA0::func_001BBE20(int a)
 {
     int i;
-    int *p0;
     unk2E8 = a;
     for (i = 0; i < unk2E4->unk88; i++) {
         if (unk2E4->unk84[i] == a) return;
     }
     if (unk2EC & 2) {
         for (i = 0; i < unk98; i++) {
-            int x = unkBC[i];
-            if (x == -1 && unkC0[i] == x) {
+            if (unkBC[i] == -1 && unkC0[i] == -1) {
                 if (unkC4[i] > D_00275544) {
                     unkCC[i] = a;
-                    int value = ((int *)unkC4)[i];
-                    ((int *)unkC8)[i] = value;
+                    unkC8[i] = unkC4[i];
                 } else {
                     ((void (*)(int, void *, void *, int))unkB8[i])(a, this, unkB4[i], 1);
                 }
-            } else if (x == unkD0 || ((p0 = *(int * volatile *)&unkC0)[i] != -1 && unkD0 > p0[i])) {
+            } else if (unkBC[i] == unkD0) {
                 if (unkC4[i] > D_00275544) {
                     unkCC[i] = a;
-                    _ReadWriteBarrier();
-                    ((int *)unkC8)[i] = ((volatile int *)unkC4)[i];
+                    unkC8[i] = unkC4[i];
+                } else {
+                    ((void (*)(int, void *, void *, int))unkB8[i])(a, this, unkB4[i], 1);
+                }
+            } else if (unkC0[i] != -1 && unkD0 > unkC0[i]) {
+                if (unkC4[i] > D_00275544) {
+                    unkCC[i] = a;
+                    unkC8[i] = unkC4[i];
                 } else {
                     ((void (*)(int, void *, void *, int))unkB8[i])(a, this, unkB4[i], 1);
                 }

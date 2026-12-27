@@ -174,9 +174,10 @@ struct C_00192470 : C_0001DFE0 {
     void func_00192510(int a1, int *a2);
     void func_00192530(int a1, int a2, int a3, int a4);
     int func_00192530(int a1, int a2, int a3, void *a4);
-    int func_00192550(int a1, int a2, int a3, int a4, void *a5);
+          int func_00192550(int a1, int a2, int a3, int a4, void *a5);
     int func_00192570();
     void func_00192610();
+    void func_00192620();
     void func_00192630();
     void func_00192680();
     void func_00192840(int *row, int *limit);
@@ -406,6 +407,14 @@ int C_00192470::func_00192530(int a1, int a2, int a3, void *a4)
     return 1;
 }
 
+int C_00192470::func_00192550(int a1, int a2, int a3, int a4, void *a5)
+{
+    f3C = 0;
+    f40 = 0;
+    flags |= 1;
+    return 1;
+}
+
 int C_00192470::func_00192570()
 {
     int *row;
@@ -438,8 +447,14 @@ int C_00192470::func_00192570()
 
 void C_00192470::func_00192610()
 {
-    unsigned char flags = fE;
-    fE = flags | 1;
+ fE |= 1;
+ f3C = 0;
+ f40 = 0;
+}
+
+void C_00192470::func_00192620()
+{
+    fE &= 0xFE;
     f3C = 0;
     f40 = 0;
 }

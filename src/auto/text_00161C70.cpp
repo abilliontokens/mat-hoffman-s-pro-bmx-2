@@ -41,6 +41,12 @@ struct PositionElement {
     void func_0015B680();
 };
 
+struct RotationElement_00162A10 {
+ char pad[0x18];
+ void func_0015B7C0();
+ void *func_00162A10(unsigned char flags);
+};
+
 struct LinearPositionController {
     void *func_001629A0(unsigned char flags);
 };
@@ -186,13 +192,14 @@ struct C_00162610 {
 };
 
 
-void func_00161C70(float t, int n, float *dst, float *src)
+void func_00161C70(float t, int n, float *dst, float *prev)
 {
-    float *prev = src; src += n;
-    for (int i=1; i<=n; ++i) {
-        *dst += (*prev * 3.0f - *src) * t * 0.5f;
-        *src++ = *prev++;
-        ++dst;
+    float *out = dst;
+    float *cur = prev;
+    float *src = &prev[n];
+    for (int i = 0; i < n; i++) {
+        *out++ += (*cur * 3.0f - *src) * t * 0.5f;
+        *src++ = *cur++;
     }
 }
 
@@ -288,22 +295,14 @@ void func_00162020(float *out, float *m, int transpose)
  if (transpose) AsmTransposeMatrix(out,t);
  else AsmCopyMatrix(out,t);
 }
-int func_00162210(float *volatile out, float *m)
+int func_00162210(float *out, float *m)
 {
     float det = (VF_00162020(m[10]) * m[5] - m[9] * m[6]) * m[0]
               - (VF_00162020(m[4]) * m[10] - VF_00162020(m[8]) * m[6]) * m[1]
               + (m[9] * m[4] - VF_00162020(m[8]) * m[5]) * m[2];
     if (det == 0.0f) return 0;
     func_00162020(out, m, 1);
-    *(volatile float *)&det = 1.0f / det;
-    for (int i = 8; i > 0; --i) {
-        float *p = out;
-        float *q = out;
-        float s = *(volatile float *)&det;
-        q[0] = p[0] * s;
-        q[1] = p[1] * s;
-        out = p + 2;
-    }
+    AsmScaleMatrix(out, out, 1.0f / det);
     return 1;
 }
 
@@ -586,10 +585,20 @@ void *LinearPositionController::func_001629A0(unsigned char flags) {
  if(flags & 2) {
  unsigned count=((unsigned *)this)[-1]; char *base=(char *)this-4;
  PositionElement *p=(PositionElement *)((char *)this+count*0x18);
- if ((--count & 0x80000000u) == 0) { unsigned k=count+1; do { --p; p->func_0015B680(); } while(--k); }
+ if ((int)--count >= 0) { unsigned k=count+1; do { --p; p->func_0015B680(); } while(--k); }
  if(flags&1) func_001E891B(base); return base;
  }
  ((PositionElement *)this)->func_0015B680(); if(flags&1) func_001E891B(this); return this;
+}
+
+void *RotationElement_00162A10::func_00162A10(unsigned char flags) {
+ if(flags & 2) {
+ int *base=(int *)this-1; int count=*base;
+ RotationElement_00162A10 *p=this+count;
+ while (--count >= 0) { --p; p->func_0015B7C0(); }
+ if(flags&1) func_001E891B(base); return base;
+ }
+ func_0015B7C0(); if(flags&1) func_001E891B(this); return this;
 }
 
 void C_00162A80::func_00162A80(C_00162790 *item)

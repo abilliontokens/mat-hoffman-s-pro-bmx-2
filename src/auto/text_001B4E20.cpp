@@ -3,6 +3,34 @@
 #include "ghidra.h"
 #include <string.h>
 #include "asm_helpers.h"
+struct C_001B5000;
+struct S_001B5A8B_List {
+    char pad0[0x24];
+    int count;
+    C_001B5000 **items;
+};
+struct S_001B5A8B_Owner {
+    char pad0[0x3ac];
+    S_001B5A8B_List *list;
+};
+struct S_001B5A8B_Queue {
+    void func_001BBAA0(void *obj, void (__cdecl *callback)(int,int,void*,int));
+};
+void __cdecl func_0001C020(int, int, void *, int);
+void __cdecl func_0001C040(int, int, void *, int);
+struct C_001B5A8B {
+    char pad0[0x110];
+    int f110;
+    char f114[0x78];
+          int func_001B5A90(S_001B5A8B_Owner *, S_001B5A8B_Queue *);
+     int func_001B5C10(S_001B5A8B_Owner *, S_001B5A8B_Queue *);
+};
+struct AnimationSequenceChangeTriggerAction {
+ char pad0[0x110];
+ int f110;
+ char f114[0x78];
+ int func_001B5C10(S_001B5A8B_Owner *, S_001B5A8B_Queue *);
+};
 static inline const int &min_ref(const int &a, const int &b) { return b < a ? b : a; }
 static inline int min_val_001B4E20(int a, int b) { return b < a ? b : a; }
 struct C_001B5D00 {
@@ -130,6 +158,16 @@ struct S_001B5A00_Stream {
     void func_00168C50(void *name, int def, void *dst);
 };
 
+extern int D_0028CC68;
+struct C_001B5B90 {
+    char pad0[8];
+    char f08[0x104];
+    int f10C;
+    int f110;
+    char f114[0x78];
+    char f18C[0x78];
+    int func_001B5B90(S_001B5A00_Stream *stream, int a1);
+};
 struct C_001B5A00 {
     int func_001B5A00(S_001B5A00_Stream *stream, int a1);
     int func_001B5A30(S_001B5A00_Stream *stream, int a1);
@@ -683,6 +721,66 @@ int C_001B5A00::func_001B5A30(S_001B5A00_Stream *stream, int a1)
     stream->func_00168BE0(&D_0027AF24, &D_00275630, (char *)this + 0x114, 0x77);
     stream->func_00168BE0(&D_0028CC30, &D_00275630, (char *)this + 8, 0x103);
     return 1;
+}
+
+int C_001B5A8B::func_001B5A90(S_001B5A8B_Owner *owner, S_001B5A8B_Queue *queue)
+{
+ int index=-1;
+ if(f110==-1) {
+  int count=owner->list->count;
+  int i=0;
+  if(count>0) {
+   C_001B5000 **items=owner->list->items;
+   do {
+    C_001B5000 *p=*items;
+    if(*(int *)((char *)p+4)==1 && strcmp(f114,p->fA0)==0) index=i;
+    ++i; ++items;
+   } while(i<count);
+  }
+ } else index=f110-1;
+ C_001B5000 *p=owner->list->items[index];
+ const char *src=p->fA0;
+ char *dst=f114;
+ char ch;
+ do { ch=*src++; *dst++=ch; } while(ch);
+ f110=index;
+ p->f78[0]=0;
+ if(queue) queue->func_001BBAA0(p,func_0001C020);
+ return 1;
+}
+
+int C_001B5B90::func_001B5B90(S_001B5A00_Stream *stream, int a1)
+{
+    stream->func_00168C50(&D_0028CC4C, 0, &f10C);
+    stream->func_00168BE0(&D_0027AF24, &D_00275630, f114, 0x77);
+    stream->func_00168BE0(&D_0028CC68, &D_00275630, f18C, 0x77);
+    stream->func_00168BE0(&D_0028CC30, &D_00275630, f08, 0x103);
+    return 1;
+}
+
+int AnimationSequenceChangeTriggerAction::func_001B5C10(S_001B5A8B_Owner *owner, S_001B5A8B_Queue *queue)
+{
+ int index=-1;
+ if(f110==-1) {
+  int count=owner->list->count;
+  int i=0;
+  if(count>0) {
+   C_001B5000 **items=owner->list->items;
+   do {
+    C_001B5000 *p=*items;
+    if(*(int *)((char *)p+4)==1 && strcmp(f114,p->fA0)==0) index=i;
+    ++i; ++items;
+   } while(i<count);
+  }
+ } else index=f110-1;
+ C_001B5000 *p=owner->list->items[index];
+ const char *src=p->fA0;
+ char *dst=f114;
+ char ch;
+ do { ch=*src++; *dst++=ch; } while(ch);
+ f110=index;
+ if(queue) queue->func_001BBAA0(this,func_0001C040);
+ return 1;
 }
 
 C_001B5D00* C_001B5D00::func_001B5D00(void) {

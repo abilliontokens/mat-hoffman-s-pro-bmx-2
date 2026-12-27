@@ -16,7 +16,24 @@ struct V4p_00120FF0 : S_0011F4B0_V4 {
 struct S_001206E0_Tri { int pad0[2]; float t; short x, y, z; };
 struct S_00120B20_Seg { S_0011F4B0_V4 a, b; };
 
-void func_0011F0E0(void *a, void *b, void *c, void *indices, void **data);
+struct C_0011EDF0 { float x,y,z,w; C_0011EDF0 *func_0011EDF0(s16 *p); };
+struct S_0011F5A0_V3 { int x,y,z; };
+__declspec(noinline) void func_0011F0E0(void *pa, void *pb, void *pc, void *pi, void **data)
+{
+ C_0011EDF0 *a=(C_0011EDF0*)pa,*b=(C_0011EDF0*)pb,*c=(C_0011EDF0*)pc;
+ unsigned short *indices=(unsigned short*)pi;
+ if(data[2]) {
+  s16 *p=(s16*)data[0]; C_0011EDF0 t;
+  t.func_0011EDF0(p+indices[0]*3); *a=t;
+  t.func_0011EDF0(p+indices[1]*3); *b=t;
+  t.func_0011EDF0(p+indices[2]*3); *c=t;
+ } else {
+  S_0011F5A0_V3 *p=(S_0011F5A0_V3*)data[0];
+  int i0=indices[0]; ((int*)a)[0]=p[i0].x; ((int*)a)[1]=p[i0].y; ((int*)a)[2]=p[i0].z; a->w=1.0f;
+  int i1=indices[1]; ((int*)b)[0]=p[i1].x; ((int*)b)[1]=p[i1].y; ((int*)b)[2]=p[i1].z; b->w=1.0f;
+  int i2=indices[2]; ((int*)c)[0]=p[i2].x; ((int*)c)[1]=p[i2].y; ((int*)c)[2]=p[i2].z; c->w=1.0f;
+ }
+}
 void func_0011F540(S_0011F4B0_V4 *out, S_0011F4B0_V4 pos, float *m);
 void func_00030A30(S_0011F4B0_V4 *out, S_0011F4B0_V4 v, float *m);
 int func_0011FF30(S_0011F4B0_V4 *p, void *tri);
@@ -48,16 +65,22 @@ static inline void Cross_00120FF0(S_0011F4B0_V4 *a, S_0011F4B0_V4 *b, S_0011F4B0
 static __forceinline float Abs_00120FF0(float f) { int i = *(int *)&f & 0x7fffffff; return *(float *)&i; }
 static __forceinline float Dot_00120FF0(S_0011F4B0_V4 *a, S_0011F4B0_V4 *b) { return (float)((float)(a->y * b->y) + (float)(a->x * b->x)) + (float)(a->z * b->z); }
 
-struct V4_00120B20 {
-    float x, y, z, w;
+struct V4_00120B20 : S_0011F4B0_V4 {
     V4_00120B20() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
-    V4_00120B20(float a, float b, float c) { w = 1.0f; x = a; y = b; z = c; }
+    V4_00120B20(float a, float b, float c) { x = a; y = b; z = c; w = 1.0f; }
 };
 struct S_00120B20_Seg2 { V4_00120B20 a, b; };
-void func_0011F540(V4_00120B20 *out, V4_00120B20 pos, float *m);
-void func_00030A30(V4_00120B20 *out, V4_00120B20 v, float *m);
-int func_0011FF30(V4_00120B20 *p, void *tri);
-float func_0011F8E0(V4_00120B20 *a, V4_00120B20 *b, V4_00120B20 *c, V4_00120B20 *d);
+static __forceinline void Clear_00120B20(S_0011F4B0_V4 &v) { v.z = 0.0f; v.y = 0.0f; v.x = 0.0f; v.w = 1.0f; }
+/* the swept segment (p, d) and the triangle's first corner */
+struct Start_00120B20 {
+    S_0011F4B0_V4 d, v0, p;
+    Start_00120B20() { Clear_00120B20(p); Clear_00120B20(d); Clear_00120B20(v0); }
+};
+/* the triangle's other two corners */
+struct Rest_00120B20 {
+    S_0011F4B0_V4 v1, v2;
+    Rest_00120B20() { Clear_00120B20(v1); Clear_00120B20(v2); }
+};
 
 static __forceinline V4_00120B20 operator-(const V4_00120B20 &a, const V4_00120B20 &b) {
     return V4_00120B20(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -87,38 +110,30 @@ static __forceinline float DotV_00120B20(const S_0011F4B0_V4 &a, const S_0011F4B
 
 int func_00120B20(S_001206E0_Tri *tri, S_00120B20_Seg2 *seg, float radius, int unused, float *m)
 {
-    V4_00120B20 n(tri->x * D_002B9348, tri->y * D_002B9348, tri->z * D_002B9348);
-    V4_00120B20 p;
-    V4_00120B20 d;
-    V4_00120B20 v0;
-    V4_00120B20 v1;
-    V4_00120B20 v2;
-    func_0011F0E0(&v0, &v1, &v2, tri, D_002B92F4);
-    func_0011F540(&p, seg->a, m);
-    func_00030A30(&d, seg->b - seg->a, m);
-    float t = -((DotV2_00120B20(n, p) + tri->t) / DotV2_00120B20(n, d));
-    t = AsmMaxF(AsmMinF(t, 1.0f), 0.0f);
-    V4_00120B20 h = d * t + p;
-    float dist = DotV2_00120B20(h - v0, n);
-    if (AsmAbsF(dist) > radius) {
-        return 0;
-    }
-    if (func_0011FF30(&(h - n * dist), tri) != 0) {
-        return 1;
-    }
-    V4_00120B20 e = v1 - v0;
-    if (func_0011F8E0(&p, &d, &v0, &e) > radius) {
-        return 1;
-    }
-    e = v2 - v1;
-    if (func_0011F8E0(&p, &d, &v1, &e) > radius) {
-        return 1;
-    }
-    e = v0 - v2;
-    if (func_0011F8E0(&p, &d, &v2, &e) > radius) {
-        return 1;
-    }
-    return 0;
+ V4_00120B20 &n=V4_00120B20();
+ n.x=tri->x*D_002B9348; n.y=tri->y*D_002B9348; n.z=tri->z*D_002B9348;
+ Start_00120B20 s;
+ Rest_00120B20 r;
+ func_0011F0E0(&s.v0,&r.v1,&r.v2,tri,D_002B92F4);
+ func_0011F540(&s.p,seg->a,m);
+ func_00030A30(&s.d,seg->b-seg->a,m);
+ float t=-(((n.y*s.p.y+n.x*s.p.x)+n.z*s.p.z+tri->t)/((n.y*s.d.y+n.x*s.d.x)+n.z*s.d.z));
+ t=AsmMaxF(AsmMinF(t,1.0f),0.0f);
+ double dy=s.d.y; double dz=s.d.z;
+ V4p_00120FF0 h=V4p_00120FF0(s.d.x*t,(float)dy*t,(float)dz*t)+s.p;
+ float dist=DotV_00120B20(h-s.v0,n);
+ if(AsmAbsF(dist)>radius)return 0;
+ {
+ V4p_00120FF0 proj=h-n*dist;
+ if(func_0011FF30(&proj,tri))return 1;
+ }
+ V4p_00120FF0 e=r.v1-s.v0;
+ if(func_0011F8E0(&s.p,&s.d,&s.v0,&e)>radius)return 1;
+ e=r.v2-r.v1;
+ if(func_0011F8E0(&s.p,&s.d,&r.v1,&e)>radius)return 1;
+ e=s.v0-r.v2;
+ if(func_0011F8E0(&s.p,&s.d,&r.v2,&e)>radius)return 1;
+ return 0;
 }
 
 int func_00120FF0(float *p0, float *extA, float *p1, float *extB, float *m)

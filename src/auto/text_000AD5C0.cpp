@@ -19,6 +19,24 @@ struct T {
     int func_000AD5C0(int a, int *out, int c);
 };
 
+static volatile int D_0027B54C;
+
+struct Dir { int v; };
+static inline void AddInput(Dir *u, int &cnt, int &flag, const Dir &d)
+{
+    if (flag) {
+        if (d.v != -1) {
+            if (cnt == 0 || d.v != u[cnt - 1].v) {
+                u[cnt++] = d;
+                flag = 0;
+            }
+        }
+    } else if (d.v == -1) {
+        u[cnt++] = d;
+        flag = 1;
+    }
+}
+
 int T::func_000AD5C0(int a, int *out, int c)
 {
     int t[5];
@@ -29,23 +47,21 @@ int T::func_000AD5C0(int a, int *out, int c)
     n = f140;
     if (n == 0)
         return 0;
-    int sentinel;
-    memset(&sentinel, 0xff, sizeof(sentinel));
-    if (a == sentinel) {
+    if (a == -1) {
         for (i = 0; i < 5; i++) {
             if (aF0[i])
                 t[i] = a28[i];
             else
                 t[i] = -2;
         }
-        memset(u, 0xff, sizeof(u));
         cnt = 0;
+        memset(u, -1, sizeof(u));
         flag=1;
-        v=t[0]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}
-        v=t[1]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}
-        v=t[2]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}
-        v=t[3]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}
-        v=t[4]; if(flag) { if(v!=sentinel) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if(v==sentinel) {u[cnt++]=v; flag=1;}
+        v=t[0]; if(flag) { if(v!=-1) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if((v==-1)|flag) {u[cnt++]=v; flag=1;}
+        v=t[1]; if(flag) { if(v!=-1) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if((v==-1)|flag) {u[cnt++]=v; flag=1;}
+        v=t[2]; if(flag) { if(v!=-1) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if((v==-1)|flag) {u[cnt++]=v; flag=1;}
+        v=t[3]; if(flag) { if(v!=-1) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if((v==-1)|flag) {u[cnt++]=v; flag=1;}
+        v=t[4]; if(flag) { if(v!=-1) { if(cnt==0 || v!=u[cnt-1]) {u[cnt++]=v; flag=0;} } } else if((v==-1)|flag) {u[cnt++]=v; flag=1;}
         if(u[0]==4 && u[1]==-1 && u[2]==6 && u[3]==-1 && u[4]==6) {for(i=1;i<f140;i++) a78[i]=0; return 5;}
         if(u[0]==4 && u[1]==-1 && u[2]==4 && u[3]==-1 && u[4]==4) {for(i=1;i<f140;i++) a78[i]=0; return 3;}
         if(u[0]==6 && u[1]==-1 && u[2]==4 && u[3]==-1 && u[4]==4) {for(i=1;i<f140;i++) a78[i]=0; return 4;}

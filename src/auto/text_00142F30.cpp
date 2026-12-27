@@ -424,6 +424,8 @@ static __forceinline void UploadBones_1432B0(Alloc190 *self)
     }
 }
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 void Alloc190::func_001432B0()
 {
     int i;
@@ -439,41 +441,43 @@ void Alloc190::func_001432B0()
     func_001FEBD0(3, (char *)this + 0x180);
     if (D_002BECB8) {
         D_002BECB4 = D_002A6E80 + D_002BECB4;
-        if (D_002BECB4 > D_00275AEC) {
+        if (D_002BECB4 > 10.0f) {
             D_002A6E80 = -0.3f;
             D_002BECB4 = 0.0f;
-        } else if (D_002BECB4 < D_00275F60) {
+        } else if (D_002BECB4 < -10.0f) {
             D_002A6E80 = 0.3f;
             D_002BECB4 = 0.0f;
         }
-        if (f4->BoneCount() < 1) {
+        if (f4->f190 < 1) {
             Mat_1432B0 m;
-            AsmCopyMatrix(&m, f4->Matrix());
+            AsmCopyMatrix(&m, &f4->f0);
             for (i = 0; i < D_002A6E7C; i++) {
                 m.m[3] += D_002BECB4;
                 SetVSMatrix_1432B0(0x60 + i * 3, &m);
             }
         }
     } else {
-        if (f4->BoneCount() > 1) {
-            for (i = 0; i < f4->BoneCount(); i++) {
+        if (f4->f190 > 1) {
+            for (i = 0; i < f4->f190; i++) {
                 int offset = i * 4;
                 C_00197AA0 *p = *(C_00197AA0 **)((char *)f4->f1ac + offset);
-                if (p) if (i + i + i + 3 < 0x60) {
+                if (p) if (i * 3 + 3 < 0x60) {
                     p->func_00197AA0();
-                    SetVSMatrix_1432B0(0x60 + i * 3, p->Matrix());
+                    { void *mat;
+                      if (p) mat = &p->ff0;
+                      else mat = &p->ff0;
+                      _ReadWriteBarrier(); SetVSMatrix_1432B0(0x60 + i * 3, mat); }
                 }
             }
             if (D_002BECB0) {
-                for (int k = f4->BoneCount(); k < 31; k++) {
+                for (int k = f4->f190; k < 31; k++) {
                     if (k * 3 + 3 < 0x60)
-                        SetVSMatrix_1432B0(0x60 + k * 3, f4->Matrix());
+                        { void *mat = &f4->f0; _ReadWriteBarrier(); SetVSMatrix_1432B0(0x60 + k * 3, mat); }
                 }
             }
         }
     }
 }
-
 DXRenderableObjectData *DXRenderableObjectData::func_00143520(void)
 {
     func_00181410();
@@ -702,12 +706,6 @@ undefined4 C_00143BD0::func_00143BD0(byte param_1)
   return in_ECX;
 }
 
-int __stdcall func_00143BF0(int arg)
-{
-    int value = D_002A99B0;
-    if (!value) return 0;
-    return arg;
-}
 
 extern int D_002A6F8C;
 extern const float D_00275544;
@@ -731,6 +729,13 @@ void __stdcall func_00200510(int index, int value);
 void __stdcall func_00200950(int a, int b, void *c, void *d, int e);
 void __stdcall func_001FEE00(int stream, void *data, int stride);
 void __stdcall func_00200B30(void *a, int b, void *c);
+
+/* D3DDevice_SetTextureStageState for the deferred texture states */
+static __forceinline void SetStage_143BF0(int stage, int type, int value)
+{
+    D_0020C6DC |= 1 << stage;
+    (&D_0020C6E0)[stage * 32 + type] = value;
+}
 
 struct Vec4_143C00 {
     float x, y, z, w;
@@ -780,6 +785,15 @@ struct Slot6C_143C00 {
 
 struct Slot70_143C00 {
     void func_00142D00(int a0);
+};
+
+/* the object behind D_002EFDB8 */
+struct Shaders_143C00 {
+    int f0;
+    int f4;
+    char pad8[0x64];
+    Slot6C_143C00 *f6C;
+    Slot70_143C00 *f70;
 };
 
 struct C_00143C00 {
@@ -836,6 +850,7 @@ struct C_00143C00 {
     __forceinline void Uv28(Vtx28_143C00 *v, float rw, float rh);
     __forceinline void Uv20(Vtx20_143C00 *v, float rw, float rh);
     void func_00143C00(Quad_143C00 *arg);
+    void func_00143BF0(Quad_143C00 *arg);
 };
 
 struct Color_143C00 {
@@ -870,59 +885,49 @@ __forceinline void C_00143C00::Uv20(Vtx20_143C00 *v, float rw, float rh)
     v->v = (v->pos.z - f98) * rh;
 }
 
-void C_00143C00::func_00143C00(Quad_143C00 *arg)
+void C_00143C00::func_00143BF0(Quad_143C00 *arg)
 {
-    int v;
-    if (D_002A99B0 != 0 || fAC != 3) {
+    if (!D_002A99B0 && fAC == 3) return;
+    {
         int wide = fE4 != D_00275544;
         {
-            char *g = D_002F08BC;
-            char *tbl[4] = { g + 0x228, g + 0x240, g + 0x240, g + 0x240 };
-            func_001FF940(tbl[fAC], g + 0x258);
+            char *tbl[4];
+            tbl[0] = D_002F08BC + 0x228;
+            tbl[1] = D_002F08BC + 0x240;
+            tbl[2] = D_002F08BC + 0x240;
+            tbl[3] = D_002F08BC + 0x240;
+            func_001FF940(tbl[fAC], D_002F08BC + 0x258);
         }
         f94 = f84 + f64;
         f98 = f88 + f6C;
-        SetColor(GetScale());
-        func_001FEC30(0x18, (void *)(*(int *)(D_002EFDB8 + 4) + 0x290));
+        float scale = GetScale();
+        const Vec4_143C00 *m = &D_002BECE0[fAC];
+        Color_143C00 col(scale * m->x, scale * m->y, scale * m->z, f58);
+        func_001FEBD0(0x20, &col);
+        func_001FEC30(0x18, (void *)(((Shaders_143C00 *)D_002EFDB8)->f4 + 0x290));
         D_0020C6DC |= 0x3000;
         D_0020CA7C = 0;
-        func_001FD020(&D_00040304, 1);
-        func_001FD020(&D_00040350, fDC ? 0x8006 : 0x800b);
-        func_001FD020(&D_00040344, 0x302);
-        func_001FD020(&D_00040348, 1);
+        func_001FD020((void *)0x40304, 1);
+        func_001FD020((void *)0x40350, fDC ? 0x8006 : 0x800b);
+        func_001FD020((void *)0x40344, 0x302);
+        func_001FD020((void *)0x40348, 1);
         func_00200390(0, f24[f50]->fB8);
         func_00200510(0, f24[f50]->fBC);
-        v = D_0020C6DC;
-        D_0020C6E0 = fA4;
-        v |= 1;
-        D_0020C6DC = v;
-        D_0020C6E4 = fA4;
-        v = D_0020C6DC;
-        v |= 1;
-        D_0020C6DC = v;
-        v = D_0020C6DC;
-        D_0020C6EC = 2;
-        D_0020C6F0 = 2;
-        D_0020C6F4 = 2;
-        D_0020C6F8 = fEC;
-        v |= 1;
-        D_0020C6DC = v;
+        SetStage_143BF0(0, 0, fA4);
+        SetStage_143BF0(0, 1, fA4);
+        SetStage_143BF0(0, 3, 2);
+        SetStage_143BF0(0, 4, 2);
+        SetStage_143BF0(0, 5, 2);
+        SetStage_143BF0(0, 6, fEC);
         if (fE4 != D_00275544) {
             func_00200390(1, f24[f54]->fB8);
             func_00200510(1, f24[f54]->fBC);
-            v = D_0020C6DC;
-            v |= 2;
-            D_0020C6DC = v;
-            D_0020C760 = fA4;
-            D_0020C764 = fA4;
-            v |= 2;
-            D_0020C6DC = v;
-            D_0020C76C = 2;
-            D_0020C770 = 2;
-            D_0020C774 = 2;
-            v |= 2;
-            D_0020C6DC = v;
-            D_0020C778 = fEC;
+            SetStage_143BF0(1, 0, fA4);
+            SetStage_143BF0(1, 1, fA4);
+            SetStage_143BF0(1, 3, 2);
+            SetStage_143BF0(1, 4, 2);
+            SetStage_143BF0(1, 5, 2);
+            SetStage_143BF0(1, 6, fEC);
         }
         Vtx28_143C00 v28[4];
         Vtx20_143C00 v20[4];
@@ -933,10 +938,11 @@ void C_00143C00::func_00143C00(Quad_143C00 *arg)
             fF0[2] = func_001FF3C0(size);
         }
         if (wide) {
-            ((Slot6C_143C00 *)*(void **)(D_002EFDB8 + 0x6c))->func_0014A650(arg->fE4);
-            ((Slot70_143C00 *)*(void **)(D_002EFDB8 + 0x70))->func_00142D00(arg->fF4);
+            ((Shaders_143C00 *)D_002EFDB8)->f6C->func_0014A650(arg->fE4);
+            ((Shaders_143C00 *)D_002EFDB8)->f70->func_00142D00(arg->fF4);
             if (D_002A6F8C != 0) {
-                Vtx28_143C00 *p = (Vtx28_143C00 *)func_001FF410(fF0[fFC], 0);
+                void *buffer = fF0[fFC];
+                Vtx28_143C00 *p = (Vtx28_143C00 *)func_001FF410(buffer, 0);
                 p[0].pos.x = arg->c[0].pos.x;
                 p[0].pos.y = arg->c[0].pos.y;
                 p[0].pos.z = arg->c[0].pos.z;
@@ -985,17 +991,18 @@ void C_00143C00::func_00143C00(Quad_143C00 *arg)
                 v28[3].pos.z = arg->c[3].pos.z;
                 float invW = D_00275460 / f34;
                 float invH = D_00275460 / f38;
-                Uv28(&v28[0], invW, invH);
-                Uv28(&v28[1], invW, invH);
-                Uv28(&v28[2], invW, invH);
-                Uv28(&v28[3], invW, invH);
+                { double u = (v28[0].pos.x - f94) * invW; v28[0].u0 = u; double z = (v28[0].pos.z - f98) * invH; v28[0].v0 = z; v28[0].u1 = u; v28[0].v1 = z; }
+                { double u = (v28[1].pos.x - f94) * invW; v28[1].u0 = u; double z = (v28[1].pos.z - f98) * invH; v28[1].v0 = z; v28[1].u1 = u; v28[1].v1 = z; }
+                { double u = (v28[2].pos.x - f94) * invW; v28[2].u0 = u; double z = (v28[2].pos.z - f98) * invH; v28[2].v0 = z; v28[2].u1 = u; v28[2].v1 = z; }
+                { double u = (v28[3].pos.x - f94) * invW; v28[3].u0 = u; double z = (v28[3].pos.z - f98) * invH; v28[3].v0 = z; v28[3].u1 = u; v28[3].v1 = z; }
                 func_00200950(6, 6, D_002A7054, v28, 0x1c);
             }
-        } else {
-            ((Slot6C_143C00 *)*(void **)(D_002EFDB8 + 0x6c))->func_0014A650(arg->fE0);
-            ((Slot70_143C00 *)*(void **)(D_002EFDB8 + 0x70))->func_00142D00(arg->fF0);
+        } else if (!wide) {
+            ((Shaders_143C00 *)D_002EFDB8)->f6C->func_0014A650(arg->fE0);
+            ((Shaders_143C00 *)D_002EFDB8)->f70->func_00142D00(arg->fF0);
             if (D_002A6F8C != 0) {
-                Vtx20_143C00 *p = (Vtx20_143C00 *)func_001FF410(fF0[fFC], 0);
+                void *buffer = fF0[fFC];
+                Vtx20_143C00 *p = (Vtx20_143C00 *)func_001FF410(buffer, 0);
                 p[0].pos.x = arg->c[0].pos.x;
                 p[0].pos.y = arg->c[0].pos.y;
                 p[0].pos.z = arg->c[0].pos.z;

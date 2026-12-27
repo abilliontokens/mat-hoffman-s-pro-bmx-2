@@ -100,6 +100,7 @@ struct C_001862E0 {
     void *f4;
     void *f8;
     C_001862E0 *func_001862E0(void);
+    void func_00186300(struct S_LightStream *stream, int index);
 };
 
 extern "C" int strcmp(const char *a, const char *b);
@@ -258,7 +259,7 @@ extern char D_0027D280;
 extern char D_002898D0;
 extern char D_002898B0;
 extern char D_002867E8;
-extern "C" char func_001862E0[];
+extern "C" void func_001862E0(void);
 void *func_001E8A44(int size);
 void __stdcall func_00011FF0(void *p, int stride, int count, void *ctor);
 
@@ -590,6 +591,12 @@ C_001862E0 *C_001862E0::func_001862E0(void)
     return this;
 }
 
+void C_001862E0::func_00186300(S_LightStream *stream, int index)
+{
+    C_00186170 *data = (C_00186170 *)func_001E8A44(sizeof(C_00186170));
+    f8 = data ? data->func_00186170() : 0;
+    ((S_LightEntry *)f8)->func_vslot0(stream, index);
+}
 int Light_186330::func_00186330(int a, int b)
 {
     u8 fl = f8->flags;

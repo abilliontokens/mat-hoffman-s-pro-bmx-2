@@ -497,8 +497,8 @@ void C_0016DEA0::func_0016DEA0(void)
         r1 = Rand01_0016DEA0();
         r2 = Rand01_0016DEA0();
         r3 = Rand01_0016DEA0();
-        p = f64->items[f64->count];
-        base[0] = (f200 - f1F0) * r1 + f1F0;
+        p = *(Particle_0016DEA0 *volatile *)&f64->items[f64->count];
+        base[0] = (*(volatile float*)&f200 - f1F0) * r1 + f1F0;
         base[1] = (f204 - f1F4) * r2 + f1F4;
         base[2] = (f208 - f1F8) * r3 + f1F8;
         p->pos = V4f_0016D6A0(base[0] + f24, base[1] + f28, base[2] + f2c, 1.0f);
@@ -525,19 +525,17 @@ void C_0016DEA0::func_0016DEA0(void)
             p->f38 = life;
             p->f3C = life;
         }
-        float one = D_00275460;
         p->f48 = this;
         *(int *)&p->f30 = *(int *)&f170;
-        float invLife = one / p->f30;
         p->f2C = f198;
         p->f28 = f188;
         p->f40 = 0;
-        p->f34 = invLife;
+        p->f34 = 1.0f / p->f30;
         p->f4C = f18C;
         p->f44 = f190;
         {
-            int b1 = r1 > D_002755E8;
-            int b2 = r2 > D_002755E8;
+            int b1 = r1 > 0.5f;
+            int b2 = r2 > 0.5f;
             if (b1 && f1C4) {
                 p->f44 |= 0x4000;
             } else {

@@ -3,6 +3,8 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern int D_00283D5C;
 
@@ -74,12 +76,31 @@ struct C_0011A590_f28 {
     void func_00199900(void *a);
     void func_00197B40(void *a, void *b);
     void func_00198040(void *a, void *b);
+    Vec4 func_00198040(const Vec4 *v);
     void func_00199CF0(Vec4 v, float a);
 };
-float *func_0001E9E0(float *out, float *v);
-Vec4 func_0001E9E0(const Vec4*);
+float func_0001E960(float);
+__declspec(noinline) float *func_0001E9E0(float *out, float *v) {
+    float t=v[0]*v[0]+v[1]*v[1]+v[2]*v[2];
+    float inv=func_0001E960(t);
+    out[3]=1.0f; out[0]=inv*v[0]; out[1]=inv*v[1]; out[2]=inv*v[2];
+    return out;
+}
+float func_0001E960(float);
+__declspec(noinline) Vec4 func_0001E9E0(const Vec4* v) {
+    float t=v->x*v->x+v->y*v->y+v->z*v->z;
+    float inv=func_0001E960(t);
+    return Vec4(inv*v->x,inv*v->y,inv*v->z);
+}
 struct InitVec11 : Vec4 { InitVec11() { z=0;y=0;x=0;w=1; } };
-Vec4 func_0001C610(float *a, float *b);
+__declspec(noinline) Vec4 func_0001C610(float *a, float *b) {
+    Vec4 r;
+    r.x=b[2]*a[1]-b[1]*a[2];
+    r.y=b[0]*a[2]-b[2]*a[0];
+    r.z=b[1]*a[0]-b[0]*a[1];
+    r.w=1.0f;
+    return r;
+}
 float* func_0001C610(float*out,float*a,float*b);
 static __forceinline Vec4 Normalize11A590(const Vec4 &v) { return func_0001E9E0(&v); }
 static __forceinline Vec4 Scale11A590(const Vec4 &v,float k) { return Vec4(v.x*k,v.y*k,v.z*k); }
@@ -90,51 +111,70 @@ static __forceinline void SubTo11A590(Vec4 &r,const Vec4 &a,const Vec4 &b) { r.x
 static __forceinline float Length11A590(const Vec4& v) { float x=v.x,y=v.y,z=v.z; return AsmSqrtF(z*z+y*y+x*x); }
 static __forceinline Vec4 Sub11A590(const Vec4 &a,const Vec4 &b) { return Vec4(a.x-b.x,a.y-b.y,a.z-b.z); }
 struct Vectors11A590 { Vec4 a,b,axis,up,local; };
+struct VecInts11A590 { int a,b,c,d; };
+__declspec(noinline) VecInts11A590 func_0001E9E0(const VecInts11A590 *v) { const float *p=(const float*)v; float t=p[0]*p[0]+p[1]*p[1]+p[2]*p[2]; float inv=func_0001E960(t); VecInts11A590 out; float *o=(float*)&out; o[3]=1.0f; o[0]=inv*p[0]; o[1]=inv*p[1]; o[2]=inv*p[2]; return out; }
+/* vector with constructors and the compiler's own copy */
+struct Vector11A590 {
+    float x,y,z,w;
+    Vector11A590() {}
+    Vector11A590(float a,float b,float c) { x=a;y=b;z=c;w=1.0f; }
+};
+struct Body11A590 {
+    void func_00197F70(Vector11A590 *a, void *b);
+    void func_00199900(Vector11A590 *a);
+    void func_00197B40(Vector11A590 *a, Vector11A590 *b);
+    void func_00198040(Vector11A590 *out, const Vector11A590 *v);
+    Vector11A590 func_00198040(const Vector11A590 *v);
+    void func_00199CF0(Vector11A590 v, float a);
+};
+__declspec(noinline) Vector11A590 func_0001E9E0(const Vector11A590 *v) {
+    float t=v->x*v->x+v->y*v->y+v->z*v->z;
+    float inv=func_0001E960(t);
+    return Vector11A590(inv*v->x,inv*v->y,inv*v->z);
+}
+__declspec(noinline) Vector11A590 func_0001C610(const Vector11A590 *a,const Vector11A590 *b) {
+    return Vector11A590(b->z*a->y-b->y*a->z,b->x*a->z-b->z*a->x,b->y*a->x-b->x*a->y);
+}
+static __forceinline Vector11A590 Scale11A590(const Vector11A590 &v,float k) { return Vector11A590(v.x*k,v.y*k,v.z*k); }
+struct PairInts11A590 { int x,y; };
+static __forceinline void CopyPair11A590(Vec4 &d,const Vec4 &s) { ((PairInts11A590*)&d)[0]=((const PairInts11A590*)&s)[0]; ((PairInts11A590*)&d)[1]=((const PairInts11A590*)&s)[1]; }
+static __forceinline void Copy11A590(Vec4 &dst,const Vec4 &src) { int x=((const int*)&src)[0],y=((const int*)&src)[1]; ((int*)&dst)[0]=x; int z=((const int*)&src)[2]; ((int*)&dst)[1]=y; int w=((const int*)&src)[3]; ((int*)&dst)[2]=z; ((int*)&dst)[3]=w; }
 
 
 int BmxWallPlantConstraint::func_0011A590(float dt)
 {
-    Vectors11A590 q;
-    ((C_0011A590_f28*)f28)->func_00197F70(&q.local,pad2c);
-    Vec4 d;
-    double dx=f3c;
-    dx-=q.local.x;
+    Vector11A590 a,b,up,local;
+    ((Body11A590*)f28)->func_00197F70(&local,pad2c);
+    Vector11A590 d;
     d.w=1.0f;
-    q.up.x=0; q.up.y=1.0f; q.up.z=0; q.up.w=1.0f;
-    d.x=dx; d.y=f40-q.local.y; d.z=f44-q.local.z;
-    q.a.z=0;q.a.y=0;q.a.x=0;q.a.w=1.0f;
-    q.b.z=0;q.b.y=0;q.b.x=0;q.b.w=1.0f;
-    double dz = d.z;
-    dz *= d.z;
-    float dy = d.y;
-    dy *= d.y;
-    float lenSq = dz + dy;
-    lenSq += d.x*d.x;
-    float len=AsmSqrtF(lenSq);
+    up.x=0; up.y=1.0f; up.z=0; up.w=1.0f;
+    d.x=f3c-local.x; d.y=f40-local.y; d.z=f44-local.z;
+    a.z=0;a.y=0;a.x=0;a.w=1.0f;
+    _ReadWriteBarrier();
+    b.z=0;b.y=0;b.x=0;b.w=1.0f;
+    float len=AsmSqrtF(d.z*d.z+d.y*d.y+d.x*d.x);
     if(len>f64) {
         float step;
         if(len<f5c) step=len;
         else step=AsmMinF(len,dt*f6c);
-        Vec4 scaled=Scale11A590(func_0001E9E0(&d),step);
-        ((C_0011A590_f28*)f28)->func_00199900(&scaled);
+        Vector11A590 scaled=Scale11A590(func_0001E9E0(&d),step);
+        ((Body11A590*)f28)->func_00199900(&scaled);
     }
-    ((C_0011A590_f28*)f28)->func_00197B40(&q.a,&q.b);
-    *(VecBits11*)&d=*(VecBits11*)f4c;
-    float dotY = d.y;
-    dotY *= q.a.y;
-    double dotX = d.x;
-    dotX *= q.a.x;
-    float dot = dotY + dotX;
-    float dotZ = d.z;
-    dotZ *= q.a.z;
-    dot += dotZ;
+    ((Body11A590*)f28)->func_00197B40(&a,&b);
+    d=*(Vector11A590*)f4c;
+    double dy=d.y,dx=d.x,dz=d.z;
+    float py=dy*a.y;
+    dx*=a.x;
+    float dot=dx+py;
+    dot+=dz*a.z;
     if(dot<0.0f) {
         d.x*=-1.0f;d.y*=-1.0f;d.z*=-1.0f;
     }
-    q.a=func_0001E9E0(&q.a);
+    a=func_0001E9E0(&a);
     d=func_0001E9E0(&d);
-    func_0001E9E0(&q.axis.x,(float*)&func_0001C610(&q.a.x,&d.x));
-    float angle=func_0014F7E0(Dot11A590(d,q.a));
+    Vector11A590 axis=func_0001E9E0((Vector11A590*)&func_0001C610(&a.x,&d.x));
+    float angle;
+    { double z=d.z; float pz=z*a.z; double y=d.y,x=d.x; float xy=y*a.y; xy+=x*a.x; angle=func_0014F7E0(xy+pz); }
     if(AsmAbsF(angle)>f68) {
         float step;
         if(AsmAbsF(angle)<f60) step=angle;
@@ -144,25 +184,25 @@ int BmxWallPlantConstraint::func_0011A590(float dt)
             double direction=sign;
             step=direction*amount;
         }
-        ((C_0011A590_f28*)f28)->func_00198040(&d,&q.axis);
-        ((C_0011A590_f28*)f28)->func_00199CF0(d,step);
+        Vector11A590 world=((Body11A590*)f28)->func_00198040(&axis);
+        ((Body11A590*)f28)->func_00199CF0(world,step);
     }
-    ((C_0011A590_f28*)f28)->func_00197B40(&q.a,&q.b);
-    q.b=func_0001E9E0(&q.b);
-    q.up=func_0001E9E0(&q.up);
-    q.axis=*(Vec4*)func_0001E9E0(&d.x,(float*)&func_0001C610(&q.b.x,&q.up.x));
-    angle=func_0014F7E0(Dot11A590(q.up,q.b));
+    ((Body11A590*)f28)->func_00197B40(&a,&b);
+    b=func_0001E9E0(&b);
+    up=func_0001E9E0(&up);
+    axis=func_0001E9E0((Vector11A590*)&func_0001C610(&b.x,&up.x));
+    { double z=up.z; float pz=z*b.z; double y=up.y; float py=y*b.y; double x=up.x; x*=b.x; float xy=x+py; angle=func_0014F7E0(xy+pz); }
     if(AsmAbsF(angle)>f68) {
         float step;
         if(AsmAbsF(angle)<f60) step=angle;
         else {
-            register float sign=angle<0.0f?-1.0f:1.0f;
+            float sign=angle<0.0f?-1.0f:1.0f;
             float amount=AsmMinF(AsmAbsF(angle),dt*f70);
             double direction=sign;
             step=direction*amount;
         }
-        ((C_0011A590_f28*)f28)->func_00198040(&q.up,&q.axis);
-        ((C_0011A590_f28*)f28)->func_00199CF0(q.up,step);
+        Vector11A590 world=((Body11A590*)f28)->func_00198040(&axis);
+        ((Body11A590*)f28)->func_00199CF0(world,step);
     }
     return 1;
 }
@@ -194,28 +234,64 @@ void func_0011AC30(float *out, float *in)
     AsmInvertRigidMatrix(out, in);
 }
 
-void func_0011ACC0(void *a, void *b, float *m)
+__declspec(naked) void func_0011ACC0(void *a, void *b, float *m)
 {
-    __m128 *out = (__m128 *)a;
-    __m128 *in = (__m128 *)b;
-    __m128 r0, r1, r2;
-
-    r0 = _mm_mul_ps(_mm_load1_ps(m), in[0]);
-    r1 = _mm_mul_ps(_mm_load1_ps(m + 4), in[0]);
-    r2 = _mm_mul_ps(_mm_load1_ps(m + 8), in[0]);
-    r0 = _mm_add_ps(r0, _mm_mul_ps(_mm_load1_ps(m + 1), in[1]));
-    r1 = _mm_add_ps(r1, _mm_mul_ps(_mm_load1_ps(m + 5), in[1]));
-    r2 = _mm_add_ps(r2, _mm_mul_ps(_mm_load1_ps(m + 9), in[1]));
-    r0 = _mm_add_ps(r0, _mm_mul_ps(_mm_load1_ps(m + 2), in[2]));
-    r1 = _mm_add_ps(r1, _mm_mul_ps(_mm_load1_ps(m + 6), in[2]));
-    r2 = _mm_add_ps(r2, _mm_mul_ps(_mm_load1_ps(m + 10), in[2]));
-    r0 = _mm_add_ps(r0, _mm_mul_ps(_mm_load1_ps(m + 3), in[3]));
-    r1 = _mm_add_ps(r1, _mm_mul_ps(_mm_load1_ps(m + 7), in[3]));
-    r2 = _mm_add_ps(r2, _mm_mul_ps(_mm_load1_ps(m + 11), in[3]));
-    out[0] = r0;
-    out[1] = r1;
-    out[2] = r2;
-    out[3] = in[3];
+    __asm {
+        mov ecx, dword ptr [esp + 0xc]
+        mov eax, dword ptr [esp + 8]
+        mov edx, dword ptr [esp + 4]
+        movss xmm0, dword ptr [ecx]
+        movss xmm1, dword ptr [ecx + 0x10]
+        movss xmm2, dword ptr [ecx + 0x20]
+        shufps xmm0, xmm0, 0
+        shufps xmm1, xmm1, 0
+        shufps xmm2, xmm2, 0
+        mulps xmm0, xmmword ptr [eax]
+        movss xmm4, dword ptr [ecx + 4]
+        mulps xmm1, xmmword ptr [eax]
+        movss xmm5, dword ptr [ecx + 0x14]
+        mulps xmm2, xmmword ptr [eax]
+        movss xmm6, dword ptr [ecx + 0x24]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        mulps xmm4, xmmword ptr [eax + 0x10]
+        mulps xmm5, xmmword ptr [eax + 0x10]
+        mulps xmm6, xmmword ptr [eax + 0x10]
+        addps xmm0, xmm4
+        movss xmm4, dword ptr [ecx + 8]
+        addps xmm1, xmm5
+        movss xmm5, dword ptr [ecx + 0x18]
+        addps xmm2, xmm6
+        movss xmm6, dword ptr [ecx + 0x28]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        mulps xmm4, xmmword ptr [eax + 0x20]
+        mulps xmm5, xmmword ptr [eax + 0x20]
+        mulps xmm6, xmmword ptr [eax + 0x20]
+        addps xmm0, xmm4
+        movss xmm4, dword ptr [ecx + 0xc]
+        addps xmm1, xmm5
+        movss xmm5, dword ptr [ecx + 0x1c]
+        addps xmm2, xmm6
+        movss xmm6, dword ptr [ecx + 0x2c]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        mulps xmm4, xmmword ptr [eax + 0x30]
+        mulps xmm5, xmmword ptr [eax + 0x30]
+        mulps xmm6, xmmword ptr [eax + 0x30]
+        addps xmm0, xmm4
+        addps xmm1, xmm5
+        addps xmm2, xmm6
+        movaps xmm3, xmmword ptr [eax + 0x30]
+        movaps xmmword ptr [edx], xmm0
+        movaps xmmword ptr [edx + 0x10], xmm1
+        movaps xmmword ptr [edx + 0x20], xmm2
+        movaps xmmword ptr [edx + 0x30], xmm3
+        ret
+    }
 }
 
 void func_0011ADA0(void *a, void *b, float *m)
@@ -278,16 +354,16 @@ struct BoundsOwner {
     BoundsAccum *f60;
 };
 
-int func_0011AFF0(BoundsOwner *self)
+void func_0011AFF0(BoundsOwner *self)
 {
     BoundsSource *src = self->f54;
     BoundsAccum *acc = self->f60;
-    for (int i = 0; i < src->f80; i++) {
-        float *p = src->f70 + i * 8;
+    for (int i = 0; i < src->f80; ++i) {
+        const float *p = src->f70 + i * 8;
         Vec4 d(p[0] - p[4], p[1] - p[5], p[2] - p[6], 0.0f);
         float w = src->f8c[i];
-        w = (float)(D_00275460 - w);
-        Vec4 r(d.x * w, d.y * w, d.z * w, 1.0f);
+        w = 1.0f - w;
+        Vec4 r(w * d.x, w * d.y, w * d.z, 1.0f);
         if (r.x > acc->f178) acc->f178 = r.x;
         if (r.y > acc->f17c) acc->f17c = r.y;
         if (r.z > acc->f180) acc->f180 = r.z;
@@ -295,12 +371,21 @@ int func_0011AFF0(BoundsOwner *self)
         if (r.y < acc->f16c) acc->f16c = r.y;
         if (r.z < acc->f170) acc->f170 = r.z;
     }
-    *(volatile float *)&acc->f154 = acc->f154 + src->f40;
-    *(volatile float *)&acc->f158 = acc->f158 + src->f44;
-    *(volatile float *)&acc->f15c = acc->f15c + src->f48;
-    int count = *(volatile int *)&acc->f164 + 1;
-    *(volatile int *)&acc->f164 = count;
-    return count;
+    Vec4 &sum = *(Vec4 *)&acc->f154;
+    const Vec4 &add = *(const Vec4 *)&src->f40;
+    sum.x += add.x;
+    sum.y += add.y;
+    sum.z += add.z;
+    ++acc->f164;
+}
+
+/* still merged into func_0011AFF0's symbol in the target */
+void func_0011B150(char *self, char *other)
+{
+    char *acc = *(char **)(self + 0x60);
+    if (*(int *)(acc + 0x1a8) && !(*(unsigned char *)(other + 0xa7) & 8)) {
+        *(int *)(acc + 0x1a8) = 0;
+    }
 }
 
 float func_0011B180(float a, float b)

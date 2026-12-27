@@ -1,10 +1,14 @@
 /* 28 functions from 0x001D47C0 to 0x001D5760, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 #include <xmmintrin.h>
 #include <string.h>
 
 void __stdcall func_00200230(int a);
+void __stdcall func_001FF4E0(int count, int *rect, int flags, int color, float depth, int stencil);
+struct ClearRect_001D5010 { int left, top, right, bottom; };
 struct InitResource {
     InitResource *func_001C37F0(int);
     InitResource *func_001C3810(int);
@@ -29,6 +33,7 @@ struct XboxRenderTarget {
     void *f8C;
     XboxRenderTarget *func_001D4980(int);
     int func_001D4FF0(int a);
+    int func_001D5010(int *rect, int flags);
     int func_001D4F00(int rect, int *pitch, int flags);
     int func_001D4B40(int *rect, int *src, int *dst, int unused);
 };
@@ -117,6 +122,13 @@ struct C_001D5610 {
     S_001D5610_Obj *f4;
     void *func_001D5610(int flags);
 };
+
+/* create a vertex buffer of `length` bytes, as the Direct3D call that returns an HRESULT */
+static __forceinline long CreateVertexBuffer(unsigned int length, void **buffer)
+{
+    *buffer = func_001FF3C0(length);
+    return *buffer ? 0L : (long)0x8007000E;
+}
 
 struct C_001D5660 {
     void *vtbl;
@@ -638,8 +650,22 @@ void C_001D4F40::func_001D4F40(void)
     f70->func_00142D00(0);
 }
 
-#pragma optimize("y", off)
-int XboxRenderTarget::func_001D4FF0(int a) { func_00200230(a); return 1; }
+#pragma optimize("y", on)
+int XboxRenderTarget::func_001D4FF0(int a)
+{
+    func_00200230(a);
+    return 1;
+}
+
+int XboxRenderTarget::func_001D5010(int *rect, int flags) {
+ int r[4]; int *self=(int*)this;
+ self[13]=0;self[14]=0;self[15]=0;self[16]=0;
+ if(!flags){if(f60==0x1b01)flags=0xf3;else flags=(self[12]?0xf0:0)|3;}
+ if(rect){r[0]=rect[0];r[2]=rect[2];r[1]=rect[1];r[3]=rect[3];func_001FF4E0(1,r,flags,self[11],1.0f,0);}
+ else {double z=f28;r[0]=0;if(f4){int *p=(int*)f4;r[2]=p[0x1e8/4]+p[0x1e0/4];r[1]=0;r[3]=p[0x1ec/4]+p[0x1e4/4];func_001FF4E0(1,r,flags,self[11],(float)z,0);}else{r[2]=f8;r[1]=0;r[3]=fC;func_001FF4E0(1,r,flags,self[11],(float)z,0);}}
+ return 1;
+}
+
 #pragma optimize("", on)
 
 int __stdcall func_001D5110(int param)
@@ -841,19 +867,14 @@ int C_001D5640::func_001D5640(u8 param_1)
 
 void C_001D5660::func_001D5660(int count, int arg2)
 {
-    void **slot;
     int i;
+
     f8 = count;
     fC = count;
-    slot = &f14;
-    *slot = func_001FF3C0(f8 * 0x18);
-    int size = fC;
-    size += size;
-    short *indices = (short *)func_001E8A44(size);
-    f64 = indices;
+    CreateVertexBuffer(f8 * 0x18, &f14);
+    f64 = (short *)func_001E8A44(fC * sizeof(short));
     for (i = 0; i < fC; i++) {
-        short *indices = f64;
-        indices[i] = (short)i;
+        f64[i] = (short)i;
     }
     f10 = arg2;
     S_001D5660_Mat *matrix = &f20;

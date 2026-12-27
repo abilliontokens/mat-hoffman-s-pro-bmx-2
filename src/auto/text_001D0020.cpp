@@ -19,8 +19,22 @@ struct C_001D0020 { int func_001D0020(void); };
 struct C_001D01A0 {
     char pad0[0x28]; int f28; char pad2c[8]; Ent_1D01 *f34; char pad38[0x18]; Vec_1D01 f50; char pad64[0x30]; int f94; char pad98[8]; unsigned char fA0; char padA1[3]; int fA4, fA8;
     C_001D01A0 *func_001D01A0(int n);
+    C_001D01A0 *LoadPlaylist(const char *file);
+    C_001D01A0 *LoadTracks(Name_1D01 **list, int n);
+    C_001D01A0 *func_001D03C0(const char *file);
+    C_001D01A0 *func_001D0690(Name_1D01 **list, int n);
     int func_001CEB70(); void func_001CD260();
 };
+struct Ini_1D01 {
+    char pad0[0x4CC];
+    void func_00168280(void);
+    void func_001691E0(void);
+    int func_00169490(const char *path, int flags);
+    int func_00169710(const char *section);
+    void func_00168C20(const char *key, int def, int *dst);
+    void func_00168BE0(const char *key, const char *def, char *dst, int size);
+};
+extern const char D_0027A2EC[], D_0027A2DC[], D_0027A2D4[], D_00275630[], D_0028B7F4[], D_0028F0D8[], D_0028F0D0[];
 extern const char D_0028F0C0[], D_0028F0B0[];
 extern "C" int func_001ADCC0(char *, int, const char *, ...);
 extern "C" void *func_001EA1A1(int, int);
@@ -349,37 +363,118 @@ int XboxSoundStreams_001D0020::func_001D0020(void)
 C_001D01A0 *C_001D01A0::func_001D01A0(int n)
 {
     char buf[0x104];
-    int i;
-
     f28 = n;
     fA8 = 1;
     fA4 = 0;
-    f34 = (Ent_1D01 *)func_001EA1A1(1, 0x44);
-    f34[fA4].names = (Name_1D01 *)func_001E8AA5(f28 * 24);
+    f34 = (Ent_1D01 *)func_001EA1A1(1, sizeof(Ent_1D01));
+    f34[fA4].names = (Name_1D01 *)func_001E8AA5(f28 * sizeof(Name_1D01));
     f34[fA4].cnt = f28;
     Vec_1D01 *v = &f34[fA4].v;
     v->p = (int *)func_001E8A44(4);
     v->step = 0x10;
     v->cap = 1;
     v->flags |= 1;
-    for (i = 0; i < f28; i++) {
-        if (f94 == 2) {
-            func_001ADCC0(buf, 0x104, D_0028F0C0, i + 1);
-        } else {
-            func_001ADCC0(buf, 0x104, D_0028F0B0, i + 1);
-        }
+    for (int i = 0; i < f28; i++) {
+        if (f94 == 2)
+            func_001ADCC0(buf, sizeof(buf), D_0028F0C0, i + 1);
+        else
+            func_001ADCC0(buf, sizeof(buf), D_0028F0B0, i + 1);
         f34[fA4].names[i].str = (char *)func_001E8AA5(strlen(buf) + 1);
         strcpy(f34[fA4].names[i].str, buf);
-        f34[fA4].flags40 = f34[fA4].flags40 | 1;
+        f34[fA4].flags40 |= 1;
         f34[fA4].names[i].f4 = 0;
         f34[fA4].v.Add(i);
     }
     f50.Add(fA4);
-    if (func_001CEB70() != 0) {
+    if (func_001CEB70()) {
         func_001CD260();
         return 0;
     }
-    if (((C_001D0020 *)this)->func_001D0020() != 0) {
+    if (((C_001D0020 *)this)->func_001D0020()) {
+        func_001CD260();
+        return 0;
+    }
+    fA0 |= 1;
+    return this;
+}
+
+C_001D01A0 *C_001D01A0::func_001D03C0(const char *file)
+{
+    Ini_1D01 ini;
+    char name[0x104];
+    char section[0x32];
+    int end;
+    int start;
+    ini.func_00168280();
+    fA8 = 1;
+    fA4 = 0;
+    f34 = (Ent_1D01 *)func_001EA1A1(1, sizeof(Ent_1D01));
+    ini.func_00169490(file, 0);
+    if (ini.func_00169710(D_0027A2EC)) {
+        ini.func_00168C20(D_0027A2DC, 0, &f28);
+        f34[fA4].names = (Name_1D01 *)func_001E8AA5(f28 * sizeof(Name_1D01));
+        Vec_1D01 *v = &f34[fA4].v;
+        v->p = (int *)func_001E8A44(4);
+        v->step = 0x10;
+        v->cap = 1;
+        v->flags |= 1;
+        for (int i = 0; i < f28; i++) {
+            func_001ADCC0(section, sizeof(section), D_0027A2D4, i + 1);
+            ini.func_00169710(section);
+            ini.func_00168BE0(D_0028B7F4, D_00275630, name, -1);
+            ini.func_00168C20(D_0028F0D8, 0, &start);
+            ini.func_00168C20(D_0028F0D0, 0, &end);
+            f34[fA4].names[i].str = (char *)func_001E8AA5(strlen(name) + 1);
+            strcpy(f34[fA4].names[i].str, name);
+            f34[fA4].flags40 |= 1;
+            f34[fA4].names[i].f4 = 0;
+            f34[fA4].v.Add(i);
+        }
+    }
+    f34[fA4].cnt = f28;
+    f50.Add(fA4);
+    if (func_001CEB70()) {
+        func_001CD260();
+        ini.func_001691E0();
+        return 0;
+    }
+    if (((C_001D0020 *)this)->func_001D0020()) {
+        func_001CD260();
+        ini.func_001691E0();
+        return 0;
+    }
+    fA0 |= 1;
+    ini.func_001691E0();
+    return this;
+}
+
+C_001D01A0 *C_001D01A0::func_001D0690(Name_1D01 **list, int n)
+{
+    f28 = n;
+    fA8 = 1;
+    fA4 = 0;
+    f34 = (Ent_1D01 *)func_001EA1A1(1, sizeof(Ent_1D01));
+    f34[fA4].names = (Name_1D01 *)func_001E8AA5(f28 * sizeof(Name_1D01));
+    f34[fA4].cnt = f28;
+    Vec_1D01 *v = &f34[fA4].v;
+    v->p = (int *)func_001E8A44(4);
+    v->step = 0x10;
+    v->cap = 1;
+    v->flags |= 1;
+    for (int i = 0; i < f28; i++) {
+        f34[fA4].names[i].str = (char *)func_001E8AA5(strlen(list[i]->str) + 1);
+        strcpy(f34[fA4].names[i].str, list[i]->str);
+        f34[fA4].flags40 |= 1;
+        f34[fA4].names[i].f4 = 0;
+        if (*((unsigned char *)list[i] + 0x14) & 1)
+            f34[fA4].v.Add(i);
+    }
+    f50.Add(fA4);
+    if (func_001CEB70()) {
+        func_001CD260();
+        return 0;
+    }
+    if (((C_001D0020 *)this)->func_001D0020()) {
         func_001CD260();
         return 0;
     }
@@ -602,9 +697,27 @@ void XboxGame_001D0E60::func_001D0E60(void)
     ((C_00156FC0 *)this)->func_00156FC0();
 }
 
+/* A display mode, as the filter at 0x001D0E90 reads it. */
+struct S_001D0E90_Mode {
+    char pad0[0xc];
+    unsigned int width;
+    unsigned int height;
+    char pad14[0x1c - 0x14];
+    int format;
+};
+int func_001B2B90(int format);
+
 void XboxGame_001D0E80::func_001D0E80(void)
 {
     ((C_00156840 *)this)->func_00156840();
+}
+
+/* Accepts display modes of 640x480 or more with 16 bits per pixel or more. */
+int func_001D0E90(S_001D0E90_Mode *mode)
+{
+    if (mode->width >= 640 && mode->height >= 480)
+        return func_001B2B90(mode->format) >= 16;
+    return 0;
 }
 
 int XboxGame_001D0EC0::func_001D0EC0(void)

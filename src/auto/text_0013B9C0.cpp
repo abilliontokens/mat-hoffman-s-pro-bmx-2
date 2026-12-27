@@ -105,7 +105,29 @@ struct C_0013B9C0 {
     void func_0013B9C0(S_0013B9C0_Ent28 *p, int index);
     void func_0013B480(void *a);
     int func_0013B4C0(void *a, int size, void *file);
+    int func_0013B530(void *a, void *dst, int size, int offset);
+    int func_0013B660(void *a, void *dst, int offset);
 };
+
+/* Offset of a cached block in the stream, and its stored length. */
+static __forceinline void BlockOffset_0013B9C0(C_0013B9C0 *self, S_0013B9C0_Ent28 *p, int offset, int *sum, unsigned short *length)
+{
+    *sum = 0;
+    if (p->fC & 0x40) {
+        int add = 0;
+        if (p->fC & 0x200) add = 1;
+        unsigned short *q = self->f7C + self->f74;
+        unsigned short *end = q + offset;
+        if (offset > 0) {
+            do { *sum += *q + add; ++q; } while (q != end);
+        }
+        *length = *q;
+    } else {
+        if (p->fC & 0x200) *sum = offset * 0x6001;
+        else *sum = offset * 0x6000;
+        *length = 0x6000;
+    }
+}
 
 void C_0013B9C0::func_0013B9C0(S_0013B9C0_Ent28 *p, int index)
 {
@@ -160,54 +182,51 @@ void C_0013B9C0::func_0013B9C0(S_0013B9C0_Ent28 *p, int index)
 #pragma optimize("a", off)
 int C_0013B9C0::func_0013BBA0(S_0013B9C0_Ent28 *p, int a1, int a2, int a3)
 {
+    int pos;
+    int val;
     S_0013B9C0_Cache *entry;
     int dest = a2;
     int count;
-    int n, d, size, block, sum, i;
+    int n, d, size;
 
     if (!(p->fC & 0x100)) {
-    if (a1 == -1 || (unsigned int)a3 >= 0x6000) {
+        if (a1 == -1 || (unsigned int)a3 >= 0x6000) {
+            func_0014FED0(p->f10, p->f18 + p->f8, 0);
+            if (func_0014FE60((void *)dest, a3, p->f10) != a3) {
+                return 0;
+            }
+            p->f8 += a3;
+            return a3;
+        }
+        entry = &f80[a1];
+        d = p->f8 - entry->f8;
+        if (d < 0 || d >= 0x6000) {
+            entry->f8 = p->f8;
+            size = AsmMinI(0x6000, (int)p->f14 - (int)p->f18 - p->f8);
+            func_0014FED0(p->f10, p->f18 + p->f8, 0);
+            if (func_0014FE60(entry->f0, size, p->f10) != size) {
+                return 0;
+            }
+            d = 0;
+        }
+        n = AsmMinI(a3, 0x6000 - d);
+        memcpy((void *)dest, (char *)entry->f0 + d, n);
+        p->f8 += n;
+        if (n == a3) {
+            return a3;
+        }
+        entry->f8 = p->f8;
+        dest = *(volatile int *)&dest + n;
+        size = AsmMinI(0x6000, (int)p->f14 - (int)p->f18 - p->f8);
         func_0014FED0(p->f10, p->f18 + p->f8, 0);
-        if (func_0014FE60((void *)dest, a3, p->f10) != a3) {
-            return 0;
+        if (func_0014FE60(entry->f0, size, p->f10) != size) {
+            return n;
         }
-        p->f8 += a3;
+        int remaining = a3 - n;
+        memcpy((void *)dest, entry->f0, remaining);
+        p->f8 += remaining;
         return a3;
-    }
-    entry = &f80[a1];
-    d = p->f8 - entry->f8;
-    if (d >= 0) {
-        if (d < 0x6000) {
-            goto cached_copy;
-        }
-    }
-    entry->f8 = p->f8;
-    size = AsmMinI(0x6000, (int)p->f14 - (int)p->f18 - p->f8);
-    func_0014FED0(p->f10, p->f18 + p->f8, 0);
-    if (func_0014FE60(entry->f0, size, p->f10) != size) {
-        return 0;
-    }
-    d = 0;
-cached_copy:
-    n = AsmMinI(a3, 0x6000 - d);
-    memcpy((void *)dest, (char *)entry->f0 + d, n);
-    p->f8 += n;
-    if (n == a3) {
-        return a3;
-    }
-    entry->f8 = p->f8;
-    dest += n;
-    size = AsmMinI(0x6000, (int)p->f14 - (int)p->f18 - p->f8);
-    func_0014FED0(p->f10, p->f18 + p->f8, 0);
-    if (func_0014FE60(entry->f0, size, p->f10) != size) {
-        return n;
-    }
-    int remaining = a3 - n;
-    memcpy((void *)dest, entry->f0, remaining);
-    p->f8 += remaining;
-    return a3;
-
-} else {
+    } else {
         if (a1 < 0) {
             entry = (S_0013B9C0_Cache *)func_001E8AA5(0xc);
             if (entry == 0) {
@@ -224,95 +243,90 @@ cached_copy:
             entry = &f80[a1];
         }
         count = 0;
-
-    }
-
-main_loop:
-    d = p->f8 - entry->f8;
-    if (d < 0 || d >= 0x6000) {
-        unsigned short wl;
-        int extra;
-        block = p->f8 / 0x6000;
-        if (block < f74 || block > f78) {
-            func_0013B9C0(p, block);
-        }
-        int flags = p->fC;
-        int offset = block - f74;
-        sum = 0;
-        if (flags & 0x40) {
-            int add = 0;
-            extra = flags & 0x200;
-            if (extra) add = 1;
-            unsigned short *q = f7C + f74;
-            unsigned short *end = q + offset;
-            if (offset > 0) {
-                do { sum += *q + add; ++q; } while (q != end);
-            }
-            wl = *q;
-        } else {
-            extra = flags & 0x200;
-            if (extra) sum = offset * 0x6001;
-            else sum = offset * 0x6000;
-            wl = 0x6000;
-        }
-        if (extra) {
-            int pos,val;
-            val = 0;
-            pos = 0;
-            if (f100 != 0) {
-                while ((unsigned int)pos < (unsigned int)(wl + sum)) {
-                    f100 = func_00192300(p->f10, &pos, &val);
-                    if (!f100) break;
+        do {
+            d = p->f8 - entry->f8;
+            if (d < 0 || d >= 0x6000) {
+                int block = p->f8 / 0x6000;
+                if (block < f74 || block > f78) {
+                    func_0013B9C0(p, block);
                 }
-                if (val != 0) {
-                    sum = 0;
-                    do {
-                        func_0013B9C0(p, block);
+                unsigned short wl;
+                int offset = block - f74;
+                int sum = 0;
+                if (p->fC & 0x40) {
+                    int add = 0;
+                    if (p->fC & 0x200) add = 1;
+                    unsigned short *q = f7C + f74;
+                    unsigned short *end = q + offset;
+                    if (offset > 0) {
+                        do { sum += *q + add; ++q; } while (q != end);
+                    }
+                    wl = *q;
+                } else {
+                    if (p->fC & 0x200) sum = offset * 0x6001;
+                    else sum = offset * 0x6000;
+                    wl = 0x6000;
+                }
+                if (p->fC & 0x200) {
+                    val = 0;
+                    pos = 0;
+                    if (f100 != 0) {
+                        unsigned int limit = *(volatile unsigned short *)&wl;
+                        limit += sum;
+                        do {
+                            if ((unsigned int)pos >= limit) break;
+                            f100 = func_00192300(p->f10, &pos, &val);
+                        } while (f100 != 0);
+                    }
+                    while (val != 0) {
+                        func_0013B9C0(p, *(volatile int *)&block);
                         pos = 0;
                         f100 = func_00192300(p->f10, &pos, &val);
-                        if (f100 != 0) {
-                            while ((unsigned int)pos < wl) {
-                                f100 = func_00192300(p->f10, &pos, &val);
-                                if (!f100) break;
-                            }
+                        sum = 0;
+                        while (f100 != 0) {
+                            unsigned int limit = *(volatile unsigned short *)&wl;
+                            limit += sum;
+                            if ((unsigned int)pos >= limit) break;
+                            f100 = func_00192300(p->f10, &pos, &val);
                         }
-                    } while (val != 0);
+                    }
                 }
+                entry->f8 = block * 0x6000;
+                if (p->fC & 0x40) {
+                    if (wl != 0x6000) {
+                        func_0013B530(pad2C, entry->f0, wl, sum);
+                    } else {
+                        func_0013B660(pad2C, entry->f0, sum);
+                    }
+                } else {
+                    func_0013B660(pad2C, entry->f0, sum);
+                }
+                if ((p->fC & 0x80) && (p->fC & 0x400)) {
+                    unsigned char dl = (unsigned char)(((unsigned int)p->f24 + (unsigned int)block) % 0xff);
+                    unsigned char *q = (unsigned char *)entry->f0;
+                    unsigned char *end = q + 0x5fff;
+                    do {
+                        unsigned char b = *q ^ dl;
+                        dl += *q;
+                        *q = b;
+                        q++;
+                    } while (q != end);
+                    *q ^= dl;
+                }
+                d = p->f8 - entry->f8;
             }
+            int copied = AsmMinI(a3 - count, 0x6000 - d);
+            memcpy((void *)dest, (char *)entry->f0 + d, copied);
+            p->f8 += copied;
+            count += copied;
+            dest += copied;
+        } while (count != a3);
+        if (entry->f4 == -2) {
+            func_001E8390(entry->f0);
+            func_001E8390(entry);
         }
-        entry->f8 = block * 0x6000;
-        if ((p->fC & 0x40) && wl != 0x6000) {
-            func_0013B530((char *)this + 0x2c, entry->f0, wl, sum);
-        } else {
-            func_0013B660((char *)this + 0x2c, entry->f0, sum);
-        }
-        if ((p->fC & 0x80) && (p->fC & 0x400)) {
-            unsigned char dl = (unsigned char)(((unsigned int)p->f24 + (unsigned int)block) % 0xff);
-            unsigned char *q = (unsigned char *)entry->f0;
-            unsigned char *end = q + 0x5fff;
-            do {
-                unsigned char b = *q ^ dl;
-                dl += *q;
-                *q = b;
-                q++;
-            } while (q != end);
-            *q ^= dl;
-        }
-        d = p->f8 - entry->f8;
+        return count;
     }
-    int copied = AsmMinI(a3 - count, 0x6000 - d);
-    memcpy((void *)dest, (char *)entry->f0 + d, copied);
-    p->f8 += copied;
-    count += copied;
-    dest += copied;
-    if (count != a3) {
-        goto main_loop;
-    }
-    if (entry->f4 == -2) {
-        func_001E8390(entry->f0);
-        func_001E8390(entry);
-    }
-    return count;
 }
 #pragma optimize("", on)
 int C_0013B9C0::func_0013C110(int idx)

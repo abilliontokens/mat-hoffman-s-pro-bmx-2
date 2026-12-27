@@ -416,7 +416,7 @@ struct BmxGame {
     int func_00059E10(int a, int b);
     int func_00059950(GameEvent *e, int b);
     int func_00059A00(void);
-    int func_00059A05(char *a, char *b);
+    int func_00059A10(char *a, char *b);
     void func_00059F50(void);
     void func_0005A0B0(void);
     int func_00059CC0(void);
@@ -465,12 +465,13 @@ void C_00059290::func_00059290(int a0, int a1, int a2, int a3, int a4, int a5, i
         if (it->f4 == 2)
         {
           f10 = it->f58->f22c;
+          f0c = 0;
         }
         else
         {
           f10 = it->f1a4->f288;
-        }
           f0c = 0;
+        }
           f64 = 102.66619873046875f;
           f68 = 3.0f;
           f54++;
@@ -673,7 +674,7 @@ extern char D_00276274[];
 void *func_0014FDF0(char *buf, char *mode);
 void func_0014FE50(void *h);
 extern "C" char * __cdecl strcpy(char *, const char *);
-int BmxGame::func_00059A05(char *a, char *b)
+int BmxGame::func_00059A10(char *a, char *b)
 {
     char buf[0x104];
     char *name = (char *)this + 0x12C;

@@ -465,13 +465,13 @@ void C_00142D90::func_00142D90(int param_1)
     }
 }
 
-#pragma optimize("s", on)
+#pragma optimize("gsy", on)
 void C_00142D00::func_00142D00(void *a0)
 {
-    void *value = a0;
-    if (value == unk0) return;
+    void *value = *(void *volatile *)&a0;
+    if (this->unk0 == value) return;
     func_00201350(value);
-    unk0 = value;
+    this->unk0 = value;
 }
 #pragma optimize("", on)
 void C_00142D20::func_00142D20() {

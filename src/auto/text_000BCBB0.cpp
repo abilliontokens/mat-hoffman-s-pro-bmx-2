@@ -176,7 +176,7 @@ func_001ADCC0(buf,260,D_0027DC18,j+1); p->func_00168B90(buf,&f27c[0].f16c[j][4])
 }
 f28c=*(int*)(selected+0x5e4);
 if(D_002A8490->f2e0->f324==1) f27c->f124=f28c; else f27c[f284].f124=f28c;
-Entry_BCBB0 *e=D_002A8490->f2e0->f324==1 ? f27c : &f27c[f284]; e->f128 = e->f120[f288]; f290=1;
+Entry_BCBB0 *e=D_002A8490->f2e0->f324==1 ? f27c : &f27c[f284]; int *const &items=e->f120; e->f128=items[f288]; f290=1;
 }
 if(p) {p->func_001691E0();func_001E891B(p);}
 int count=0;

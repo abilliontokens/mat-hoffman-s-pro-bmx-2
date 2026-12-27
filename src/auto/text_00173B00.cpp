@@ -17,6 +17,7 @@ struct PhObj {
     float f11c, f120, f124, f128;
     int func_00173B00(float dt);
     int func_00157A00(float dt);
+    int func_001746D0(float dt);
     void func_001729D0();
     void func_00172000();
     void func_001730B0(float dt);
@@ -33,6 +34,28 @@ extern float D_00277FBC;
 struct Vec4 {
     f32 x, y, z, w;
 };
+
+/* Vec4 as a class: returned through a hidden pointer, assigned by member */
+struct Vec4C_00173B00 {
+    f32 x, y, z, w;
+    Vec4C_00173B00() {}
+    Vec4C_00173B00(const Vec4C_00173B00 &o) { x = o.x; y = o.y; z = o.z; w = o.w; }
+    Vec4C_00173B00 &operator=(const Vec4C_00173B00 &o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
+};
+struct Vec4I_00173B00 {
+    int v[4];
+    Vec4I_00173B00() {}
+    Vec4I_00173B00(const Vec4I_00173B00 &o) { int i; for (i = 0; i < 4; i++) v[i] = o.v[i]; }
+    void operator=(const Vec4I_00173B00 &o) { int i; for (i = 0; i < 4; i++) v[i] = o.v[i]; }
+};
+struct Vec4D_00173B00 {
+    f32 x, y, z, w;
+    Vec4D_00173B00() {}
+    Vec4D_00173B00(const Vec4D_00173B00 &o) { *(Vec4 *)this = *(const Vec4 *)&o; }
+};
+typedef Vec4C_00173B00 (*Vec4CFn_00173B00)(const Vec4 *);
+typedef Vec4I_00173B00 (*Vec4IFn_00173B00)(const Vec4 *);
+typedef Vec4D_00173B00 (*Vec4DFn_00173B00)(const Vec4 *);
 
 struct S_00173B00_Obj {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
@@ -136,6 +159,67 @@ static __forceinline float LengthSq(float x, float y, float z, float w) {
 }
 static __forceinline float Sqrt_001743A0(float x) { return AsmSqrtF(x); }
 static __forceinline float Length_00173B00(const Vec4 *v) { float z=v->z, y=v->y, x=v->x; return AsmSqrtF(x*x+y*y+z*z); }
+Vec4 *func_001743A0(Vec4 *dst, Vec4 *q);
+struct QuatE_00174740 {
+    f32 x, y, z, w;
+    Vec4 *ToEuler(Vec4 *out) { return func_001743A0(out, (Vec4 *)this); }
+};
+/* the fields the update at 0x00174740 uses */
+struct BodyUpdate_00174740 {
+    Vec4 *GetEuler(Vec4 *out) { return func_001743A0(out, &orientation); }
+    QuatE_00174740 *Orientation() { return (QuatE_00174740 *)&orientation; }
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual int v13(float dt);
+    char pad4[0x28 - 4];
+    float speed;
+    char pad2c[0x8c - 0x2c];
+    Vec4 angles;
+    char pad9c[0x1a0 - 0x9c];
+    Vec4 orientation;
+    char pad1b0[0x238 - 0x1b0];
+    Vec4 velocity;
+    char pad248[0x300 - 0x248];
+    int asleep;
+    void func_00157A00(float dt);
+    void func_00174740(float dt);
+};
+static __forceinline void AssignVec4_00174740(Vec4 *d, const Vec4 *s) { *d = *s; }
+struct Vec4E_00174740 {
+    f32 x, y, z, w;
+    Vec4E_00174740() {}
+};
+typedef Vec4E_00174740 (*Vec4EFn_00174740)(const Vec4 *);
+struct Quat_00174740 {
+    f32 x, y, z, w;
+    Vec4C_00173B00 ToEuler() { return ((Vec4CFn_00173B00)func_001743A0)((Vec4 *)this); }
+};
+/* the same object as a class with its base, for the update at 0x00174740 */
+struct PhysicsBody_00174740 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual int v13(float dt);
+    int func_00157A00(float dt);
+};
+struct RigidBody_00174740 : PhysicsBody_00174740 {
+    char pad4[0x28 - 4];
+    float speed;
+    char pad2c[0x8c - 0x2c];
+    Vec4C_00173B00 angles;
+    char pad9c[0x1a0 - 0x9c];
+    Quat_00174740 orientation;
+    char pad1b0[0x238 - 0x1b0];
+    Vec4 velocity;
+    char pad248[0x300 - 0x248];
+    int asleep;
+    Quat_00174740 *Orientation() { return &orientation; }
+    void SetAngles(const Vec4C_00173B00 &v) { angles = v; }
+    void UpdateAngles() { angles = orientation.ToEuler(); }
+    int BaseUpdate(float t) { return func_00157A00(t); }
+    int func_00174740(float dt);
+};
 struct C_00174550 {
     char pad0[0x28C];
     int unk28C;
@@ -346,6 +430,7 @@ void PhysicsRigidBody::func_00174580()
     ((C_00198330 *)this)->vA0();
 }
 
+#pragma optimize("a", on)
 void PhysicsRigidBody::func_001746D0()
 {
     for (int i = 0; i < 2; i++) {
@@ -356,3 +441,16 @@ void PhysicsRigidBody::func_001746D0()
     }
 }
 
+/* the next method in the original, at 0x00174740 (not exact yet: scratch registers) */
+#pragma optimize("a", on)
+void BodyUpdate_00174740::func_00174740(float dt)
+{
+    Vec4 tmp;
+    if (asleep == 0) {
+        v13(dt);
+    }
+    angles = *func_001743A0(&tmp, &orientation);
+    speed = Length_00173B00(&velocity);
+    func_00157A00(dt);
+}
+#pragma optimize("", on)

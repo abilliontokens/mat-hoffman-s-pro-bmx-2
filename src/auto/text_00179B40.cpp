@@ -137,6 +137,10 @@ static inline float V3Dot_0017A010(const V3_0017A010 &a, const V3_0017A010 &b)
 {
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
+static inline float V3PointDot_0017A010(const V3_0017A010 &a, const V3_0017A010 &b)
+{
+    return a.z * b.z + (b.x * a.x + a.y * b.y);
+}
 static inline void V3Sub_0017A010(V3_0017A010 &r, const V3_0017A010 &a, const V3_0017A010 &b)
 {
     r.x = a.x - b.x;
@@ -312,12 +316,15 @@ int C_0017A010::func_0017A010(V3_0017A010 *a, V3_0017A010 *b, C_0017A1D0_Vec4 *o
     if ((ib ^ ia) <= 0) {
         V3Sub_0017A010(dv, *b, *a);
         float c = -V3Dot_0017A010(f24, f64);
-        float t = -((c + V3Dot_0017A010(*a, f64)) / V3Dot_0017A010(dv, f64));
+        float t = -((c + V3PointDot_0017A010(f64, *a)) / V3Dot_0017A010(dv, f64));
         if (t >= D_00275544 && t <= D_00275460) {
             C_0017A1D0_Vec4 pt;
             d.w = 1.0f;
             V3Scale_0017A010(*(V3_0017A010 *)&pt, dv, t);
-            V3Add_0017A010(dv, *(V3_0017A010 *)&pt, *a);
+            float x = pt.x + a->x;
+            float y = pt.y + a->y;
+            float z = pt.z + a->z;
+            d.x = x; d.y = y; d.z = z;
             pt = d;
             if (out) {
                 *out = pt;

@@ -1,6 +1,7 @@
 /* 5 functions from 0x001A7880 to 0x001A8720, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+#include <string.h>
 
 extern int D_0028BF14;
 extern float D_002AA140;
@@ -109,7 +110,68 @@ struct Dev_001A7880 {
     virtual void v08(); virtual void v09(); virtual void v10(); virtual void v11();
     virtual void v12(); virtual void v13(); virtual void v14();
     virtual void v15(Obj_001A7880 *, int, int, int);
+    char pad4[0x2a4 - 4];
+    void *f2a4;
+    char pad2a8[4];
+    struct GameObject_001A7900 *f2ac;
+    char pad2b0[8];
+    char f2b8[0x28];
+    struct Game_001A7900 *f2e0;
+    void func_00059E10(int a, int b);
+    void func_00059AC0();
+    void func_00059CC0();
+    void func_00059F50();
 };
+struct Records_001A7900 {
+    int func_0005C360();
+    void func_0005C370();
+    int func_0005C380();
+};
+struct Game_001A7900 {
+    int f0;
+    int f4;
+    char pad8[0x190 - 8];
+    int f190;
+    char pad194[0x2c0 - 0x194];
+    Records_001A7900 *f2c0;
+    char pad2c4[0x324 - 0x2c4];
+    int f324;
+};
+struct GameObject_001A7900 {
+    virtual void v0(); virtual void v1(); virtual void v2();
+    virtual void v3(); virtual void v4(); virtual void v5();
+    void func_00157810();
+};
+struct SplashScreenManager_001A7880;
+/* the screens the manager shows, one at a time */
+struct Screen_001A5E40 : GameObject_001A7900 {
+    Screen_001A5E40 *func_001A5E40(int a);
+    void func_001A5E70(SplashScreenManager_001A7880 *manager);
+};
+struct Screen_001A5D50 : GameObject_001A7900 {
+    Screen_001A5D50 *func_001A5D50(int a);
+    void func_001A5D80(SplashScreenManager_001A7880 *manager);
+};
+struct Screen_001A5BF0 : GameObject_001A7900 {
+    Screen_001A5BF0 *func_001A5BF0(int a);
+    void func_001A7320(SplashScreenManager_001A7880 *manager);
+};
+struct Screen_001A5F10 : GameObject_001A7900 {
+    Screen_001A5F10 *func_001A5F10(int a);
+    void func_001A5F40(SplashScreenManager_001A7880 *manager, int id);
+};
+struct Screen_001A61C0 : GameObject_001A7900 {
+    Screen_001A61C0 *func_001A61C0(int a);
+    void func_001A6330(SplashScreenManager_001A7880 *manager);
+};
+struct Display_001A7900 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6();
+    virtual void v7(int a);
+    virtual void v8();
+    virtual void v9();
+};
+extern Display_001A7900 *D_002EFDB8;
 extern Dev_001A7880 *D_002A8490;
 void *func_001E8A44(int size);
 struct Obj_001A7880 {
@@ -117,8 +179,21 @@ struct Obj_001A7880 {
     void func_0012B410(unsigned a, int b, int c);
 };
 struct SplashScreenManager_001A7880 {
-    char pad0[0x1C0];
+    char pad0[0x24];
+    int f24;
+    int f28;
+    char pad2c[0xac - 0x2c];
+    GameObject_001A7900 *fac;
+    GameObject_001A7900 *fb0;
+    GameObject_001A7900 *fb4;
+    int fb8;
+    char fbc[0x1c0 - 0xbc];
     Obj_001A7880 *f1C0;
+    char pad1c4[0x1dc - 0x1c4];
+    int f1dc;
+    void func_00157810();
+    void func_00157A00(float dt);
+    void func_001A7900(float dt);
     void func_001577A0(void *p, int a);
     void func_001A59F0();
     void func_001A7140();
@@ -190,6 +265,198 @@ void SplashScreenManager_001A7880::func_001A7880()
     func_001A59F0();
     func_001A7140();
     func_001D3F50();
+}
+
+void SplashScreenManager_001A7880::func_001A7900(float dt)
+{
+    void *mem;
+
+    if (f24 != 0) {
+        f28 = f24;
+        f24 = 0;
+        D_002EFDB8->v7(1);
+        D_002EFDB8->v8();
+        if (fac != 0) {
+            D_002EFDB8->v9();
+            fac->func_00157810();
+            fac->v2();
+            fac = 0;
+        }
+        switch (f28) {
+        case 1:
+            if (fb4 != 0) {
+                fb4->v5();
+            }
+            if (fb8 != 0) {
+                mem = func_001E8A44(0x30);
+                fac = mem ? ((Screen_001A5E40 *)mem)->func_001A5E40(1) : 0;
+                ((Screen_001A5E40 *)fac)->func_001A5E70(this);
+                func_001577A0(fac, -1);
+            } else {
+                if (f1dc != 0) {
+                    mem = func_001E8A44(0x30);
+                    fac = mem ? ((Screen_001A5D50 *)mem)->func_001A5D50(1) : 0;
+                    ((Screen_001A5D50 *)fac)->func_001A5D80(this);
+                    func_001577A0(fac, -1);
+                }
+                f1dc = 1;
+            }
+            if (D_002A8490->f2e0->f324 == 1) {
+                D_002A8490->func_00059E10(3, 2);
+                func_00157810();
+            } else if (D_002A8490->f2e0->f4 == 0xb) {
+                D_002A8490->func_00059E10(2, 8);
+                func_00157810();
+            } else if (fb8 != 0) {
+                D_002A8490->func_00059E10(2, 0x1e);
+                fb8 = 0;
+                func_00157810();
+            } else {
+                if (D_002A8490->f2e0->f2c0->func_0005C360() == 0 && D_002A8490->f2e0->f2c0->func_0005C380() == 1 && D_002A8490->f2e0->f4 == 10) {
+                    f1dc = 1;
+                    D_002A8490->func_00059E10(2, 0x1e);
+                } else {
+                    f1dc = 1;
+                    D_002A8490->func_00059E10(2, 1);
+                }
+                func_00157810();
+            }
+            break;
+        case 2:
+            if (D_002A8490->f2ac != 0) {
+                D_002A8490->func_00059F50();
+            }
+            if (D_002A8490->f2a4 != 0) {
+                D_002A8490->func_00059CC0();
+            }
+            D_002A8490->v15(f1C0, 0, 0, 0);
+            mem = func_001E8A44(0x54);
+            fac = mem ? ((Screen_001A5BF0 *)mem)->func_001A5BF0(1) : 0;
+            ((Screen_001A5BF0 *)fac)->func_001A7320(this);
+            func_001577A0(fac, -1);
+            break;
+        case 3:
+            f1dc = 0;
+            D_002A8490->func_00059AC0();
+            func_00157810();
+            break;
+        case 4:
+            if (D_002A8490->f2ac != 0) {
+                D_002A8490->f2ac->func_00157810();
+            }
+            mem = func_001E8A44(0x30);
+            fb0 = mem ? ((Screen_001A5D50 *)mem)->func_001A5D50(1) : 0;
+            ((Screen_001A5D50 *)fb0)->func_001A5D80(this);
+            func_001577A0(fb0, -1);
+            break;
+        case 5:
+            if (D_002A8490->f2ac != 0) {
+                D_002A8490->f2ac->func_00157810();
+            }
+            mem = func_001E8A44(0x54);
+            fb0 = mem ? ((Screen_001A5BF0 *)mem)->func_001A5BF0(1) : 0;
+            ((Screen_001A5BF0 *)fb0)->func_001A7320(this);
+            func_001577A0(fb0, -1);
+            break;
+        case 10:
+            mem = func_001E8A44(0x30);
+            fac = mem ? ((Screen_001A5E40 *)mem)->func_001A5E40(1) : 0;
+            ((Screen_001A5E40 *)fac)->func_001A5E70(this);
+            func_001577A0(fac, -1);
+            break;
+        case 6:
+            strcpy(fbc, "D:\\tracks\\ui\\Rainbow.bik");
+            mem = func_001E8A44(0x30);
+            fac = mem ? ((Screen_001A5F10 *)mem)->func_001A5F10(1) : 0;
+            ((Screen_001A5F10 *)fac)->func_001A5F40(this, 6);
+            func_001577A0(fac, -1);
+            break;
+        case 9:
+            strcpy(fbc, "D:\\tracks\\ui\\Activis.bik");
+            mem = func_001E8A44(0x30);
+            fac = mem ? ((Screen_001A5F10 *)mem)->func_001A5F10(1) : 0;
+            ((Screen_001A5F10 *)fac)->func_001A5F40(this, 9);
+            func_001577A0(fac, -1);
+            break;
+        case 13:
+            if (D_002A8490->f2a4 != 0) {
+                D_002A8490->func_00059CC0();
+            }
+            D_002A8490->v15(f1C0, 0, 0, 0);
+            f1dc = 1;
+            strcpy(fbc, "D:\\tracks\\ui\\Credits.bik");
+            D_002A8490->f2e0->f2c0->func_0005C370();
+            mem = func_001E8A44(0x30);
+            fac = mem ? ((Screen_001A5F10 *)mem)->func_001A5F10(1) : 0;
+            ((Screen_001A5F10 *)fac)->func_001A5F40(this, 13);
+            func_001577A0(fac, -1);
+            break;
+        case 11:
+            if (D_002A8490->f2a4 != 0) {
+                D_002A8490->func_00059CC0();
+            }
+            D_002A8490->v15(f1C0, 0, 0, 0);
+            switch (D_002A8490->f2e0->f190) {
+            case 0:
+                strcpy(fbc, "D:\\tracks\\ui\\matfin.bik");
+                break;
+            case 2:
+                strcpy(fbc, "D:\\tracks\\ui\\joefin.bik");
+                break;
+            case 4:
+                strcpy(fbc, "D:\\tracks\\ui\\ricfin.bik");
+                break;
+            case 5:
+                strcpy(fbc, "D:\\tracks\\ui\\mikfin.bik");
+                break;
+            case 7:
+                strcpy(fbc, "D:\\tracks\\ui\\simfin.bik");
+                break;
+            case 10:
+                strcpy(fbc, "D:\\tracks\\ui\\corfin.bik");
+                break;
+            case 9:
+                strcpy(fbc, "D:\\tracks\\ui\\kevfin.bik");
+                break;
+            case 14:
+                strcpy(fbc, "D:\\tracks\\ui\\natfin.bik");
+                break;
+            case 11:
+                strcpy(fbc, "D:\\tracks\\ui\\rubfin.bik");
+                break;
+            case 13:
+                strcpy(fbc, "D:\\tracks\\ui\\setfin.bik");
+                break;
+            }
+            mem = func_001E8A44(0x30);
+            fac = mem ? ((Screen_001A5F10 *)mem)->func_001A5F10(1) : 0;
+            ((Screen_001A5F10 *)fac)->func_001A5F40(this, 11);
+            func_001577A0(fac, -1);
+            break;
+        case 12:
+            mem = func_001E8A44(0x54);
+            fac = mem ? ((Screen_001A5BF0 *)mem)->func_001A5BF0(1) : 0;
+            ((Screen_001A5BF0 *)fac)->func_001A7320(this);
+            func_001577A0(fac, -1);
+            D_002A8490->f2e0->f4 = 10;
+            D_002A8490->f2e0->f0 = 1;
+            strcpy(D_002A8490->f2b8, "hawaii");
+            if (D_002A8490->f2ac != 0) {
+                D_002A8490->func_00059F50();
+            }
+            if (D_002A8490->f2a4 != 0) {
+                D_002A8490->func_00059CC0();
+            }
+            break;
+        case 8:
+            mem = func_001E8A44(0x9c);
+            fac = mem ? ((Screen_001A61C0 *)mem)->func_001A61C0(1) : 0;
+            ((Screen_001A61C0 *)fac)->func_001A6330(this);
+            func_001577A0(fac, -1);
+            break;
+        }
+    }
+    func_00157A00(dt);
 }
 
 undefined4 C_001A7FC0::func_001A7FC0(byte param_1)

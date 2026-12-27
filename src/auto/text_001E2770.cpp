@@ -21,8 +21,18 @@ struct C_00224F6E {
     void func_00224F6E(unsigned int flags);
 };
 
-struct Class_002901A0 {
-    void func_001E29C5(unsigned int flags);
+struct Class_002901A4 {
+    virtual void slot0();
+    int f4;
+};
+
+struct Class_002901A0_Base {
+    virtual void func_001E29C5(unsigned int flags);
+};
+
+/* func_001E29C5 overrides the second base's slot, so it's entered with `this` at +8 */
+struct Class_002901A0 : Class_002901A4, Class_002901A0_Base {
+    virtual void func_001E29C5(unsigned int flags);
 };
 
 extern int D_0001011C;
@@ -272,12 +282,14 @@ int __stdcall func_001E285A(u32 *buffer, u32 *size, u32 value, unsigned int coun
     return 0;
 }
 
-#pragma optimize("s", on)
+#pragma optimize("y", on)
 void Class_002901A0::func_001E29C5(unsigned int flags)
 {
-    unsigned int p = (unsigned int)this;
-    p -= 8;
-    ((C_00224F6E *)p)->func_00224F6E(flags);
+    typedef void (C_00224F6E::*Method)(unsigned int);
+    Method method = &C_00224F6E::func_00224F6E;
+    char *object = (char *)this;
+    object -= sizeof(Class_002901A4);
+    (((C_00224F6E *)object)->*method)(flags);
 }
 #pragma optimize("", on)
 int __stdcall func_001E29CD(S_func_001E29CD_arg0 *obj)

@@ -17,7 +17,13 @@ struct C_00148770 : Sec_00148770 {
 void __fastcall func_00148770(int self, int unused, void *param);
 void __fastcall func_00149040(int self, int unused, void *param);
 
-void C_00148770::func_00148770(void *param)
+#pragma optimize("a", off)
+#pragma optimize("t", off)
+__declspec(naked) void C_00148770::func_00148770(void *param)
 {
-    ((C_00149040 *)((char *)this - 0xC))->func_00149040(param);
+    __asm {
+        sub ecx, 0xc
+        jmp C_00149040::func_00149040
+    }
 }
+#pragma optimize("", on)

@@ -89,6 +89,7 @@ struct C_0023EA00 {
     int fAC;
     void func_0023EA00(void);
     void func_0023EED3(void);
+    void func_0023EE2D(int a);
 };
 
 /* maps a byte offset into a buffer made of blocks of f50 bytes */
@@ -239,6 +240,29 @@ struct S_0023EC71_Req {
     int fC;
 };
 
+/* the caller's packet (S_0023EB1F_Req and one more word), and a pool node that holds a copy of it */
+struct S_0023F024_Packet {
+    int f0;
+    int f4;
+    int f8;
+    unsigned int *status;
+    int f10;
+    int f14;
+};
+
+struct S_0023F024_Node {
+    S_0023EA00_Link link;
+    void *owner;
+    S_0023F024_Packet packet;
+};
+
+/* holds a critical section for the length of a scope */
+struct S_0023F024_Lock {
+    void *cs;
+    __forceinline S_0023F024_Lock(void *section) : cs(section) { RtlEnterCriticalSection(section); }
+    __forceinline ~S_0023F024_Lock() { RtlLeaveCriticalSection(cs); }
+};
+
 /* the file stream: reads windows of f94 bytes from the handle f50 */
 struct C_0023EC71 {
     char pad0[0x3c];
@@ -285,6 +309,7 @@ int __stdcall func_001DD3A1(int h, int a, int b, int c);
 int __stdcall func_001DD15A(int h, int buf, int len, int *n, void *ovl);
 int __stdcall func_001DD670(int h, void *ovl, int *n, int wait);
 int func_001DD603(void);
+unsigned int __stdcall func_001DD5C8(void *h, unsigned int *out);
 int __stdcall func_0023F724(void *p, void *self);
 int __stdcall func_0024001F(void *h);
 int __stdcall func_0023F770(void *h, int *p);
@@ -514,6 +539,25 @@ int __stdcall func_0023EDD1(C_0023EC0D *self, int a, int b, unsigned int *out)
     return 0;
 }
 
+int __stdcall func_0023EDE7(C_0023EC0D *self, int *out)
+{
+    int r = 0;
+    int hr = func_001DD5C8((void *)self->f50, 0);
+
+    *out = hr;
+    if (hr == -1) {
+        if (func_001DD603() <= 0)
+            r = func_001DD603();
+        else
+            r = (func_001DD603() & (int)&D_0000FFFF) | 0x80070000;
+    }
+    return r;
+}
+
+void C_0023EA00::func_0023EE2D(int a)
+{
+}
+
 int __stdcall func_0023EE30(int fmt)
 {
     int rate;
@@ -614,29 +658,90 @@ int __stdcall func_0023EF7B(S_0023EF7B_Src *src, S_0023EF7B_Out *out)
     return 0;
 }
 
-void C_0023EFB0_Pump::func_0023EFB0(int a0, int a1, int a2)
+void C_0023EFB0::func_0023EFB0(void)
 {
-    int r;
+    C_0023EFB0_Pump *self = (C_0023EFB0_Pump *)this;
 
-    if (f8C > 0) {
-        do {
-            if (func_001DDDD6(f4C, 0) == 0) {
+    while (self->f8C > 0) {
+        if (func_001DDDD6(self->f4C, 0) == 0) {
+            break;
+        }
+        RtlEnterCriticalSection(self->f6c);
+        if (self->fA4.next != &self->fA4) {
+            int hr = self->func_0023EC71(self->f34, self->f94, self->fA4.next);
+            RtlLeaveCriticalSection(self->f6c);
+            if (hr == 0x80004004) {
                 break;
             }
-            RtlEnterCriticalSection(f6c);
-            if (fA4.next != &fA4) {
-                r = func_0023EC71(f34, f94, fA4.next);
-                RtlLeaveCriticalSection(f6c);
-                if (r == 0x80004004) {
-                    break;
-                }
-            } else {
-                RtlLeaveCriticalSection(f6c);
-            }
-        } while (f8C > 0);
+        } else {
+            RtlLeaveCriticalSection(self->f6c);
+        }
     }
-    f68 = 0;
+    self->f68 = 0;
     func_001DE7C2(0);
+}
+
+/* merged with the function above in the target; one block's place still differs */
+int __stdcall func_0023F024(S_0023F23E_Obj *self, int unused, S_0023F024_Packet *packet)
+{
+    int result;
+    void *cs;
+
+    if (self->fB4 != 0 || self->f50 != -1) {
+        if (self->fB4 != 0) {
+            cs = self->pad6C;
+
+            RtlEnterCriticalSection(cs);
+            if (self->f9c.next == &self->f9c) {
+                result = 0x8007000E;
+                goto unlock;
+            }
+            {
+                S_0023F024_Node *node = (S_0023F024_Node *)self->f9c.prev;
+                S_0023EA00_Link *next = node->link.next;
+                S_0023EA00_Link *prev = node->link.prev;
+                S_0023EA00_Link *head;
+
+                prev->next = next;
+                next->prev = prev;
+                (*(int *)&self->pad8C[4])++;
+                node->owner = self;
+                node->packet = *packet;
+                head = (S_0023EA00_Link *)&self->fA4;
+                if (head->next != head) {
+                    prev = head->prev;
+                    node->link.next = head;
+                    node->link.prev = prev;
+                    prev->next = &node->link;
+                    head->prev = &node->link;
+                    RtlLeaveCriticalSection(cs);
+                    result = 0x8000000A;
+                } else {
+                    prev = head->prev;
+                    node->link.next = head;
+                    node->link.prev = prev;
+                    prev->next = &node->link;
+                    head->prev = &node->link;
+                    result = 0;
+                }
+                if (result == 0x8000000A) {
+                    if (packet->status != 0) {
+                        *packet->status = result;
+                    }
+                    return 0;
+                }
+                goto unlock;
+            }
+        }
+        int hr = ((C_0023EFB0_Pump *)self)->func_0023EC71((int)self->f34, self->f94, 0);
+        if (hr < 0) {
+            return hr;
+        }
+    }
+    return func_0023EB1F((S_0023EB1F_Obj *)self, (S_0023EB1F_Req *)packet);
+unlock:
+    RtlLeaveCriticalSection(cs);
+    return result;
 }
 
 unsigned int __stdcall func_0023F0F4(int p1, C_0023EC0D *obj, unsigned int a, unsigned int b, int *out)

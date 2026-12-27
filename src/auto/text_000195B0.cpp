@@ -230,15 +230,17 @@ struct S_1A060_Owner {
     char pad740[0x754 - 0x740];
     int f754[3];
     int f760[3];
-    void func_0001A060(float *pos, int damage);
+    float func_00017600(char *p);
+ void func_0001A060(float *pos, int damage);
     void func_00019480(void);
     void func_001C6DA0(int a, int b);
 };
 float __stdcall func_00017600(char *p);
 /* the damage factor of a node's material */
 static __forceinline float DamageScale_1A060(S_1A060_Node *node) { return func_00017600(node->f1c0 + 0x28); }
+
 float func_00011170(S_1A060_Vec *v);
-void func_00016DD0(S_1A060_Vec *out, S_1A060_Vec *in);
+__declspec(noinline) void func_00016DD0(S_1A060_Vec *out, S_1A060_Vec *in) { AsmVec3Normalize((float *)out, (float *)in); }
 
 extern float D_00275544;
 extern float D_00275AE8;
@@ -497,30 +499,30 @@ void C_00019830::func_00019830(void)
 #pragma pack(push,1)
 C_198E0 *C_198E0::func_000198E0(S_198E0_Stream *stream, S_198E0_Cam *cam)
 {
-    struct { char save3[0x104]; char save1[0x104]; char save2[0x104]; char bufA[0x104]; char bufB[0x104]; } L;
+    char bufB[0x104]; char bufA[0x104]; char save2[0x104]; char save3[0x104]; struct { char save1[0x104]; } L;
     S_198E0_Vec4 v;
     void *mem;
     C_198E0 *p;
 
-    stream->func_00168BE0(D_00275AE4, D_00275630, L.bufA, 0x104);
-    stream->func_00168BE0(D_00275AE0, D_00275630, L.bufB, 0x104);
+    stream->func_00168BE0(D_00275AE4, D_00275630, bufA, 0x104);
+    stream->func_00168BE0(D_00275AE0, D_00275630, bufB, 0x104);
     stream->func_00168CB0(D_00275AD4, &D_002A0718, &this->f4F8);
     stream->func_00168CB0(D_00275AC8, &D_002A0748, &v);
     this->func_00018D40(stream);
     this->f398 = cam;
-    { struct {int limit,length;} bound; bound.length=strlen(D_002A5EA0); bound.limit=0x103; int n=AsmMinI(bound.limit,bound.length); func_001E8920(L.save1,D_002A5EA0,n); L.save1[n]=0; }
-    { struct {int limit,length;} bound; bound.length=strlen(D_002A4C10); bound.limit=0x103; int n=AsmMinI(bound.limit,bound.length); func_001E8920(L.save2,D_002A4C10,n); L.save2[n]=0; }
-    { struct {int limit,length;} bound; bound.length=strlen(D_002A60B0); bound.limit=0x103; int n=AsmMinI(bound.limit,bound.length); func_001E8920(L.save3,D_002A60B0,n); L.save3[n]=0; }
+    { int length, limit; length=strlen(D_002A5EA0); limit=0x103; int n=AsmMinI(limit,length); func_001E8920(L.save1,D_002A5EA0,n); L.save1[n]=0; }
+    { int length, limit; length=strlen(D_002A4C10); limit=0x103; int n=AsmMinI(limit,length); func_001E8920(save2,D_002A4C10,n); save2[n]=0; }
+    { int length, limit; length=strlen(D_002A60B0); limit=0x103; int n=AsmMinI(limit,length); func_001E8920(save3,D_002A60B0,n); save3[n]=0; }
     func_001ADCC0(D_002A5EA0, 0x104, D_00275678, D_002A5870, D_002A45E0);
     func_001ADCC0(D_002A4C10, 0x104, D_00275678, D_002A5870, D_002A45E0);
     func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
-    this->func_001C76B0(L.bufA, 0, &this->f4F8, 0, 0, D_002A0728, D_002A0728);
+    this->func_001C76B0(bufA, 0, &this->f4F8, 0, 0, D_002A0728, D_002A0728);
     this->f3C->f4->func_00199110(0, &v, &D_002A0738, 0, 1, 0);
     mem = func_001E8A44(0x1b0);
     this->f4A0 = mem ? ((S_198E0_Obj *)mem)->func_0019DA80(1) : 0;
     this->f4A0->func_00129920(5);
     this->f4A0->f68 = D_002BA148;
-    this->f4A0->func_0019F9B0(this->f3C->f4, L.bufB);
+    this->f4A0->func_0019F9B0(this->f3C->f4, bufB);
     p = this;
     p->f4A0->f60 = p;
     p = this;
@@ -575,9 +577,9 @@ C_198E0 *C_198E0::func_000198E0(S_198E0_Stream *stream, S_198E0_Cam *cam)
     this->fC0[13].f54 = 1;
     this->f768 = this->func_001C6E30(D_002759A0);
     this->fC0[14].f54 = 1;
-    { struct {int limit,length;} bound; bound.length=strlen(L.save1); bound.limit=0x103; int n=AsmMinI(bound.limit,bound.length); func_001E8920(D_002A5EA0,L.save1,n); D_002A5EA0[n]=0; }
-    { struct {int limit,length;} bound; bound.length=strlen(L.save2); bound.limit=0x103; int n=AsmMinI(bound.limit,bound.length); func_001E8920(D_002A4C10,L.save2,n); D_002A4C10[n]=0; }
-    { struct {int limit,length;} bound; bound.length=strlen(L.save3); bound.limit=0x103; int n=AsmMinI(bound.limit,bound.length); func_001E8920(D_002A60B0,L.save3,n); D_002A60B0[n]=0; }
+    { int length, limit; length=strlen(L.save1); limit=0x103; int n=AsmMinI(limit,length); func_001E8920(D_002A5EA0,L.save1,n); D_002A5EA0[n]=0; }
+    { int length, limit; length=strlen(save2); limit=0x103; int n=AsmMinI(limit,length); func_001E8920(D_002A4C10,save2,n); D_002A4C10[n]=0; }
+    { int length, limit; length=strlen(save3); limit=0x103; int n=AsmMinI(limit,length); func_001E8920(D_002A60B0,save3,n); D_002A60B0[n]=0; }
     return this;
 }
 #pragma optimize("a", on)
@@ -599,7 +601,7 @@ void S_1A060_Owner::func_0001A060(float *pos, int damage)
         }
     }
     if (best != -1) {
-        AsmFloatToIntRound(DamageScale_1A060(f4a0->f1a0[best]) * damage, &damage);
+        AsmFloatToIntRound(func_00017600(f4a0->f1a0[best]->f1c0 + 0x28) * damage, &damage);
     }
     f4d4 -= damage;
     if (f4d4 <= 0) {
@@ -632,8 +634,8 @@ void S_1A060_Owner::func_0001A060(float *pos, int damage)
     int k = func_00011260(0, 1);
     if (f4a8[k]->func_1C() == 0) {
         D_002A8490->f4->func_0001CE80(f4a8[k], &f508, &D_002A0718, 10.0f, 450.0f);
+        f4a8[k]->func_14(4);
     }
-    f4a8[k]->func_14(4);
 }
 #pragma optimize("", on)
 undefined4 C_0001A3E0::func_0001A3E0(byte param_1)
@@ -674,36 +676,18 @@ __forceinline void S_1A400_Player::Position(S_1A400_Vec4 *out)
 }
 void C_1A400::func_0001A400(S_1A400_Arg *a, float t)
 {
- S_1A400_Arg *volatile *pa = (S_1A400_Arg *volatile *)&a;
- S_1A400_Arg *q = *pa;
- C_1A400 *volatile self = this;
- float d[3];
- d[0] = t * q->f18; d[1] = t * q->f1C; d[2] = t * q->f20;
- float *pos = &q->p->x;
- pos[0] += d[0]; pos[1] += d[1]; pos[2] += d[2];
- q = *pa;
- pos = &q->p->x;
- S_1A400_Vec4 cur = *(S_1A400_Vec4 *)pos;
- q->p->func_0011CA60(cur);
- int hit = 0;
- q = *pa;
- if (q->p->y <= q->f8) hit = 1;
- S_1A400_Vec4 p;
- S_1A400_Entity *e = D_002B9120->p->p;
- if (!e) { p.x=*(float*)&D_002A0718; p.y=D_002A071C; p.z=D_002A0720; p.w=D_002A0724; }
- else e->p->p->func_00199B00(&p, 0);
- q = *pa;
- pos = &q->p->x;
- float x = pos[0] - p.x, y = pos[1] - p.y, z = pos[2] - p.z;
- float square = z*z + y*y + x*x;
- float dist = AsmSqrtF(square);
- if (dist < D_002756C4) {
-  dist = D_0027599C - dist;
-  D_002B9120->p->func_00153D30((int)(dist*D_00275AEC));
-  D_002B9120->p->score += (int)(dist*D_00275AEC);
-  self->func_00017D20(50);
-  hit = 1;
- }
- if (hit) (*pa)->f8 = 0;
+    { S_1A400_Vec3 d; d.x = t * a->f18; d.y = t * a->f1C; d.z = t * a->f20; float *pos = &a->p->x; pos[0] += d.x; pos[1] += d.y; pos[2] += d.z; }
+    a->p->func_0011CA60(*(S_1A400_Vec4 *)&a->p->x);
+    int hit = 0;
+    if (a->p->y <= a->f8) hit = 1;
+    float dist;
+    { S_1A400_Vec4 p; D_002B9120->p->Position(&p); const float *v = &a->p->x; float x = v[0] - p.x, y = v[1] - p.y, z = v[2] - p.z; dist = AsmSqrtF(z * z + y * y + x * x); }
+    if (dist < 16.0f) { dist = 50.0f - dist; D_002B9120->p->func_00153D30((int)(dist * 10.0f)); D_002B9120->p->score += (int)(dist * 10.0f); hit = 1; func_00017D20(50); }
+    const float *v = &a->p->x;
+    float x = v[0] - f508, y = v[1] - f50C, z = v[2] - f510;
+    dist = AsmSqrtF(z * z + y * y + x * x);
+    if (dist < 50.0f) { func_0001A060(&a->p->x, (int)(50.0f - dist)); hit = 1; }
+    if (hit == 1) { a->f4->v7C(); a->f4->v80(); a->f4->v18(); a->f4->v78(); a->f4->func_0011CA60(*(S_1A400_Vec4 *)&a->p->x); a->f4->func_0011CA60(*(S_1A400_Vec4 *)&a->p->x); D_002A8490->f4->func_0001CE80(f4C0, &a->p->x, &D_002A0718, 10.0f, 500.0f); f4C0->func_14(4); }
+    if ((unsigned)D_002A8490->f238 > a->f14 || hit == 1) { a->p->v7C(); a->p->v80(); a->fC = 0; }
 }
 

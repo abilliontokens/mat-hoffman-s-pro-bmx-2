@@ -12,6 +12,7 @@ struct V4_00131510 {
 struct Vec4_00131510 : V4_00131510 {
     Vec4_00131510() { x = y = z = 0; w = 1; }
     void Normalize();
+    void NormalizeFrom(V4_00131510 *src);
     Vec4_00131510(float a,float b,float c) { x=a;y=b;z=c;w=1; }
     Vec4_00131510& operator=(const V4_00131510& a) { x=a.x;y=a.y;z=a.z;w=a.w;return *this; }
 };
@@ -94,13 +95,16 @@ void func_0013E260(void*,int,const char*);
 void func_0013E1F0(void*,int,const char*,...);
 float func_0014FBA0(float,float);
 
-void func_001310E0(V4_00131510 *a, V4_00131510 *b);
+void func_001310E0(V4_00131510 *a, V4_00131510 *b) { AsmVec3Normalize(&a->x, &b->x); }
 __forceinline void Vec4_00131510::Normalize() { func_001310E0(this,this); }
+inline void Vec4_00131510::NormalizeFrom(V4_00131510 *src) { func_001310E0(this,src); }
 static __forceinline void Normalize_00131510(V4_00131510& v) { func_001310E0(&v,&v); }
 float func_00016D60(float x);
 void func_00158390(float angle, V4_00131510 axis, V4_00131510 v, V4_00131510 *out);
 void func_000BA430(void *obj, V4_00131510 *a, int b, int c, int d);
 
+static __forceinline V4_00131510 *Flat_00131510(V4_00131510 *v, int keep) { if (keep == 0) v->y = 0; return v; }
+static __forceinline void NormalizeTo_00131510(V4_00131510 *dst, V4_00131510 *src) { if (0) { func_0013E260(&dst, 0, (const char *)&src); } func_001310E0(dst, src); }
 static __forceinline float Ratio_00131510(float a, float b) { return (D_002A4278+a)/(D_002A4278+b); }
 static __forceinline float Min_00131510(float a, float b) { return AsmMinF(a,b); }
 static __forceinline void Cross_00131510(V4_00131510 *out, V4_00131510 *a, V4_00131510 *b) { AsmVec3Cross(&out->x,&a->x,&b->x); }
@@ -127,8 +131,6 @@ void C_00131510::func_00131510(float dt, int a1, int a2, int a3, float *p18, V4_
         Cross_00131510(&a, p20, p1c);
         if (f9C == 0) {
             a.y = 0;
-        } else {
-            _ReadWriteBarrier();
         }
         func_001310E0(&a, &a);
         if (p1c->x == D_00275544 && p1c->z == D_00275544) {

@@ -248,7 +248,7 @@ void func_001E891B(void *p);
 
 struct S_000B25D0_Leaf {
     void func_001A2AA0(int a);
-    void func_001A2B40(int a);
+    int func_001A2B40(int a);
 };
 
 struct S_000B25D0_Mid {
@@ -356,6 +356,30 @@ struct S_000B2630_Vec {
     float x, y, z, w;
 };
 
+struct Vec4_000B2630 {
+    float x, y, z, w;
+    Vec4_000B2630() { x = y = z = 0.0f; w = 1.0f; }
+    Vec4_000B2630(float ax, float ay, float az) { x = ax; y = ay; z = az; w = 1.0f; }
+    float Dot(const Vec4_000B2630 &o) const { return z * o.z + y * o.y + x * o.x; }
+};
+static __forceinline float Dot_000B2630(const S_000B2630_Vec &a, const S_000B2630_Vec &b)
+{
+    return a.z * b.z + a.y * b.y + a.x * b.x;
+}
+
+static __forceinline float Distance_000B2630(const S_000B2630_Vec &a, const S_000B2630_Vec &b)
+{
+    float dx = a.x - b.x;
+    float dy = a.y - b.y;
+    float dz = a.z - b.z;
+    return AsmSqrtF(dx * dx + dy * dy + dz * dz);
+}
+static __forceinline void Direction_000B2630(S_000B2630_Vec *out, const S_000B2630_Vec &a, const S_000B2630_Vec &b)
+{
+    Vec4_000B2630 delta(a.x - b.x, a.y - b.y, a.z - b.z);
+    AsmVec3Normalize(&out->x, &delta.x);
+}
+
 struct S_000B2630_Pos {
     S_000B2630_Vec *func_00199B00(S_000B2630_Vec *out, int a);
     S_000B2630_Vec func_00199B00(int a);
@@ -369,6 +393,12 @@ struct S_000B2630_Sub {
 struct S_000B2630_Bike {
     char pad0[0xA00];
     S_000B2630_Sub *fA00;
+    __forceinline S_000B2630_Vec GetPosition() { return fA00->f4->func_00199B00(0); }
+};
+struct S_000B2630_Owner {
+    char pad0[0x458];
+    S_000B2630_Vec f458;
+    S_000B2630_Vec GetForward() { return f458; }
 };
 
 struct S_000B2630_List {
@@ -376,6 +406,7 @@ struct S_000B2630_List {
     int f24;
     char pad28[0x180];
     S_000B2630_Bike *f1A8[1];
+    S_000B2630_Bike **Slot(int i) { return &f1A8[i]; }
 };
 
 struct S_000B2630_Game {
@@ -387,6 +418,15 @@ struct S_000B2630_Game {
 };
 
 extern S_000B2630_Game *D_002B9120;
+
+/* the game's bike list, embedded at +0x4e0 */
+struct BikeList_000B2630 {
+    S_000B2630_List *list;
+    int Count() const { return list->f24; }
+    S_000B2630_Bike *Get(int i) const { return list->f1A8[i]; }
+    S_000B2630_Bike *GetAt(int offset) const { return *(S_000B2630_Bike **)((char *)list + offset); }
+};
+#define BIKES_000B2630 ((BikeList_000B2630 *)((char *)D_002B9120 + 0x4e0))
 extern float D_002A2DC4[];
 extern float D_00275544;
 extern float D_00275548;
@@ -423,6 +463,10 @@ static __forceinline void Normalize_000B2630(float *out, float *in)
     _mm_storeu_ps(out, _mm_mul_ps(scale, v));
 }
 
+struct S_000B2630_Sound {
+    void func_001A2B40(int a);
+};
+
 struct C_000B2630 {
     char pad0[0x3C];
     char *f3C;
@@ -442,6 +486,23 @@ struct C_000B2630 {
     u8 f1A1;
     char pad1A2[0x108];
     u8 f2AA;
+    void SetState(int s) { if (f5C != s) { f1A1 = 1; f58 = s; } }
+    /* f68 is the throttle (0 or 1.0f), f58 the state asked for */
+    __forceinline void Stop() { f68 = 0; SetState(0x5A); }
+    __forceinline void Go() { f68 = 0x3F800000; SetState(0); }
+    __forceinline void PlayStopCue() {
+        if (f2AA != 1 && f68 == 0x3F800000 && func_00011260(0, 100) < 20 && f78) {
+            f44->f28->f8->func_001A2B40(4);
+        }
+        f2AA = 1;
+    }
+    __forceinline void PlayStartCue() {
+        if (f2AA == 1 && f78) {
+            f44->f28->f8->func_001A2B40(3);
+        }
+        f2AA = 0;
+    }
+    void PlayCue(int cue, u8 flag) { if (f78) { f44->f28->f8->func_001A2B40(cue); f2AA = flag; } }
     void func_000B2630(void);
 };
 
@@ -566,76 +627,53 @@ void C_000B25D0::func_000B25D0(void)
     }
 }
 
-#pragma optimize("a", on)
+#pragma optimize("a", off)
 void C_000B2630::func_000B2630(void)
 {
-    float best = 10000.0f;
-    S_000B2630_Vec d;
-    S_000B2630_Vec dir;
-    int i, offset;
-    i=0;
-    if (D_002B9120->f4E0->f24 <= 0) goto fallback;
+    S_000B2630_Vec v;
+    float nearest = 10000.0f;
+    int i;
+    i = 0;
+    if (BIKES_000B2630->Count() <= 0) goto fallback;
     do {
-        offset = 0x1a8 + i * 4;
-        float dx, dy, dz, sum, dist;
-        const int *bits = (const int *)(*(S_000B2630_Bike **)(offset + (char *)D_002B9120->f4E0))->fA00->f4->func_00199B00(&dir, 0);
-        int b, a;
-        a=bits[0]; b=bits[1];
-        ((int *)&d)[0]=a;
-        int c=bits[2];
-        int e=bits[3];
-        ((int *)&d)[3]=e;
-        dx = d.x - this->f7C;
-        ((int *)&d)[1]=b;
-        ((int *)&d)[2]=c;
-        dy = d.y - this->f80;
-        dz = d.z - this->f84;
-        sum = dx * dx + dy * dy + dz * dz;
-        dist = AsmSqrtF(sum);
-        if (dist > D_00275544 && dist < best) {
-            best = dist;
-        }
-    } while (++i < D_002B9120->f4E0->f24);
-    if (best < D_00275800) {
-        float *pin;
-        float *pout;
+        v = (*(S_000B2630_Bike *volatile *)&BIKES_000B2630->list->f1A8[i])->fA00->f4->func_00199B00(0);
+        float dx = v.x - f7C;
+        float dy = v.y - f80;
+        float dz = v.z - f84;
+        float distance = AsmSqrtF(dx * dx + dy * dy + dz * dz);
+        if (distance > D_00275544 && distance < nearest)
+            nearest = distance;
+        i++;
+    } while (i < BIKES_000B2630->Count());
+    if (nearest < D_00275800) {
+        S_000B2630_Vec dir;
         dir.z = 0.0f;
         dir.y = 0.0f;
         dir.x = 0.0f;
         dir.w = 1.0f;
-        float z = d.z - this->f84;
-        float y = d.y - this->f80;
-        float x = d.x - this->f7C;
-        d.w = 1.0f;
-        d.x=x; d.y=y; d.z=z;
-        pin = &d.x;
-        pout = &dir.x;
-        AsmVec3Normalize(pout, pin);
-        d = *(S_000B2630_Vec *)(this->f3C + 0x458);
-        if (((volatile float *)&d)[2] * dir.z + (((volatile float *)&d)[0] * dir.x + ((volatile float *)&d)[1] * dir.y) >= D_002756D8) {
-            if (this->f2AA != 1 && this->f68 == 0x3F800000) {
-                if (func_00011260(0, 100) < 20 && this->f78) {
-                    this->f44->f28->f8->func_001A2B40(4);
-                    this->f2AA = 1;
-                }
-            }
-            this->f68 = 0;
-            if (this->f5C != 0x5A) {
-                this->f1A1 = 1;
-                this->f58 = 0x5A;
-            }
+        {
+            S_000B2630_Vec delta;
+            float z = v.z - f84;
+            float y = v.y - f80;
+            float x = v.x - f7C;
+            delta.w = 1.0f;
+            delta.x = x;
+            delta.y = y;
+            delta.z = z;
+            AsmVec3Normalize(&dir.x, &delta.x);
+        }
+        S_000B2630_Vec temp = ((S_000B2630_Owner *)f3C)->GetForward();
+        float xy = temp.y * dir.y;
+        xy = temp.x * dir.x + xy;
+        float dot = temp.z * dir.z + xy;
+        if (dot >= D_002756D8) {
+            PlayStopCue();
+            Stop();
             return;
         }
     }
 fallback:
-    if (this->f2AA == 1 && this->f78) {
-        this->f44->f28->f8->func_001A2B40(3);
-        this->f2AA = 0;
-    }
-    this->f68 = 0x3F800000;
-    if (this->f5C != 0) {
-        this->f1A1 = 1;
-        this->f58 = 0;
-    }
+    PlayStartCue();
+    Go();
 }
 #pragma optimize("", on)

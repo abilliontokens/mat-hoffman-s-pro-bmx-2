@@ -47,6 +47,7 @@ int func_001B2F10(S_001B3560 *item, int a);
 int func_001B3150(S_001B3560 *item, int a);
 void func_001E8390(void *ptr);
 
+#pragma optimize("j", off)
 int func_001B2910(int param_1)
 {
     if (param_1 <= 0x22b) {
@@ -109,7 +110,7 @@ int func_001B2910(int param_1)
             case 0x3f:
             case 0x40:
             case 0x41:
-            ret20:
+                _ReadWriteBarrier();
                 return 0x20;
             case 0x64:
                 return 0;
@@ -131,8 +132,10 @@ int func_001B2910(int param_1)
         return 0;
     }
     return 0x10;
+ret20:
+    return 0x20;
 }
-
+#pragma optimize("", on)
 extern "C" char D_0000F800, D_0000FF00, D_0000F000;
 void func_001B29F0(int format, int *a, int *r, int *g, int *b)
 {
@@ -213,16 +216,11 @@ int func_001B2CB0(int param_1)
 }
 
 extern "C" void *memcpy(void *d, const void *s, unsigned int n);
+#pragma optimize("f", on)
 int func_001B2CD0(S_001B3560 *item, int a)
 {
-    unsigned int size;
-    int pixels;
-    unsigned char *p;
-    unsigned char *end;
-    int count;
-
-    pixels = item->fE * item->f10;
-    size = pixels * 3;
+    int pixels = item->fE * item->f10;
+    unsigned int size = pixels * 3;
     if (size > (unsigned int)item->f18) {
         if (item->f14 != 0) {
             func_001E8390(item->f14);
@@ -237,42 +235,41 @@ int func_001B2CD0(S_001B3560 *item, int a)
         }
         item->f18 = size;
     }
-    p = (unsigned char *)item->f14;
-    end = p + size;
-    if (item->f2 == 2) {
+    unsigned char *p = (unsigned char *)item->f14;
+    unsigned char kind = *(volatile unsigned char *)&item->f2;
+    size += (unsigned int)p;
+    if (kind == 2) {
         if (D_002BEAAC->func_0013C8A0(a, p, 3, pixels) != pixels) {
             return 0;
         }
-    } else if (p < end) {
-        do {
+    } else {
+        while ((unsigned int)p < size) {
+            int handle = *(volatile int *)&a;
             unsigned char hdr;
-            D_002BEAAC->func_0013C8A0(a, &hdr, 1, 1);
-            count = hdr;
+            unsigned char px[3];
+            D_002BEAAC->func_0013C8A0(handle, &hdr, 1, 1);
+            unsigned int count = hdr;
             if (count & 0x80) {
-                S_001B2CD0_Px px;
                 count &= 0x7f;
-                if (D_002BEAAC->func_0013C8A0(a, &px, 3, 1) != 1) {
+                if (D_002BEAAC->func_0013C8A0(handle, px, 3, 1) != 1) {
                     return 0;
                 }
                 do {
-                    *(S_001B2CD0_Px *)p = px;
+                    memcpy(p, px, 3);
                     p += 3;
-                } while (count-- != 0);
+                } while (count--);
             } else {
                 count++;
-                if (D_002BEAAC->func_0013C8A0(a, p, 3, count) != count) {
+                if (D_002BEAAC->func_0013C8A0(handle, p, 3, count) != (int)count) {
                     return 0;
                 }
                 p += count * 3;
             }
-        } while (p < end);
+        }
     }
     if (!(item->f13 & 0x20)) {
-        int stride;
-        int i;
         unsigned char *top = (unsigned char *)item->f14;
         unsigned char *bot = top + (item->f10 - 1) * item->fE * 3;
-        unsigned char *tmp;
 
         if (item->f120 != 0 && (unsigned int)item->f124 < (unsigned int)(item->fE * 3)) {
             func_001E8390((void *)item->f120);
@@ -286,23 +283,19 @@ int func_001B2CD0(S_001B3560 *item, int a)
             }
             item->f124 = item->fE * 3;
         }
-        tmp = (unsigned char *)item->f120;
-        for (i = 0; i < item->f10 / 2; i++) {
-            stride = item->fE * 3;
-            memcpy(tmp, top, stride);
-            stride = item->fE * 3;
-            memcpy(top, bot, stride);
-            stride = item->fE * 3;
-            memcpy(bot, tmp, stride);
-            stride = item->fE * 3;
-            bot -= stride;
-            top += stride;
+        unsigned char *tmp = (unsigned char *)item->f120;
+        for (int i = 0; i < item->f10 / 2; i++) {
+            memcpy(tmp, top, item->fE * 3);
+            memcpy(top, bot, item->fE * 3);
+            memcpy(bot, tmp, item->fE * 3);
+            bot -= item->fE * 3;
+            top += item->fE * 3;
         }
         item->f13 |= 0x20;
     }
     return 1;
 }
-
+#pragma optimize("", on)
 int func_001B2F10(S_001B3560 *item, int a)
 {
   int count = item->fE * item->f10;
@@ -328,7 +321,7 @@ int func_001B2F10(S_001B3560 *item, int a)
   unsigned int *p = (unsigned int *) item->f14;
   unsigned char kind=item->f2;
   _ReadWriteBarrier();
-  unsigned int *end = (unsigned int *) (((char *) p) + size);
+  size += (unsigned)p;
   if (kind == 2)
   {
     if (D_002BEAAC->func_0013C8A0(a, p, 4, count) != count)
@@ -340,14 +333,15 @@ int func_001B2F10(S_001B3560 *item, int a)
   {
     unsigned char packet;
     unsigned int pixel;
-    for (; p < end; )
+    if ((unsigned)p < size) do
     {
-      D_002BEAAC->func_0013C8A0(a, &packet, 1, 1);
+      int handle = *(volatile int *)&a;
+      D_002BEAAC->func_0013C8A0(handle, &packet, 1, 1);
       unsigned int n = packet;
       if (n & 0x80)
       {
         n &= 0x7f;
-        if (D_002BEAAC->func_0013C8A0(a, &pixel, 4, 1) != 1)
+        if (D_002BEAAC->func_0013C8A0(handle, &pixel, 4, 1) != 1)
         {
           return 0;
         }
@@ -362,7 +356,7 @@ int func_001B2F10(S_001B3560 *item, int a)
         int remaining=n+1;
         do
         {
-          if (D_002BEAAC->func_0013C8A0(a, p, 4, 1) != 1)
+          if (D_002BEAAC->func_0013C8A0(handle, p, 4, 1) != 1)
           {
             return 0;
           }
@@ -370,8 +364,7 @@ int func_001B2F10(S_001B3560 *item, int a)
         }
         while (--remaining);
       }
-    }
-
+    } while ((unsigned)p < size);
   }
   if (!(item->f13 & 0x20))
   {
@@ -432,17 +425,18 @@ int func_001B3150(S_001B3560 *item, int a)
         }
     } else {
         while (p < end) {
+            int handle = *(volatile int *)&a;
             unsigned char packet;
             unsigned short pixel;
-            D_002BEAAC->func_0013C8A0(a, &packet, 1, 1);
+            D_002BEAAC->func_0013C8A0(handle, &packet, 1, 1);
             unsigned int n = packet;
             if (n & 0x80) {
                 n &= 0x7f;
-                if (D_002BEAAC->func_0013C8A0(a, &pixel, 2, 1) != 1) return 0;
+                if (D_002BEAAC->func_0013C8A0(handle, &pixel, 2, 1) != 1) return 0;
                 do { *p++ = pixel; } while (n--);
             } else {
                 ++n;
-                if (D_002BEAAC->func_0013C8A0(a, p, 2, n) != (int)n) return 0;
+                if (D_002BEAAC->func_0013C8A0(handle, p, 2, n) != (int)n) return 0;
                 p += n;
             }
         }

@@ -25,7 +25,14 @@ struct C_0018F390 {
     void func_0018F390(char *name, int id, int *value);
     void func_0018F390(char *name, int id, char *value);
     void func_0018F390(char *name, int id, float *value);
+    void func_0018F390(char *name, int id, double *value);
 };
+
+struct C_00191A70_Node {
+    char pad0[0x138];
+    double unk138;
+};
+extern double D_002766A8;
 
 struct C_00191DD0_Node {
     char pad0[0x140];
@@ -40,6 +47,29 @@ struct C_00191640_Node {
 struct C_00191F50_Node {
     char pad0[0x12c];
     int unk12c;
+};
+
+struct S_00192130_V4 {
+    float x, y, z, w;
+    S_00192130_V4() {}
+    S_00192130_V4(float a, float b, float c) { x = a; y = b; z = c; w = 1.0f; }
+    S_00192130_V4(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    S_00192130_V4 operator+(const S_00192130_V4 &o) const { return S_00192130_V4(x + o.x, y + o.y, z + o.z); }
+    S_00192130_V4 operator-(const S_00192130_V4 &o) const { return S_00192130_V4(x - o.x, y - o.y, z - o.z); }
+    S_00192130_V4 operator*(const S_00192130_V4 &o) const { return S_00192130_V4(x * o.x, y * o.y, z * o.z); }
+    S_00192130_V4 operator/(const S_00192130_V4 &o) const { return S_00192130_V4(x / o.x, y / o.y, z / o.z); }
+};
+
+
+
+struct C_00192130_Node {
+    char pad0[0x170];
+    S_00192130_V4 unk170;
+};
+
+struct C_001920A0_Node {
+    char pad0[0x134];
+    int unk134;
 };
 
 struct C_00191C50_Node {
@@ -241,18 +271,50 @@ void func_001917E0(int name, C_0018F390 *obj)
     obj->func_0018F390(&D_00275630, 0x200, &value);
 }
 
-void func_00191810(int a, C_00191470 *b, int op, C_0018F390 *out)
+void func_00191810(C_00191470 *a, C_00191470 *b, int op, C_0018F390 *obj)
 {
-    int x = ((C_00191470 *)a)->f20.y;
+    int x = a->f20.y;
     int y = b->f20.y;
     int r = -1;
+
     switch (op) {
-    case 22: r = x + y; break;
-    case 23: r = x - y; break;
-    case 24: r = x * y; break;
-    case 25: if (y) r = x / y; break;
+    case 0x16:
+        r = y + x;
+        break;
+    case 0x17:
+        r = x - y;
+        break;
+    case 0x18:
+        r = y * x;
+        break;
+    case 0x19:
+        if (y != 0) {
+            r = x / y;
+        }
+        break;
     }
-    out->func_0018F390(&D_00275630, 0x200, &r);
+    obj->func_0018F390(&D_00275630, 0x200, &r);
+}
+
+/* 0x191890 and 0x191950, merged into func_00191810 by the analysis */
+int func_00191890(C_00191470 *a, C_00191470 *b, int op)
+{
+    int x = a->f20.y;
+    int y = b->f20.y;
+    switch (op) {
+    case 32: if (x == y) return 1; break;
+    case 64: if (x != y) return 1; break;
+    case 2: if (x < y) return 1; break;
+    case 8: if (x > y) return 1; break;
+    case 4: if (x <= y) return 1; break;
+    case 16: if (x >= y) return 1; break;
+    }
+    return 0;
+}
+
+void func_00191950(int name, C_0018F390 *obj)
+{
+    obj->func_0018F390(&D_00275630, 0x300, &name);
 }
 
 void func_00191970(int a0, int a1, int a2, C_0018F390 *obj)
@@ -272,36 +334,42 @@ int func_001919A0(void *a, void *b, int op)
     return 0;
 }
 
-void func_00191C20(int name, C_0018F390 *obj)
+/* 0x191A40, 0x191A70 and 0x191B10, merged into func_001919A0 by the analysis */
+void func_00191A40(int name, C_0018F390 *obj)
 {
-    int value = func_001E91F4(name);
-    obj->func_0018F390(&D_00275630, 0x700, &value);
+    double value = func_001E9649(name);
+    obj->func_0018F390(&D_00275630, 0x400, &value);
 }
 
-void func_00191C50(C_00191C50_Node *a, C_00191C50_Node *b, int op, C_0018F390 *obj)
+void func_00191A70(C_00191A70_Node *a, C_00191A70_Node *b, int op, C_0018F390 *obj)
 {
-    unsigned int x = a->unk130;
-    unsigned int y = b->unk130;
-    unsigned int r = 0;
+    double x = a->unk138;
+    double y = b->unk138;
+    double r = -1.0;
+
     switch (op) {
-    case 0x16: r = y + x; break;
-    case 0x17: r = x - y; break;
-    case 0x18: r = y * x; break;
-    case 0x19: if (y != 0) r = x / y; break;
+    case 0x16:
+        r = y + x;
+        break;
+    case 0x17:
+        r = x - y;
+        break;
+    case 0x18:
+        r = y * x;
+        break;
+    case 0x19:
+        if (y != D_002766A8) {
+            r = x / y;
+        }
+        break;
     }
-    obj->func_0018F390(&D_00275630, 0x700, (int *)&r);
+    obj->func_0018F390(&D_00275630, 0x400, &r);
 }
 
-void func_00191DA0(int name, C_0018F390 *obj)
+int func_00191B10(C_00191A70_Node *a, C_00191A70_Node *b, int op)
 {
-    char value = func_001E91F4(name);
-    obj->func_0018F390(&D_00275630, 0x500, &value);
-}
-
-int func_00191DD0(C_00191DD0_Node *a, C_00191DD0_Node *b, int op)
-{
-    unsigned char x = a->unk140;
-    unsigned char y = b->unk140;
+    double x = a->unk138;
+    double y = b->unk138;
 
     switch (op) {
     case 0x20:
@@ -336,6 +404,106 @@ int func_00191DD0(C_00191DD0_Node *a, C_00191DD0_Node *b, int op)
         break;
     }
     return 0;
+}
+
+void func_00191C20(int name, C_0018F390 *obj)
+{
+    int value = func_001E91F4(name);
+    obj->func_0018F390(&D_00275630, 0x700, &value);
+}
+
+void func_00191C50(C_00191C50_Node *a, C_00191C50_Node *b, int op, C_0018F390 *obj)
+{
+    unsigned int x = a->unk130;
+    unsigned int y = b->unk130;
+    unsigned int result = 0;
+    switch (op) {
+    case 0x16:
+        result = x + y;
+        break;
+    case 0x17:
+        result = x - y;
+        break;
+    case 0x18:
+        result = x * y;
+        break;
+    case 0x19:
+        if (y != 0) result = x / y;
+        break;
+    }
+    obj->func_0018F390(&D_00275630, 0x700, (int *)&result);
+}
+
+/* 0x191CD0, merged into func_00191C50 by the analysis */
+int func_00191CD0(C_00191C50_Node *a, C_00191C50_Node *b, int op)
+{
+    unsigned int x = a->unk130;
+    unsigned int y = b->unk130;
+
+    switch (op) {
+    case 0x20:
+        if (x == y) {
+            return 1;
+        }
+        break;
+    case 0x40:
+        if (x != y) {
+            return 1;
+        }
+        break;
+    case 2:
+        if (x < y) {
+            return 1;
+        }
+        break;
+    case 8:
+        if (x > y) {
+            return 1;
+        }
+        break;
+    case 4:
+        if (x <= y) {
+            return 1;
+        }
+        break;
+    case 0x10:
+        if (x >= y) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+void func_00191DA0(int name, C_0018F390 *obj)
+{
+    char value = func_001E91F4(name);
+    obj->func_0018F390(&D_00275630, 0x500, &value);
+}
+
+void func_00191DD0(C_00191DD0_Node *a, C_00191DD0_Node *b, int op, C_0018F390 *obj)
+{
+    unsigned char x = a->unk140;
+    unsigned char y = b->unk140;
+    char result = 0;
+
+    switch (op) {
+    case 0x16:
+        result = y + x;
+        break;
+    case 0x17:
+        result = x - y;
+        break;
+    case 0x18:
+        result = y * x;
+        break;
+    case 0x19:
+        if (y) {
+            result = x / y;
+        }
+        break;
+    }
+    obj->func_0018F390(&D_00275630, 0x500, &result);
 }
 
 /* 0x191E50, merged into func_00191DD0 by the analysis (matches on its own part) */
@@ -389,25 +557,99 @@ void func_00191F50(C_00191F50_Node *a, C_00191F50_Node *b, int op, C_0018F390 *o
 {
     int x = a->unk12c;
     int y = b->unk12c;
-    int r = 0;
+    int result = 0;
+    switch (op) {
+    case 0x16:
+        result = x + y;
+        break;
+    case 0x17:
+        result = x - y;
+        break;
+    case 0x18:
+        result = x * y;
+        break;
+    case 0x19:
+        if (y != 0) result = x / y;
+        break;
+    }
+    obj->func_0018F390(&D_00275630, 0x600, &result);
+}
+
+/* 0x191FD0, merged into func_00191F50 by the analysis (its code and switch tables have the original's shape) */
+int func_00191FD0(C_00191F50_Node *a, C_00191F50_Node *b, int op)
+{
+    int x = a->unk12c;
+    int y = b->unk12c;
+
+    switch (op) {
+    case 0x20:
+        if (x == y) return 1;
+        break;
+    case 0x40:
+        if (x != y) return 1;
+        break;
+    case 2:
+        if (x < y) return 1;
+        break;
+    case 8:
+        if (x > y) return 1;
+        break;
+    case 4:
+        if (x <= y) return 1;
+        break;
+    case 0x10:
+        if (x >= y) return 1;
+        break;
+    }
+    return 0;
+}
+
+/* 0x1920A0, merged into func_00191F50 by the analysis (decoded from its bytes, not compared yet) */
+int func_001920A0(C_001920A0_Node *a, C_001920A0_Node *b, int op)
+{
+    int x = a->unk134;
+    int y = b->unk134;
+
+    switch (op) {
+    case 0x20:
+        if (x == y) return 1;
+        break;
+    case 0x40:
+        if (x != y) return 1;
+        break;
+    }
+    return 0;
+}
+
+/* 0x1920E0, merged into func_00191F50 by the analysis (decoded from its bytes, not compared yet) */
+void func_001920E0(int name, C_0018F390 *obj)
+{
+    C_00191470_Vec value = D_002A97D8;
+    obj->func_0018F390(&D_00275630, 0x900, &value.x);
+}
+
+/* 0x192130, merged into func_00191F50 by the analysis (decoded from its bytes; same code shape) */
+void func_00192130(C_00192130_Node *a, C_00192130_Node *b, int op, C_0018F390 *obj)
+{
+    S_00192130_V4 x = a->unk170;
+    S_00192130_V4 y = b->unk170;
+    S_00192130_V4 result = *(S_00192130_V4 *)&D_002A97D8;
 
     switch (op) {
     case 0x16:
-        r = y + x;
+        result = x + y;
         break;
     case 0x17:
-        r = x - y;
+        result = x - y;
         break;
     case 0x18:
-        r = y * x;
+        result = x * y;
         break;
     case 0x19:
-        if (y != 0) {
-            r = x / y;
-        }
+        result = x / y;
         break;
     }
-    obj->func_0018F390(&D_00275630, 0x600, &r);
+    obj->func_0018F390(&D_00275630, 0x900, &result.x);
 }
 
 int func_00192300(void) {

@@ -1,5 +1,7 @@
 /* 19 functions from 0x001A0C90 to 0x001A1C90, found by Ghidra. */
 #include "common.h"
+struct Copy_001A1BB4 { int x,y,z,w; void Assign(const Copy_001A1BB4 &v) { x=v.x; y=v.y; z=v.z; w=v.w; } };
+struct C_001A1BB4 { char pad0[0x28]; int previous[4]; char pad38[0x38]; int current[4]; int velocity[4]; void func_001A1BC0(const int *matrix); void func_001A1C00(const int *position, const int *speed); void func_001A1BC0(const int *position, const int *speed); };
 #include "ghidra.h"
 #include <string.h>
 #include <xmmintrin.h>
@@ -296,11 +298,27 @@ int C_001A1C70::func_001A1B60(S_001A1C70_Obj *obj)
 
 int C_001A1B90::func_001A1B90()
 {
-    if (f1BC == 0)
-        return 0;
-    if (f1B4 != 0)
-        return 1;
-    return f1BC->v7();
+ S_001A1B90_Obj *p=f1BC;
+ if(p==0)return 0;
+ int state=f1B4;
+ if(state!=0)return 1;
+ return p->v7();
+}
+
+void C_001A1BB4::func_001A1BC0(const int *matrix)
+{
+    *(Copy_001A1BB4 *)previous = *(Copy_001A1BB4 *)current;
+    memcpy((char *)this + 0x3c, matrix, 36);
+}
+
+void C_001A1BB4::func_001A1C00(const int *position, const int *speed)
+{
+    if (position) {
+        *(Copy_001A1BB4 *)previous = *(const Copy_001A1BB4 *)current;
+        *(Copy_001A1BB4 *)current = *(const Copy_001A1BB4 *)position;
+    }
+    if (!speed) return;
+    *(Copy_001A1BB4 *)velocity = *(const Copy_001A1BB4 *)speed;
 }
 
 int C_001A1C70::func_001A1C70(int a)

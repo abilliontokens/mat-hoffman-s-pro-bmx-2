@@ -37,12 +37,13 @@ struct S_00122810_Box {
     S_00122810_V4 min;
     S_00122810_V4 max;
 };
-void func_0011F540(S_00122810_V3 *out, S_00122810_V4 pos, float *m);
+void func_0011F4B0(float *out, S_00122810_V4 *pos, float *m);
+__declspec(noinline) void func_0011F540(S_00122810_V3 *out, S_00122810_V4 pos, float *m) { S_00122810_V3 r; r.w=1.0f; func_0011F4B0(&r.x, &pos, m); *out=r; }
 extern float D_002755E8;
 extern float D_00275544;
 static __forceinline float DotAxis_00122810(float x, float y, float z, const S_00122810_V3 &n) { return x*n.x + y*n.y + z*n.z; }
-void func_0011EFA0(float *out, float *in);
-S_00122810_V3 func_0001E9B0(const S_00122810_V3 &a, const S_00122810_V3 &b);
+__declspec(noinline) void func_0011EFA0(float *out, float *in) { AsmVec3Normalize(out, in); }
+__declspec(noinline) S_00122810_V3 func_0001E9B0(const S_00122810_V3 &a, const S_00122810_V3 &b) { S_00122810_V3 r(a.x*b.x, a.y*b.y, a.z*b.z); r.w=1.0f; return r; }
 static __forceinline float Dot_00122810(const S_00122810_V3 &a, const S_00122810_V3 &b)
 {
     float y = a.y * b.y;
@@ -148,7 +149,11 @@ int func_00122810(float *p, float *half, S_00122810_Box *box, float eps, float u
     ry = AsmAbsF(Dot_00122810(y, n));
     rz = AsmAbsF(Dot_00122810(z, n));
     rh = AsmAbsF(Dot_00122810(n, h));
-    if (rz + ry + rx + rh + eps < distance) return 0;
+    float radius = rz + ry;
+    radius += rx;
+    radius += rh;
+    radius += eps;
+    if (radius < distance) return 0;
     }
     {
     n.x = unit.y; n.y = -unit.x; n.z = 0;
@@ -159,7 +164,11 @@ int func_00122810(float *p, float *half, S_00122810_Box *box, float eps, float u
     ry = AsmAbsF(Dot_00122810(y, n));
     rz = AsmAbsF(Dot_00122810(z, n));
     rh = AsmAbsF(Dot_00122810(n, h));
-    if (rz + ry + rx + rh + eps < distance) return 0;
+    float radius = rz + ry;
+    radius += rx;
+    radius += rh;
+    radius += eps;
+    if (radius < distance) return 0;
     }
     {
     n.x = 0; n.y = unit.z; n.z = -unit.y;
@@ -170,7 +179,11 @@ int func_00122810(float *p, float *half, S_00122810_Box *box, float eps, float u
     ry = AsmAbsF(Dot_00122810(y, n));
     rz = AsmAbsF(Dot_00122810(z, n));
     rh = AsmAbsF(Dot_00122810(n, h));
-    if (rz + ry + rx + rh + eps < distance) return 0;
+    float radius = rz + ry;
+    radius += rx;
+    radius += rh;
+    radius += eps;
+    if (radius < distance) return 0;
     }
     S_00122810_V3 da(1.0f), db(1.0f);
     da.x = AsmAbsF(half[0])-AsmAbsF(a.x);
@@ -197,7 +210,11 @@ int func_00122810(float *p, float *half, S_00122810_Box *box, float eps, float u
     ry = AsmAbsF(Dot_00122810(y, n));
     rz = AsmAbsF(Dot_00122810(z, n));
     rh = AsmAbsF(Dot_00122810(n, h));
-    if (rz + ry + rx + rh + eps < distance) return 0;
+    float radius = rz + ry;
+    radius += rx;
+    radius += rh;
+    radius += eps;
+    if (radius < distance) return 0;
     }
     {
     if (da.x + da.z < db.x + db.z) {
@@ -215,7 +232,11 @@ int func_00122810(float *p, float *half, S_00122810_Box *box, float eps, float u
     ry = AsmAbsF(Dot_00122810(y, n));
     rz = AsmAbsF(Dot_00122810(z, n));
     rh = AsmAbsF(Dot_00122810(n, h));
-    if (rz + ry + rx + rh + eps < distance) return 0;
+    float radius = rz + ry;
+    radius += rx;
+    radius += rh;
+    radius += eps;
+    if (radius < distance) return 0;
     }
     {
     if (da.y + da.z < db.y + db.z) {
@@ -233,7 +254,11 @@ int func_00122810(float *p, float *half, S_00122810_Box *box, float eps, float u
     ry = AsmAbsF(Dot_00122810(y, n));
     rz = AsmAbsF(Dot_00122810(z, n));
     rh = AsmAbsF(Dot_00122810(n, h));
-    if (rz + ry + rx + rh + eps < distance) return 0;
+    float radius = rz + ry;
+    radius += rx;
+    radius += rh;
+    radius += eps;
+    if (radius < distance) return 0;
     }
     return 1;
 }

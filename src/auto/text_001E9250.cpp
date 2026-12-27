@@ -6,6 +6,7 @@ extern int D_002FB36C;
 extern S_001E9_FILE **D_002FB368;
 void func_001EB390(int);
 void func_001E9F40(void);
+void func_001EB302(int);
 void func_001EB138(int, S_001E9_FILE *);
 void func_001EB18A(int, S_001E9_FILE *);
 int func_001E9E46(S_001E9_FILE *);
@@ -830,12 +831,9 @@ int func_001E9E74(int mode) {
     } __finally { func_001EB18A(i, D_002FB368[i]); }
    }
   }
- } __finally { func_001E9F40(); }
+ } __finally { return mode == 1 ? count : result; }
  return mode == 1 ? count : result;
 }
-#pragma inline_depth(255)
-
-#pragma optimize("", on)
 void func_001E9F40(void) {
     int func_001EB302(...);
     func_001EB302(1);

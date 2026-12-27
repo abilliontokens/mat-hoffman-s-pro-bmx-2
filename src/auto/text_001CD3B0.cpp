@@ -23,9 +23,14 @@ struct C_001CD3B0 {
     S_001CD3B0_Sub *f2c;
     char pad30[4];
     S_001CD3B0_Entry *f34;
-    char pad38[0x60];
+    char pad38[0x4c];
+    float f84;
+    float f88;
+    int f8c;
+    int f90;
+    char pad94[4];
     int f98;
-    char pad9c[4];
+    int f9c;
     unsigned char fA0;
     char padA1[3];
     int fA4;
@@ -38,6 +43,7 @@ struct C_001CD3B0 {
     int fCC;
     int func_001CD3B0(int param_1);
     int func_001CD450(int a, int b);
+    int func_001CD650(float pct);
 };
 int func_001CB0A0(int x);
 int __stdcall func_00220AD6(int a, int b);
@@ -97,6 +103,7 @@ struct C_001CD590 {
     int func_001CD450(int a, int b);
     int func_001CD590(int a, int b);
     int func_001CD5D0(int a, int b);
+    int func_001CD610(int a, int b);
 };
 
 extern "C" void __stdcall D_00220AE0(void *obj, int arg);
@@ -489,6 +496,57 @@ int C_001CD590::func_001CD5D0(int a, int b)
     f38 = 3;
     return func_001CD450(a, b) != 0;
 }
+
+int C_001CD590::func_001CD610(int a, int b)
+{
+    if (b) {
+        v33(0);
+        fA0 |= 2;
+    }
+    f38 = 4;
+    return func_001CD450(a, b) != 0;
+}
+
+int C_001CD3B0::func_001CD650(float pct)
+{
+    int goal;
+    int val;
+
+    if (f2c != 0) {
+        if (f9c != f2c->f28) {
+            f98 = 0;
+            func_001CD3B0(100);
+            f9c = f2c->f28;
+        }
+    }
+    goal = f8c;
+    val = f98;
+    if (goal == val)
+        return 1;
+    if (!(f84 > 0.0f))
+        return 1;
+    if (val > goal) {
+        f88 = f88 - (float)(f90 - goal) / f84 * pct;
+        if ((int)f88 < goal) {
+            f88 = (float)goal;
+            f84 = 0.0f;
+        }
+        func_001CD3B0((int)f88);
+        return 1;
+    }
+    if (val < goal) {
+        f88 = f88 + (float)(goal - f90) / f84 * pct;
+        if ((int)f88 > goal) {
+            f88 = (float)goal;
+            f84 = 0.0f;
+        }
+        func_001CD3B0((int)f88);
+        return 1;
+    }
+    f84 = 0.0f;
+    return 1;
+}
+
 #pragma optimize("", on)
 XboxSoundGroup *XboxSoundGroup::func_001CD770(int a, int b)
 {

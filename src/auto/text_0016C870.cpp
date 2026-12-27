@@ -1,6 +1,8 @@
 /* 5 functions from 0x0016C870 to 0x0016D6A0, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern int D_0028877C;
 extern int D_002886E4;
@@ -47,6 +49,7 @@ struct C_0016C870 {
     int func_00169E10(float dt);
     int func_0016C870(float dt);
     int func_0016CDB0(Stream_0016CDB0 *stream);
+    int func_0016D550(Stream_0016CDB0 *stream);
     int func_0016A3A0(Stream_0016CDB0 *stream);
 };
 
@@ -67,6 +70,10 @@ struct C_Quad {
     float b;
     float c;
     float d;
+};
+
+struct Quad0_0016C870 : C_Quad {
+    Quad0_0016C870() { c = 0; b = 0; a = 0; d = 1.0f; }
 };
 
 struct C_0016CE80 {
@@ -163,7 +170,7 @@ struct C_0016CF10 {
 #include <xmmintrin.h>
 
 extern u16 D_002EFE50;
-extern int D_002EFB6C;
+static int D_002EFB6C;
 extern float D_002754B0;
 extern float D_002755E8;
 extern float D_0027AA20;
@@ -173,7 +180,7 @@ extern float D_002756CC;
 extern float D_0027AB80;
 extern float D_0027AB84;
 extern float D_002886C0;
-extern int D_002EFB68;
+static int D_002EFB68;
 extern "C" int __cdecl func_001E8833(void);
 extern "C" int __cdecl func_00011260(int a, int b);
 
@@ -281,9 +288,8 @@ struct C_0016D140 {
 
 int C_0016C870::func_0016C870(float dt)
 {
-    Pool_0016D140 *pool;
-    float t, len, sc, clamp, fv, r0, r1, r2;
-    int n, idx, i;
+    float t, len, sc, clamp, fv;
+    int n, i;
 
     if (func_00169E10(dt))
         return 1;
@@ -306,9 +312,13 @@ int C_0016C870::func_0016C870(float dt)
         unk214 = 0.0f;
     } else {
         unk214 += t;
-        if (unk214 != 0.0f && unk214 > 1.0f) {
-            AsmFloatToInt(unk214, &n);
-            unk214 = 0.0f;
+        if (unk214 != 0.0f) {
+            if (unk214 > 1.0f) {
+                AsmFloatToInt(unk214, &n);
+                unk214 = 0.0f;
+            } else {
+                n = 0;
+            }
         } else {
             n = 0;
         }
@@ -317,17 +327,18 @@ int C_0016C870::func_0016C870(float dt)
     AsmFloatToInt(fv, &n);
 
     for (i = 0; i < n; i++) {
-        Particle_0016D140 *p;
+        Pool_0016D140 *pool = (Pool_0016D140 *)unk64;
+        float r0, r1, r2;
         C_Quad v;
-        int k, found, j;
+        int idx, k;
+        Particle_0016D140 *p;
 
-        pool = (Pool_0016D140 *)unk64;
         if (pool->count >= pool->max)
-            break;
+            return 1;
         D_002EFB68++;
-        r0 = (float)func_001E8833() * 0.000030517578125f;
-        r1 = (float)func_001E8833() * 0.000030517578125f;
-        r2 = (float)func_001E8833() * 0.000030517578125f;
+        r0 = func_001E8833() * 0.000030517578125f;
+        r1 = func_001E8833() * 0.000030517578125f;
+        r2 = func_001E8833() * 0.000030517578125f;
         idx = 0;
         v.a = (unk200 - unk1F0) * r0 + unk1F0;
         v.c = (unk208 - unk1F8) * r2 + unk1F8;
@@ -335,28 +346,35 @@ int C_0016C870::func_0016C870(float dt)
             idx = 1;
         if (r2 > 0.66f)
             idx = 2;
-        if (unk1BC) {
-            found = 0;
-            for (k = 0; k < unk1C0; k++) {
-                if (idx == unk1BC[k])
+        int *a = unk1BC;
+        if (a) {
+            int found = 0;
+            for (k = unk1C0; k > 0; k--) {
+                if (idx == *a)
                     found = 1;
+                a++;
             }
             if (!found) {
+                int j;
                 AsmFloatToIntRound((float)(unk1C0 - 1) * r2, &j);
                 idx = unk1BC[j];
             }
         }
-        pool = (Pool_0016D140 *)unk64;
-        p = pool->items[pool->count];
+        p = ((Pool_0016D140 *)unk64)->items[((Pool_0016D140 *)unk64)->count];
         p->pos = *(C_Quad *)(void *)&unk34;
         p->pos.a += v.a;
         p->pos.c += v.c;
         p->f38 = unk178;
         p->f3C = unk178;
-        p->f48 = (void *)this;
-        p->f30 = unk170 - (float)(D_002EFB68 & 3) * unk170 * 0.125f;
-        *(float *)(void *)&p->f2C = p->f30 * clamp * 0.5f;
-        p->f28 = (int)((float)idx * *(float *)(void *)&unk1B4 + unk1A8);
+        p->f48 = this;
+        p->f30 = unk170 - (D_002EFB68 & 3) * *(volatile float *)&unk170 * 0.125f;
+        {
+            double d = p->f30 * clamp * 0.5f;
+            float f = (float)d;
+            double d2 = f;
+            *(float *)(void *)&p->f2C = (float)d2;
+        }
+        p->f28 = (int)((float)idx * unk1B4 + unk1A8);
         p->f34 = 1.0f / p->f30;
         p->f40 = unk174;
         if (p->f40 == 0.0f)
@@ -476,8 +494,12 @@ int C_0016D140::func_0016D140(float dt)
 
     if (func_00169E10(dt))
         return 1;
-    if (EmitterRef(f68))
-        return 1;
+    if (f68) {
+        Parent_0016D140 *parent = f68;
+        ref = parent->f18C;
+        if (!(parent->f18C && D_002EFE50 == parent->f18C->f4->f90) && parent->f18C)
+            return 1;
+    }
     AsmFloatToIntRound(dt * f17C, &n);
     n = AsmMaxI(1, n);
     f = AsmMaxF(f180, (float)n);
@@ -489,7 +511,7 @@ int C_0016D140::func_0016D140(float dt)
         int idx, k;
         Particle_0016D140 *p;
         if (pool->count >= pool->max)
-            break;
+            return 1;
         D_002EFB6C++;
         r0 = func_001E8833() * 0.000030517578125f;
         r1 = func_001E8833() * 0.000030517578125f;
@@ -499,9 +521,9 @@ int C_0016D140::func_0016D140(float dt)
         offset.c = (f200[2] - f1F0[2]) * r2 + f1F0[2];
         if (r2 > 0.5f)
             idx = 1;
-        if (f1BC) {
+        int *a = f1BC;
+        if (a) {
             int found = 0;
-            int *a = f1BC;
             for (k = f1C0; k > 0; k--) {
                 if (idx == *a)
                     found = 1;
@@ -520,8 +542,7 @@ int C_0016D140::func_0016D140(float dt)
         p->f38 = f178;
         p->f3C = f178;
         p->f48 = this;
-        double reduction = (float)(D_002EFB6C & 3) * f170 * 0.125f;
-        p->f30 = f170 - reduction;
+        p->f30 = f170 - (D_002EFB6C & 3) * *(volatile float *)&f170 * 0.125f;
         p->f2C = f198;
         if (f190 & 0x400)
             p->f28 = (int)((float)idx * f1B4 + f1A8);
@@ -548,7 +569,35 @@ int C_0016D140::func_0016D140(float dt)
             p->f10.b += r1 * f210;
         f64->count++;
     }
+    done:
     return 1;
+}
+
+int C_0016C870::func_0016D550(Stream_0016CDB0 *stream)
+{
+    if (stream) {
+        stream->func_00169710(D_00277298);
+        stream->func_00168CB0(D_0028860C, D_002A8754, &unk1F0);
+        stream->func_00168CB0(D_00288600, D_002A8754, &unk200);
+        stream->func_00168C20(D_002886C4, 1, &unk214);
+        func_0016A3A0(stream);
+        unk210 = unk58;
+        Info_0016CDB0 *info = *(Info_0016CDB0 *volatile *)&unk64;
+        Entry_0016CDB0 *entry = info->entries;
+        if (entry) entry += unk1B0;
+        int value;
+        if (entry) {
+            unk1AC = entry->f8;
+            value = entry->f4;
+        } else {
+            unk1AC = 0x55;
+            value = 0x64;
+        }
+        unk1A8 = value;
+        unk188 = value;
+        return 1;
+    }
+    return 0;
 }
 
 C_0016D620 *C_0016D620::func_0016D620(void *param)

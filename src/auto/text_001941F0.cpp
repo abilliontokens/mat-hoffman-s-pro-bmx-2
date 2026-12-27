@@ -449,8 +449,8 @@ f84=0; f88=0; f94=0; f98=0;
 f8C=a4*a6/(float)f28;
 f9C=a9; fA0=a10; fAC=a12; fBC=1.0f; fB8=1.0f;
 f50=0; f54=0; fA4=a11==0?3:1;
-fE4=a15; fD0=a13; fE8=a17; fDC=a16; fA8=a11;
-fD8=(fEC=a18,a14);
+fE4=a15; fD0=a13; fE8=a17; int bits=*(volatile int *)&a14; fDC=a16; fA8=a11;
+fEC=a18; *(int *)&fD8=bits;
 f90=a5*a7/(float)f28;
 fB0=inv4*256.0f; fB4=inv5*-256.0f;
 }

@@ -97,6 +97,11 @@ struct S_0019FC80_Timer {
     char pad28[0x50 - 0x28];
 };
 
+/* one half of a 64-bit time stamp */
+struct StampHalf_0019FC40 {
+    unsigned int value;
+};
+
 struct C_0019FC80 {
     char pad0[0x28];
     float f28;
@@ -448,13 +453,19 @@ unsigned __int64 __rdtsc(void);
 void C_0019FC80::func_0019FC40(int i) {
  unsigned int hi, lo;
  AsmRdtsc(&lo, &hi);
- unsigned int *p = (unsigned int *)&timers[i];
- p[0] = lo;
- p[1] = hi;
+ int offset = i * sizeof(S_0019FC80_Timer);
+ char *base = (char *)timers + offset;
+ unsigned int half = lo;
+ if (offset == 0) half = lo;
+ *(unsigned int *)base = half;
+ base = (char *)timers + offset + 4;
+ half = hi;
+ if (offset == 0) half = hi;
+ *(unsigned int *)base = half;
 }
 void C_0019FC80::func_0019FC80(int i)
 {
- __int64 now=__rdtsc();
+ __int64 now=AsmRdtsc64();
  S_0019FC80_Timer *e=&timers[i];
  now-=e->start;
  float elapsed=(float)now*f28;

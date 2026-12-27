@@ -161,8 +161,18 @@ struct Voice {
     int func_001CE4C0();
     int func_001CE770(int buf);
     int func_001CCAC0(int buf, int handle, int zero, unsigned int size);
+    __forceinline int LoadBuffer(int buf, int handle) { return func_001CCAC0(buf, handle, 0, f118); }
     int func_001CCC50(int *out, int a, unsigned int b, int c, int d,
                       short e, int f, int g, int h, unsigned int i);
+};
+
+/* the voice's base and current rate, side by side at +0x19c */
+struct RatePair_001CE770 {
+    unsigned int base;
+    unsigned int current;
+};
+struct DataSize_001CE770 {
+    unsigned int bytes;
 };
 
 struct S_Loader_001CE770 {
@@ -272,61 +282,75 @@ struct XboxSound {
     int func_001CE660(float dt);
 };
 
+#pragma optimize("y", on)
 int Voice::func_001CE140(int arg)
 {
-    RtlEnterCriticalSection(D_002F08EC->f138->Lock());
-    if (!(flags & 8)) {
-        if (flags & 4) {
-            if (!D_002F08EC->f138->l38.func_001CDED0((int)this)) {
-                RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+    void (__stdcall *enter)(void *) = _imp__RtlEnterCriticalSection;
+    enter(D_002F08EC->f138->Lock());
+    unsigned char state = flags;
+    if (!(state & 8)) {
+        _ReadWriteBarrier();
+        if (state & 4) {
+            LockOwner *owner = D_002F08EC->f138;
+            if (!owner->l38.func_001CDED0((int)this)) {
+                _imp__RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
                 return 0;
             }
             flags = (flags & 0xef) | 0x20;
-            RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+            _imp__RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
             return 1;
+        } else {
+            LockOwner *owner = D_002F08EC->f138;
+            _imp__RtlLeaveCriticalSection(owner->Lock());
+            return 0;
         }
-        RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
-        return 0;
     }
-    RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
+    void (__stdcall *leave)(void *) = _imp__RtlLeaveCriticalSection;
+    leave(D_002F08EC->f138->Lock());
     if (f13c) {
         v20(f1a0);
         v24(f1ac);
         if (f154) {
             flags = (flags & 0xef) | 0x20;
-            return 1;
-        }
-        int dsbFlags;
-        if (flags & 1) {
-            if (arg & 1)
-                dsbFlags = 3;
-            else
-                dsbFlags = 1;
         } else {
-            if (arg & 1)
-                dsbFlags = 2;
-            else
-                dsbFlags = 0;
+            int r;
+            if (flags & 1) {
+                if ((unsigned char)arg & 1) {
+                    int buffer = f13c;
+                    r = func_00220A12(buffer, 0, 0, 3);
+                } else {
+                    int buffer = f13c;
+                    r = func_00220A12(buffer, 0, 0, 1);
+                }
+            } else {
+                if ((unsigned char)arg & 1) {
+                    int buffer = f13c;
+                    r = func_00220A12(buffer, 0, 0, 2);
+                } else {
+                    int buffer = f13c;
+                    r = func_00220A12(buffer, 0, 0, 0);
+                }
+            }
+            if (r) {
+                return 0;
+            }
+            flags &= 0xef;
+            f120 = 0;
         }
-        if (func_00220A12(f13c, 0, 0, dsbFlags)) {
-            return 0;
+    } else {
+        enter(D_002F08EC->f138->Lock());
+        if (f140) {
+            v48(0);
+            leave(D_002F08EC->f138->Lock());
+            v20(f1a0);
+            f120 = 0;
+        } else {
+            leave(D_002F08EC->f138->Lock());
         }
-        flags &= 0xef;
-        f120 = 0;
-        return 1;
     }
-    RtlEnterCriticalSection(D_002F08EC->f138->Lock());
-    if (f140) {
-        v48(0);
-        RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
-        v20(f1a0);
-        f120 = 0;
-        return 1;
-    }
-    RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
     return 1;
 }
-
+#pragma optimize("", on)
 int Voice::func_001CE330(int arg)
 {
     RtlEnterCriticalSection(D_002F08EC->f138->Lock());
@@ -380,18 +404,23 @@ int Voice::func_001CE4C0()
 {
     void (__stdcall *enter)(void *) = _imp__RtlEnterCriticalSection;
     enter(D_002F08EC->f138->Lock());
-    if (!(flags & 8)) {
-        if (flags & 4) {
-            if (!D_002F08EC->f138->l38.func_001CDED0((int)this)) {
+    unsigned char state = flags;
+    if (!(state & 8)) {
+        _ReadWriteBarrier();
+        if (state & 4) {
+            LockOwner *owner = D_002F08EC->f138;
+            if (!owner->l38.func_001CDED0((int)this)) {
                 _imp__RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
                 return 0;
             }
             flags = (flags & 0xef) | 0x20;
             _imp__RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
             return 1;
+        } else {
+            LockOwner *owner = D_002F08EC->f138;
+            _imp__RtlLeaveCriticalSection(owner->Lock());
+            return 0;
         }
-        _imp__RtlLeaveCriticalSection(D_002F08EC->f138->Lock());
-        return 0;
     }
     void (__stdcall *leave)(void *) = _imp__RtlLeaveCriticalSection;
     leave(D_002F08EC->f138->Lock());
@@ -461,22 +490,38 @@ int Voice::func_001CE770(int buf)
     }
     f11c = (float)f118 / (float)f174;
     if ((f10c & 0x100) && f150) {
-        f19c = f170;
-        f1a0 = f170;
-        if (func_001CCAC0(buf, handle, 0, *(volatile unsigned int *)&f118)) {
+        unsigned int *rates = &f19c;
+        unsigned int rate = f170;
+        rates[0] = rate;
+        rates[1] = rate;
+        unsigned int size = f118;
+        if (rate == 0) {
+            size = f118;
+        }
+        if (func_001CCAC0(buf, handle, 0, size)) {
             if (handle != -1) {
-                D_002BEAAC->func_0013C110(handle);
+                if (buf) {
+                    D_002BEAAC->func_0013C110(handle);
+                } else {
+                    D_002BEAAC->func_0013C110(handle);
+                }
             }
             return 1;
         }
-    } else if (func_001CCC50(&f13c, 0, f170, f17a, f178, f16c, (flags >> 1) & 1,
-                             (f10c & 8) == 8, 1, f110)) {
-        buf = *(volatile int *)&f13c;
-        if (func_001CCAC0(buf, handle, 0, *(volatile unsigned int *)&f118)) {
-            if (handle != -1) {
-                D_002BEAAC->func_0013C110(handle);
+    } else {
+        if (func_001CCC50(&f13c, 0, f170, f17a, f178, f16c, (flags >> 1) & 1,
+                          (f10c & 8) == 8, 1, f110)) {
+            buf = f13c;
+            if (func_001CCAC0(buf, handle, 0, f118)) {
+                if (handle != -1) {
+                    if (buf) {
+                        D_002BEAAC->func_0013C110(handle);
+                    } else {
+                        D_002BEAAC->func_0013C110(handle);
+                    }
+                }
+                return 1;
             }
-            return 1;
         }
     }
     if (handle != -1) {

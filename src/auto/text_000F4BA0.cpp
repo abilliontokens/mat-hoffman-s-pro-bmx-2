@@ -100,9 +100,13 @@ void BmxUIPageOptions::func_000F4BA0(float dt)
     }
     if (unk280 || unk298 || unk294) {
         unk290 += dt;
-        if (unk280 && owner->unk2a4) {
-            unk280 = 0;
-            unk2a0 = 0;
+        if (unk280) {
+            if (owner->unk2a4) { unk280 = 0; unk2a0 = 0; }
+            else if (unk290 >= D_0027DE74) {
+            unk284 = 1;
+            this->v70(unk28c, unk288);
+            unk290 = 0;
+        }
         } else if (unk290 >= D_0027DE74) {
             unk284 = 1;
             this->v70(unk28c, unk288);

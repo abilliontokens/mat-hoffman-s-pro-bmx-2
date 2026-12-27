@@ -56,10 +56,6 @@ void *func_001E83E8(void *block, unsigned int size)
 }
 #pragma optimize("", on)
 
-void func_001E848F(void) {
-    int func_001EB302(...);
-    func_001EB302(4);
-}
 
 #pragma optimize("t", off)
 void *func_001E8498(void *block, unsigned int size, unsigned int z)

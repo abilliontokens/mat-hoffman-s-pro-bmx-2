@@ -9,7 +9,8 @@ struct Vec4 {
 };
 struct Vec4Pair_00123F20 { Vec4 N[2]; Vec4 P[2]; __forceinline Vec4Pair_00123F20() {} };
 extern float D_00275460;
-void func_0011EFA0(Vec4 *,const Vec4 *);
+#include "asm_helpers.h"
+__declspec(noinline) void func_0011EFA0(Vec4 *out,const Vec4 *in){AsmVec3Normalize((float*)out,(const float*)in);}
 #include "asm_helpers.h"
 static __forceinline float Fabs(float f){return AsmAbsF(f);}
 static __forceinline void Slice(Vec4 *P,Vec4 *N,const Vec4 *p,const Vec4 *a,const Vec4 *b,const Vec4 *c,const Vec4 *na,const Vec4 *nb,const Vec4 *nc,int k,const Vec4 **v,const Vec4 **vn){
@@ -25,14 +26,70 @@ static __forceinline void Slice(Vec4 *P,Vec4 *N,const Vec4 *p,const Vec4 *a,cons
     N[i]=*vn[2*i+1]*t+*vn[2*i]*(1.0f-t);
   }
  }
-static __forceinline void Axis(Vec4 *out,Vec4 *P,Vec4 *N,const Vec4 *p,const volatile Vec4 *n,const Vec4 *a,const Vec4 *b,const Vec4 *c,const Vec4 *na,const Vec4 *nb,const Vec4 *nc,int k,int j,const Vec4 **v,const Vec4 **vn){
- float t;
- Slice(P,N,p,a,b,c,na,nb,nc,k,v,vn);
- if(Fabs(n->y)>Fabs((&n->x)[j]))t=((&p->x)[j]-(&P[0].x)[j])/((&P[1].x)[j]-(&P[0].x)[j]);
- else t=(p->y-P[0].y)/(P[1].y-P[0].y);
- *out=N[1]*t+N[0]*(D_00275460-t);
- func_0011EFA0(out,out);
-}
+
 #include <math.h>
 
-void func_00123F20(Vec4*out,const Vec4*p,const Vec4*n,const Vec4*a,const Vec4*b,const Vec4*c,const Vec4*na,const Vec4*nb,const Vec4*nc){Vec4Pair_00123F20 scratch;const Vec4 *v[4],*vn[4];float t;if(Fabs(n->x)>Fabs(n->z)){Slice(scratch.P,scratch.N,p,a,b,c,na,nb,nc,2,v,vn);if(Fabs(n->y)>Fabs(n->x))t=(p->x-scratch.P[0].x)/(scratch.P[1].x-scratch.P[0].x);else t=(p->y-scratch.P[0].y)/(scratch.P[1].y-scratch.P[0].y);*out=scratch.N[1]*t+scratch.N[0]*(D_00275460-t);func_0011EFA0(out,out);}else{Slice(scratch.P,scratch.N,p,a,b,c,na,nb,nc,0,v,vn);if(Fabs(n->y)>Fabs(n->z))t=(p->z-scratch.P[0].z)/(scratch.P[1].z-scratch.P[0].z);else t=(p->y-scratch.P[0].y)/(scratch.P[1].y-scratch.P[0].y);*out=scratch.N[1]*t+scratch.N[0]*(D_00275460-t);func_0011EFA0(out,out);}}
+void func_00123F20(Vec4 *out, const Vec4 *p, const Vec4 *n, const Vec4 *a, const Vec4 *b, const Vec4 *c, const Vec4 *na, const Vec4 *nb, const Vec4 *nc)
+{
+    Vec4 nrm[2];
+    Vec4 pos[2];
+    const Vec4 *vtx[4];
+    const Vec4 *vnm[4];
+    int cnt = 0;
+    int j;
+    float t;
+
+    if (AsmAbsF(n->x) > AsmAbsF(n->z)) {
+        if (a->z != b->z && ((a->z <= p->z && b->z >= p->z) || (a->z >= p->z && b->z <= p->z))) {
+            vtx[0] = a; vtx[1] = b; vnm[0] = na; vnm[1] = nb;
+            cnt = 2;
+        }
+        if (b->z != c->z && ((b->z <= p->z && c->z >= p->z) || (b->z >= p->z && c->z <= p->z))) {
+            vtx[cnt] = b; vtx[cnt + 1] = c; vnm[cnt] = nb; vnm[cnt + 1] = nc;
+            cnt += 2;
+        }
+        if (c->z != a->z && ((c->z <= p->z && a->z >= p->z) || (c->z >= p->z && a->z <= p->z))) {
+            vtx[cnt] = c; vtx[cnt + 1] = a; vnm[cnt] = nc; vnm[cnt + 1] = na;
+        }
+        for (j = 0; j < 2; j++) {
+            t = (p->z - vtx[2 * j]->z) / (vtx[2 * j + 1]->z - vtx[2 * j]->z);
+            pos[j] = *vtx[2 * j + 1] * t + *vtx[2 * j] * (1.0f - t);
+            nrm[j] = *vnm[2 * j + 1] * t + *vnm[2 * j] * (1.0f - t);
+        }
+        if (AsmAbsF(n->y) > AsmAbsF(n->x)) {
+            t = (p->x - pos[0].x) / (pos[1].x - pos[0].x);
+            *out = nrm[1] * t + nrm[0] * (1.0f - t);
+            func_0011EFA0(out, out);
+        } else {
+            t = (p->y - pos[0].y) / (pos[1].y - pos[0].y);
+            *out = nrm[1] * t + nrm[0] * (1.0f - t);
+            func_0011EFA0(out, out);
+        }
+    } else {
+        if (a->x != b->x && ((a->x <= p->x && b->x >= p->x) || (a->x >= p->x && b->x <= p->x))) {
+            vtx[0] = a; vtx[1] = b; vnm[0] = na; vnm[1] = nb;
+            cnt = 2;
+        }
+        if (b->x != c->x && ((b->x <= p->x && c->x >= p->x) || (b->x >= p->x && c->x <= p->x))) {
+            vtx[cnt] = b; vtx[cnt + 1] = c; vnm[cnt] = nb; vnm[cnt + 1] = nc;
+            cnt += 2;
+        }
+        if (c->x != a->x && ((c->x <= p->x && a->x >= p->x) || (c->x >= p->x && a->x <= p->x))) {
+            vtx[cnt] = c; vtx[cnt + 1] = a; vnm[cnt] = nc; vnm[cnt + 1] = na;
+        }
+        for (j = 0; j < 2; j++) {
+            t = (p->x - vtx[2 * j]->x) / (vtx[2 * j + 1]->x - vtx[2 * j]->x);
+            pos[j] = *vtx[2 * j + 1] * t + *vtx[2 * j] * (1.0f - t);
+            nrm[j] = *vnm[2 * j + 1] * t + *vnm[2 * j] * (1.0f - t);
+        }
+        if (AsmAbsF(n->y) > AsmAbsF(n->z)) {
+            t = (p->z - pos[0].z) / (pos[1].z - pos[0].z);
+            *out = nrm[1] * t + nrm[0] * (1.0f - t);
+            func_0011EFA0(out, out);
+        } else {
+            t = (p->y - pos[0].y) / (pos[1].y - pos[0].y);
+            *out = nrm[1] * t + nrm[0] * (1.0f - t);
+            func_0011EFA0(out, out);
+        }
+    }
+}

@@ -9,6 +9,8 @@ struct S_0001C590_F {
 #include <string.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 static __forceinline float clamp_ordered_1C870(float r, float c, float e)
 {
     if (e > c) {
@@ -442,8 +444,8 @@ struct C_0001C4C0 {
 
 float func_0001C590(float x)
 {
-    volatile unsigned bits = *(unsigned *)&x & 0x7fffffff;
-    (void)*(volatile unsigned *)&x;
+    unsigned bits = *(volatile unsigned *)&x & 0x7fffffff;
+    if (((unsigned short *)&x)[1] == 5) { _ReadWriteBarrier(); } else { _ReadWriteBarrier(); }
     return *(float *)&bits;
 }
 

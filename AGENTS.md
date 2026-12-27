@@ -5,14 +5,14 @@
 - **No `/arch:SSE`** (MSVC 7.0 does not have it; SSE in this binary comes from inline `__asm` helpers or a few MSVC 7.1 files).
 - **Not LTCG** (`LTCG = False`). Do **not** call `try_compiler` for `MSVC/7.0` on files already built with `7.0`.
 
-## CRITICAL: Use `include/asm_helpers.h` (18 Proven Inline `__asm` Helpers)
+## CRITICAL: Use `include/asm_helpers.h` (21 Proven Inline `__asm` Helpers)
 `decompdecomp` disallows raw `__asm` in agent code, so the game's proven `__forceinline __asm` helpers live in `include/asm_helpers.h`. **Always check `asm_helpers.h` before writing `_mm_*` intrinsics or marking a function `not_c`!**
 
 Available helpers (`#include "asm_helpers.h"`):
-- **Integers:** `AsmMinI(a, b)` (`cmovg`), `AsmMaxI(a, b)` (`cmovl`)
-- **Floats & Timers:** `AsmAbsF(x)` (`and eax, 0x7fffffff`, keeps `this` at `[esp+N]`), `AsmSqrtF(x)` (`sqrtss`), `AsmMinF(a, b)` (`minss`), `AsmMaxF(a, b)` (`maxss`), `AsmFloatToInt(f, &i)` (`cvttss2si`), `AsmFloatToIntRound(f, &i)` (`cvtss2si`), `AsmSinCos(a, &s, &c)` (`fsincos`), `AsmRdtsc(&lo, &hi)` (`rdtsc`)
+- **Integers:** `AsmMinI(a, b)` (`cmovg`), `AsmMaxI(a, b)` (`cmovl`), `AsmAbsI(x)` (`xor; sub; cmovg`)
+- **Floats & Timers:** `AsmAbsF(x)` (`and eax, 0x7fffffff`, keeps `this` at `[esp+N]`), `AsmSqrtF(x)` (`sqrtss`), `AsmMinF(a, b)` (`minss`), `AsmMaxF(a, b)` (`maxss`), `AsmFloatToInt(f, &i)` (`cvttss2si`), `AsmFloatToIntRound(f, &i)` (`cvtss2si`), `AsmSinCos(a, &s, &c)` (`fsincos`), `AsmRdtsc(&lo, &hi)` (`rdtsc`), `AsmRdtsc64()` (`rdtsc` into an `__int64`)
 - **Vectors:** `AsmVec3Normalize(dst, src)` (`rsqrtss` + Newton-Raphson), `AsmVec3Cross(dst, a, b)` (`shufps 0xc9`)
-- **4x4 Matrices:** `AsmZeroMatrix(m)`, `AsmIdentityMatrix(m)`, `AsmCopyMatrix(dst, src)`, `AsmTransformPoint(dst, v, m)`, `AsmTransposeMatrix(dst, src)`, `AsmInvertRigidMatrix(dst, src)`
+- **4x4 Matrices:** `AsmZeroMatrix(m)`, `AsmIdentityMatrix(m)`, `AsmCopyMatrix(dst, src)`, `AsmScaleMatrix(dst, src, s)`, `AsmTransformPoint(dst, v, m)`, `AsmTransposeMatrix(dst, src)`, `AsmInvertRigidMatrix(dst, src)`
 
 Key tell: SSE / `cmov` / `and eax,0x7fffffff` / `rdtsc` **without** an aligned `push ebp; mov ebp,esp; and esp,-16` frame and with `this` spilled to `[esp]` -> call `asm_helpers.h` in plain C. Never use `_mm_*` intrinsics or `volatile`.
 

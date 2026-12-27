@@ -51,8 +51,99 @@ struct C_00026500 {
 };
 extern C_00026500 *D_002A7CB8;
 
+struct G7D0_Rider {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual int v16();
+};
+struct G7D0_Riders {
+    char pad0[0x14];
+    G7D0_Rider *f14[1];
+};
+struct G7D0_Camera {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual void v28(); virtual void v29(); virtual void v30();
+    virtual void v31(int a, int b);
+};
+struct G7D0_World {
+    char pad0[0x4c0];
+    G7D0_Camera *f4c0;
+};
+struct G7D0_Level {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
+    virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
+    char pad4[0x64 - 4];
+    G7D0_World *f64;
+    char pad68[0x154 - 0x68];
+    int f154;
+    char pad158[0x284 - 0x158];
+    int f284;
+    char f288;
+    void func_00035360();
+    void func_00035980(int a);
+    void func_0003BB60();
+    void func_00041DC0();
+    void func_00041F00();
+    void func_00049470();
+};
+struct G7D0_Hud {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17();
+    virtual void v18(int a);
+    void func_00094960(int a);
+    void func_000949B0(float a, float b, int c);
+};
+struct G7D0_Game {
+    char pad0[4];
+    int f4;
+    char pad8[0x2fc - 8];
+    G7D0_Hud *f2fc;
+    int f300[9];
+    int f324;
+};
+struct G7D0_Sound {
+    void func_0001EDC0(int a);
+};
+struct G7D0_Object {
+    void func_000717E0();
+};
+struct G7D0_Session {
+    char pad0[0x90];
+    int f90;
+    char pad94[0x1a0 - 0x94];
+    G7D0_Object *f1a0;
+    char pad1a4[0x284 - 0x1a4];
+    int f284;
+    char pad288[8];
+    int f290;
+};
+struct G7D0_Text {
+    void func_001B17D0(int text);
+};
 struct G7CF_B {
-    char pad0[0xE98];
+    char pad0[0x868];
+    int f868;
+    char pad86c[0x890 - 0x86c];
+    int f890;
+    char pad894[0xE98 - 0x894];
     char *fE98;
     char padE9C[0x1028 - 0xE9C];
     int f1028;
@@ -67,11 +158,18 @@ struct G7CF_C {
     void func_0018C780(int count, int* names, int flags);
 };
 struct G7CF_G {
-    char pad0[0x274];
+    char pad0[8];
+    G7D0_Riders *f8;
+    char padc[0x274 - 0xc];
     int f274;
-    char pad278[0x2E8 - 0x278];
+    char pad278[0x2A4 - 0x278];
+    G7D0_Level *f2A4;
+    char pad2a8[0x2E0 - 0x2A8];
+    G7D0_Game *f2E0;
+    char pad2e4[4];
     G7CF_A *f2E8;
     G7CF_C *f2EC;
+    G7D0_Sound *f2F0;
 };
 extern G7CF_G *D_002A8490;
 
@@ -127,12 +225,30 @@ struct BmxEditorMenu {
     virtual void v14();
     virtual void v15();
     virtual int func_0007CF00();
-    char pad4[0x13C - 0x4];
+    char pad4[0x6C - 0x4];
+    G7D0_Text *f6C;
+    G7D0_Text *f70;
+    char pad74[0x13C - 0x74];
     Obj13C *f13C;
-    char pad140[0x170 - 0x140];
+    int f140;
+    int f144;
+    char pad148[4];
+    G7D0_Session *f14C;
+    float f150;
+    int f154;
+    int f158;
+    char pad15c[4];
+    int f160;
+    int f164;
+    int f168;
+    int f16C;
     int f170;
     int f174;
     Obj178 *f178;
+    int f17C;
+    int func_0007D000(float dt);
+    int func_0005EA10(float dt);
+    void func_00069BD0();
     void func_00069AB0();
     void func_00069340();
     int func_00157960();
@@ -264,6 +380,150 @@ int BmxEditorMenu::func_0007CF00()
     func_00069AB0();
     func_00069340();
     return func_00157960();
+}
+
+int BmxEditorMenu::func_0007D000(float dt)
+{
+    int found = 0;
+    int i, j;
+
+    for (i = 0; i < f14C->f90; i++) {
+        int id = D_002A8490->f2E0->f300[i];
+        G7D0_Rider *rider = D_002A8490->f8->f14[id];
+        if (f174 == 0) {
+            if (rider->v16() == 0) {
+                f170 = id;
+                f17C = 1;
+                f174 = 1;
+            }
+        }
+        if (f174 != 0 && rider->v16() != 0) {
+            for (j = 0; j < f14C->f90; j++) {
+                id = D_002A8490->f2E0->f300[j];
+                if (D_002A8490->f8->f14[id]->v16() == 0) {
+                    f170 = id;
+                    f17C = 1;
+                    f174 = 1;
+                    found = 1;
+                } else if (found == 0) {
+                    f174 = 0;
+                }
+            }
+        }
+    }
+    if (f154 != 0) {
+        f150 += dt;
+        if (f150 >= 0.25f) {
+            if (f164 != 0) {
+                D_002A8490->f2E0->f2fc->func_00094960(0);
+                D_002A8490->f2A4->f64->f4c0->v31(0, 1);
+                D_002A8490->f2E0->f2fc->v18(0);
+                D_002A8490->f2A4->f154 = 1;
+                D_002A8490->f2E0->f324 = D_002A8490->f2E0->f4 == 0;
+                D_002A8490->f2F0->func_0001EDC0(4);
+            } else if (f168 != 0) {
+                D_002A8490->f2A4->f64->f4c0->v31(0, 1);
+                D_002A8490->f2E0->f2fc->v18(0);
+                D_002A8490->f2A4->func_00041F00();
+                func_00069BD0();
+            } else if (f160 != 0) {
+                D_002A8490->f2A4->v34();
+                D_002A8490->f2A4->func_00049470();
+                D_002A8490->f2A4->f64->f4c0->v31(0, 1);
+                D_002A8490->f2E0->f2fc->v18(0);
+                func_00069BD0();
+            } else {
+                switch (f144) {
+                case 0:
+                    D_002A8490->f2A4->f64->f4c0->v31(0, 1);
+                    D_002A8490->f2E0->f2fc->v18(0);
+                    if (D_002A8490->f2A4->f284 == 0) {
+                        D_002A8490->f2A4->v34();
+                    }
+                    func_00069BD0();
+                    break;
+                case 1:
+                    if (f14C->f284 == 0) {
+                        if (f14C->f290 != 0) {
+                            D_002A8490->f2A4->f64->f4c0->v31(0, 1);
+                            D_002A8490->f2E0->f2fc->v18(0);
+                            D_002A8490->f2A4->func_00041DC0();
+                            D_002A8490->f2A4->v35();
+                        }
+                    } else {
+                        D_002A8490->f2A4->f64->f4c0->v31(0, 1);
+                        D_002A8490->f2E0->f2fc->v18(0);
+                        D_002A8490->f2A4->func_0003BB60();
+                        D_002A8490->f2A4->v34();
+                    }
+                    func_00069BD0();
+                    break;
+                case 5:
+                    f140 = 0;
+                    v4();
+                    f14C->f1a0->func_000717E0();
+                    D_002A8490->f2E0->f2fc->v18(0);
+                    D_002A8490->f2E0->f2fc->func_000949B0(100.0f, 1.0f, 0);
+                    return 0;
+                case 2:
+                    if (f14C->f284 != 0) {
+                        D_002A8490->f2A4->f64->f4c0->v31(0, 1);
+                        D_002A8490->f2E0->f2fc->v18(0);
+                        D_002A8490->f2A4->func_00035360();
+                    }
+                    func_00069BD0();
+                    break;
+                case 3:
+                    f168 = 1;
+                    f16C = 1;
+                    break;
+                case 4:
+                    if (D_002A8490->f2A4->f288 == 0) {
+                        f160 = 1;
+                        f16C = 1;
+                    } else {
+                        D_002A8490->f2A4->func_00035980(0);
+                    }
+                    break;
+                case 6:
+                    f164 = 1;
+                    f16C = 1;
+                    break;
+                }
+            }
+            f154 = 0;
+            f150 = 0.0f;
+        }
+    }
+    if (f158 != 0) {
+        f150 += dt;
+        if (f150 >= 0.25f) {
+            if (f164 != 0) {
+                f6C->func_001B17D0(D_002A8490->f2E8->f4->f890);
+                f164 = 0;
+                f16C = 1;
+            } else if (f168 != 0) {
+                f6C->func_001B17D0(D_002A8490->f2E8->f4->f890);
+                f168 = 0;
+                f16C = 1;
+            } else if (f160 != 0) {
+                f6C->func_001B17D0(D_002A8490->f2E8->f4->f890);
+                f70->func_001B17D0(D_002A8490->f2E8->f4->f868);
+                f160 = 0;
+                f16C = 1;
+            } else {
+                D_002A8490->f2A4->f64->f4c0->v31(0, 1);
+                D_002A8490->f2E0->f2fc->v18(0);
+                if (D_002A8490->f2A4->f284 == 0) {
+                    D_002A8490->f2A4->v34();
+                }
+                func_00069BD0();
+            }
+            f158 = 0;
+            f150 = 0.0f;
+        }
+    }
+    return func_0005EA10(dt);
 }
 
 undefined4 C_0007D6D0::func_0007D6D0(byte param_1)

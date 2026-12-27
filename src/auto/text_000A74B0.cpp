@@ -122,6 +122,8 @@ struct GrindTrigger_000A8360 {
 struct Node_000A7E30 {
     char pad0[0x1E0];
     int f1E0;
+    char pad1E4[0x1214 - 0x1E4];
+    int f1214;
     void func_00118410(void *position, int value, float amount);
 };
 struct List_000A7E30 {
@@ -140,6 +142,7 @@ struct Sub_000A82C0 {
     char pad68[0x160];
     int f1C8;
     void func_00032410(int a, int b);
+    int func_00052590(int idx);
 };
 
 struct Game_000A82C0 {
@@ -149,6 +152,11 @@ struct Game_000A82C0 {
 
 extern Game_000A82C0 *D_002A8490;
 void __stdcall func_00052630(int p);
+
+struct Ctx_000A7EC0 {
+    char pad0[0x10c];
+    int f10C;
+};
 
 struct Target_000A8320 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
@@ -349,7 +357,23 @@ struct Hook_000A79E0 {
     char pad34[0x2c];
     S_A7FE0_Ent **f60;
     void func_000216F0(char *a, int b, Obj_000A79E0 *c);
+    void func_000255D0(void *pos, float radius, float t, int chance);
 };
+struct Object_000A7F50 {
+    int func_0018C890(const char *name);
+};
+struct Entry_000A7F50 {
+    Object_000A7F50 *object;
+    char pad4[0x50 - 0x4];
+    int f50;
+    char pad54[0x60 - 0x54];
+};
+struct Manager_000A7F50 {
+    char pad0[0x158];
+    Entry_000A7F50 *entries;
+    int func_0018D970(const char *name);
+};
+extern Manager_000A7F50 *D_002EFE08;
 extern "C" int func_001EA426(const char *a, const char *b);
 struct S_A7FE0_Vec3 {
     float x, y, z;
@@ -669,6 +693,42 @@ void func_000A7E30(char *a, char *b, int c, volatile int d)
         }
         if (found) node->func_00118410(b + 0x24, *(int *)(b + 0xd8), (float)*(int *)(b + 0xdc));
     }
+}
+
+void func_000A7EC0(char *a, char *b, char *c, int d)
+{
+    if (d) {
+        Sub_000A82C0 *sub = D_002A8490->f2A4;
+        if (sub->f1C8 == 0) {
+            Owner_000A7E30 *owner = sub->f64;
+            int id = *(int *)(a + 0x64);
+            int found = 0;
+            Node_000A7E30 *node;
+            for (int i = 0; i < owner->f4E0->count && !found; i++) {
+                node = owner->f4E0->items[i];
+                if (node->f1E0 == id) found = 1;
+            }
+            if (found) node->f1214 = 1;
+            sub->func_00052590(((Ctx_000A7EC0 *)c)->f10C - 1);
+        }
+    }
+}
+
+void func_000A7F50(char *a, char *b, char *c, int d)
+{
+    if (d) {
+        int index = D_002EFE08->func_0018D970(c + 0x10c);
+        if (index != -1) {
+            if (!D_002EFE08->entries[index].f50)
+                D_002EFE08->entries[index].object->func_0018C890(c + 0x148);
+        }
+    }
+}
+
+void func_000A7FA0(char *a, char *b, char *c, int d)
+{
+    if (d && D_002B7E18)
+        D_002B7E18->func_000255D0(c + 0x10c, *(float *)(c + 0x11c), *(float *)(c + 0x120), 0);
 }
 
 void func_000A7FE0(int a0, S_A7FE0_Obj *obj, S_A7FE0_Req *req, int enabled)

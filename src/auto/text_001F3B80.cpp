@@ -523,7 +523,7 @@ int __stdcall func_001F4419(int *p)
 
 #pragma inline_depth(0)
 void func_001F44D6(void);
-#pragma inline_depth(0)
+#pragma optimize("a", off)
 int func_001F445B(void)
 {
     int count = 0;
@@ -542,11 +542,12 @@ int func_001F445B(void)
             }
         }
     } __finally {
-        func_001F44D6();
+        do { func_001F44D6(); } while (0);
+        __assume(i == D_002FB36C);
     }
     return count;
 }
-#pragma inline_depth()
+#pragma optimize("", on)
 void func_001F44D6(void) {
     int func_001EB302(...);
     func_001EB302(1);

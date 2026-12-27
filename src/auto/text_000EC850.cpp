@@ -2,6 +2,19 @@
 #include "common.h"
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
+struct EC985_Input { int func_00136170(int,int,int); };
+struct EC985_Action { void func_000B9A80(int,int); };
+struct EC985_Check { int func_000301D0(); };
+struct EC985_Mid { char pad[0x74]; EC985_Check *f74; };
+struct EC985_Mgr { char pad[0x24]; EC985_Action *f24; char pad28[0x110]; int f138; char pad13C[0x120]; EC985_Mid *f25C; };
+struct EC985_Obj { void func_00093120(); };
+struct EC985_Sound { void func_00094E40(int,int,int); };
+struct C_000EC985 {
+ char pad[0x124]; EC985_Mgr *f124; char pad128[0x1E0];
+ int f308,f30C,f310,f314; char pad318[0xC]; int f324; char pad328[0x14]; int f33C; int f340; EC985_Obj *f344;
+ int f348,f34C,f350,f354,f358,f35C; char pad360[0x1C]; int f37C;
+ int func_000EC990(int a,int b);
+};
 struct C_000ECD90 {
     char pad0[0x364];
     int unk364;
@@ -331,6 +344,44 @@ void C_000EC850::func_000EC850()
         i--;
     } while (i);
     func_001578D0();
+}
+
+int C_000EC985::func_000EC990(int a,int b)
+{
+ EC985_Mgr *mgr=f124;
+ EC985_Action *action=mgr->f24;
+ if(mgr->f138==4 || mgr->f138==3) return 0;
+ if(f35C && (b==(*(EC985_Input **)((char*)D_002A8490+8))->func_00136170(4,2,0) ||
+ b==(*(EC985_Input **)((char*)D_002A8490+8))->func_00136170(23,2,0))) { f30C=1; f308=0; }
+ if(!f358 || mgr->f25C->f74->func_000301D0()) return 0;
+ if((f30C || f310) && !f314) return 0;
+ if(b==(*(EC985_Input **)((char*)D_002A8490+8))->func_00136170(4,2,0) ||
+ b==(*(EC985_Input **)((char*)D_002A8490+8))->func_00136170(23,2,0)) {
+ goto confirm;
+ } else if(b==(*(EC985_Input **)((char*)D_002A8490+8))->func_00136170(2,2,0)) {
+ if(!f324 || f324==1) return 0;
+ action->func_000B9A80(2,1);
+ f37C=f33C; --f33C; if(f33C<0) f33C=f324-1;
+ f354=1; return 1;
+ } else if(b==(*(EC985_Input **)((char*)D_002A8490+8))->func_00136170(3,2,0)) {
+ if(!f324 || f324==1) return 0;
+ action->func_000B9A80(2,1);
+ f37C=f33C; ++f33C; if(f33C>=f324) f33C=0;
+ f354=1; return 1;
+ } else if(b==(*(EC985_Input **)((char*)D_002A8490+8))->func_00136170(5,2,0) ||
+ b==(*(EC985_Input **)((char*)D_002A8490+8))->func_00136170(24,2,0)) {
+ f344->func_00093120(); action->func_000B9A80(1,1);
+ (*(EC985_Sound **)(*(char**)((char*)D_002A8490+0x2E0)+0x2FC))->func_00094E40(2,1,500);
+ f350=1; f310=1; f308=0; return 1;
+ }
+ goto done;
+confirm:
+ if(!f324) return 0;
+ f344->func_00093120(); action->func_000B9A80(4,1);
+ int saved=a; f30C=1; f308=0; f350=0;
+ *(int*)(*(char**)((char*)D_002A8490+0x2E0)+0x300)=saved;
+done:
+ return 1;
 }
 
 void C_000ECC60::func_000ECC60(void)

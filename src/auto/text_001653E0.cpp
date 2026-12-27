@@ -12,10 +12,12 @@ void func_001641B0(void *a, void *b);
 
 struct Vec4_165EF0 {
     f32 x, y, z, w;
+    Vec4_165EF0() {}
+    Vec4_165EF0(f32 ax, f32 ay, f32 az, f32 aw) { x=ax; y=ay; z=az; w=aw; }
     __forceinline void Init() { z=0.0f; y=0.0f; x=0.0f; w=1.0f; }
     __forceinline Vec4_165EF0 operator-(const Vec4_165EF0 &b) const { Vec4_165EF0 r; r.x=x-b.x; r.y=y-b.y; r.z=z-b.z; r.w=1.0f; return r; }
-    Vec4_165EF0 operator*(float s) const { Vec4_165EF0 r; r.x=x*s; r.y=y*s; r.z=z*s; r.w=1.0f; return r; }
-    Vec4_165EF0 operator+(const Vec4_165EF0 &b) const { Vec4_165EF0 r; r.x=x+b.x; r.y=y+b.y; r.z=z+b.z; r.w=1.0f; return r; }
+    __forceinline Vec4_165EF0 operator*(float s) const { Vec4_165EF0 r; r.x=x*s; r.y=y*s; r.z=z*s; r.w=1.0f; return r; }
+    __forceinline Vec4_165EF0 operator+(const Vec4_165EF0 &b) const { return Vec4_165EF0(x+b.x, y+b.y, z+b.z, 1.0f); }
 };
 
 struct C_001659D0_Obj4 {
@@ -205,6 +207,17 @@ extern char D_00287E48[];
 static inline int min_165F70(const int &a, const int &b) { return a > b ? b : a; }
 static __forceinline int min_165F70_volatile(const volatile int &a, const volatile int &b) { int x = a, y = b; return x > y ? y : x; }
 
+static float one1653 = 1.0f;
+
+static __declspec(noinline) float keep1653(float w) { return w; }
+
+static __declspec(noinline) f32 keepf1653(f32 w) { return w; }
+static __forceinline f32 vdw1653(Vec4_165EF0 *v) { return v->w; }
+static __forceinline void stw1653(Vec4_165EF0 *v, f32 w) { v->w = w; }
+static __forceinline Vec4_165EF0 opmul1653(Vec4_165EF0 *v, f32 s) { Vec4_165EF0 r; r.x=v->x*s; r.y=v->y*s; r.z=v->z*s; r.w=v->w*s; return r; }
+static __forceinline Vec4_165EF0 opsub1653(Vec4_165EF0 *a, Vec4_165EF0 *b) { Vec4_165EF0 r; r.x=a->x-b->x; r.y=a->y-b->y; r.z=a->z-b->z; r.w=a->w-b->w; return r; }
+static __forceinline Vec4_165EF0 opadd1653(Vec4_165EF0 *a, Vec4_165EF0 *b) { Vec4_165EF0 r; r.x=a->x+b->x; r.y=a->y+b->y; r.z=a->z+b->z; r.w=a->w+b->w; return r; }
+
 /* axis mirror used by func_00165A20: flip one of y/z/w by mode, then negate all three */
 static __forceinline void mirror_165A20(Vec4_165EF0 *v, int mode)
 {
@@ -260,7 +273,7 @@ struct C_00165980 {
     void func_00165980(int **out, int value);
 };
 
-#pragma optimize("a", on)
+#pragma optimize("a", off)
 void C1653::func_001653E0(Set1653 *a, Set1653 *b, Set1653 *c, Set1653 *d, float s, float blend1, float blend2, int flag, float t2)
 {
     float t;
@@ -310,7 +323,7 @@ void C1653::func_001653E0(Set1653 *a, Set1653 *b, Set1653 *c, Set1653 *d, float 
         }
         if (t2 > D_00275544 && f204) {
             v = ((Vec4_165EF0 *)f204)[idx];
-            p = p + (v - p) * t2;
+            p = (v - p) * t2 + p;
         }
         f1EC[idx].f34->func_00199650((void *)&p);
     }

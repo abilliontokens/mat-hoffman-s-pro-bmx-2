@@ -389,7 +389,8 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
     fA4->v31(m);
     fA4->func_00133F10(0);
     if (fA4->fA7 & 0x20) {
-        t = *(V4_0011C3F0 *)((char *)fA4->f54 + 0x30);
+        S_0011C3F0_Obj54 *o = fA4->f54;
+        t = o->f30;
         V4_0011C3F0 p = VAdd_0011BBB0(VScale_0011BBB0(a, 0.25f), t);
         f104->func_001A0C90(p);
     }
@@ -397,13 +398,22 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
 
 void C_0011C3F0::func_0011C3F0(float *m, float dt)
 {
-    V4_0011C3F0 buf(V4_0011C3F0::NoInit);
+    struct Segment {
+        V4_0011C3F0 points[2];
+        static void *operator new(unsigned int, void *p) { return p; }
+    };
+    struct Work {
+        Work() : buf(V4_0011C3F0::NoInit) {}
+        float data[8];
+        V4_0011C3F0 buf;
+    } work;
+    V4_0011C3F0 &buf = work.buf;
     if (this->f80 != 0) {
         V4_0011C3F0 dir;
         buf = this->f24;
         this->f80->func_000BA430(&buf, &dir, 0, 0);
     }
-    V4_0011C3F0 seg[2];
+    V4_0011C3F0 *seg = (new (work.data) Segment)->points;
     seg[0] = this->f24;
     seg[0].y = seg[0].y + 5.0f;
     seg[1] = this->f24;

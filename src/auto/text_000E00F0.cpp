@@ -95,7 +95,43 @@ struct BmxUIPageMusicPlaylist {
  int fields[0x700/4];
  int func_000E00F0(int a,int b);
  void func_000DFC90();
+ void func_000E0810(float dt);
+ void func_001BED00(float dt);
 };
+struct E0810_Anim { char pad[0x4a8]; int current[18][4]; int start[18][4]; int end[18][4]; };
+struct E0810_Time {char pad[0x804]; float time[18]; float duration[18];};
+struct E0810_VCall {
+virtual void v0();
+virtual void v1();
+virtual void v2();
+virtual void v3();
+virtual void v4();
+virtual void v5();
+virtual void v6();
+virtual void v7();
+virtual void v8();
+virtual void v9();
+virtual void v10();
+virtual void v11();
+virtual void v12();
+virtual void v13();
+virtual void v14();
+virtual void v15();
+virtual void v16();
+virtual void v17();
+virtual void v18();
+virtual void v19();
+virtual void v20();
+virtual void v21();
+virtual void v22();
+virtual void v23();
+virtual void v24();
+virtual void v25();
+virtual void v26();
+virtual void v27();
+virtual void v28(int,int);
+};
+extern float D_00278C48;
 extern float D_0027988C;
 struct PlaylistCalls {
  int func_000301D0();
@@ -251,6 +287,31 @@ if(!((PlaylistCalls*)(*(void **)(*(char **)((char *)D_002A8490+0x2e0)+0x2fc)))->
  goto handled;
 handled:
  return 1;
+}
+
+void BmxUIPageMusicPlaylist::func_000E0810(float dt)
+{
+if((*(int *)((char*)this+0x298)) || (*(int *)((char*)this+0x2a0)) || (*(int *)((char*)this+0x2bc))) {
+(*(float *)((char*)this+0x290))+=dt;
+if((*(float *)((char*)this+0x290))>=0.25f){(*(int *)((char*)this+0x29c))=1; ((E0810_VCall*)this)->v28((*(int *)((char*)this+0x28c)),(*(int *)((char*)this+0x288)));(*(float *)((char*)this+0x290))=0;}}
+if((*(int *)((char*)this+0x2ac))) {
+float delta[18],ratio[18];
+for(int i=0;i<18;i+=9){
+if(((E0810_Time*)this)->duration[i+0]!=0.0f && !(((E0810_Time*)this)->time[i+0]>=((E0810_Time*)this)->duration[i+0])){delta[i+0]=(float)(((E0810_Anim*)this)->end[i+0][0]-((E0810_Anim*)this)->start[i+0][0]);ratio[i+0]=((E0810_Time*)this)->time[i+0]/((E0810_Time*)this)->duration[i+0];((E0810_Anim*)this)->current[i+0][0]=((E0810_Anim*)this)->start[i+0][0]+(int)(delta[i+0]*ratio[i+0]);((E0810_Time*)this)->time[i+0]+=dt;}else (*(int *)((char*)this+0x2ac))=0;
+if(((E0810_Time*)this)->duration[i+1]!=0.0f && !(((E0810_Time*)this)->time[i+1]>=((E0810_Time*)this)->duration[i+1])){delta[i+1]=(float)(((E0810_Anim*)this)->end[i+1][0]-((E0810_Anim*)this)->start[i+1][0]);ratio[i+1]=((E0810_Time*)this)->time[i+1]/((E0810_Time*)this)->duration[i+1];((E0810_Anim*)this)->current[i+1][0]=((E0810_Anim*)this)->start[i+1][0]+(int)(delta[i+1]*ratio[i+1]);((E0810_Time*)this)->time[i+1]+=dt;}else (*(int *)((char*)this+0x2ac))=0;
+if(((E0810_Time*)this)->duration[i+2]!=0.0f && !(((E0810_Time*)this)->time[i+2]>=((E0810_Time*)this)->duration[i+2])){delta[i+2]=(float)(((E0810_Anim*)this)->end[i+2][0]-((E0810_Anim*)this)->start[i+2][0]);ratio[i+2]=((E0810_Time*)this)->time[i+2]/((E0810_Time*)this)->duration[i+2];((E0810_Anim*)this)->current[i+2][0]=((E0810_Anim*)this)->start[i+2][0]+(int)(delta[i+2]*ratio[i+2]);((E0810_Time*)this)->time[i+2]+=dt;}else (*(int *)((char*)this+0x2ac))=0;
+if(((E0810_Time*)this)->duration[i+3]!=0.0f && !(((E0810_Time*)this)->time[i+3]>=((E0810_Time*)this)->duration[i+3])){delta[i+3]=(float)(((E0810_Anim*)this)->end[i+3][0]-((E0810_Anim*)this)->start[i+3][0]);ratio[i+3]=((E0810_Time*)this)->time[i+3]/((E0810_Time*)this)->duration[i+3];((E0810_Anim*)this)->current[i+3][0]=((E0810_Anim*)this)->start[i+3][0]+(int)(delta[i+3]*ratio[i+3]);((E0810_Time*)this)->time[i+3]+=dt;}else (*(int *)((char*)this+0x2ac))=0;
+if(((E0810_Time*)this)->duration[i+4]!=0.0f && !(((E0810_Time*)this)->time[i+4]>=((E0810_Time*)this)->duration[i+4])){delta[i+4]=(float)(((E0810_Anim*)this)->end[i+4][0]-((E0810_Anim*)this)->start[i+4][0]);ratio[i+4]=((E0810_Time*)this)->time[i+4]/((E0810_Time*)this)->duration[i+4];((E0810_Anim*)this)->current[i+4][0]=((E0810_Anim*)this)->start[i+4][0]+(int)(delta[i+4]*ratio[i+4]);((E0810_Time*)this)->time[i+4]+=dt;}else (*(int *)((char*)this+0x2ac))=0;
+if(((E0810_Time*)this)->duration[i+5]!=0.0f && !(((E0810_Time*)this)->time[i+5]>=((E0810_Time*)this)->duration[i+5])){delta[i+5]=(float)(((E0810_Anim*)this)->end[i+5][0]-((E0810_Anim*)this)->start[i+5][0]);ratio[i+5]=((E0810_Time*)this)->time[i+5]/((E0810_Time*)this)->duration[i+5];((E0810_Anim*)this)->current[i+5][0]=((E0810_Anim*)this)->start[i+5][0]+(int)(delta[i+5]*ratio[i+5]);((E0810_Time*)this)->time[i+5]+=dt;}else (*(int *)((char*)this+0x2ac))=0;
+if(((E0810_Time*)this)->duration[i+6]!=0.0f && !(((E0810_Time*)this)->time[i+6]>=((E0810_Time*)this)->duration[i+6])){delta[i+6]=(float)(((E0810_Anim*)this)->end[i+6][0]-((E0810_Anim*)this)->start[i+6][0]);ratio[i+6]=((E0810_Time*)this)->time[i+6]/((E0810_Time*)this)->duration[i+6];((E0810_Anim*)this)->current[i+6][0]=((E0810_Anim*)this)->start[i+6][0]+(int)(delta[i+6]*ratio[i+6]);((E0810_Time*)this)->time[i+6]+=dt;}else (*(int *)((char*)this+0x2ac))=0;
+if(((E0810_Time*)this)->duration[i+7]!=0.0f && !(((E0810_Time*)this)->time[i+7]>=((E0810_Time*)this)->duration[i+7])){delta[i+7]=(float)(((E0810_Anim*)this)->end[i+7][0]-((E0810_Anim*)this)->start[i+7][0]);ratio[i+7]=((E0810_Time*)this)->time[i+7]/((E0810_Time*)this)->duration[i+7];((E0810_Anim*)this)->current[i+7][0]=((E0810_Anim*)this)->start[i+7][0]+(int)(delta[i+7]*ratio[i+7]);((E0810_Time*)this)->time[i+7]+=dt;}else (*(int *)((char*)this+0x2ac))=0;
+if(((E0810_Time*)this)->duration[i+8]!=0.0f && !(((E0810_Time*)this)->time[i+8]>=((E0810_Time*)this)->duration[i+8])){delta[i+8]=(float)(((E0810_Anim*)this)->end[i+8][0]-((E0810_Anim*)this)->start[i+8][0]);ratio[i+8]=((E0810_Time*)this)->time[i+8]/((E0810_Time*)this)->duration[i+8];((E0810_Anim*)this)->current[i+8][0]=((E0810_Anim*)this)->start[i+8][0]+(int)(delta[i+8]*ratio[i+8]);((E0810_Time*)this)->time[i+8]+=dt;}else (*(int *)((char*)this+0x2ac))=0;
+}}
+if((*(int *)((char*)this+0x2d0)) != *(unsigned char*)(*(char **)((char*)this+0xad4)+0x3b)) {
+if((*(float *)((char*)this+0x2dc))>=(*(float *)((char*)this+0x2e0))) (*(int *)((char*)this+0x2d8))=(*(int *)((char*)this+0x2d0));
+else {float d=(float)((*(int *)((char*)this+0x2d0))-(*(int *)((char*)this+0x2d4)));(*(int *)((char*)this+0x2d8))=(*(int *)((char*)this+0x2d4))+(int)(d*((*(float *)((char*)this+0x2dc))/(*(float *)((char*)this+0x2e0))));(*(float *)((char*)this+0x2dc))+=dt;}}
+if((*(int *)((char*)this+0x2f0)) && !(*(int *)((char*)this+0x2e4))){(*(float *)((char*)this+0x2ec))+=dt;if((*(float *)((char*)this+0x2ec))>=0.25f){(*(int *)((char*)this+0x2e4))=1;(*(int *)((char*)this+0x2f0))=0;}}
+func_001BED00(dt);
 }
 
 C_000E0D50 *C_000E0D50::func_000E0D50(int a)

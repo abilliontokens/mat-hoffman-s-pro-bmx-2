@@ -125,76 +125,18 @@ extern S_0009A1F0_Root *D_002A8490;
 
 void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
 {
-    int i;
-    int j;
-    int k;
-    int n;
-    int limit;
-    int ok;
-    int last;
-    int *fp;
-    S_0009A100_Obj **list;
-    S_0009A100_Obj *o;
+    int last = 0;
 
-    last = j = i = 0;
-    for (; i < 3; i++, j = 0) {
+    for (int i = 0; i < 3; i++) {
         func_00098E80(i);
-        list = List(i);
-        n = Count(i);
-        ok = 1;
-        limit = n;
-        if (limit >= 4) {
-            k = j + 3;
+        S_0009A100_Obj **list = List(i);
+        int n = Count(i);
+        int ok = 1;
+        int j = 0;
+        if (n >= 4) {
             do {
-                o = list[j];
                 if (out->recs[slot * 3 + i].items[j] != 0) {
-                    o->f48E0 = 1;
-                    o->f1B4 = 1;
-                    if (D_002A8490->f2a4 != 0) {
-                        o->f1A4 = D_002A8490->f2a4->f124;
-                    }
-                } else if (o->f1A8 == 0) {
-                    ok = 0;
-                }
-                o = list[j + 1];
-                if (out->recs[slot * 3 + i].items[j+1] != 0) {
-                    o->f48E0 = 1;
-                    o->f1B4 = 1;
-                    if (D_002A8490->f2a4 != 0) {
-                        o->f1A4 = D_002A8490->f2a4->f124;
-                    }
-                } else if (o->f1A8 == 0) {
-                    ok = 0;
-                }
-                o = list[j + 2];
-                if (out->recs[slot * 3 + i].items[j+2] != 0) {
-                    o->f48E0 = 1;
-                    o->f1B4 = 1;
-                    if (D_002A8490->f2a4 != 0) {
-                        o->f1A4 = D_002A8490->f2a4->f124;
-                    }
-                } else if (o->f1A8 == 0) {
-                    ok = 0;
-                }
-                o = list[j + 3];
-                if (out->recs[slot * 3 + i].items[j+3] != 0) {
-                    o->f48E0 = 1;
-                    o->f1B4 = 1;
-                    if (D_002A8490->f2a4 != 0) {
-                        o->f1A4 = D_002A8490->f2a4->f124;
-                    }
-                } else if (o->f1A8 == 0) {
-                    ok = 0;
-                }
-                j += 4;
-                k += 4;
-            } while (k < limit);
-        }
-        if (j < limit) {
-            fp = (int *)out + ((slot * 3 + i) * 15 + j + 3);
-            do {
-                if (*fp != 0) {
-                    o = list[j];
+                    S_0009A100_Obj *o = list[j];
                     o->f48E0 = 1;
                     o->f1B4 = 1;
                     if (D_002A8490->f2a4 != 0) {
@@ -203,9 +145,50 @@ void C_0009A100::func_00099E50(S_0009A100_Out *out, int slot)
                 } else if (list[j]->f1A8 == 0) {
                     ok = 0;
                 }
-                j++;
-                fp++;
-            } while (j < limit);
+                if (out->recs[slot * 3 + i].items[j + 1] != 0) {
+                    S_0009A100_Obj *o = list[j + 1];
+                    o->f48E0 = 1;
+                    o->f1B4 = 1;
+                    if (D_002A8490->f2a4 != 0) {
+                        o->f1A4 = D_002A8490->f2a4->f124;
+                    }
+                } else if (list[j + 1]->f1A8 == 0) {
+                    ok = 0;
+                }
+                if (out->recs[slot * 3 + i].items[j + 2] != 0) {
+                    S_0009A100_Obj *o = list[j + 2];
+                    o->f48E0 = 1;
+                    o->f1B4 = 1;
+                    if (D_002A8490->f2a4 != 0) {
+                        o->f1A4 = D_002A8490->f2a4->f124;
+                    }
+                } else if (list[j + 2]->f1A8 == 0) {
+                    ok = 0;
+                }
+                if (out->recs[slot * 3 + i].items[j + 3] != 0) {
+                    S_0009A100_Obj *o = list[j + 3];
+                    o->f48E0 = 1;
+                    o->f1B4 = 1;
+                    if (D_002A8490->f2a4 != 0) {
+                        o->f1A4 = D_002A8490->f2a4->f124;
+                    }
+                } else if (list[j + 3]->f1A8 == 0) {
+                    ok = 0;
+                }
+                j += 4;
+            } while (j + 3 < n);
+        }
+        for (; j < n; j++) {
+            if (out->recs[slot * 3 + i].items[j] != 0) {
+                S_0009A100_Obj *o = list[j];
+                o->f48E0 = 1;
+                o->f1B4 = 1;
+                if (D_002A8490->f2a4 != 0) {
+                    o->f1A4 = D_002A8490->f2a4->f124;
+                }
+            } else if (list[j]->f1A8 == 0) {
+                ok = 0;
+            }
         }
         if (ok != 0) {
             last = i + 1;

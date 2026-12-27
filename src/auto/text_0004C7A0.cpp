@@ -577,20 +577,9 @@ int H2_Event::func_0004CCF0(int state) {
     return 1;
 }
 
-int C_0004CED0::func_0004CEC0()
+void func_0004CEC0(void)
 {
-    G_0004CED0 *g = (G_0004CED0 *)D_002A8490;
-    g->f230 |= 1;
-    ((G_0004CED0 *)D_002A8490)->f124 = 0;
-    C_0013E4F0_0004CED0 *p = (C_0013E4F0_0004CED0 *)func_001E8A44(0x2d0);
-    f24 = p ? p->func_0013E4F0(1) : 0;
-    f24->func_0012B410(0x3f9f49f5, 0x280, 0x1c0);
-    C_0002EF20_0004CED0 *q = (C_0002EF20_0004CED0 *)func_001E8A44(0x78);
-    f44 = q ? q->func_0002EF20(1) : 0;
-    f44->func_000306F0(f24, ((G_0004CED0 *)D_002A8490)->f2E0->f8, *f64->f4AC, f64->f4DC->f24, 0, 0);
-    v27();
-    v28();
-    return 1;
+    func_00031400();
 }
 
 void func_00031400(void);

@@ -94,6 +94,8 @@ struct C_0004EC40Item {
     virtual void dummy2();
     virtual void dummy3();
     virtual void func_0004EC40(void);
+    virtual void dummy5();
+    virtual void stop();
 };
 
 struct C_0004F5B0_Obj {
@@ -260,6 +262,8 @@ struct C_0004EBA0 {
     int func_0004EBA0(void);
     void func_0004EBE0(void);
     void func_0004EC40(void);
+    void func_0004EC80(void);
+    void func_000314A0(void);
 };
 
 struct C_0004EDB0Obj {
@@ -402,26 +406,23 @@ void C_0004E7B0::func_0004E7B0(void)
  fD30[1]->func_00088A40((int)angle, &b);
 }
 
+#pragma optimize("a", off)
 void C_0004EBA0::func_0004EA20(int a)
 {
-    S_0004EA20_Vec v;
+    S_0004E7B0_Vec v;
     float xs[4];
     float ys[4];
-    C_0004EA20_Item *item;
-    C_0004EA20_Obj *obj;
-    char *c;
     int i;
-    unsigned int bad;
-    v.z = 0; v.y = 0; v.x = 0; v.w = 0x3f800000;
+    int bad;
     do {
         i = func_00011260(0, f284 - 1);
-        v = f290[i];
-        c = &f3d0[i * 0x78];
+        v = *(S_0004E7B0_Vec *)&f290[i];
+        char *c = &f3d0[i * 0x78];
         bad = 0;
         if (*c != 0 && f1c0 != 0 && f1c0->func_00097DA0(c) == 0) bad = 1;
-    } while (f288 == i || (unsigned char)bad);
-    item = (C_0004EA20_Item *)a;
+    } while (f288 == i || bad);
     f288 = i;
+    C_0004EA20_Item *item = (C_0004EA20_Item *)a;
     xs[0] = *(float *)&item->f50;
     xs[1] = *(float *)&item->f60;
     xs[2] = *(float *)&item->f70;
@@ -430,13 +431,13 @@ void C_0004EBA0::func_0004EA20(int a)
     ys[1] = *(float *)&item->f64;
     ys[2] = *(float *)&item->f74;
     ys[3] = 1.0f;
-    item->f2ec &= 0xef;
-    item->func_001BB950(&v, item->f34, (u32 *)xs, (u32 *)ys, item->f2e0);
-    obj = f64->f3ac->f28[f64->f484->func_0001B3C0(D_00277750)];
-    obj->f1a4->f4->func_00199600(v);
+    item->flags.selected = 0;
+    item->func_001BB950((S_0004EA20_Vec *)&v, item->f34, (u32 *)xs, (u32 *)ys, item->f2e0);
+    C_0004EA20_Obj *obj = f64->f3ac->f28[f64->f484->func_0001B3C0(D_00277750)];
+    obj->f1a4->f4->func_00199600(*(S_0004EA20_Vec *)&v);
     obj->f1a4->f4->func_0019AC50();
 }
-
+#pragma optimize("", on)
 int C_0004EBA0::func_0004EBA0(void)
 {
     fD54 = 0;
@@ -469,6 +470,14 @@ void C_0004EBA0::func_0004EC40(void)
         }
     }
     func_00031450();
+}
+
+void C_0004EBA0::func_0004EC80(void) {
+    int i=0;
+    for (; i<f90; ++i) {
+        if (fD58[i]) ((C_0004EC40Item*)fD58[i])->stop();
+    }
+    func_000314A0();
 }
 
 C_0004ECC0 *C_0004ECC0::func_0004ECC0(int a0)

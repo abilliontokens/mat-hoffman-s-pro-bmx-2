@@ -663,34 +663,29 @@ unsigned C_001D4200::func_001D4060(int a)
 
 int C_001D4200::func_001D40E0(int a)
 {
-    char letter;
-    int port;
-
-    if (a == 8) {
-        unk0 = a;
-        strcpy(unk4, "u:\\");
-        return 1;
-    }
-    if ((func_001D4060((short)a) & func_0026EBC5(&D_0026D8D0)) != 0) {
-        port = func_001D4010(a);
-        if (func_0026ED5B(port, a >= 4, &letter) >= 0) {
-            func_001ADCC0(unk4, 4, D_0028F130, letter);
-            unk0 = a;
-            return 1;
-        }
-    }
-    return 0;
+ char letter;
+ if(a == 8) { unk0=a; strcpy(unk4,"u:\\"); return 1; }
+ if((func_001D4060(a) & func_0026EBC5(&D_0026D8D0)) != 0) {
+ int slot = (a >= 4); if(slot) letter = letter; else letter = letter;
+ if(func_0026ED5B(func_001D4010(a), slot, &letter) >= 0) {
+ func_001ADCC0(unk4,4,D_0028F130,letter); unk0=a; return 1;
+ }
+ }
+ return 0;
 }
 
 #pragma auto_inline(off)
-int C_001D4200::func_001D4170(int device)
+int C_001D4200::func_001D4170(int a)
 {
-    if (device == 8) {
+    if (a == 8) {
         memset(unk4, 0, sizeof(unk4));
         unk0 = -1;
         return 1;
     }
-    if (func_0026EE8D(func_001D4010(device), device >= 4) >= 0) {
+    int slot;
+    if (a & 1) slot = a >= 4; else slot = a >= 4;
+    int port = func_001D4010(a);
+    if (func_0026EE8D(port, slot) >= 0) {
         memset(unk4, 0, sizeof(unk4));
         unk0 = -1;
         return 1;
@@ -711,6 +706,7 @@ int C_001D4200::func_001D41D0(int a)
     return func_001D40E0(a) != 0;
 }
 
+#pragma optimize("a", off)
 int C_001D4200::func_001D4200(char *out)
 {
  int func_001E8920(...);
@@ -718,25 +714,26 @@ int C_001D4200::func_001D4200(char *out)
  char buf[0x80];
  int found;
  int ret;
- register int h;
- h=func_001DE51E(&unk4,&find);
+ int h=func_001DE51E(&unk4,&find);
  ret=0;
  if(h!=-1) {
  found=0;
- for(int more=1; more!=0; more=func_001DE625(h,&find)) {
+ do {
  func_001DDE51(buf,D_0028F0A8,find.alt);
  if(func_001EA426(buf,out+0x1f)==0) {
  func_001E8920(out,find.name,30);
  found=1;
  break;
  }
- }
- func_001DE66C((int)h);
+ } while(func_001DE625(h,&find)!=0);
+ if (found) func_001DE66C(h);
+ else func_001DE66C(h);
+ 
  ret=found;
  }
  return ret;
 }
-
+#pragma optimize("", on)
 int __stdcall func_001D42A0(const char *a, const char *b)
 {
     char buf[0x104];

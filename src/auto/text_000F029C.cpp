@@ -44,7 +44,7 @@ struct C_000F029C {
     char pad0[0x698];
     C_NumHorse_Sub *arr698[9];
     C_NumHorse_Sub *arr6BC[9];
-    void func_000F029C();
+    void func_000F02C0();
     void func_001578D0();
 };
 
@@ -210,7 +210,7 @@ struct C_000F05C0 {
     int func_000F05C0();
 };
 
-void C_000F029C::func_000F029C()
+void C_000F029C::func_000F02C0()
 {
     int ids[3];
     int i;

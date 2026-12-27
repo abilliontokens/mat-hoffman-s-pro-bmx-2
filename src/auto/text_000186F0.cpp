@@ -118,9 +118,11 @@ struct S_000192D0_Ent {
     char pad0[0x1a4];
     S_000192D0_Dev *f1a4;
 };
+struct V4_00018EB0;
 struct S_000192D0_Slot {
     char pad0[0x2c];
     S_000192D0_Ent *f2c;
+    V4_00018EB0 GetPosition();
     void Position(float *out);
 };
 extern float D_002A0718f[4];
@@ -141,6 +143,10 @@ struct C_000192D0 {
     int func_000192D0(int a, int b);
     int func_00017AD0(void *a, void *b, void *c, int d);
     int PickNearer(int i, Vec4_00018D40 pos, float *other, Vec4_00018D40 *out, int b, int best, float *bestd);
+    int InSight(Vec4_00018D40 pos, float *other, Vec4_00018D40 *out, int b, float *dist);
+    void TryPerch(int i, Vec4_00018D40 pos, V4_00018EB0 &other, Vec4_00018D40 &out, int b, int &best, float &bestd);
+    void TryPoint(int i, V4_00018EB0 to, V4_00018EB0 &from, V4_00018EB0 &hit, int b, int &best, float &bestd);
+    int FindPerch(int a, int b);
 };
 struct C_0001CE80 {
     void func_0001CE80(void *a, void *b, void *c, float d, float e);
@@ -164,8 +170,9 @@ __forceinline void S_000192D0_Slot::Position(float *out)
         out[1] = D_002A071C;
         out[2] = D_002A0720;
         out[3] = D_002A0724;
-    } else
+    } else {
         f2c->f1a4->f4->func_00199B00(out, 0);
+    }
 }
 struct S_00019520_Dev {
     virtual void v0();
@@ -390,6 +397,7 @@ struct C_00019070 {
     char pad39c[0x3a4 - 0x39c];
     S_00019070_Slot f3a4[6];
     void func_00019070();
+    void func_00017810(void *obj, float *pos);
 };
 
 void C_000186F0::func_000186F0(void *p)
@@ -580,15 +588,18 @@ void C_00019070::func_00019070()
     int n = 0;
     int angle, first, step;
     V4_00018EB0 pos;
-    if (this->f3a4[0].fc == 0) n++;
-    if (this->f3a4[1].fc == 0) n++;
+    if (!*(volatile int *)&this->f3a4[0].fc) n++;
+    if (!*(volatile int *)&this->f3a4[1].fc) n++;
     if (this->f3a4[2].fc == 0) n++;
     if (this->f3a4[3].fc == 0) n++;
     if (this->f3a4[4].fc == 0) n++;
     if (this->f3a4[5].fc == 0) n++;
     if (n > 1) {
         if (this->f398->f2c == 0) {
-            pos = *(V4_00018EB0 *)&D_002A0718;
+            V4_00018EB0 *origin;
+            if (this->f398) origin = (V4_00018EB0 *)&D_002A0718;
+            else origin = (V4_00018EB0 *)&D_002A0718;
+            pos = *origin;
         } else this->f398->f2c->f1a4->f4->func_00199B00(&pos.x, 0);
         step = 360 / (n - 1);
         pos.y = 500.0f;
@@ -598,14 +609,14 @@ void C_00019070::func_00019070()
             
             if (this->f3a4[i].fc != 1) {
                 if (first == 1) {
-                    first = 0;
+                    first -= first;
                     func_00017810(&this->f3a4[i], &pos.x);
-                    pos.x -= D_0027599C;
-                    pos.z -= D_0027599C;
+                    pos.x -= 50.0f;
+                    pos.z -= 50.0f;
                 } else {
-                    float rad = angle * D_00275998;
-                    pos.x = func_0014F510(wrap_angle_00016D60(rad)) * D_00275994 + pos.x;
-                    pos.z = func_0014F550(wrap_angle_00016D60(rad)) * D_00275994 + pos.z;
+                    float rad = angle * 0.01745329052209854f;
+                    pos.x = func_0014F510(wrap_angle_00016D60(rad)) * 100.0f + pos.x;
+                    pos.z = func_0014F550(wrap_angle_00016D60(rad)) * 100.0f + pos.z;
                     func_00017810(&this->f3a4[i], &pos.x);
                     angle += step;
                 }
@@ -614,14 +625,206 @@ void C_00019070::func_00019070()
     }
 }
 
+/* same-TU copy of the callee in text_00017600.cpp (the original file holds both stretches) */
+extern float D_002755E8, D_00275544;
+extern unsigned char D_002A4330;
+extern int D_002BA148;
+struct S_00017AD0_Node { char pad0[2]; unsigned char f2; char pad3[0x41]; int f44; };
+struct S_00017AD0_Iter {
+    char pad0[0x40];
+    void func_001A46F0(void);
+    void func_001A4790(int a, int b, float *center, float *half, int c, int d, int e);
+    S_00017AD0_Node *func_001A4840(void);
+    void func_001A4A20(void);
+};
+int func_00134A10(V4_00018EB0 *seg, void *obj, V4_00018EB0 *out, V4_00018EB0 *hit);
+__declspec(noinline) int C_000192D0::func_00017AD0(void *a, void *b, void *out, int all)
+{
+    int result = 0;
+    V4_00018EB0 seg[2], hit;
+    float center[4], half[4];
+    S_00017AD0_Iter iter;
+    S_00017AD0_Node *node;
+
+    seg[0] = *(V4_00018EB0 *)a;
+    seg[1] = *(V4_00018EB0 *)b;
+    center[0] = (seg[0].x + seg[1].x) * D_002755E8;
+    center[2] = (seg[0].z + seg[1].z) * D_002755E8;
+    center[1] = 0.0f;
+    center[3] = 1.0f;
+    half[0] = (seg[0].x - seg[1].x) * D_002755E8;
+    half[2] = (seg[0].z - seg[1].z) * D_002755E8;
+    half[3] = 1.0f;
+    *(int *)&half[1] = 0x7effffff;
+    if (half[0] < D_00275544) half[0] = -half[0];
+    if (half[2] < D_00275544) half[2] = -half[2];
+    iter.func_001A46F0();
+    iter.func_001A4790(0, 1, center, half, 0, 0, 0);
+    for (node = iter.func_001A4840(); node != 0; node = iter.func_001A4840()) {
+        if (node->f2 == D_002A4330) {
+            int flags = node->f44;
+            char *obj = (char *)node - 0x24;
+            if (!(flags & D_002BA148) && flags != 0) {
+                obj[0xa7] |= 0x10;
+                if (func_00134A10(seg, obj, (V4_00018EB0 *)out, &hit) != 0) {
+                    result = 1;
+                    seg[1] = *(V4_00018EB0 *)out;
+                    if (all == 0) break;
+                }
+            }
+        }
+    }
+    iter.func_001A4A20();
+    return result;
+}
+
 extern "C" float __cdecl sqrtf(float);
 #pragma intrinsic(sqrtf)
+__forceinline V4_00018EB0 S_000192D0_Slot::GetPosition()
+{
+    V4_00018EB0 v;
+    if (f2c == 0)
+        v = *(V4_00018EB0 *)&D_002A0718;
+    else
+        f2c->f1a4->f4->func_00199B00(&v.x, 0);
+    return v;
+}
+/* the distance to a perch, looked at from a little above its position; 0 when something is in the way */
+__forceinline int C_000192D0::InSight(Vec4_00018D40 pos, float *other, Vec4_00018D40 *out, int b, float *dist)
+{
+    float sq;
+    pos.y += 8.0f;
+    if (b == 0 && func_00017AD0(&pos, other, out, 0)) return 0;
+    float x = other[0] - pos.x;
+    float y = other[1] - pos.y;
+    float z = other[2] - pos.z;
+    sq = z * z + y * y + x * x;
+    *dist = AsmSqrtF(sq);
+    return 1;
+}
+/* makes perch i, looked at from a little above its position, the best one if it is the nearest so far */
+__forceinline void C_000192D0::TryPerch(int i, Vec4_00018D40 pos, V4_00018EB0 &other, Vec4_00018D40 &out, int b, int &best, float &bestd)
+{
+    float d, sq;
+    pos.y += 8.0f;
+    if (b == 0 && func_00017AD0(&pos, &other, &out, 0)) return;
+    V4_00018EB0 to;
+    to.x = other.x - pos.x;
+    to.y = other.y - pos.y;
+    to.z = other.z - pos.z;
+    sq = to.z * to.z + to.y * to.y + to.x * to.x;
+    d = AsmSqrtF(sq);
+    C_000192D0 *self = this;
+    if (d < bestd) {
+        if (d > self->f49c[i].f0) { best = i; bestd = d; }
+    }
+}
+template <int V> static __forceinline void AddRef_000192D0(float &t, float *p, int b)
+{
+    if (V & 1) { if (b) t = *p; else t = *p; }
+    else t = *p;
+}
+/* TryPerch, with the player's coordinates read into locals */
+template <int V> struct Perch_000192D0 : C_000192D0 {
+    __forceinline void Try(int i, Vec4_00018D40 pos, V4_00018EB0 &other, Vec4_00018D40 &out, int b, int &best, float &bestd)
+    {
+        float d, sq, x, y, z;
+        pos.y += 8.0f;
+        if (V & 8) {
+            V4_00018EB0 *p;
+            if (b) p = &other; else p = &other;
+            if (b == 0 && func_00017AD0(&pos, p, &out, 0)) return;
+        } else if (V & 16) {
+            if (b == 0) {
+                if (func_00017AD0(&pos, &other, &out, 0)) return;
+                x = other.x;
+            } else x = other.x;
+        } else if (b == 0 && func_00017AD0(&pos, &other, &out, 0)) return;
+        if (!(V & 16)) AddRef_000192D0<V & 1>(x, &other.x, b);
+        x -= pos.x;
+        AddRef_000192D0<(V >> 1) & 1>(y, &other.y, V & 32 ? i : b);
+        y -= pos.y;
+        AddRef_000192D0<(V >> 2) & 1>(z, &other.z, V & 32 ? i : b);
+        z -= pos.z;
+        sq = z * z + y * y + x * x;
+        d = AsmSqrtF(sq);
+        C_000192D0 *self = this;
+        if (d < bestd) {
+            if (d > self->f49c[i].f0) { best = i; bestd = d; }
+        }
+    }
+};
+/* TryPerch, reading the player's coordinates again for the first perch */
+template <int V> struct PerchR_000192D0 : C_000192D0 {
+    __forceinline void Try(int i, Vec4_00018D40 pos, V4_00018EB0 &other, Vec4_00018D40 &out, int b, int &best, float &bestd)
+    {
+        float d, sq;
+        pos.y += 8.0f;
+        if (b == 0 && func_00017AD0(&pos, &other, &out, 0)) return;
+        float x = other.x;
+        if ((V & 1) && i == 0) x = other.x;
+        x -= pos.x;
+        float y = other.y;
+        if ((V & 2) && i == 0) y = other.y;
+        y -= pos.y;
+        float z = other.z;
+        if ((V & 4) && i == 0) z = other.z;
+        z -= pos.z;
+        sq = z * z + y * y + x * x;
+        d = AsmSqrtF(sq);
+        C_000192D0 *self = this;
+        if (d < bestd) {
+            if (d > self->f49c[i].f0) { best = i; bestd = d; }
+        }
+    }
+};
+/* a line of sight: where it goes to and what it hits */
+struct Line_000192D0 {
+    V4_00018EB0 end;
+    Vec4_00018D40 hit;
+    __forceinline Line_000192D0() {}
+    /* aims a little above a perch */
+    __forceinline void Aim(Vec4_00018D40 perch)
+    {
+        *(Vec4_00018D40 *)&end = perch;
+        end.y += 8.0f;
+    }
+};
+/* the same with plain vectors */
+__forceinline void C_000192D0::TryPoint(int i, V4_00018EB0 to, V4_00018EB0 &from, V4_00018EB0 &hit, int b, int &best, float &bestd)
+{
+    float d, sq;
+    to.y += 8.0f;
+    if (b == 0 && func_00017AD0(&to, &from, &hit, 0)) return;
+    float x = from.x - to.x;
+    float y = from.y - to.y;
+    float z = from.z - to.z;
+    sq = z * z + y * y + x * x;
+    d = AsmSqrtF(sq);
+    C_000192D0 *self = this;
+    if (d < bestd) {
+        if (d > self->f49c[i].f0) { best = i; bestd = d; }
+    }
+}
+__forceinline int C_000192D0::FindPerch(int a, int b)
+{
+    Vec4_00018D40 out;
+    V4_00018EB0 other;
+    f398->Position(&other.x);
+    float bestd = 10000.0f;
+    int best = -1;
+    for (int i = 0; i < f4d8; i++) {
+        if (a == 1 && i == f4dc) continue;
+        TryPerch(i, f49c[i].f4, other, out, b, best, bestd);
+    }
+    return best;
+}
 /* perch i, looked at from a little above its position: is it the nearest one to the player so far that the
    player is outside the range of? gives the best perch after it */
 __forceinline int C_000192D0::PickNearer(int i, Vec4_00018D40 pos, float *other, Vec4_00018D40 *out, int b, int best, float *bestd)
 {
     float d, sq;
-    pos.y += D_002757FC;
+    pos.y += 8.0f;
     if (b == 0 && func_00017AD0(&pos, other, out, 0)) return best;
     float x = other[0] - pos.x;
     float y = other[1] - pos.y;
@@ -634,32 +837,38 @@ __forceinline int C_000192D0::PickNearer(int i, Vec4_00018D40 pos, float *other,
     }
     return best;
 }
-int C_000192D0::func_000192D0(int a, int b) {
-    float d, bestd, sq;
-    V4_00018EB0 vectors[3];
-    float *other = &vectors[0].x;
-    float *pos = &vectors[1].x;
-    float *out = &vectors[2].x;
-    int best;
-    out[0] = out[1] = out[2] = 0.0f;
-    out[3] = 1.0f;
-    f398->Position(other);
-    bestd = 10000.0f;
-    best = -1;
+/* vectors by value, as func_00016E40 returns the player's position */
+struct VecF_000192D0 {
+    float x, y, z, w;
+    VecF_000192D0() { x = y = z = 0; w = 1; }
+    VecF_000192D0(const VecF_000192D0 &v) { x = v.x; y = v.y; z = v.z; w = v.w; }
+};
+struct VecS_000192D0 {
+    float x, y, z, w;
+    VecS_000192D0() { x = y = z = 0; w = 1; }
+    VecS_000192D0(const VecS_000192D0 &v) { *(V4_00018EB0 *)this = *(const V4_00018EB0 *)&v; }
+};
+struct CamF_000192D0 { VecF_000192D0 func_00199B00(int a); };
+struct CamS_000192D0 { VecS_000192D0 func_00199B00(int a); };
+struct CamD_000192D0 { Vec4_00018D40 func_00199B00(int a); };
+template <class T, class Cam> static __forceinline T PositionOf_000192D0(S_000192D0_Slot *slot)
+{
+    if (slot->f2c == 0) return *(T *)&D_002A0718;
+    return ((Cam *)slot->f2c->f1a4->f4)->func_00199B00(0);
+}
+int C_000192D0::func_000192D0(int a, int b)
+{
+    Vec4_00018D40 out;
+    union {
+        double pairs[2];
+        V4_00018EB0 v;
+    } other;
+    f398->Position(&other.v.x);
+    float bestd = 10000.0f;
+    int best = -1;
     for (int i = 0; i < f4d8; i++) {
         if (a == 1 && i == f4dc) continue;
-        vectors[1] = *(V4_00018EB0 *)&f49c[i].f4;
-        pos[1] += D_002757FC;
-        if (b == 0 && this->func_00017AD0(pos, other, out, 0)) continue;
-        float x = other[0] - pos[0];
-        float y = other[1] - pos[1];
-        float z = other[2] - pos[2];
-        sq = z * z + y * y + x * x;
-        d = AsmSqrtF(sq);
-        C_000192D0 *self = this;
-        if (d < bestd) {
-            if (d > self->f49c[i].f0) { best = i; bestd = d; }
-        }
+        TryPerch(i, f49c[i].f4, other.v, out, b, best, bestd);
     }
     return best == f4dc ? -1 : best;
 }

@@ -90,9 +90,23 @@ struct S_3AE40_List {
         return 0;
     }
 };
+extern "C" int func_001EA426(const char *a, const char *b);
+struct S_3AE40_Park { char pad0[0x5A8]; S_3AE40_List names; };
 struct C_3AE40 {
-    char pad0[0x484]; int f484; char pad488[0x5A0-0x488]; S_3AE40_List list;
-    unsigned short func_00038A70(void *p, int *o);
+     char pad0[0x64]; S_3AE40_Park *f64; char pad68[0x484-0x68]; int f484; char pad488[0x5A0-0x488]; S_3AE40_List list;
+     /* same body as C_00038760::func_00038A70 (text_00038760.cpp): one original file, so its callers saw it */
+     __declspec(noinline) int func_00038A70(void *p, int *o)
+     {
+         int i;
+         for (i = 0; i < f64->names.count; i++) {
+             if (func_001EA426((char *)p, (char *)f64->names.at(i)) == 0) {
+                 *(S_3AE40_Ent **)o = f64->names.at(i);
+                 return i;
+             }
+         }
+         return -1;
+     }
+    __forceinline unsigned short LookupIdRef(S_3AE40_Obj *o, int &out) { return func_00038A70((char *)o + 0x28, &out); }
     __forceinline unsigned short LookupId(S_3AE40_Obj *o) { int out; return func_00038A70((char *)o + 0x28, &out); }
     void func_0003AE40(S_3AE40_Rec * volatile dst);
 };
@@ -238,7 +252,6 @@ void C_0003AD50::func_0003AD50(void)
     }
 }
 
-#pragma optimize("a", off)
 void C_3AE40::func_0003AE40(S_3AE40_Rec *dst)
 {
     unsigned int n = 0;
@@ -247,32 +260,50 @@ void C_3AE40::func_0003AE40(S_3AE40_Rec *dst)
         dst[n].idx = n;
         dst[n].kind = e->kind + 1;
         switch (dst[n].kind) {
+        case 1: {
+            int id;
+            dst[n].f4 = func_00038A70((char *)e->f8 + 0x28, &id);
+            e->f8->func_00197E70(&dst[n].v30.x);
+            e->f8->func_00197B40(&dst[n].f40, D_002A14F4);
+            break;
+        }
         case 2:
-            CopyVec4_0003AE40(&dst[n].v30, &e->f10->v24);
+            dst[n].v30 = e->f10->v24;
             dst[n].f40 = e->f10->f58;
             dst[n].f44 = e->f10->f68;
             dst[n].f48 = e->f10->f78;
-            CopyVec4_0003AE40(&dst[n].v50, &e->f10->v34);
+            dst[n].v50 = e->f10->v34;
             break;
         case 3: {
-            { int len = strlen(e->f4->name0); int lim = 0x13; int cnt = AsmMinI(lim, len);
-              func_001E8920(dst[n].name0, e->f4->name0, cnt); dst[n].name0[cnt] = 0; }
-            { int len = strlen(e->f4->name1); int lim = 0x13; int cnt = AsmMinI(lim, len);
-              func_001E8920(dst[n].name1, e->f4->name1, cnt); dst[n].name1[cnt] = 0; }
+            {
+                int len = strlen(e->f4->name0);
+                int max = 0x13;
+                int cnt = AsmMinI(max, len);
+                func_001E8920(dst[n].name0, e->f4->name0, cnt);
+                dst[n].name0[cnt] = 0;
+            }
+            {
+                int len = strlen(e->f4->name1);
+                int max = 0x13;
+                int cnt = AsmMinI(max, len);
+                func_001E8920(dst[n].name1, e->f4->name1, cnt);
+                dst[n].name1[cnt] = 0;
+            }
             dst[n].f60 = e->f4->fDC;
             dst[n].f62 = n - 2;
             dst[n].f64 = n - 1;
             break;
         }
-        case 1:
         case 4:
         case 5:
-        case 6:
-            dst[n].f4 = LookupId(e->f8);
+        case 6: {
+            int id;
+            dst[n].f4 = func_00038A70((char *)e->f8 + 0x28, &id);
             e->f8->func_00197E70(&dst[n].v30.x);
             e->f8->func_00197B40(&dst[n].f40, D_002A14F4);
             break;
         }
+        }
     }
 }
-#pragma optimize("", on)
+#pragma optimize("a", off)

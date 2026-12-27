@@ -192,7 +192,7 @@ static __forceinline void __fastcall ResetValuesFast_10E2A0(BmxVehicle_10DA70 *v
 #define MEMBER_10E2A0(T, off) (*(T *)((char *)self + (off)))
 extern float D_00275460, D_00275544;
 extern int D_002A3A9C, D_002A3A98;
-extern int D_002B91FC;
+static float D_002B91FC;
 
 __declspec(align(16)) struct Mat44_10E2A0 {
     float m[16];
@@ -584,7 +584,6 @@ void BmxVehicle_10DA70::func_0010E2A0(void)
     float lenSq;
     C_0010E810Slot *slot;
     Vec4 *v;
-    int t;
     int r;
 
     *(int *)((char *)this + 0x2084) = 0;
@@ -640,10 +639,9 @@ void BmxVehicle_10DA70::func_0010E2A0(void)
     }
     *(int *)((*(char * *)((char *)this + (0x1F0))) + 0xC8) = D_002A3A9C;
     *(int *)((*(char * *)((char *)this + (0x1F0))) + 0xB4) = D_002A3A98;
-    t = D_002B91FC;
-    f1F0->SetBC(t);
-    f1F0->SetC0(t);
-    f1F0->SetC4(t);
+    *(float *)((*(char * *)((char *)this + (0x1F0))) + 0xBC) = D_002B91FC;
+    *(float *)((*(char * *)((char *)this + (0x1F0))) + 0xC0) = D_002B91FC;
+    *(float *)((*(char * *)((char *)this + (0x1F0))) + 0xC4) = D_002B91FC;
     *(int *)((*(char * *)((char *)this + (0x1F0))) + 0xD0) = 0x3be56042;
     {
         BmxVehicle_10DA70 *p = this;

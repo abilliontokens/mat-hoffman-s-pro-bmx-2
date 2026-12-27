@@ -473,15 +473,10 @@ BmxWallPlantConstraint *BmxWallPlantConstraint::func_0011A440(int param_1)
 
 void BmxWallPlantConstraint::func_0011A4B0()
 {
-    Vec4 v;
-    v.z = 0.0f;
-    v.y = 0.0f;
-    v.x = 0.0f;
-    v.w = 1.0f;
-    C_00198330 *obj = f28->func_00198330(&D_0027D3F0);
-    obj->func_00199A70(f28, &v);
-    Vec4 a(0.0f, 0.0f, obj->f144, 1.0f);
-    f2C = Vec4(0.0f, a.y + v.y, a.z + v.z, 1.0f);
+ Vec4 v; v.z=0.0f; v.y=0.0f; v.x=0.0f; v.w=1.0f;
+ C_00198330 *obj=f28->func_00198330(&D_0027D3F0);
+ obj->func_00199A70(f28,&v);
+ Vec4 a(0.0f,0.0f,obj->f144,1.0f); double z=v.z; f2C=Vec4(0.0f,a.y+v.y,(float)z+a.z,1.0f);
 }
 
 void BmxWallPlantConstraint::func_0011A550(Vec4 *a, Vec4 *b)

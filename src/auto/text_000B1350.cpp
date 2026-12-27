@@ -12,6 +12,8 @@ extern u32 D_002A2DD0;
 struct S_000B1660_Arg {
     char pad0[0x54];
     int f54;
+    void func_000B1E60();
+    void func_000B1E50(int value);
 };
 struct S_000B1660_Item {
     char pad0[0x3B0];
@@ -39,6 +41,7 @@ struct C_000B1660 {
     S_000B1660_Arg **f44;
     void func_000B1660(S_000B1660_Arg *a);
 };
+extern C_000B1660 *D_002B9134;
 
 struct VehicleV4 {
     u32 x, y, z, w;
@@ -149,6 +152,7 @@ struct VehicleAI {
     char pad4C[4];
     s32 f50;
     s32 f54;
+    void func_000B1E70(int value);
     u32 f58;
     u32 f5C;
     u32 f60;
@@ -183,7 +187,23 @@ struct VehicleAI {
 
 extern "C" int strlen(const char *s);
 extern "C" int func_001EA426(const char *a, const char *b);
-extern "C" int __cdecl func_001ADCC0(char *buf, int size, const char *fmt, const char *a, const char *b);
+extern "C" int __cdecl func_001ADCC0(char *buf, int size, const char *fmt, ...);
+extern const char D_0027CF7C[];
+struct S_000B1E70_Object {
+    void func_0018C890(int value);
+};
+struct S_000B1E70_Entry {
+    S_000B1E70_Object *object;
+    char pad4[0x4C];
+    int f50;
+    char pad54[12];
+};
+struct S_000B1E70_Manager {
+    char pad0[0x158];
+    S_000B1E70_Entry *entries;
+    int func_0018D970(const char *name);
+};
+extern S_000B1E70_Manager *D_002EFE08;
 void *func_001E8A44(int size);
 extern char D_002A4C10[];
 extern char D_002A45E0[];
@@ -257,6 +277,7 @@ struct C_000B1B80 {
       char pad48[0x224];
     char name[0x104];
     void func_000B1B80(void);
+    void func_001577A0(void *obj, int flag);
   };
 
 struct V4_000B1350 {
@@ -408,11 +429,13 @@ void C_000B1350::func_000B1350(void)
             int cur = (int)s->f4;
             int id = *(volatile int *)&s->f0;
             S_000B1350_Node **nodes = *(S_000B1350_Node **volatile *)&f4C;
-            S_000B1350_Node *node = nodes[id];
+            S_000B1350_Node *node = *(S_000B1350_Node *volatile *)&nodes[id];
             if (node->f4 > 0) {
-                float t = s->f4 - (float)cur;
-                S_000B1350_Tbl *tbl = node->fC[0]->f3C->f518;
                 unsigned int next = cur + 1;
+            S_000B1350_B *edge = *(S_000B1350_B *volatile *)node->fC;
+                float t = s->f4 - (float)cur;
+                S_000B1350_Tbl *tbl = edge->f3C->f518;
+                
                 if (next >= tbl->count) {
                     next = 0;
                 }
@@ -535,46 +558,48 @@ void C_000B1A40::func_000B1A40(S_000B1A40_Stream * volatile stream)
 void C_000B1B80::func_000B1B80(void)
 {
   char buf[0x104];
-  S_000B1B80_Slot *new_var;
-  if (func_001EA426(name, D_002764F0) != 0) {
+
+  if (func_001EA426(name, D_002764F0) != 0)
+  {
     {
       int len = strlen(D_002A4C10);
-      int limit = sizeof(buf)-1;
+      int limit = (sizeof(buf)) - 1;
       int n = AsmMinI(limit, len);
       func_001E8920(buf, D_002A4C10, n);
       buf[n] = 0;
     }
     if (this->f3C->f8 != 0)
-      func_001ADCC0(D_002A4C10,0x104,D_00275678,D_002A5348,D_002A45E0);
+      func_001ADCC0(D_002A4C10, 0x104, D_00275678, D_002A5348, D_002A45E0);
     else
-      func_001ADCC0(D_002A4C10,0x104,D_00275678,D_002A5870,D_002A45E0);
+      func_001ADCC0(D_002A4C10, 0x104, D_00275678, D_002A5870, D_002A45E0);
     {
-      void *mem=func_001E8A44(0x1e0);
-      this->f44->f8=mem?((S_000B1B80_Obj *)mem)->func_0019B700(1):0;
+      void *mem = func_001E8A44(0x1e0);
+      this->f44->f8 = mem ? ((S_000B1B80_Obj *)mem)->func_0019B700(1) : 0;
     }
-    if(this->f44->f8->func_00133020(0xd)!=0) {
-      this->f44->f8->f68=D_002BA160;
-      if(this->f44->Get()->func_0019D7B0(0,this->name)==0) {
+    if (this->f44->f8->func_00133020(0xd) != 0)
+    {
+      this->f44->f8->f68 = D_002BA160;
+      if (this->f44->Get()->func_0019D7B0(0, this->name) == 0)
+      {
         this->f44->f8->v2();
-        this->f44->f8=0;
+        this->f44->f8 = 0;
       }
     }
-    new_var=this->f44;
-    bool present=new_var->Get()!=0;
-    if(present) {
-      func_001577A0(this->f44->Get(),0);
+    if (this->f44->f8)
+    {
+      this->func_001577A0(this->f44->f8, 0);
       S_000B1B80_Mat mat;
-      func_000265C0(&mat,this->f3C->fC,this->f3C->f1C,this->f3C->f2C,0,1);
+      func_000265C0(&mat, this->f3C->fC, this->f3C->f1C, this->f3C->f2C, 0, 1);
       this->f44->f8->v31(&mat);
       this->f44->f8->v31(&mat);
-      this->f44->f8->func_00133140(D_002B9120->f4AC[D_002B9120->f348],1);
+      this->f44->f8->func_00133140(D_002B9120->f4AC[D_002B9120->f348], 1);
     }
     {
-      int len=strlen(buf);
-      int limit=0x103;
-      int n=AsmMinI(limit,len);
-      func_001E8920(D_002A4C10,buf,n);
-      D_002A4C10[n]=0;
+      int len = strlen(buf);
+      int limit = 0x103;
+      int n = AsmMinI(limit, len);
+      func_001E8920(D_002A4C10, buf, n);
+      D_002A4C10[n] = 0;
     }
   }
 }
@@ -583,20 +608,43 @@ void C_000B1B80::func_000B1B80(void)
 int VehicleAI::func_000B1DA0(int a) {
     if (((S_000B1DA0_Root *)D_002A8490)->f124 == 0) {
         if (f5C == 0) {
-            int h = D_002A829C->func_001617F0(&f64, 1);
-            ((S_000B1DA0_Obj *)f40)->f8->func_00181DB0(h);
-            ((S_000B1DA0_Obj *)f40)->f8->func_001820B0((void *)func_000B1740, this, h);
+            const int handle = D_002A829C->func_001617F0(&f64, 1);
+            ((S_000B1DA0_Obj *)f40)->f8->func_00181DB0(handle);
+            ((S_000B1DA0_Obj *)f40)->f8->func_001820B0((void *)func_000B1740, this, handle);
             f5C = 1;
         }
-        if (f60 == 0) {
-            int h = D_002A829C->func_001617F0((char *)this + 0x168, 1);
-            ((S_000B1DA0_Obj *)f40)->f8->func_00181DB0(h);
-            ((S_000B1DA0_Obj *)f40)->f8->func_001820B0((void *)D_000B17D0, this, h);
+        if (!f60) {
+            const int handle = D_002A829C->func_001617F0((char *)this + 0x168, 1);
+            ((S_000B1DA0_Obj *)f40)->f8->func_00181DB0(handle);
+            ((S_000B1DA0_Obj *)f40)->f8->func_001820B0((void *)D_000B17D0, this, handle);
             f60 = 1;
         }
         func_0018C900(a);
     }
     return 1;
+}
+
+void S_000B1660_Arg::func_000B1E50(int value)
+{
+    f54 = value;
+}
+
+void S_000B1660_Arg::func_000B1E60()
+{
+    D_002B9134->func_000B1660(this);
+}
+
+void VehicleAI::func_000B1E70(int value)
+{
+    char name[0x104];
+    if (f58) {
+        func_001ADCC0(name, sizeof(name), D_0027CF7C, (const char *)f58);
+        int index = D_002EFE08->func_0018D970(name);
+        if (index != -1) {
+            if (!D_002EFE08->entries[index].f50)
+                D_002EFE08->entries[index].object->func_0018C890(value);
+        }
+    }
 }
 
 #pragma optimize("g", on)

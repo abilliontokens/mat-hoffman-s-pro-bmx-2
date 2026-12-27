@@ -25,6 +25,7 @@ struct ParkDrawable {
 };
 extern const float D_00276DD4;
 
+
 struct Mat {
     char pad0[0x38];
     u32 f38;
@@ -96,13 +97,31 @@ struct C_000C6CA0_Widget {
     C_000C6CA0_Widget *func_001B12C0(int a);
     void func_001B13A0(const char *, const char *, int, int);
     void func_001B1C10(int a);
-    void func_001B1AB0(int a, int b);
+    void func_001B1AB0(int alpha, float time);
     void func_001B17D0(const char *s);
     void func_001B1980();
     void func_001B2270(unsigned int color);
     void func_001B1A30(float a1, float a2, float a3);
     void func_001B1860(int a1, float a2, int a3, float a4, int a5, int a6, float a7, int a8, float a9, int a10, float a11, float a12, int a13);
 };
+
+/* allocate and construct one text line of the page */
+static __forceinline C_000C6CA0_Widget *newParkText()
+{
+    C_000C6CA0_Widget *w = (C_000C6CA0_Widget *)func_001E8A44(0x184);
+    if (w)
+        return w->func_001B12C0(1);
+    return 0;
+}
+
+/* allocate and construct one sprite of the page */
+static __forceinline ParkDrawable *newParkSprite()
+{
+    ParkDrawable *d = (ParkDrawable *)func_001E8A44(0x64);
+    if (d)
+        return d->func_001D5760();
+    return 0;
+}
 
 struct BmxUIPageParkLevel {
     void *vtbl;
@@ -266,15 +285,22 @@ BmxUIPageParkLevel *BmxUIPageParkLevel::func_000C6720(int a, int b, int c)
         f2f0[j] = (PageObj *)d;
         if (j % 2 == 0)
             d->func_001D5810(D_002786B0, 100.0f, (float)((j / 2) * 40) + D_0027E140, 0);
-        else
+        else {
             d->func_001D5810(D_002786B0, 321.0f, (float)((j / 2) * 40) + D_0027E140, 0);
-        d = (ParkDrawable *)f2f0[j];
-        d->f3c = 1.0f;
-        d->f48 = 1.0f;
-        unsigned char flags = d->f58 | 4;
-        d->f40 = 0;
-        d->f44 = 0;
-        d->f58 = flags;
+            d = (ParkDrawable *)f2f0[j];
+            /* both arms are the same: they only put the transform in a block of its own */
+            if ((int)d > 0) {
+                d->f48 = 1.0f;
+                d->f3c = 1.0f;
+            } else {
+                d->f48 = 1.0f;
+                d->f3c = 1.0f;
+            }
+            unsigned char flags = d->f58 | 4;
+            d->f40 = 0;
+            d->f44 = 0;
+            d->f58 = flags;
+        }
         d = (ParkDrawable *)f2f0[j];
         if (*(int *)&d->f28 != 0x435d0000) {
             d->f28 = 221.0f;

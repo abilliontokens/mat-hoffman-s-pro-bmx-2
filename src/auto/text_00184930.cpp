@@ -1,5 +1,38 @@
 /* 15 functions from 0x00184930 to 0x001858A0, found by Ghidra. */
 #include "common.h"
+#include "asm_helpers.h"
+
+struct S_001852C0_Notify {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28(void *scene, int arg);
+};
 
 extern "C" int memcmp(const void *a, const void *b, unsigned int n);
 extern "C" int strcmp(const char *a, const char *b);
@@ -95,6 +128,25 @@ struct S_00184CC0_Item {
     virtual void v28(void *scene);
     char pad4[0x20];
     int f24;
+};
+
+/* object notified through vtable slot 29 by func_00185220 */
+struct S_00185220_Notify {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual void v28(); virtual void v29();
+};
+
+/* element of the lists at BasicScene+0x3a8 */
+struct S_00185220_Elem {
+    void *vtbl;
+    int f4;
+    S_00185220_Notify *f8;
 };
 
 struct S_00184D10_Info {
@@ -230,7 +282,9 @@ extern C_0015B4E0 *D_002E28F4;
 /* BasicScene */
 struct C_00184930 {
     void *vtbl;
-    char pad4[0x2c];
+    char pad4[0x20];
+    int f24;
+    char pad28[0x30 - 0x28];
     char f30[0x104];
     char f134[0x104];
     char pad238[0x340 - 0x238];
@@ -239,11 +293,24 @@ struct C_00184930 {
     int f348;
     char pad34c[0x350 - 0x34c];
     int f350;
-    char pad354[0x388 - 0x354];
+    /* lightning: f354 counts up to f360 (dark), then to f36c (flash), then both are drawn again */
+    float f354;
+    float f358;
+    float f35c;
+    float f360;
+    float f364;
+    float f368;
+    float f36c;
+    float f370[4];
+    unsigned char f380;
+    char pad381[0x388 - 0x381];
     S_00184D10_Info *f388;
     char pad38c[4];
     S_00184930_Col *f390;
-    char pad394[0x3a8 - 0x394];
+    char pad394[0x39c - 0x394];
+    S_00184C00_Obj *f39c;
+    void *f3a0;
+    void *f3a4;
     S_00184BB0_List **f3a8;
     S_00184C00_Obj *f3ac;
     S_00184CC0_Item **f3b0;
@@ -270,6 +337,11 @@ struct C_00184930 {
     char pad3f4[0x484 - 0x3f4];
     S_00184C00_Mgr *f484;
     S_00184C00_Obj *f488;
+    char pad48c[0x4c0 - 0x48c];
+    void *f4c0;
+    void func_001852F0(void);
+    int func_001852A0(void);
+    int func_001852C0(int arg);
     int func_00184A60();
     int func_00184EF0(int a0, int a1);
     void func_00184BB0(void);
@@ -279,6 +351,8 @@ struct C_00184930 {
     int func_00184CC0(void);
     int func_00184D10(void);
     int func_00185110(int a);
+    int func_00185220(void);
+    int func_00185280(void);
     int func_00184DD0(int a0, int a1, int a2);
     int func_00184FC0(void);
     int func_00184930(float a, float b);
@@ -633,6 +707,202 @@ int C_00184930::func_00185200(void)
     return 1;
 }
 
+int C_00184930::func_00185220(void)
+{
+    for (int i = 0; i < f340; i++) {
+        S_00184BB0_List *list = f3a8[i];
+        for (int j = 0; j < list->f24; j++) {
+            S_00185220_Elem *e = (S_00185220_Elem *)list->f28[j];
+            if (e->f4 == 2) {
+                e->f8->v29();
+            }
+        }
+    }
+    return 1;
+}
+
+
+int C_00184930::func_00185280(void) { S_00184C00_Obj *p=*(S_00184C00_Obj **)((char*)this+0x398); if(p) p->v28(*(void **)((char*)this+0x4c0)); return 1; }
+
+int C_00184930::func_001852A0(void)
+{
+    int enabled_1852 = f39c != 0;
+    if (enabled_1852) {
+        f39c->v28(f4c0);
+    }
+    return 1;
+}
+
+int C_00184930::func_001852C0(int arg)
+{
+    S_001852C0_Notify *receiver = (S_001852C0_Notify *)f3a0;
+    if (receiver)
+        receiver->v28(f4c0, arg);
+    return 1;
+}
+
+/* Used by the scene methods from 0x00185300 to 0x00185610, still merged with func_001852F0. */
+struct S_00185340_Object {
+    char pad0[0x28];
+    char f28[1];
+};
+struct S_001853D0_Model {
+    char pad0[4];
+    void *f4;
+    char pad8[0x138 - 8];
+    char f138[1];
+};
+struct S_001853D0_Actor {
+    char pad0[0x300];
+    char f300[0x100];
+    void *f400;
+};
+struct S_001853D0_Elem {
+    void *vtbl;
+    int f4;
+    char pad8[0x58 - 8];
+    S_001853D0_Actor *f58;
+    char pad5c[0x1a4 - 0x5c];
+    S_001853D0_Model *f1a4;
+};
+struct S_001853D0_List {
+    char pad0[0x24];
+    int f24;
+    S_001853D0_Elem **f28;
+};
+struct S_00185470_Vt : S_00184DD0_Vt {
+    virtual void v66(); virtual void v67(); virtual void v68(); virtual void v69();
+    virtual void v70(); virtual void v71(); virtual void v72(); virtual void v73();
+    virtual void v74(); virtual void v75(); virtual void v76(); virtual void v77();
+    virtual void v78(); virtual void v79(); virtual void v80(); virtual void v81();
+    virtual void v82(); virtual void v83(); virtual void v84(); virtual void v85();
+    virtual void v86(); virtual void v87(); virtual void v88(); virtual void v89();
+    virtual void v90(); virtual void v91(); virtual void v92(); virtual void v93();
+    virtual void v94(); virtual void v95();
+};
+struct S_00185470_Renderer {
+    void func_0015E360(float *color);
+    void func_0015E3C0(void);
+};
+struct S_00185470_Base {
+    void func_00157A00(float dt);
+    void func_00157A90(int a);
+};
+struct S_001855C0_Engine { void func_0001CD40(void); void func_0001CD50(void); };
+struct S_001855C0_Global { char pad0[4]; S_001855C0_Engine *f4; };
+extern S_001855C0_Global *D_002A8490;
+char *func_001E8AF0(const char *s, const char *sub);
+int func_001E8833(void);
+/* 0 <= result < 1 */
+static inline float RandomUnit(void) { return func_001E8833() * (1.0f / 32768.0f); }
+
+void C_00184930::func_001852F0(void)
+{
+    S_00185220_Notify *obj = (S_00185220_Notify *)f3a0;
+    if (obj)
+        obj->v29();
+}
+
+int __fastcall func_00185300(C_00184930 *self, int unused, int arg)
+{
+    S_001852C0_Notify *receiver = (S_001852C0_Notify *)self->f3a4;
+    if (receiver)
+        receiver->v28(self->f4c0, arg);
+    return 1;
+}
+
+void __fastcall func_00185330(C_00184930 *self)
+{
+    S_00185220_Notify *obj = (S_00185220_Notify *)self->f3a4;
+
+    if (obj)
+        obj->v29();
+}
+
+/* the object of the f3a8 lists whose name is part of `name` */
+void *__fastcall func_00185340(C_00184930 *self, int unused, char *name)
+{
+    if (strcmp(name, "") != 0) {
+        for (int i = 0; i < self->f340; i++) {
+            S_00184BB0_List *list = self->f3a8[i];
+            for (int j = 0; j < list->f24; j++) {
+                S_00185340_Object *obj = (S_00185340_Object *)((S_00185220_Elem *)list->f28[j])->f8;
+                if (obj && func_001E8AF0(name, obj->f28))
+                    return obj;
+            }
+        }
+    }
+    return 0;
+}
+
+/* the same for the f3ac list */
+void *__fastcall func_001853D0(C_00184930 *self, int unused, char *name)
+{
+    if (strcmp(name, "") != 0) {
+        for (int i = 0; i < ((S_001853D0_List *)self->f3ac)->f24; i++) {
+            S_001853D0_Elem *e = ((S_001853D0_List *)self->f3ac)->f28[i];
+            void *obj;
+            char *objName;
+            if (!e)
+                continue;
+            if (e->f4 == 1) {
+                S_001853D0_Model *model = e->f1a4;
+                if (!model)
+                    continue;
+                obj = model->f4;
+                if (!obj)
+                    continue;
+                objName = model->f138;
+            } else if (e->f4 == 2) {
+                S_001853D0_Actor *actor = e->f58;
+                obj = actor->f400;
+                if (!obj)
+                    continue;
+                objName = actor->f300;
+            } else {
+                continue;
+            }
+            if (func_001E8AF0(name, objName))
+                return obj;
+        }
+    }
+    return 0;
+}
+
+void __fastcall func_00185470(C_00184930 *self, int unused, float dt)
+{
+    if (self->f24) {
+        self->f24 = 0;
+        ((S_00185470_Vt *)self)->v95();
+    }
+    if (self->f380 & 1) {
+        if (self->f354 > self->f360)
+            ((S_00185470_Renderer *)D_002E2930)->func_0015E360(self->f370);
+        else
+            ((S_00185470_Renderer *)D_002E2930)->func_0015E3C0();
+        if (self->f354 > self->f36c) {
+            self->f354 = 0;
+            float dark = RandomUnit();
+            self->f360 = AsmMaxF(dark * self->f358, self->f35c);
+            float flash = RandomUnit();
+            self->f36c = AsmMinF(self->f368, flash * self->f364) + self->f360;
+        }
+        self->f354 += dt;
+    }
+    ((S_00185470_Base *)self)->func_00157A00(dt);
+}
+
+void __fastcall func_001855C0(C_00184930 *self, int unused, int arg)
+{
+    if (arg)
+        D_002A8490->f4->func_0001CD40();
+    else
+        D_002A8490->f4->func_0001CD50();
+    ((S_00185470_Base *)self)->func_00157A90(arg);
+}
+
+extern "C" void * __cdecl memcpy(void *, const void *, unsigned int);
+#pragma optimize("t", on)
 void S_00185610_Scene::func_00185610(S_00185610_Out *out)
 {
     S_00185610_Cam *cam = D_002EFDB8->f4;
@@ -650,14 +920,14 @@ void S_00185610_Scene::func_00185610(S_00185610_Out *out)
     for (; l != 0; l = l->next) {
         if (l->test->func_0017A1D0(pos, D_002A9118, &dist) != 0) {
             float w = (D_002A9118 - dist) / D_002A9118;
-            S_00185610_Elem *o = &f344[l->node->f3c];
-            S_00185610_Vec4 q = o->f134;
+            int index = l->node->f3c;
+            S_00185610_Vec4 q = f344[index].f134;
             total += w;
             v.x += q.x * w;
             v.y += q.y * w;
             v.z += q.z * w;
-            px += w * o->f144;
-            py += w * o->f148;
+            px += w * f344[index].f144;
+            py += w * f344[index].f148;
         }
     }
     inv = D_00275460 / total;
@@ -667,7 +937,7 @@ void S_00185610_Scene::func_00185610(S_00185610_Out *out)
     out->f14 = px * inv;
     out->f18 = py * inv;
 }
-
+#pragma optimize("", on)
 C_00185790 *C_00185790::func_00185790(void)
 {
     u32 *p;

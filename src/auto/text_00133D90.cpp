@@ -4,6 +4,8 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 static __forceinline float Min_133F10(float a,float b) {float r;_mm_store_ss(&r,_mm_min_ss(_mm_load_ss(&a),_mm_load_ss(&b)));return r;}
 static __forceinline float Sqrt_133F10(float a) {float r;_mm_store_ss(&r,_mm_sqrt_ss(_mm_load_ss(&a)));return r;}
@@ -187,7 +189,7 @@ struct S_00134530_Iter {
 };
 extern char D_002A4330;
 extern char D_002A4331;
-extern int D_002BA144;
+static int D_002BA144;
 extern char *D_002BF250;
 
 #pragma auto_inline(off)
@@ -304,8 +306,9 @@ float Mgr_00134770::func_00133F10(int arg)
       if (distance == D_00275544)
       {
         Mgr_00134770 *self = this;
+        _ReadWriteBarrier();
         best = 0;
-        if ((self->func_001332E0(other) ? self->v29(other) : 0))
+        if (self->func_001332E0(other) && self->v29(other))
         {
           flags |= 0x20;
           if (cb9c)
@@ -394,7 +397,7 @@ float Mgr_00134770::func_00133F10(int arg)
         Ent_00134770 *other = (Ent_00134770 *) (((char *) node) - 0x24);
         other->flags |= 0x10;
         Mgr_00134770 *self;
-        if ((func_00133DF0((Coll_00133D90 *) this, (Coll_00133D90 *) other) == D_00275544) && ((self = this)->func_001332E0(other) ? self->v29(other) : 0))
+        if ((func_00133DF0((Coll_00133D90 *) this, (Coll_00133D90 *) other) == D_00275544) && ((self = this, _ReadWriteBarrier(), self)->func_001332E0(other) && self->v29(other)))
         {
           flags |= 0x20;
           if (cb9c)
@@ -479,14 +482,9 @@ int Mgr_00134770::func_00134770(int count, Ent_00134770 **list)
             Ent_00134770 *c = list[i] ? (Ent_00134770 *)((char *)list[i] - 0x24) : 0;
             c->flags |= 0x10;
             if (func_00133DF0((Coll_00133D90 *)this, (Coll_00133D90 *)c) == D_00275544) {
-                if (!func_001332E0(c)) continue;
-                int accepted = v29(c);
-                if (accepted) {
-                    signed char f = flags;
-                    int d = D_002BA144;
-                    f |= 0x20;
-                    *(volatile unsigned char *)&flags = f;
-                    if (d) c->flags |= 0x40;
+                if (func_001332E0(c) && v29(c)) {
+                    flags |= 0x20;
+                    if (D_002BA144) c->flags |= 0x40;
                     if (cb9c) cb9c(this, c);
                     if (c->cbA0) c->cbA0(c, this);
                 }
@@ -504,11 +502,8 @@ int Mgr_00134770::func_00134770(int count, Ent_00134770 **list)
                     Ent_00134770 *c = e->func_0014CA80(j);
                     c->flags |= 0x10;
                     if (v29(c)) {
-                        signed char f = flags;
-                        int d = D_002BA144;
-                        f |= 0x20;
-                        *(volatile unsigned char *)&flags = f;
-                        if (d) c->flags |= 0x40;
+                        flags |= 0x20;
+                        if (D_002BA144) c->flags |= 0x40;
                         if (cb9c) cb9c(this, c);
                         if (c->cbA0) c->cbA0(c, this);
                     }
@@ -516,7 +511,7 @@ int Mgr_00134770::func_00134770(int count, Ent_00134770 **list)
             }
         }
     }
-    return ((unsigned char)flags >> 5) & 1;
+    return (flags >> 5) & 1;
 }
 
 C_00134980::C_00134980()

@@ -74,6 +74,7 @@ struct C_000849F0 {
 struct S_851C0_Values;
 struct S_84FF0_Text {
     S_851C0_Values *func_001D5AA0();
+    void func_001D5AD0();
     void func_001D6600(void);
     void func_0005E840(const char *s);
 };
@@ -88,7 +89,16 @@ struct S_84FF0_F38 {
     int fA40;
 };
 
-struct S_851C0_State { char pad0[4]; int f4; };
+struct S_851C0_State { char pad0[4]; int f4; char pad8[0x2cc]; int f2D4; };
+struct S_85300_Viewport { unsigned x, y, width, height; float minZ, maxZ; };
+struct S_85300_Device {
+    char pad0[0x1e0];
+    S_85300_Viewport f1E0;
+    void func_0012B2B0(const S_85300_Viewport *viewport, S_85300_Viewport *old);
+};
+struct S_85300_Display { char pad0[4]; S_85300_Device *f4; };
+extern S_85300_Display *D_002EFDB8;
+int func_00135C70(int a, int b, int c, int d);
 struct S_851C0_Values { char pad0[0x10]; float f10, f14; };
 struct S_851C0_Item { S_851C0_Values *func_0018C070(); };
 struct S_851C0_List { S_851C0_Item **func_0018C160(const char *); };
@@ -99,7 +109,10 @@ struct S_84FF0_Global {
     int f10;
     char pad14[0x22c];
     float f240;
-    char pad244[0x38];
+    char pad244[0x2c];
+    int f270;
+    int f274;
+    char pad278[4];
     int f27C;
     char pad280[0x60];
     S_851C0_State *f2E0;
@@ -121,7 +134,11 @@ struct C_00084FF0 {
     int f40;
     void func_00084FF0(void);
     void func_000851C0();
+    int func_00085300();
+    void func_000853E0(int a, int b);
     void func_001578D0();
+    int func_00157960();
+    int func_00157BF0(int a, int b);
 };
 
 struct C_001D6410 { void func_001D6410(); };
@@ -332,27 +349,60 @@ void C_00084FF0::func_00084FF0(void)
 
 void C_00084FF0::func_000851C0()
 {
-    const char *names[3] = {D_00279630, D_00278690, D_0027958C};
-    if (D_002A8490->f10 != f3C && D_002A8490->f2E0->f4) {
-        func_001578D0();
-        return;
+ const char *names[3]={D_00279630,D_00278690,D_0027958C};
+ if(D_002A8490->f10!=f3C && D_002A8490->f2E0->f4) {func_001578D0(); return;}
+ S_851C0_Values *v=f2C->func_001D5AA0();
+ if(D_00275AEC>v->f10) v->f10=10.0f;
+ if(D_00275AEC<v->f14 || v->f14>v->f10) v->f14=10.0f;
+ v=f30->func_001D5AA0();
+ if(D_00275AEC>v->f10) v->f10=10.0f;
+ if(D_00275AEC<v->f14 || v->f14>v->f10) v->f14=10.0f;
+ for(int i=0;i<3;i++) {
+ S_851C0_List *list=D_002A8490->f2EC;
+ S_851C0_Item **p=list->func_0018C160(names[i]);
+ if(p && *p) {
+ v=(*p)->func_0018C070();
+ if(D_00275AEC>v->f10) v->f10=10.0f;
+ if(D_00275AEC<v->f14 || v->f14>v->f10) v->f14=10.0f;
+ }
+ }
+ func_001578D0();
+}
+
+/* this one and the next are merged into func_000851C0's symbol until it is cut (0x000852FF, then 0x000853E0) */
+int C_00084FF0::func_00085300()
+{
+    if (D_002A8490->f2E0->f2D4 != 0) return 0;
+    if (D_002A8490->f274 < D_002A8490->f270 - 1) return 1;
+    S_85300_Device *device = D_002EFDB8->f4;
+    S_85300_Viewport old;
+    /* the original reads f270 again here */
+    if (*(volatile int *)&D_002A8490->f270 > 1) {
+        S_85300_Viewport viewport = device->f1E0;
+        viewport.x = 0;
+        viewport.y = 0;
+        viewport.width = 640;
+        viewport.height = 448;
+        device->func_0012B2B0(&viewport, &old);
     }
-    S_851C0_Values *v = f2C->func_001D5AA0();
-    if (D_00275AEC > v->f10) v->f10 = 10.0f;
-    if (D_00275AEC < v->f14 || v->f14 > v->f10) v->f14 = 10.0f;
-    v = f30->func_001D5AA0();
-    if (D_00275AEC > v->f10) v->f10 = 10.0f;
-    if (D_00275AEC < v->f14 || v->f14 > v->f10) v->f14 = 10.0f;
-    for (int i = 0; i < 3; i++) {
-        S_851C0_List *list = D_002A8490->f2EC;
-        S_851C0_Item **p = list->func_0018C160(names[i]);
-        if (p && *p) {
-            v = (*p)->func_0018C070();
-            if (D_00275AEC > v->f10) v->f10 = 10.0f;
-            if (D_00275AEC < v->f14 || v->f14 > v->f10) v->f14 = 10.0f;
+    func_00084FF0();
+    f2C->func_001D5AD0();
+    f30->func_001D5AD0();
+    if (D_002A8490->f270 > 1) device->func_0012B2B0(&old, 0);
+    return func_00157960();
+}
+
+void C_00084FF0::func_000853E0(int a, int b)
+{
+    if (func_00135C70(0x21, 0, a, 0x80)) {
+        if (D_002A8490->f2E0->f4 != 3) {
+            if (++f40 == 1) f40 = 2;
+            if (f40 > 3) f40 = 0;
+        } else {
+            if (++f40 > 3) f40 = 1;
         }
     }
-    func_001578D0();
+    func_00157BF0(a, b);
 }
 
 C_00085520 *C_00085520::func_00085470(int a)

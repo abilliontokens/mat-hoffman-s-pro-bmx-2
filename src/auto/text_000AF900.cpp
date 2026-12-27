@@ -134,7 +134,7 @@ int C_AF900::func_000AF900(int * out)
 {
     Config_AF900 cfg;
     char path[260], section[50], key[50];
-    int n, i, j;
+    int n;
 
     cfg.func_00168280();
     func_001ADCC0(path, 260, D_00275678, D_002A5870, D_0027CDF0);
@@ -144,83 +144,64 @@ int C_AF900::func_000AF900(int * out)
     }
     if (out) {
         if (!cfg.func_00169710(D_0027A150)) {
-            cfg.func_001691E0(); return 0;
+            cfg.func_001691E0();
+            return 0;
         }
-        cfg.func_00168C20(D_0027CDE8, 0, out);
-        cfg.func_00168C20(D_0027CDE0, 0, out + 1);
-        cfg.func_00168C20(D_0027CDD8, 0, out + 2);
-        cfg.func_00168C20(D_0027CDD0, 0, out + 3);
-        cfg.func_00168C20(D_0027CDC8, 0, out + 4);
-        cfg.func_00168C20(D_0027CDC0, 0, out + 5);
-        cfg.func_00168C50(D_0027CDB8, 0, (float *)(out + 6));
-        cfg.func_00168C50(D_0027CDA4, 15, (float *)(out + 15));
-        cfg.func_00168C50(D_0027CD90, 40, (float *)(out + 16));
-        cfg.func_00168C50(D_0027CD7C, 40, (float *)(out + 17));
-        cfg.func_00168C50(D_0027CD68, 120, (float *)(out + 18));
-        int *q = out;
-        q[7] = q[0] + 120;
-        q = out;
-        q[8] = q[2] + 120;
-        q = out;
-        if (q[0] < 0) {
-            n = q[0] / 10;
-            out[9] = AsmMinI(n, -n);
-        }
-        q = out;
-        if (q[1] < 0) {
-            n = q[1] / 5;
-            out[10] = AsmMinI(n, -n);
-        }
-        q = out;
-        if (q[2] < 0) {
-            n = q[2] / 10;
-            out[11] = AsmMinI(n, -n);
-        }
-        q = out;
-        q[12] = (q[3] - q[0]) / 10 + 1;
-        q = out;
-        q[13] = (q[4] - q[1]) / 5 + 1;
-        q = out;
-        q[14] = (q[5] - q[2]) / 10 + 1;
+        cfg.func_00168C20(D_0027CDE8, 0, &out[0]);
+        cfg.func_00168C20(D_0027CDE0, 0, &out[1]);
+        cfg.func_00168C20(D_0027CDD8, 0, &out[2]);
+        cfg.func_00168C20(D_0027CDD0, 0, &out[3]);
+        cfg.func_00168C20(D_0027CDC8, 0, &out[4]);
+        cfg.func_00168C20(D_0027CDC0, 0, &out[5]);
+        cfg.func_00168C50(D_0027CDB8, 0, (float *)&out[6]);
+        cfg.func_00168C50(D_0027CDA4, 15, (float *)&out[15]);
+        cfg.func_00168C50(D_0027CD90, 40, (float *)&out[16]);
+        cfg.func_00168C50(D_0027CD7C, 40, (float *)&out[17]);
+        cfg.func_00168C50(D_0027CD68, 120, (float *)&out[18]);
+        out[7] = out[0] + 120;
+        out[8] = out[2] + 120;
+        if (out[0] < 0)
+            out[9] = AsmAbsI(out[0] / 10);
+        if (out[1] < 0)
+            out[10] = AsmAbsI(out[1] / 5);
+        if (out[2] < 0)
+            out[11] = AsmAbsI(out[2] / 10);
+        out[12] = (out[3] - out[0]) / 10 + 1;
+        out[13] = (out[4] - out[1]) / 5 + 1;
+        out[14] = (out[5] - out[2]) / 10 + 1;
     }
-    if (!cfg.func_00169710(D_0027CD50))
-        goto fail;
+    if (!cfg.func_00169710(D_0027CD50)) {
+        cfg.func_001691E0();
+        return 0;
+    }
     cfg.func_00168C20(D_0027CD40, 0, &n);
     if (!n) {
-    fail:
         cfg.func_001691E0();
         return 0;
     }
     this->count = n;
-    this->entries = (Entry_AF900 *)func_001E8A44(n * 72);
-    int off;
-    if (n > 0) {
-    i = 1;
-    off = 0;
-    do {
-        func_001ADCC0(section, 50, D_0027CD34, i);
+    this->entries = (Entry_AF900 *)func_001E8A44(n * sizeof(Entry_AF900));
+    for (int i = 0; i < n; i++) {
+        func_001ADCC0(section, 50, D_0027CD34, i + 1);
         if (cfg.func_00169710(section)) {
-            cfg.func_00168BE0(D_0027CD24, D_00275630, (*(Entry_AF900 *)((char *)this->entries + off)).name, -1);
-            cfg.func_00168C20(D_0027CD18, 0, &(*(Entry_AF900 *)((char *)this->entries + off)).count);
-            cfg.func_00168C20(D_0027CD0C, 0, &(*(Entry_AF900 *)((char *)this->entries + off)).a);
-            cfg.func_00168C20(D_0027CD00, 0, &(*(Entry_AF900 *)((char *)this->entries + off)).b);
-            cfg.func_00168C20(D_0027CCF4, 0, &(*(Entry_AF900 *)((char *)this->entries + off)).c);
-            C_AF900 *s = this;
-            int c = s->objects.count;
-            if (!c)
-                (*(Entry_AF900 *)((char *)s->entries + off)).start = 0;
+            cfg.func_00168BE0(D_0027CD24, D_00275630, this->entries[i].name, -1);
+            cfg.func_00168C20(D_0027CD18, 0, &this->entries[i].count);
+            cfg.func_00168C20(D_0027CD0C, 0, &this->entries[i].a);
+            cfg.func_00168C20(D_0027CD00, 0, &this->entries[i].b);
+            cfg.func_00168C20(D_0027CCF4, 0, &this->entries[i].c);
+            if (this->objects.count == 0)
+                this->entries[i].start = 0;
             else
-                (*(Entry_AF900 *)((char *)s->entries + off)).start = c;
-            for (j = 0; j < (*(Entry_AF900 *)((char *)this->entries + off)).count;) {
-                ++j;
-                func_001ADCC0(key, 50, D_0027CCE0, i, j);
+                this->entries[i].start = this->objects.count;
+            for (int j = 0; j < this->entries[i].count; j++) {
+                func_001ADCC0(key, 50, D_0027CCE0, i + 1, j + 1);
                 if (cfg.func_00169710(key)) {
                     Obj_AF900 *p = new Obj_AF900;
                     cfg.func_00168BE0(D_00276980, D_00275630, p->model, -1);
                     cfg.func_00168BE0(D_00276310, D_00275630, p->name, -1);
                     cfg.func_00168BE0(D_0027ADEC, D_00275630, p->desc, -1);
                     cfg.func_00168BE0(D_0027ADDC, D_00275630, p->extra, -1);
-                    if (strcmp((*(Entry_AF900 *)((char *)this->entries + off)).name, "Gap"))
+                    if (strcmp(this->entries[i].name, "Gap"))
                         cfg.func_00168CB0(D_0027CCD8, D_002A2734, &p->v348);
                     cfg.func_00168C20(D_0027CCC8, 0, &p->f358);
                     cfg.func_00168C20(D_0027CCB8, 0, &p->f35C);
@@ -239,9 +220,6 @@ int C_AF900::func_000AF900(int * out)
                 }
             }
         }
-        ++i;
-        off += 72;
-    } while (i - 1 < n);
     }
     cfg.func_001691E0();
     return 1;

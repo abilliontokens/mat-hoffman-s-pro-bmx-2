@@ -109,7 +109,7 @@ static __forceinline float Sqrt_0016B900(float x) { float r; _mm_store_ss(&r, _m
 static __forceinline float Max_0016B900(float a, float b) { float r; _mm_store_ss(&r, _mm_max_ss(_mm_load_ss(&a), _mm_load_ss(&b))); return r; }
 extern float D_002A8734, D_002A8730, D_002A8738, D_002A873C, D_002A8740, D_002A8744, D_002A8748;
 extern float D_0027AA24, D_00275F5C, D_002756DC;
-extern int D_002EFB64;
+static int D_002EFB64; /* counts emitted particles; only func_0016B900 uses it */
 int __stdcall func_00169E10(float dt);
 int func_0016A3A0(int a);
 struct C_0016C0D0 {
@@ -238,18 +238,19 @@ struct C_0016C5B0 {
     C_0016C5B0 *func_0016C5B0(void *param);
 };
 
+#pragma optimize("w", off)
 int S_0016B900_This::func_0016B900(float a)
 {
     float len, x, t, rate;
     float inv;
     float acc;
-    V4f delta, step;
+    V4f delta, step;V4f pos;
     int count, i;
     if (((C_00169E10*)this)->func_00169E10(a)) return 1;
     if (this->f68) {
         void *q = this->f68->f18C;
-        if (q && D_002EFE50 == *(u16 *)(*(int *)((char *)q + 4) + 0x90)) goto emit;
-        if (q) return 1;
+        if(!q) goto emit; if(D_002EFE50 == *(u16 *)(*(int *)((char *)q + 4) + 0x90)) goto emit;
+        if(this->f68->f18C) goto finish;
     }
 emit:
     delta.x = this->f24.x - this->f34.x;
@@ -257,8 +258,7 @@ emit:
     delta.z = this->f24.z - this->f34.z;
     len = AsmSqrtF(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
     inv = len / a;
-    if (len < D_002A8734) return 1;
-    {
+    if (!(len < D_002A8734)) {
         if (this->f1F0 == D_00275544)
             this->f178 = inv * 0.013333f;
         else
@@ -276,10 +276,10 @@ emit:
         rate = (this->f178 - this->f184) * scale;
         this->f184 = this->f178;
         step.x = (float)(delta.x * scale); step.y = (float)(delta.y * scale); step.z = (float)(delta.z * scale);
-        delta.w = 1.0f;
-        delta.x = step.x + this->f34.x;
-        delta.y = step.y + this->f34.y;
-        delta.z = step.z + this->f34.z;
+        pos.w = 1.0f;
+        pos.x = step.x + this->f34.x;
+        pos.y = step.y + this->f34.y;
+        pos.z = step.z + this->f34.z;
         acc = rate + this->f178;
         if (n > D_00275460) {
             AsmFloatToInt((float)n, &count);
@@ -296,43 +296,36 @@ emit:
             float fc = (float)count;
             AsmFloatToInt(AsmMaxF(this->f180, fc), &count);
         }
-        if (count > 0) {
-            i = 0;
-            int idx = D_002EFB64;
-            do {
-                C_Pool *pool = this->f64;
-                C_Particle *p;
-                if (pool->f11C >= pool->f124) break;
-                p = pool->f12C[pool->f11C];
-                *(float *)&p->f2C = D_002A873C * x;
-                p->f0 = delta;
-                p->f28 = this->f188;
-                *(float *)&p->f3C = acc;
-                *(float *)&p->f38 = acc;
-                p->f48 = this;
-                idx++;
-                p->f30 = x - (float)((idx & 3) + 2) * D_002A8748 * x;
-                p->f34 = 1.0f / p->f30;
-                p->f44 = this->f190;
-                p->f40 = (float)(D_002A8740 * acc);
-                if (p->f40 == D_00275544) p->f44 &= ~8;
-                p->f4C = *(u32 *)&this->f18C;
-                p->f10 = *(V4f *)((char *)this + 0x54);
-                delta.x += step.x;
-                delta.y += step.y;
-                delta.z += step.z;
-                acc += rate;
-                this->f64->f11C++;
-                this->f188++;
-                if (this->f188 >= this->f1AC) this->f188 = this->f1A8;
-                i++;
-            } while (i < count);
-            D_002EFB64 = idx;
+        for (i = 0; i < count; i++) {
+            if (this->f64->f11C >= this->f64->f124) break;
+            C_Particle *p = this->f64->f12C[this->f64->f11C];
+            *(float *)&p->f2C = D_002A873C * x;
+            p->f0 = pos;
+            p->f28 = this->f188;
+            *(float *)&p->f3C = acc;
+            p->f48 = this;
+            *(float *)&p->f38 = acc;
+            D_002EFB64++;
+            p->f30 = x - (float)((D_002EFB64 & 3) + 2) * D_002A8748 * x;
+            p->f34 = 1.0f / p->f30;
+            p->f44 = this->f190;
+            p->f40 = (float)(D_002A8740 * acc);
+            if (p->f40 == D_00275544) p->f44 &= ~8;
+            p->f4C = *(u32 *)&this->f18C;
+            p->f10 = *(V4f *)((char *)this + 0x54);
+            pos.x = step.x + pos.x;
+            pos.y = step.y + pos.y;
+            pos.z = step.z + pos.z;
+            acc += rate;
+            this->f64->f11C++;
+            this->f188++;
+            if (this->f188 >= this->f1AC) this->f188 = this->f1A8;
         }
     }
+finish:
     return 1;
 }
-
+#pragma optimize("",on)
 int S_0016B900_This::func_0016BDE0(int a)
 {
     func_0016A3A0(a);

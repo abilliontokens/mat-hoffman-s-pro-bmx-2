@@ -125,7 +125,8 @@ struct S_ObjectiveGame {
     char pad2C4[0x2D8 - 0x2C4];
     int f2D8;
     char pad2DC[0x2FC - 0x2DC]; S_ObjectiveGameMenu *f2FC;
-    char pad300[0x324 - 0x300]; int f324;
+    int f300;                       /* controller the menu listens to */
+    char pad304[0x324 - 0x304]; int f324;
 };
 struct S_ObjectiveGlobal { int f0; S_ObjectiveEngine *f4; char pad8[0x124 - 8]; int f124; char pad128[0x2A4 - 0x128]; struct S_00064BA0_Inner *f2A4; char pad2A8[0x2E0 - 0x2A8]; S_ObjectiveGame *f2E0; char pad2E4[0x2F0 - 0x2E4]; S_ObjectiveAppState *f2F0; };
 extern S_ObjectiveGlobal *D_002A8490;
@@ -201,7 +202,12 @@ struct S_00064BA0_Inner {
     void func_00032860();
     void func_00032550(); void func_00032A00(); void func_000321C0();
     void func_00051A90(int); void func_00051AE0(int);
+    void func_00031610(int sound, int a);
 };
+
+/* input event: f8 is the controller it came from */
+struct S_ObjectiveEvent { int f0, f4, f8; };
+extern "C" int func_001361E0(int button, int state, S_ObjectiveEvent *event, unsigned int mask);
 
 struct BmxObjectivesMenu {
     virtual void v0();
@@ -252,7 +258,7 @@ struct BmxObjectivesMenu {
     int f224;                       /* 0x224 */
     int f228;                       /* 0x228 */
     int f22C;
-    int f230; char pad234[0x240 - 0x234]; int f240, f244; char pad248[8];
+    int f230; char pad234[0x240 - 0x234]; int f240, f244; int f248, f24C;
     struct S_ObjectiveStorage *f250;
     int f254, f258, f25C, f260, f264, f268, f26C, f270;
     int f274, f278, f27C;
@@ -267,6 +273,20 @@ struct BmxObjectivesMenu {
     void func_00061B20();
     int func_0005EA10(float dt);
     int func_00064BA0(float dt);
+    int func_00066510(S_ObjectiveEvent *event, int b);
+    int func_00157BF0(S_ObjectiveEvent *event, int b);
+    /* back from the image menu (state 6) to the objectives list (state 3) */
+    __forceinline void LeaveImageMenu() {
+        D_002A8490->f124 = 0;
+        f1D0->func_00032A00();
+        f1D0->v39();
+        f1D0->func_000321C0();
+        f1D0->v35();
+        f64 = 3;
+        D_002A8490->f124 = 0;
+        f1D0->f64->f4C0->v31(0, 1);
+        v29();
+    }
 };
 
 extern float D_002756DC;
@@ -296,7 +316,6 @@ int BmxObjectivesMenu::func_00064BA0(float dt)
         }
         return func_0005EA10(dt);
     }
-
 
     if (f214 && !f1D0->f44->f74->func_000301D0()) {
         if (f1D0->f1C0->func_000976A0() == 3) {
@@ -336,7 +355,6 @@ int BmxObjectivesMenu::func_00064BA0(float dt)
         }
     }
 
-
     if (f64 == 6 && f270 == 3 && !f28C) {
         if (f290 && f1D8 > D_002755E8) f290 = 0;
         if (!f290) {
@@ -374,14 +392,15 @@ int BmxObjectivesMenu::func_00064BA0(float dt)
                         if (!D_002A8490->f2E0->f2C0->func_0005C020(i)->value && !f250->func_00092B40(i))
                             ++f26C;
                     }
+                    if (!f250->func_00092AC0()) f26C += 4;
                 } else {
                     f26C = 0x10C;
                     for (int i = 0; i < 10; ++i) {
                         if (!D_002A8490->f2E0->f2C0->func_0005C020(i)->value && !f250->func_00092B40(i))
                             ++f26C;
                     }
+                    if (!f250->func_00092AC0()) f26C += 4;
                 }
-                if (!f250->func_00092AC0()) f26C += 4;
                 if (f25C && f64 == 2) {
                     f270 = 2;
                 } else if (f260 && f64 == 6) {
@@ -390,7 +409,8 @@ int BmxObjectivesMenu::func_00064BA0(float dt)
                     if (f268 < 0x10C) { f26C = 0x10C; f270 = 4; }
                     else f270 = 9;
                 } else if (f268 < f26C && f258) f270 = 4;
-                else f270 = (f64 != 2) + 8;
+                else if (f64 == 2) f270 = 8;
+                else f270 = 9;
             }
             break;
         case 1: case 2: case 3: case 4: case 8: case 9:
@@ -414,7 +434,8 @@ int BmxObjectivesMenu::func_00064BA0(float dt)
                         f1D0->f1C0->func_000981D0(f1D0->f64->f3B4, f1D0->f64->f534, 0);
                     }
                 }
-                goto write_record;
+                f270 = f250->func_00093300(100.0f) ? 11 : 12;
+                f250->func_00012140();
             }
             break;
         case 7:
@@ -430,13 +451,14 @@ int BmxObjectivesMenu::func_00064BA0(float dt)
                 if (f250->func_00093620(100.0f)) {
                     f1D0->func_00052C10(1);
                     f228 = 0;
-                    do {
+                    for (;;) {
                         S_ObjectiveImage *texture = f1A4[f228]->func_001D5AA0();
                         f1D0->func_00051CB0(texture->v16(0, 0, 0));
                         texture->v17(0);
                         f1D0->func_00052C10(0);
                         ++f228;
-                    } while (f228 < f224);
+                        if (f228 >= f224) break;
+                    }
                     f260 = 1;
                     f270 = 7;
                     f1D8 = 0.0f;
@@ -454,26 +476,24 @@ int BmxObjectivesMenu::func_00064BA0(float dt)
                     f258 = 1;
                     if (f64 == 2) {
                         if (f1D8 > D_002755E8) {
-                f250->func_00093280(1);
-                D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8)->value = 0;
-                strcpy((char *)D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8) + 0x5D4,
-                       (char *)D_002A8490->f2E0 + 0x150);
-                strcpy((char *)D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8) + 0x5DC,
-                       (char *)D_002A8490->f2E0 + 0x1F4);
-                if (f1D0->f1C0->func_00097FD0() == 1) {
-                    f1D0->f1C0->func_0009A0E0(D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8));
-                    f1D0->f1C0->func_000976C0();
-                    if (!f1D0->f1C0->func_00097700()) {
-                        f1D0->f1C0->func_000988B0(f1D0->f64->f3B4, f1D0->f64->f534);
-                        f1D0->f1C0->func_00098EE0(f1D0->f64->f3B4, f1D0->f64->f534);
-                        f1D0->f1C0->func_000981D0(f1D0->f64->f3B4, f1D0->f64->f534, 0);
-                    }
-                    f2B8 = 0;
-                }
-write_record:
-                f270 = f250->func_00093300(100.0f) ? 11 : 12;
-                f250->func_00012140();
-
+                            f250->func_00093280(1);
+                            D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8)->value = 0;
+                            strcpy((char *)D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8) + 0x5D4,
+                                   (char *)D_002A8490->f2E0 + 0x150);
+                            strcpy((char *)D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8) + 0x5DC,
+                                   (char *)D_002A8490->f2E0 + 0x1F4);
+                            if (f1D0->f1C0->func_00097FD0() == 1) {
+                                f1D0->f1C0->func_0009A0E0(D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8));
+                                f1D0->f1C0->func_000976C0();
+                                if (!f1D0->f1C0->func_00097700()) {
+                                    f1D0->f1C0->func_000988B0(f1D0->f64->f3B4, f1D0->f64->f534);
+                                    f1D0->f1C0->func_00098EE0(f1D0->f64->f3B4, f1D0->f64->f534);
+                                    f1D0->f1C0->func_000981D0(f1D0->f64->f3B4, f1D0->f64->f534, 0);
+                                }
+                                f2B8 = 0;
+                            }
+                            f270 = f250->func_00093300(100.0f) ? 11 : 12;
+                            f250->func_00012140();
                         }
                     } else {
                         f270 = 9;
@@ -495,7 +515,6 @@ write_record:
     }
     f1D8 += dt;
     if (f1D8 > f1DC) f1D8 = 0.0f;
-
 
     if (f1E0) {
         f1D4 += dt;
@@ -533,22 +552,19 @@ write_record:
                         data.code = 0x55;
                         data.size = f26C;
                         func_001DCAFF(0, &data);
-                        f1D8 = 0.0f;
                         break;
                     }
                     f1D0->f64->v6();
                     f64 = 1;
                     D_002A8490->f124 = 0;
                     v29();
-                    f1D8 = 0.0f;
                     break;
                 case 2:
-                    f1D8 = 0.0f; f270 = 3; f1D8 = 0.0f;
+                    f1D8 = 0.0f; f270 = 3;
                     break;
                 case 3: case 8:
                     if (!f258) f270 = 1;
                     else { f1D8 = 0.0f; f270 = 6; }
-                    f1D8 = 0.0f;
                     break;
                 case 11:
                     f270 = 0;
@@ -556,7 +572,6 @@ write_record:
                     f64 = 3;
                     D_002A8490->f124 = 0;
                     v29();
-                    f1D8 = 0.0f;
                     break;
                 case 12:
                     f270 = 0;
@@ -564,10 +579,9 @@ write_record:
                     f64 = 1;
                     D_002A8490->f124 = 0;
                     v29();
-                default:
-                    f1D8 = 0.0f;
                     break;
                 }
+                f1D8 = 0.0f;
                 break;
 
             case 3:
@@ -671,23 +685,24 @@ write_record:
             case 6:
                 switch (f270) {
                 case 0:
-close_image_menu:
                     f1D0->f64->v6();
-                    goto leave_image_menu;
+                    LeaveImageMenu();
+                    break;
                 case 4:
-                    if (!f2C4) goto close_image_menu;
-                    {
+                    if (f2C4) {
                         S_ObjectiveLaunchData data;
                         data.type = 2;
                         data.code = 0x55;
                         data.size = f26C;
                         func_001DCAFF(0, &data);
                         f270 = 0;
-                        f1D8 = 0.0f;
+                    } else {
+                        f1D0->f64->v6();
+                        LeaveImageMenu();
                     }
                     break;
                 case 2:
-                    f270 = 3; f290 = 1; f1D8 = 0.0f;
+                    f270 = 3; f290 = 1;
                     break;
                 case 3: {
                     S_ObjectiveImage *texture = f1A4[f228]->func_001D5AA0();
@@ -697,27 +712,16 @@ close_image_menu:
                     ++f228;
                     f28C = 0;
                     if (f228 >= f224) { f1D8 = 0.0f; f270 = 7; }
-                    f1D8 = 0.0f;
                     break;
                 }
                 case 9:
-                    f1D8 = 0.0f; f270 = 10; f1D8 = 0.0f;
+                    f1D8 = 0.0f; f270 = 10;
                     break;
                 case 11:
                     f270 = 0;
                     f1D0->f64->v6();
                     f274 = 1;
-leave_image_menu:
-                    D_002A8490->f124 = 0;
-                    f1D0->func_00032A00();
-                    f1D0->v39();
-                    f1D0->func_000321C0();
-                    f1D0->v35();
-                    f64 = 3;
-                    D_002A8490->f124 = 0;
-                    f1D0->f64->f4C0->v31(0, 1);
-                    v29();
-                    f1D8 = 0.0f;
+                    LeaveImageMenu();
                     break;
                 case 12:
                     f270 = 0;
@@ -727,10 +731,9 @@ leave_image_menu:
                     f64 = 4;
                     D_002A8490->f124 = 1;
                     v29();
-                default:
-                    f1D8 = 0.0f;
                     break;
                 }
+                f1D8 = 0.0f;
                 break;
             case 8:
                 switch (f240) {
@@ -743,7 +746,6 @@ leave_image_menu:
             f1D4 = 0.0f;
         }
     }
-
 
     if (f1E4) {
         f1D4 += dt;
@@ -761,13 +763,6 @@ leave_image_menu:
                 case 4:
                     if (f2C4) v29(); else f2C4 = 1;
                     break;
-                }
-                break;
-            case 3:
-                if (f2B0) {
-                    f2B0 = 0;
-                    f278 = 1;
-                    f1E4 = 0;
                 }
                 break;
             case 4:
@@ -836,6 +831,13 @@ leave_image_menu:
                 D_002A8490->f124 = 0;
                 v29();
                 break;
+            case 3:
+                if (f2B0) {
+                    f2B0 = 0;
+                    f278 = 1;
+                    f1E4 = 0;
+                }
+                break;
             }
             f1E4 = 0;
             f1D4 = 0.0f;
@@ -861,15 +863,23 @@ leave_image_menu:
                 break;
             case 2:
                 if (f270 == 1) {
-set_save_state:
                     f270 = 5;
                     f1D8 = 0.0f;
                 }
                 break;
             case 6:
-                goto process_confirmation;
+                switch (f270) {
+                case 1:
+                    f270 = 5;
+                    f1D8 = 0.0f;
+                    break;
+                case 4:
+                    if (f2C4) v29();
+                    else f2C4 = 1;
+                    break;
+                }
+                break;
             }
-finish_event8:
             f1E8 = 0;
             f1D4 = 0.0f;
         }
@@ -879,13 +889,194 @@ finish_event8:
         f2C0 = 1;
     }
     return func_0005EA10(dt);
-process_confirmation:
-    switch (f270) {
-    case 1: goto set_save_state;
+}
+
+int BmxObjectivesMenu::func_00066510(S_ObjectiveEvent *event, int b)
+{
+    if (event->f8 != D_002A8490->f2E0->f300) return 0;
+    if (f1E0 || f1E4 || f1E8 || f22C || f230) return 0;
+    switch (f64) {
+    case 0:
+        if (func_001361E0(4, 2, event, 0x80000000) || func_001361E0(0x17, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1D4 = 0.0f;
+            f1E0 = 1;
+            return 0;
+        }
+        break;
+    case 1:
+        if (func_001361E0(4, 2, event, 0x80000000) || func_001361E0(0x17, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1D4 = 0.0f;
+            f1E0 = 1;
+            return 0;
+        }
+        if (func_001361E0(6, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1D4 = 0.0f;
+            f1E8 = 1;
+            return 0;
+        }
+        break;
+    case 2:
+        if (f270 == 1) {
+            if (func_001361E0(6, 2, event, 0x80000000)) {
+                f1D0->func_00031610(4, 1);
+                f1D4 = 0.0f;
+                f1E8 = 1;
+                return 0;
+            }
+            if (func_001361E0(5, 2, event, 0x80000000) || func_001361E0(0x18, 2, event, 0x80000000)) {
+                f1D0->func_00031610(4, 1);
+                f1E4 = 1;
+                f1D4 = 0.0f;
+                return 0;
+            }
+        } else {
+            if ((func_001361E0(4, 2, event, 0x80000000) || func_001361E0(0x17, 2, event, 0x80000000)) && f270 != 6) {
+                f1D0->func_00031610(4, 1);
+                f1D4 = 0.0f;
+                f1E0 = 1;
+                return 0;
+            }
+            if (func_001361E0(5, 2, event, 0x80000000) || func_001361E0(0x18, 2, event, 0x80000000)) {
+                f1D0->func_00031610(4, 1);
+                f1E4 = 1;
+                f1D4 = 0.0f;
+            } else if (f270 == 4 && func_001361E0(6, 2, event, 0x80000000)) {
+                f1D0->func_00031610(4, 1);
+                f1E8 = 1;
+                f1D4 = 0.0f;
+            }
+        }
+        break;
+    case 3:
+        if (func_001361E0(2, 2, event, 0x80000000)) {
+            if (f2B0) return 0;
+            f1D0->func_00031610(2, 1);
+            f27C = f1CC;
+            f278 = 1;
+            f1CC--;
+            if (f220 == 0 && f1CC == 1) f1CC = 0;
+            if (f1CC < 0) f1CC = 5;
+            if (f2C0 && f1CC == 5) f1CC = 4;
+        } else if (func_001361E0(3, 2, event, 0x80000000)) {
+            if (f2B0) return 0;
+            f1D0->func_00031610(2, 1);
+            f27C = f1CC;
+            f278 = 1;
+            f1CC++;
+            if (f220 == 0 && f1CC == 1) f1CC = 2;
+            if (f2C0 && f1CC == 5) f1CC = 6;
+            if (f1CC >= 6) f1CC = 0;
+        } else if (func_001361E0(4, 2, event, 0x80000000) || func_001361E0(0x17, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1D4 = 0.0f;
+            f1E0 = 1;
+            return 0;
+        } else if (f2B0) {
+            if (func_001361E0(5, 2, event, 0x80000000) || func_001361E0(0x18, 2, event, 0x80000000)) {
+                f1D0->func_00031610(4, 1);
+                f1E4 = 1;
+                f1D4 = 0.0f;
+                return 0;
+            }
+        }
+        break;
     case 4:
-        if (f2C4) v29();
-        else f2C4 = 1;
+        if (func_001361E0(4, 2, event, 0x80000000) || func_001361E0(0x17, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1D4 = 0.0f;
+            f1E0 = 1;
+            return 0;
+        }
+        if (func_001361E0(5, 2, event, 0x80000000) || func_001361E0(0x18, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1E4 = 1;
+            f1D4 = 0.0f;
+            return 0;
+        }
+        if (f224 && func_001361E0(6, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1D4 = 0.0f;
+            f1E8 = 1;
+            return 0;
+        }
+        break;
+    case 5:
+        if (func_001361E0(4, 2, event, 0x80000000) || func_001361E0(0x17, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1D4 = 0.0f;
+            f1E0 = 1;
+            return 0;
+        }
+        if (func_001361E0(5, 2, event, 0x80000000) || func_001361E0(0x18, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1E4 = 1;
+            f1D4 = 0.0f;
+            return 0;
+        }
+        break;
+    case 6:
+        if ((func_001361E0(4, 2, event, 0x80000000) || func_001361E0(0x17, 2, event, 0x80000000)) && f270 != 1) {
+            f1D0->func_00031610(4, 1);
+            f1D4 = 0.0f;
+            f1E0 = 1;
+            return 0;
+        }
+        if (func_001361E0(5, 2, event, 0x80000000) || func_001361E0(0x18, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1E4 = 1;
+            f1D4 = 0.0f;
+            return 0;
+        }
+        if (func_001361E0(6, 2, event, 0x80000000) && f270 == 1) {
+            f1D0->func_00031610(4, 1);
+            f1D4 = 0.0f;
+            f1E8 = 1;
+            return 0;
+        }
+        if (func_001361E0(6, 2, event, 0x80000000) && f270 == 4) {
+            f1D0->func_00031610(4, 1);
+            f1D4 = 0.0f;
+            f1E8 = 1;
+            return 0;
+        }
+        break;
+    case 7:
+    case 9:
+        if (func_001361E0(5, 2, event, 0x80000000) || func_001361E0(0x18, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1E4 = 1;
+            f1D4 = 0.0f;
+            return 0;
+        }
+        break;
+    case 8:
+        if (func_001361E0(4, 2, event, 0x80000000) || func_001361E0(0x17, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1D4 = 0.0f;
+            f1E0 = 1;
+            return 0;
+        }
+        if (func_001361E0(5, 2, event, 0x80000000) || func_001361E0(0x18, 2, event, 0x80000000)) {
+            f1D0->func_00031610(4, 1);
+            f1E4 = 1;
+            f1D4 = 0.0f;
+            return 0;
+        }
+        if (func_001361E0(2, 2, event, 0x80000000)) {
+            f1D0->func_00031610(2, 1);
+            if (f244 < 0) f244++;
+        } else if (func_001361E0(3, 2, event, 0x80000000)) {
+            int rows;
+            f1D0->func_00031610(2, 1);
+            if (f240 == 0) rows = f248;
+            else if (f240 == 1) rows = f24C;
+            if (f244 > 16 - rows) f244--;
+        }
         break;
     }
-    goto finish_event8;
+    return func_00157BF0(event, b);
 }
+

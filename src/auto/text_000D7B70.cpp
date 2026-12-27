@@ -1,6 +1,36 @@
 /* 6 functions from 0x000D7B70 to 0x000D8B20, found by Ghidra. */
 #include "common.h"
 #include <string.h>
+extern float D_0027DE74, D_00278C48;
+struct S_D8470_Elem { char pad0[0x3b]; u8 b3b; };
+struct S_D8470_Obj {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual void v28(int a, int b);
+};
+struct S_D8470_Page {
+    void *vtbl;
+    char pad4[0x148 - 4];
+    int arr148[8];
+    char pad168[0x280 - 0x168];
+    int unk280, unk284, unk288, unk28C;
+    float unk290;
+    int unk294, unk298;
+    float unk29C;
+    int unk2A0;
+    char pad2A4[0x2B4 - 0x2A4];
+    int unk2B4, unk2B8, unk2BC, unk2C0;
+    float unk2C4, unk2C8;
+    char pad2CC[0x304 - 0x2CC];
+    S_D8470_Elem *unk304;
+    void func_000D8470(float dt);
+    void func_001BED00(float dt);
+};
 extern int D_0027F404;
 extern char D_00277038[];
 struct S_8820_Q { void func_0005BED0(int a, int b, float *f, char *s); };
@@ -37,6 +67,8 @@ struct S_000D85C0_Sprite {
     void func_001D5AD0();
 };
 
+struct C_D8160_Widget { void func_0005E840(int a); };
+
 struct S_002B91AC {
     char pad0[0x24];
     S_000D85C0_Sprite *unk24;
@@ -47,6 +79,7 @@ struct S_002B91AC {
     S_000D85C0_Sprite *unk54;
     char pad58[0x6C - 0x58];
     S_000D85C0_Sprite *unk6C;
+    void func_000BF860(int a, int b, int c, int d);
 };
 
 extern S_002B91AC *D_002B91AC;
@@ -64,6 +97,12 @@ struct S_000D8A40_Res {
     void func_00103260(int a);
 };
 
+struct HOFInput { int func_00136170(int, int, int); };
+struct HOFInputRoot { char pad[8]; HOFInput *f8; };
+struct HOFSound { void func_000B9A80(int, int); };
+struct HOFGuard { int func_000301D0(); };
+struct HOFGuardOwner { char pad[0x74]; HOFGuard *f74; };
+struct HOFPageOwner { char pad[0x24]; HOFSound *f24; char pad28[0x134-0x28]; int f134, f138; char pad13c[0x25c-0x13c]; HOFGuardOwner *f25c; };
 struct S_000D8A40_Owner {
     S_000D8A40_Res *func_000BA9B0(int a);
 };
@@ -92,12 +131,21 @@ struct BmxUIPageHOF4D {
     S_000D8A40_Owner *f124;
     char pad128[0x280 - 0x128];
     int f280;
-    char pad284[0x294 - 0x284];
+    int f284;
+    int f288, f28C, f290;
     int f294;
     int f298;
-    char pad29C[0x2C0 - 0x29C];
+    int f29C;
+    int f2A0;
+    char pad2A4[0x2AC - 0x2A4];
+    int f2AC;
+    int f2B0;
+    int f2B4;
+    int f2B8;
+    int f2BC;
     short f2C0;
-    char pad2C2[0x2CC - 0x2C2];
+    short pad2C2;
+    float f2C4, f2C8;
     S_000D8A40_Widget *arr2CC[5];
     S_000D8A40_Widget *arr2E0[5];
     DelObjHOF4 *arr2F4[2];
@@ -110,11 +158,13 @@ struct BmxUIPageHOF4D {
     void func_001BE3F0();
     void func_000D7B70();
     void func_000D7FD0();
+    void func_000D8160();
     void func_001578D0();
     void func_000D85C0();
     char *func_000D8700(int value, char *buf);
     void func_000D8820();
     void func_000D8A40();
+    int func_000D8220(int a, int b);
 };
 
 void BmxUIPageHOF4D::func_000D7B70()
@@ -244,6 +294,87 @@ void BmxUIPageHOF4D::func_000D7FD0()
         }
     }
     func_001578D0();
+}
+
+void BmxUIPageHOF4D::func_000D8160()
+{
+    f2AC = 1;
+    f280 = 0;
+    f284 = 0;
+    f298 = 0;
+    f294 = 0;
+    f2B4 = 0;
+    f2A0 = 0;
+    f29C = 0;
+    f2B8 = 0;
+    f2BC = 0;
+    *(int *)&f2C0 = 0;
+    f2C4 = 0;
+    f2C8 = 0;
+    (*(C_D8160_Widget **)((char *)D_002B91AC + 0x34))->func_0005E840((*(int **)(*(char **)((char *)D_002A8490 + 0x2e8) + 4))[0x928 / 4]);
+    D_002B91AC->func_000BF860(1, 0x17b, 0x184, 0);
+    (*(C_D8160_Widget **)((char *)D_002B91AC + 0x3c))->func_0005E840((*(int **)(*(char **)((char *)D_002A8490 + 0x2e8) + 4))[0x838 / 4]);
+}
+
+int BmxUIPageHOF4D::func_000D8220(int a, int b)
+{
+    HOFSound *sound = ((HOFPageOwner *)f124)->f24;
+    if (((HOFPageOwner *)f124)->f25c->f74->func_000301D0()) return 0;
+    if (((HOFPageOwner *)f124)->f138 == 4 || ((HOFPageOwner *)f124)->f138 == 3) return 0;
+    if (f2AC || f2B0) return 0;
+    if ((f280 || f298 || f294) && !f284) return 0;
+    if (b == ((HOFInputRoot *)D_002A8490)->f8->func_00136170(0,2,0)) {
+        if (!f298) { sound->func_000B9A80(2,1); f2B0=1; }
+        if (!f284) { f298=1; f290=0; f288=b; f28C=a; return 0; }
+        ((HOFPageOwner *)f124)->f138=7; ((HOFPageOwner *)f124)->f134=0x11; f298=0; f284=0; return 1;
+    }
+    if (b == ((HOFInputRoot *)D_002A8490)->f8->func_00136170(1,2,0)) {
+        if (!f294) { sound->func_000B9A80(2,1); f2B0=1; }
+        if (!f284) { f294=1; f290=0; f288=b; f28C=a; return 0; }
+        ((HOFPageOwner *)f124)->f138=7; ((HOFPageOwner *)f124)->f134=0x13; f294=0; f284=0; return 1;
+    }
+    if (b == ((HOFInputRoot *)D_002A8490)->f8->func_00136170(5,2,0) || b == ((HOFInputRoot *)D_002A8490)->f8->func_00136170(0x18,2,0)) {
+        if (!f280) { f2B0=1; sound->func_000B9A80(1,1); }
+        f280=1; f290=0; f288=b; f28C=a;
+        if (f284) { ((HOFPageOwner *)f124)->f138=7; ((HOFPageOwner *)f124)->f134=0x17; return 1; }
+        return 0;
+    }
+    return 1;
+}
+
+void S_D8470_Page::func_000D8470(float dt)
+{
+    int i;
+    if (unk298 || unk294) {
+        for (i = 0; i < 8; i++) arr148[i] = 0;
+    }
+    if (unk2B8 != unk304->b3b) {
+        if (unk2C4 >= unk2C8) {
+            unk2C0 = unk2B8;
+        } else {
+            unk2C0 = unk2BC + (int)((float)(unk2B8 - unk2BC) * (unk2C4 / unk2C8));
+            unk2C4 = dt + unk2C4;
+        }
+    }
+    if (unk280 || unk294 || unk298) {
+        unk290 = dt + unk290;
+        if (unk290 >= D_0027DE74) {
+            unk290 = 0;
+            unk284 = 1;
+            ((S_D8470_Obj *)this)->v28(unk28C, unk288);
+            unk280 = 0;
+            unk298 = 0;
+            unk294 = 0;
+        }
+    }
+    if (unk2A0 && !unk2B4) {
+        unk29C = dt + unk29C;
+        if (unk29C >= D_00278C48) {
+            unk2B4 = 1;
+            unk2A0 = 0;
+        }
+    }
+    func_001BED00(dt);
 }
 
 void BmxUIPageHOF4D::func_000D85C0()

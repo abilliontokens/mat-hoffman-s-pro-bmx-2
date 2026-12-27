@@ -1,6 +1,7 @@
 #include <string.h>
 struct S_0008FCB0_Text {
- char pad0[4]; float f4,f8; char padC[0x24]; float f30,f34; unsigned int f38; float f3C; int f40; unsigned int f44; char pad48[4]; unsigned short f4C; unsigned char f4E; char pad4F[9]; unsigned char f58;
+ char pad0[4]; float f4,f8; char padC[0x24]; float f30,f34; unsigned int f38; float f3C; int f40; unsigned int f44; char pad48[4]; short f4C; unsigned char f4E; char pad4F[9]; unsigned char f58;
+ void SetAlpha(short a) { f38 = (f38 & 0xffffff) | (a << 24); f58 |= 2; }
  void func_001D5AD0(); void func_001D6600();
  void func_0005E840(const char *); void func_0005E9A0(unsigned int);
  void func_00082430(float); void func_00082400(short); void func_0005E960(int,int);
@@ -16,7 +17,7 @@ struct S_0008FCB0_Engine { int f0; S_0008FCB0_Render *f4; };
 struct C_0008FCB0 {
  char pad0[0x24]; S_0008FCB0_Text *a24[4]; char pad34[4]; int f38,f3C; char pad40[4];
  S_0008FCB0_Rider *f44; S_0008FCB0_Strings *f48; int f4C,f50; char pad54[0x80]; int fD4;
- int fD8; char textDC[0x4C]; int f128; float f12C; int f130,f134,f138,f13C;
+ int fD8; char textDC[0x4C]; int f128; float f12C; int f130,f134; float f138; int f13C;
  char pad140[0x14]; int f154,f158,f15C,f160; S_0008FCB0_Text *f164,*f168,*f16C,*f170,*f174,*f178; char pad17C[8]; float f184;
  S_0008FCB0_Text *f188,*f18C; char pad190[4]; S_0008FCB0_Text *f194;
  char pad198[0x68]; int f200,f204; S_0008FCB0_Text *f208;

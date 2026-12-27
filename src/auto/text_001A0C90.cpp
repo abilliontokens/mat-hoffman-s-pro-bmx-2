@@ -54,7 +54,14 @@ struct C_001A1930 {
  void func_001A1930(int count, N_001A1930 **nodes);
 };
 extern float D_0028AEAC;
-float func_0001CAF0(const Q_001A1930 *,const Q_001A1930 *);
+__declspec(noinline) float func_0001CAF0(const Q_001A1930 *a,const Q_001A1930 *b)
+{
+ float d[2], dz;
+ d[0]=AsmAbsF(a->x-b->x);
+ d[1]=AsmAbsF(a->y-b->y);
+ dz=AsmAbsF(a->z-b->z);
+ return AsmSqrtF(d[0]*d[0]+d[1]*d[1]+dz*dz);
+}
 static __forceinline float Distance_001A1930(const Q_001A1930 *a, Q_001A1930 b) { return func_0001CAF0(a, &b); }
 struct C_001A1650 {
     undefined4 func_001A1650(undefined4 *param_1);
@@ -601,14 +608,12 @@ C_001A1680 *C_001A1680::func_001A1680(int a1, int a2, unsigned short a3, int a0)
     s->f3c.fC = 1.0f;
     s->f3c.f1C = 1.0f;
     s->f3c.f20 = 1.0f;
-    s->f24 = a2;
     s->f1a4 = a1;
+    s->f24 = a2;
     V4F_001A1680 v;
     v.w = 1.0f;
     v.x = 3.402823466e+38f;
     v.y = 3.402823466e+38f;
-    v.z = 3.402823466e+38f;
-    s->f28 = v;
     s->f3c.f0 = 360;
     s->f3c.f4 = 360;
     s->f3c.f8 = 0;
@@ -616,6 +621,8 @@ C_001A1680 *C_001A1680::func_001A1680(int a1, int a2, unsigned short a3, int a0)
     s->f3c.f14 = 0;
     s->f3c.f18 = 0.3048f;
     s->f1bc = 0;
+    v.z = 3.402823466e+38f;
+    s->f28 = v;
     s->f70 = v;
     s->f60 = *(V4F_001A1680 *)&D_002A9EEC;
     s->f80 = *(V4F_001A1680 *)&D_002A9ECC;
@@ -704,7 +711,7 @@ void C_001A1930::func_001A1930(int count, N_001A1930 **nodes)
  O_001A1930 *o=*(O_001A1930 * volatile *)&nearest->obj;
  if(o){velocity.x=o->vel.x;velocity.y=o->vel.y;velocity.z=o->vel.z;}
  o=nearest->obj;
- if(o){unsigned __int64 xy=*(const unsigned __int64*)&o->pos; int z=*(const int*)&o->pos.z; *(unsigned __int64*)&position=xy; *(int*)&position.z=z;}
+ if(o){position.x=o->pos.x;position.y=o->pos.y;position.z=o->pos.z;}
  { Q_001A1930 t;
  t.x=pos.x-position.x;t.y=pos.y-position.y;t.z=pos.z-position.z;t.w=1;
  if(!emitter) return;

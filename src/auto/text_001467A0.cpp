@@ -184,6 +184,16 @@ struct C_001474B0 {
     void func_001474B0(int a, int b, unsigned int key);
 };
 
+struct S_00147480_Obj {
+    void func_0014A360(int);
+};
+
+struct C_00147480 {
+    void *vtbl;
+    S_00147480_Obj *f4;
+    void func_00147480();
+};
+
 struct C_00146E20 {
     void *vtbl;
     char pad4[0x8];
@@ -455,6 +465,11 @@ int C_00147280::func_001472B0(S_1472_Config *cfg)
   }
  }
  return 1;
+}
+
+void C_00147480::func_00147480()
+{
+    if (f4) f4->func_0014A360(1);
 }
 
 C_00147490 *C_00147490::func_00147490()

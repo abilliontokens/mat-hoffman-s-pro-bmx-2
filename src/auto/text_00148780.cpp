@@ -1,6 +1,7 @@
 /* 24 functions from 0x00148780 to 0x00149620, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+#include "asm_helpers.h"
 struct ShaderData_00148E80 { char name[0x40]; char name2[0x40]; int f80; int f84; };
 struct Manager_00148E80 {
  virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5();
@@ -56,6 +57,7 @@ extern void *__cdecl func_001E8A44(unsigned int);
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int size);
 extern "C" int __cdecl memcmp(const void *a, const void *b, unsigned int size);
 extern "C" int __cdecl strcmp(const char *a, const char *b);
+
 struct C_001488F0 {
     undefined4 func_001488F0(byte param_1);
 };
@@ -407,6 +409,83 @@ undefined4 C_001488F0::func_001488F0(byte param_1)
   return in_ECX;
 }
 
+struct ShaderParams_00145370 {
+    char pad0[0x88];
+    int f88[4], f98[4], fA8[4], fB8[4], fC8[4], fD8[4], fE8[4];
+    float fF8[4];
+    int f108[4], f118[4], f128[4], f138[4], f148[4], f158[4], f168[4], f178[4];
+};
+int func_00140DF0(Parser_00148910 *cfg, const char *key, int def, int &out);
+int func_00140F30(Parser_00148910 *cfg, const char *key, int def, int &out);
+int func_00141070(Parser_00148910 *cfg, const char *key, int def, int &out);
+int func_00140820(Parser_00148910 *cfg, const char *key, int def, int &out);
+int func_00140890(Parser_00148910 *cfg, const char *key, int def, int &out);
+int func_001411A0(Parser_00148910 *cfg, const char *key, int def, int &out);
+int func_00140A10(Parser_00148910 *cfg, const char *key, int def, int &out);
+int func_001412A0(Parser_00148910 *cfg, const char *key, int def, int &out);
+int func_00140B60(Parser_00148910 *cfg, const char *key, int def, int &out);
+int func_001409A0(Parser_00148910 *cfg, const char *key, int def, int &out);
+extern char D_00285DC4[], D_00285DB8[], D_00285DAC[], D_00285DA0[], D_00285D90[], D_00285D80[], D_00285D70[], D_00285D5C[];
+extern char D_00285D4C[], D_00285D38[], D_00285D28[], D_00285D18[], D_00285D08[], D_00285CF4[], D_00285CE4[], D_00285CD0[];
+
+/* same body as in text_00144BF0.cpp: its callers below rely on the compiler seeing that count isn't kept */
+__declspec(noinline) void DXShaderDescriptor::func_00145370(Parser_00148910 *cfg, ShaderData_00148E80 *data, int idx, Item12_00148910 *out, int *count)
+{
+    ShaderParams_00145370 *src = (ShaderParams_00145370 *)data;
+    int v;
+    char buf[0x40];
+
+    v = src->f88[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285DC4, idx); func_00140DF0(cfg, buf, v, v); }
+    out->a = idx; out->b = 0x15; out->c = v; out++; (*count)++;
+    v = src->f98[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285DB8, idx); func_00140F30(cfg, buf, v, v); }
+    out->c = v; out->a = idx; out->b = 0; out++; (*count)++;
+    v = src->fA8[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285DAC, idx); func_00140F30(cfg, buf, v, v); }
+    out->a = idx; out->b = 1; out->c = v; out++; (*count)++;
+    v = src->fB8[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285DA0, idx); func_00140F30(cfg, buf, v, v); }
+    out->a = idx; out->b = 2; out->c = v; out++; (*count)++;
+    v = src->fC8[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285D90, idx); func_00141070(cfg, buf, v, v); }
+    out->c = v; out->a = idx; out->b = 3; out++; (*count)++;
+    v = src->fD8[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285D80, idx); func_00141070(cfg, buf, v, v); }
+    out->a = idx; out->b = 4; out->c = v; out++; (*count)++;
+    v = src->fE8[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285D70, idx); func_00141070(cfg, buf, v, v); }
+    out->a = idx; out->b = 5; out->c = v; out++; (*count)++;
+    *(float *)&v = src->fF8[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285D5C, idx); func_00140820(cfg, buf, v, v); }
+    out->a = idx; out->b = 6; out->c = v; out++; (*count)++;
+    v = src->f108[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285D4C, idx); func_00140890(cfg, buf, v, v); }
+    out->c = v; out->a = idx; out->b = 7; out++; (*count)++;
+    v = src->f118[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285D38, idx); func_00140890(cfg, buf, v, v); }
+    out->a = idx; out->b = 8; out->c = v; out++; (*count)++;
+    v = src->f128[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285D28, idx); func_001411A0(cfg, buf, v, v); }
+    out->a = idx; out->b = 9; out->c = v; out++; (*count)++;
+    v = src->f138[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285D18, idx); func_00140A10(cfg, buf, v, v); }
+    out->c = v; out->a = idx; out->b = 10; out++; (*count)++;
+    v = src->f148[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285D08, idx); func_001412A0(cfg, buf, v, v); }
+    out->a = idx; out->b = 11; out->c = v; out++; (*count)++;
+    v = src->f158[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285CF4, idx); func_00140B60(cfg, buf, v, v); }
+    out->a = idx; out->b = 0x1c; out->c = v; out++; (*count)++;
+    v = src->f168[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285CE4, idx); func_001409A0(cfg, buf, v, v); }
+    out->c = v; out->a = idx; out->b = 0x1d; out++; (*count)++;
+    v = src->f178[idx];
+    if (cfg) { func_001ADCC0(buf, 0x40, D_00285CD0, idx); func_001409A0(cfg, buf, v, v); }
+    out->a = idx; out->b = 0x1e; out->c = v; (*count)++;
+}
+
+#pragma optimize("t", on)
 int DXShaderDescriptor::func_00148910(int a0, Parser_00148910 *p, int id, int idx, int arg4)
 {
     Item12_00148910 items[128];
@@ -422,8 +501,8 @@ int DXShaderDescriptor::func_00148910(int a0, Parser_00148910 *p, int id, int id
     int x;
     int flag;
     int count2;
-    int val;
     int count1;
+    int val;
     ShaderData_00148E80 *sd;
     int i;
     int size;
@@ -499,7 +578,7 @@ int DXShaderDescriptor::func_00148910(int a0, Parser_00148910 *p, int id, int id
             f20[i] = flag2;
         }
     }
-    size = count1 * 12;
+    size = count1 * sizeof(*f2C);
     f2C = (Item12_00148910 *)func_001E8A44(size);
     memcpy(f2C, items, size);
     f38 = count1;
@@ -519,7 +598,7 @@ int DXShaderDescriptor::func_00148910(int a0, Parser_00148910 *p, int id, int id
     f8 = func_001B0710(p);
     return 1;
 }
-
+#pragma optimize("", on)
 int DXShaderDescriptor::func_00148E80(const char *name) {
     int count = 0;
     int count2 = 0;
@@ -795,25 +874,22 @@ void C_00149480::func_00149480(void)
  int __fastcall func_001FEBD0(int,void*);
  void __fastcall func_0001E860(void*);
  extern undefined4 D_002EFDB8;
- int off;
- int one=1;
- C_00149480 * volatile self=this;
+ const int timing=0;
+ if (timing) { unsigned int lo, hi; AsmRdtsc(&lo,&hi); }
  D_002BF0AC=0;
- if (!(D_002BF0DC & one)) {
- D_002BF0DC |= one; D_002BF0D8=unk4;
- }
+ if (!(D_002BF0DC & 1)) {
+ D_002BF0DC |= 1; D_002BF0D8=unk4; }
  D_002BF0B4=0; D_002BF0B8=0; D_002BF0BC=0; D_002BF0C0=0; D_002BF0C4=0;
  int p=*(int*)(D_002EFDB8+4);
  float v[8]; v[0]=0.0f;v[1]=0.0f;v[2]=0.0f;v[3]=1.0f;v[4]=0.5f;v[5]=0.5f;v[6]=0.5f;v[7]=0.5f;
- func_001FEBD0(0,v); func_001FEBD0(one,v+4);
+ func_001FEBD0(0,v); func_001FEBD0(1,v+4);
  func_001FEBD0(0x21,(void*)(p+0x170)); func_001FEBD0(3,(void*)(D_002EFDB8+0x74));
- int n=self->unk4;
- if(n>0) { off=0x10; for(;n>0;--n) {
- Item_00149480 *obj=*(Item_00149480**)(off+(char*)self);
+ int n=unk4;
+ for(int i=0;i<n;i++) {
+ Item_00149480 *obj=items[i];
  if(obj) {
  if(obj->f4 && !obj->fC) ((VObj_00148780*)((char*)obj->f4+12))->f1();
- int frame=obj->f18;
- if(frame==self->unk8) {
+ if(obj->f18==unk8) {
  if(obj->f4 && obj->fC) {
  ((VObj_00148780*)((char*)obj->f4+12))->f1();
  if(!obj->f24) {obj->v1(); ((C_001493E0*)obj)->func_001493E0();}
@@ -824,8 +900,7 @@ void C_00149480::func_00149480(void)
  }
  if(!obj->f4 && obj->fC) ((C_001493E0*)obj)->func_001493E0();
  }
- off+=4;
- } }
- func_0001E860(self->unkC); self->unk8++;
+ }
+ func_0001E860(unkC); unk8++;
 }
-
+#pragma optimize("", on)

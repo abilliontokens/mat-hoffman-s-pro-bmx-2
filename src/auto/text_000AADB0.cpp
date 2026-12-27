@@ -371,9 +371,10 @@ void C_000ABBC0::func_000AB4F0(C_000AADB0_Parser *p)
 {
  int values[5];
  int &n=values[0], &count=values[1], &a=values[2], &b=values[3], &bias=values[4];
- int len, cap, bytes;
+ int bytes;
  int start,total;
  char item[260], name[260];
+ struct { int len,cap; } copy;
  if(!p->func_00169710(D_0027C7DC)) return;
  p->func_00168C20(D_0027C7BC,0,(int *)&count);
  if(count<=0) return;
@@ -389,8 +390,8 @@ void C_000ABBC0::func_000AB4F0(C_000AADB0_Parser *p)
  p->func_00168C20(D_00275680,0,&a);
  p->func_00168C20(D_0027C790,0,&b);
  this->f28[i]=(C_000ABBC0_Obj *)func_001E8A44(0x114);
- len=strlen(item); cap=259;
- bytes=AsmMinI(cap,len);
+ copy.len=strlen(item); copy.cap=259;
+ bytes=AsmMinI(copy.cap,copy.len);
  func_001E8920(this->f28[i],item,bytes);
  ((char *)this->f28[i])[bytes]=0;
  this->f28[i]->f104=n;

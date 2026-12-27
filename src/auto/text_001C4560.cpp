@@ -191,6 +191,7 @@ struct FadeQuad_001C4560 {
     float sx,sy; char pad54[4]; unsigned char flags;
     void func_001D5AD0();
     __forceinline void SetUV(float l,float r,float t,float b) { left=l;right=r;top=t;bottom=b;flags|=4; }
+    __forceinline void SetScaledUV(float l,float r,float t,float b) { left=l*sx;right=r*sx;top=t*sy;bottom=b*sy;flags|=4; }
 };
 struct FadeViewport_001C4560 { unsigned x,y,w,h; int extra[2]; };
 struct FadeRenderer_001C4560 {
@@ -204,6 +205,7 @@ struct S_001C4560_This {
     float f30;
     int f34;
     int func_001C4560();
+    int func_001C47F0();
 };
 
 struct S_1C4560_G {
@@ -384,15 +386,12 @@ C_001C4F40::C_001C4F40(void)
 
 int S_001C4560_This::func_001C4560()
 {
-    if (f34 != D_002A8490->f10 && f34 != -1) {
+    if (f34 != D_002A8490->f10 && f34 != -1)
         return ((S_1C4560_Call *)this)->func_00157920();
-    }
     int alpha;
-    if (f34 == -1 && D_002A8490->f274 < D_002A8490->f270 - 1) {
-        ((S_CrossFadeFx *)this)->v4();
+    if (f34 == -1 && D_002A8490->f274 < D_002A8490->f270 - 1)
         return 1;
-    }
-    AsmFloatToIntRound(255.0f - f30 * f30 * f30 * 255.0f, &alpha);
+    AsmFloatToIntRound(255.0f - (f30 * f30) * f30 * 255.0f, &alpha);
     if (alpha == 0) {
         ((S_CrossFadeFx *)this)->v4();
         return 1;
@@ -415,30 +414,71 @@ int S_001C4560_This::func_001C4560()
     }
     float w = (float)renderer->viewport.w / D_002AB4EC;
     q = (FadeQuad_001C4560 *)f24;
-    if (w != q->w) {
-        q->w = w;
-        q->flags |= 1;
-    }
+    if (w != q->w) { q->w = w; q->flags |= 1; }
     float h = (float)renderer->viewport.h / D_002AB4F0;
     q = (FadeQuad_001C4560 *)f24;
-    if (h != q->h) {
-        q->h = h;
-        q->flags |= 1;
-    }
+    if (h != q->h) { q->h = h; q->flags |= 1; }
     q = (FadeQuad_001C4560 *)f24;
     q->color = (q->color & 0xffffff) | ((short)alpha << 24);
     q->flags |= 2;
     if (f34 != -1) {
-        q = (FadeQuad_001C4560 *)f24;
-        q->SetUV((float)renderer->viewport.x,
+        ((FadeQuad_001C4560 *)f24)->SetUV((float)renderer->viewport.x,
                  (float)(renderer->viewport.x + renderer->viewport.w),
                  (float)renderer->viewport.y,
                  (float)(renderer->viewport.y + renderer->viewport.h));
     }
     ((FadeQuad_001C4560 *)f24)->func_001D5AD0();
-    if (f34 == -1 && D_002A8490->f270 > 1) {
+    if (f34 == -1 && D_002A8490->f270 > 1)
         renderer->func_0012B2B0(&saved, 0);
+    return ((S_1C4560_Call *)this)->func_00157960();
+}
+
+int S_001C4560_This::func_001C47F0()
+{
+    if (f34 != D_002A8490->f10 && f34 != -1)
+        return ((S_1C4560_Call *)this)->func_00157920();
+    int alpha;
+    if (f34 == -1 && D_002A8490->f274 < D_002A8490->f270 - 1)
+        return 1;
+    AsmFloatToIntRound(f30 * 255.0f, &alpha);
+    if (alpha == 0) {
+        ((S_CrossFadeFx *)this)->v4();
+        return 1;
     }
+    FadeRenderer_001C4560 *renderer = (FadeRenderer_001C4560 *)D_002EFDB8->f4;
+    FadeViewport_001C4560 full, saved;
+    if (f34 == -1 && D_002A8490->f270 > 1) {
+        full = renderer->viewport;
+        full.x = 0;
+        full.y = 0;
+        full.w = 640;
+        full.h = 448;
+        renderer->func_0012B2B0(&full, &saved);
+    }
+    FadeQuad_001C4560 *q = (FadeQuad_001C4560 *)f24;
+    if (q->x != 0.0f || q->y != 0.0f) {
+        q->x = 0.0f;
+        q->y = 0.0f;
+        q->flags |= 1;
+    }
+    float w = (float)renderer->viewport.w;
+    q = (FadeQuad_001C4560 *)f24;
+    if (w != q->w) { q->w = w; q->flags |= 1; }
+    float h = (float)renderer->viewport.h;
+    q = (FadeQuad_001C4560 *)f24;
+    if (h != q->h) { q->h = h; q->flags |= 1; }
+    q = (FadeQuad_001C4560 *)f24;
+    q->color = (q->color & 0xffffff) | ((short)alpha << 24);
+    q->flags |= 2;
+    if (f34 != -1) {
+        ((FadeQuad_001C4560 *)f24)->SetScaledUV((float)(renderer->viewport.x + 1),
+                 (float)(renderer->viewport.x + renderer->viewport.w),
+                 (float)(renderer->viewport.y + 1),
+                 (float)(renderer->viewport.y + renderer->viewport.h));
+    }
+    ((FadeQuad_001C4560 *)f24)->func_001D5AD0();
+    if (f34 == -1 && D_002A8490->f270 > 1)
+        renderer->func_0012B2B0(&saved, 0);
     return ((S_1C4560_Call *)this)->func_00157960();
 }
 

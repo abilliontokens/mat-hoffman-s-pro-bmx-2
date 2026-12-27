@@ -3,6 +3,9 @@
 #include <xmmintrin.h>
 #include <new>
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+
 void *func_001E8A44(int size);
 void func_00133D80(void *p);
 extern int D_002B92E0;
@@ -181,6 +184,14 @@ struct SoultreeCollisionObject {
     void func_0019B760();
     void func_00133E60();
     void *func_0019D650(int flags);
+    __forceinline int CollideRay(void *param_1) {
+        int result = func_0019BB80(param_1);
+        if (result) {
+            func_0019BA70();
+            func_0019B890();
+        }
+        return result;
+    }
 };
 
 extern "C" void __stdcall func_0019BBD0(unsigned short param_1, int *param_2, int param_3, char *param_4, char *param_5);
@@ -193,7 +204,12 @@ int SoultreeCollisionObject::func_0019D680(void *param_1)
         return 0;
     }
     result = func_0019BB80(param_1);
-    if (result != 0) {
+    if (result) {
+        if (result > 0) {
+            _ReadWriteBarrier();
+        } else {
+            _ReadWriteBarrier();
+        }
         func_0019BA70();
         func_0019B890();
     }

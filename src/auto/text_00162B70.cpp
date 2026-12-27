@@ -3,6 +3,8 @@
 
 extern int D_0015B970;
 extern int D_0015BA70;
+void func_0015B970();
+void func_0015BA70();
 void *func_001E8A44(int size);
 void __stdcall func_00011FF0(void *p, int step, int count, int *ctor);
 
@@ -33,6 +35,7 @@ struct Mgr162B70 {
 extern Mgr162B70 *D_002BEAAC;
 extern char D_00282960[];
 void func_001E891B(void *p);
+struct C_00162F31 { char data[0x18]; void func_0015BA90(); void *func_00162F40(unsigned int flags); };
 struct Elem162ED0 { void func_0015B990(); };
 struct C_00162ED0 { void *func_00162ED0(unsigned int flags); };
 extern "C" void *memcpy(void *, const void *, unsigned int);
@@ -87,9 +90,9 @@ struct P163780 {
 extern char D_00276274[], D_002789B8[], D_0027626C[], D_00287D04[], D_00287D00[];
 struct Mgr162FB0 {
     int func_0013C9F0(void *a, char *b);
-    int func_0013C6E0(int h, char *buf, int n);
-    void func_0013AFF0(int h, int a, int b);
-    void func_0013C110(int h);
+    char *func_0013C6E0(int h, char *buf, int n);
+    int func_0013AFF0(int h, int a, int b);
+    int func_0013C110(int h);
 };
 extern Mgr162FB0 *D_002BEAAC_162;
 struct Entry162FB0 {
@@ -104,8 +107,9 @@ struct Src162FB0 {
     char pad8[0x1E0];
     int count1E8;
     Entry162FB0 *entries1EC;
-    int func_00164650(char *s);
+    unsigned char func_00164650(char *s);
 };
+
 struct Obj162FB0 {
     IVt163780 *vt;
     int unk4;
@@ -151,6 +155,13 @@ struct Vec4_162FB0 {
         ((volatile int *)this)[3] = ((const int *)&v)[3];
         return v;
     }
+};
+/* the loader's parameters have their address taken: they stay in memory */
+void func_0015BB70(void *p);
+#define ByAddress_162FB0(p) if (0) func_0015BB70(p)
+struct Point_162FB0 {
+    float x, y, z, w;
+    Point_162FB0() { z = 0; y = 0; x = 0; w = 1.0f; }
 };
 static __forceinline void SetTranslation_162FB0(float *m, Vec4_162FB0 v)
 {
@@ -286,7 +297,7 @@ void C_00162DF0::func_00162DF0(int count) {
         if (mem != 0) {
             a = (S_00162DF0_A *)(mem + 1);
             *mem = count;
-            func_00011FF0(a, 0x18, count, &D_0015B970);
+            func_00011FF0(a, 0x18, count, (int *)func_0015B970);
         } else {
             a = 0;
         }
@@ -299,7 +310,7 @@ void C_00162DF0::func_00162DF0(int count) {
         if (mem != 0) {
             b = (S_00162DF0_B *)(mem + 1);
             *mem = count;
-            func_00011FF0(b, 0x18, count, &D_0015BA70);
+            func_00011FF0(b, 0x18, count, (int *)func_0015BA70);
         } else {
             b = 0;
         }
@@ -318,10 +329,10 @@ void *C_00162ED0::func_00162ED0(unsigned int flags)
         char *p = (char *)this + n * 0x18;
         if (--n >= 0) {
             int k = n + 1;
-            for (; k; --k) {
+            do {
                 p -= 0x18;
                 ((Elem162ED0 *)p)->func_0015B990();
-            }
+            } while (--k);
         }
         if (flags & 1) func_001E891B(base);
         return base;
@@ -331,184 +342,154 @@ void *C_00162ED0::func_00162ED0(unsigned int flags)
     return this;
 }
 
+void *C_00162F31::func_00162F40(unsigned int flags)
+{
+ if (flags & 2) {
+ int *base=(int*)this-1;
+ int i=*base;
+ C_00162F31 *p=this+i;
+ while (--i>=0) { --p; p->func_0015BA90(); }
+ if(flags&1) func_001E891B(base);
+ return base;
+ }
+ func_0015BA90();
+ if(flags&1) func_001E891B(this);
+ return this;
+}
+
 void *func_001E8AA5(int size);
 extern "C" void _ReadWriteBarrier(void);
-#pragma optimize("a", on)
-int __stdcall func_00162FB0(Src162FB0 *volatile src, char *volatile name, Pack162FB0 *volatile pack)
+#pragma optimize("", on)
+int __stdcall func_00162FB0(Src162FB0 *src, char *name, Pack162FB0 *pack)
 {
-    int handle;
-    int table[0x100];
-    char buf[0x100];
-    float v20[4];
-    float v30[4];
-    float v44[4];
-    char out[0x10];
-    int found;
-    int count2;
-    int i;
-    int n;
-    int cnt;
-    float *mats;
-    handle = ((Mgr162FB0 *)D_002BEAAC)->func_0013C9F0(name, D_00276274);
+    ByAddress_162FB0(&src);
+    ByAddress_162FB0(&name);
+    ByAddress_162FB0(&pack);
+    int handle = ((Mgr162FB0 *)D_002BEAAC)->func_0013C9F0(name, D_00276274);
     if (handle == -1)
         return 0;
-    for (i = 0; i < 0x40; i++)
-        table[i] = 0;
-    count2 = 0;
-    found = 0;
-    if (((Mgr162FB0 *)D_002BEAAC)->func_0013C6E0(handle, buf, 0xff)) {
-        do {
-        char *s;
+
+    int found = 0;
+    int count2 = 0;
+    int table[0x100];
+    char buf[0x100];
+    int i;
+    int idx;
+    memset(table, 0, 0x100);
+    while (((Mgr162FB0 *)D_002BEAAC)->func_0013C6E0(handle, buf, 0xff)) {
         func_001EA1EE(buf);
-        s = func_001E95A4(buf, D_002789B8);
+        char *s = func_001E95A4(buf, D_002789B8);
         if (func_001EA426(s, D_0027626C) == 0) {
             found++;
         } else if (func_001EA426(s, D_00287D04) == 0) {
             if (found == 1)
                 count2++;
-            {
-                char *v = func_001E95A4(0, D_00287D00);
-                unsigned int idx = (unsigned char)src->func_00164650(v);
-                if (idx != 0xff && found == 1) {
-                    table[idx] = found;
-                    if (src->entries1EC[idx].f3C != 0)
-                        pack->countB++;
-                    if (src->entries1EC[idx].f38 != 0)
-                        pack->countA++;
-                }
+            idx = (unsigned char)src->func_00164650(func_001E95A4(0, D_00287D00));
+            if (idx != 0xff && found == 1) {
+                table[idx] = found;
+                if (src->entries1EC[idx].f3C != 0)
+                    pack->countB++;
+                if (src->entries1EC[idx].f38 != 0)
+                    pack->countA++;
             }
         }
-        } while (((Mgr162FB0 *)D_002BEAAC)->func_0013C6E0(*(volatile int *)&handle, buf, 0xff));
     }
-    {
-        Pack162FB0 *p = pack;
-        if (found < p->f34 || p->f34 == 0) p->f34 = found;
-        p = pack;
-        p->f38 = (float)(p->f34 - 1) / p->f30;
+    if (found < pack->f34 || pack->f34 == 0)
+        pack->f34 = found;
+    pack->f38 = (float)(pack->f34 - 1) / pack->f30;
+
+    float *mats = (float *)func_001E8AA5(src->count1E8 << 6);
+    for (i = 0; i < src->count1E8; i++)
+        AsmIdentityMatrix(mats + i * 16);
+
+    pack->func_00162DF0(pack->countB);
+    pack->func_001628C0(pack->countA);
+    for (i = 0; i < pack->countA; i++) {
+        ((IVt163780 *)pack->listA[i])->v7(pack->f34);
+        pack->listA[i]->f8 = (pack->kind24 >> 1) & 1;
     }
-    mats = (float *)func_001E8AA5(src->count1E8 << 6);
+    for (i = 0; i < pack->countB; i++) {
+        ((IVt163780 *)pack->listB[i])->v6(pack->f34);
+        pack->listB[i]->f8 = (pack->kind24 >> 2) & 1;
+    }
+    int idxA = 0;
+    int idxB = 0;
     for (i = 0; i < src->count1E8; i++) {
-        float *m = mats + i * 16;
-        AsmIdentityMatrix(m);
-    }
-    Pack162FB0 *p = pack;
-    p->func_00162DF0(p->countB);
-    p = pack;
-    p->func_001628C0(p->countA);
-    p = pack;
-    for (i = 0; i < p->countA; i++) {
-        Obj162FB0 *o = p->listA[i];
-        ((IVt163780 *)o)->v7(p->f34);
-        p = pack;
-        p->listA[i]->f8 = (p->kind24 >> 1) & 1;
-        p = pack;
-    }
-    for (i = 0; i < p->countB; i++) {
-        Obj162FB0 *o = p->listB[i];
-        ((IVt163780 *)o)->v6(p->f34);
-        p = pack;
-        p->listB[i]->f8 = (p->kind24 >> 2) & 1;
-        p = pack;
-    }
-    {
-        Src162FB0 *s = src;
-        int idxA = 0;
-        int idxB = 0;
-        for (i = 0; i < s->count1E8; i++) {
-            if (table[i] != 0) {
-                if (s->entries1EC[i].f3C != 0) {
-                    p->listB[idxB]->unk4 = i;
-                    idxB++;
-                    s = src;
-                    p = pack;
-                }
-                if (s->entries1EC[i].f38 != 0) {
-                    p->listA[idxA]->unk4 = i;
-                    idxA++;
-                    p = pack;
-                    s = src;
-                }
-            }
+        if (table[i] != 0) {
+            if (src->entries1EC[i].f3C != 0)
+                pack->listB[idxB++]->unk4 = i;
+            if (src->entries1EC[i].f38 != 0)
+                pack->listA[idxA++]->unk4 = i;
         }
     }
+
     ((Mgr162FB0 *)D_002BEAAC)->func_0013AFF0(handle, 0, 0);
-    v30[2] = 0; v30[1] = 0; v30[0] = 0; v30[3] = 1.0f;
-    v44[2] = 0; v44[1] = 0; v44[0] = 0; v44[3] = 1.0f;
-    v20[2] = 0; v20[1] = 0; v20[0] = 0; v20[3] = 1.0f;
-    cnt = 0;
-    while (((Mgr162FB0 *)D_002BEAAC)->func_0013C6E0(handle, buf, 0xff) && cnt < pack->f34) {
+    Point_162FB0 dir;
+    Point_162FB0 up;
+    Point_162FB0 pos;
+    int frame = 0;
+    while (((Mgr162FB0 *)D_002BEAAC)->func_0013C6E0(handle, buf, 0xff) && frame < pack->f34) {
         func_001EA1EE(buf);
         func_001E95A4(buf, D_002789B8);
-        if (count2 > 0) {
-            n = count2;
-            do {
-                ((Mgr162FB0 *)D_002BEAAC)->func_0013C6E0(handle, buf, 0xff);
-                func_001E95A4(buf, D_002789B8);
-                i = (unsigned char)src->func_00164650(func_001E95A4(0, D_00287D00));
-                if (i == 0xff) goto nextRecord;
+        for (int n = 0; n < count2; n++) {
+            Mgr162FB0 *mgr = (Mgr162FB0 *)D_002BEAAC;
+            if (mats == 0)
+                mgr = (Mgr162FB0 *)D_002BEAAC;
+            mgr->func_0013C6E0(handle, buf, 0xff);
+            func_001E95A4(buf, D_002789B8);
+            idx = (unsigned char)src->func_00164650(func_001E95A4(0, D_00287D00));
+            if (idx != 0xff) {
                 func_001E95A4(0, D_002789B8);
                 func_001E95A4(0, D_002789B8);
                 func_001E95A4(0, D_002789B8);
-                v30[0] = (float)func_001E9649(func_001E95A4(0, D_002789B8));
-                v30[2] = (float)func_001E9649(func_001E95A4(0, D_002789B8));
-                v30[1] = (float)func_001E9649(func_001E95A4(0, D_002789B8));
-                AsmVec3Normalize(v30, v30);
-                v44[0] = (float)func_001E9649(func_001E95A4(0, D_002789B8));
-                v44[2] = (float)func_001E9649(func_001E95A4(0, D_002789B8));
-                v44[1] = (float)func_001E9649(func_001E95A4(0, D_002789B8));
-                AsmVec3Normalize(v44, v44);
-                v20[0] = (float)func_001E9649(func_001E95A4(0, D_002789B8));
-                v20[2] = (float)func_001E9649(func_001E95A4(0, D_002789B8));
-                v20[1] = (float)func_001E9649(func_001E95A4(0, D_002789B8));
-                func_000265C0(mats + (i << 4), v20, v30, v44, 1, 1);
-nextRecord:
-                n--;
-            } while (n != 0);
-        }
-        Src162FB0 *current = src;
-        for (i = 0; i < current->count1E8; i++) {
-            Entry162FB0 *e = &current->entries1EC[i];
-            float *m = mats + i * 16;
-            if (e->f3C != 0 || e->f38 != 0) {
-                if (e->f38 == 0) {
-                    Vec4_162FB0 &r = *(Vec4_162FB0 *)((EObj_00162FB0 *)current->entries1EC[i].f34)->func_00199B00(out, current->f4);
-                    SetTranslation_162FB0(m, (*(Vec4_162FB0 *)v20 = r));
-                }
-                current = src;
-                ((EObj_00162FB0 *)current->entries1EC[i].f34)->func_0019AD60(current->f4, m);
-                current = src;
+                dir.x = (float)func_001E9649(func_001E95A4(0, D_002789B8));
+                dir.z = (float)func_001E9649(func_001E95A4(0, D_002789B8));
+                dir.y = (float)func_001E9649(func_001E95A4(0, D_002789B8));
+                AsmVec3Normalize(&dir.x, &dir.x);
+                up.x = (float)func_001E9649(func_001E95A4(0, D_002789B8));
+                up.z = (float)func_001E9649(func_001E95A4(0, D_002789B8));
+                up.y = (float)func_001E9649(func_001E95A4(0, D_002789B8));
+                AsmVec3Normalize(&up.x, &up.x);
+                pos.x = (float)func_001E9649(func_001E95A4(0, D_002789B8));
+                pos.z = (float)func_001E9649(func_001E95A4(0, D_002789B8));
+                pos.y = (float)func_001E9649(func_001E95A4(0, D_002789B8));
+                func_000265C0(mats + idx * 16, &pos.x, &dir.x, &up.x, 1, 1);
             }
         }
-        p = pack;
-        float time = (float)cnt / p->f30;
-        for (i = 0; i < p->countA; ++i) {
-            ((EObj_00162FB0 *)current->entries1EC[p->listA[i]->unk4].f34)->func_00197E70(v20);
-            p = pack;
-            ((IVt163780 *)p->listA[i])->v2(v20, time);
-            p = pack;
-            current = src;
+        for (i = 0; i < src->count1E8; i++) {
+            if (src->entries1EC[i].f3C != 0 || src->entries1EC[i].f38 != 0) {
+                if (src->entries1EC[i].f38 == 0) {
+                    char out[0x10];
+                    Vec4_162FB0 &r = *(Vec4_162FB0 *)((EObj_00162FB0 *)src->entries1EC[i].f34)->func_00199B00(out, src->f4);
+                    pos = *(Point_162FB0 *)&r;
+                    Vec4_162FB0 v = r;
+                    float (*rows)[4] = (float (*)[4])((char *)mats + (i << 6));
+                    rows[0][3] = v.x;
+                    rows[1][3] = v.y;
+                    rows[2][3] = v.z;
+                }
+                ((EObj_00162FB0 *)src->entries1EC[i].f34)->func_0019AD60(src->f4, mats + i * 16);
+            }
         }
-        float vecB[4];
-        for (i = 0; i < p->countB; ++i) {
-            ((EObj_00162FB0 *)current->entries1EC[p->listB[i]->unk4].f34)->func_00197B90(vecB);
-            p = pack;
-            ((IVt163780 *)p->listB[i])->v1(vecB, time);
-            p = pack;
-            current = src;
+        float time = (float)frame / pack->f30;
+        for (i = 0; i < pack->countA; i++) {
+            ((EObj_00162FB0 *)src->entries1EC[pack->listA[i]->unk4].f34)->func_00197E70(&pos.x);
+            ((IVt163780 *)pack->listA[i])->v2(&pos, time);
         }
-        ++cnt;
+        for (i = 0; i < pack->countB; i++) {
+            float turn[4];
+            ((EObj_00162FB0 *)src->entries1EC[pack->listB[i]->unk4].f34)->func_00197B90(turn);
+            ((IVt163780 *)pack->listB[i])->v1(turn, time);
+        }
+        frame++;
     }
     ((Mgr162FB0 *)D_002BEAAC)->func_0013C110(handle);
-    p = pack;
-    if (p->f2C == 1) {
-        for (i = 0; i < p->countA; ++i) {
-            func_0015BB70(p->listA[i]);
-            p = pack;
-        }
+    if (pack->f2C == 1) {
+        for (i = 0; i < pack->countA; i++)
+            func_0015BB70(pack->listA[i]);
     }
     return 1;
 }
-#pragma optimize("", on)
 int __stdcall func_00163780(int name, P163780 *p)
 {
     int mode;

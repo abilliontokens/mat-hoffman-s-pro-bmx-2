@@ -453,53 +453,51 @@ static __declspec(noinline) void func_00161170(S_00161170 *table)
     D_002EB250 = 0x1ff;
 }
 
-#pragma optimize("a", off)
+#pragma optimize("a", on)
 void func_001611C0(char *out, void *data, int size)
 {
     S_001611C0_State state;
     S_001611C0_BitReader br;
     S_00161170 table[0x8900];
-    unsigned int code, len, c, n, idx, hi, lo;
+    unsigned int code, n;
     int first;
     state.out = out;
     br.func_0001E3F0((u32 *)data, size * 8, 0);
     br.func_0001E550(0x20);
-    goto start;
-    do {
-        {
-            char *write = state.out;
-            *write++ = (char)state.prev;
-            first = state.prev;
-            state.out=write;
-        }
+    for (;;) {
+        func_00161170(table);
+        state.prev = br.func_0001E550(D_002E2978);
+        if (state.prev == 0x100) break;
+        char *write = state.out;
+        *write++ = (char)state.prev;
+        first = state.prev;
+        state.out = write;
         for (;;) {
             code = br.func_0001E550(D_002E2978);
-            if (code == 0x100) goto done;
+            if (code == 0x100) { br.func_0001E460(); return; }
             if (code == 0x102) break;
             if (code == 0x101) { D_002E2978++; continue; }
             unsigned int previous = state.prev;
             if (code >= D_002EB254) {
                 D_002E2980[0] = (char)first;
-                c = previous;
-                len = 1;
-                n=DecodeStringB_001611C0(len,table,c);
+                n = DecodeStringB_001611C0(1, table, previous);
             } else {
-                len = 0; c = code;
-                n=DecodeStringB_001611C0(len,table,c);
+                n = DecodeStringB_001611C0(0, table, code);
             }
-            first = D_002E2980[n-1];
-            while(n > 0) { --n; *state.out++ = D_002E2980[n]; }
-            hi = D_002EB254 >> 8; lo = D_002EB254 & 0xff; idx = (hi << 8) + lo;
+            first = D_002E2980[n - 1];
+            while (n > 0) {
+                --n;
+                *state.out++ = D_002E2980[n];
+            }
+            unsigned int hi = D_002EB254 >> 8;
+            unsigned int lo = D_002EB254 & 0xff;
+            unsigned int idx = (hi << 8) + lo;
             table[idx].unk4 = previous;
             table[idx].unk8 = (char)first;
             D_002EB254++;
             state.prev = code;
         }
-start:
-        func_00161170(table);
-        state.prev = br.func_0001E550(D_002E2978);
-    } while (state.prev != 0x100);
-done:
+    }
     br.func_0001E460();
 }
 #pragma optimize("", on)
@@ -794,26 +792,62 @@ S_Matrix16_00161AA0 func_00161AE0(V4_00161930 a, V4_00161930 b, V4_00161930 c, f
     return m;
 }
 
-void func_00161BE0(char *dst, char *src, __m128 *m, int count, int dstStride, int srcStride)
+__declspec(naked) void func_00161BE0(char *dst, char *src, __m128 *m, int count, int dstStride, int srcStride)
 {
-    if (count != 0) {
-        if (srcStride == 0) {
-            srcStride = dstStride;
-        }
-        do {
-            __m128 v = _mm_loadu_ps((float *)src);
-            __m128 t0 = _mm_mul_ps(m[0], v);
-            __m128 t2 = _mm_mul_ps(m[2], v);
-            __m128 t1 = _mm_mul_ps(m[1], v);
-            __m128 t3 = _mm_mul_ps(m[3], v);
-            __m128 s01 = _mm_add_ps(_mm_unpacklo_ps(t0, t1), _mm_unpackhi_ps(t0, t1));
-            __m128 s23 = _mm_add_ps(_mm_unpacklo_ps(t2, t3), _mm_unpackhi_ps(t2, t3));
-            __m128 res = _mm_add_ps(_mm_movelh_ps(s01, s23), _mm_movehl_ps(s23, s01));
-            _mm_storeu_ps((float *)dst, res);
-            src += srcStride;
-            dst += dstStride;
-            count--;
-        } while (count != 0);
+    __asm {
+        push ebp
+        mov ebp, esp
+        push ebx
+        mov edx, dword ptr [ebp + 0x10]
+        push esi
+        mov ecx, dword ptr [ebp + 0x14]
+        push edi
+        mov eax, dword ptr [ebp + 0x1c]
+        mov ebx, dword ptr [ebp + 0x18]
+        test ecx, ecx
+        je L_7c
+        test eax, eax
+        cmove eax, ebx
+        mov esi, dword ptr [ebp + 0xc]
+        mov edi, dword ptr [ebp + 8]
+        movaps xmm0, xmmword ptr [edx]
+        movaps xmm1, xmmword ptr [edx + 0x10]
+        movaps xmm2, xmmword ptr [edx + 0x20]
+        movaps xmm3, xmmword ptr [edx + 0x30]
+    L_30:
+        movups xmm4, xmmword ptr [esi]
+        mulps xmm0, xmm4
+        mulps xmm2, xmm4
+        mulps xmm1, xmm4
+        mulps xmm3, xmm4
+        movaps xmm4, xmm0
+        movaps xmm5, xmm2
+        unpcklps xmm0, xmm1
+        unpcklps xmm2, xmm3
+        unpckhps xmm4, xmm1
+        unpckhps xmm5, xmm3
+        addps xmm0, xmm4
+        addps xmm2, xmm5
+        movaps xmm4, xmm0
+        movlhps xmm0, xmm2
+        movhlps xmm2, xmm4
+        addps xmm0, xmm2
+        movaps xmm0, xmmword ptr [edx]
+        movaps xmm1, xmmword ptr [edx + 0x10]
+        movaps xmm2, xmmword ptr [edx + 0x20]
+        movaps xmm3, xmmword ptr [edx + 0x30]
+        movups xmmword ptr [edi], xmm0
+        add esi, eax
+        add edi, ebx
+        dec ecx
+        jne L_30
+    L_7c:
+        pop edi
+        pop esi
+        pop ebx
+        mov esp, ebp
+        pop ebp
+        ret
     }
 }
 

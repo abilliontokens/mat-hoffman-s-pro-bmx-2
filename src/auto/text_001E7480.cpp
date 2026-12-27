@@ -1352,9 +1352,11 @@ void __stdcall func_001E8200(int n, int isgn, float *a, int *ip, float *w)
 #pragma optimize("t", off)
 void func_001E83DF();
 #pragma optimize("t", off)
+void func_001E83DF(void);
 void func_001E8390(void *p)
 {
-    int hdr;
+    int func_001EB302(...);
+    unsigned int hdr;
     if (p == 0) return;
     if (D_002FB364 == 3) {
         func_001EB390(4);
@@ -1374,7 +1376,3 @@ void func_001E83DD()
 
 #pragma optimize("", on)
 
-void func_001E83DF(void) {
-    int func_001EB302(...);
-    func_001EB302(4);
-}

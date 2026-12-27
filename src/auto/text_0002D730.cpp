@@ -15,9 +15,24 @@ struct S_2D730_Transform {
     void func_000269B0(float, float, float);
     void func_0001C5B0(void *);
 };
-void func_00026340(void *, void *);
-float func_00011220(void *, void *);
-void func_0001C5E0(void *, float, void *);
+__declspec(noinline) void func_00026340(void *out, void *in) { AsmVec3Normalize((float *)out, (float *)in); }
+__declspec(noinline) float func_00011220(void *a, void *b)
+{
+    float s = ((float *)a)[1] * ((float *)b)[1] + ((float *)a)[0] * ((float *)b)[0];
+    return s + ((float *)a)[2] * ((float *)b)[2];
+}
+__declspec(noinline) V4_2D730 *func_0001C5E0(V4_2D730 *out, float s, void *in)
+{
+    *out = V4_2D730(s * ((float *)in)[0], s * ((float *)in)[1], s * ((float *)in)[2]);
+    return out;
+}
+__declspec(noinline) void S_2D730_Transform::func_0001C5B0(void *p)
+{
+    float *v = (float *)this;
+    v[0] = v[0] - ((float *)p)[0];
+    v[1] = v[1] - ((float *)p)[1];
+    v[2] = v[2] - ((float *)p)[2];
+}
 extern int D_002B7E94;
 extern int D_00276794;
 extern int D_002B9108;
@@ -27,7 +42,7 @@ extern int D_002B7E90;
 extern int D_00276780;
 extern int D_002B7E8C;
 extern int D_00276774;
-extern int D_002A10F0;
+extern const V4_2D730 D_002A10F0;
 extern int D_002A10F4;
 extern int D_002A10F8;
 extern int D_002A10FC;
@@ -112,7 +127,7 @@ extern int D_002B7E98;
 extern int D_002A7CB8;
 extern int D_002767AC;
 extern int D_002767A4;
-extern int D_002A1190;
+static int D_002A1190 = 3; /* physics steps per frame */
 extern float D_00275460;
 
 struct S_2D730_Node {
@@ -156,6 +171,32 @@ struct S_2D730_Node {
     float f238, f23C, f240;
     char pad244[12];
     float f250;
+    /* adds a force given in the node's own space to its accumulator */
+    void add_local_force(V4_2D730 &force)
+    {
+        S_2D730_Transform *space = *(S_2D730_Transform **)((char *)this + 0x22c);
+        if (space) {
+            V4_2D730 world;
+            space->func_00197EC0(&world, &force);
+            *(float *)((char *)this + 0x130) += world.x;
+            *(float *)((char *)this + 0x134) += world.y;
+            *(float *)((char *)this + 0x138) += world.z;
+        }
+    }
+    /* takes the part along `normal` out of the velocity */
+    __forceinline void remove_velocity(void *normal)
+    {
+        V4_2D730 projected;
+        func_0001C5E0(&projected, func_00011220(normal, &f238), normal);
+        ((S_2D730_Transform *)&f238)->func_0001C5B0(&projected);
+    }
+    void add_brake_force(const float &amount)
+    {
+        double mass = f250;
+        V4_2D730 force;
+        force = V4_2D730(0.0f, 0.0f, -(mass * amount), 1.0f);
+        add_local_force(force);
+    }
 };
 
 struct S_2D730_State {
@@ -171,13 +212,16 @@ struct S_2D730_State {
     int f1a0[4];
     char pad1b0[0x1d8 - 0x1b0];
     S_2D730_State *f1d8, *f1dc, *f1e0;
-    int func_00026A70(int);
-    bool either_surface(int a, int b) { return func_00026A70(a) || func_00026A70(b); }
-    int has_surface(int id) { if (f1d8) { if (f1d8->f68 == id) return 1; } return 0; }
+    /* is the surface under the bike of this kind? */
+    __declspec(noinline) int func_00026A70(int id) { if (f1d8) { if (f1d8->f68 == id) return 1; } return 0; }
+    bool either_surface(const int &a, const int &b) { return func_00026A70(a) || func_00026A70(b); }
+    __forceinline int has_surface(int id) { if (f1d8) { if (f1d8->f68 == id) return 1; } return 0; }
 };
 
 struct C_0002D730 {
-    char pad0[0x1e0];
+    char pad0[0x8c];
+    V4_2D730 f8c, f9c;
+    char padac[0x1e0 - 0xac];
     S_2D730_Node *f1e0;
     void *f1e4;
     S_2D730_State *f1e8;
@@ -221,6 +265,42 @@ struct C_0002D730 {
     void func_0002CB00(float);
     void func_00027860(float);
     void func_0002A250(float);
+    /* starts and ends the airborne-off-a-ramp states from the surface under the bike */
+    __forceinline void update_ramp_state()
+    {
+        if (f1e8->f68 && ((f1e8->has_surface(D_002B9108) ||
+                 f1e8->has_surface(D_002B911C)) && *(int *)((char *)this + 0x9e0)))
+                *(int *)((char *)this + 0x444) = 1;
+        else if (f1e8->f68)
+                *(int *)((char *)this + 0x444) = 0;
+        if (!*(int *)((char *)this + 0x680) && !f440 && !f1e8->f68 &&
+            AsmAbsF(*(float *)((char *)this + 0x120)) < 0.707f &&
+            f1e0->f23C >= 0.0f &&
+            f1e8->either_surface(D_002B9108, D_002B911C)) {
+            *(int *)((char *)this + 0x680) = 1;
+            f1e0->remove_velocity(f1e8->f1a0);
+        }
+        if (*(int *)((char *)this + 0x680) && (f1e8->f68 || f468)) {
+            *(int *)((char *)this + 0x680) = 0;
+            if (!f468 && *(float *)((char *)this + 0x760) >= 0.0f)
+                func_00027C50(1.0f);
+        }
+        if (!*(int *)((char *)this + 0x684) &&
+            ((f1e8->f1dc && f1e8->f1dc->f68 == D_002B910C) ||
+             (f1e8->f1e0 && f1e8->f1e0->f68 == D_002B910C)))
+            *(int *)((char *)this + 0x684) = 1;
+        if (*(int *)((char *)this + 0x684) &&
+            !(f1e8->f1dc && f1e8->f1dc->f68 == D_002B910C) &&
+            !(f1e8->f1e0 && f1e8->f1e0->f68 == D_002B910C))
+            *(int *)((char *)this + 0x684) = 0;
+        if (!f440 && *(int *)((char *)this + 0x680) && *(int *)((char *)this + 0x444)) {
+            f440 = 1;
+            *(int *)((char *)this + 0x680) = 0;
+            f1e8->f1d8 = 0;
+            f1e0->f23C = D_002A1188;
+        }
+        if (f440 && (f1e8->f68 || f468)) f440 = 0;
+    }
 };
 
 extern float D_00275AEC;
@@ -311,12 +391,10 @@ void C_0002D730::func_0002D730(float dt)
         ((S_2D730_Component *)f1e4)->set_speed(32.2f);
     else {
         if (!*(int *)((char *)this + 0x680) || !(AsmAbsF(f1e0->f23C) < *(float *)((char *)this + 0x58c)) || f440) {
-            {
-                if (*(int *)((char *)this + 0x684))
-                    ((S_2D730_Component *)f1e4)->set_speed(D_002A118C * 32.2f);
-                else
-                    ((S_2D730_Component *)f1e4)->set_speed(*(float *)((char *)this + 0x28) + 32.2f);
-            }
+            if (*(int *)((char *)this + 0x684))
+                ((S_2D730_Component *)f1e4)->set_speed(D_002A118C * 32.2f);
+            else
+                ((S_2D730_Component *)f1e4)->set_speed(*(float *)((char *)this + 0x28) + 32.2f);
         }
     }
     if (!(D_002B7EA4 & 16)) {
@@ -331,9 +409,10 @@ void C_0002D730::func_0002D730(float dt)
     }
     ((S_2D730_Sub *)f1ec)->func_00030CE0(dt);
     float step = *(float *)&D_002B7E9C;
-    *(V4_2D730 *)((char *)this + 0x8c) = *(V4_2D730 *)&D_002A10F0;
-    *(V4_2D730 *)((char *)this + 0x9c) = *(V4_2D730 *)&D_002A10F0;
-    step *= dt;
+    f8c = D_002A10F0;
+    f9c = D_002A10F0;
+    double timeStep = dt;
+    step *= timeStep;
     for (int iteration = 0; iteration < D_002A1190; ++iteration) {
     if (!(D_002B7EA4 & 64)) {
         D_002B7EA4 |= 64;
@@ -435,21 +514,12 @@ void C_0002D730::func_0002D730(float dt)
         *(float *)((char *)this + 0x4ec) -= step;
     } else
         *(float *)((char *)f20c + 0x3c) = 1.0f;
-    if (AsmAbsF(*(float *)((char *)f1e0 + 0x170)) > AsmAbsF(*(float *)((char *)this + 0x9c))) *(float *)((char *)this + 0x9c) = *(float *)((char *)f1e0 + 0x170);
-    if (AsmAbsF(*(float *)((char *)f1e0 + 0x174)) > AsmAbsF(*(float *)((char *)this + 0xa0))) *(float *)((char *)this + 0xa0) = *(float *)((char *)f1e0 + 0x174);
-    if (AsmAbsF(*(float *)((char *)f1e0 + 0x178)) > AsmAbsF(*(float *)((char *)this + 0xa4))) *(float *)((char *)this + 0xa4) = *(float *)((char *)f1e0 + 0x178);
+    if (AsmAbsF(*(float *)((char *)f1e0 + 0x170)) > AsmAbsF(f9c.x)) f9c.x = *(float *)((char *)f1e0 + 0x170);
+    if (AsmAbsF(*(float *)((char *)f1e0 + 0x174)) > AsmAbsF(f9c.y)) f9c.y = *(float *)((char *)f1e0 + 0x174);
+    if (AsmAbsF(*(float *)((char *)f1e0 + 0x178)) > AsmAbsF(f9c.z)) f9c.z = *(float *)((char *)f1e0 + 0x178);
     func_0002A250(dt);
     if (f468) {
-        S_2D730_Node *node = f1e0;
-        V4_2D730 impulse;
-        impulse = V4_2D730(0.0f, 0.0f, -(*(float *)((char *)this + 0x5c4) * *(float *)((char *)node + 0x250)), 1.0f);
-        if (*(void **)((char *)node + 0x22c)) {
-            V4_2D730 transformed;
-            ((S_2D730_Transform *)*(void **)((char *)node + 0x22c))->func_00197EC0(&transformed, &impulse);
-            *(float *)((char *)node + 0x130) += transformed.x;
-            *(float *)((char *)node + 0x134) += transformed.y;
-            *(float *)((char *)node + 0x138) += transformed.z;
-        }
+        f1e0->add_brake_force(*(float *)((char *)this + 0x5c4));
         ((S_2D730_Component *)f210)->tick(step);
     }
     if (!(D_002B7EA4 & 32768)) {
@@ -457,9 +527,9 @@ void C_0002D730::func_0002D730(float dt)
         D_002B7E64 = (int)((S_2D730_Mgr *)D_002A7CB8)->func_00026500((int)&D_00276708, (void *)-1);
     }
     ((S_2D730_Component *)f1e0)->tick(step);
-    if (AsmAbsF(*(float *)((char *)f1e0 + 0x6c)) > AsmAbsF(*(float *)((char *)this + 0x8c))) *(float *)((char *)this + 0x8c) = *(float *)((char *)f1e0 + 0x6c);
-    if (AsmAbsF(*(float *)((char *)f1e0 + 0x70)) > AsmAbsF(*(float *)((char *)this + 0x90))) *(float *)((char *)this + 0x90) = *(float *)((char *)f1e0 + 0x70);
-    if (AsmAbsF(*(float *)((char *)f1e0 + 0x74)) > AsmAbsF(*(float *)((char *)this + 0x94))) *(float *)((char *)this + 0x94) = *(float *)((char *)f1e0 + 0x74);
+    if (AsmAbsF(*(float *)((char *)f1e0 + 0x6c)) > AsmAbsF(f8c.x)) f8c.x = *(float *)((char *)f1e0 + 0x6c);
+    if (AsmAbsF(*(float *)((char *)f1e0 + 0x70)) > AsmAbsF(f8c.y)) f8c.y = *(float *)((char *)f1e0 + 0x70);
+    if (AsmAbsF(*(float *)((char *)f1e0 + 0x74)) > AsmAbsF(f8c.z)) f8c.z = *(float *)((char *)f1e0 + 0x74);
     }
     if (!(D_002B7EA4 & 65536)) {
         D_002B7EA4 |= 65536;
@@ -483,41 +553,7 @@ void C_0002D730::func_0002D730(float dt)
         ((S_2D730_Transform *)*(void **)((char *)this + 0x224))->func_000269B0(*(float *)((char *)this + 0x120), 3.402823466e38f, 3.402823466e38f);
         ((S_2D730_Transform *)*(void **)((char *)this + 0x228))->func_000269B0(*(float *)((char *)this + 0x124), 3.402823466e38f, 3.402823466e38f);
     }
-    if (f1e8->f68 && ((f1e8->has_surface(D_002B9108) ||
-             f1e8->has_surface(D_002B911C)) && *(int *)((char *)this + 0x9e0)))
-            *(int *)((char *)this + 0x444) = 1;
-    else if (f1e8->f68)
-            *(int *)((char *)this + 0x444) = 0;
-    if (!*(int *)((char *)this + 0x680) && !f440 && !f1e8->f68 &&
-        AsmAbsF(*(float *)((char *)this + 0x120)) < 0.707f &&
-        f1e0->f23C >= 0.0f &&
-        f1e8->either_surface(D_002B9108, D_002B911C)) {
-        *(int *)((char *)this + 0x680) = 1;
-        float *velocity = &f1e0->f238;
-        V4_2D730 projected;
-        func_0001C5E0(&projected, func_00011220(f1e8->f1a0, velocity), f1e8->f1a0);
-        ((S_2D730_Transform *)velocity)->func_0001C5B0(&projected);
-    }
-    if (*(int *)((char *)this + 0x680) && (f1e8->f68 || f468)) {
-        *(int *)((char *)this + 0x680) = 0;
-        if (!f468 && *(float *)((char *)this + 0x760) >= 0.0f)
-            func_00027C50(1.0f);
-    }
-    if (!*(int *)((char *)this + 0x684) &&
-        ((f1e8->f1dc && f1e8->f1dc->f68 == D_002B910C) ||
-         (f1e8->f1e0 && f1e8->f1e0->f68 == D_002B910C)))
-        *(int *)((char *)this + 0x684) = 1;
-    if (*(int *)((char *)this + 0x684) &&
-        !(f1e8->f1dc && f1e8->f1dc->f68 == D_002B910C) &&
-        !(f1e8->f1e0 && f1e8->f1e0->f68 == D_002B910C))
-        *(int *)((char *)this + 0x684) = 0;
-    if (!f440 && *(int *)((char *)this + 0x680) && *(int *)((char *)this + 0x444)) {
-        f440 = 1;
-        *(int *)((char *)this + 0x680) = 0;
-        f1e8->f1d8 = 0;
-        f1e0->f23C = D_002A1188;
-    }
-    if (f440 && (f1e8->f68 || f468)) f440 = 0;
+    update_ramp_state();
     if (f1e8->f68) {
         *(int *)((char *)this + 0x714) = 1;
         *(int *)((char *)this + 0x478) = 1;

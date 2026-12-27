@@ -169,6 +169,51 @@ struct C_000EBE30 {
     void func_000EC7E0();
 };
 
+/* Used by the page's setup at 0x000EC030, still merged with func_000EBE90. */
+struct C_000EC030_Icon {
+    char pad0[0x28];
+    unsigned int f28;
+    unsigned int f2C;
+    char pad30[0xb];
+    unsigned char f3B;
+    unsigned int f3C;
+    unsigned int f40;
+    unsigned int f44;
+    unsigned int f48;
+    char pad4C[0xc];
+    unsigned char f58;
+    C_000EC030_Icon *func_001D5760();
+    void func_001D5810(char *s, float x, float y, int c);
+};
+struct C_000EC030_Text {
+    C_000EC030_Text *func_001B12C0(int a);
+    void func_001B13A0(char *a, char *b, int c, int d);
+    void func_001B1580(char *a, char *b, int c, int d);
+    void func_001B1A30(float x, float y, int c);
+    void func_001B19A0(int v);
+    void func_001B2270(unsigned int color);
+};
+struct C_000EC030_Fonts { void *func_0018C160(char *s); };
+struct C_000EC030_Global {
+    char pad0[0x2E8];
+    S_EBE90_Sel *f2E8;
+    C_000EC030_Fonts *f2EC;
+};
+struct C_000EC030_Page {
+    char pad0[0x280];
+    C_000EC030_Text *f280[8];
+    C_000EC030_Icon *f2A0[16];
+    char pad2E0[0x320 - 0x2E0];
+    C_000EC030_Icon *f320;
+    char pad324[0x338 - 0x324];
+    C_000EC030_Text *f338;
+    void func_001BE4F0(int a, int b, int c);
+    void func_001577A0(C_000EC030_Text *t, int v);
+};
+extern char D_00278690[], D_002786A0[], D_00278678[], D_002786B0[], D_0027E52C[];
+extern int D_0028F5E0;
+extern void *func_001E8A44(int n);
+
 void C_000EBCD0::func_000EBB70()
 {
     C_000EBB_Elem *m;
@@ -295,12 +340,14 @@ void C_000EBE30::func_000EBE30()
 void C_000EBE30::func_000EBE90()
 {
     S_EBE90_Ctx *ctx = (S_EBE90_Ctx *)unk124;
+    int i;
+
     unk30C = 0;
     unk310 = 0;
     unk308 = 0;
     unk314 = 0;
     unk324 = 0;
-    for (int i = 0; i < 8; i++) {
+    for (i = 0; i < 8; i++) {
         D_002A8490->f2E0->f2C8->flags[i] = 0;
         arr2E0[i] = 0;
     }
@@ -334,12 +381,75 @@ void C_000EBE30::func_000EBE90()
     unk388 = 0;
     unk38C = 0;
     unk390 = 0;
-    int selected = D_002A8490->f2E8->f4->fa50;
-    D_002B91AC->unk34->func_0005E840(selected);
+    D_002B91AC->unk34->func_0005E840(D_002A8490->f2E8->f4->fa50);
     D_002B91AC->func_000BF860(0, 0x1eb, 0x184, 0);
     D_002B91AC->unk38->func_0005E840(D_002A8490->f2E8->f4->f7c8);
     D_002B91AC->func_000BF860(1, 0x17b, 0x184, 0);
     D_002B91AC->unk3C->func_0005E840(D_002A8490->f2E8->f4->f838);
+}
+
+/* still part of func_000EBE90's symbol */
+C_000EC030_Page *__fastcall func_000EC030(C_000EC030_Page *self, int unused, int a, int b, int c)
+{
+    int i;
+    void *m;
+    C_000EC030_Text *t;
+    C_000EC030_Icon *o;
+
+    self->func_001BE4F0(a, b, c);
+    ((C_000EC030_Global *)D_002A8490)->f2EC->func_0018C160(D_00278690);
+    ((C_000EC030_Global *)D_002A8490)->f2EC->func_0018C160(D_002786A0);
+    ((C_000EC030_Global *)D_002A8490)->f2EC->func_0018C160(D_00278678);
+    m = func_001E8A44(0x184);
+    t = m ? ((C_000EC030_Text *)m)->func_001B12C0(1) : 0;
+    self->f338 = t;
+    t->func_001B1580(D_002786A0, D_002786A0, *(int *)((char *)((C_000EC030_Global *)D_002A8490)->f2E8->f4 + 0xa48), 0);
+    self->f338->func_001B1A30(320.0f, 92.0f, 0);
+    self->f338->func_001B2270(0xffcccccc);
+    self->f338->func_001B19A0(D_0028F5E0);
+    self->func_001577A0(self->f338, -1);
+    m = func_001E8A44(0x64);
+    o = m ? ((C_000EC030_Icon *)m)->func_001D5760() : 0;
+    self->f320 = o;
+    o->func_001D5810(D_0027E52C, 0, 70.0f, 0);
+    o = self->f320;
+    if (o->f2C != 0x439a0000) { o->f2C = 0x439a0000; o->f58 |= 1; }
+    o = self->f320;
+    if (o->f28 != 0x44200000) { o->f28 = 0x44200000; o->f58 |= 1; }
+    o = self->f320;
+    unsigned char flags = o->f58 | 2;
+    o->f3B = 0xb2;
+    o->f58 = flags;
+    for (i = 0; i < 16; i++) {
+        m = func_001E8A44(0x64);
+        C_000EC030_Icon *p = m ? ((C_000EC030_Icon *)m)->func_001D5760() : 0;
+        self->f2A0[i] = p;
+        if (i % 2 == 0) {
+            p->func_001D5810(D_002786B0, 100.0f, (i / 2) * 35.0f + 82.0f, 0);
+        } else {
+            p->func_001D5810(D_002786B0, 321.0f, (i / 2) * 35.0f + 82.0f, 0);
+            p = self->f2A0[i];
+            p->f40 = 0;
+            p->f44 = 0;
+            unsigned char fl = p->f58 | 4;
+            p->f3C = 0x3f800000;
+            p->f48 = 0x3f800000;
+            p->f58 = fl;
+        }
+        p = self->f2A0[i];
+        if (p->f28 != 0x435d0000) { p->f28 = 0x435d0000; p->f58 |= 1; }
+    }
+    for (i = 0; i < 8; i++) {
+        m = func_001E8A44(0x184);
+        t = m ? ((C_000EC030_Text *)m)->func_001B12C0(1) : 0;
+        self->f280[i] = t;
+        t->func_001B13A0(D_002786A0, D_002786A0, 0, 50);
+        self->f280[i]->func_001B1A30(320.0f, i * 35.0f + 92.0f, 0);
+        self->f280[i]->func_001B19A0(D_0028F5E0);
+        self->f280[i]->func_001B2270(0xffcccccc);
+        self->func_001577A0(self->f280[i], -1);
+    }
+    return self;
 }
 
 void C_000EBE30::func_000EC320()

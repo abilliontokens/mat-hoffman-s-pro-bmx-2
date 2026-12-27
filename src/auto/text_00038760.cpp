@@ -13,6 +13,13 @@ struct S_00038760_Arr {
             return items[i];
         return 0;
     }
+    void *atx(int i) { return count > 0 && items != 0 && i < count ? items[i] : 0; }
+    void *ate(int i) {
+        if (count <= 0) return 0;
+        void **p = items;
+        if (!p || i >= count) return 0;
+        return p[i];
+    }
     void *atv(int i) {
         int n = *(volatile int *)&count;
         if (n > 0 && items != 0 && i < n)
@@ -36,7 +43,13 @@ struct S_00038760_Owner {
     void *fEC;               /* 0xEC */
 };
 
+struct S_00038760_DataRef {
+    S_00038760_Data *ptr;
+    S_00038760_Data *get() { return ptr; }
+};
+
 struct S_00038760_Entry {
+    S_00038760_DataRef *ref() { return (S_00038760_DataRef *)&data; }
     int type;                /* 0x00 */
     S_00038760_Owner *owner; /* 0x04 */
     int pad8;
@@ -68,6 +81,11 @@ struct C_00038850_Item {
 };
 
 #include "grid_000392B0.h"
+
+static __forceinline bool operator==(const S_000392B0_Vec4 &a, const S_000392B0_Vec4 &b)
+{
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
 
 struct S_000392B0_Text {
     virtual void v0();
@@ -112,7 +130,7 @@ struct C_00038760 {
     int *func_000389C0(int param_1);
     int *func_00038A10(int param_1, int *param_2);
     int func_00038A70(void *param_1, void **param_2);
-    int func_00038760(float x, float y, float z, int unused, int *out);
+    int func_00038760(S_000392B0_Vec4 pos, int *out);
     int func_00038B10(void *obj, S_000392B0_Vec4 va, S_000392B0_Vec4 vb, int *ox, int *oy, int *oz, int flag);
     int func_000392B0();
 };
@@ -122,37 +140,36 @@ extern float D_00275548;
 extern float D_00275AEC;
 extern float D_00275460;
 
-int C_00038760::func_00038760(float x, float y, float z, int unused, int *out)
+int C_00038760::func_00038760(S_000392B0_Vec4 pos, int *out)
 {
-    int ret = 0;
-    int i;
-    int j;
+    int found = 0;
+    S_00038760_Entry *e;
+    S_00038760_Entry *hit;
 
-    for (i = 0; i < arr.count; i++) {
-        S_00038760_Entry *e = (S_00038760_Entry *)arr.atv(i);
-        if (e->type == 1) {
-            S_00038760_Vec *v = &((S_00038760_Data *)e->data)->pos;
-            if (x == v->x && y == v->y && z == v->z) {
-                ret = 1;
-                for (j = 0; j < arr.count; j++) {
-                    S_00038760_Entry *e2 = (S_00038760_Entry *)arr.atv(j);
-                    if (e2->type == 2) {
-                        if (e2->owner->fE8 == e->data) {
-                            *out = j;
-                            goto done;
-                        }
-                        if (e2->owner->fEC == e->data) {
-                            *out = j;
-                            goto done;
-                        }
-                    }
+    for (int i = 0; i < arr.count; i++) {
+        e = (S_00038760_Entry *)arr.at(i);
+        if (e->type == 1 && pos == *(S_000392B0_Vec4 *)&((S_00038760_Data *)e->data)->pos) {
+            hit = e;
+            found = 1;
+            break;
+        }
+    }
+    if (found) {
+        for (int j = 0; j < arr.count; j++) {
+            e = (S_00038760_Entry *)arr.at(j);
+            if (e->type == 2) {
+                if (e->owner->fE8 == hit->data) {
+                    *out = j;
+                    break;
                 }
-                goto done;
+                if (e->owner->fEC == hit->data) {
+                    *out = j;
+                    break;
+                }
             }
         }
     }
-done:
-    return ret;
+    return found;
 }
 
 extern "C" void _ReadWriteBarrier(void);

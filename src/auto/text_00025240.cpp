@@ -36,6 +36,7 @@ struct S_25240_Hold {
     char pad8[8];
     int f10;
     void func_00164820(int a);
+    void func_00166C80(void *a, int b);
 };
 struct S_25240_Y { char pad0[8]; void *f8; };
 struct S_25240_Own {
@@ -43,6 +44,13 @@ struct S_25240_Own {
     S_25240_Hold *f1a4;
     char pad1a8[4];
     S_25240_Y *f1ac;
+    __forceinline void Play(int idx)
+    {
+        if (f1a4->f10 == 0)
+            f1a4->func_00166C80(((void **)f1ac)[idx], 1);
+        else
+            f1a4->func_00164820(((int *)f1ac)[idx]);
+    }
 };
 struct S_25240_Item {
     char pad0[0x28];
@@ -57,6 +65,14 @@ struct S_25240_Item {
     u8 f7a;
     char pad7b;
     void func_00022E30(void);
+    __forceinline void Play(int idx)
+    {
+        S_25240_Hold *hold = f28->f1a4;
+        if (hold->f10 == 0)
+            hold->func_00166C80(((void **)f28->f1ac)[idx], 1);
+        else
+            hold->func_00164820(((int *)f28->f1ac)[idx]);
+    }
 };
 struct C_00025240 {
     char pad0[0x30];
@@ -414,7 +430,7 @@ int C_00025240::func_00025240(void)
     int n2, n1, lim, m, i;
     int cnt;
     int j;
-    int acc, k;
+    int k;
     S_25240_Pt *pt;
 
     if (f30 <= 0)
@@ -427,50 +443,37 @@ int C_00025240::func_00025240(void)
         n1 = (int)((float)f64[f6c[i].f0]->f4 / ((float)f6c[i].f4 * D_0027651C));
         n2 = (int)((float)f6c[i].f4 * D_0027651C + D_00275460);
         j = 0;
-        acc = 0;
-        m = 0;
-        if (acc < n2) do {
+        for (m = 0; m < n2; m++) {
             if (j >= f6c[i].f4)
                 break;
             k = 0;
             cnt = k;
             lim = func_00011260(3, 4);
-            {
-                for (; k < f30 && cnt < lim && j < f6c[i].f4; k++) {
-                    if (f60[k]->f7a == 1) {
-                        f60[k]->f30 = f6c[i].f0;
-                        f60[k]->f3c = f60[k]->f30;
-                        f60[k]->f2c = f64[f60[k]->f30];
-                        f60[k]->f34 = acc;
-                        f60[k]->f40 = f60[k]->f34;
-                        f60[k]->f38 = f60[k]->f34 + 1;
-                        {
+            for (; k < f30 && cnt < lim && j < f6c[i].f4; k++) {
+                if (f60[k]->f7a == 1) {
+                    f60[k]->f30 = f6c[i].f0;
+                    f60[k]->f3c = f60[k]->f30;
+                    f60[k]->f2c = f64[f60[k]->f30];
+                    f60[k]->f34 = m * n1;
+                    f60[k]->f40 = f60[k]->f34;
+                    f60[k]->f38 = f60[k]->f34 + 1;
+                    {
                         S_25240_Item *item = f60[k];
                         pt = &item->f2c->f18[item->f38];
                         *(int *)&item->f4c.x = *(const int *)&pt->x;
                         *(int *)&item->f4c.y = *(const int *)&pt->y;
                         *(int *)&item->f4c.z = *(const int *)&pt->z;
                         item->f4c.w = 1.0f;
-                        }
-                        pt = &f60[k]->f2c->f18[f60[k]->f34];
-                        f60[k]->f28->f1a4->f4->func_00199600(S_25240_V4(*pt));
-                        {
-                        S_25240_Own &owner = *f60[k]->f28;
-                        S_25240_Hold *hold = owner.f1a4;
-                        if (hold->f10 == 0)
-                            func_00166C80(owner.f1ac->f8, 1);
-                        else
-                            hold->func_00164820((int)owner.f1ac->f8);
-                        }
-                        f60[k]->f7a = 0;
-                        cnt++;
-                        j++;
                     }
+                    pt = &f60[k]->f2c->f18[f60[k]->f34];
+                    f60[k]->f28->f1a4->f4->func_00199600(S_25240_V4(*pt));
+                    f60[k]->Play(2);
+                    f60[k]->f7a = 0;
+                    cnt++;
+                    j++;
                 }
             }
-            m++;
-            acc += n1;
-        } while (m < n2);
+        }
     }
     {
         S_25240_V3 *dst = (S_25240_V3 *)&f60[0]->f6c;

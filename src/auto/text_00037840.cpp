@@ -1,6 +1,8 @@
 /* 8 functions from 0x000377E0 to 0x00038760, found by Ghidra. */
 #include "common.h"
 #include "ghidra.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern int D_00276DDC;
 extern float D_00275460, D_00275AE8, D_00275548, D_00275F64;
 extern char D_002A5870[], D_00276C34[];
@@ -49,6 +51,7 @@ extern int D_00276CE4;
 extern int D_002A8490;
 void func_001E891B(void *p);
 void __stdcall func_00035300(void *a, int b);
+struct C_35300 { void func_00035300(void *a, int b); };
 
 void *func_001E8A44(int size);
 struct V4_378D0 {
@@ -135,14 +138,19 @@ struct S_00037840_B {
     void func_001BB4D0(int a);
 };
 
-void func_00037840(S_00037840_A *a1, S_00037840_B *a2, int a3, int a4)
+#pragma optimize("", on)
+void func_00037840(int a1, S_00037840_B *a2, int a3, int a4)
 {
-    if (a4 != 0) {
-        if (!IsFirstRider_37840(a1)) {
-            return;
-        }
-        func_00035300(&a2->f24, a2->fDC);
-        a2->func_001BB4D0(0);
+    if (!a4) return;
+    char *p = *(char **)(D_002A8490 + 0x2a4);
+    C_35300 *player = (C_35300 *)p;
+    p = *(char **)(p + 0x64);
+    p = *(char **)(p + 0x4e0);
+    p = *(char **)(p + 0x1a8);
+    int owner = *(int *)(p + 0x1e0);
+    S_00037840_B *item = a2;
+    if (owner == *(int *)(a1 + 0x64)) {
+        player->func_00035300(&item->f24, item->fDC);
+        item->func_001BB4D0(0);
     }
 }
-

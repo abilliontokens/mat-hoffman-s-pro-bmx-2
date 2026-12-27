@@ -6,6 +6,7 @@ struct C_6A70_V4 { float x, y, z, w; };
 
 struct C_6A70_Item {
     virtual void v0(void *cfg, int a);
+    virtual void v1(void *arg, void *obj);
     int f4;
 };
 
@@ -44,6 +45,7 @@ struct C_6A70_Obj {
     char f1D8[0x104];
     char pad2DC[0x2ec - 0x2dc];
     u8 b2EC;
+    void func_001BBAE0(int a);
     C_6A70_Obj *func_001BB680(int a);
     void func_001BC040(C_6A70_V4 a, C_6A70_V4 b, C_6A70_V4 c, C_6A70_V4 d, int e, int f, int g, int h);
 };
@@ -65,6 +67,7 @@ struct C_6A70 {
     char f90[0x78];
     C_6A70_Data *f108;
     C_6A70_Item **f10C;
+    int func_001B6E00(void *arg);
     int func_001B6A70(C_6A70_Cfg *cfg, int a1, int a2, C_6A70_Src *a3, int a4);
 };
 extern char D_0027CC48[], D_0027CC38[], D_0028CE4C[], D_0028CE38[], D_0027CAD4[], D_0028CE20[], D_0028CE04[], D_0028CDEC[];
@@ -342,7 +345,6 @@ int C_6A70::func_001B6A70(C_6A70_Cfg *cfg, int a1, int a2, C_6A70_Src *a3, int a
     char buf4[0x104];
     C_6A70_Data *d;
     C_6A70_Obj *o;
-
     cfg->func_00168BE0(D_00276980, D_00275630, f18, 0x78);
     cfg->func_00168C20(D_0027A84C, 0, &f8);
     cfg->func_00168C20(D_00284B7C, 1, &fC);
@@ -388,6 +390,19 @@ int C_6A70::func_001B6A70(C_6A70_Cfg *cfg, int a1, int a2, C_6A70_Src *a3, int a
     }
     return 1;
 }
+
+void func_001E891B(void *p);
+int C_6A70::func_001B6E00(void *arg)
+{
+    f4->func_001BBAE0((*(int **)((char *)arg + 0x4ac))[fC]);
+    for (int i = 0; i < f8; i++) {
+        f10C[i]->v1(arg, f4);
+    }
+    func_001E891B(f108);
+    f108 = 0;
+    return 1;
+}
+
 #pragma optimize("", on)
 C_001B6E70 *C_001B6E70::func_001B6E70(void *param) {
     ((C_00157600 *)this)->func_00157600(param);

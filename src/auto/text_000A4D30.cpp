@@ -3,7 +3,110 @@
 #define I4(p, o) (*(int *)((char *)(p) + (o)))
 #define P4(p, o) (*(char **)((char *)(p) + (o)))
 /* TMP experiment macros (removed again once the function is final) */
-#define TMP_A low
+#define TMP_LOW for (low = 0; low < 8; ++low) {
+#define TMP_LOWF int low
+#define TMP_LOWL int low
+#define TMP_HI hi
+#define TMP_MID mid
+#define TMP_SPEC_LOOP(NAME, XA, XB, XC, XV) \
+          ser.func_00169710(NAME); \
+          for (hi = -1; hi < 8; ++hi) \
+              for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) { \
+                  const char *entry = self + 0xdc8; \
+                  int idx = 0; \
+                  for (low = 0; low < 8; ++low) { \
+                      int lowBits = 1 << low; \
+                      int midBits = mid < 0 ? 0 : 0x100 << mid; \
+                      int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi; \
+                      key = highBits | midBits | lowBits; \
+                      func_000A4AF0(key, keyname); \
+                      ser.func_00168BE0(keyname, &D_00276844, value, -1); \
+                      if (strcmp(value, "None") != 0) { \
+                          found = 0; \
+                          for (n = 0; n < I4(self, 0x18); ++n) { \
+                              if (found) break; \
+                              if (func_001EA426(entry + n * 50, value) == 0) { \
+                                  found = 1; \
+                                  I4(self, XA + (count + rider * 8) * 4) = n; \
+                                  I4(self, XB + (count + rider * 8) * 4) = key; \
+                                  I4(self, XC + (count + rider * 8) * 4) = XV; \
+                                  ++count; \
+                              } \
+                          } \
+                      } \
+                  } \
+              }
+#define TMP_SPECIALS \
+          TMP_SPEC_LOOP(circle, 0x2ff0, 0x2df0, 0x31f0, 1); \
+          TMP_SPEC_LOOP(circleSpecial, 0x35f0, 0x33f0, 0x37f0, 1); \
+          TMP_SPEC_LOOP(square, 0x2ff0, 0x2df0, 0x31f0, 0); \
+          TMP_SPEC_LOOP(squareSpecial, 0x35f0, 0x33f0, 0x37f0, 0)
+#define TMP_FIRST \
+    for (rider = 0; rider < 2; ++rider) { \
+        if (rider == 0) ser.func_00169710(&D_0027BB0C); \
+        else ser.func_00169710(&D_0027BAF4); \
+        for (hi = -1; hi < 8; ++hi) { \
+            for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) { \
+                        for (int low = 0; low < 8; ++low) { \
+            int lowBits = 1 << low; \
+            int midBits = mid < 0 ? 0 : 0x100 << mid; \
+            int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi; \
+            key = highBits | midBits | lowBits; \
+            func_000A4AF0(key, keyname); \
+            ser.func_00168BE0(keyname, &D_00276844, value, -1); \
+            if (strcmp(value, "None") != 0) { \
+                found = 0; \
+                for (n = 0; n < I4(self, 0x18); ++n) { \
+                    if (found) break; \
+                    if (func_001EA426(self + 0xdc8 + n * 50, value) == 0) { \
+                        I4(self, 0x2204 + n * 4) = key; \
+                        found = 1; \
+                        I4(self, 0x231c + n * 4) = rider == 0; \
+                        if (strcmp(self + 0xdc8 + n * 50, "TableTop") == 0) \
+                            I4(self, 0x6354) = key; \
+                    } \
+                } \
+            } \
+        } \
+            } \
+        } \
+    }
+#define TMP_LAST \
+    for (group = 0; group < 5; ++group) { \
+        for (rider = 0; rider < 2; ++rider) { \
+            switch (group) { \
+            case 0: if (rider == 0) { if (ser.func_00169710(&D_0027B6AC)) break; continue; } else { if (ser.func_00169710(&D_0027B690)) break; continue; } break; \
+            case 1: if (rider == 0) { if (ser.func_00169710(&D_0027B674)) break; continue; } else { if (ser.func_00169710(&D_0027B658)) break; continue; } break; \
+            case 2: if (rider == 0) { if (ser.func_00169710(&D_0027B638)) break; continue; } else { if (ser.func_00169710(&D_0027B618)) break; continue; } break; \
+            case 3: if (rider == 0) { if (ser.func_00169710(&D_0027B5F4)) break; continue; } else { if (ser.func_00169710(&D_0027B5D0)) break; continue; } break; \
+            case 4: if (rider == 0) { if (ser.func_00169710(&D_0027B5AC)) break; continue; } else { if (ser.func_00169710(&D_0027B588)) break; continue; } break; \
+            } \
+            for (hi = -1; hi < 8; ++hi) { \
+                for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) { \
+                    for (int low = 0; low < 8; ++low) { \
+                        int lowBits = 1 << low; \
+                        int midBits = mid < 0 ? 0 : 0x100 << mid; \
+                        int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi; \
+                        key = highBits | midBits | lowBits; \
+                        func_000A4AF0(key, keyname); \
+                        ser.func_00168BE0(keyname, &D_00276844, value, -1); \
+                        if (strcmp(value, "None") != 0) { \
+                            found = 0; \
+                            for (n = 0; n < I4(self, 0x39f0 + group * 4); ++n) { \
+                                if (found) break; \
+                                int index = group * 16 + n; \
+                                if (func_001EA426(self + 0x49a4 + index * 50, value) == 0) { \
+                                    found = 1; \
+                                    I4(self, 0x60c4 + (group * 16 + n) * 4) = key; \
+                                    I4(self, 0x6204 + (group * 16 + n) * 4) = rider == 0; \
+                                } \
+                            } \
+                        } \
+                    } \
+                } \
+            } \
+        } \
+    }
 #define TMP_INIT \
     func_001ADCC0(buf, 0x104, &D_0027C118, &D_002A5348); \
     ser.func_00168280(); \
@@ -68,9 +171,9 @@
     ser.func_00168B90(&D_0027BCF4, self + 0x6688); \
     ser.func_00168550(&D_0027BCE4, self + 0x668c, -1); \
     ser.func_00168A10(&D_0027BCD0, self + 0x66c0); \
-    for (TMP_A = 0; TMP_A < 5; ++TMP_A) { \
-        func_001ADCC0(namebuf, 30, &D_0027BCC8, TMP_A + 1); \
-        ser.func_00168B90(namebuf, self + 0x7a68 + TMP_A * 4); \
+    for (int i = 0; i < 5; ++i) { \
+        func_001ADCC0(namebuf, 30, &D_0027BCC8, i + 1); \
+        ser.func_00168B90(namebuf, self + 0x7a68 + i * 4); \
     } \
     ser.func_00168B90(&D_0027BCC0, self + 0x7a7c); \
     ser.func_00168B90(&D_0027BCB8, self + 0x7a80); \
@@ -149,27 +252,124 @@
         case 15: TMP_NAMES4("Chad") \
         }
 #define TMP_KEYS_BEGIN \
-        for (hi = -1; hi < 8; ++hi) { \
-            for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) { \
-                for (low = 0; low < 8; ++low) { \
-                    key = 1 << low; \
-                    key |= (mid < 0 ? 0 : 0x100 << mid) | (hi < 0 ? 0 : (int)&D_00010000 << hi); \
+        for (TMP_HI = -1; hi < 8; ++hi) { \
+            for (TMP_MID = hi == -1 ? -1 : 0; mid < 8; ++mid) { \
+                for (TMP_LOW = 0; low < 8; ++low) { \
+                    const int lowBits = 1 << low; \
+                    int midBits = mid < 0 ? 0 : 0x100 << mid; \
+                    int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi; \
+                    key = highBits | midBits | lowBits; \
                     func_000A4AF0(key, keyname); \
                     ser.func_00168BE0(keyname, &D_00276844, value, -1); \
                     if (strcmp(value, "None") != 0) { \
                         found = 0;
 #define TMP_KEYS_END } } } }
 #define TMP_SPECIAL(a, b, c, v) \
-                        for (n = 0; n < I4(self, 0x18); ++n) { \
-                            if (found) break; \
-                            if (func_001EA426(self + 0xdc8 + n * 50, value) == 0) { \
-                                found = 1; \
-                                I4(self, a + (count + rider * 8) * 4) = n; \
-                                I4(self, b + (count + rider * 8) * 4) = key; \
-                                I4(self, c + (count + rider * 8) * 4) = v; \
-                                ++count; \
-                            } \
-                        }
+                          for (n = 0; n < I4(self, 0x18); ++n) { \
+                              if (found) break; \
+                              if (func_001EA426(self + 0xdc8 + n * 50, value) == 0) { \
+                                  found = 1; \
+                                  I4(self, a + (count + rider * 8) * 4) = n; \
+                                  I4(self, b + (count + rider * 8) * 4) = key; \
+                                  I4(self, c + (count + rider * 8) * 4) = v; \
+                                  ++count; \
+                              } \
+                          }
+#define TMP_SPEC_BLOCK \
+                          ser.func_00169710(XNAME); \
+                          for (hi = -1; hi < 8; ++hi) \
+                              for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) \
+                                  for (low = 0; low < 8; ++low) { \
+                                      int lowBits = 1 << low; \
+                                      int midBits = mid < 0 ? 0 : 0x100 << mid; \
+                                      int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi; \
+                                      key = highBits | midBits | lowBits; \
+                                      func_000A4AF0(key, keyname); \
+                                      ser.func_00168BE0(keyname, &D_00276844, value, -1); \
+                                      if (strcmp(value, "None") != 0) { \
+                                          found = 0; \
+                                          for (n = 0; n < I4(self, 0x18); ++n) { \
+                                              if (found) break; \
+                                              if (func_001EA426(self + 0xdc8 + n * 50, value) == 0) { \
+                                                  found = 1; \
+                                                  I4(self, XA + (count + rider * 8) * 4) = n; \
+                                                  I4(self, XB + (count + rider * 8) * 4) = key; \
+                                                  I4(self, XC + (count + rider * 8) * 4) = XV; \
+                                                  ++count; \
+                                              } \
+                                          } \
+                                      } \
+                                  }
+#define TMP_SPEC4(NAME, XA, XB, XC, XV) \
+    for (int low = 0; low < 8; ++low) { \
+        int lowBits = 1 << low; \
+        int midBits = mid < 0 ? 0 : 0x100 << mid; \
+        int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi; \
+        key = highBits | midBits | lowBits; \
+        func_000A4AF0(key, keyname); \
+        ser.func_00168BE0(keyname, &D_00276844, value, -1); \
+        if (strcmp(value, "None") != 0) { \
+            found = 0; \
+            for (n = 0; n < I4(self, 0x18); ++n) { \
+                if (found) break; \
+                if (func_001EA426(self + 0xdc8 + n * 50, value) == 0) { \
+                    found = 1; \
+                    I4(self, XA + (count + rider * 8) * 4) = n; \
+                    I4(self, XB + (count + rider * 8) * 4) = key; \
+                    I4(self, XC + (count + rider * 8) * 4) = XV; \
+                    ++count; \
+                } \
+            } \
+        } \
+    }
+#define TMP_SPEC_BLOCK4(NAME, XA, XB, XC, XV) \
+    ser.func_00169710(NAME); \
+    for (hi = -1; hi < 8; ++hi) \
+        for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) \
+            TMP_SPEC4(NAME, XA, XB, XC, XV)
+#define TMP_SPECIALS4 \
+    TMP_SPEC_BLOCK4(circle, 0x2ff0, 0x2df0, 0x31f0, 1); \
+    TMP_SPEC_BLOCK4(circleSpecial, 0x35f0, 0x33f0, 0x37f0, 1); \
+    TMP_SPEC_BLOCK4(square, 0x2ff0, 0x2df0, 0x31f0, 0); \
+    TMP_SPEC_BLOCK4(squareSpecial, 0x35f0, 0x33f0, 0x37f0, 0)
+#define TMP_SPEC5(NAME, XA, XB, XC, XV) \
+    for (; low < 8; ++low) { \
+        int lowBits = 1 << low; \
+        int midBits = mid < 0 ? 0 : 0x100 << mid; \
+        int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi; \
+        key = highBits | midBits | lowBits; \
+        func_000A4AF0(key, keyname); \
+        ser.func_00168BE0(keyname, &D_00276844, value, -1); \
+        if (strcmp(value, "None") != 0) { \
+            found = 0; \
+            for (n = 0; n < I4(self, 0x18); ++n) { \
+                if (found) break; \
+                if (func_001EA426(entry + n * 50, value) == 0) { \
+                    found = 1; \
+                    I4(self, XA + (count + rider * 8) * 4) = n; \
+                    I4(self, XB + (count + rider * 8) * 4) = key; \
+                    I4(self, XC + (count + rider * 8) * 4) = XV; \
+                    ++count; \
+                } \
+            } \
+        } \
+    }
+#define TMP_SPEC_BLOCK5(NAME, XA, XB, XC, XV) \
+    ser.func_00169710(NAME); \
+    for (hi = -1; hi < 8; ++hi) \
+        for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) { \
+            TMP_SPEC5(NAME, XA, XB, XC, XV); \
+        }
+#define TMP_SPECIALS5 \
+    int low = 0, count = 0; \
+    const char *entry = self + 0xdc8; \
+    for (low = 0; low < 8; ++low) ; \
+    count = 0; low = 0; \
+    TMP_NAMES \
+    TMP_SPEC_BLOCK5(circle, 0x2ff0, 0x2df0, 0x31f0, 1); \
+    TMP_SPEC_BLOCK5(circleSpecial, 0x35f0, 0x33f0, 0x37f0, 1); \
+    TMP_SPEC_BLOCK5(square, 0x2ff0, 0x2df0, 0x31f0, 0); \
+    TMP_SPEC_BLOCK5(squareSpecial, 0x35f0, 0x33f0, 0x37f0, 0)
 #define TMP_TAIL \
     for (n = 0; n < v34; ++n) { \
         func_001ADCC0(namebuf, 30, &D_0027B580, n + 1); \
@@ -276,8 +476,7 @@ struct S_000A4D30 {
 int S_000A4D30::func_000A4D30()
 {
     char *self = (char *)this;
-    int hi, mid, group, rider, key, found, n;
-    int button1, button2, button3, button4;
+    int low, hi, mid, group, rider, key, found, n;
     char buf[0x104];
     Ser_000A4D30 ser;
     int v34;
@@ -409,7 +608,7 @@ int S_000A4D30::func_000A4D30()
         else ser.func_00169710(&D_0027BAF4);
         for (hi = -1; hi < 8; ++hi) {
             for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) {
-                for (int low = 0; ; ++low) {
+                for (low = 0; ; ++low) {
                     if (low >= 8) break;
                     int lowBits = 1 << low;
                     int midBits = mid < 0 ? 0 : 0x100 << mid;
@@ -538,9 +737,9 @@ int S_000A4D30::func_000A4D30()
         ser.func_00169710(circle);
         for (hi = -1; hi < 8; ++hi) {
             for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) {
-                for (button1 = 0; ; ++button1) {
-                    if (button1 >= 8) break;
-                    int lowBits = 1 << button1;
+                for (int low = 0; ; ++low) {
+                    if (low >= 8) break;
+                    int lowBits = 1 << low;
                     int midBits = mid < 0 ? 0 : 0x100 << mid;
                     int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi;
                     key = highBits | midBits | lowBits;
@@ -565,9 +764,9 @@ int S_000A4D30::func_000A4D30()
         ser.func_00169710(circleSpecial);
         for (hi = -1; hi < 8; ++hi) {
             for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) {
-                for (button2 = 0; ; ++button2) {
-                    if (button2 >= 8) break;
-                    int lowBits = 1 << button2;
+                for (int low = 0; ; ++low) {
+                    if (low >= 8) break;
+                    int lowBits = 1 << low;
                     int midBits = mid < 0 ? 0 : 0x100 << mid;
                     int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi;
                     key = highBits | midBits | lowBits;
@@ -592,9 +791,9 @@ int S_000A4D30::func_000A4D30()
         ser.func_00169710(square);
         for (hi = -1; hi < 8; ++hi) {
             for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) {
-                for (button3 = 0; ; ++button3) {
-                    if (button3 >= 8) break;
-                    int lowBits = 1 << button3;
+                for (int low = 0; ; ++low) {
+                    if (low >= 8) break;
+                    int lowBits = 1 << low;
                     int midBits = mid < 0 ? 0 : 0x100 << mid;
                     int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi;
                     key = highBits | midBits | lowBits;
@@ -619,9 +818,9 @@ int S_000A4D30::func_000A4D30()
         ser.func_00169710(squareSpecial);
         for (hi = -1; hi < 8; ++hi) {
             for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) {
-                for (button4 = 0; ; ++button4) {
-                    if (button4 >= 8) break;
-                    int lowBits = 1 << button4;
+                for (int low = 0; ; ++low) {
+                    if (low >= 8) break;
+                    int lowBits = 1 << low;
                     int midBits = mid < 0 ? 0 : 0x100 << mid;
                     int highBits = hi < 0 ? 0 : (int)&D_00010000 << hi;
                     key = highBits | midBits | lowBits;
@@ -655,7 +854,7 @@ int S_000A4D30::func_000A4D30()
             }
             for (hi = -1; hi < 8; ++hi) {
                 for (mid = hi == -1 ? -1 : 0; mid < 8; ++mid) {
-                    for (int low = 0; ; ++low) {
+                    for (low = 0; ; ++low) {
                         if (low >= 8) break;
                     int lowBits = 1 << low;
                     int midBits = mid < 0 ? 0 : 0x100 << mid;

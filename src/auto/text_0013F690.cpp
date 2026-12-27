@@ -7,6 +7,7 @@ struct C_0013C8A0 {
     void func_0013C8A0(int key, void *out, int size, int flag);
 };
 extern C_0013C8A0 *D_002BEAAC;
+void func_001E891B(void *);
 void *func_001E8A44(int size);
 struct C_001449B0 {
     virtual void v0();
@@ -41,6 +42,8 @@ struct C_001449B0 {
     void func_001449B0(int flag);
     C_001449B0(int flag = 1);
     ~C_001449B0();
+      void *func_0013FB60(unsigned int flags);
+      void func_001449E0();
     static void *operator new[](unsigned int size) { return func_001E8A44(size); }
 };
 struct DXInstanceData {
@@ -255,7 +258,7 @@ struct C_001402C0 {
     DXVSStreams *a;
     C_0013FC60 *b;
     void func_001402C0(int arg1, int arg2);
-    void func_00140360(int n);
+    __declspec(noinline) void func_00140360(int n);
 };
 
 struct C_001403D0 {
@@ -366,6 +369,10 @@ struct C_00140390 {
     int func_00140400(void);
     int func_00157960(void);
     void func_00140520(int i, int j, int *v);
+    void func_00140570(int i, int j, int *v);
+    void func_001405C0(int i, int j, int v);
+    void func_00140600(int i, int j, int x, int y);
+    void func_00140640(int i, int n);
 };
 
 struct C_00162720 {
@@ -649,6 +656,11 @@ void DXInstanceData::func_0013FAC0(int key)
     }
 }
 
+void *C_001449B0::func_0013FB60(unsigned int flags){
+ if((flags&2)!=0){int *base=(int*)this-1;int i=*base; C_001449B0 *p=this+i;while(--i>=0){--p;p->func_001449E0();}if((flags&1)!=0)func_001E891B(base);return base;}
+ func_001449E0();if(flags&1)func_001E891B(this);return this;
+}
+
 void *C_0013FBD0::func_0013FBD0(int flags)
 {
   extern int D_00284EF4;
@@ -893,6 +905,51 @@ void C_00140390::func_00140520(int i, int j, int *v)
                 *p = *(V3_00140520 *)v;
         }
     }
+}
+
+void C_00140390::func_00140570(int i,int j,int *v) {
+ if(i<f40) {
+ int *o=(int *)f3C[i].f4;
+ if(j<o[9]) {
+ void *buf=(void *)o[5];
+ V3_00140520 *p=(V3_00140520 *)func_001FF410(buf,0x10)+j;
+ if(p) *p=*(V3_00140520 *)v;
+ }
+ }
+}
+
+void C_00140390::func_001405C0(int i, int j, int v)
+{
+    if (i < f40) {
+        int *o = (int *)f3C[i].f4;
+        if (j < o[9]) {
+            void *buf = (void *)o[6];
+            int *p = func_001FF410(buf, 0) + j;
+            if (p) *p = v;
+        }
+    }
+}
+
+void C_00140390::func_00140600(int i, int j, int x, int y)
+{
+    if (i < f40) {
+        int *o = (int *)f3C[i].f4;
+        if (j < o[9]) {
+            void *buf = (void *)o[7];
+            int *p = func_001FF410(buf, 0x10) + j * 2;
+            if (p) {
+                volatile int *dst = p;
+                dst[0] = x;
+                dst[1] = y;
+            }
+        }
+    }
+}
+
+void C_00140390::func_00140640(int i, int n)
+{
+    if (i < f40)
+        ((C_001402C0 *)f3C)[i].func_00140360(n);
 }
 
 undefined4 C_00140660::func_00140660(byte param_1)

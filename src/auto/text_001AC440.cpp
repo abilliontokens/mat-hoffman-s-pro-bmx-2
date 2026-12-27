@@ -41,6 +41,7 @@ struct StringTable {
     StringTableEntry *entries;
     int func_001AC680(const char *name, int value);
     void func_001AC750(int index, int data);
+    void func_001AC770(int index);
     int func_001AC7B0(const char *name, int unused);
 };
 
@@ -172,8 +173,13 @@ int StringTable::func_001AC680(const char *name, int value)
 
 void StringTable::func_001AC750(int index, int data)
 {
-    entries[index].refCount++;
+    entries[index].refCount += 1;
     entries[index].data = data;
+}
+
+void StringTable::func_001AC770(int index)
+{
+    entries[index].refCount++;
 }
 
 void C_001AC790::func_001AC790(int param_1)
@@ -256,20 +262,21 @@ void *DynamicStringTable::func_001AC920(int flags)
 
 double func_001EA2BA(double value, double *ipart);
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma optimize("a", off)
 static __declspec(noinline) char *func_001AC940(int *sign, char *buf, double arg, int ndigits, int *decpt, int eflag)
 {
-    char *p1;
     char *p;
     double fi, fj;
     int dp;
-    if (ndigits >= 0x4f) ndigits = 0x4e;
+    if (ndigits >= 79) ndigits = 78;
     dp = 0;
     *sign = 0;
     p = buf;
     if (arg < 0.0) { *sign = 1; arg = -arg; }
     arg = func_001EA2BA(arg, &fi);
     if (fi != 0.0) {
-        p1 = buf + 0x50;
+        char *p1 = buf + 0x50;
         while (p1 > buf && fi != 0.0) {
             fj = func_001EA2BA(fi * 0.1, &fi);
             *--p1 = '0' - (int)((fj + 0.03) * -10.0);
@@ -279,8 +286,10 @@ static __declspec(noinline) char *func_001AC940(int *sign, char *buf, double arg
     } else if (arg > 0.0) {
         while ((fj = arg * 10.0) < 1.0) { arg = fj; dp--; }
     }
-    int offset = ndigits;
-    p1 = buf + offset;
+    char *p1;
+    int offset; if (ndigits) offset=ndigits; else offset=ndigits;
+    char *base; if (ndigits) base=buf; else base=buf;
+    p1 = offset + base;
     if (eflag == 0) p1 += dp;
     *decpt = dp;
     if (p1 < buf) { buf[0] = 0; return buf; }
@@ -303,8 +312,6 @@ static __declspec(noinline) char *func_001AC940(int *sign, char *buf, double arg
     *p = 0;
     return buf;
 }
-
-#pragma optimize("", on)
 char *func_001ACB40(double value, int digits, char *out, int alternate)
 {
     int result[2];
@@ -393,28 +400,65 @@ static __declspec(noinline) char *func_001ACCF0(int flag, int *sign, unsigned va
 int func_001EA211(int c);
 static __declspec(noinline) char *func_001ACD40(int ndec, char fmt, double value, int alt, int *sign, char *buf, int *outlen)
 {
- int decpt; char expbuf[10]; char digits[0x50]; char *src; char *p=buf; int esign; int len; char format;
- if(fmt=='f') src=func_001AC940(sign,digits,value,ndec,&decpt,0);
- else src=func_001AC940(sign,digits,value,ndec+1,&decpt,1);
- if(func_001EA211(*src)){strcpy(buf,src);*outlen=strlen(buf);*sign=0;return buf;}
- format=fmt;
- if(format=='f'){
- len=decpt;
- if(len<=0){*p++='0';if(ndec>0){*p++='.';if(len<0){int n=-len;memset(p,'0',n);p+=n;len+=n;}len++;}else if(alt)*p++='.';}
- else {do{--len;*p++=*src++;}while(len);--len;if(ndec>0||alt)*p++='.';}
- }else{*p++=*src++;if(ndec>0||alt)*p++='.';len=decpt;}
- while(*src)*p++=*src++;
- if(format!='f'){
- *p++=format;
- if(--len){
- src=func_001ACCF0(0,&esign,len,expbuf+10,&decpt);
- *p++=esign?'-':'+';
- len=decpt;
- if(len==1)*p++='0';
- if(len)do{*p++=*src++;}while(--len);
- }else{*p++='+';*p++='0';*p++='0';}
- }
- *outlen=p-buf;return buf;
+    int decpt;
+    char digits[0x50];
+    char *src;
+    char *p = buf;
+
+    if (fmt == 'f')
+        src = func_001AC940(sign, digits, value, ndec, &decpt, 0);
+    else
+        src = func_001AC940(sign, digits, value, ndec + 1, &decpt, 1);
+    if (func_001EA211(*src)) {
+        strcpy(buf, src);
+        *outlen = strlen(buf);
+        *sign = 0;
+        return buf;
+    }
+    if (fmt == 'f') {
+        if (decpt <= 0) {
+            *p++ = '0';
+            if (ndec > 0) {
+                *p++ = '.';
+                while (decpt++ < 0)
+                    *p++ = '0';
+            } else if (alt)
+                *p++ = '.';
+        } else {
+            while (decpt-- > 0)
+                *p++ = *src++;
+            if (ndec > 0 || alt)
+                *p++ = '.';
+        }
+    } else {
+        *p++ = *src++;
+        if (ndec > 0 || alt)
+            *p++ = '.';
+    }
+    while (*src)
+        *p++ = *src++;
+    if (fmt != 'f') {
+        char expbuf[10];
+        int explen;
+        int esign;
+
+        *p++ = fmt;
+        decpt--;
+        if (decpt != 0) {
+            src = func_001ACCF0(0, &esign, decpt, expbuf + 10, &explen);
+            *p++ = esign ? '-' : '+';
+            if (explen == 1)
+                *p++ = '0';
+            while (explen--)
+                *p++ = *src++;
+        } else {
+            *p++ = '+';
+            *p++ = '0';
+            *p++ = '0';
+        }
+    }
+    *outlen = p - buf;
+    return buf;
 }
 
 /* Stand-in for the printf engine (_func_001ACFE0, in text_001ACFE0.cpp), the only caller of the

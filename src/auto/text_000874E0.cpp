@@ -135,12 +135,16 @@ struct Spr_87760 {
     char pad38[4];
     float f3C, f40, f44, f48;
     char pad4C[0xC];
-    unsigned char f58;
+    union {
+        unsigned char f58;
+        struct { unsigned char f58_0 : 1; unsigned char f58_1 : 1; unsigned char f58_2 : 1; };
+    };
     char pad59[0x64 - 0x59];
     Spr_87760 *func_001D5760();
     void func_001D5810(void *a, unsigned x, unsigned y, int z);
-    inline void SetF28(unsigned v) { if (f28 != v) { f28 = v; f58 |= 1; } }
-    inline void SetF34(unsigned v) { if (f34 != v) { f34 = v; f58 |= 1; } }
+    inline void SetF28(unsigned v) { if (f28 != v) { f28 = v; f58_0 = 1; } }
+    inline void SetF34(unsigned v) { if (f34 != v) { f34 = v; f58_0 = 1; } }
+    inline void SetColor(float r, float g, float b, float a) { f3C = r; f40 = g; f44 = b; f48 = a; f58_2 = 1; }
     inline void SetQuad() { *(unsigned *)&f48 = 0x3f800000; *(unsigned *)&f3C = 0x3f800000; unsigned char f = f58 | 4; *(unsigned *)&f40 = 0; *(unsigned *)&f44 = 0; f58 = f; }
 };
 
@@ -152,15 +156,18 @@ struct Txt_87760 {
     unsigned f44;
     unsigned f48;
     char pad4C[2];
-    unsigned char f4e;
+    union {
+        unsigned char f4e;
+        struct { unsigned char f4e_0 : 1; unsigned char f4e_1 : 1; unsigned char f4e_2 : 1; unsigned char f4e_3 : 1; };
+    };
     char pad4F[0x60 - 0x4F];
     Txt_87760 *func_001D5E90();
     void func_001D5FA0(int font, char *name, int a, int b);
     void func_0005E840(int a);
     void func_0005E960(int x, int y);
-    inline void SetPos(unsigned x, unsigned y) { if (f4 != x || f8 != y) { f4 = x; f8 = y; f4e |= 6; } }
-    inline void SetColor(unsigned c) { if (f48 != c) { f4e |= 8; f48 = (c & 0xffffff) | (f48 & c); } }
-    inline void SetFont(unsigned v) { if (f44 != v) { f44 = v; f4e |= 6; } }
+    inline void SetPos(unsigned x, unsigned y) { if (f4 != x || f8 != y) { f4 = x; f8 = y; f4e_1 = 1; f4e_2 = 1; } }
+    inline void SetColor(unsigned c) { if (f48 != c) { f4e_3 = 1; f48 = (c & 0xffffff) | (f48 & c); } }
+    inline void SetFont(unsigned v) { if (f44 != v) { f44 = v; f4e_1 = 1; f4e_2 = 1; } }
 };
 
 struct Menu_87760 {
@@ -309,22 +316,21 @@ C_00087760 *C_00087760::func_00087760(int a, Owner_87760 *b, int c)
         f2C->func_001D5810(D_002786B0, 0x43d60000, 0x423c0000, 0);
         f2C->SetF28(0x42c00000);
         f30->func_001D5810(D_002786B0, 0x44030000, 0x423c0000, 0);
-        s=f30; if(s->f28 != 0x42c00000) { s->f58 |= 1; s->f28=0x42c00000; }
+        f30->SetF28(0x42c00000);
+        f30->SetColor(1.0f, 0.0f, 0.0f, 1.0f);
     } else if (D_002A8490->f2E0->f8 == 2) {
         f2C->func_001D5810(D_002786B0, 0x43888000, 0x423c0000, 0);
         f2C->SetF28(0x42400000);
         f30->func_001D5810(D_002786B0, 0x43a08000, 0x423c0000, 0);
-        s=f30; if(s->f28 != 0x42400000) { s->f58 |= 1; s->f28=0x42400000; }
+        f30->SetF28(0x42400000);
+        f30->SetColor(1.0f, 0.0f, 0.0f, 1.0f);
     } else if (D_002A8490->f2E0->f8 == 1) {
         f2C->func_001D5810(D_002786B0, 0x44030000, 0x43600000, 0);
         f2C->SetF28(0x42400000);
         f30->func_001D5810(D_002786B0, 0x440f0000, 0x43600000, 0);
-        s=f30; if(s->f28 != 0x42400000) { s->f58 |= 1; s->f28=0x42400000; }
-    } else {
-        goto sprites_done;
+        f30->SetF28(0x42400000);
+        f30->SetColor(1.0f, 0.0f, 0.0f, 1.0f);
     }
-    { Spr_87760 *q=f30; q->f48=1.0f; q->f3C=1.0f; unsigned char flags=q->f58|4; for(int i=0;i<2;++i) (&q->f40)[i]=0.0f; q->f58=flags; }
-sprites_done:
     f2C->SetF34(0x40c00000);
     f30->SetF34(0x40c00000);
 

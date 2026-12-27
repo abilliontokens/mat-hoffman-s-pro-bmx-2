@@ -136,71 +136,87 @@ static inline void Xform_00128120(float *out, const M44_00128120 *mat, const flo
 
 void func_00126A80(S_00127DD0_Entry *verts, int count, void *center, void *extent, void *volume, void *radius, float *matrix);
 void func_00127980(S_00127DD0_Entry *e, S_00127DD0_V4 *pos, int count, float *thr, int *axis);
-int func_001268E0(S_00127DD0_Entry *src, S_00127DD0_V4 *pos, S_00127DD0_Entry *outA, S_00127DD0_Entry *outB, S_00127DD0_V4 *posA, S_00127DD0_V4 *posB, int count, int *cntA, int *cntB, float thr, int mode);
-void func_00127DD0(S_00127DD0_Node *node, int *nodes, S_00127DD0_V4 *a2, S_00127DD0_Entry *e, S_00127DD0_V4 *pos, int count)
+/* splits the entries by one axis; seen here so the compiler knows it keeps neither count's address */
+__declspec(noinline) int func_001268E0(S_00127DD0_Entry *src, S_00127DD0_V4 *pos, S_00127DD0_Entry *outA, S_00127DD0_Entry *outB, S_00127DD0_V4 *posA, S_00127DD0_V4 *posB, int count, int *cntA, int *cntB, float thr, int mode)
 {
-  int i;
-  float thr;
-  int axis;
-  int nA;
-  S_00127DD0_Entry *entries=e;
-  int &nB=(int&)e;
-  int cntA;
-  int cntB;
-  S_00127DD0_Entry *bufA;
-  S_00127DD0_Entry *bufB;
-  S_00127DD0_V4 *posA;
-  S_00127DD0_V4 *posB;
+    int sel;
+    S_00127DD0_Entry *r;
+    S_00127DD0_V4 *p;
+    *cntA = 0; *cntB = 0;
+    if (count > 0) {
+        p = pos; r = src;
+        for (int i = 0; i < count; i++) {
+            switch (mode) {
+            case 0: if (p->x > thr) sel = 1; else sel = 0; break;
+            case 1: if (p->y > thr) sel = 1; else sel = 0; break;
+            case 2: if (p->z > thr) sel = 1; else sel = 0; break;
+            }
+            if (sel) {
+                outA[*cntA].a = r->a; outA[*cntA].b = r->b;
+                posA[*cntA] = *p; (*cntA)++;
+            } else {
+                outB[*cntB].a = r->a; outB[*cntB].b = r->b;
+                posB[*cntB] = *p; (*cntB)++;
+            }
+            r++; p++;
+        }
+    }
+    if (*cntB && *cntA) return 1;
+    *cntA = count / 2; *cntB = count - count / 2;
+    return 0;
+}
+void func_00127DD0(S_00127DD0_Node *node, int *nodes, int *leaves, S_00127DD0_Entry *e, S_00127DD0_V4 *pos, int count)
+{
   while (count != 1)
   {
-    func_00126A80(entries, count * 2, ((char *) node) + 8, ((char *) node) + 0x18, node, ((char *) node) + 4, 0);
-    func_00127980(entries, pos, count, &thr, &axis);
-    nA = 0;
-    nB = 0;
-    bufA = (S_00127DD0_Entry *) func_001E8AA5(count << 5);
-    bufB = (S_00127DD0_Entry *) func_001E8AA5(count << 5);
-    posA = (S_00127DD0_V4 *) func_001E8AA5(count << 4);
-    posB = (S_00127DD0_V4 *) func_001E8AA5(count << 4);
-    func_001268E0(entries, pos, bufA, bufB, posA, posB, count, &nA, &nB, thr, axis);
-    cntA = nA;
-    for (i = 0; i < cntA; i++)
+    float thr;
+    int axis;
+    int i;
+    func_00126A80(e, count * 2, ((char *) node) + 8, ((char *) node) + 0x18, node, ((char *) node) + 4, 0);
+    func_00127980(e, pos, count, &thr, &axis);
+    int nA = 0;
+    int nB = 0;
+    S_00127DD0_Entry *bufA = (S_00127DD0_Entry *) func_001E8AA5(count << 5);
+    S_00127DD0_Entry *bufB = (S_00127DD0_Entry *) func_001E8AA5(count << 5);
+    S_00127DD0_V4 *posA = (S_00127DD0_V4 *) func_001E8AA5(count << 4);
+    S_00127DD0_V4 *posB = (S_00127DD0_V4 *) func_001E8AA5(count << 4);
+    func_001268E0(e, pos, bufA, bufB, posA, posB, count, &nA, &nB, thr, axis);
+    for (i = 0; i < nA; i++)
     {
-      entries[i].a = bufA[i].a;
-      entries[i].b = bufA[i].b;
+      e[i].a = bufA[i].a;
+      e[i].b = bufA[i].b;
       pos[i] = posA[i];
     }
-    cntB = nB;
-    for (i = 0; i < cntB; i++)
+    for (i = 0; i < nB; i++)
     {
-      entries[cntA + i].a = bufB[i].a;
-      entries[cntA + i].b = bufB[i].b;
-      pos[cntA + i] = posB[i];
+      e[nA + i].a = bufB[i].a;
+      e[nA + i].b = bufB[i].b;
+      pos[nA + i] = posB[i];
     }
     func_001E8390(bufA);
     func_001E8390(bufB);
-    nB = cntA;
     func_001E8390(posA);
     func_001E8390(posB);
-    if ((cntB == 0) || (nB == 0))
+    if ((nB == 0) || (nA == 0))
     {
-      cntA = count / 2;
-      cntB = count - cntA;
+      nA = count / 2;
+      nB = count - nA;
     }
-    if (cntA == 1) { node->left = (S_00127DD0_Node *) func_001E8AA5(0x24); }
+    if (nA == 1) { node->left = (S_00127DD0_Node *) func_001E8AA5(0x24); }
     else { node->left = (S_00127DD0_Node *) func_001E8AA5(0x30); }
-    count = cntB;
-    if (count == 1) { node->right = (S_00127DD0_Node *) func_001E8AA5(0x24); }
+    if (nB == 1) { node->right = (S_00127DD0_Node *) func_001E8AA5(0x24); }
     else { node->right = (S_00127DD0_Node *) func_001E8AA5(0x30); }
     (*nodes)++;
-    func_00127DD0(node->left, nodes, a2, entries, pos, cntA);
-    pos += cntA;
+    func_00127DD0(node->left, nodes, leaves, e, pos, nA);
+    count = nB;
+    pos += nA;
     node = node->right;
-    entries += cntA;
+    e += nA;
   }
-  (*nodes)++;
+  (*leaves)++;
   node->split = -1.0f;
-  node->a = entries->a;
-  node->b = entries->b;
+  node->a = e->a;
+  node->b = e->b;
 }
 
 void func_00128120(int a0, int a1, int a2, M44_00128120 *mat, S_00127DD0_Entry *e, int count)
@@ -282,13 +298,11 @@ again:
  int nodeIndex=*index;
  S_00127DD0_V4 a,b; a.x=a.y=a.z=0.0f;b.x=b.y=b.z=0.0f;b.w=1.0f;
  func_00126DD0(entries,count,context,&a,&b,&node->split,&node->length,0);
- int ax=*(int*)&a.x,ay=*(int*)&a.y,az=*(int*)&a.z;
- node->c=az;node->a=ax;node->b=ay;
- int bx=*(int*)&b.x,by=*(int*)&b.y,bz=*(int*)&b.z;
+ int ax=*(volatile int*)&a.x; int ay=*(int*)&a.y; int az=*(int*)&a.z; node->a=ax; int bx=*(int*)&b.x; node->b=ay; int by=*(int*)&b.y; node->c=az; int bz=*(int*)&b.z;
  *(int*)&node->z=bz;*(int*)&node->x=bx;*(int*)&node->y=by;
  float split;int axis;
  func_001271E0(entries,count,context,&split,&axis);
- register int leftCount=0,rightCount=0;
+ int leftCount=0,rightCount=0;
  int side=0;
  S_00128630_Entry *left=(S_00128630_Entry*)func_001E8AA5(count*52);
  S_00128630_Entry *right=(S_00128630_Entry*)func_001E8AA5(count*52);

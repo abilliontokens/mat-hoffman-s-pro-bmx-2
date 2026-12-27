@@ -335,38 +335,71 @@ struct C_001B09C0 {
 
 struct S_001B08F0_Item {
     int d[15];
+    S_001B08F0_Item(const S_001B08F0_Item &o) { *this = o; }
     static void *operator new(unsigned int size) { return func_001E8A44(size); }
 };
 
 /* VertexAnimationData */
-struct C_001B08B0 {
+struct S_001B08F0_ItemPtr {
+    S_001B08F0_Item *p;
+    void Copy(const S_001B08F0_ItemPtr &o) {
+        p = 0;
+        if (o.p) p = new S_001B08F0_Item(*o.p);
+    }
+};
+
+struct C_001B08B0_Base {
     void *vtbl;
     int unk4;
     int unk8;
+    C_001B08B0_Base() {}
+    C_001B08B0_Base(const C_001B08B0_Base &o) : unk4(o.unk4), unk8(o.unk8) {}
+};
+
+struct C_001B08B0 : C_001B08B0_Base {
     S_001B08F0_Item *items[4];
     S_001B0230_Owned *unk1C;
     S_001B0230_Owned *unk20;
     void *func_001B08B0(unsigned int flags);
     C_001B08B0(const C_001B08B0 &src);
+    __forceinline void CopyItems(const C_001B08B0 &o) {
+        for (int i = 0; i < 4; i++) {
+            items[i] = 0;
+            if (o.items[i]) items[i] = new S_001B08F0_Item(*o.items[i]);
+        }
+    }
+    C_001B08B0 &operator=(const C_001B08B0 &o) {
+        unk4 = o.unk4;
+        unk8 = o.unk8;
+        CopyItems(o);
+        return *this;
+    }
     void func_001B0970(void);
 };
 
+#pragma optimize("t", on)
 int C_001AFEC0::func_001AFEC0()
 {
-    if (D_002A8490->unk238 == unk8) return 1;
-    if (D_002A8490->unk124 && !unk24) return 1;
-    if (!cb || cb(user, this)) {
-        for (int i = 0; i < 4; ++i) {
-            C_001AF530 *item = Item(i);
-            if (item) item->func_001AF530(i);
-        }
-        if (unk1C) unk1C->vf2();
-        if (unk20) unk20->vf2();
-    }
-    unk8 = D_002A8490->unk238;
-    return 1;
+ if (D_002A8490->unk238 == unk8) return 1;
+ if (D_002A8490->unk124 && !unk24) return 1;
+ if (!cb || cb(user, this)) {
+  for (int i=0; i<4; ++i) {
+   C_001AF530 *item=Item(i);
+   if(item) item->func_001AF530(i);
+  }
+  V_001AFEC0 *next;
+  if(unk1C) {
+   unk1C->vf2();
+   next = unk20;
+  } else {
+   next = unk20;
+  }
+  if(next) next->vf2();
+ }
+ unk8=D_002A8490->unk238;
+ return 1;
 }
-
+#pragma optimize("", on)
 C_001AFF50 *C_001AFF50::func_001AFF50()
 {
     ((C_0001DFE0 *)this)->func_0001DFE0();
@@ -780,16 +813,11 @@ C_001B08B0::C_001B08B0(const C_001B08B0 &src)
  vtbl = (void *)&D_0028C444;
  unk4 = src.unk4;
  unk8 = src.unk8;
- S_001B08F0_Item **dst = items;
- S_001B08F0_Item *const *s = src.items;
- int n = 4;
- do {
-  *dst = 0;
-  if (*s) *dst = new S_001B08F0_Item(**s);
-  ++dst; ++s;
- } while (--n);
+ for (int i = 0; i < 4; i++) {
+  items[i] = 0;
+  if (src.items[i]) items[i] = new S_001B08F0_Item(*src.items[i]);
+ }
 }
-
 void C_001B08B0::func_001B0970(void)
 {
     int i;

@@ -251,13 +251,22 @@ struct V_000B3410 {
     virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
     virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
     virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
-    virtual void v28(void *a, void *b, char *c, int d);
+    virtual V_000B3410 *v28(void *a, void *b, char *c, int d);
     virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32();
     virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39(); virtual void v40();
     virtual void v41(); virtual void v42(); virtual void v43(); virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47(); virtual void v48();
     virtual void v49(); virtual void v50(); virtual void v51(); virtual void v52();
     virtual int v53(char *name, char *path, int a, char *b, char *c, char *d, int e, int f, int g, float h, float i, int j, int k, int l, int m, int n, int o, int p, int q, int r);
+    char pad4[0x24];
+    struct S_000B3410_Parts *f28;
+    __forceinline int IsActive();
+    __forceinline bool Active();
+    __forceinline void Start(void *owner, void *b, char *name, int d) { v28(owner, b, name, d); }
 };
+struct S_000B3410_State { char pad0[0x26c]; char f26c; };
+struct S_000B3410_Parts { char pad0[8]; struct C_001A2A10 *f8; S_000B3410_State *fC; };
+__forceinline int V_000B3410::IsActive() { return f28->fC->f26c != 0; }
+__forceinline bool V_000B3410::Active() { return f28->fC->f26c != 0; }
 static __forceinline void vehicle_strcpy(char *dst, char *src)
 {
     int len = strlen(src);
@@ -382,54 +391,18 @@ void VehicleAI::func_000B3390(int param_1)
 #pragma optimize("a", on)
 void C_000B3410::func_000B3410(int a)
 {
-    struct V {
-        virtual void v0()=0; virtual void v1()=0; virtual void v2()=0; virtual void v3()=0; virtual void v4()=0; virtual void v5()=0; virtual void v6()=0; virtual void v7()=0;
-        virtual void v8()=0; virtual void v9()=0; virtual void v10()=0; virtual void v11()=0; virtual void v12()=0; virtual void v13()=0; virtual void v14()=0; virtual void v15()=0;
-        virtual void v16()=0; virtual void v17()=0; virtual void v18()=0; virtual void v19()=0; virtual void v20()=0; virtual void v21()=0; virtual void v22()=0; virtual void v23()=0;
-        virtual void v24()=0; virtual void v25()=0; virtual void v26()=0; virtual void v27()=0;
-        virtual void v28(void *a, void *b, char *c, int d)=0;
-        virtual void v29()=0; virtual void v30()=0; virtual void v31()=0; virtual void v32()=0;
-        virtual void v33()=0; virtual void v34()=0; virtual void v35()=0; virtual void v36()=0; virtual void v37()=0; virtual void v38()=0; virtual void v39()=0; virtual void v40()=0;
-        virtual void v41()=0; virtual void v42()=0; virtual void v43()=0; virtual void v44()=0; virtual void v45()=0; virtual void v46()=0; virtual void v47()=0; virtual void v48()=0;
-        virtual void v49()=0; virtual void v50()=0; virtual void v51()=0; virtual void v52()=0;
-        virtual int v53(char *name, char *path, int a, char *b, char *c, char *d, int e, int f, int g, float h, float i, int j, int k, int l, int m, int n, int o, int p, int q, int r)=0;
-    };
-    struct Locals {
-        char old3[260], old4[260], old5[260], old2[260], old1[260], name[260], path[260];
-    } b;
+    typedef V_000B3410 V;
+    struct Buffers2 { char old2[260], old1[260], name[260], path[260]; } buf2;
+    struct Buffers1 { char old4[260], old5[260]; } buf1;
+    struct Buffers0 { char old3[260]; } buf0;
     int limit;
-    func_001ADCC0(b.name, 260, D_0027C588, *(char **)(((char *)this) + 0x40) + 4);
-    func_001ADCC0(b.path, 260, D_0027D170, *(char **)(((char *)this) + 0x40) + 4);
-    {
-    int len1 = strlen(D_002A5EA0);
-    limit = 259;
-    int n1 = AsmMinI(limit, len1);
-    func_001E8920(b.old1, D_002A5EA0, n1); b.old1[n1] = 0;
-    }
-    {
-    int len2 = strlen(D_002A60B0);
-    limit = 259;
-    int n2 = AsmMinI(limit, len2);
-    func_001E8920(b.old2, D_002A60B0, n2); b.old2[n2] = 0;
-    }
-    {
-    int len3 = strlen(D_002A4C10);
-    limit = 259;
-    int n3 = AsmMinI(limit, len3);
-    func_001E8920(b.old3, D_002A4C10, n3); b.old3[n3] = 0;
-    }
-    {
-    int len4 = strlen(D_002A48F8);
-    limit = 259;
-    int n4 = AsmMinI(limit, len4);
-    func_001E8920(b.old4, D_002A48F8, n4); b.old4[n4] = 0;
-    }
-    {
-    int len5 = strlen(D_002A46E8);
-    limit = 259;
-    int n5 = AsmMinI(limit, len5);
-    func_001E8920(b.old5, D_002A46E8, n5); b.old5[n5] = 0;
-    }
+    func_001ADCC0(buf2.name, 260, D_0027C588, *(char **)(((char *)this) + 0x40) + 4);
+    func_001ADCC0(buf2.path, 260, D_0027D170, *(char **)(((char *)this) + 0x40) + 4);
+    vehicle_strcpy(buf2.old1, D_002A5EA0);
+    vehicle_strcpy(buf2.old2, D_002A60B0);
+    vehicle_strcpy(buf0.old3, D_002A4C10);
+    vehicle_strcpy(buf1.old4, D_002A48F8);
+    vehicle_strcpy(buf1.old5, D_002A46E8);
     {
     limit = 259;
     int n6 = AsmMinI(limit, 0);
@@ -450,7 +423,7 @@ void C_000B3410::func_000B3410(int a)
     *(void **)(((char *)this) + 0x3c) = mem ? ((C_0012EF30 *)mem)->func_0012EF30(1) : 0;
     V *vehicle = *(V **)(((char *)this) + 0x3c);
     char *t = *(char **)(((char *)this) + 0x40);
-    if (!vehicle->v53(b.name, b.path, 0, t + 0x250, t + 0x354, D_002A2DC4,
+    if (!vehicle->v53(buf2.name, buf2.path, 0, t + 0x250, t + 0x354, D_002A2DC4,
             *(int *)(t + 0x114), *(int *)(t + 0x130), *(int *)(t + 0x12c), (float)*(int *)(t + 0x124), 1.0f,
             *(int *)(t + 0x128), 0, 0, 0, *(int *)(t + 0x134), *(int *)(t + 0x138), *(int *)(t + 0x13c), *(int *)(t + 0x140), a)) {
         (*(V **)(((char *)this) + 0x3c))->v2();
@@ -473,14 +446,17 @@ void C_000B3410::func_000B3410(int a)
         ((C_00133140 *)*(void **)(*(char **)(((char *)this) + 0x3c) + 0x410))->func_00133140(**(int **)(D_002B9120 + 0x4ac), 2);
     }
     ((C_001577A0 *)D_002B9120)->func_001577A0(*(void **)(((char *)this) + 0x3c), 0);
-    V *q = *(V **)(((char *)this) + 0x44);
-    if (q) {
+    V *driver = *(V **)((char *)this + 0x44);
+    if (driver) {
+        S_000B3410_State *state = driver->f28->fC;
         void *p400 = *(void **)(*(char **)(((char *)this) + 0x3c) + 0x400);
-        int flag = (*(char **)(*(char **)((char *)q + 0x28) + 0xc))[0x26c] != 0;
-        q->v28(D_002B9120, p400, D_00275630, *(int *)(D_002B9120 + 0x4c0));
-        if (*(C_001A2A10 **)(*(char **)(*(char **)(((char *)this) + 0x44) + 0x28) + 8) && flag == 1)
-            (*(C_001A2A10 **)(*(char **)(*(char **)(((char *)this) + 0x44) + 0x28) + 8))->func_001A2A10(flag);
-        *(int *)(((char *)this) + 0x78) = flag;
+        int active = state->f26c != 0;
+        driver->v28(D_002B9120, p400, D_00275630, *(int *)(D_002B9120 + 0x4c0));
+        C_001A2A10 *base = (*(V **)((char *)this + 0x44))->f28->f8;
+        if (base && active == 1) {
+            base->func_001A2A10(1);
+            *(int *)(((char *)this) + 0x78) = 1;
+        }
     }
     *(int *)(((char *)this) + 0x50) = *(int *)(*(char **)(((char *)this) + 0x40) + 0x11c) - 1;
     *(int *)(((char *)this) + 0x4c) = *(int *)(((char *)this) + 0x50);
@@ -488,7 +464,7 @@ void C_000B3410::func_000B3410(int a)
     if (*(int *)(((char *)this) + 0x54) < 0 || *(int *)(((char *)this) + 0x54) >= *(int *)((char *)D_002B9134 + 0x3c))
         *(int *)(((char *)this) + 0x54) = -1;
     ((char *)this)[0x2a7] = (*(char **)(((char *)this) + 0x40))[0x148];
-    ((C_000B3410 *)((char *)this))->func_000B1F70();
+    func_000B1F70();
     t = *(char **)(((char *)this) + 0x40);
     if (t) {
         *(void **)t = &D_0027D004;
@@ -496,36 +472,11 @@ void C_000B3410::func_000B3410(int a)
         func_001E891B(t);
     }
     *(void **)(((char *)this) + 0x40) = 0;
-    {
-    int len7 = strlen(b.old1);
-    limit = 259;
-    int n7 = AsmMinI(limit, len7);
-    func_001E8920(D_002A5EA0, b.old1, n7); D_002A5EA0[n7] = 0;
-    }
-    {
-    int len8 = strlen(b.old2);
-    limit = 259;
-    int n8 = AsmMinI(limit, len8);
-    func_001E8920(D_002A60B0, b.old2, n8); D_002A60B0[n8] = 0;
-    }
-    {
-    int len9 = strlen(b.old3);
-    limit = 259;
-    int n9 = AsmMinI(limit, len9);
-    func_001E8920(D_002A4C10, b.old3, n9); D_002A4C10[n9] = 0;
-    }
-    {
-    int len10 = strlen(b.old4);
-    limit = 259;
-    int n10 = AsmMinI(limit, len10);
-    func_001E8920(D_002A48F8, b.old4, n10); D_002A48F8[n10] = 0;
-    }
-    {
-    int len11 = strlen(b.old5);
-    limit = 259;
-    int n11 = AsmMinI(limit, len11);
-    func_001E8920(D_002A46E8, b.old5, n11); D_002A46E8[n11] = 0;
-    }
+    vehicle_strcpy(D_002A5EA0, buf2.old1);
+    vehicle_strcpy(D_002A60B0, buf2.old2);
+    vehicle_strcpy(D_002A4C10, buf0.old3);
+    vehicle_strcpy(D_002A48F8, buf1.old4);
+    vehicle_strcpy(D_002A46E8, buf1.old5);
     ((V_000B3410_Finish *)this)->Finish();
 }
 #pragma optimize("", on)

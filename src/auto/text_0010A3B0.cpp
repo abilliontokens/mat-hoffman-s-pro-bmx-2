@@ -1,5 +1,6 @@
 /* 1 function from 0x0010A3B0 to 0x0010C090, found by Ghidra. */
 #include "common.h"
+#include <string.h>
 extern char D_00275678[];
 struct TexMgr_0010A3B0 {
     int func_00162B20(char* name, int flag);
@@ -25,6 +26,18 @@ struct Hud_0010A3B0 {
     void func_001056E0();
     void func_0010A3B0();
 };
+/* eight 50-character texture names from the level data, each loaded in two versions into A and B */
+#define LOAD_NAMES_I(first, chk, ld, A, B) \
+    for (i = 0; i < 8; i++) { \
+        strcpy(name, f24->f52c + i * 50 + (chk)); \
+        if (func_001E8AF0(name, D_00282B54) == 0) { \
+            func_001ADCC0(buf, 0x100, D_00276F28, f24->f52c + i * 50 + (ld)); \
+            texture = D_002EF7D0->func_00162B20(buf, 1); \
+            A = texture; \
+            func_001ADCC0(buf, 0x100, D_00282B50, f24->f52c + i * 50 + (ld)); \
+            B = D_002EF7D0->func_00162B20(buf, 1); \
+        } \
+    }
 #define HI(o) (*(int*)((char*)this + (o)))
 #define LOAD_TEX(o, name) \
     func_001ADCC0(buf, 0x100, D_00275678, prefix, name); \
@@ -281,10 +294,11 @@ void Hud_0010A3B0::func_0010A3B0()
     char prefix[5];
     char buf[256];
     char name[52];
-    int i, j, k, r;
+    int i, k, r;
+    int texture;
     prefix[0] = 0;
     LOAD_ALL_TEX;
-    NAME_LOOP5(47, 0x6858, 0x6858)
+    LOAD_NAMES_I(47, 0x6858, 0x6858, (texture ? f1658 : f1658)[i + 47], (texture ? f17f4 : f17f4)[i + 47])
     for (k = 0; k < *(int *)(f24->f52c + 0x18); k++) {
         func_001ADCC0(buf, 0x100, D_00276F28, f24->f52c + k * 0x32 + 0xdc8);
         f1990[k] = D_002EF7D0->func_00162B20(buf, 1);
@@ -299,11 +313,11 @@ void Hud_0010A3B0::func_0010A3B0()
             f1d00[r][k] = D_002EF7D0->func_00162B20(buf, 1);
         }
     }
-    NAME_LOOP5(55, 0x6cb8, 0x6cb8)
-    NAME_LOOP5(63, 0x6cb8, 0x6e48)
-    NAME_LOOP5(71, 0x6cb8, 0x6fd8)
-    NAME_LOOP5(79, 0x72f8, 0x72f8)
-    NAME_LOOP5(87, 0x72f8, 0x7488)
-    NAME_LOOP5(95, 0x72f8, 0x7618)
+    LOAD_NAMES_I(55, 0x6cb8, 0x6cb8, (texture ? f1658 : f1658)[i + 55], (texture ? f17f4 : f17f4)[i + 55])
+    LOAD_NAMES_I(63, 0x6cb8, 0x6e48, (texture ? f1658 : f1658)[i + 63], (texture ? f17f4 : f17f4)[i + 63])
+    LOAD_NAMES_I(71, 0x6cb8, 0x6fd8, (texture ? f1658 : f1658)[i + 71], (texture ? f17f4 : f17f4)[i + 71])
+    LOAD_NAMES_I(79, 0x72f8, 0x72f8, (texture ? f1658 : f1658)[i + 79], (texture ? f17f4 : f17f4)[i + 79])
+    LOAD_NAMES_I(87, 0x72f8, 0x7488, (texture ? f1658 : f1658)[i + 87], (texture ? f17f4 : f17f4)[i + 87])
+    LOAD_NAMES_I(95, 0x72f8, 0x7618, (texture ? f1658 : f1658)[i + 95], (texture ? f17f4 : f17f4)[i + 95])
     func_001056E0();
 }

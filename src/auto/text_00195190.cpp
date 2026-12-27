@@ -103,6 +103,7 @@ struct SimpleTVCamera {
     V4f_001956F0 func_00195440(V4f_001956F0);
     virtual V4f_001956F0 direction(float, V4f_001956F0, V4f_001956F0);
     virtual float value(V4f_001956F0);
+    float func_001954F0(V4f_001956F0);
     float f4; int f8, fc;
     V4f_001956F0 pos;
     char *target; Target_195190 *fallback;
@@ -111,6 +112,13 @@ struct SimpleTVCamera {
     V4f_001956F0 current, velocity;
     int f6c;
     void func_00195190(float, int *, V4f_001956F0 *, V4f_001956F0 *, float *, V4f_001956F0 *, V4f_001956F0 *, int);
+};
+
+struct C_00195490 {
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6();
+    virtual int Trace(float dt, float *pos, Vec4_195D40 *out);
+    V4f_001956F0 func_00195490(float dt, V4f_001956F0 pos, V4f_001956F0 vel);
 };
 
 struct Ini_001956F0 {
@@ -128,6 +136,7 @@ void *func_001E8AA5(unsigned int n);
 extern char D_0028AF84[], D_0028AF74[], D_002769E8[], D_002769DC[], D_00275AD4[], D_00277F20[];
 extern char D_0028AEB4[], D_0028AEBC[], D_0028AF64[], D_0028AF54[], D_00289510[], D_0027CB30[], D_0027CB2C[], D_0028AF48[];
 extern float D_00275F58;
+extern float D_0028AF44;
 extern V4f_001956F0 D_002A9B44;
 extern float D_002A9B48, D_002A9B4C;
 struct C_001956F0 {
@@ -148,6 +157,9 @@ struct STV_1959E0 {
     int f70;
     float f74;
     float f78;
+    Item_001955F0 &Item(int index) { return items[index]; }
+    void ResetTimer() { f74 = 0.0f; }
+    void Select(int index) { cur = index; ResetTimer(); }
     int func_001959E0(float dt, float *pos, Vec4_195D40 *out);
 };
 int func_00134DE0(V4f_001956F0 *seg, V4f_001956F0 *hitPos, V4f_001956F0 *hitNormal, int a, int b, int c, int d, int e, int f);
@@ -225,6 +237,35 @@ V4f_001956F0 SimpleTVCamera::func_00195440(V4f_001956F0 p)
     return result;
 }
 
+V4f_001956F0 C_00195490::func_00195490(float dt, V4f_001956F0 pos, V4f_001956F0 vel)
+{
+    V4f_001956F0 out;
+    V4f_001956F0 *p = &out;
+    Trace(dt, &pos.x, (Vec4_195D40 *)p);
+    return out;
+}
+
+float SimpleTVCamera::func_001954F0(V4f_001956F0 p) {
+if(index < 0) return D_0028AF44;
+Item_001955F0 *item = &items[index];
+float low=item->f38;
+float high=item->f34;
+float farDist=item->f3c;
+float nearDist=item->f40;
+if(low == high) return low;
+if(!f6c) {
+float dx=pos.x-p.x;
+float dz=pos.z-p.z;
+float square=dx*dx+dz*dz;
+float dist=AsmSqrtF(square);
+float result=(farDist-dist)/(farDist-nearDist)*(high-low)+low;
+if(result < low) result=low;
+if(result > high) result=high;
+return result;
+}
+return item->f34;
+}
+
 int C_001955D0::func_001955D0(int a0, int a1) {
     unk70 = a0;
     unk78 = a1;
@@ -294,6 +335,8 @@ int C_001956F0::func_001956F0(const char *name)
     return 1;
 }
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 int STV_1959E0::func_001959E0(float dt, float *pos, Vec4_195D40 *out)
 {
     V4f_001956F0 seg[2];
@@ -305,8 +348,7 @@ int STV_1959E0::func_001959E0(float dt, float *pos, Vec4_195D40 *out)
     int bestIdx;
     float len;
     int i;
-    int hit;
-
+    unsigned int hit;
     bestIdx = cur;
     best = 3.4028235e38f;
     for (i = 0; i < count; i++) {
@@ -322,10 +364,8 @@ int STV_1959E0::func_001959E0(float dt, float *pos, Vec4_195D40 *out)
                 hit = 1;
             }
         }
-        float dx = pos[0] - ((float *)&items[i])[0];
-        float dy = pos[1] - ((float *)&items[i])[1];
-        float dz = pos[2] - ((float *)&items[i])[2];
-        float dd = dx * dx + dy * dy + dz * dz;
+        V4f_001956F0 delta = *(V4f_001956F0 *)pos - *(V4f_001956F0 *)&items[i];
+        float dd = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
         if (best > dd && !hit) {
             best = dd;
             bestIdx = i;
@@ -339,13 +379,10 @@ int STV_1959E0::func_001959E0(float dt, float *pos, Vec4_195D40 *out)
             f74 = dt + f74;
         }
     }
-    int offset = cur * sizeof(Item_001955F0);
-    *out = *(Vec4_195D40 *)((char *)items + offset);
+    *out = items[cur].a;
     if (cur != prev) {
         prev = cur;
-        float random = Rand01_001959E0() * D_00275994;
-        int offset = cur * sizeof(Item_001955F0);
-        if (random < ((Item_001955F0 *)((char *)items + offset))->f30) {
+        if (Rand01_001959E0() * D_00275994 < items[cur].f30) {
             f6c = 1;
         } else {
             f6c = 0;
@@ -354,7 +391,6 @@ int STV_1959E0::func_001959E0(float dt, float *pos, Vec4_195D40 *out)
     }
     return 0;
 }
-
 Vec4_195D40 *func_00195D40(Vec4_195D40 *out, int x, int y, int z, int w)
 {
     volatile int t[4];

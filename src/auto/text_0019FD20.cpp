@@ -123,7 +123,6 @@ C_0019FD20 *C_0019FD20::func_0019FD20(Node_19FD20 *a, Node_19FD20 *b, Node_19FD2
     Vec_19FD20 q1;
     Vec_19FD20 q2;
     float lenA, lenB, lenC, lenD;
-    float dx, dy, dz, s;
     Vec_19FD20 *m30 = &this->f30;
     m30->z = 0; m30->y = 0; m30->x = 0; m30->w = 1.0f;
     Vec_19FD20 *m44 = &this->f44;
@@ -151,16 +150,40 @@ C_0019FD20 *C_0019FD20::func_0019FD20(Node_19FD20 *a, Node_19FD20 *b, Node_19FD2
     Vec_19FD20 v1; v1.z=0; v1.y=0; v1.x=0; v1.w=1.0f;
     float fa1 = AsmAbsF(Dot_19FD20(q1,this->f44));
     if (Dot_19FD20(q1,this->f44) > D_00275544)
-        v1 = Sub_19FD20(q1,Scale_19FD20(this->f44,fa1));
+        {
+            Vec_19FD20 proj(this->f44.x*fa1, this->f44.y*fa1, this->f44.z*fa1);
+            double x = q1.x - proj.x;
+            float y = q1.y - proj.y;
+            float z = q1.z - proj.z;
+            v1 = Vec_19FD20(x, y, z);
+        }
     else
-        v1 = Add_19FD20(Scale_19FD20(this->f44,fa1),q1);
+        {
+            Vec_19FD20 proj(this->f44.x*fa1, this->f44.y*fa1, this->f44.z*fa1);
+            double x = proj.x + q1.x;
+            float y = proj.y + q1.y;
+            float z = proj.z + q1.z;
+            v1 = Vec_19FD20(x, y, z);
+        }
     float l1 = AsmSqrtF(v1.x * v1.x + v1.y * v1.y + v1.z * v1.z);
     Vec_19FD20 v2; v2.z=0; v2.y=0; v2.x=0; v2.w=1.0f;
     float fa2 = AsmAbsF(Dot_19FD20(q2,this->f44));
     if (Dot_19FD20(q2,this->f44) > D_00275544)
-        v2 = Sub_19FD20(q2,Scale_19FD20(this->f44,fa2));
+        {
+            Vec_19FD20 proj(this->f44.x*fa2, this->f44.y*fa2, this->f44.z*fa2);
+            double x = q2.x - proj.x;
+            float y = q2.y - proj.y;
+            float z = q2.z - proj.z;
+            v2 = Vec_19FD20(x, y, z);
+        }
     else
-        v2 = Add_19FD20(Scale_19FD20(this->f44,fa2),q2);
+        {
+            Vec_19FD20 proj(this->f44.x*fa2, this->f44.y*fa2, this->f44.z*fa2);
+            double x = proj.x + q2.x;
+            float y = proj.y + q2.y;
+            float z = proj.z + q2.z;
+            v2 = Vec_19FD20(x, y, z);
+        }
     float l2 = AsmSqrtF(v2.x * v2.x + v2.y * v2.y + v2.z * v2.z);
     int s1 = (Dot_19FD20(q1,this->f44) < D_00275544) ? -1 : 1;
     int s2 = (Dot_19FD20(q2,this->f44) < D_00275544) ? -1 : 1;
@@ -172,13 +195,30 @@ C_0019FD20 *C_0019FD20::func_0019FD20(Node_19FD20 *a, Node_19FD20 *b, Node_19FD2
     this->f20 = D_00275460 / (l1 * l2 + l1 * l2);
     func_0019FBD0(&v1, &v1);
     Vec_19FD20 t;
-    t.x = p1.x - p2.x; t.y = p1.y - p2.y; t.z = p1.z - p2.z; t.w = 1.0f;
+    t.x = p1.x - p2.x;
+    {
+        float y = p1.y - p2.y;
+        float z = p1.z - p2.z;
+        t.y = y; t.z = z; t.w = 1.0f;
+    }
     { Vec_19FD20 tmp; func_0001E9E0(&tmp, &t); }
     t = this->f4->func_00198040(&t);
     func_0019FBD0(&v2, &v2);
-    this->f24 = t.x * v1.x + t.y * v1.y + t.z * v1.z;
-    v2 = Neg_19FD20(v2);
-    this->f24 = v2.x * v1.x + v2.y * v1.y + v2.z * v1.z;
+    {
+        float s = t.x * v1.x;
+        s += t.y * v1.y;
+        this->f24 = s + t.z * v1.z;
+    }
+    {
+        float x = -v2.x;
+        float y = -v2.y;
+        float z = -v2.z;
+        v2 = Vec_19FD20(x, y, z);
+    }
+    float sum = v2.x * v1.x;
+    sum += v2.y * v1.y;
+    sum += v2.z * v1.z;
+    this->f24 = sum;
     this->f28 = AsmSqrtF(D_00275460 - this->f24 * this->f24);
     this->f2C = func_0014F890(this->f24);
     if (CrossDot_19FD20(&v1,&t,this) > D_00275544)

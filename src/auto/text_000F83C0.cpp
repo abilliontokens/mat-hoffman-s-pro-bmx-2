@@ -80,6 +80,7 @@ struct C_000F83C0 {
     int func_000F83C0(void);
 };
 
+#pragma optimize("", on)
 int C_000F83C0::func_000F83C0(void) {
  S_F83C0_Owner *owner=f124;
  if (!owner->f25c->f74->func_000301D0()) {
@@ -112,17 +113,20 @@ int C_000F83C0::func_000F83C0(void) {
    (f4a4?D_002B91AC->f74:D_002B91AC->f5c)->func_001D5AD0();
  }
  if(!owner->f25c->f74->func_000301D0()&&!f484) {
-  for(int i=0;i<8;i++) if(i==f490) {
-   S_F83C0_Table &table=*D_002A8490->f2e0;
-   int n = table.f300[i];
+  unsigned bias=0x300-0x390;
+  int i=0;
+  S_F83C0_Node **slot=f390;
+  bias-=(unsigned)this;
+  for(;i<8;i++,++slot) if(i==f490) {
+   int n=*(int*)((unsigned)D_002A8490->f2e0+(unsigned)slot+bias);
    if(n!=-1) {
     S_F83C0_Node *p=((S_F83C0_Node**)pad3b0)[n];
     p->f38=(p->f38&0xffffff)|(f4cc<<24); p->f58|=2;
     ((S_F83C0_Node**)pad3b0)[n]->func_001D5AD0();
    }
-   S_F83C0_Node *p=f390[i];
+   S_F83C0_Node *p=(*slot);
    p->f38=(p->f38&0xffffff)|(f4cc<<24); p->f58|=2;
-   f390[i]->func_001D5AD0();
+   (*slot)->func_001D5AD0();
   }
  }
  S_F83C0_Mgr *mgr=D_002B91AC;

@@ -5,13 +5,19 @@
 #include <xmmintrin.h>
 #include <string.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern float D_00275460;
 extern float D_00287890;
 extern float D_00287880;
 extern float D_00287870;
 struct V4_0015F120 { float x, y, z, w; float X() const { return x; } float Y() const { return y; } float Z() const { return z; } V4_0015F120 operator-(const V4_0015F120 &b) const { V4_0015F120 r; r.x=x-b.x; r.y=y-b.y; r.z=z-b.z; r.w=1.0f; return r; } float Dot(V4_0015F120 b) const { return x*b.x+y*b.y+z*b.z; } float LengthSquared() const { return x*x+y*y+z*z; } };
+/* a - b, built in place */
+struct Diff_0015F120 : V4_0015F120 {
+    Diff_0015F120(const V4_0015F120 &a, const V4_0015F120 &b) { x = a.x - b.x; double dy = a.y - b.y; y = dy; z = a.z - b.z; w = 1.0f; }
+};
 struct L_0015F120 {
-    float f0, f4, f8, fC, f10, f14, f18, f1C;
+      float f0, f4, f8, fC, f10, f14, f18, f1C;
     char pad20[0x20];
     float f40, f44, f48;
     char pad4C[8];
@@ -70,6 +76,20 @@ struct C_0015F120 {
     void func_0015F120(int a, V4_0015F120 pos, float *m0, float *m1, float *m2);
     void func_0015F120(int a, float x, float y, float z, int unused, float *m0, float *m1, float *m2);
 };
+/* light attenuation terms: constant, linear, quadratic */
+struct Atten_0015F120 {
+    float x, y, z, w;
+    Atten_0015F120(float c, float l, float q) { x = c; y = l; z = q; w = 1.0f; }
+    Atten_0015F120(const Atten_0015F120 &b) { x = b.x; y = b.y; z = b.z; w = b.w; }
+    float Dot(Atten_0015F120 b) const { return x * b.x + y * b.y + z * b.z; }
+};
+static __forceinline float Attenuate_0015F120(Atten_0015F120 k, const float &len, const float &lenSq)
+{
+    /* k is linear * len, constant, quadratic */
+    float a = k.x + k.y;
+    return a + k.z * lenSq;
+}
+static __forceinline float Constant_0015F120(Atten_0015F120 k) { return k.x; }
 struct S_0015F470_Row {
     int x, y, z, w;
 };
@@ -174,6 +194,9 @@ extern unsigned char D_002A8010;
 extern float D_002A80A8;
 static __forceinline float Attenuation_15F880(float c, float l, float q, float r, float r2) { return c+l*r+q*r2; }
 static __forceinline float &MatrixElement_15F880(float *m, int column, int row) { return m[row*4+column]; }
+struct Mat_15F880 { float m[4][4]; };
+static __forceinline float Scaled_15F880(const float &value, const float *scale) { return *scale*value; }
+struct Params_15F880 { V4_0015F120 pos; float radius; float *m0, *m1, *m2; };
 struct Scores_15F880 { int index; float values[3]; float &operator[](int i) { return values[i]; } };
 struct Bounds_15F880 {
  V4_0015F120 half;
@@ -203,7 +226,8 @@ struct C_15F880 {
  char pad[0x34]; E_0015F120 *f34; int *f38; char pad3c[0x14];
  V4_0015F120 *f50; char pad54[0x18]; int *f6c; char pad70[8];
  int f78, f7c; char pad80[12]; C_0015F470 *f8c;
-   void func_0015F880(void*, V4_0015F120, float, float*, float*, float*);
+       void func_0015F880(void*, V4_0015F120, float, float*, float*, float*);
+    void func_0015F880(void*, Params_15F880);
   float func_0015E4B0(float, V4_0015F120, E_0015F120 *);
  void func_0015F120(int, V4_0015F120, float*, float*, float*);
  void func_0015E130(void*, V4_0015F120*, float, float*, float*);
@@ -212,10 +236,11 @@ static __declspec(noinline) void func_0015CD90(V4_0015F120 *out, V4_0015F120 *in
 
 void C_0015F120::func_0015F120(int a, V4_0015F120 pos, float *m0, float *m1, float *m2)
 {
+    struct Vec : V4_0015F120 {
+        Vec(float ax, float ay, float az) { x = ax; y = ay; z = az; w = 1.0f; }
+    };
     V4_0015F120 v;
-    float s;
-    float lenSq;
-    float len;
+    V4_0015F120 tmp;
     int flag;
     int i;
     int n;
@@ -233,44 +258,47 @@ void C_0015F120::func_0015F120(int a, V4_0015F120 pos, float *m0, float *m1, flo
         if (e->type == 4) continue;
         L_0015F120 *l = e->Light();
         if (e->type == 2 && flag) {
-            s = 1.0f;
-            m0[n * 4 + 0] = -l->f40;
-            m0[n * 4 + 1] = -l->f44;
-            m0[n * 4 + 2] = -l->f48;
-            m1[n] = s * l->R();
-            m1[n + 4] = s * l->G();
-            m1[n + 8] = s * l->B();
-            m1[n + 12] = s;
+            { float d = -l->f40; m0[n * 4 + 0] = d; }
+            { float d = -l->f44; m0[n * 4 + 1] = d; }
+            { float d = -l->f48; m0[n * 4 + 2] = d; }
+            m1[n] = l->R();
+            m1[n + 4] = l->G();
+            m1[n + 8] = l->B();
+            m1[n + 12] = 1.0f;
             if (m2 != 0) {
-                m2[n] = s * l->R2();
-                m2[n + 4] = s * l->G2();
-                m2[n + 8] = s * l->B2();
-                m2[n + 12] = s;
+                m2[n] = l->R2();
+                m2[n + 4] = l->G2();
+                m2[n + 8] = l->B2();
+                m2[n + 12] = 1.0f;
             }
         } else {
-            v = *(V4_0015F120*)&f84[i]->l.f68 - pos;
-            lenSq = v.y*v.y;
-            lenSq += v.x*v.x;
-            lenSq += v.z*v.z;
-            len = AsmSqrtF(lenSq);
-            s = l->Constant() + (double)l->Linear()*len + l->Quadratic()*(double)lenSq;
+            const V4_0015F120 &p = *(V4_0015F120*)&f84[i]->l.f68;
+            v = Vec(p.x - pos.x, p.y - pos.y, p.z - pos.z);
+            tmp.x = 1.0f;
+            tmp.z = v.x*v.x + v.y*v.y;
+            tmp.z += v.z*v.z;
+            tmp.y = AsmSqrtF(tmp.z);
+            Atten_0015F120 k(Atten_0015F120(l->f54, l->f58, l->f5C));
+            float att = tmp.x * k.x;
+            att += (double)l->f58 * tmp.y;
+            att += tmp.z * k.z;
             if (f84[i]->type == 3) {
-                s = func_0015E4B0(s, v, f84[i]);
+                att = func_0015E4B0(att, v, f84[i]);
             }
-            s = 1.0f / s;
+            float s = 1.0f / att;
             AsmVec3Normalize(&v.x, &v.x);
             m0[n * 4 + 0] = v.X();
             m0[n * 4 + 1] = v.Y();
             m0[n * 4 + 2] = v.Z();
-            m1[n] = s * l->f4;
-            m1[n + 4] = s * l->f8;
-            m1[n + 8] = s * l->fC;
-            m1[n + 12] = s;
+            { float d = s * l->f4; m1[n] = d; }
+            { float d = s * l->f8; m1[n + 4] = d; }
+            { float d = s * l->fC; m1[n + 8] = d; }
+            { float d = s; m1[n + 12] = d; }
             if (m2 != 0) {
-                m2[n] = s * l->f14;
-                m2[n + 4] = s * l->f18;
-                m2[n + 8] = s * l->f1C;
-                m2[n + 12] = s;
+                { float d = s * l->f14; m2[n] = d; }
+                { float d = s * l->f18; m2[n + 4] = d; }
+                { float d = s * l->f1C; m2[n + 8] = d; }
+                { float d = s; m2[n + 12] = d; }
             }
         }
         n++;
@@ -351,7 +379,7 @@ undefined4 C_0015F860::func_0015F860(byte param_1)
 
 extern "C" float __cdecl sqrtf(float);
 #pragma intrinsic(sqrtf)
-void C_15F880::func_0015F880(void *arg, V4_0015F120 pos, float radius, float *volatile m0, float *volatile m1, float *m2)
+void C_15F880::func_0015F880(void *arg, V4_0015F120 pos, float radius, float *m0, float *m1, float *m2)
 {
  if (f8c && f8c->func_0015F640((int)arg,(S_0015F470_Mat*)m0,(S_0015F470_Mat*)m1,(S_0015F470_Mat*)m2)) return;
  Scores_15F880 selection;
@@ -378,18 +406,17 @@ void C_15F880::func_0015F880(void *arg, V4_0015F120 pos, float radius, float *vo
   bounds.radius2=delta.x*delta.x;
   bounds.radius2+=delta.y*delta.y;
   bounds.radius2+=delta.z*delta.z;
-  float distance=AsmSqrtF(bounds.radius2);
-  if(distance<*(float*)((char*)e+0x78)) {
-   float constant=*(volatile float *)&e->l.f54;
-   float quadratic=*(volatile float *)&e->l.f5C;
-   float linear=e->l.f58;
-   linear*=distance;
-   constant+=linear;
-   quadratic*=bounds.radius2;
-   float score=constant+quadratic;
+  V4_0015F120 powers;
+  powers.x=1;
+  powers.y=AsmSqrtF(bounds.radius2);
+  if(powers.y<*(float*)((char*)e+0x78)) {
+   Atten_0015F120 k(Atten_0015F120(e->l.f54,e->l.f58,e->l.f5C));
+   float score=powers.x*k.x;
+   score+=(double)e->l.f58*powers.y;
+   score+=bounds.radius2*k.z;
    if(e->type==3) score=func_0015E4B0(score,delta,e);
-   if(score<selection.values[slot]) {
-    selection.values[slot]=score; chosen[slot]=e;
+   volatile float *current=selection.values+slot; if(score<selection.values[slot]) {
+    chosen[slot]=e; *current=score;
     if(selection.values[0]>selection.values[1]) { if(selection.values[0]>selection.values[2]) slot=0; else slot=2; }
     else if(selection.values[1]>selection.values[2]) slot=1; else slot=2;
    }
@@ -403,18 +430,29 @@ void C_15F880::func_0015F880(void *arg, V4_0015F120 pos, float radius, float *vo
  for(int rowOffset=0;rowOffset<48;rowOffset+=16,colOffset+=4) {
   E_0015F120 *e=*(E_0015F120 **)((char *)chosen+colOffset);
   if(e) {
-   volatile float scale=D_00275460 / *(float *)((char *)selection.values+colOffset);
+   float scale=D_00275460 / *(float *)((char *)selection.values+colOffset);
    V4_0015F120 *v=(V4_0015F120 *)((char *)dirs+rowOffset);
    if(e->type==2) {v->x=-e->l.f40;v->y=-e->l.f44;v->z=-e->l.f48;}
    else {delta.x=e->l.f68-pos.x;delta.y=e->l.f6C-pos.y;delta.z=e->l.f70-pos.z;delta.w=1;*v=delta;}
    func_0015CD90(v,v);
-   *(float *)((char *)m0+rowOffset+0)=v->x;*(float *)((char *)m0+rowOffset+4)=v->Y();*(float *)((char *)m0+rowOffset+8)=v->Z();*(float *)((char *)m0+rowOffset+12)=1;
-   *(float *)((char *)m1+colOffset+0)=scale*e->l.f4;*(float *)((char *)m1+colOffset+16)=scale*e->l.f8;*(float *)((char *)m1+colOffset+32)=scale*e->l.fC;*(float *)((char *)m1+colOffset+48)=scale;
-   if(m2) {*(float *)((char *)m2+colOffset+0)=scale*e->l.f14;*(float *)((char *)m2+colOffset+16)=scale*e->l.f1C;*(float *)((char *)m2+colOffset+32)=scale*e->l.f18;*(float *)((char *)m2+colOffset+48)=scale;}
+   *(float *)(rowOffset+(char *)m0+0)=v->x;
+   { float d=v->Y(); *(float *)(rowOffset+(char *)m0+4)=d; }
+   { double d=v->z; *(float *)(rowOffset+(char *)m0+8)=d; }
+   *(float *)(rowOffset+(char *)m0+12)=1;
+   { float d=scale*e->l.f4; *(float *)(colOffset+(char *)m1+0)=d; }
+   { float d=scale*e->l.f8; *(float *)(colOffset+(char *)m1+16)=d; }
+   { float d=scale*e->l.fC; *(float *)(colOffset+(char *)m1+32)=d; }
+   { float d=scale; *(float *)(colOffset+(char *)m1+48)=d; }
+   if(m2) {
+    { float d=scale*e->l.f14; *(float *)(colOffset+(char *)m2+0)=d; }
+    { float d=scale*e->l.f1C; *(float *)(colOffset+(char *)m2+16)=d; }
+    { float d=scale*e->l.f18; *(float *)(colOffset+(char *)m2+32)=d; }
+    { float d=scale; *(float *)(colOffset+(char *)m2+48)=d; }
+   }
   } else {
-   *(float *)((char *)m0+rowOffset+0)=0;*(float *)((char *)m0+rowOffset+4)=0;*(float *)((char *)m0+rowOffset+8)=0;*(float *)((char *)m0+rowOffset+12)=0;
-   *(float *)((char *)m1+colOffset+0)=0;*(float *)((char *)m1+colOffset+16)=0;*(float *)((char *)m1+colOffset+32)=0;*(float *)((char *)m1+colOffset+48)=0;
-   if(m2) {*(float *)((char *)m2+colOffset+0)=0;*(float *)((char *)m2+colOffset+16)=0;*(float *)((char *)m2+colOffset+32)=0;*(float *)((char *)m2+colOffset+48)=0;}
+   *(float *)(rowOffset+(char *)m0+0)=0;*(float *)(rowOffset+(char *)m0+4)=0;*(float *)(rowOffset+(char *)m0+8)=0;*(float *)(rowOffset+(char *)m0+12)=0;
+   *(float *)(colOffset+(char *)m1+0)=0;*(float *)(colOffset+(char *)m1+16)=0;*(float *)(colOffset+(char *)m1+32)=0;*(float *)(colOffset+(char *)m1+48)=0;
+   if(m2) {*(float *)(colOffset+(char *)m2+0)=0;*(float *)(colOffset+(char *)m2+16)=0;*(float *)(colOffset+(char *)m2+32)=0;*(float *)(colOffset+(char *)m2+48)=0;}
   }
  }
  if(f78>1) func_0015E130(arg,&pos,D_002A80A8,m1+12,extra);

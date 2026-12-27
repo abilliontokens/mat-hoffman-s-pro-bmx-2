@@ -18,6 +18,7 @@ static __forceinline void init153(V153 *v) {
 }
 struct __declspec(align(16)) M153 { float m[16]; };
 struct Matrices153 { M153 m3,m1,m2; };
+struct CameraFrame153 { V153 pos; Matrices153 matrices; };
 struct Camera153 {
     void func_00199B00(V153 *, int);
     void func_00197B40(V153 *, V153 *);
@@ -290,22 +291,23 @@ void C_001532E0::func_001532E0(void)
 
 void C_00153350::func_00153350(float dt)
 {
-    BasisPair153 basis;
-    Matrices153 matrices;
+    V153 axes[6];
+    
+    { V153 pos;
     for(int i=0;i<32;i++)
         arr5C8[i]=(int)(float)((S_G2_153 *)D_002A8490)->unk8->v5(i,2,63,unk28);
-    if(!owner) *(Q4_00152E30 *)&basis.pos=D_002A789C;
-    else owner->link->cam->func_00199B00(&basis.pos,0);
-    basis.cross.z=0; basis.cross.y=0; basis.cross.x=0; basis.cross.w=1;
-    basis.up.z=0; basis.up.y=0; basis.up.x=0; basis.up.w=1;
-    basis.forward.z=0; basis.forward.y=0; basis.forward.x=0; basis.forward.w=1;
+    if(!owner) *(Q4_00152E30 *)&pos=D_002A789C;
+    else owner->link->cam->func_00199B00(&pos,0);
+    axes[1].z=0; axes[1].y=0; axes[1].x=0; axes[1].w=1;
+    axes[2].z=0; axes[2].y=0; axes[2].x=0; axes[2].w=1;
+    axes[0].z=0; axes[0].y=0; axes[0].x=0; axes[0].w=1;
     if(!owner) {
-        *(Q4_00152E30 *)&basis.forward=D_002A78CC;
-        *(Q4_00152E30 *)&basis.up=D_002A78BC;
-    } else owner->link->cam->func_00197B40(&basis.forward,&basis.up);
-    basis.forward.y=0;
-    AsmVec3Normalize(&basis.forward.x,&basis.forward.x);
-    AsmVec3Cross(&basis.cross.x,&basis.forward.x,&basis.up.x);
+        *(Q4_00152E30 *)&axes[0]=D_002A78CC;
+        *(Q4_00152E30 *)&axes[2]=D_002A78BC;
+    } else owner->link->cam->func_00197B40(&axes[0],&axes[2]);
+    axes[0].y=0;
+    AsmVec3Normalize(&axes[0].x,&axes[0].x);
+    AsmVec3Cross(&axes[1].x,&axes[0].x,&axes[2].x);
     float a=axis38->val;
     float b; { double input=axis3C->val; b=-input; }
     float c; { double input=axis40->val; c=-input; }
@@ -320,13 +322,13 @@ void C_00153350::func_00153350(float dt)
         else unk34-=dt*7.0f;
     }
     *(Q4_00152E30 *)&unkF8=D_002A789C;
-    if(c>0.25f&&!unk588) unkF8+=ScaleInput153(basis.forward,c)*100.0f;
-    else if(c<-0.25f&&!unk588) unkF8+=ScaleInput153(basis.forward,c)*100.0f;
-    if((d>0.35f&&!unk588)||(d<-0.35&&!unk588)) unkF8+=-basis.cross*d*100.0f;
+    if(c>0.25f&&!unk588) unkF8+=ScaleInput153(axes[0],c)*100.0f;
+    else if(c<-0.25f&&!unk588) unkF8+=ScaleInput153(axes[0],c)*100.0f;
+    if((d>0.35f&&!unk588)||(d<-0.35&&!unk588)) unkF8+=-axes[1]*d*100.0f;
     if(unk58>0.25f) {
         if((arr5C8[((S_G2_153 *)D_002A8490)->unk8->func_00136170(25,2,0)]||
             arr5C8[((S_G2_153 *)D_002A8490)->unk8->func_00136170(26,2,0)]) &&
-            basis.pos.y-unkB8-unk34<3.0f&&!unk588) unk58=0;
+            pos.y-unkB8-unk34<3.0f&&!unk588) unk58=0;
     }
     if(unk58<0.1) unkF8.y=4500;
     if(b>0.35f) {
@@ -340,16 +342,18 @@ void C_00153350::func_00153350(float dt)
         unk4C-=D_002A788C*a*dt*3.14159274f;
         if(unk4C>3.14159274f) unk4C-=6.28318548f;
     }
-    *(Q4_00152E30 *)&basis.forward2=D_002A78CC;
-    *(Q4_00152E30 *)&basis.up2=D_002A78BC;
-    basis.cross2.z=0; basis.cross2.y=0; basis.cross2.x=0;basis.cross2.w=1;
-    AsmVec3Cross(&basis.cross2.x,&basis.forward2.x,&basis.up2.x);
-    rot153(&matrices.m1,basis.cross2.x,basis.cross2.y,basis.cross2.z,unk48);
+    }
+    Matrices153 matrices;
+    *(Q4_00152E30 *)&axes[5]=D_002A78CC;
+    *(Q4_00152E30 *)&axes[3]=D_002A78BC;
+    axes[4].z=0; axes[4].y=0; axes[4].x=0;axes[4].w=1;
+    AsmVec3Cross(&axes[4].x,&axes[5].x,&axes[3].x);
+    rot153(&matrices.m1,axes[4].x,axes[4].y,axes[4].z,unk48);
     rotY153(&matrices.m2,unk4C);
     func_000263B0(&matrices.m3,&matrices.m1,&matrices.m2);
-    AsmTransformPoint(&basis.forward2.x,&basis.forward2.x,matrices.m3.m);
-    AsmTransformPoint(&basis.up2.x,&basis.up2.x,matrices.m3.m);
-    owner->link->cam->func_00198F50(&basis.forward2,&basis.up2,0,1,0);
+    AsmTransformPoint(&axes[5].x,&axes[5].x,matrices.m3.m);
+    AsmTransformPoint(&axes[3].x,&axes[3].x,matrices.m3.m);
+    owner->link->cam->func_00198F50(&axes[5],&axes[3],0,1,0);
     owner->link->func_00132D20();
 }
 

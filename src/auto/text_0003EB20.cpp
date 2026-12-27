@@ -3,14 +3,71 @@
 #include <xmmintrin.h>
 #include "asm_helpers.h"
 extern float D_00275AEC;
-struct V4 { float x,y,z,w; V4(){z=0.0f;y=0.0f;x=0.0f;w=1.0f;} };
+struct V4 { float x,y,z,w; V4(){x=y=z=0.0f;w=1.0f;} V4(float a,float b,float c,float d){z=c;y=b;x=a;w=d;} void Set(float a,float b,float c){z=c;y=b;x=a;} };
 struct Backup3EB20 { V4 p,q,r; };
 struct Work3EB20 { V4 a,b,c; };
 struct __declspec(align(16)) Mat3EB20 { float m[16]; };
-void func_000265C0(Mat3EB20*,V4*,V4*,V4*,int,int);
+/* builds a matrix from a position and two directions; seen here so the compiler knows it keeps no address */
+struct Axis3EB20 { float x,y,z,w; };
+void func_00026340(float *out, float *in);
+__declspec(noinline) void func_000265C0(Mat3EB20 *mat, const V4 *t, const V4 *pa, const V4 *pb, int flag1, int flag2)
+{
+    float *out = mat->m;
+    Axis3EB20 va = *(const Axis3EB20 *)pa;
+    Axis3EB20 v2;
+    Axis3EB20 vb = *(const Axis3EB20 *)pb;
+
+    if (flag1) {
+        AsmVec3Cross(&v2.x, &vb.x, &va.x);
+        if (flag2) {
+            AsmVec3Cross(&vb.x, &va.x, &v2.x);
+        } else {
+            AsmVec3Cross(&va.x, &v2.x, &vb.x);
+        }
+    }
+    func_00026340(&vb.x, &vb.x);
+    func_00026340(&va.x, &va.x);
+    AsmVec3Cross(&v2.x, &vb.x, &va.x);
+    out[0] = v2.x;
+    out[4] = v2.y;
+    out[8] = v2.z;
+    out[1] = vb.x;
+    out[5] = vb.y;
+    out[9] = vb.z;
+    out[2] = va.x;
+    out[6] = va.y;
+    out[12] = 0.0f;
+    out[13] = 0.0f;
+    out[10] = va.z;
+    out[14] = 0.0f;
+    out[3] = t->x;
+    out[7] = t->y;
+    out[11] = t->z;
+    out[15] = 1.0f;
+}
 struct Obj3EB20 { void func_0003EB20(int); void func_00197E70(V4*); void func_00197B40(V4*,V4*); void func_001A4100(int,int,int); void func_000363E0(V4); void func_00198F50(V4*,V4*,int,int,int); void func_0019AC50(); V4 func_001824E0(float,float,float); int func_0003A990(V4,V4); int func_0003AC20(V4); int func_000395A0(V4); void func_00199600(V4); void func_0015A250(int); void func_0019A0A0(float,float,float); void func_00133EF0(void*); void func_00038A70(void *, void **); int func_00038B10(void *, V4, V4, int *, int *, int *, int); };
 extern float D_00276CA8;
-int func_000262C0(V4 *,V4 *);
+/* the vector class's ==, seen here so the compiler knows it keeps no address */
+__declspec(noinline) int func_000262C0(const V4 *a, const V4 *b)
+{
+    if (a->x == b->x && a->y == b->y && a->z == b->z)
+        return 1;
+    return 0;
+}
+/* the grid's block lookup, seen here for the same reason */
+struct Arr3EB20 { int count; void **items; void *At(int i) { return (count > 0 && items != 0 && i < count) ? items[i] : 0; } };
+struct Grid3EB20 { char pad0[0x5a8]; Arr3EB20 arr2; };
+int func_001EA426(void *, void *);
+__declspec(noinline) void Obj3EB20::func_00038A70(void *key, void **out)
+{
+    Grid3EB20 *&grid = *(Grid3EB20 **)((char *)this + 0x64);
+    for (int i = 0; i < grid->arr2.count; i++) {
+        if (func_001EA426(key, grid->arr2.At(i)) == 0) {
+            *out = grid->arr2.At(i);
+            return;
+        }
+    }
+}
 struct G3EB20 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(int); virtual void v8(); };
 extern G3EB20 *D_002EFDB8;
 void __stdcall func_00038A70(void *, void **);
@@ -19,16 +76,15 @@ int __stdcall func_00038B10(void *, V4, V4, int *, int *, int *, int);
 #pragma optimize("y", on)
 void __fastcall func_0003EB20(char* self, int edx, int a0)
 {
-    V4 a,b,c;
-    int z=0,y=0,x=0;
-    int left=*(int*)(self+0x428),top=*(int*)(self+0x430),right=*(int*)(self+0x434),bottom=*(int*)(self+0x43c);
+    V4 a,b,c,p,q,r,s,t;
+    int x=0,y=0,z=0;
+    int left=*(int*)(self+0x428),right=*(int*)(self+0x434),top=*(int*)(self+0x430),bottom=*(int*)(self+0x43c);
     void *block=0;
+    int w,h=0;
+    float low,high;
     float height=*(float*)(self+0x464);
-    V4 p,q,r;
-    V4 s,t;
-    int w=0,h=0;
-    float low=0,high=0;
     char *slot=*(char**)(self+0x564);
+    w=0; low=high=0;
     if(!slot)return;
     if(**(int**)(self+0x564)==2 && a0)return;
     D_002EFDB8->v7(1);
@@ -80,32 +136,31 @@ void __fastcall func_0003EB20(char* self, int edx, int a0)
         int depth=h,width=w;
         int half;
         if(centered) {
-            left=(int)(left+5.0f); top=(int)(top+5.0f);
-            right=(int)(right-5.0f); bottom=(int)(bottom-5.0f);
+            left=(int)(left+5.0f); top=(int)(top+5.0f); right=(int)(right-5.0f); bottom=(int)(bottom-5.0f);
             if(width==depth) {
                 if(width>2) { float m=(width/2-1)*10.0f; left=(int)(left+m);top=(int)(top+m);right=(int)(right-m);bottom=(int)(bottom-m); }
             } else if(b.x>0.9f) { if(width>2) {
-    if(width%2) { half=(width-1)/2; top=(int)(top+(half)*10.0f); bottom=(int)(bottom-(half-1)*10.0f); }
+    if(width%2) { top=(int)(top+((width-1)/2)*10.0f); bottom=(int)(bottom-((width-1)/2-1)*10.0f); }
     else { float margin=(width/2-1)*10.0f; top=(int)(top+margin); bottom=(int)(bottom-(width/2-1)*10.0f); }
 } if(depth>2) { float m=(depth/2-1)*10.0f;left=(int)(left+m);right=(int)(right-m); } }
             else if(b.x<-0.9f) { if(width>2) {
-    if(width%2) { half=(width-1)/2; top=(int)(top+(half-1)*10.0f); bottom=(int)(bottom-(half)*10.0f); }
+    if(width%2) { top=(int)(top+((width-1)/2-1)*10.0f); bottom=(int)(bottom-((width-1)/2)*10.0f); }
     else { float margin=(width/2-1)*10.0f; top=(int)(top+margin); bottom=(int)(bottom-(width/2-1)*10.0f); }
 } if(depth>2) {float m=(depth/2-1)*10.0f;left=(int)(left+m);right=(int)(right-m);} }
             else if(b.z>0.9f) { if(width>2) {
-    if(width%2) { half=(width-1)/2; left=(int)(left+(half-1)*10.0f); right=(int)(right-(half)*10.0f); }
+    if(width%2) { left=(int)(left+((width-1)/2-1)*10.0f); right=(int)(right-((width-1)/2)*10.0f); }
     else { float margin=(width/2-1)*10.0f; left=(int)(left+margin); right=(int)(right-(width/2-1)*10.0f); }
 } if(depth>2) {float m=(depth/2-1)*10.0f;top=(int)(top+m);bottom=(int)(bottom-m);} }
             else if(b.z<-0.9f) { if(width>2) {
-    if(width%2) { half=(width-1)/2; left=(int)(left+(half)*10.0f); right=(int)(right-(half-1)*10.0f); }
+    if(width%2) { left=(int)(left+((width-1)/2)*10.0f); right=(int)(right-((width-1)/2-1)*10.0f); }
     else { float margin=(width/2-1)*10.0f; left=(int)(left+margin); right=(int)(right-(width/2-1)*10.0f); }
 } if(depth>2) {float m=(depth/2-1)*10.0f;top=(int)(top+m);bottom=(int)(bottom-m);} }
         } else {
             if(width==depth) { if(width>2) {float m=((width-1)/2)*10.0f;left=(int)(left+m);right=(int)(right-m);top=(int)(top+m);bottom=(int)(bottom-m);} }
             else if(b.x>0.9f) {  if(width%2) {float m=((width-1)/2)*10.0f; top=(int)(top+m);bottom=(int)(bottom-m);}
-else { half=width/2; top=(int)(top+(half-0)*10.0f); bottom=(int)(bottom-(half-1)*10.0f); }  if(depth>2) { if(depth%2) {float m=((depth-1)/2)*10.0f; left=(int)(left+m);right=(int)(right-m);} else { left=(int)(left+(depth/2)*10.0f); right=(int)(right-((depth-1)/2)*10.0f); } } }
+else { half=width/2; top=(int)(top+(half-0)*10.0f); bottom=(int)(bottom-(half-1)*10.0f); }  if(depth>2) { if(!(depth%2)) { left=(int)(left+(depth/2)*10.0f); right=(int)(right-((depth-1)/2)*10.0f); } else {float m=((depth-1)/2)*10.0f; left=(int)(left+m);right=(int)(right-m);} } }
             else if(b.x<-0.9f) {  if(width%2) {float m=((width-1)/2)*10.0f; top=(int)(top+m);bottom=(int)(bottom-m);}
-else { half=width/2; top=(int)(top+(half-1)*10.0f); bottom=(int)(bottom-(half-0)*10.0f); }  if(depth>2) { if(depth%2) {float m=((depth-1)/2)*10.0f; left=(int)(left+m);right=(int)(right-m);} else { left=(int)(left+((depth-1)/2)*10.0f); right=(int)(right-(depth/2)*10.0f); } } }
+else { half=width/2; top=(int)(top+(half-1)*10.0f); bottom=(int)(bottom-(half-0)*10.0f); }  if(depth>2) { if(!(depth%2)) { left=(int)(left+((depth-1)/2)*10.0f); right=(int)(right-(depth/2)*10.0f); } else {float m=((depth-1)/2)*10.0f; left=(int)(left+m);right=(int)(right-m);} } }
             else if(b.z>0.9f) {  if(width%2) {float m=((width-1)/2)*10.0f; left=(int)(left+m);right=(int)(right-m);}
 else { half=width/2; left=(int)(left+(half-1)*10.0f); right=(int)(right-(half-0)*10.0f); }  if(depth>2) { if(depth%2) {float m=(depth/2)*10.0f; top=(int)(top+m);bottom=(int)(bottom-m);} else { top=(int)(top+(depth/2)*10.0f); bottom=(int)(bottom-((depth-1)/2)*10.0f); } } }
             else if(b.z<-0.9f) {  if(width%2) {float m=((width-1)/2)*10.0f; left=(int)(left+m);right=(int)(right-m);}
@@ -117,10 +172,18 @@ else { half=width/2; left=(int)(left+(half-0)*10.0f); right=(int)(right-(half-1)
     float *old=(float*)(self+0x4ac);
     switch(a0) {
     case 0:
-        if(w>3 || h>3) {
-            float offset;
-            if(w>3)offset=(w-3)*10.0f;
-            else offset=(h-3)*10.0f;
+        if(w>3) {
+            float offset=(w-3)*10.0f;
+            height=offset+*(float*)(self+0x464);
+            if(*(float*)(self+0x4ac)==a.x) {
+                if(*(float*)(self+0x4b4)>a.z)low=offset+*(float*)(self+0x468);
+                else low=*(float*)(self+0x468)-offset;
+            } else {
+                if(*(float*)(self+0x4ac)>a.x)high=offset+*(float*)(self+0x468);
+                else high=*(float*)(self+0x468)-offset;
+            }
+        } else if(h>3) {
+            float offset=(h-3)*10.0f;
             height=offset+*(float*)(self+0x464);
             if(*(float*)(self+0x4ac)==a.x) {
                 if(*(float*)(self+0x4b4)>a.z)low=offset+*(float*)(self+0x468);
@@ -140,32 +203,36 @@ else { half=width/2; left=(int)(left+(half-0)*10.0f); right=(int)(right-(half-1)
         break;
     case 1:
         if((*(float*)(self+0x4ac))-.1f<a.x && (*(float*)(self+0x4ac))+.1f>a.x) {
-            if((*(float*)(self+0x4b4))<a.z)goto minusx;
-plusx:     if(right>a.x){a.x+=10.0f;(*(float*)(self+0x4ac))+=10.0f;}goto moved;
+            if((*(float*)(self+0x4b4))<a.z) { if(left<a.x){a.x-=10.0f;(*(float*)(self+0x4ac))-=10.0f;} }
+            else { if(right>a.x){a.x+=10.0f;(*(float*)(self+0x4ac))+=10.0f;} }
         }
-        if(!((*(float*)(self+0x4ac))<a.x))goto minusz;
-        if(bottom>a.z){a.z+=10.0f;(*(float*)(self+0x4b4))+=10.0f;}goto moved;
+        else if((*(float*)(self+0x4ac))<a.x) { if(bottom>a.z){a.z+=10.0f;(*(float*)(self+0x4b4))+=10.0f;} }
+        else { if(top<a.z){a.z-=10.0f;(*(float*)(self+0x4b4))-=10.0f;} }
+        break;
     case 2:
         if((*(float*)(self+0x4ac))-.1f<a.x && (*(float*)(self+0x4ac))+.1f>a.x) {
-            if(!((*(float*)(self+0x4b4))<a.z))goto minusx;
-            goto plusx;
+            if((*(float*)(self+0x4b4))<a.z) { if(right>a.x){a.x+=10.0f;(*(float*)(self+0x4ac))+=10.0f;} }
+            else { if(left<a.x){a.x-=10.0f;(*(float*)(self+0x4ac))-=10.0f;} }
         }
-        if((*(float*)(self+0x4ac))<a.x)goto minusz;
-        goto plusz;
+        else if((*(float*)(self+0x4ac))<a.x) { if(top<a.z){a.z-=10.0f;(*(float*)(self+0x4b4))-=10.0f;} }
+        else { if(bottom>a.z){a.z+=10.0f;(*(float*)(self+0x4b4))+=10.0f;} }
+        break;
     case 3:
         if((*(float*)(self+0x4ac))-.1f<a.x && (*(float*)(self+0x4ac))+.1f>a.x) {
-            if(!((*(float*)(self+0x4b4))<a.z))goto minusz;
-plusz:     if(bottom>a.z){a.z+=10.0f;(*(float*)(self+0x4b4))+=10.0f;}goto moved;
+            if((*(float*)(self+0x4b4))<a.z) { if(bottom>a.z){a.z+=10.0f;(*(float*)(self+0x4b4))+=10.0f;} }
+            else { if(top<a.z){a.z-=10.0f;(*(float*)(self+0x4b4))-=10.0f;} }
         }
-        if(!((*(float*)(self+0x4ac))<a.x))goto minusx;
-        goto plusx;
+        else if((*(float*)(self+0x4ac))<a.x) { if(right>a.x){a.x+=10.0f;(*(float*)(self+0x4ac))+=10.0f;} }
+        else { if(left<a.x){a.x-=10.0f;(*(float*)(self+0x4ac))-=10.0f;} }
+        break;
     case 4:
         if((*(float*)(self+0x4ac))-.1f<a.x && (*(float*)(self+0x4ac))+.1f>a.x) {
-            if(!((*(float*)(self+0x4b4))<a.z))goto plusz;
-minusz:    if(top<a.z){a.z-=10.0f;(*(float*)(self+0x4b4))-=10.0f;}goto moved;
+            if((*(float*)(self+0x4b4))<a.z) { if(top<a.z){a.z-=10.0f;(*(float*)(self+0x4b4))-=10.0f;} }
+            else { if(bottom>a.z){a.z+=10.0f;(*(float*)(self+0x4b4))+=10.0f;} }
         }
-        if(!((*(float*)(self+0x4ac))<a.x))goto plusx;
-minusx: if(left<a.x){a.x-=10.0f;(*(float*)(self+0x4ac))-=10.0f;}goto moved;
+        else if((*(float*)(self+0x4ac))<a.x) { if(left<a.x){a.x-=10.0f;(*(float*)(self+0x4ac))-=10.0f;} }
+        else { if(right>a.x){a.x+=10.0f;(*(float*)(self+0x4ac))+=10.0f;} }
+        break;
     case 5:
         if(*(int*)(self+0x438)>a.y){a.y+=5.0f;(*(float*)(self+0x4b0))+=5.0f;}
         else {double newY=*(float*)(self+0x440)+5.0f;double delta=a.y-newY;a.y=newY;(*(float*)(self+0x4b0))-=delta;}
@@ -234,7 +301,8 @@ minusx: if(left<a.x){a.x-=10.0f;(*(float*)(self+0x4ac))-=10.0f;}goto moved;
         if(c.y>0.9f) {c.x=b.x;c.y=0;c.z=b.z;b.x=0;b.y=-1;b.z=0;}
         else {b.x=c.x;b.y=0;b.z=c.z;c.x=0;c.y=1;c.z=0;}
         break;
-    default: break;
+    default:
+        break;
     }
     goto moved;
 moved:;
@@ -302,17 +370,17 @@ moved:;
         }
 }
     else if(type==1) {
-        float scale[3];
-        scale[0]=((*(float*)(self+0x4bc)>1.0f?*(float*)(self+0x4bc)-5.0f:*(float*)(self+0x4bc)-1.0f)*0.2f)+1.0f;
-        scale[1]=(*(float*)(self+0x4c0)-5.0f)*0.2f+1.0f;
-        scale[2]=((*(float*)(self+0x4c4)>1.0f?*(float*)(self+0x4c4)-5.0f:*(float*)(self+0x4c4)-1.0f)*0.2f)+1.0f;
+        float scaleX,scaleY,scaleZ;
+        if(*(float*)(self+0x4bc)>1.0f)scaleX=(*(float*)(self+0x4bc)-5.0f)*0.2f+1.0f;else scaleX=(*(float*)(self+0x4bc)-1.0f)*0.2f+1.0f;
+        scaleY=(*(float*)(self+0x4c0)-5.0f)*0.2f+1.0f;
+        if(*(float*)(self+0x4c4)>1.0f)scaleZ=(float)((*(float*)(self+0x4c4)-5.0f)*0.2f)+1.0f;else scaleZ=(float)((*(float*)(self+0x4c4)-1.0f)*0.2f)+1.0f;
         func_000265C0(&mat,&a,&b,&c,0,1);
         ((Obj3EB20*)*(void**)(*(char**)((*(char**)(self+0x564))+16)+0x2e4))->func_00133EF0(&mat);
         *(V4*)(*(char**)((*(char**)(self+0x564))+16)+0x24)=a;
         *(V4*)(self+0x4cc)=b;*(V4*)(self+0x4dc)=c;
         a.y-=5.0f;
         ((Obj3EB20*)*(void**)((*(char**)(self+0x564))+8))->func_00198F50(&b,&c,0,1,0);
-        ((Obj3EB20*)*(void**)(*(char**)(self+0x564)+8))->func_0019A0A0(scale[0],scale[1],scale[2]);
+        ((Obj3EB20*)*(void**)(*(char**)(self+0x564)+8))->func_0019A0A0(scaleX,scaleY,scaleZ);
         a.y+=5.0f;
     }
 

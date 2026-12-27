@@ -72,6 +72,7 @@ struct S_11FF0_Global2 {
 struct V4_00012730 {
     float x, y, z, w;
     V4_00012730() { z = 0; y = 0; x = 0; w = 1.0f; }
+    V4_00012730(float a, float b, float c) { x = a; y = b; z = c; w = 1.0f; }
 };
 
 struct S_00012730_Node {
@@ -349,6 +350,50 @@ int S_11FF0_Owner::func_00012730(V4_00012730 *a, V4_00012730 *b, V4_00012730 *ou
 
 extern void *func_00011110(void *, void *, void *);
 extern float func_00011170(void *);
+#include "asm_helpers.h"
+/* body visible, so the compiler knows the arguments' addresses aren't kept */
+__declspec(noinline) V4_00012730 *func_00011110(V4_00012730 *out, const V4_00012730 *a, const V4_00012730 *b)
+{
+    out->w = 1.0f;
+    out->x = a->x - b->x;
+    out->y = a->y - b->y;
+    out->z = a->z - b->z;
+    return out;
+}
+extern V4_00012730 func_00011110(const V4_00012730 &a, const V4_00012730 &b);
+extern float func_00011170(const V4_00012730 &v);
+struct Raw_00012960 { float x, y, z, w; };
+struct S_00012960_Path {
+    int f0;
+    V4_00012730 *points;
+    __forceinline V4_00012730 *Point(int i) { return points + i; }
+    __forceinline V4_00012730 *Points() { return points; }
+    __forceinline V4_00012730 GetPoint(int i) { return points[i]; }
+    __forceinline V4_00012730 *PointAt(const int &i) { V4_00012730 *p = points; p += i; return p; }
+};
+struct S_00012960_World {
+    char pad0[0x4dc];
+    struct { char pad0[0x124]; int f124; } *f4dc;
+    char pad4e0[0x588 - 0x4e0];
+    S_00012960_Path **f588;
+};
+struct S_00012960_Ped {
+    char pad0[0x384];
+    S_12590_Sub384 *f384;
+    char pad388[0xc];
+    S_12590_Anim *f394;
+    char pad398[0x18];
+    int f3b0;
+    int f3b4;
+    char pad3b8[0xc];
+    float f3c4;
+    float f3c8;
+    char pad3cc[0x12];
+    char f3de;
+    char f3df;
+    char pad3e0[4];
+    V4_00012730 f3e4;
+};
 /* the point the pedestrian walks to: point f3b0 of path f3b4 */
 static __forceinline S_12590_Vec4f *PathPoint_00012960(S_11FF0_Owner *o)
 {
@@ -357,26 +402,25 @@ static __forceinline S_12590_Vec4f *PathPoint_00012960(S_11FF0_Owner *o)
 extern float D_002755EC;
 void S_11FF0_Owner::func_00012960(float *p, int a, int b)
 {
-    S_12590_Vec4f vec[3];
-    int offset = 0;
+    S_00012960_Ped *self = (S_00012960_Ped *)this;
+    V4_00012730 *pos = (V4_00012730 *)p;
     if (D_002A8490->f2a4->f1c8 == 1) {
-        p[1] = *(float *)((char *)this + 0x3e8);
+        pos->y = self->f3e4.y;
         return;
     }
-    if (!*((char *)this + 0x3de) && *(int *)((char *)f384 + 0x24) == *(int *)((char *)this + 0x394) && !*((char *)this + 0x3df)) {
-        char *path = (char *)D_002B9120->f588[f3b4][1];
-        offset = f3b0 * 16;
-        float v = func_00011170(func_00011110(&vec[2], (char *)this + 0x3e4, path + offset));
-        float base = ((float *)D_002B9120->f588[f3b4][1])[f3b0 * 4 + 1];
-        p[1] = base + (v / *(float *)((char *)this + 0x3c4)) * *(float *)((char *)this + 0x3c8);
-        return;
+    if (!self->f3de && self->f384->f24 == self->f394 && !self->f3df) {
+        Raw_00012960 diff;
+        float dist = func_00011170(*func_00011110((V4_00012730 *)&diff, &self->f3e4, ((S_00012960_World *)D_002B9120)->f588[self->f3b4]->Point(self->f3b0)));
+        float base = ((S_00012960_World *)D_002B9120)->f588[self->f3b4]->Point(self->f3b0)->y;
+        pos->y = base + (dist / self->f3c4) * self->f3c8;
+    } else {
+        V4_00012730 from = *pos;
+        from.y += 3.0f;
+        V4_00012730 to = *pos;
+        to.y = (float)((S_00012960_World *)D_002B9120)->f4dc->f124;
+        V4_00012730 hit;
+        if (func_00012730(&from, &to, &hit, 0, 1) == 1 && hit.y > to.y)
+            pos->y = hit.y;
     }
-    vec[0] = *(S_12590_Vec4f *)p;
-    vec[0].y += (0, 3.0f);
-    vec[1] = *(S_12590_Vec4f *)p;
-    vec[1].y = (0, (float)*(int *)(*(char **)((char *)D_002B9120 + 0x4dc) + 0x124));
-    vec[2].z = 0; vec[2].y = 0; vec[2].x = 0; vec[2].w = 1;
-    if (func_00012730((V4_00012730 *)&vec[0], (V4_00012730 *)&vec[1], (V4_00012730 *)&vec[2], 0, 1) == 1 && vec[2].y > vec[1].y)
-        p[1] = vec[2].y;
 }
 

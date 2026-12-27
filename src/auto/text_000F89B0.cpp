@@ -27,6 +27,40 @@ struct RiderInputObject {
     void _func_000CFB20();
     void _func_000CE0D0(int);
     int _func_000BC180();
+    /* the rider under the cursor as an index of the unlockable riders, -1 for the others */
+    __forceinline int UnlockIndex()
+    {
+        switch (data[0x48C/4]) {
+        case 1: return 0;
+        case 3: return 1;
+        case 5: return 2;
+        case 6: return 3;
+        case 8: return 4;
+        case 10: return 5;
+        case 11: return 6;
+        case 12: return 7;
+        case 14: return 8;
+        case 15: return 9;
+        }
+        return -1;
+    }
+    __forceinline int FindUnlockIndex()
+    {
+        int index = -1;
+        switch (data[0x48C/4]) {
+        case 1: index = 0; break;
+        case 3: index = 1; break;
+        case 5: index = 2; break;
+        case 6: index = 3; break;
+        case 8: index = 4; break;
+        case 10: index = 5; break;
+        case 11: index = 6; break;
+        case 12: index = 7; break;
+        case 14: index = 8; break;
+        case 15: index = 9; break;
+        }
+        return index;
+    }
 };
 extern float _D_00278C58;
 extern const char _D_0027DB68[], _D_0027E914[], _D_0027E904[], _D_0027E8F0[], _D_0027E8E4[], _D_0027E8C8[], _D_0027E8B0[], _D_0027E8A0[], _D_0027E888[], _D_0027E878[], _D_0027E85C[], _D_0027E83C[], _D_0027E824[], _D_0027E7E0[], _D_0027E7F8[], _D_0027E7C8[];
@@ -112,24 +146,8 @@ int RiderInputObject::_func_000F89B0(int a, int b)
             goto success;
         }
         _func_000CEFC0();
-        {
-            int selected;
-            switch (data[0x48C/4]) {
-case 1: selected=0; break;
-case 3: selected=1; break;
-case 5: selected=2; break;
-case 6: selected=3; break;
-case 8: selected=4; break;
-case 10: selected=5; break;
-case 11: selected=6; break;
-case 12: selected=7; break;
-case 14: selected=8; break;
-case 15: selected=9; break;
-            default: goto selected_rider;
-            }
-            ((int *)_D_002A8490[0x2e0/4])[0x2d8/4]=selected;
-        }
-selected_rider:
+        int selected=UnlockIndex();
+        if (selected!=-1) ((int *)_D_002A8490[0x2e0/4])[0x2d8/4]=selected;
         ((int *)data[0x124/4])[0x138/4]=7;
         ((int *)data[0x124/4])[0x134/4]=0x16;
         data[0x56C/4]=0;
@@ -173,23 +191,11 @@ selected_rider:
         case 11: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E85C); break;
         case 12: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E83C); break;
         case 13: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E824); break;
-        case 14: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E7F8); break;
         case 15: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E7E0); break;
+        case 14: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E7F8); break;
         case 16: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E7C8); break;
         }
-        int selected=-1;
-        switch (data[0x48C/4]) {
-        case 1: selected=0; break;
-        case 3: selected=1; break;
-        case 5: selected=2; break;
-        case 6: selected=3; break;
-        case 8: selected=4; break;
-        case 10: selected=5; break;
-        case 11: selected=6; break;
-        case 12: selected=7; break;
-        case 14: selected=8; break;
-        case 15: selected=9; break;
-        }
+        int selected=FindUnlockIndex();
         if (!((int *)_D_002A8490[0x2E0/4])[1] && selected!=-1)
             ((int *)_D_002A8490[0x2E0/4])[0x2D8/4]=selected;
         if (!((int *)_D_002A8490[0x2E0/4])[1] && selected!=-1)
@@ -222,29 +228,18 @@ selected_rider:
         case 10: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E878); break;
         case 11: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E85C); break;
         case 12: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E83C); break;
-        case 13: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E824); break;
-        case 14: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E7F8); break;
         case 15: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E7E0); break;
+        case 14: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E7F8); break;
+        case 13: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E824); break;
         case 16: ((RiderInputObject *)page)->_func_000BBF90(_D_0027E7C8); break;
         }
-        int selected;
-        switch (data[0x48C/4]) {
-        case 1: selected=0; break;
-        case 3: selected=1; break;
-        case 5: selected=2; break;
-        case 6: selected=3; break;
-        case 8: selected=4; break;
-        case 10: selected=5; break;
-        case 11: selected=6; break;
-        case 12: selected=7; break;
-        case 14: selected=8; break;
-        case 15: selected=9; break;
-        default: goto success;
+        int selected=UnlockIndex();
+        if (selected!=-1) {
+            if (!((int *)_D_002A8490[0x2E0/4])[1])
+                ((int *)_D_002A8490[0x2E0/4])[0x2D8/4]=selected;
+            if (!((int *)_D_002A8490[0x2E0/4])[1])
+                data[0x560/4]=!*((RiderInputObject *)((int *)_D_002A8490[0x2E0/4])[0x2C0/4])->_func_0005C020(selected);
         }
-        if (!((int *)_D_002A8490[0x2E0/4])[1])
-            ((int *)_D_002A8490[0x2E0/4])[0x2D8/4]=selected;
-        if (!((int *)_D_002A8490[0x2E0/4])[1])
-            data[0x560/4]=!*((RiderInputObject *)((int *)_D_002A8490[0x2E0/4])[0x2C0/4])->_func_0005C020(selected);
         goto success;
     }
     if (b == ((RiderInputObject *)_D_002A8490[2])->_func_00136170(5,2,0) || b == ((RiderInputObject *)_D_002A8490[2])->_func_00136170(0x18,2,0)) {
@@ -297,26 +292,14 @@ selected_rider:
                 ((RiderInputObject *)data[0x4f8/4])->_func_00093120();
             }
             if (data[0x4f0/4]) {
-                int selected;
-                switch (data[0x48c/4]) {
-                case 1: selected=0; break;
-case 3: selected=1; break;
-case 5: selected=2; break;
-case 6: selected=3; break;
-case 8: selected=4; break;
-case 10: selected=5; break;
-case 11: selected=6; break;
-case 12: selected=7; break;
-case 14: selected=8; break;
-case 15: selected=9; break;
-                default: goto success;
+                int selected=UnlockIndex();
+                if (selected!=-1) {
+                    *((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected)=0;
+                    char *name=(char *)page[0x27c/4]+data[0x48c/4]*0x1a8-0xa4;
+                    strcpy((char *)((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected)+0x5d4,name);
+                    name=((char (*)[0x120])page[0x280/4])[((RiderInputObject *)page)->_func_000BC180()]+0x104;
+                    strcpy((char *)((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected)+0x5dc,name);
                 }
-                *((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected)=0;
-                char *name=(char *)page[0x27c/4]+data[0x48c/4]*0x1a8-0xa4;
-                strcpy((char *)((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected)+0x5d4,name);
-                int slot=((RiderInputObject *)page)->_func_000BC180();
-                name=slot*0x120+(char *)page[0x280/4]+0x104;
-                strcpy((char *)((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected)+0x5dc,name);
             }
             goto success;
         case 1:
@@ -384,28 +367,14 @@ confirm:
         controller->_func_000B9A80(4,1);
     }
     {
-        int selected;
-        switch(data[0x48c/4]) {
-        case 1: selected=0; break;
-case 3: selected=1; break;
-case 5: selected=2; break;
-case 6: selected=3; break;
-case 8: selected=4; break;
-case 10: selected=5; break;
-case 11: selected=6; break;
-case 12: selected=7; break;
-case 14: selected=8; break;
-case 15: selected=9; break;
-        default: goto accept;
-        }
-        if (((RiderInputObject *)data[0x4f8/4])->_func_00092A10() || data[0x498/4]) goto accept;
-        if (!((int *)_D_002A8490[0x2e0/4])[1] && !data[0x538/4] && !data[0x57c/4] && !data[0x580/4] && !data[0x5ac/4]) {
-            if (*((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected)) goto accept;
+        int selected=UnlockIndex();
+        if (selected!=-1 && !((RiderInputObject *)data[0x4f8/4])->_func_00092A10() && !data[0x498/4]
+            && !((int *)_D_002A8490[0x2e0/4])[1] && !data[0x538/4] && !data[0x57c/4] && !data[0x580/4] && !data[0x5ac/4]
+            && !*((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected)) {
             data[0x538/4]=1; data[0x580/4]=0; data[0x558/4]=0;
             ((RiderInputObject *)data[0x4f8/4])->_func_00093120(); return 0;
         }
     }
-accept:
     if (!data[0x4a8/4]) {
         data[0x4b4/4]=0; data[0x498/4]=1; data[0x4ac/4]=b; data[0x4b0/4]=a; return 0;
     }
@@ -449,31 +418,20 @@ accept:
     if (!data[0x4e8/4]) {
 
     {
-        int selected=-1;
-        switch (data[0x48c/4]) {
-        case 1: selected=0; break;
-case 3: selected=1; break;
-case 5: selected=2; break;
-case 6: selected=3; break;
-case 8: selected=4; break;
-case 10: selected=5; break;
-case 11: selected=6; break;
-case 12: selected=7; break;
-case 14: selected=8; break;
-case 15: selected=9; break;
-        }
+        int selected=FindUnlockIndex();
         if (data[0x4f4/4]) {
             data[0x52c/4]=0x10c;
             ((RiderInputObject *)data[0x4f8/4])->_func_00092A50(&data[0x520/4]);
+
             if (data[0x52c/4]>data[0x520/4]) {
-                data[0x4ec/4]=1;
                 _D_002A8490[0x124/4]=1;
-                data[0x4a8/4]=0; data[0x498/4]=0; data[0x518/4]=0; data[0x4f4/4]=0; return data[0x4ec/4];
+                data[0x4a8/4]=0; data[0x498/4]=0; data[0x518/4]=0; data[0x4f4/4]=0; data[0x4ec/4]=1; return 1;
             }
             _D_002A8490[0x124/4]=1;
             data[0x508/4]=1; data[0x510/4]=1; data[0x518/4]=1;
             data[0x4b4/4]=0; data[0x50c/4]=0; data[0x4f4/4]=0; data[0x514/4]=0;
-            data[0x4b0/4]=a; data[0x4ac/4]=b; data[0x4e0/4]=0; goto finish;
+            data[0x4b0/4]=a; data[0x4ac/4]=b; data[0x4e0/4]=0;
+            data[0x4a8/4]=0; data[0x498/4]=0; goto success;
         }
         if (data[0x56c/4] && !data[0x4f0/4] && selected!=-1 && !*((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected) && !((int *)_D_002A8490[0x2e0/4])[1]) {
             if (((RiderInputObject *)data[0x4f8/4])->_func_00092BE0()) {
@@ -488,25 +446,13 @@ case 15: selected=9; break;
         if (data[0x558/4] && !((int *)_D_002A8490[0x2e0/4])[1]) {
             _D_002A8490[0x124/4]=1; data[0x4b0/4]=a; data[0x4a8/4]=0; data[0x498/4]=0;
             data[0x55c/4]=1; data[0x514/4]=0; data[0x4b4/4]=0; data[0x4ac/4]=b;
-            if (((RiderInputObject *)data[0x4f8/4])->_func_00092A10()) {data[0x510/4]=1;data[0x50c/4]=0;return data[0x510/4];}
+            if (((RiderInputObject *)data[0x4f8/4])->_func_00092A10()) {data[0x510/4]=1;data[0x50c/4]=0;return 1;}
             data[0x558/4]=0; ((RiderInputObject *)data[0x4f8/4])->_func_00093120(); goto success;
         }
     }
     if (!((int *)_D_002A8490[0x2e0/4])[1]) {
         _D_002A8490[0x124/4]=1;
-        int selected=-1;
-        switch (data[0x48c/4]) {
-        case 1: selected=0; break;
-case 3: selected=1; break;
-case 5: selected=2; break;
-case 6: selected=3; break;
-case 8: selected=4; break;
-case 10: selected=5; break;
-case 11: selected=6; break;
-case 12: selected=7; break;
-case 14: selected=8; break;
-case 15: selected=9; break;
-        }
+        int selected=FindUnlockIndex();
         if (selected!=-1 && ((RiderInputObject *)data[0x4f8/4])->_func_00092B40(selected)) {
             if (((RiderInputObject *)data[0x4f8/4])->_func_00092BE0()) data[0x4e8/4]=1;
             else if (data[0x5ac/4]) data[0x4e8/4]=1;
@@ -525,22 +471,21 @@ case 15: selected=9; break;
             }
             data[0x52c/4]=0;
             if (*((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(selected)==1) data[0x52c/4]=1;
-            int i=0; do {
+            for (int i=0;i<10;i++) {
                 if (!*((RiderInputObject *)((int *)_D_002A8490[0x2e0/4])[0x2c0/4])->_func_0005C020(i) && !((RiderInputObject *)data[0x4f8/4])->_func_00092B40(i)) data[0x52c/4]++;
-            } while (++i<10);
+            }
             if (!((RiderInputObject *)data[0x4f8/4])->_func_00092AC0()) data[0x52c/4]+=4;
             if (data[0x52c/4]>data[0x520/4]) {data[0x4ec/4]=1;data[0x4f0/4]=0;return 0;}
             _D_002A8490[0x124/4]=1; data[0x578/4]=1; data[0x510/4]=1; data[0x500/4]=0;
-            data[0x4f0/4]=0; data[0x50c/4]=0; data[0x514/4]=0; data[0x4ac/4]=b; data[0x498/4]=0; data[0x4b0/4]=a; goto success;
+            data[0x4f0/4]=0; data[0x50c/4]=0; data[0x514/4]=0; data[0x4b0/4]=a; data[0x498/4]=0; data[0x4ac/4]=b; goto success;
         }
         if (((RiderInputObject *)data[0x4f8/4])->_func_00092A10()) {data[0x4e0/4]=1;data[0x498/4]=0;return 0;}
         _D_002A8490[0x124/4]=1; data[0x4e8/4]=1;
         ((RiderInputVirtual *)this)->Handle(data[0x4b0/4],data[0x4ac/4]); goto success;
     }
-    _D_002A8490[0x124/4]=0; data[0x288/4]=1; _func_000CEFC0(); data[0x4a8/4]=0;
-finish:
+    _D_002A8490[0x124/4]=0; data[0x288/4]=1; _func_000CEFC0();
+    data[0x4a8/4]=0;
     data[0x498/4]=0;
-    goto success;
 success:
     return 1;
     } else {

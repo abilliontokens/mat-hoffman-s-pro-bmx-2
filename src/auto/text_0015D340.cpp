@@ -118,6 +118,8 @@ struct C_0015DA60 {
     int unk88;
     void func_0015DAA0(C_0015DCC0_Item *item, int idx);
     void func_0015D250();
+    void func_0015D3C0(int a);
+    void func_00157A00(int a);
     void func_0015D850(int count, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int flag);
     void func_0015DA60(int a, int b, int c);
     void func_0015DCC0(C_0015DCC0_Item *item);
@@ -141,22 +143,42 @@ struct C_0015E0F0 {
 };
 
 
+struct Input_D3C0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual int check(int,int,int,int); };
+struct Global_D3C0 { char pad[8]; Input_D3C0 *input; };
+extern Global_D3C0 *D_002A8490;
+extern float D_00284758;
 extern int D_002E2928;
 extern int D_002E292C;
 int __stdcall func_00157BF0(int a, int b);
 int func_00135C70(int a, int b, int c, int d);
 int __stdcall func_0015D340(int a, int b)
 {
-    int r = func_00157BF0(a, b);
-    if (func_00135C70(0x1e, 0, a, 0x80)) {
-        D_002E2928 = 1 - D_002E2928;
-        return 1;
-    }
-    if (func_00135C70(0x26, 0, a, 0x80)) {
-        D_002E292C = 1 - D_002E292C;
-        return 1;
-    }
-    return r;
+ int r=func_00157BF0(a,b);
+ if(func_00135C70(0x1e,0,a,0x80)){D_002E2928=1-D_002E2928;return 1;}
+ if(func_00135C70(0x26,0,a,0x80)){D_002E292C=1-D_002E292C;return 1;}
+ return r;
+}
+
+void C_0015DA60::func_0015D3C0(int a) {
+ if(D_002E2928) {
+if(D_002A8490->input->check(19,0,1,0)) unk40.x=AsmMinF(unk40.x+0.00392156886f,255.0f);
+if(D_002A8490->input->check(34,0,1,0)) unk40.y=AsmMinF(unk40.y+0.00392156886f,255.0f);
+if(D_002A8490->input->check(48,0,1,0)) unk40.z=AsmMinF(unk40.z+0.00392156886f,255.0f);
+if(D_002A8490->input->check(19,0,4,0)) unk40.x=AsmMaxF(unk40.x-0.00392156886f,0.0f);
+if(D_002A8490->input->check(34,0,4,0)) unk40.y=AsmMaxF(unk40.y-0.00392156886f,0.0f);
+if(D_002A8490->input->check(48,0,4,0)) unk40.z=AsmMaxF(unk40.z-0.00392156886f,0.0f);
+if(unk50) *unk50=unk40;
+if(unk64) *unk64=unk40;
+}
+if(D_002E292C) {
+if(D_002A8490->input->check(19,0,1,0)) *(float*)&unk34->unk30=AsmMinF(*(float*)&unk34->unk30+0.00392156886f,255.0f);
+if(D_002A8490->input->check(34,0,1,0)) *(float*)&unk34->unk34=AsmMinF(*(float*)&unk34->unk34+0.00392156886f,255.0f);
+if(D_002A8490->input->check(48,0,1,0)) *(float*)&unk34->unk38=AsmMinF(*(float*)&unk34->unk38+0.00392156886f,255.0f);
+if(D_002A8490->input->check(19,0,4,0)) *(float*)&unk34->unk30=AsmMaxF(*(float*)&unk34->unk30-0.00392156886f,0.0f);
+if(D_002A8490->input->check(34,0,4,0)) *(float*)&unk34->unk34=AsmMaxF(*(float*)&unk34->unk34-0.00392156886f,0.0f);
+if(D_002A8490->input->check(48,0,4,0)) *(float*)&unk34->unk38=AsmMaxF(*(float*)&unk34->unk38-0.00392156886f,0.0f);
+}
+func_00157A00(a);
 }
 
 void C_0015DA60::func_0015D850(int count, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int flag)

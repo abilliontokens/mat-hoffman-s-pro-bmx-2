@@ -349,6 +349,9 @@ struct S_001BB060_Array {
     }
 };
 
+struct S_B37_Item { int f0, f4; char *f8; };
+struct S_B37_List { char pad[0x24]; int f24; S_B37_Item **f28; };
+struct S_B37_Param { char pad[0x340]; int f340; char pad344[0x64]; S_B37_List **f3a8; };
 /* ShaderPassTriggerAction */
 struct C_001BA5E0 {
     void *vtbl;
@@ -373,6 +376,7 @@ struct C_001BA5E0 {
     C_001BA5E0();
     C_001BA5E0 *func_001BA5E0(void);
     int func_001BB060(S_001BB060_Stream *stream, int a1);
+    int func_001BB380(S_B37_Param *param, C_001BBAA0 *obj);
 };
 
 struct C_001BB300 {
@@ -879,6 +883,23 @@ void func_001BB350(int a, int b, C_001BA5E0 *obj, int flag)
 {
     if (flag == 0 && obj->f110 != 0 && ((int *)obj)[0x10C / 4] == 0)
         obj->f144 = 0;
+}
+
+int C_001BA5E0::func_001BB380(S_B37_Param *param, C_001BBAA0 *obj) {
+ if (strcmp(&f8, "") != 0) {
+  for (int i=0; i<param->f340; ++i) {
+   S_B37_List *list=param->f3a8[i];
+   for (int j=0; j<list->f24; ++j) {
+    S_B37_Item *item=list->f28[j];
+    if (item && item->f4==1) {
+     char *p=item->f8;
+     if (strcmp(p+0x28,&f8)==0) f110=(int)p;
+    }
+   }
+  }
+  if(obj) obj->func_001BBAA0(this,(void*)&func_001BB350);
+ }
+ return true;
 }
 
 C_001BB470::C_001BB470(int a0)

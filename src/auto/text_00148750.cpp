@@ -11,10 +11,10 @@ struct C_00148750 {
 };
 
 #pragma optimize("s", on)
-void C_00148750::func_00148750(unsigned int flags)
+__declspec(naked) void C_00148750::func_00148750(unsigned int flags)
 {
-    C_00148780 *p;
-    *(unsigned int *)&p = (unsigned int)this - 0x1Cu;
-    p->func_00148780(flags);
+    __asm {
+        sub ecx, 0x1c
+        jmp C_00148780::func_00148780
+    }
 }
-#pragma optimize("", on)

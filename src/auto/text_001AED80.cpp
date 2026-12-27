@@ -471,6 +471,7 @@ C_001AF360 *C_001AF360::func_001AF360(S_001AF360_Stream *stream, int owner, int 
     return this;
 }
 
+#pragma optimize("n", off)
 void C_001AF530::func_001AF530(int a)
 {
     int idx = f14->v7(a);
@@ -487,8 +488,10 @@ void C_001AF530::func_001AF530(int a)
         if (f4 & 4) { fC -= dt; } else { fC += dt; }
         flen = (float)len;
         if (fC >= flen) {
-            r = (float)fmod(fC, flen);
-            if (f4 & 1) {
+            float remainder = fmod(fC, flen);
+            bool bounce = (f4 & 1) != 0;
+            r = (float)remainder;
+            if (bounce) {
                 float lo = (float)(len - 1) - r;
                 fC = AsmMaxF(0.0f, lo);
                 f4 |= 4;
@@ -508,7 +511,7 @@ void C_001AF530::func_001AF530(int a)
         }
     }
 }
-
+#pragma optimize("", on)
 void C_001AF710::func_001AF710(void)
 {
     extern int D_0028C444;

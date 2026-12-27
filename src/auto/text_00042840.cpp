@@ -417,17 +417,17 @@ else { half=width/2; x0=(int)(x0+(half-0)*10.0f); x1=(int)(x1-(half-1)*10.0f); }
             entry->type=3;entry->objC=childObject;
             childObject->func_0019AC50();
             func_00035C10(childObject,1,child,&childPos,&direction,&up,1,0);
-        } else { childObject->v0(1); object->v0(1); func_001E891B(entry); f564=0; return (int)f564; }
+        } else { childObject->v0(1); object->v0(1); func_001E891B(entry); f564=0; return 0; }
         }
         const char *third=(const char *)item+0x1fe;
-        _ReadWriteBarrier();
         if(strlen(third)) {
             entry->type=4;
             func_00035C10(object,1,third,&position,&direction,&up,0,1);
         }
         if(*(int *)((char *)this+0x56c) && *(int *)((char *)this+0x570)) {
-            entry->type=5; _ReadWriteBarrier(); object->func_0019AC50();
+            entry->type=5; _ReadWriteBarrier();
         }
+        object->func_0019AC50();
         func_00035C10(object,*(int *)((char *)item+0x374),(const char *)item,(_ReadWriteBarrier(),&position),&direction,&up,0,0);
         if(*(int *)((char *)item+0x364)) {
             char name[260], description[260];
@@ -436,14 +436,14 @@ else { half=width/2; x0=(int)(x0+(half-0)*10.0f); x1=(int)(x1-(half-1)*10.0f); }
             func_001ADCC0(description,260,D_00276F0C,D_002A5EA0,name);
             func_00035E80(object,description,entry);
         }
-        } else { object->v0(1); func_001E891B(entry); f564=0; return (int)f564; }
+        } else { object->v0(1); func_001E891B(entry); f564=0; return 0; }
     } else {
         f2cc=1;
         S_Obj *object=(S_Obj *)func_001E8A44(0x1e0);
         object=object ? object->func_00143580(1) : 0;
-        S_Obj *trigger=0;
+        S_Obj *trigger;
         if(object->v35((const char *)item,0,1)) {
-        { int n=(int)strlen((const char *)item); int limit=127; n=AsmMinI(limit,n);
+         { int n=(int)strlen((const char *)item); int limit=127; n=AsmMinI(limit,n);
         func_001E8920((char *)object+0x28,item,n); ((char *)object)[0x28+n]=0; }
         object->func_00199600(position);
         object->func_00198F50(&direction,&up,1,0,0);
@@ -452,6 +452,7 @@ else { half=width/2; x0=(int)(x0+(half-0)*10.0f); x1=(int)(x1-(half-1)*10.0f); }
         (**(S_List ***)((char *)f64+0x3a8))->func_001577A0(object,0);
         entry->obj=object;
         _ReadWriteBarrier();
+        }
         trigger=(S_Obj *)func_001E8A44(0x2f0);
         trigger=trigger ? trigger->func_001BB680(1) : 0;
         position.y+=5.0f;
@@ -470,8 +471,8 @@ else { half=width/2; x0=(int)(x0+(half-0)*10.0f); x1=(int)(x1-(half-1)*10.0f); }
             (*(S_Text **)((char *)this+0x554))->func_0008A970();
             *(int *)((char *)this+0x474)=7;
         }
-        } else { object->v0(1); if(trigger)trigger->v0(1);func_001E891B(entry);f564=0;return (int)f564; }
-        } else { object->v0(1);func_001E891B(entry);f564=0;return (int)f564; }
+        } else { object->v0(1); if(trigger)trigger->v0(1);func_001E891B(entry);f564=0;return 0; }
+
     }
     f564=entry;
     if(f564->type==0) f564->obj->func_001824E0(0,0,0x40000000);

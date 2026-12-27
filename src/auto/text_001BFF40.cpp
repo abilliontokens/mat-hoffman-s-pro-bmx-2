@@ -49,6 +49,24 @@ struct UIWidgetSoultreeCharacter {
     void func_001BFF50();
 };
 
+/* the UIWidgetSoultreeCharacter object as its three toggle functions see it */
+struct C_001BFFE0 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    char pad4[0x28];
+    int unk2C, unk30, unk34, unk38, unk3C;
+    char pad40[0x28];
+    SoulObj_001BFF50 *unk68;
+    char pad6C[0x130];
+    char unk19C[4];
+    char pad1A0[0xFC];
+    char unk29C[4];
+    void func_001BFFE0(void);
+    void func_001C0050(void);
+    void func_001C00C0(void);
+    void func_001C00E0(void);
+};
+
 struct S_001C0CB0_Stream {
     void func_00168C20(int *name, int value, int *out);
     void func_00168C50(int *name, float value, float *out);
@@ -436,6 +454,44 @@ void UIWidgetSoultreeCharacter::func_001BFF50()
     }
 }
 
+void C_001BFFE0::func_001BFFE0(void)
+{
+    unk2C = 1;
+    if (unk30 == 0 || unk34 == 0) {
+        if (unk30 != 0) {
+            v7();
+        }
+        if (unk34 != 0) {
+            v5();
+        }
+    }
+    if (strcmp(unk19C, "NONE") != 0) {
+        unk68->func_00166C50(unk19C);
+        unk68->func_001670C0(0.001f, 0, 0);
+    }
+}
+
+void C_001BFFE0::func_001C0050(void) {
+unk2C = 0;
+if (unk38 == 0 || unk3C == 0) {
+if (unk38) v7();
+if (unk3C) v5();
+}
+if (strcmp(unk29C, "NONE") != 0) {
+unk68->func_00166C50(unk29C);
+unk68->func_001670C0(0.001f,0,0);
+}
+}
+
+void C_001BFFE0::func_001C00C0(void)
+{
+    unk2C = 0;
+    if (strcmp(unk29C, "NONE") != 0) {
+        unk68->func_00166C50(unk29C);
+        unk68->func_001670C0(0.001f, 0, 0);
+    }
+}
+
 C_001C0110 *C_001C0110::func_001C0110(int a1, int a2)
 {
     int i;
@@ -810,43 +866,7 @@ void C_001C0C50::func_001C0DD0(int a, int b, int c)
     }
 }
 
-void C_001C0E80::func_001C0E80(void)
-{
-    unk2C = 1;
-    if (unk30 == 0 || unk34 == 0) {
-        if (unk30 != 0) {
-            v7();
-        }
-        if (unk34 != 0) {
-            v5();
-        }
-    }
-    v7();
-}
 
-C_001C0EC0 *C_001C0EC0::func_001C0EC0(int a1, int a2)
-{
-    int i;
-
-    ((C_00157600 *)this)->func_00157600(a2);
-    unk24 = a1;
-    unk2C = 0;
-    unk28 = 0;
-    unk30 = 0;
-    unk34 = 0;
-    unk38 = 0;
-    unk3C = 0;
-    unk40 = 0;
-    for (i = 0; i < 8; i++) {
-        unk44[i] = 0;
-    }
-    unk64 = 0;
-    vtbl = &D_0028DDB4;
-    for (i = 0; i < 16; i++) {
-        unk68[i] = 0;
-    }
-    return this;
-}
 C_001C0730 *C_001C0730::func_001C0730(int a1, int a2)
 {
     float *p;

@@ -31,6 +31,7 @@ struct C_190200_Elem {
     void func_0018F390(char *n, unsigned int a, void **p);
     void *func_0018E1D0(void);
     void Set(C_190200_Rec *rec, unsigned int flags, void *val, int srcType, int off, int hi);
+    __forceinline char *At(unsigned int off) { return (char *)func_0018E1D0() + off; }
 };
 struct C_190200_Ent {
     int f0;
@@ -61,13 +62,12 @@ static __forceinline void Store_00190200(char *dst, int hi, unsigned int flags, 
 {
     switch (hi) {
     case 1:
-    case 3:
-    case 6:
-    case 8:
         *(int *)dst = *(int *)val;
         break;
     case 2:
-    case 7:
+        *(int *)dst = *(int *)val;
+        break;
+    case 3:
         *(int *)dst = *(int *)val;
         break;
     case 4:
@@ -76,6 +76,15 @@ static __forceinline void Store_00190200(char *dst, int hi, unsigned int flags, 
         break;
     case 5:
         *dst = *(char *)val;
+        break;
+    case 6:
+        *(int *)dst = *(int *)val;
+        break;
+    case 7:
+        *(int *)dst = *(int *)val;
+        break;
+    case 8:
+        *(int *)dst = *(int *)val;
         break;
     case 9:
         switch ((flags >> 16) & 0xff) {
@@ -100,6 +109,14 @@ __forceinline void C_190200_Elem::Set(C_190200_Rec *rec, unsigned int flags, voi
         func_0018F390((char *)rec, flags, (void **)val);
     }
 }
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+struct C_1900E0_Loc {
+    unsigned int index : 8;
+    unsigned int b1 : 8;
+    unsigned int offset : 8;
+    unsigned int b3 : 8;
+};
 struct C_1900E0_Ctx {
     void func_0018F4D0(unsigned int flags);
     void func_0018F390(char *name, unsigned int flags, void *p);
@@ -117,6 +134,14 @@ struct C_00190200 {
     char pad168[8];
     C_1900E0_Fn *f170;
     int func_0018E7D0(int kind, C_190200_Rec *buf, int *out);
+    __forceinline char *ElemPtr(C_190200_Ent *ent, unsigned int loc, unsigned int guard)
+    {
+        unsigned int offset = (loc >> 16) & 255;
+        C_190200_Elem *base = ent->f54;
+        char *data = (char *)base[loc & 255].func_0018E1D0();
+        if (guard && base) return data + offset;
+        return data + offset;
+    }
     void func_001900E0(int a0, int a1, int a2, C_190200_Rec *rec, unsigned int flags, int a5, C_1900E0_Ctx *ctx);
     void func_00190200(int a0, int a1, int a2, C_190200_Src *src, C_190200_Rec *rec, unsigned int flags);
     void func_00190200(int a0, int a1, int a2, int a3, int a4, unsigned int a5);
@@ -149,9 +174,6 @@ extern char D_0028AA58[], D_0028AA54[], D_0028AA50[], D_0028AA4C[], D_0028AA48[]
 extern char D_0028AA44[], D_0028AA40[], D_0028AA3C[], D_0028AA38[], D_0028AA34[];
 extern char D_0028AA30[], D_0028AA2C[], D_0028AA28[], D_0028AA24[], D_0028AA20[];
 extern char D_0028AA1C[], D_0028AA18[];
-extern char D_00191890[], D_00191950[], D_00191A40[], D_00191A70[], D_00191B10[];
-extern char D_00191E50[], D_00191FD0[], D_00191CD0[], D_001920A0[], D_001920E0[];
-extern char D_00192130[];
 void func_00012140();
 void func_00192300();
 void func_00192310();
@@ -166,6 +188,17 @@ void func_00191DA0();
 void func_00191DD0();
 void func_00191F20();
 void func_00191F50();
+void func_00191FD0();
+void func_00191890();
+void func_00191950();
+void func_00191A40();
+void func_00191A70();
+void func_00191B10();
+void func_00191E50();
+void func_00191CD0();
+void func_001920A0();
+void func_001920E0();
+void func_00192130();
 void func_00191C20();
 void func_00191C50();
 void *func_001E8AA5(unsigned int size);
@@ -269,14 +302,14 @@ void C_0018F980::func_0018F980(int a1, char *str)
     this->f14c->f10 = 0;
     this->func_0018D5C0(D_0027D1D8, 0, 0, 0, 0, (int)func_00012140, (int)func_00192300, (int)func_00012140);
     this->func_0018D5C0(D_0027D21C, 1, 0, 4, 1, (int)func_00191610, (int)func_001916E0, (int)func_00191640);
-    this->func_0018D5C0(D_0027D240, 2, 0, 4, 1, (int)func_001917E0, (int)D_00191890, (int)func_00191810);
-    this->func_0018D5C0(D_0028A834, 3, 0, 4, 0x60, (int)D_00191950, (int)func_001919A0, (int)func_00191970);
-    this->func_0018D5C0(D_0028A82C, 4, 0, 8, 1, (int)D_00191A40, (int)D_00191B10, (int)D_00191A70);
-    this->func_0018D5C0(D_0028A824, 5, 0, 1, 0, (int)func_00191DA0, (int)D_00191E50, (int)func_00191DD0);
-    this->func_0018D5C0(D_0027D1FC, 6, 0, 4, 0, (int)func_00191F20, (int)D_00191FD0, (int)func_00191F50);
-    this->func_0018D5C0(D_0028A81C, 7, 0, 4, 0, (int)func_00191C20, (int)D_00191CD0, (int)func_00191C50);
-    this->func_0018D5C0(D_0028A810, 8, 0, 4, 0x60, (int)func_00012140, (int)D_001920A0, (int)func_00012140);
-    this->func_0018D5C0(D_0028AA6C, 9, 4, 0x10, 0, (int)D_001920E0, (int)func_00192300, (int)D_00192130);
+    this->func_0018D5C0(D_0027D240, 2, 0, 4, 1, (int)func_001917E0, (int)func_00191890, (int)func_00191810);
+    this->func_0018D5C0(D_0028A834, 3, 0, 4, 0x60, (int)func_00191950, (int)func_001919A0, (int)func_00191970);
+    this->func_0018D5C0(D_0028A82C, 4, 0, 8, 1, (int)func_00191A40, (int)func_00191B10, (int)func_00191A70);
+    this->func_0018D5C0(D_0028A824, 5, 0, 1, 0, (int)func_00191DA0, (int)func_00191E50, (int)func_00191DD0);
+    this->func_0018D5C0(D_0027D1FC, 6, 0, 4, 0, (int)func_00191F20, (int)func_00191FD0, (int)func_00191F50);
+    this->func_0018D5C0(D_0028A81C, 7, 0, 4, 0, (int)func_00191C20, (int)func_00191CD0, (int)func_00191C50);
+    this->func_0018D5C0(D_0028A810, 8, 0, 4, 0x60, (int)func_00012140, (int)func_001920A0, (int)func_00012140);
+    this->func_0018D5C0(D_0028AA6C, 9, 4, 0x10, 0, (int)func_001920E0, (int)func_00192300, (int)func_00192130);
     this->func_0018D7B0(D_0028AA6C, 0, (int)D_0027FC6C, 1, 0);
     this->func_0018D7B0(D_0028AA6C, 1, (int)D_0028AA68, 1, 4);
     this->func_0018D7B0(D_0028AA6C, 2, (int)D_0028AA64, 1, 8);
@@ -301,78 +334,83 @@ void C_0018F980::func_0018F980(int a1, char *str)
     this->func_001D3F50();
 }
 
-int C_0018FF10::func_0018FF10(char *src, char *volatile name, volatile int idx, int *volatile out)
-{
-    char *key = name;
-    C_0018FF10 *volatile self = this;
-    struct { volatile int a, b, r; } t;
-    Node0018FF10 *n;
-    int count;
-    int found = 0;
-    if (!key || strcmp(key, "") == 0) return 0;
-    for (n = this->head; n; n = n->next) {
-        if (!strcmp(key, n->name)) { found = 1; break; }
-    }
-    if (!found) {
-        int id = D_002BEAAC->func_0013C9F0(key, D_00275FB4);
-        if (id == -1) { *out = 0; return 0; }
-        n = (Node0018FF10 *)func_001E8A44(0x110);
-        if (self->func_0018EB70(id, src, n) != 1) {
-            func_001E891B(n);
-            *out = 0;
-            return 0;
-        }
-        t.a = strlen(name);
-        t.b = 0x103;
-        {
-            int vb = t.b;
-            int va = t.a;
-            t.r = vb > va ? va : vb;
-        }
-        count = t.r;
-        func_001E8920(n, name, count);
-        ((volatile char *)n->name)[count] = 0;
-        self->ents[idx].node = n;
-        C_0018FF10 *s = self;
-        Node0018FF10 *tl = s->tail;
-        if (!tl) { s->head = n; self->tail = n; *out = 1; return 1; }
-        tl->next = n;
-        self->tail = n;
-        *out = 1;
-        return 1;
-    } else {
-        this->ents[idx].node = n;
-        *out = 0;
-        return 1;
-    }
+int C_0018FF10::func_0018FF10(char *src,char *name,int idx,int *out) {
+ char *key=name;
+ Node0018FF10 *n;
+ int found=0;
+ int id=-1;
+ if(key && strcmp(key,"")) {
+ for(n=head;n;n=n->next) {if(!strcmp(key,n->name)) {found=1; break;}}
+ if(!found) id=D_002BEAAC->func_0013C9F0(key,D_00275FB4);
+ } else return 0;
+ if(!found) {
+ if(id==-1) { *out=0; return 0;}
+ n=(Node0018FF10*)func_001E8A44(0x110);
+ if(func_0018EB70(id,src,n)!=1) {func_001E891B(n); *out=0; return 0;}
+ int len=strlen(name); int max=0x103;
+ int count=AsmMinI(max,len);
+ func_001E8920(n,name,count);
+ n->name[count]=0;
+ ents[idx].node=n;
+ Node0018FF10 *tl=tail;
+ if(!tl) {head=n; tail=n;} else {tl->next=n; tail=tl->next;} *out=1; return 1;
+ } else {
+ ents[idx].node=n; *out=0; return 1;
+ }
 }
 
 void C_00190200::func_001900E0(int a0, int a1, int a2, C_190200_Rec *rec, unsigned int flags, int a5, C_1900E0_Ctx *ctx)
 {
- int tbl; int idx;
- if(rec->name[0]=='$') {
-  if(func_0018E7D0(0,rec,&idx)==1) tbl=named[idx].f0;
-  else { ctx->func_0018F4D0(flags); return; }
- } else { tbl=a0; idx=a2; }
- C_1900E0_Ctx *c = ctx;
- register int original=flags;
- switch(original&255) {
- case 2: {
- memcpy(&flags, &rec->f40, sizeof(flags));
- unsigned int offset=(unsigned int)rec->f40 >> 16;
- C_190200_Elem *base=named[idx].f54;
- offset &= 255;
- char *ptr=(char *)(base+(flags&255))->func_0018E1D0()+(unsigned char)offset;
- c->func_0018F390((char *)D_00275630,original&0xffff00,ptr); break;
- }
- case 1: {
- register flags=rec->f40;
- C_190200_Cell *cells=f164[named[idx].f44].f2c;
- char *ptr=cells[flags&255].f4+((flags>>16)&255)+tbl;
- c->func_0018F390((char *)D_00275630,original&0xffff00,ptr); break;
- }
- case 0: f170[a5].fn(rec,c); break;
- }
+  int tbl;
+  int idx;
+  if (rec->name[0] == '$')
+  {
+    if (func_0018E7D0(0, rec, &idx) == 1)
+    {
+      tbl = named[idx].f0;
+    }
+    else
+    {
+      ctx->func_0018F4D0(flags);
+      return;
+    }
+  }
+  else
+  {
+    tbl = a0;
+    idx = a2;
+  }
+  unsigned int original = *(volatile unsigned *)&flags;
+  switch (original & 255)
+  {
+    case 2:
+    {
+      unsigned int loc = rec->f40;
+      if (0) func_0018E7D0(0, rec, (int *)&loc);
+      unsigned int offset = (loc >> 16) & 255;
+      C_190200_Elem *base = named[idx].f54;
+      char *data = (char *)base[loc & 255].func_0018E1D0();
+      char *ptr;
+      if (original && base) ptr = data + offset; else ptr = data + offset;
+      ctx->func_0018F390((char *) D_00275630, original & 0xffff00, ptr);
+      break;
+    }
+
+    case 1:
+    {
+      flags = rec->f40;
+      C_190200_Cell *cells = f164[named[idx].f44].f2c;
+      char *ptr = (cells[flags & 255].f4 + ((flags >> 16) & 255)) + tbl;
+      ctx->func_0018F390((char *) D_00275630, original & 0xffff00, ptr);
+      break;
+    }
+
+    case 0:
+      f170[a5].fn(rec, ctx);
+      break;
+
+  }
+
 }
 
 void C_00190200::func_00190200(int a0, int a1, int a2, C_190200_Src *src, C_190200_Rec *rec, unsigned int flags)
@@ -397,23 +435,25 @@ void C_00190200::func_00190200(int a0, int a1, int a2, C_190200_Src *src, C_1902
     val = src->func_0018E1D0();
     srcType = src->f1c;
     loc = rec->f40;
+    unsigned disp = ((unsigned char *)&loc)[2];
     switch (flags & 0xff) {
     case 2: {
-        C_190200_Elem *arr = named[idx].f54;
-        C_190200_Elem *e = arr + (loc & 0xff);
-        if ((e->f18 & (unsigned int)&D_0000FF00) != 0x900 || srcType == e->f1c) {
+        unsigned index = loc & 255;
+        C_190200_Elem *e;
+        if (disp) e = named[idx].f54;
+        else e = named[idx].f54;
+        e += index;
+        if ((e->f18 & 0xff00u) != 0x900 || srcType == e->f1c) {
             e->func_0018F390((char *)rec, flags, (void **)val);
         } else {
-            Store_00190200((char *)e->f150.func_00191400() + ((loc >> 16) & 0xff), hi, flags, val);
+            Store_00190200((char *)e->f150.func_00191400() + disp, hi, flags, val);
         }
         break;
     }
     case 1: {
-        C_190200_Cell *cells = f164[named[idx].f44].f2c;
-        C_190200_Cell *cell = &cells[loc & 0xff];
-        char *base = cell->f4;
-        if ((cell->f8 & (unsigned int)&D_0000FF00) == 0x900 && srcType != cell->fc) {
-            Store_00190200(base + ((loc >> 16) & 0xff) + tbl, hi, flags, val);
+        char *base = f164[named[idx].f44].f2c[loc & 0xff].f4;
+        if ((f164[named[idx].f44].f2c[loc & 0xff].f8 & 0xff00u) == 0x900 && srcType != f164[named[idx].f44].f2c[loc & 0xff].fc) {
+            Store_00190200(base + disp + tbl, hi, flags, val);
         } else {
             Store_00190200(base + tbl, hi, flags, val);
         }

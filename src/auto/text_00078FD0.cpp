@@ -319,7 +319,7 @@ void BmxInGameMenu::func_00078FD0(float dt)
 
     unkF0 = unkF0 + dt;
     if (unkF4 != 0) {
-        if (unkF0 >= 0.25f) {
+        if (unkF0 >= D_00278500) {
             if (unk120 != 0) {
                 if (D_002A8490->p2E0->f4 == 2 || D_002A8490->p2E0->f4 == 0) {
                     if (unk104->f90 == 1 &&
@@ -331,8 +331,8 @@ void BmxInGameMenu::func_00078FD0(float dt)
                          unk104->f68->func_0005B960(0, unk104->f64->p4E0->arr1a8[0]->fA54) != 0)) {
                         func_00060220();
                         unk104->f164->fFC = 2;
-                        unkF4 = 0;
-                        goto done;
+                        unk104->f164->func_0006E970(0);
+                        goto clear;
                     }
                 D_002A8490->p2E0->p2FC->func_00094960(0);
                 D_002A8490->p2A4->p64->p4C0->v31(0, 1);
@@ -341,6 +341,7 @@ void BmxInGameMenu::func_00078FD0(float dt)
                 D_002A8490->p2E0->f324 = (D_002A8490->p2E0->f4 == 0);
                 D_002A8490->p2F0->func_0001EDC0(4);
                 unkF4 = 0;
+                goto done;
                 } else {
                 D_002A8490->p2E0->p2FC->func_00094960(0);
                 D_002A8490->p2A4->p64->p4C0->v31(0, 1);
@@ -356,7 +357,6 @@ void BmxInGameMenu::func_00078FD0(float dt)
                     D_002A8490->p2A4->p64->p4C0->v31(0, 1);
                     D_002A8490->p2E0->p2FC->v18(0);
                     func_00060220();
-                    unkF4 = 0;
                     break;
                 case 2:
                     func_000601B0();
@@ -364,7 +364,6 @@ void BmxInGameMenu::func_00078FD0(float dt)
                     unk104->f1A0->func_00072590(unk11C);
                     D_002A8490->p2E0->p2FC->v18(0);
                     D_002A8490->p2E0->p2FC->func_000949B0(100.0f, 1.0f, 0);
-                    unkF4 = 0;
                     break;
                 case 1:
                     if (D_002A8490->p2E0->f4 != 10) {
@@ -385,25 +384,28 @@ void BmxInGameMenu::func_00078FD0(float dt)
                              unk104->f68->func_0005B960(0, unk104->f64->p4E0->arr1a8[0]->fA54) != 0)) {
                             unk104->f164->fFC = 1;
                             unk104->f164->func_0006E970(0);
+                        } else {
+                            unk104->func_00032720();
+                        unk104->v39();
+                        unk104->func_00032740();
                         }
                     } else {
                         unk104->func_00032720();
                         unk104->v39();
                         unk104->func_00032740();
                     }
-                    unkF4 = 0;
                     break;
                 case 3:
                     unk120 = 1;
                     unkF4 = 0;
-                default:
-                    unkF4 = 0;
-                    break;
+                default: break;
                 }
+clear:
+                unkF4 = 0;
             }
         }
     } else {
-        if (unkF8 != 0 && unkF0 >= 0.25f) {
+        if (unkF8 != 0 && unkF0 >= D_00278500) {
             if (unk120 != 0) {
                 unk120 = 0;
                 unk110 = 1;

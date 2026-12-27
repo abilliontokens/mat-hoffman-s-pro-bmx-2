@@ -13,8 +13,20 @@ struct EcoVec4 {
     float &operator[](int i) { return (&x)[i]; }
     operator float *() { return &x; }
 };
-struct EcoCollision { int func_001C5DE0(void *, float *, float *, int); };
+struct EcoSub4;
+struct EcoViewRef { float *matrix; EcoViewRef() {} EcoViewRef(float &first) { matrix = &first; } };
+struct EcoCollision {
+    int func_001C5DE0(void *, float *, float *, int);
+    int func_001C5DE0(EcoViewRef, float *, float *, int);
+    int func_001C5DE0(float *, EcoViewRef, EcoViewRef, int);
+    int BoxInView(EcoSub4 *camera, float *center, float *extent);
+    int LineTest(EcoVec4 &from, EcoVec4 &a, EcoVec4 &b) { return func_001C5DE0(&from, a, b, 0); }
+};
 extern EcoCollision *D_002AB66C;
+struct EcoWorld { EcoCollision collision; };
+/* a handle to the collision world */
+struct EcoWorldPtr { EcoCollision *p; EcoCollision *operator->() const { return p; } };
+static inline EcoWorld *GetWorld() { return (EcoWorld *)D_002AB66C; }
 struct EcoRender { char pad[0xd4]; int fD4; void func_001B07A0(); };
 extern char *D_002A829C;
 extern char *D_002F0630;
@@ -116,14 +128,38 @@ struct EcoSystem {
     void func_00157660(void);
     int func_0014D720(void);
     void func_0014D670(void *ent);
+    void InsertSorted(int bucket, struct Ent14 *ent);
 };
 struct EcoSub4 {
     char pad0[0xF0]; float fF0;
     char padF4[0x170 - 0xF4]; float f170; char pad174[4]; float f178;
     char pad17C[4]; float f180; char pad184[4]; float f188;
     char pad18C[0x200 - 0x18C]; float f200;
+    float *Eye() { float *eye = &fF0; return eye; }
+    EcoViewRef View() { EcoViewRef view; view.matrix = &fF0; return view; }
+    struct EcoSubB0 *Matrix() { return (struct EcoSubB0 *)((char *)this + 0xB0); }
+    /* is the box (centre, extent) inside the camera's view? */
+    int BoxVisible(EcoVec4 *center, EcoVec4 *extent)
+    {
+        return D_002AB66C->func_001C5DE0(&fF0, &center->x, &extent->x, 0);
+    }
 };
-struct EcoSubB0 { char pad0[0x20]; float f20; char pad24[4]; float f28; float f2C; };
+inline int EcoCollision::BoxInView(EcoSub4 *camera, float *center, float *extent)
+{
+    return func_001C5DE0(&camera->fF0, center, extent, 0);
+}
+static inline int BoxInCamera(float *eye, EcoCollision *volatile &world, EcoVec4 &center, EcoVec4 &extent)
+{
+    float *extentPtr = extent;
+    float *centerPtr = center;
+    EcoCollision *collision = world;
+    return collision->func_001C5DE0(eye, centerPtr, extentPtr, 0);
+}
+/* the camera's 4x4 matrix: its position is the row at +0x40 */
+struct EcoSubB0 {
+    char pad0[0x20]; float f20; char pad24[4]; float f28; float f2C;
+    float *Row(int i) { return (float *)((char *)this + i * 16); }
+};
 struct F07Obj {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
@@ -155,7 +191,35 @@ struct Ent14 {
     short f14; short f16; int f18;
 };
 
+/* link an entry into its depth bucket's list, farthest first */
+__forceinline void EcoSystem::InsertSorted(int bucket, Ent14 *ent)
+{
+    Ent14 *head = (Ent14 *)entries[bucket].unk4;
+    if (ent->f4 >= head->f4) {
+        ent->f6 = ((unsigned)head - (unsigned)unk40) / 28;
+        entries[bucket].unk4 = (int)ent;
+        return;
+    }
+    Ent14 *prev = head;
+    while (ent->f4 < head->f4) {
+        int next = head->f6;
+        if (next == 65535) {
+            head->f6 = ((unsigned)ent - (unsigned)unk40) / 28;
+            ent->f6 = -1;
+            return;
+        }
+        prev = head;
+        head = (Ent14 *)((char *)unk40 + next * 28);
+    }
+    ent->f6 = prev->f6;
+    prev->f6 = ((unsigned)ent - (unsigned)unk40) / 28;
+}
+
 extern EcoSystem *D_002BF250;
+/* an entry's packed coordinates in world units */
+static inline float EntX(const Ent14 *ent) { return ent->f8 * D_002BF250->f578; }
+static inline float EntY(const Ent14 *ent) { return ent->fA * D_002BF250->f578; }
+static inline float EntZ(const Ent14 *ent) { return ent->fC * D_002BF250->f578; }
 extern int D_002BF27C;
 extern int D_002A7690;
 int func_00135C70(int a, int b, int c, int d);
@@ -193,7 +257,7 @@ extern EcoGlobal *D_002EFDB8;
 void func_0013E1F0(EcoLog *log, int id, const char *fmt, ...);
 void func_0013E260(EcoLog *log, int id, const char *fmt, ...);
 
-int EcoSystem::func_0014D720(void)
+int __fastcall func_0014D720(EcoSystem *self)
 {
     float q;
     float scale;
@@ -201,43 +265,45 @@ int EcoSystem::func_0014D720(void)
     int *outp;
     float lb, la, lc;
     int edi;
-    int fade; 
-    int posX;
-    if (D_002A7690 == 0 || unk3C == 0) {
+    int fade;
+    if (D_002A7690 == 0 || self->unk3C == 0) {
         return 1;
     }
     float range = D_002EFDB8->f4->f200;
     D_002BF274 = (EcoSubB0 *)((char *)D_002EFDB8->f4 + 0xB0);
     q = D_00275460 / range;
-    f58C = D_002869C0 * q;
+    self->f58C = D_002869C0 * q;
     range *= 1.52590219e-05f;
-    f590 = range;
-    scale = q * f590;
-    unk56C = 0;
-    unk570 = 0;
-    unk574 = 0;
+    self->f590 = range;
+    scale = q * self->f590;
+    self->unk56C = 0;
+    self->unk570 = 0;
+    self->unk574 = 0;
     scale *= 600.0f;
     D_002F07E8->v13();
-    AsmFloatToInt(f57C * f560, &D_002BF258);
-    AsmFloatToInt(f57C * f564, &D_002BF25C);
-    D_002BF264 = D_002BF258 * D_002BF258;
+    AsmFloatToInt(self->f57C * self->f560, &D_002BF258);
+    AsmFloatToInt(self->f57C * self->f564, &D_002BF25C);
     D_002BF260 = D_002BF25C * D_002BF25C;
-    AsmFloatToInt(D_002EFDB8->f4->f170 * f57C, &D_002BF268);
-    AsmFloatToInt(D_002EFDB8->f4->f178 * f57C, &D_002BF26C);
-    D_002BF270 = D_0027988C / (float)(D_002BF258 - D_002BF25C);
+    D_002BF264 = D_002BF258 * D_002BF258;
+    AsmFloatToInt(D_002EFDB8->f4->f170 * self->f57C, &D_002BF268);
+    AsmFloatToInt(D_002EFDB8->f4->f178 * self->f57C, &D_002BF26C);
+    double fadeScale = D_0027988C / (float)(D_002BF258 - D_002BF25C);
+    float fadeScaleF = (float)fadeScale;
+    double fadeScaleD = fadeScaleF;
+    D_002BF270 = (float)fadeScaleD;
     EcoSub4 *camera = D_002EFDB8->f4;
+    float *eye = camera->Eye();
     edi = 0;
     count = 0;
     outp = D_002F07E8->f890;
-    _ReadWriteBarrier();
-    la = D_002BF274->f20 * f58C;
-    lb = D_002BF274->f28 * f58C;
-    lc = D_002BF274->f2C * f58C;
-    volatile float speedSquared = camera->f180 * camera->f180 + camera->f188 * camera->f188;
-    D_002BF280 = func_0001E960(*(float *)&speedSquared) * D_002869B0;
-    unk21C0 = 0x7fffffff;
-    unk21C4 = 0;
-    unk59C++;
+    la = D_002BF274->f20 * self->f58C;
+    lb = D_002BF274->f28 * self->f58C;
+    lc = D_002BF274->f2C * self->f58C;
+    float speedSquared = camera->f180 * camera->f180 + camera->f188 * camera->f188;
+    D_002BF280 = func_0001E960(speedSquared) * D_002869B0;
+    self->unk21C0 = 0x7fffffff;
+    self->unk21C4 = 0;
+    self->unk59C++;
     {
         int *input;
 
@@ -249,7 +315,7 @@ int EcoSystem::func_0014D720(void)
             if (ent == 0) {
                 break;
             }
-            if (ent->f2 != f568) {
+            if (ent->f2 != self->f568) {
                 *outp++ = raw;
                 count++;
                 continue;
@@ -261,26 +327,28 @@ int EcoSystem::func_0014D720(void)
             if (dist > D_002BF264) { distant = 1; fade = 64; }
             else if (dist < D_002BF260) fade = 0;
             else AsmFloatToInt((AsmSqrtF((float)dist) - D_002BF25C) * D_002BF270, &fade);
-            char *model = (char *)arr54[ent->fE];
-            posX = ent->f8;
+            char *model = (char *)self->arr54[ent->fE];
+            EcoSystem *eco = D_002BF250;
+            float fx = ent->f8;
+            int iz = ent->fC;
             EcoVec4 pos;
             EcoVec4 end;
-            float px = posX * D_002BF250->f578;
-            posX = ent->fC;
-            pos.x = px;
-            pos.z = posX * D_002BF250->f578;
+            pos.x = fx * eco->f578;
+            pos.z = iz * eco->f578;
             if (!distant) {
                 if (!(raw & 1)) ent->f18 = 0;
                 else {
                     double hi = *(float *)(model+0x194);
                     float delta = hi - *(float *)(model+0x18c);
                     float z = delta * ent->f11 * D_0027A094 + *(float *)(model+0x18c);
-                    float y = ((*(float *)(model+0x180) - *(float *)(model+0x184)) * ent->f10 * D_0027A094 + *(float *)(model+0x180)) * D_002755E8;
-                    float py = (unsigned short)ent->fA * D_002BF250->f578;
+                    double height = ((*(float *)(model+0x180) - *(float *)(model+0x184)) * ent->f10 * D_0027A094 + *(float *)(model+0x180)) * D_002755E8;
+                    float y = height;
+                    double packedY = ent->fA;
+                    float py = (float)packedY * eco->f578;
                     ent->f18 = 0;
                     pos.y = py + y;
                     end.x = z; end.y = y; end.z = z;
-                    if (!D_002AB66C->func_001C5DE0(&camera->fF0, pos, end, 0)) continue;
+                    if (!D_002AB66C->func_001C5DE0(eye, pos, end, 0)) continue;
                 }
             }
             if (distant != (ent->f12 & 1) && distant < *(int *)(model+0x1d8)) {
@@ -294,8 +362,9 @@ int EcoSystem::func_0014D720(void)
                 AsmFloatToInt(z, &iz); ent->f16 = iz;
             }
             ent->f12 = distant;
-            ent->fF = fade;
-            if (!distant && fade && ((unk59C & 65535) - (unsigned short)ent->f6) >= 4) { fade = 0; ent->fF = 0; }
+            int level = *(volatile int *)&fade;
+            ent->fF = level;
+            if (!distant && level && ((self->unk59C & 65535) - (unsigned short)ent->f6) >= 4) { fade = 0; ent->fF = 0; }
             float depth = pos.z * lb + pos.x * la + lc;
             if (depth < D_00275544) ent->f4 = 0;
             else if (depth >= D_002869C0) ent->f4 = -1;
@@ -303,102 +372,84 @@ int EcoSystem::func_0014D720(void)
             int bucket;
             AsmFloatToInt(depth * scale, &bucket);
             bucket = AsmMaxI(AsmMinI(bucket, 599), 0);
-            if ((unsigned)entries[bucket].unk0 < (unsigned)unk59C) {
-                entries[bucket].unk0 = unk59C;
-                entries[bucket].unk4 = (int)ent;
-                entries[bucket].unk8 = 1;
+            EcoEntry *slot = self->entries + bucket;
+            unsigned stamp = self->unk59C;
+            if ((unsigned)slot->unk0 < stamp) {
+                slot->unk0 = stamp;
+                self->entries[bucket].unk4 = (int)ent;
+                self->entries[bucket].unk8 = 1;
                 ent->f6 = -1;
-                unk21C0 = AsmMinI(unk21C0, bucket);
-                unk21C4 = AsmMaxI(unk21C4, bucket);
+                self->unk21C0 = AsmMinI(self->unk21C0, bucket);
+                self->unk21C4 = AsmMaxI(self->unk21C4, bucket);
             } else {
-                int offset = bucket * sizeof(EcoEntry);
-                Ent14 *head = (Ent14 *)((EcoEntry *)((char *)entries + offset))->unk4;
-                if ((unsigned short)ent->f4 >= (unsigned short)head->f4) {
-                    ent->f6 = ((unsigned)head - (unsigned)unk40) / 28;
-                    ((EcoEntry *)((char *)entries + offset))->unk4 = (int)ent;
-                } else {
-                    Ent14 *prev = head;
-                    while ((unsigned short)ent->f4 < (unsigned short)head->f4) {
-                        int next = head->f6;
-                        if (next == 65535) {
-                            head->f6 = ((unsigned)ent - (unsigned)unk40) / 28;
-                            ent->f6 = -1;
-                            goto inserted;
-                        }
-                        prev = head;
-                        head = (Ent14 *)((char *)unk40 + next * 28);
-                    }
-                    ent->f6 = prev->f6;
-                    prev->f6 = ((unsigned)ent - (unsigned)unk40) / 28;
-                }
-inserted:
-                ++entries[bucket].unk8;
+                self->InsertSorted(bucket, ent);
+                ++self->entries[bucket].unk8;
                 _ReadWriteBarrier();
             }
         }
     }
     D_002F07E8->f898 = count;
-    if (unk21C0 != 0x7fffffff) {
+    if (self->unk21C0 != 0x7fffffff) {
         int total = 0;
-        for (int i = unk21C0; i <= unk21C4; ++i) {
-            if (entries[i].unk0 == unk59C) {
-                entries[i].unk8 += total;
-                total = entries[i].unk8;
+        for (int i = self->unk21C0; i <= self->unk21C4; ++i) {
+            if (self->entries[i].unk0 == self->unk59C) {
+                self->entries[i].unk8 += total;
+                total = self->entries[i].unk8;
             }
         }
-    for (int b = unk21C4; b >= unk21C0; --b) {
-        if (entries[b].unk0 != unk59C || entries[b].unk8 >= 1500) continue;
-        Ent14 *ent = (Ent14 *)entries[b].unk4;
-        while (ent) {
-            if (ent->fF == 64) {
-                if ((int)unk56C == unk580) {
-                    unk44 = func_001E83E8(unk44, unk580 * 4 + 400);
-                    if (!unk44) goto mark_entry;
-                    unk580 += 100;
-                }
-                ((Ent14 **)unk44)[(int)unk56C] = ent;
-                unk56C = (void *)((int)unk56C + 1);
-            } else {
-                if (ent->fF) {
-                    if (ent->fF > 48) {
-                        if ((int)unk56C == unk580) {
-                            unk44 = func_001E83E8(unk44, unk580 * 4 + 400);
-                            if (!unk44) goto draw_entry;
-                            unk580 += 100;
-                        }
-                        {
-                            ((Ent14 **)unk44)[(int)unk56C] = ent;
-                            unk56C = (void *)((int)unk56C + 1);
-                        }
-                    } else {
-                        if ((int)unk574 == f588) {
-                            unk4C = func_001E83E8(unk4C, f588 * 4 + 80);
-                            if (!unk4C) goto draw_entry;
-                            f588 += 20;
-                        }
-                        {
-                            ((Ent14 **)unk4C)[(int)unk574] = ent;
-                            unk574 = (void *)((int)unk574 + 1);
+        for (int b = self->unk21C4; b >= self->unk21C0; --b) {
+            if (self->entries[b].unk0 != self->unk59C || self->entries[b].unk8 >= 1500) continue;
+            Ent14 *ent = (Ent14 *)self->entries[b].unk4;
+            while (ent) {
+                if (ent->fF == 64) {
+                    if ((int)self->unk56C == self->unk580) {
+                        self->unk44 = func_001E83E8(self->unk44, self->unk580 * 4 + 400);
+                        if (!self->unk44) goto mark_entry;
+                        self->unk580 += 100;
+                    }
+                    ((Ent14 **)self->unk44)[(int)self->unk56C] = ent;
+                    self->unk56C = (void *)((int)self->unk56C + 1);
+                } else {
+                    if (ent->fF) {
+                        if (ent->fF > 48) {
+                            if ((int)self->unk56C == self->unk580) {
+                                self->unk44 = func_001E83E8(self->unk44, self->unk580 * 4 + 400);
+                                if (!self->unk44) goto draw_entry;
+                                self->unk580 += 100;
+                            }
+                            {
+                                ((Ent14 **)self->unk44)[(int)self->unk56C] = ent;
+                                self->unk56C = (void *)((int)self->unk56C + 1);
+                            }
+                        } else {
+                            if ((int)self->unk574 == self->f588) {
+                                self->unk4C = func_001E83E8(self->unk4C, self->f588 * 4 + 80);
+                                if (!self->unk4C) goto draw_entry;
+                                self->f588 += 20;
+                            }
+                            {
+                                ((Ent14 **)self->unk4C)[(int)self->unk574] = ent;
+                                self->unk574 = (void *)((int)self->unk574 + 1);
+                            }
                         }
                     }
-                }
 draw_entry:
-                func_0014D670(ent);
-            }
+                    self->func_0014D670(ent);
+                }
 mark_entry:
-            if (ent->f6 != 65535) {
-                unsigned next = ent->f6;
-                ent->f6 = unk59C;
-                ent = (Ent14 *)((char *)unk40 + next * 28);
-            } else {
-                ent->f6 = unk59C;
-                break;
+                if (ent->f6 != 65535) {
+                    unsigned next = ent->f6;
+                    ent->f6 = self->unk59C;
+                    ent = (Ent14 *)((char *)self->unk40 + next * 28);
+                } else {
+                    ent->f6 = self->unk59C;
+                    break;
+                }
             }
         }
     }
-    }
     for (int k = 0; k < 256; ++k) {
-        char *model = (char *)arr54[k];
+        char *model = (char *)self->arr54[k];
         if (model) {
             char *a = *(char **)(model+0x1fc);
             char *v = *(char **)(a+8);
@@ -407,16 +458,16 @@ mark_entry:
             int id = (*(int **)(c+0x1b8))[idx];
             EcoRender *r = *(EcoRender **)(*(char **)(D_002A829C+0x14) + id*16 +4);
             r->func_001B07A0();
-            model = (char *)arr54[k];
+            model = (char *)self->arr54[k];
             *(int *)(model+0x200) = *(int *)(D_002F0630 + r->fD4*4+0x10);
-            model = (char *)arr54[k];
+            model = (char *)self->arr54[k];
             *(void **)(model+0x204) = *(void **)(*(char **)(model+0x1fc)+8);
         }
     }
-    int id = *(int *)((char *)unk21C8+4);
+    int id = *(int *)((char *)self->unk21C8+4);
     EcoRender *r = *(EcoRender **)(*(char **)(D_002A829C+0x14) + id*16 +4);
     r->func_001B07A0();
-    unk21D0 = *(int *)(D_002F0630 + r->fD4*4+0x10);
+    self->unk21D0 = *(int *)(D_002F0630 + r->fD4*4+0x10);
     return 1;
 }
 

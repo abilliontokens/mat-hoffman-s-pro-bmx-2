@@ -19,13 +19,45 @@ extern File_0018EB70 *D_002BEAAC;
 struct Parser_0018EB70 {
  char *start,*current;
  char *func_0018E640(char*);
+ __forceinline void setText(char *text) { current=strlen(text)?text:0; }
 };
+/* Same body as in text_0018DE60.cpp: the original compiler saw it here too. */
+__declspec(noinline) char *Parser_0018EB70::func_0018E640(char *delim)
+{
+    char *str;
+    const char *ctrl = delim;
+    unsigned char map[32];
+    char *token;
+    int count;
+
+    for (count = 0; count < 32; count++)
+        map[count] = 0;
+
+    do {
+        map[*ctrl >> 3] |= (1 << (*ctrl & 7));
+    } while (*ctrl++);
+
+    str = current;
+    while ((map[*str >> 3] & (1 << (*str & 7))) && *str)
+        str++;
+    token = str;
+    for (; *str; str++)
+        if (map[*str >> 3] & (1 << (*str & 7))) {
+            *str++ = 0;
+            break;
+        }
+    current = str;
+    if (token == str)
+        return 0;
+    return token;
+}
 struct Node_0018EB70 {
  char data[0x24]; int f24,f28; Node_0018EB70 *next;
 };
 struct Result_0018EB70 {
  char data[0x104]; Node_0018EB70 *first,*last; int count;
 };
+struct ParserC_0018EB70 : Parser_0018EB70 { ParserC_0018EB70() {} };
 struct C_0018EB70 {
  int func_0018EB70(int,char*,Result_0018EB70*);
  void func_0018DE60(char*,Node_0018EB70*,int,int,char*,int);
@@ -75,6 +107,7 @@ struct C_0018F350 {
 
 
 int C_0018EB70::func_0018EB70(int file,char *name,Result_0018EB70 *out) {
+int len;
 out->first=0;out->last=0;out->count=0;
 char magic[260]="";
 D_002BEAAC->func_0013C8A0(file,magic,6,1);
@@ -95,7 +128,7 @@ if(binary){
  Parser_0018EB70 header;
  header.current=strlen(allocation)?allocation:0;
  char *v=header.func_0018E640(D_0028AA08);
- int len=strlen(v);int cap=259;int n=AsmMinI(cap,len);func_001E8920(found,v,n);found[n]=0;
+ len=strlen(v);int cap=259;int n=AsmMinI(cap,len);func_001E8920(found,v,n);found[n]=0;
 }
 if(strcmp(found,name)){D_002BEAAC->func_0013C110(file);return 0;}
 char value[64];
@@ -127,7 +160,7 @@ if(binary){
  if(!strcmp(v," NULL"))v=D_00275630;
  else{
  char text[256]="",trimmed[256]="";
- int len=strlen(v);int cap=255;int n=AsmMinI(cap,len);func_001E8920(text,v,n);text[n]=0;
+ int amount=strlen(v);len=255;int n=AsmMinI(len,amount);func_001E8920(text,v,n);text[n]=0;
  int size=strlen(text);if(size>0)memcpy(trimmed,text+1,size);v=trimmed;
  }
  {int len=strlen(v);int cap=63;int n=AsmMinI(cap,len);func_001E8920(value,v,n);value[n]=0;}
@@ -136,7 +169,7 @@ if(binary){
 if(type==16||type==17||type==18){
  char buf[256]="";
  func_001ADCC0(buf,256,D_00277038,func_001E91F4(value)+pending-number);
- int len=strlen(buf);int cap=63;int n=AsmMinI(cap,len);func_001E8920(value,buf,n);value[n]=0;
+ int amount=strlen(buf);len=63;int n=AsmMinI(len,amount);func_001E8920(value,buf,n);value[n]=0;
 }
 if(type==1){
  if(pending){
@@ -158,9 +191,7 @@ if(node->f28<node->f24+1){node->f28=node->f24+30;*(void**)(node->data+0x20)=func
 done:
 D_002BEAAC->func_0013C110(file);
 if(!binary)func_001E8390(allocation);
-if(!out->last)out->first=node;else out->last->next=node;
-out->last=node;
-return 1;
+if(!out->last){Node_0018EB70 *last=*(Node_0018EB70 *volatile *)&node;out->first=last;out->last=last;return 1;}out->last->next=node;out->last=node;return 1;
 }
 C_0018F350* C_0018F350::func_0018F350(void) {
     unk178 = 0;

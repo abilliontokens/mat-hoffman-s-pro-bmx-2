@@ -161,16 +161,15 @@ static inline void set_str(C_001B9460 * volatile *pself, int off, const char *sr
 
 void C_1B8920_Mgr::func_001B8920(void)
 {
-    
-    V4_1B8920 q; init_1B8920(&q);
-    V4_1B8920 P[1];
+    struct LocalVec { V4_1B8920 v; } storage;
+    V4_1B8920 q; init_1B8920(&storage.v);
     V4_1B8920 c2; init_1B8920(&c2);
     V4_1B8920 axis; init_1B8920(&axis);
     V4_1B8920 v2; init_1B8920(&v2);
     V4_1B8920 rot; init_1B8920(&rot);
     V4_1B8920 pos; init_1B8920(&pos);
     V4_1B8920 c3; init_1B8920(&c3);
-    init_1B8920(&P[0]);
+    init_1B8920(&q);
     float len;
     V4_1B8920 cam;
     V4_1B8920 B;
@@ -178,49 +177,54 @@ void C_1B8920_Mgr::func_001B8920(void)
     int j;
 
     cam = *(V4_1B8920 *)(*(char **)((char *)*(void **)&D_002EFDB8 + 4) + 0x170);
-    {
-        for (i = 0; i < this->f24; i++) {
-            
-            if (this->f28[i]->f158 == 0)
+    for (i = 0; i < this->f24; i++) {
+        if (this->f28[i]->f158 == 0)
+            continue;
+        for (j = 0; j < this->f28[i]->f104; j++) {
+            if (this->f28[i]->f158[j] == 0)
                 continue;
-            for (j = 0; j < this->f28[i]->f104; j++) {
-                Item_1B8920 *obj = this->f28[i]->f158[j];
-                if(obj) {
-                void *t = this->f28[i]->f158[j]->f18C;
-                if (!Visible_1B8920(t))
-                    continue;
+            if ((this->f28[i]->f158[j]->f18C && D_002EFE50 == *(unsigned short *)(*(char **)((char *)this->f28[i]->f158[j]->f18C + 4) + 0x90))
+                || !this->f28[i]->f158[j]->f18C) {
                 this->f28[i]->f158[j]->func_00197E70(&pos.x);
-                P[0]=Subtract_1B8920(pos,cam);
-                float dx = P[0].x, dy = P[0].y, dz = P[0].z;
+                storage.v = Subtract_1B8920(pos, cam);
+                const V4_1B8920 &delta = storage.v;
+                float dx = storage.v.x, dy = delta.y, dz = storage.v.z;
                 float sq = dz * dz + dy * dy + dx * dx;
                 len = AsmSqrtF(sq);
-                AsmVec3Normalize(&P[0].x, &P[0].x);
+                AsmVec3Normalize(&storage.v.x, &storage.v.x);
                 q = this->f28[i]->f118;
                 if (!IsZero_1B8920(q)) {
                     this->f28[i]->f158[j]->func_001994C0(0, &axis.x, &v2.x);
-                    double d = axis.y * q.y + axis.x * q.x + axis.z * q.z;
+                    float d;
+                    d = axis.x * q.x;
+                    { float y = axis.y * q.y; d += y; }
+                    { float z = axis.z * q.z; d += z; }
                     B = axis;
-                    axis=Subtract_1B8920(axis,Scale_1B8920(q,d));
+                    axis = Subtract_1B8920(axis, Scale_1B8920(q, d));
                     AsmVec3Normalize(&axis.x, &axis.x);
-                    double d2 = P[0].y * q.y + P[0].x * q.x + P[0].z * q.z;
-                    P[0]=Subtract_1B8920(P[0],Scale_1B8920(q,d2));
-                    AsmVec3Normalize(&P[0].x, &P[0].x);
-                    float dotZ=P[0].z*axis.z;
-                    float dotXY=P[0].y*axis.y+P[0].x*axis.x;
-                    float angle=func_0014F890(dotXY+dotZ);
-                    AsmVec3Cross(&q.x, &axis.x, &P[0].x);
+                    double qy = q.y;
+                    double d2 = qy * storage.v.y + storage.v.x * q.x;
+                    { float z = storage.v.z * q.z; d2 += z; }
+                    storage.v = Subtract_1B8920(storage.v, Scale_1B8920(q, d2));
+                    AsmVec3Normalize(&storage.v.x, &storage.v.x);
+                    double component = axis.x;
+                    float dotZ = storage.v.z * axis.z;
+                    double y = axis.y;
+                    float dotXY = y * storage.v.y + storage.v.x * component;
+                    float angle = func_0014F890(dotXY + dotZ);
+                    AsmVec3Cross(&q.x, &axis.x, &storage.v.x);
                     AsmVec3Normalize(&q.x, &q.x);
                     func_00158390(angle, q, B, &rot);
                     AsmVec3Normalize(&rot.x, &rot.x);
-                                } else {
-                    rot = P[0];
+                } else {
+                    rot = storage.v;
                 }
-                    AsmVec3Cross(&c3.x, &rot.x, &D_002AAA14.x);
-                    AsmVec3Normalize(&c3.x, &c3.x);
-                    AsmVec3Cross(&c2.x, &c3.x, &rot.x);
-                    AsmVec3Normalize(&c2.x, &c2.x);
-                                this->f28[i]->f158[j]->func_00199110(0, &rot.x, &c2.x, 0, 1, 0);
-                Sub_1B8920 *sub=this->f28[i];
+                AsmVec3Cross(&c3.x, &rot.x, &D_002AAA14.x);
+                AsmVec3Normalize(&c3.x, &c3.x);
+                AsmVec3Cross(&c2.x, &c3.x, &rot.x);
+                AsmVec3Normalize(&c2.x, &c2.x);
+                this->f28[i]->f158[j]->func_00199110(0, &rot.x, &c2.x, 0, 1, 0);
+                Sub_1B8920 *sub = this->f28[i];
                 int i0 = (int)sub->f10C;
                 int i1 = (int)sub->f110;
                 int i2 = (int)sub->f114;
@@ -228,28 +232,27 @@ void C_1B8920_Mgr::func_001B8920(void)
                 if (t0 > 0.0f) {
                     if (len < t0) {
                         sub->f158[j]->func_00198390();
-                                        } else {
+                    } else {
                         sub->f158[j]->func_001983A0();
                         if ((float)(i0 + i2) > len)
                             this->f28[i]->f158[j]->func_00182530((len - t0) / i2);
-                                        }
+                    }
                 }
                 float t1 = (float)i1;
                 if (t1 > 0.0f) {
                     if (len > t1) {
                         this->f28[i]->f158[j]->func_00198390();
-                                        } else {
+                    } else {
                         this->f28[i]->f158[j]->func_001983A0();
                         if ((float)(i1 - i2) < len)
                             this->f28[i]->f158[j]->func_00182530((t1 - len) / i2);
-                                        }
+                    }
                 }
                 this->f28[i]->f158[j]->func_0019AC50();
-                }
             }
         }
-        this->func_001578D0();
     }
+    this->func_001578D0();
 }
 
 C_001B9460 *C_001B9460::func_001B9460(void)

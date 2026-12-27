@@ -461,26 +461,22 @@ extern "C" void *__cdecl memcpy(void *, const void *, unsigned int);
 #pragma intrinsic(memcpy)
 void BmxStallConstraint::func_000B5120(void)
 {
-    Vec4 v;
-    v.z = 0.0f;
-    v.y = 0.0f;
-    v.x = 0.0f;
-    v.w = 1.0f;
-    C_00198330 *obj = f30->func_00198330(&D_0027D3F0);
-    obj->func_00199A70(f30, &v);
-    f32 neg = -obj->f144;
-    f34 = Vec4(0.0f, (double)neg + v.y, (double)v.z, 1.0f);
+ Vec4 v;
+ v.z=0.0f; v.y=0.0f; v.x=0.0f; v.w=1.0f;
+ C_00198330 *obj=f30->func_00198330(&D_0027D3F0);
+ obj->func_00199A70(f30,&v);
+ Vec4 a(0.0f,-obj->f144,0.0f,1.0f);
+ double z=v.z;
+ f34=Vec4(0.0f,a.y+v.y,(float)z+a.z,1.0f);
 }
 void BmxStallConstraint::func_000B51C0(void)
 {
-    Vec4 v;
-    v.z = 0.0f;
-    v.y = 0.0f;
-    v.x = 0.0f;
-    v.w = 1.0f;
-    C_00198330 *obj = f30->func_00198330(&D_0027D3FC);
-    obj->func_00199A70(f30, &v);
-    double neg = -obj->f144;
-    f44 = Vec4(0.0f, neg + v.y, (double)v.z, 1.0f);
+ Vec4 v;
+ v.z=0.0f; v.y=0.0f; v.x=0.0f; v.w=1.0f;
+ C_00198330 *obj=f30->func_00198330(&D_0027D3FC);
+ obj->func_00199A70(f30,&v);
+ Vec4 a(0.0f,-obj->f144,0.0f,1.0f);
+ double z=v.z;
+ f44=Vec4(0.0f,a.y+v.y,(float)z+a.z,1.0f);
 }
 #pragma optimize("", on)

@@ -156,7 +156,11 @@ extern float D_00275490;
 extern float D_002754A0;
 
 struct S_115F0_Path { int count; float *pts; };
-struct S_11BE0_Target { C_00017680_Vec *func_00199B00(C_00017680_Vec *, int); void func_00199600(C_00017680_Vec v); };
+struct Vec_11E30 {
+    float x, y, z, w;
+    Vec_11E30() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+};
+struct S_11BE0_Target { C_00017680_Vec *func_00199B00(C_00017680_Vec *, int); Vec_11E30 func_00199B00(int); void func_00199600(Vec_11E30 v); void func_00199600(C_00017680_Vec v); };
 struct S_11BE0_Mid { int f0; S_11BE0_Target *f4; };
 struct S_11BE0_State { char pad[0xbc]; int fBC; };
 struct S_11BE0_Actor { char pad[0x834]; C_00017680_Vec pos; char pad844[0x950-0x844]; S_11BE0_State *state; char pad954[0xa00-0x954]; S_11BE0_Mid *mid; };
@@ -223,6 +227,8 @@ struct C_00011730 {
 };
 extern float D_00275544;
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern "C" float __cdecl sqrtf(float);
 extern "C" float sqrtf(float);
 #pragma intrinsic(sqrtf)
@@ -230,15 +236,29 @@ float func_00011000(float x)
 {
     return AsmSqrtF(x);
 }
-#pragma optimize("t", on)
-float func_00011020(float a, float b) {
-    float r = AsmMinF(a, b);
+#pragma optimize("aw", on)
+float func_00011020(float a, float b)
+{
+    float r;
+    __asm {
+        movss xmm0, a
+        movss xmm1, b
+        minss xmm0, xmm1
+        movss r, xmm0
+    }
     return r;
 }
-#pragma optimize("gwty", on)
+#pragma optimize("aw", off)
 float func_00011040(float a, float b)
 {
-    return AsmMaxF(a, b);
+    float r;
+    __asm {
+        movss xmm0, a
+        movss xmm1, b
+        maxss xmm0, xmm1
+        movss r, xmm0
+    }
+    return r;
 }
 #pragma optimize("", on)
 C_00011060* C_00011060::func_00011060(void) {
@@ -596,24 +616,25 @@ int C_00011D30::func_00011D30(void)
 #pragma intrinsic(_ReadWriteBarrier)
 C_00017680_Vec C_00011E30::func_00011E30(void)
 {
- C_00017680_Vec pos, tmp, a, ret;
- struct { volatile int cur; int idx; float distance; } L;
- f3C->f4->func_00199B00(&pos,0);
- if ((float)D_002B9120->cnt->count >= pos.y) {
- ret=v404; L.cur=f3B8;
- ((C_00011BE0*)this)->func_00011BE0(&L.idx,&L.distance);
- if(L.idx!=-1) {
- *(volatile float*)&a.z=0; *(volatile float*)&a.y=0; *(volatile float*)&a.x=0; *(volatile float*)&a.w=1;
- S_11BE0_Actor *actor=load_list_11BE0(&D_002B9120->list)->actors[L.idx];
- if(actor->state->fBC) a=*D_002B9120->list->actors[L.idx]->mid->f4->func_00199B00(&tmp,0);
- else a=actor->pos;
- int c=((C_000115F0*)this)->func_000115F0((float*)&a,33.0f,f3B8,1);
- C_00017680_Vec *points=(C_00017680_Vec*)D_002B9120->paths[f3B4]->pts;
- L.cur=c;
- ret=*(C_00017680_Vec *)((unsigned int)points + ((unsigned int)c << 4));
- _ReadWriteBarrier();
- }
- f3C->f4->func_00199600(ret); f3B0=L.cur;
- } else ret=pos;
- return ret;
+    Vec_11E30 pos = f3C->f4->func_00199B00(0);
+    if ((float)D_002B9120->cnt->count >= pos.y) {
+        Vec_11E30 ret = *(Vec_11E30 *)&v404;
+        int cur = f3B8;
+        int idx;
+        float distance;
+        ((C_00011BE0 *)this)->func_00011BE0(&idx, &distance);
+        if (idx != -1) {
+            Vec_11E30 a;
+            if (D_002B9120->list->actors[idx]->state->fBC)
+                a = D_002B9120->list->actors[idx]->mid->f4->func_00199B00(0);
+            else
+                a = *(Vec_11E30 *)&D_002B9120->list->actors[idx]->pos;
+            cur = ((C_000115F0 *)this)->func_000115F0((float *)&a, 33.0f, f3B8, 1);
+            ret = ((Vec_11E30 *)D_002B9120->paths[f3B4]->pts)[cur];
+        }
+        f3C->f4->func_00199600(ret);
+        pos = ret;
+        f3B0 = cur;
+    }
+    return *(C_00017680_Vec *)&pos;
 }

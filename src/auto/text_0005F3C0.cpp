@@ -16,6 +16,7 @@ struct C_000601B0 {
 };
 
 extern float D_00275AEC;
+extern float D_00275600;
 
 struct V_002EFDB8 {
     virtual void vf0();
@@ -81,6 +82,9 @@ struct Widget_5F3 {
     Widget_5F3 *func_001B12C0(int a);
     void func_001B1580(void *a, void *b, int text, int c);
     void func_001B13A0(void *a, void *b, int c, int d);
+    void func_001B1980(void);
+    void func_001B1A30(float x, float y, float z);
+    void func_001B1860(int, float, int, float, float, float, float, int, float, float, float, float, float);
     void func_001B19C0(int x, int y, int a);
     void func_001B2270(u32 color);
     void func_001B19A0(int a);
@@ -240,12 +244,29 @@ struct BmxInGameMenu {
     void func_00060220(void);
     void func_000602B0(void);
     int func_0005FC30(void);
+    void func_0005FEB0(void);
 };
 
 struct Obj_5FC { void func_0005E840(int a); void func_001D6600(void); void func_001B1980(void); void func_00157960(void); void func_0012B2B0(void *a, void *b); };
 extern "C" int func_001ADCC0(char *buf, int n, const char *fmt, ...);
 extern char D_002786BC[];
 struct S6_5FC { int r[4]; int x, y; };
+struct DrawState_5FC { Obj_5FC *camera; S6_5FC full; S6_5FC old; char text[50]; };
+static __forceinline Obj_5FC *&CurrentCamera_5FC(void)
+{
+    Obj_5FC *camera = *(Obj_5FC **)((char *)D_002EFDB8 + 4);
+    return camera;
+}
+/* give the camera the whole screen; *old gets the viewport it had */
+static __forceinline void SetFullScreen_5FC(Obj_5FC *camera, S6_5FC *old)
+{
+    S6_5FC s = *(S6_5FC *)((char *)camera + 0x1e0);
+    s.r[0] = 0;
+    s.r[1] = 0;
+    s.r[2] = 0x280;
+    s.r[3] = 0x1c0;
+    camera->func_0012B2B0(&s, old);
+}
 #define AT(t, o) (*(t *)((char *)this + (o)))
 #define GAT(t, o) (*(t *)((char *)D_002A8490 + (o)))
 #define AT(t, o) (*(t *)((char *)this + (o)))
@@ -423,14 +444,20 @@ void BmxInGameMenu::func_0005FBD0(void)
     }
 }
 
+#pragma optimize("b", off)
 int BmxInGameMenu::func_0005FC30(void)
 {
     int a = GAT(int, 0x270);
-    if (GAT(int, 0x274) >= a - 1) {
+    int last = a - 1;
+    int current;
+    if (last < a) current = GAT(int, 0x274);
+    else current = GAT(int, 0x274);
+    if (current >= last) {
         Obj_5FC *p = *(Obj_5FC **)((char *)D_002EFDB8 + 4);
         S6_5FC s;
         S6_5FC u;
         int i;
+        if (0) func_001ADCC0((char *)&p, 0, 0);
         if (a > 1) {
             s = *(S6_5FC *)((char *)p + 0x1e0);
             s.r[0] = 0; s.r[1] = 0; s.r[2] = 0x280; s.r[3] = 0x1c0;
@@ -438,22 +465,16 @@ int BmxInGameMenu::func_0005FC30(void)
         }
         if (AT(int, 0x12c)) {
             char buf[50];
-            char *q = *(char **)(*(char **)((char *)D_002A8490 + 0x2e8) + 4);
-            func_001ADCC0(buf, 0x32, D_002786BC, *(int *)(q + 0x1028), AT(int, 0x11c) + 1, *(int *)(q + 0x1100));
-            (*(Obj_5FC **)((char *)this + 0xec))->func_0005E840((int)buf);
+            func_001ADCC0(buf, 0x32, D_002786BC, D_002A8490->f2E8->f4[0x1028 / 4], AT(int, 0x11c) + 1, D_002A8490->f2E8->f4[0x1100 / 4]);
+            AT(Obj_5FC *, 0xec)->func_0005E840((int)buf);
+        } else if (AT(int, 0x120)) {
+            AT(Obj_5FC *, 0x124)->func_001D6600();
+            if (D_002A8490->f2E0->f4 == 0)
+                AT(Obj_5FC *, 0xec)->func_0005E840(D_002A8490->f2E8->f4[0xfb8 / 4]);
+            else
+                AT(Obj_5FC *, 0xec)->func_0005E840(D_002A8490->f2E8->f4[0xec0 / 4]);
         } else {
-            int v;
-            if (AT(int, 0x120)) {
-                AT(Obj_5FC *, 0x124)->func_001D6600();
-                int *q;
-                int c = D_002A8490->f2E0->f4;
-                q = D_002A8490->f2E8->f4;
-                v = c == 0 ? *(int *)((char *)q + 0xfb8) : *(int *)((char *)q + 0xec0);
-            } else {
-                char *q = *(char **)(*(char **)((char *)D_002A8490 + 0x2e8) + 4);
-                v = *(int *)(q + 0xe98);
-            }
-            AT(Obj_5FC *, 0xec)->func_0005E840(v);
+            AT(Obj_5FC *, 0xec)->func_0005E840(D_002A8490->f2E8->f4[0xe98 / 4]);
         }
         AT(Obj_5FC *, 0xec)->func_001D6600();
         vf32();
@@ -461,30 +482,84 @@ int BmxInGameMenu::func_0005FC30(void)
             vf30();
             unk110 = 0;
         } else if (unk120) {
-            if (*(int *)(*(char **)((char *)D_002A8490 + 0x2e0) + 4) != 0) {
-                Obj_5FC **e = &AT(Obj_5FC *, 0x84);
-                for (i = 4; i; i--, e++) (*e)->func_001B1980();
+            if (D_002A8490->f2E0->f4 != 0) {
+                for (i = 0; i < 4; i++) (&AT(Obj_5FC *, 0x84))[i]->func_001B1980();
             }
         }
         vf29();
         if (unk120) {
-            char *q = *(char **)(*(char **)((char *)D_002A8490 + 0x2e8) + 4);
-            Obj_5FC **e = &AT(Obj_5FC *, 0xe4);
-            (*e)->func_0005E840(*(int *)(q + 0x7b8));
-            q = *(char **)(*(char **)((char *)D_002A8490 + 0x2e8) + 4);
-            AT(Obj_5FC *, 0xe8)->func_0005E840(*(int *)(q + 0x7c0));
-            for (i = 2; i; i--, e++) (*e)->func_001D6600();
+            (&AT(Obj_5FC *, 0xe4))[0]->func_0005E840(D_002A8490->f2E8->f4[0x7b8 / 4]);
+            (&AT(Obj_5FC *, 0xe4))[1]->func_0005E840(D_002A8490->f2E8->f4[0x7c0 / 4]);
+            for (i = 0; i < 2; i++) (&AT(Obj_5FC *, 0xe4))[i]->func_001D6600();
         } else {
-            char *q = *(char **)(*(char **)((char *)D_002A8490 + 0x2e8) + 4);
-            AT(Obj_5FC *, 0xe4)->func_0005E840(*(int *)(q + 0x7c8));
+            AT(Obj_5FC *, 0xe4)->func_0005E840(D_002A8490->f2E8->f4[0x7c8 / 4]);
             AT(Obj_5FC *, 0xe4)->func_001D6600();
-            q = *(char **)(*(char **)((char *)D_002A8490 + 0x2e8) + 4);
-            AT(Obj_5FC *, 0xe8)->func_0005E840(*(int *)(q + 0x808));
+            AT(Obj_5FC *, 0xe8)->func_0005E840(D_002A8490->f2E8->f4[0x808 / 4]);
             AT(Obj_5FC *, 0xe8)->func_001D6600();
         }
         ((Obj_5FC *)this)->func_00157960();
         if (GAT(int, 0x270) > 1)
             p->func_0012B2B0(&u, 0);
+    }
+    return 1;
+}
+#pragma optimize("", on)
+void BmxInGameMenu::func_0005FEB0(void)
+{
+    if (unk118 != 0) {
+        int i = 0;
+        Widget_5F3 **p = &unk84;
+        for (; i < 4; i++, p++) {
+            (*p)->func_001B1980();
+            if (i == unk100) {
+                (*p)->func_001B2270(0xFFBFA35A);
+                (*p)->func_001B1A30(320.0f, (float)((int *)p)[6] + 5.0f, 0.0f);
+                (*p)->func_001B1860(0, -1.0f, 255, 1.3f, 0.0f, 0.0f, -1.0f, 255, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+            } else {
+                (*p)->func_001B2270(0xFFCCCCCC);
+                (*p)->func_001B19C0(320, ((int *)p)[6], 0);
+                (*p)->func_001B1860(0, -1.0f, 255, 1.0f, 0.0f, 0.0f, -1.0f, 255, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+            }
+        }
+        unk118 = 0;
+    }
+}
+
+/* second method, at 0x0005FFA0 (still merged with the one above) */
+void __fastcall func_0005FFA0(BmxInGameMenu *menu)
+{
+    int i = 0;
+    Widget_5F3 **p = &menu->unk84;
+    for (; i < 4; ++i, ++p) {
+        (*p)->func_001B1980();
+        if (i == menu->unk100) {
+            (*p)->func_001B1A30(320.0f, (float)((int *)p)[6] + 1.0f, 0.0f);
+            (*p)->func_001B2270(0xFFBFA35A);
+            (*p)->func_001B1860(0, -1.0f, 255, 1.0f, 0.0f, 0.0f, 0.0f, 255, 1.3f, 0.0f, 0.0f, 0.2f, 0.0f);
+        } else if (i == menu->unk114) {
+            (*p)->func_001B19C0(320, ((int *)p)[6], 0);
+            (*p)->func_001B2270(0xFFCCCCCC);
+            (*p)->func_001B1860(0, -1.0f, 255, 1.3f, 0.0f, 0.0f, 0.0f, 255, 1.0f, 0.0f, 0.0f, 0.2f, 0.0f);
+        } else {
+            (*p)->func_001B19C0(320, ((int *)p)[6], 0);
+            (*p)->func_001B2270(0xFFCCCCCC);
+            (*p)->func_001B1860(0, -1.0f, 255, 1.0f, 0.0f, 0.0f, -1.0f, 255, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        }
+    }
+}
+
+/* third method, at 0x000600B0 (still merged with the two above) */
+int __fastcall func_000600B0(BmxInGameMenu *menu)
+{
+    int i = 0;
+    C_001D5AA0 **p = menu->unk64;
+    for (; i < 8; ++i, ++p) {
+        if (i == menu->unk100 * 2 || i == menu->unk100 * 2 + 1) {
+            char *label = (char *)*p;
+            *(u32 *)(label + 0x38) = (*(u32 *)(label + 0x38) & 0xffbfa35a) | 0xbfa35a;
+            *(u8 *)(label + 0x58) |= 2;
+            ((C_001D5AD0 *)*p)->func_001D5AD0();
+        }
     }
     return 1;
 }
@@ -566,22 +641,21 @@ void BmxInGameMenu::func_000602B0(void)
 {
     if (unk130 != 0) {
         int mode = D_002A8490->f2E0->f4;
-        if (mode == 1 || mode == 10)
-            unk100 = 0;
-        else
-            unk100 = 0;
-        unk110 = 1;
-        unk130 = 0;
-        unkF4 = 0;
-        vf6();
-        unk104->v35();
-        unk104->unk1F4 = 1;
-        unk108 = 1;
-        vf18(0);
-        unk104->unk21 &= 0xfb;
-        unkFC = 1;
-        unk128 = 1;
-    }
+        if (mode == 10 || mode == 3) unk100 = 0;
+        else unk100 = 0;
+    } else unk100 = 0;
+    unk110 = 1;
+    unk130 = 0;
+    unkF4 = 0;
+    vf6();
+    unk104->v35();
+    unk104->unk1F4 = 1;
+    unk108 = 1;
+    vf18(0);
+    int *flags = (int *)unk104;
+    unk104->unk21 &= 0xfb;
+    if (flags) { unk128 = 1; unkFC = 1; }
+    else { unk128 = 1; unkFC = 1; }
     unk118 = 0;
     unk114 = -1;
 }

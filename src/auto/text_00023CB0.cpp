@@ -152,7 +152,10 @@ void _func_00011060();
 void __stdcall func_00011FF0(S_00024210_Vec *p, int a, int b, void *fn);
 int func_00134DE0(S_00024210_Vec *a, S_00024210_Vec *b, S_00024210_Vec *c, int d, int e, int f, int g, int h, int i);
 S_00024210_Vec *func_0001E9E0(S_00024210_Vec *a, S_00024210_Vec *b);
-float func_00011170(S_00024210_Vec *a);
+__declspec(noinline) float func_00011170(S_00024210_Vec *a) {
+    float s = a->x * a->x + a->y * a->y + a->z * a->z;
+    return AsmSqrtF(s);
+}
 void func_00021330(C_00023C30 *a, C_00023C30 *b, S_00024210_Vec *c);
 S_00024210_Vec *func_00011140(S_00024210_Vec *a, C_00023C30 *b, float c);
 
@@ -167,71 +170,97 @@ struct V4_23CB0 {
 static __forceinline V4_23CB0 operator*(float s, const V4_23CB0 &v) { return V4_23CB0(s * v.x, s * v.y, s * v.z, 1.0f); }
 int C_00023C30::func_00023CB0(float a, S_00024210_Vec v, float len)
 {
-    if (D_002A8490->f124 != 0) return 1;
-    f14 = f14 || func_00021B90(a, v, len);
-    f4C->func_00199B00(&v, 0);
-    V4_23CB0 &vel = *(V4_23CB0 *)this;
-    V4_23CB0 &vr = *(V4_23CB0 *)&v;
-    if (f14 != 0) {
-        S_00024210_Vec pair[2];
-        V4_23CB0 tmp;
-        V4_23CB0 v1 = vel * 0.06f;
-        len = (float)(f44 + 1);
-        f14 = 0;
-        V4_23CB0 end = vr + (v1 * len) * 1.5f;
-        func_00011FF0(&pair[0], 0x10, 2, _func_00011060);
-        pair[0] = v;
-        *(V4_23CB0 *)&pair[1] = end;
-        int flags = D_002B9114 | D_002B9108 | D_002B9118 | D_002BA160;
-        V4_23CB0 *hitPos = (V4_23CB0 *)&f20;
-        S_00024210_Vec *hitNorm = &f30;
-        if (func_00134DE0(&pair[0], (S_00024210_Vec *)hitPos, hitNorm, 1, 0, 0, flags, 0, 1)) {
-            V4_23CB0 diff = vr - *hitPos;
-            if (func_00011170((S_00024210_Vec *)&diff) < 0.08f) {
-                *hitPos = vr;
-                f1C = 0;
-                f10 = 1;
-                S_00024210_Vec *r = func_0001E9E0((S_00024210_Vec *)&tmp, hitNorm);
-                f18 = ((D_002A0F98 * r->y + D_002A0F94 * r->x) + D_002A0F9C * r->z > 0.96f) ? 1 : 0;
-            } else {
-                V4_23CB0 diff2 = vr - *hitPos;
-                func_0001E9E0((S_00024210_Vec *)&tmp, (S_00024210_Vec *)&diff2);
-                *hitPos = (diff2 * 0.08f) + *hitPos;
-                f1C = 2;
-            }
-        } else {
-            f1C = 1;
-            f10 = 0;
-            f18 = 0;
-        }
-    }
-    V4_23CB0 out;
-    out.z = 0; out.y = 0; out.x = 0; out.w = 1.0f;
-    switch (f1C) {
-    case 0:
-        f4C->func_00199600(v);
-        return 1;
-    case 1:
-        out = (a * vel) + vr;
-        break;
-    case 2: {
-        V4_23CB0 move = a * vel;
-        V4_23CB0 diff = vr - *(V4_23CB0 *)&f20;
-        if (func_00011170((S_00024210_Vec *)&move) > func_00011170((S_00024210_Vec *)&diff)) {
-            func_00021330(this, this, &f30);
-            f14 = 1;
-            f4C->func_00199600(f20);
-            return 1;
-        } else {
-            S_00024210_Vec tmp2;
-            S_00024210_Vec *r = func_00011140(&tmp2, this, a);
-            out = vr + *(V4_23CB0 *)r;
-        }
-        break;
-    }
-    }
-    f4C->func_00199600(*(S_00024210_Vec *)&out);
+  if (D_002A8490->f124 != 0)
+  {
     return 1;
+  }
+  f14 = f14 || func_00021B90(a, v, len);
+  f4C->func_00199B00(&v, 0);
+  V4_23CB0 &vel = *((V4_23CB0 *) this);
+  V4_23CB0 &vr = *((V4_23CB0 *) (&v));
+  if (f14 != 0)
+  {
+    S_00024210_Vec pair[2];
+    V4_23CB0 tmp;
+    V4_23CB0 v1 = vel * 0.06f;
+    len = (float) (f44 + 1);
+    f14 = 0;
+    V4_23CB0 delta = (v1 * len) * 1.5f;
+    V4_23CB0 end(vr.x + ((volatile V4_23CB0 *)&delta)->x, vr.y + delta.y, vr.z + delta.z, 1.0f);
+    func_00011FF0(&pair[0], 0x10, 2, _func_00011060);
+    pair[0] = v;
+    *((V4_23CB0 *) (&pair[1])) = end;
+    int flags = ((D_002B9114 | D_002B9108) | D_002B9118) | D_002BA160;
+    S_00024210_Vec *hitNorm = &f30;
+    V4_23CB0 *hitPos;
+    if (func_00134DE0(&pair[0], (S_00024210_Vec *) ((V4_23CB0 *) (&f20)), hitNorm, 1, 0, 0, flags, 0, 1))
+    {
+      V4_23CB0 diff = vr - (*((V4_23CB0 *) (&f20)));
+      if (func_00011170((S_00024210_Vec *) (&diff)) < 0.08f)
+      {
+        *((V4_23CB0 *) (&f20)) = vr;
+        f1C = 0;
+        f10 = 1;
+        S_00024210_Vec *r = func_0001E9E0((S_00024210_Vec *) (&tmp), hitNorm);
+        f18 = ((((D_002A0F98 * r->y) + (D_002A0F94 * r->x)) + (D_002A0F9C * r->z)) > 0.96f) ? (1) : (0);
+      }
+      else
+      {
+        V4_23CB0 diff2 = vr - (*((V4_23CB0 *) (&f20)));
+        func_0001E9E0((S_00024210_Vec *) (&tmp), (S_00024210_Vec *) (&diff2));
+        *((V4_23CB0 *) (&f20)) = (diff2 * 0.08f) + (*((V4_23CB0 *) (&f20)));
+        f1C = 2;
+      }
+    }
+    else
+    {
+      f1C = 1;
+      f10 = 0;
+      f18 = 0;
+    }
+  }
+  V4_23CB0 out;
+  out.z = 0;
+  out.y = 0;
+  out.x = 0;
+  out.w = 1.0f;
+  switch (f1C)
+  {
+    case 0:
+      out = vr;
+      break;
+
+    case 1:
+      { V4_23CB0 step = a * vel;
+        double y = step.y;
+        double x = step.x;
+        double z = step.z;
+        out = V4_23CB0((float)x + vr.x, y + vr.y, z + vr.z, 1.0f); }
+      break;
+
+    case 2:
+    {
+      S_00024210_Vec tmp2;
+  V4_23CB0 move = a * vel;
+      V4_23CB0 diff = vr - (*((V4_23CB0 *) (&f20)));
+      if (func_00011170((S_00024210_Vec *) (&move)) > func_00011170((S_00024210_Vec *) (&diff)))
+      {
+        func_00021330(this, this, &f30);
+        f14 = 1;
+        out = *((V4_23CB0 *) (&f20));
+      }
+      else
+      {
+        S_00024210_Vec *r = func_00011140(&tmp2, this, a);
+        out = vr + (*((V4_23CB0 *) r));
+      }
+      break;
+    }
+
+  }
+
+  f4C->func_00199600(*((S_00024210_Vec *) (&out)));
+  return 1;
 }
 
 AmbientDebris *AmbientDebris::func_00024140(int a, int b)

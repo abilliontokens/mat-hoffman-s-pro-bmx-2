@@ -728,46 +728,55 @@ void C_0001E0A0::func_0001E0A0(float a0, float a1, float a2, int a3) {
     unk148 = a2 + unk148;
 }
 
+static __forceinline unsigned int SwapBytes1E0E0(const void *p)
+{
+    const unsigned char *b = (const unsigned char *)p;
+    unsigned int r = b[0];
+    r = r << 8 | b[1];
+    r = r << 8 | b[2];
+    r = r << 8 | b[3];
+    return r;
+}
+
 void C_0001E0E0::func_0001E0E0(int n)
 {
-    union { unsigned int i; unsigned short s[2]; unsigned char c[4]; } u;
+    unsigned int val;
     int words = (this->nbits + 31) / 32;
     unsigned int *first = this->data;
     int m = 32 - *(volatile int *)&n;
     unsigned int *next;
     int i;
 
-    u.i = *first;
-    u.i = (((u.c[0] << 8 | u.c[1]) << 8 | (unsigned char)u.s[1]) << 8 | (unsigned char)(u.s[1] >> 8)) << n;
-    *first = ((u.c[0] << 8 | u.c[1]) << 8 | (unsigned char)u.s[1]) << 8 | (unsigned char)(u.s[1] >> 8);
+    val = *first;
+    val = SwapBytes1E0E0(&val) << n;
+    *first = SwapBytes1E0E0(&val);
     next = first + 1;
-    for (i = words - 1; i != 0; i--, next++) {
+    for (i = words - 1; i != 0; i--) {
         if (*next == 0) {
             first++;
+            next++;
             continue;
         }
         if (*next == 0xffffffff) {
-            u.i = *first;
-            u.i |= ~D_002A0C18[m];
-            *first = u.i;
+            *first |= ~D_002A0C18[m];
             *next = D_002A0C18[m];
             first++;
-        } else {
-            unsigned char *b = (unsigned char *)next;
-            *next = ((b[0] << 8 | b[1]) << 8 | b[2]) << 8 | b[3];
-            u.i = *next >> m;
-            if (u.i != 0) {
-                union { unsigned int word; unsigned short halves[2]; unsigned char bytes[4]; } carry;
-                carry.word = u.i;
-                *first |= ((carry.bytes[0] << 8 | carry.bytes[1]) << 8 | (unsigned char)carry.halves[1]) << 8 | (unsigned char)(carry.halves[1] >> 8);
-            }
-            first++;
-            if ((*next <<= n) == 0) continue;
-            *next = ((b[0] << 8 | b[1]) << 8 | b[2]) << 8 | b[3];
+            next++;
+            continue;
         }
+        *next = SwapBytes1E0E0(next);
+        val = *next >> m;
+        if (val != 0) {
+            val = SwapBytes1E0E0(&val);
+            *first |= val;
+        }
+        first++;
+        *next <<= n;
+        if (*next != 0) {
+            *next = SwapBytes1E0E0(next);
+        }
+        next++;
     }
-    
-    
     if (this->fill == 0) {
         *first &= D_002A0C18[m];
     } else {

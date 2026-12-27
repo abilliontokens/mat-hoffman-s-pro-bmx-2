@@ -395,6 +395,7 @@ void C_0004FE30::func_0004FAC0(void)
     f128 = ((G_4F5E0 *)D_002A8490)->f2E0->f10;
     f124 = 0;
 }
+#pragma optimize("c", off)
 int C_0004FC20::func_0004FC20(int *a, int b)
 {
     if (func_001361E0(23, 2, a, 0x80000000)) {
@@ -407,17 +408,20 @@ int C_0004FC20::func_0004FC20(int *a, int b)
                     ((G_4FC20 *)D_002A8490)->f2E0->f2FC->v18(1);
                     for (i = 0; i < f90; ++i)
                         f64->f4E0->f1A8[i]->f958 = 0.5f;
-                } else {
-                    V_4FC20 *p = f64->f4C0;
-                    p->v31(1, 1);
-                    ((G_4FC20 *)D_002A8490)->f2E0->f2FC->v18(1);
-                    for (i = 0; i < f90; ++i)
-                        f64->f4E0->f1A8[i]->f958 = 0.5f;
-                }
                 func_00032A20();
                 f15C->func_000602B0();
                 f15C->func_00060350(a[2]);
                 return 1;
+                } else {
+                    f64->f4C0->v31(1, 1);
+                    ((G_4FC20 *)D_002A8490)->f2E0->f2FC->v18(1);
+                    for (i = 0; i < f90; ++i)
+                        f64->f4E0->f1A8[i]->f958 = 0.5f;
+                func_00032A20();
+                f15C->func_000602B0();
+                f15C->func_00060350(a[2]);
+                return 1;
+                }
             }
         }
     } else if (func_001361E0(4, 2, a, 0x80000000)) {
@@ -427,7 +431,7 @@ int C_0004FC20::func_0004FC20(int *a, int b)
     }
     return func_00157BF0(a, b);
 }
-
+#pragma optimize("", on)
 void *C_0004FE30::func_0004FE30(int flags) {
     extern int D_0027777C;
     void func_001E891B(void *);
