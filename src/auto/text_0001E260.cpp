@@ -61,6 +61,38 @@ extern int D_002A0E90;
 extern int D_00275F9C;
 extern int D_00275F7C;
 extern int D_00276004;
+/* base class: GameObject */
+struct GameObject_0001EBB0 {
+    void *vtbl;
+    char pad4[0x20];
+    __forceinline GameObject_0001EBB0(int a0) { ((C_0001EBB0 *)this)->func_00157600(a0); vtbl = &D_00276004; }
+};
+struct V4_0001EBB0 {
+    float x, y, z, w;
+    V4_0001EBB0() { z = 0; y = 0; x = 0; w = 1.0f; }
+};
+/* BmxAirborneControlModel */
+struct func_0001EBB0 : GameObject_0001EBB0 {
+    int unk24, unk28, unk2C, unk30, unk34, unk38;
+    char pad3C[4];
+    int unk40, unk44, unk48, unk4C, unk50, unk54, unk58, unk5C;
+    char pad60[4];
+    float unk64, unk68, unk6C, unk70, unk74, unk78, unk7C, unk80;
+    int unk84;
+    float unk88, unk8C, unk90;
+    char pad94[4];
+    int unk98;
+    V4_0001EBB0 unk9C;
+    int unkAC, unkB0, unkB4;
+    float unkB8;
+    V4_0001EBB0 unkBC, unkCC;
+    int unkDC, unkE0, unkE4, unkE8, unkEC, unkF0, unkF4, unkF8, unkFC, unk100;
+    V4_0001EBB0 unk104;
+    char pad114[0x10];
+    V4_0001EBB0 unk124;
+    int unk134;
+    func_0001EBB0(int a0);
+};
 extern int D_002B7D54;
 extern u32 *D_002B7D4C;
 extern u32 D_002B7D50;
@@ -120,7 +152,7 @@ struct GR_BitString {
     void *func_0001E6D0(unsigned int flags);
     void func_0001E710(int a0);
     void func_0001E5D0(int a0);
-    void D_0001E650(int a0);
+    void func_0001E650(int a0);
     void func_0001E0E0(int a0);
     void func_0001E260(int a0);
 };
@@ -202,6 +234,16 @@ static inline u32 swap32(u32 x)
     return ((b0 << 8 | b1) << 8 | b2) << 8 | b3;
 }
 
+static __forceinline u32 SwapBytes(const void *p)
+{
+    const unsigned char *b = (const unsigned char *)p;
+    u32 r = b[0];
+    r = r << 8 | b[1];
+    r = r << 8 | b[2];
+    r = r << 8 | b[3];
+    return r;
+}
+
 struct V16_0001E260 {
     int a, b, c, d;
 };
@@ -236,31 +278,45 @@ static __forceinline float vec3_invLength(float lengthSquared) {
 
 
 void GR_BitString::func_0001E260(int a0) {
- union { unsigned int i; unsigned short s[2]; unsigned char c[4]; } u;
- int words=((int)unk4+31)/32;
- u32 *last=(u32*)unk8+words-1;
- u32 *prev=last;
- char *cur=(char*)(last+1);
- int m=32-a0;
- int i; u32 v;
- u.i=*last;
- u.i=(u32)(((u.c[0]<<8|u.c[1])<<8|(unsigned char)u.s[1])<<8|(unsigned char)(u.s[1]>>8))>>a0;
- *last=((u.c[0]<<8|u.c[1])<<8|(unsigned char)u.s[1])<<8|(unsigned char)(u.s[1]>>8);
- 
- i=words-1; if(i) do {
- cur-=4; --prev;
- if(*prev!=0){
- if(*prev==0xffffffff){ *(u32*)cur|=D_002A0C18[a0]; *prev=~D_002A0C18[a0]; }
- else {
- unsigned char *b=(unsigned char*)prev;
- *prev=((b[0]<<8|b[1])<<8|b[2])<<8|b[3];
- v=*prev<<m;
- if(v!=0){u.i=v; *(u32*)cur|=((u.c[0]<<8|u.c[1])<<8|(unsigned char)u.s[1])<<8|(unsigned char)(u.s[1]>>8);}
- v=*prev>>a0; *prev=v;
- if(v!=0){ unsigned char *b=(unsigned char*)prev; *prev=((b[0]<<8|b[1])<<8|b[2])<<8|b[3]; }
- } } } while(--i);
- cur-=4;
- if(unk18==0) *(u32*)cur &= ~D_002A0C18[a0]; else *(u32*)cur |=D_002A0C18[a0];
+    u32 val;
+    int words = ((int)unk4 + 31) / 32;
+    u32 *cur = (u32 *)unk8 + words - 1;
+    u32 *prev;
+    int m = 32 - a0;
+    int i;
+
+    val = *cur;
+    val = SwapBytes(&val) >> a0;
+    *cur = SwapBytes(&val);
+    prev = cur - 1;
+    i = words - 1;
+    ++cur;
+    ++prev;
+    for (; i != 0; i--) {
+        if (*--prev == 0) {
+            if (a0) --cur; else --cur;
+        } else if (*prev == 0xffffffff) {
+            *--cur |= D_002A0C18[a0];
+            *prev = ~D_002A0C18[a0];
+        } else {
+            if (a0) --cur; else --cur;
+            *prev = SwapBytes(prev);
+            val = *prev << m;
+            if (val != 0) {
+                val = SwapBytes(&val);
+                *cur |= val;
+            }
+            *prev >>= a0;
+            if (*prev != 0) {
+                *prev = SwapBytes(prev);
+            }
+        }
+    }
+    if (unk18 == 0) {
+        *--cur &= ~D_002A0C18[a0];
+    } else {
+        *--cur |= D_002A0C18[a0];
+    }
 }
 
 GR_BitString *GR_BitString::func_0001E3F0(u32 *a0, u32 a1, int a2)
@@ -326,62 +382,56 @@ void GR_BitString::func_0001E520()
 #pragma optimize("t", on)
 #pragma optimize("y", off)
 #pragma optimize("a", off)
-u32 __stdcall func_0001E550(int a0) {
- volatile u32 result[2];
- _ReadWriteBarrier(); u32 *m=D_002A0DAC; _ReadWriteBarrier();
- int count=D_002B7D54;
- u32 cur=D_002B7D50; _ReadWriteBarrier();
- u32 v=m[a0]; count+=a0;
- _ReadWriteBarrier();
- if(count<32) {
-  D_002B7D54=count; _ReadWriteBarrier();
-  v &= cur>>(32-count);
-  goto done;
- } else {
-  u32 *p=D_002B7D4C;
-  count-=32; D_002B7D54=count; _ReadWriteBarrier(); ++p;
-  _ReadWriteBarrier(); u32 next=*p; _ReadWriteBarrier();
-  v &= cur<<count; _ReadWriteBarrier();
-  next=_byteswap_ulong(next); _ReadWriteBarrier();
-  D_002B7D4C=p; D_002B7D50=next; _ReadWriteBarrier();
-  if(count!=0) v|=next>>(32-count);
-  goto done;
- }
-done:
- result[0]=v; _ReadWriteBarrier(); return result[0];
+u32 __stdcall func_0001E550(int bits)
+{
+    u32 result;
+    __asm {
+        mov esi, dword ptr [D_002A0DAC]
+        mov edx, bits
+        mov eax, dword ptr [D_002B7D54]
+        mov ebx, dword ptr [D_002B7D50]
+        mov esi, dword ptr [esi + edx*4]
+        add eax, edx
+        cmp eax, 0x20
+        jge L_37
+        mov dword ptr [D_002B7D54], eax
+        mov ecx, 0x20
+        sub ecx, eax
+        shr ebx, cl
+        and esi, ebx
+        jmp L_6e
+    L_37:
+        mov edi, dword ptr [D_002B7D4C]
+        sub eax, 0x20
+        mov dword ptr [D_002B7D54], eax
+        add edi, 4
+        mov ecx, eax
+        mov edx, dword ptr [edi]
+        shl ebx, cl
+        and esi, ebx
+        bswap edx
+        mov dword ptr [D_002B7D4C], edi
+        mov dword ptr [D_002B7D50], edx
+        cmp eax, 0
+        je L_6e
+        mov ecx, 0x20
+        sub ecx, eax
+        shr edx, cl
+        or esi, edx
+    L_6e:
+        mov result, esi
+    }
+    return result;
 }
 #pragma optimize("", on)
 
-void GR_BitString::func_0001E5D0(int a0)
-{
-    if (a0 >= 32) {
-        int total = ((int)unk4 + 31) / 32;
-        int skip = a0 / 32;
-        int n;
-        u32 *dst, *src;
-        a0 -= skip * 32;
-        n = total - skip;
-        if (n > 0) {
-            dst = (u32*)unk8;
-            src = dst + skip;
-            for (; n > 0; --n) {
-                *dst++ = *src++;
-            }
-            do { *dst++ = unk18; } while (--skip);
-        } else {
-            int m = total;
-            dst = (u32*)unk8;
-            do { *dst++ = unk18; } while (--m);
-        }
-    }
-    if (a0 > 0) func_0001E0E0(a0);
-}
+void GR_BitString::func_0001E5D0(int a0) { if(a0>=32) { int total=((int)unk4+31)/32; int skip=a0/32; int n; u32 *dst,*src; a0-=skip*32; n=total-skip; if(n>0) { dst=(u32*)unk8; src=dst+skip; for (; n>0; --n) {*dst++=*src++;} do{*dst++=unk18;}while(--skip); }else{int m=total; dst=(u32*)unk8; do{*dst++=unk18;}while(--m);} } if(a0>0)func_0001E0E0(a0); }
 
 #pragma optimize("", on)
 
 /* the twin of func_0001E5D0 that moves the bits the other way (0x1E650; the
    analysis merged it into func_0001E5D0) */
-void GR_BitString::D_0001E650(int a0)
+void GR_BitString::func_0001E650(int a0)
 {
     if (a0 >= 32) {
         int total = ((int)unk4 + 31) / 32;
@@ -432,7 +482,7 @@ void GR_BitString::func_0001E710(int a0) {
         return;
     }
     if (a0 > 0) {
-        D_0001E650(a0);
+        func_0001E650(a0);
         return;
     }
 }
@@ -573,11 +623,31 @@ void *C_0001E930::func_0001E930(unsigned int flags) {
 }
 
 #pragma optimize("y", on)
+
+/* in a namespace because its callers below were compiled without seeing this body (it was in another source file);
+   with it visible the compiler keeps eax across the call and they no longer match */
+namespace file_0001E960 {
 float func_0001E960(float x)
 {
- float a = AsmMaxF(x, D_00275FC8);
- float r = 1.0f / AsmSqrtF(a);
- return (r * D_00275FC0) * (D_00275FC4 - a * (r * r));
+    __asm {
+        lea ecx, x
+        movss xmm0, dword ptr [ecx]
+        movss xmm2, dword ptr [D_00275FC8]
+        movss xmm1, xmm0
+        cmpltss xmm1, xmm2
+        andps xmm1, xmm2
+        addss xmm0, xmm1
+        rsqrtss xmm1, xmm0
+        mulss xmm0, xmm1
+        movss xmm3, dword ptr [D_00275FC4]
+        mulss xmm0, xmm1
+        mulss xmm1, dword ptr [D_00275FC0]
+        subss xmm3, xmm0
+        mulss xmm1, xmm3
+        movss dword ptr [ecx], xmm1
+        fld dword ptr [ecx]
+    }
+}
 }
 #pragma optimize("", on)
 void func_0001E9B0(float *out, float *a, float *b)
@@ -627,78 +697,55 @@ void C_0001EAF0::func_0001EB50(Vec4 v)
     }
 }
 
-#pragma optimize("s", on)
-C_0001EBB0 *C_0001EBB0::func_0001EBB0(int a0)
+func_0001EBB0::func_0001EBB0(int a0) : GameObject_0001EBB0(a0)
 {
-    volatile int *u;
-    int v;
-
-    func_00157600(a0);
-    u = (volatile int *)this;
-    u[0] = (int)&D_00276004;
-    u[0x29] = 0; u[0x28] = 0; u[0x27] = 0; u[0x2a] = 0x3f800000;
-    u[0x31] = 0; u[0x30] = 0; u[0x2f] = 0; u[0x32] = 0x3f800000;
-    u[0x35] = 0; u[0x34] = 0; u[0x33] = 0; u[0x36] = 0x3f800000;
-    u[0x43] = 0; u[0x42] = 0; u[0x41] = 0; u[0x44] = 0x3f800000;
-    u[0x4b] = 0; u[0x4a] = 0; u[0x49] = 0; u[0x4c] = 0x3f800000;
-    u[0xb] = 1;
-    u[0xc] = 0;
-    u[0x26] = 0;
-    u[0xd] = 1;
-    u[0xe] = 0;
-    u[0x10] = 0;
-    u[0x11] = 0;
-    u[0x12] = 0;
-    u[0x13] = 0;
-    u[0x14] = 0;
-    u[0x16] = 0;
-    u[0x17] = 0;
-    u[0x1e] = 0x41200000;
-    u[0x1f] = 0x3f800000;
-    u[0x20] = 0xbf800000;
-    u[0x21] = 0;
-    u[0x22] = 0x43af0000;
-    u[0x23] = 0xc1c80000;
-    u[0x15] = 0;
-    u[0x24] = 0x3f800000;
-    u[0x19] = 0x437a0000;
-    u[0x1a] = 0x437a0000;
-    u[0x1b] = 0x437a0000;
-    u[0x1c] = 0xc1a00000;
-    u[0x1d] = 0xc1a00000;
-    u[0x27] = D_002A0E84;
-    u[0x28] = D_002A0E88;
-    u[0x29] = D_002A0E8C;
-    u[0x2a] = D_002A0E90;
-    u[0x2b] = 0;
-    u[0x2c] = 0;
-    u[0x2d] = 0;
-    u[0x2f] = D_002A0E84;
-    u[0x30] = D_002A0E88;
-    u[0x31] = D_002A0E8C;
-    u[0x32] = D_002A0E90;
-    u[0x33] = D_002A0E84;
-    u[0x34] = D_002A0E88;
-    u[0x35] = D_002A0E8C;
-    v = D_002A0E90;
-    u[0x4d] = 0;
-    u[0x37] = 0;
-    u[0x39] = 0;
-    u[0x3b] = 0;
-    u[0x3c] = 0;
-    u[0x3a] = 0;
-    u[0x3d] = 0;
-    u[0x3e] = 0;
-    u[0x3f] = 0;
-    u[0x40] = 0;
-    u[9] = 0;
-    u[10] = 0;
-    u[0x36] = v;
-    u[0x2e] = 0x40800000;
-    u[0x38] = 1;
-    return this;
+    unk2C = 1;
+    unk30 = 0;
+    unk98 = 0;
+    unk34 = 1;
+    unk38 = 0;
+    unk40 = 0;
+    unk44 = 0;
+    unk48 = 0;
+    unk4C = 0;
+    unk50 = 0;
+    unk58 = 0;
+    unk5C = 0;
+    unk78 = 10.0f;
+    unk7C = 1.0f;
+    unk80 = -1.0f;
+    unk84 = 0;
+    unk88 = 350.0f;
+    unk8C = -25.0f;
+    unk54 = 0;
+    unk64 = 250.0f;
+    unk68 = 250.0f;
+    unk6C = 250.0f;
+    unk70 = -20.0f;
+    unk74 = -20.0f;
+    unk90 = 1.0f;
+    unk9C = *(V4_0001EBB0 *)&D_002A0E84;
+    unkAC = 0;
+    unkB0 = 0;
+    unkB4 = 0;
+    unkBC = *(V4_0001EBB0 *)&D_002A0E84;
+    unkCC = *(V4_0001EBB0 *)&D_002A0E84;
+    unk134 = 0;
+    unkDC = 0;
+    unkE4 = 0;
+    unkEC = 0;
+    unkF0 = 0;
+    unkE8 = 0;
+    unkF4 = 0;
+    unkF8 = 0;
+    unkFC = 0;
+    unk100 = 0;
+    unk24 = 0;
+    unk28 = 0;
+    unkB8 = 4.0f;
+    unkE0 = 1;
 }
-#pragma optimize("", on)
+#pragma optimize("",on)
 void C_0001EDC0::func_0001EDC0(int a0) {
     unk24 = a0;
 }

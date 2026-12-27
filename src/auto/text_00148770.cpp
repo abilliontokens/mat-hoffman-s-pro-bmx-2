@@ -19,5 +19,11 @@ void __fastcall func_00149040(int self, int unused, void *param);
 
 #pragma optimize("a", off)
 #pragma optimize("t", off)
-void __fastcall func_00148770(int self, int unused, void *param) { func_00149040(self - 12, unused, param); }
+__declspec(naked) void C_00148770::func_00148770(void *param)
+{
+    __asm {
+        sub ecx, 0xc
+        jmp C_00149040::func_00149040
+    }
+}
 #pragma optimize("", on)

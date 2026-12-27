@@ -30,10 +30,24 @@ extern int D_00287520;
 struct Vec4_587F0 {
     float x, y, z, w;
     Vec4_587F0() {}
-    Vec4_587F0(double ax, float ay, float az) { x = ax; y = ay; z = az; w = 1.0f; }
-    Vec4_587F0 operator*(double s) const { return Vec4_587F0(x * s, y * s, z * s); }
+    Vec4_587F0(int) { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+    Vec4_587F0(float ax, float ay, float az) { x = ax; y = ay; z = az; w = 1.0f; }
+    Vec4_587F0(double ax, float ay, float az, int) { x = ax; y = ay; z = az; w = 1.0f; }
+    Vec4_587F0 operator*(float s) const { return Vec4_587F0(x * s, y * s, z * s); }
     Vec4_587F0 operator+(const Vec4_587F0 &o) const { return Vec4_587F0(x + o.x, y + o.y, z + o.z); }
     Vec4_587F0 operator-(const Vec4_587F0 &o) const { return Vec4_587F0(x - o.x, y - o.y, z - o.z); }
+    Vec4_587F0(float ax, float ay, float az, float aw) { x = ax; y = ay; z = az; w = aw; }
+    Vec4_587F0 PlusD(const Vec4_587F0 &o) const { return Vec4_587F0((double)(x + o.x), y + o.y, z + o.z, 0); }
+    Vec4_587F0 ScaledG(float s) const { float ax = x * s, ay = y * s, az = z * s; return Vec4_587F0(ax, ay, az); }
+    Vec4_587F0 &Norm();
+    float Dist(const Vec4_587F0 &o) const {
+        float dx = x - o.x;
+        float dy = y - o.y;
+        double dz = z - o.z;
+        return AsmSqrtF(dy * dy + dx * dx + dz * dz);
+    }
+};
+struct _DummyEnd {
 };
 struct FireballVectors { Vec4_587F0 rotated, dir, axis, delta; };
 struct S_R {
@@ -50,6 +64,7 @@ struct S_R {
     void func_0014AC30(Vec4_587F0 *, int);
     float func_00133F10(int);
     Vec4_587F0 *func_00016E40(Vec4_587F0 *);
+    Vec4_587F0 func_00016E40();
     void func_00153D30(int);
 };
 struct C_001587F0 {
@@ -75,25 +90,11 @@ struct C_001587F0 {
 };
 extern "C" int func_001E8833(void);
 __declspec(noinline) void func_001584A0(Vec4_587F0 *out, const Vec4_587F0 *in) { AsmVec3Normalize((float *)out, (const float *)in); }
+inline Vec4_587F0 &Vec4_587F0::Norm() { func_001584A0(this, this); return *this; }
 extern float D_002754B0;
 extern float D_002A7B74, D_002A7B70, D_0028746C, D_00287470, D_00287474;
 void func_0014F6E0(float, float *, float *);
-__declspec(noinline) int func_00158390(float angle, Vec4_587F0 axis, Vec4_587F0 v, Vec4_587F0 *out)
-{
- float s, c; Vec4_587F0 p, kd, cr; float d;
- if (!out) return 0;
- func_0014F6E0(angle,&s,&c);
- d=axis.z*v.z+axis.x*v.x+axis.y*v.y;
- kd.x=axis.x*d; kd.y=axis.y*d; kd.z=axis.z*d;
- p.x=v.x-kd.x; p.y=v.y-kd.y; p.z=v.z-kd.z;
- cr.x=p.z*axis.y-p.y*axis.z;
- cr.y=p.x*axis.z-p.z*axis.x;
- cr.z=p.y*axis.x-p.x*axis.y;
- out->x=p.x*c+cr.x*s+kd.x;
- out->y=cr.y*s+p.y*c+kd.y;
- out->z=cr.z*s+p.z*c+kd.z;
- return 1;
-}
+int func_00158390(float angle, Vec4_587F0 axis, Vec4_587F0 v, Vec4_587F0 *out);
 void __stdcall func_00011060(void *);
 void __stdcall func_00011FF0(void *, int, int, void (__stdcall *)(void *));
 void func_001CE881(void *, Vec4_587F0 *, float *, float, float);
@@ -245,10 +246,10 @@ void C_001587F0::func_001587F0(int a0, Vec4_587F0 pos, Vec4_587F0 dir)
     func_001584A0(&v, &v);
     unk48 = 0.05f;
     unk28->v30();
-    unk28->func_0011CA60(unk5c + v * unk48);
+    unk28->func_0011CA60(unk5c + v.ScaledG(unk48));
     unk2c->v30();
-    unk2c->func_0011CA60(unk5c - v * unk48);
-    unk6c = unk5c + v * unk48;
+    unk2c->func_0011CA60(unk5c - v.ScaledG(unk48));
+    unk6c = unk5c.PlusD(v.ScaledG(unk48));
     unk34->v31();
     unk34->v32();
     unk38->v31();
@@ -312,23 +313,22 @@ void C_00158C10::func_00158C10(int a, int b)
 
 void C_001587F0::func_00158CA0(float dt)
 {
+ Vec4_587F0 dir;
  if(unk9c_1) {
  Vec4_587F0 old=unk5c;
- { Vec4_587F0 delta; delta.x=unk4c.x*dt; delta.y=unk4c.y*dt; delta.z=unk4c.z*dt;
+ Vec4_587F0 delta; delta.x=unk4c.x*dt; delta.y=unk4c.y*dt; delta.z=unk4c.z*dt;
  unk5c=unk5c+delta;
  unk24->func_0011CA60(unk5c);
- unk6c=unk6c+delta; }
- {
- Vec4_587F0 axis=unk6c-unk5c;
+ unk6c=unk6c+delta;
+ Vec4_587F0 axis((double)(unk6c.x-unk5c.x),unk6c.y-unk5c.y,unk6c.z-unk5c.z,0);
  func_001584A0(&axis,&axis);
- Vec4_587F0 dir=unk4c;
+ dir=unk4c;
  func_001584A0(&dir,&dir);
- Vec4_587F0 rotated(0,0,0);
+ Vec4_587F0 rotated(0);
  func_00158390(D_002A7B74*dt,dir,axis,&rotated);
- unk28->func_0011CA60(unk5c+axis*unk48);
+ unk28->func_0011CA60(unk5c+rotated*unk48);
  unk2c->func_0011CA60(unk5c-rotated*unk48);
  unk6c=unk5c+rotated*unk48;
- }
  if(unk48<0.75f) { unk48+=D_002A7B70*dt;
  unk48=AsmMinF(0.75f,unk48); }
  unk9c_0=0;
@@ -339,11 +339,8 @@ void C_001587F0::func_00158CA0(float dt)
  FIELD58(this,S_R*,0x40)->func_0014AC30(line,0);
  FIELD58(this,S_R*,0x40)->func_00133F10(0);
  }
- { Vec4_587F0 temp;
- S_R *player=FIELD58(D_002B9120,S_R*,0x4e4);
- Vec4_587F0 *p=player->func_00016E40(&temp);
- double dx=unk5c.x-p->x; float dy=unk5c.y-p->y; double dz=unk5c.z-p->z;
- float dist=AsmSqrtF(dy*dy+dx*dx+dz*dz);
+ {
+ float dist=unk5c.Dist(FIELD58(D_002B9120,S_R*,0x4e4)->func_00016E40());
  if(dist<16.0f) {
  unk9c_0=1;
  dist=50.0f-dist;

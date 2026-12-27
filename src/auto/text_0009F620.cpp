@@ -219,15 +219,38 @@ struct C_000A00A0 {
     void func_000A00A0(V4_000A00A0 a0, int a1);
 };
 
+extern int D_002B910C;
 void func_0009F620(int *a, int *b)
 {
- int id=b[0x68/4];
- if(id==D_002BA160 || id==D_002B9118 || id==D_002B9108 || id==D_002B9114 || id==D_002B9110){
- char *data=(char*)a[0x54/4]; char *out=(char*)a[0x60/4];
- *(V4_000A00A0*)(out+0xcc)=D_002A25E0; *(V4_000A00A0*)(out+0xbc)=D_002A25E0;
- if(*(int*)(data+4)>0){*(V4_000A00A0*)(out+0xbc)=*(V4_000A00A0*)(data+0x54);*(V4_000A00A0*)(out+0xcc)=*(V4_000A00A0*)(data+0x24);}
- *(int*)(out+0xb8)=1;
- }
+    int id = b[0x68/4];
+    if (id == D_002BA160 || id == D_002B9118 || id == D_002B9108 || id == D_002B9114 || id == D_002B9110) {
+        const char *data = (const char *)a[0x54/4];
+        char *out = (char *)a[0x60/4];
+        *(V4_000A00A0 *)(out + 0xcc) = D_002A25E0;
+        *(V4_000A00A0 *)(out + 0xbc) = D_002A25E0;
+        if (*(const int *)(data + 4) > 0) {
+            *(V4_000A00A0 *)(out + 0xbc) = *(const V4_000A00A0 *)(data + 0x54);
+            *(V4_000A00A0 *)(out + 0xcc) = *(const V4_000A00A0 *)(data + 0x24);
+        }
+        *(int *)(out + 0xb8) = 1;
+    }
+}
+
+/* merged into func_0009F620's symbol until it is cut at 0x0009F700 */
+void func_0009F700(int *a, int *b)
+{
+    int id = b[0x68/4];
+    if (id == D_002BA160 || id == D_002B9118 || id == D_002B9108 || id == D_002B9114 || id == D_002B910C || id == D_002B9110) {
+        const char *data = (const char *)a[0x54/4];
+        char *out = (char *)a[0x60/4];
+        *(V4_000A00A0 *)(out + 0xcc) = D_002A25E0;
+        *(V4_000A00A0 *)(out + 0xbc) = D_002A25E0;
+        if (*(const int *)(data + 0x80) > 0) {
+            *(V4_000A00A0 *)(out + 0xbc) = **(const V4_000A00A0 *const *)(data + 0x78);
+            *(V4_000A00A0 *)(out + 0xcc) = **(const V4_000A00A0 *const *)(data + 0x74);
+        }
+        *(int *)(out + 0xb8) = 1;
+    }
 }
 
 func_0009F7F0::func_0009F7F0()
@@ -435,7 +458,7 @@ void C_000A00A0::func_000A00A0(V4_000A00A0 a0, int a1)
         unk14 = p;
         p->func_00129920(2);
         unk14->unk60 = this;
-        unk14->unk9C = &D_0009F700;
+        unk14->unk9C = (void *)func_0009F700;
         unk14->func_001334E0(1);
         unk14->unkA7 |= 1;
         unk14->func_0014C1C0(1, 0, 0);

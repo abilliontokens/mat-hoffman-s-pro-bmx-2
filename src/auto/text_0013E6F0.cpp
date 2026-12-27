@@ -56,6 +56,33 @@ struct C_0013E6F0 {
     int func_0013E6F0(char *name, int b, int c);
 };
 static __forceinline int SurfaceValue_13E6F0(const volatile int &surface) { return surface; }
+/* D3D8's inline wrappers around the library calls */
+struct D3DSurface_13E6F0;
+struct D3DCubeTexture_13E6F0;
+D3DSurface_13E6F0 *__stdcall func_001FCED0(D3DCubeTexture_13E6F0 *texture, int face, int level);
+void __stdcall func_00201210(D3DSurface_13E6F0 *surface, int *lock, const void *rect, unsigned int flags);
+static __forceinline long GetCubeMapSurface_13E6F0(D3DCubeTexture_13E6F0 *texture, int face, int level, D3DSurface_13E6F0 **surface)
+{
+    *surface = func_001FCED0(texture, face, level);
+    return *surface ? 0 : 0x8007000e;
+}
+static __forceinline long SurfaceLockRect_13E6F0(D3DSurface_13E6F0 *surface, int *lock, const void *rect, unsigned int flags)
+{
+    func_00201210(surface, lock, rect, flags);
+    return 0;
+}
+struct D3DCubeTexture_13E6F0 {
+    __forceinline long __stdcall GetCubeMapSurface(int face, int level, D3DSurface_13E6F0 **surface)
+    {
+        return GetCubeMapSurface_13E6F0(this, face, level, surface);
+    }
+};
+struct D3DSurface_13E6F0 {
+    __forceinline long __stdcall LockRect(int *lock, const void *rect, unsigned int flags)
+    {
+        return SurfaceLockRect_13E6F0(this, lock, rect, flags);
+    }
+};
 char *func_001E8AC0(char *s, int ch);
 int func_001ADCC0(char *buf, int n, void *fmt, char *name, int idx);
 int func_001D6E20(char *buf, int b, int c);
@@ -273,40 +300,46 @@ struct C_0013ED30 {
     void func_0013ED30(void);
 };
 
-int C_0013E6F0::func_0013E6F0(char *name,int b,int c) {
- char buf[0x104]; fAC=c;
- char *p=func_001E8AC0(name,0x2e);
- if(p) memset(p,0,strlen(p));
- int t; {
- int w,h;
- for(int i=0;i<6;i++) {
- func_001ADCC0(buf,0x104,D_002772CC,name,i);
- f114[i]=(Surf*)func_001D6E20(buf,b,c);
- if(!f114[i]) return 0;
- if(i==0) {h=f114[i]->f8; w=f114[i]->fA4;}
- }
- fA4=(void*)w; t=func_001FCF20(h,h,1,1,1,w,5); f110=t;
- }
- long hr=t?0:0x8007000e;
- if(hr>=0) {
- int lr[2],lock[2],desc[7];
- int i=0;
- do {
- f12C[i]=func_001FCED0(f110,i,0);
- int surface=*(volatile int*)&f12C[i];
- _ReadWriteBarrier();
- func_00201210(surface,(int)lock,0,0);
- func_001FCEA0((int)f114[i]->fB8,0,(int)lr,0,0);
- func_001FCE40((int)f114[i]->fB8,0,(int)desc);
- void *src=(void*)lr[1];
- func_001B2CB0((int)fA4);
- memcpy((void*)lock[1],src,desc[3]);
- func_00201100(f114[i]->fB8);
- f114[i]->fB8=0;
- } while(++i<6);
- return 1;
- }
- return 0;
+int C_0013E6F0::func_0013E6F0(char *name, int b, int c)
+{
+    char buf[0x104];
+    fAC = c;
+    char *p = func_001E8AC0(name, 0x2e);
+    if (p) memset(p, 0, strlen(p));
+    int t;
+    {
+        int w, h;
+        int i;
+        for (i = 0; i < 6; i++) {
+            func_001ADCC0(buf, 0x104, D_002772CC, name, i);
+            f114[i] = (Surf *)func_001D6E20(buf, b, c);
+            if (!f114[i]) return 0;
+            if (i == 0) { h = f114[i]->f8; w = f114[i]->fA4; }
+        }
+        fA4 = (void *)w;
+        t = func_001FCF20(h, h, 1, 1, 1, w, 5);
+        f110 = t;
+    }
+    if ((t ? 0 : (long)0x8007000e) >= 0) {
+        int i;
+        int lr[2];
+        int lock[2];
+        int desc[7];
+        long hr;
+        for (i = 0; i < 6; i++) {
+            hr = ((D3DCubeTexture_13E6F0 *)f110)->GetCubeMapSurface(i, 0, (D3DSurface_13E6F0 **)&f12C[i]);
+            hr = ((D3DSurface_13E6F0 *)f12C[i])->LockRect(lock, 0, 0);
+            func_001FCEA0((int)f114[i]->fB8, 0, (int)lr, 0, 0);
+            func_001FCE40((int)f114[i]->fB8, 0, (int)desc);
+            void *src = (void *)lr[1];
+            func_001B2CB0((int)fA4);
+            memcpy((void *)lock[1], src, desc[3]);
+            func_00201100(f114[i]->fB8);
+            f114[i]->fB8 = 0;
+        }
+        return 1;
+    }
+    return 0;
 }
 
 C_0013E8C0 *C_0013E8C0::func_0013E8C0(int param_1)
@@ -499,13 +532,11 @@ void C_0013F370::func_0013F370(void)
  float d=item->f4*D_002BF250->f590;
  if(d>=lim)continue;
  if(s/d*scl<=D_00275600)continue;
- int reg=0xC;
  V4_0013ED30 col;
- if(0)func_001FEBD0(0,&col);
  col.x=item->f8*D_002BF250->f578;
  col.y=item->fA*D_002BF250->f578;
  col.z=item->fC*D_002BF250->f578;
- func_001FEBD0(reg++,&col);
+ func_001FEBD0(0xC,&col);
  float va=obj->f1C8, vb=obj->f1B8;
  vc=obj->f1BC;
  float k=(s+s)/(vc-vb);
@@ -514,12 +545,12 @@ void C_0013F370::func_0013F370(void)
  V4_0013ED30 a;
  a.x=-(e0*dz); a.y=t*obj->f1D4; a.z=e0*dx;
  V4_0013ED30 b;
- b.x=e1*dz; b.y=t; b.z=-(e1*dx);
- func_001FEBD0(reg++,&a); func_001FEBD0(reg++,&b);
+ double b0=(double)(e1*dz); double b1=(double)(t); double b2=(double)(-(e1*dx)); b.x=b0; b.y=b1; b.z=b2;
+ func_001FEBD0(0xD,&a); func_001FEBD0(0xE,&b);
  V4_0013ED30 alpha;
  alpha.w=(float)item->fF*D_00284ED4;
  alpha.w=AsmMinF(alpha.w,1.0f);
- func_001FEBD0(reg,&alpha);
+ func_001FEBD0(0xF,&alpha);
  func_001FEE00(3,(int)obj->f208,8);
  func_00200B30((void*)7,6,(char*)D_002BF250+0x21FC);
  }

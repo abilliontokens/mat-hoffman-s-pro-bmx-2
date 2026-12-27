@@ -534,7 +534,22 @@ void func_00169B90(float *out, float *in) {
     AsmVec3Normalize(out, in);
 }
 
-void func_00169C00(void*a0,void*a1,VT_00169C00*obj,int flag){if(flag!=0){obj->v32();obj->v30();obj->v6();}return;}
+void func_00169C00(void *a0, void *a1, VT_00169C00 *target, unsigned flag)
+{
+    if (flag) {
+        target->v32();
+        target->v30();
+        target->v6();
+    }
+}
+
+void func_00169C30(void *a0, void *a1, VT_00169C00 *target, unsigned flag)
+{
+    if (flag) {
+        target->v31();
+        target->v4();
+    }
+}
 
 ParticleEmitter *ParticleEmitter::func_00169C50(int a)
 {

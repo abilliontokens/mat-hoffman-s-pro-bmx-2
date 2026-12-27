@@ -28,7 +28,8 @@ struct S_Vec4Int {
 struct C_00194E60 {
     char pad0[8];
     S_Vec4Int v;
-    void func_00194E90(S_Vec4Int *out);
+    S_Vec4Int *func_00194E90(S_Vec4Int *out);
+    __forceinline int GetPosition(S_Vec4Int *out) { func_00194E90(out); return out->x ? 0 : 0x8007000E; }
 };
 
 struct S_363E0_Get {
@@ -56,6 +57,35 @@ struct C_000363E0 {
     int f920;
     void func_000363E0(float x, float y, float z, float w);
     void func_000363E0(S_Vec4 target);
+
+    /* store the current point, raised above the filled grid cells of its column */
+    __forceinline void StorePoint(S_Vec4 &current, S_Vec4 &direction, float &y, int &ix, int &iy, int &iz)
+    {
+        float offsetX = current.x - (float)this->f428;
+        if (this->f914 > 0) current.y = y;
+        direction.y = current.y - (float)this->f42c - this->f464;
+        direction.z = current.z - (float)this->f430;
+        Round_363E0(&ix, offsetX * 0.1f);
+        Round_363E0(&iy, direction.y * 0.2f);
+        Round_363E0(&iz, direction.z * 0.1f);
+        ix += this->f44c;
+        iy += this->f450;
+        iz += this->f454;
+        ix = AsmMinI(ix, this->f458 + this->f44c);
+        ix = AsmMaxI(ix, this->f44c);
+        iy = AsmMinI(iy, this->f45c + this->f450);
+        iy = AsmMaxI(iy, this->f450);
+        iz = AsmMinI(iz, this->f460 + this->f454);
+        iz = AsmMaxI(iz, this->f454);
+        float height = 0.0f;
+        while (this->f49c[(ix * this->f45c + iy) * this->f460 + iz]) {
+            ++iy;
+            if (iy > this->f450 + this->f45c) break;
+            height += 5.0f;
+        }
+        path[this->f914] = current;
+        path[this->f914].y += height;
+    }
 };
 
 extern const float D_00275544;
@@ -65,42 +95,43 @@ extern const float D_002756DC;
 extern const float D_00275AEC;
 extern const float D_00275F64;
 extern const float D_00276DD4;
-extern const float D_002A14D4;
-extern const float D_002A14D8;
-extern const float D_002A14DC;
-extern const float D_002A14E0;
-extern const float D_002A14E4;
-extern const float D_002A14E8;
-extern const float D_002A14EC;
-extern const float D_002A14F8;
-extern const float D_002A150C;
-extern const float D_002A1504, D_002A1508, D_002A14F4;
-int func_000262C0(const S_Vec4 *, const S_Vec4 *);
-S_Vec4 *func_000110B0(S_Vec4 *, const S_Vec4 *);
+extern float D_002A14D4;
+extern float D_002A14D8;
+extern float D_002A14DC;
+extern float D_002A14E0;
+extern float D_002A14E4;
+extern float D_002A14E8;
+extern float D_002A14EC;
+extern float D_002A14F8;
+extern float D_002A150C;
+extern float D_002A1504, D_002A1508, D_002A14F4;
+/* the vector class's == and unary -, seen here so the compiler knows they keep no address */
+__declspec(noinline) int func_000262C0(const S_Vec4 *a, const S_Vec4 *b)
+{
+    if (a->x == b->x && a->y == b->y && a->z == b->z)
+        return 1;
+    return 0;
+}
+S_Vec4 *func_000110B0(S_Vec4 *out, const S_Vec4 *in);
+__declspec(noinline) S_Vec4 func_000110B0(const S_Vec4 &in)
+{
+    return S_Vec4(-in.x, -in.y, -in.z, 1.0f);
+}
 
 void C_000363E0::func_000363E0(S_Vec4 target)
 {
-    float &x = target.x, &y = target.y, &z = target.z, &w = target.w;
+    float &x = target.x, &y = target.y, &z = target.z;
     int iy, ix, iz;
-    S_Vec4 current;
-    current.z = 0.0f;
-    current.y = 0.0f;
-    current.x = 0.0f;
-    current.w = 1.0f;
-    S_Vec4 direction;
-    direction.x = D_002A14D4;
-    direction.y = D_002A14D8;
-    direction.z = D_002A14DC;
-    C_00194E60 *receiver = this->f44->f5C;
-    direction.w = D_002A14E0;
-    receiver->func_00194E90((S_Vec4Int *)&current);
+    S_DefaultVec4 current;
+    S_Vec4 direction, delta;
+    direction = *(const S_Vec4 *)&D_002A14D4;
+    this->f44->f5C->func_00194E90((S_Vec4Int *)&current);
     x += 0.5f;
     z += 0.5f;
     x = AsmMaxF(x, (float)this->f428 - 4.0f);
     x = AsmMinF(x, (float)this->f434 + 4.0f);
     z = AsmMaxF(z, (float)this->f430 - 4.0f);
     z = AsmMinF(z, (float)this->f43C + 4.0f);
-    S_Vec4 delta;
     delta.x = x - current.x;
     delta.y = y - current.y;
     delta.z = z - current.z;
@@ -122,88 +153,19 @@ void C_000363E0::func_000363E0(S_Vec4 target)
     this->f914 = 0;
     if (direction.x == D_002A14E4 && direction.y == D_002A14E8 && direction.z == D_002A14EC) {
         while (current.x - 0.1f <= x) {
-            float offsetX = current.x - (float)this->f428;
-            if (this->f914 > 0) current.y = y;
-            direction.y = current.y - (float)this->f42c - this->f464;
-            direction.z = current.z - (float)this->f430;
-            Round_363E0(&ix, offsetX * 0.1f);
-            Round_363E0(&iy, direction.y * 0.2f);
-            Round_363E0(&iz, direction.z * 0.1f);
-            ix += this->f44c;
-            iy += this->f450;
-            iz += this->f454;
-            ix = AsmMinI(ix, this->f458 + this->f44c);
-            ix = AsmMaxI(ix, this->f44c);
-            iy = AsmMinI(iy, this->f45c + this->f450);
-            iy = AsmMaxI(iy, this->f450);
-            iz = AsmMinI(iz, this->f460 + this->f454);
-            iz = AsmMaxI(iz, this->f454);
-            float height = 0.0f;
-            while (this->f49c[(ix * this->f45c + iy) * this->f460 + iz]) {
-                ++iy;
-                if (iy > this->f450 + this->f45c) break;
-                height += 5.0f;
-            }
-            path[this->f914] = current;
-            path[this->f914].y += height;
+            StorePoint(current, direction, y, ix, iy, iz);
             current.x += 10.0f;
             ++this->f914;
         }
     } else if (direction == -*(const S_Vec4 *)&D_002A14E4) {
         while (current.x + 0.1f >= x) {
-            float offsetX = current.x - (float)this->f428;
-            if (this->f914 > 0) current.y = y;
-            direction.y = current.y - (float)this->f42c - this->f464;
-            direction.z = current.z - (float)this->f430;
-            Round_363E0(&ix, offsetX * 0.1f);
-            Round_363E0(&iy, direction.y * 0.2f);
-            Round_363E0(&iz, direction.z * 0.1f);
-            ix += this->f44c;
-            iy += this->f450;
-            iz += this->f454;
-            ix = AsmMinI(ix, this->f458 + this->f44c);
-            ix = AsmMaxI(ix, this->f44c);
-            iy = AsmMinI(iy, this->f45c + this->f450);
-            iy = AsmMaxI(iy, this->f450);
-            iz = AsmMinI(iz, this->f460 + this->f454);
-            iz = AsmMaxI(iz, this->f454);
-            float height = 0.0f;
-            while (this->f49c[(ix * this->f45c + iy) * this->f460 + iz]) {
-                ++iy;
-                if (iy > this->f450 + this->f45c) break;
-                height += 5.0f;
-            }
-            path[this->f914] = current;
-            path[this->f914].y += height;
+            StorePoint(current, direction, y, ix, iy, iz);
             current.x -= 10.0f;
             ++this->f914;
         }
     } else if (direction.x == D_002A1504 && direction.y == D_002A1508 && direction.z == D_002A150C) {
         while (current.z - 0.1f <= z) {
-            float offsetX = current.x - (float)this->f428;
-            if (this->f914 > 0) current.y = y;
-            direction.y = current.y - (float)this->f42c - this->f464;
-            direction.z = current.z - (float)this->f430;
-            Round_363E0(&ix, offsetX * 0.1f);
-            Round_363E0(&iy, direction.y * 0.2f);
-            Round_363E0(&iz, direction.z * 0.1f);
-            ix += this->f44c;
-            iy += this->f450;
-            iz += this->f454;
-            ix = AsmMinI(ix, this->f458 + this->f44c);
-            ix = AsmMaxI(ix, this->f44c);
-            iy = AsmMinI(iy, this->f45c + this->f450);
-            iy = AsmMaxI(iy, this->f450);
-            iz = AsmMinI(iz, this->f460 + this->f454);
-            iz = AsmMaxI(iz, this->f454);
-            float height = 0.0f;
-            while (this->f49c[(ix * this->f45c + iy) * this->f460 + iz]) {
-                ++iy;
-                if (iy > this->f450 + this->f45c) break;
-                height += 5.0f;
-            }
-            path[this->f914] = current;
-            path[this->f914].y += height;
+            StorePoint(current, direction, y, ix, iy, iz);
             current.z += 10.0f;
             ++this->f914;
         }
@@ -211,30 +173,7 @@ void C_000363E0::func_000363E0(S_Vec4 target)
         S_Vec4 negative(-D_002A1504, -D_002A1508, -D_002A150C, 1.0f);
         if (func_000262C0(&direction, &negative)) {
             while (current.z + 0.1f >= z) {
-            float offsetX = current.x - (float)this->f428;
-            if (this->f914 > 0) current.y = y;
-            direction.y = current.y - (float)this->f42c - this->f464;
-            direction.z = current.z - (float)this->f430;
-            Round_363E0(&ix, offsetX * 0.1f);
-            Round_363E0(&iy, direction.y * 0.2f);
-            Round_363E0(&iz, direction.z * 0.1f);
-            ix += this->f44c;
-            iy += this->f450;
-            iz += this->f454;
-            ix = AsmMinI(ix, this->f458 + this->f44c);
-            ix = AsmMaxI(ix, this->f44c);
-            iy = AsmMinI(iy, this->f45c + this->f450);
-            iy = AsmMaxI(iy, this->f450);
-            iz = AsmMinI(iz, this->f460 + this->f454);
-            iz = AsmMaxI(iz, this->f454);
-            float height = 0.0f;
-            while (this->f49c[(ix * this->f45c + iy) * this->f460 + iz]) {
-                ++iy;
-                if (iy > this->f450 + this->f45c) break;
-                height += 5.0f;
-            }
-            path[this->f914] = current;
-            path[this->f914].y += height;
+                StorePoint(current, direction, y, ix, iy, iz);
                 current.z -= 10.0f;
                 ++this->f914;
             }

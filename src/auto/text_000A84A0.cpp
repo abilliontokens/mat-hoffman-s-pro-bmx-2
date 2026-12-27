@@ -8,6 +8,8 @@ struct C_000A8F7C { int func_000A8F80(void *a, S_000A8D90_Mgr *b); };
 extern char D_000A7FE0;
 struct C_000A900C { int func_000A9010(void *a, S_000A8D90_Mgr *b); };
 extern char D_000A8800;
+struct C_000A88A0;
+void func_000A8800(void *a0, void *unused, C_000A88A0 *obj, int flag);
 struct BikeResetTriggerAction {
     int func_000A89A0(void *a, S_000A8D90_Mgr *b);
 };
@@ -360,6 +362,8 @@ struct C_000A8E40 {
     int func_000A8E90(void *a, S_000A8D90_Mgr *b);
 };
 extern char D_000A7F50;
+void func_000A7F50(char *a, char *b, char *c, int d);
+void func_000A7FA0(char *a, char *b, char *c, int d);
 
 struct C_000A8EB0_Vec {
     float z;
@@ -507,9 +511,26 @@ void S_000A8710_Arg2::func_000A8790(S_TriggerStream *stream, void *b)
 
 int C_000A87E0::func_000A87E0(void *a, S_000A8D90_Mgr *b)
 {
-    if (b == 0) return 1;
-    b->func_001BBAA0(this, (void *)&func_000A8710);
-    return b != 0;
+    if (b) b->func_001BBAA0(this, (void *)&func_000A8710);
+    return 1;
+}
+
+/* registered by BikeResetTriggerAction (func_000A89A0); merged into func_000A87E0's symbol until the cut at 0xA87FD */
+void func_000A8800(void *a0, void *unused, C_000A88A0 *obj, int flag)
+{
+    typedef void (S_000A8A60_Mgr::*Slot)(void *, void *, C_000A88A0_Vec);
+    int i;
+    int r;
+
+    if (flag != 0 && D_002A8490->f2A4->f1C8 == 0) {
+        i = 0;
+        do {
+            r = func_00011260(0, 2);
+            i++;
+        } while (obj->items[r].unk0 == 0 && i < 10);
+        S_000A8A60_Mgr *mgr = D_002A8490->f2A4;
+        (mgr->*(*(Slot **)mgr)[0xa8 / 4])(a0, &obj->items[r], obj->unk1C0);
+    }
 }
 
 C_000A88A0 *C_000A88A0::func_000A88A0() {
@@ -551,7 +572,7 @@ void C_000A88A0::func_000A8920(S_TriggerStream *a, void *b)
 
 int BikeResetTriggerAction::func_000A89A0(void *a, S_000A8D90_Mgr *b)
 {
-    if (b) b->func_001BBAA0(this, &D_000A8800);
+    if (b) b->func_001BBAA0(this, (void *)func_000A8800);
     return 1;
 }
 
@@ -729,10 +750,18 @@ void C_000A8C90::func_000A8CC0(C_00168550 *a, void *b)
 
 int C_000A8D20::func_000A8D20(void *a, S_000A8D90_Mgr *b)
 {
-    if (!b)
-        return 1;
-    b->func_001BBAA0(this, (void *)&func_000A8C30);
+    if (b) b->func_001BBAA0(this, (void *)func_000A8C30);
     return 1;
+}
+
+/* registered by the trigger action at 000A8D90 */
+void func_000A8D40(void *a, void *b, void *c, int d)
+{
+    typedef void (S_000A8A60_Mgr::*Slot)(void *);
+    if (d) {
+        S_000A8A60_Mgr *mgr = D_002A8490->f2A4;
+        (mgr->*(*(Slot **)mgr)[0xac / 4])(a);
+    }
 }
 
 C_000A8D70 *C_000A8D70::func_000A8D70()
@@ -747,7 +776,7 @@ extern char D_000A8D40;
 int C_000A8D90::func_000A8D90(void *a, S_000A8D90_Mgr *b)
 {
     if (b) {
-        b->func_001BBAA0(this, &D_000A8D40);
+        b->func_001BBAA0(this, (void *)func_000A8D40);
     }
     return 1;
 }
@@ -794,7 +823,7 @@ void C_000A8E40::func_000A8E40(void *a, void *b) {
 int C_000A8E40::func_000A8E90(void *a, S_000A8D90_Mgr *b)
 {
     if (b) {
-        b->func_001BBAA0(this, &D_000A7F50);
+        b->func_001BBAA0(this, (void *)func_000A7F50);
     }
     return 1;
 }
@@ -823,7 +852,7 @@ stream->func_00168C50(&D_0027C388,0,&unk120);
 func_001B5A00(stream,b);
 }
 
-int C_000A8F7C::func_000A8F80(void *a, S_000A8D90_Mgr *b) { if (b) { b->func_001BBAA0(this, &D_000A7FA0); } return 1; }
+int C_000A8F7C::func_000A8F80(void *a, S_000A8D90_Mgr *b) { if (b) { b->func_001BBAA0(this, (void *)func_000A7FA0); } return 1; }
 
 C_000A8FA0 *C_000A8FA0::func_000A8FA0() {
     extern int D_0027C3BC;

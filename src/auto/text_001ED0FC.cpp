@@ -478,6 +478,7 @@ int func_001ED7FC(int fh, char *buf, int cnt)
     extern unsigned int D_002FB240;
     extern S_ioinfo *D_002FB260[];
     int retval;
+
     if ((unsigned int)fh >= D_002FB240 ||
         (D_002FB260[fh >> 5][fh & 0x1f].osfile & 1) == 0) {
         *func_001ED075() = 9;

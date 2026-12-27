@@ -6,7 +6,10 @@ extern int D_00275AD4, D_00275AC8, D_0027CEE4;
 extern int D_0028DC84, D_0028DC7C, D_0028DC74, D_0028DC6C, D_0028DC60;
 extern int D_0028DC54, D_0028DC48, D_0028DC3C, D_0028DEEC, D_00276F28;
 void func_001ADCC0(void *out, int size, int *format, void *name);
-struct C_001C10D0 {
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+/* the widget classes' Show, inherited down to UIWidgetMovementGroup */
+struct UIWidget_001C10D0 {
     virtual void v0();
     virtual void v1();
     virtual void v2();
@@ -17,17 +20,50 @@ struct C_001C10D0 {
     virtual void v7();
     char pad4[0x28];
     int f2c;
-    union {
-        struct {
-            int f30;
-            int f34;
-        };
-        int unk30[2];
-    };
+    int f30;
+    int f34;
+    virtual void Show()
+    {
+        f2c = 1;
+        if (!(f30 && f34)) {
+            if (f30) v7();
+            if (f34) v5();
+        }
+    }
+};
+
+struct UIWidgetMovementControl_001C10D0 : UIWidget_001C10D0 {
+    virtual void Show()
+    {
+        UIWidget_001C10D0::Show();
+        v7();
+    }
+};
+
+struct C_001C10D0 : UIWidgetMovementControl_001C10D0 {
     void func_001C10D0(void);
 };
 
-struct C_001C1110 {
+/* the same widget, its refresh giving slot 7's result */
+struct UIWidgetMovementGroup {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual int v5();
+    virtual void v6();
+    virtual int v7();
+    char pad4[0x28];
+    int f2c;
+    int f30;
+    int f34;
+    int f38;
+    int f3c;
+    int func_001C10D0();
+};
+
+struct UIWidget_001C1110 {
     virtual void v0();
     virtual void v1();
     virtual void v2();
@@ -41,11 +77,20 @@ struct C_001C1110 {
     char pad30[8];
     void *f38;
     void *f3c;
-    __forceinline void Check(void)
+    bool BothSet(void) { return f38 != 0 && f3c != 0; }
+    void Refresh(void)
     {
         if (f38 != 0) v7();
         if (f3c != 0) v5();
     }
+    void Deactivate(void)
+    {
+        f2c = 0;
+        if (!BothSet()) Refresh();
+    }
+};
+
+struct C_001C1110 : UIWidget_001C1110 {
     void func_001C1110(void);
 };
 
@@ -411,6 +456,82 @@ struct C_001C1520 {
     C_001C1520 *func_001C1520(int a, S_001C1520_Stream *stream, void *owner);
 };
 
+/* UIWidget's part that the widgets' overrides call */
+struct WidgetBase_001C0E80 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    char pad4[0x28];
+    int unk2C, unk30, unk34, unk38, unk3C;
+    inline void Select()
+    {
+        unk2C = 1;
+        if (!(unk30 && unk34)) {
+            if (unk30) {
+                v7();
+            }
+            if (unk34) {
+                v5();
+            }
+        }
+    }
+    inline void Deselect()
+    {
+        unk2C = 0;
+        if (!(unk38 && unk3C)) {
+            if (unk38) {
+                v7();
+            }
+            if (unk3C) {
+                v5();
+            }
+        }
+    }
+};
+
+struct C_001C0E80 : WidgetBase_001C0E80 { void func_001C0E80(void); };
+
+struct C_001C0EC0 {
+    void *vtbl;
+    char pad4[0x20];
+    int unk24;
+    int unk28;
+    int unk2C;
+    int unk30;
+    int unk34;
+    int unk38;
+    int unk3C;
+    int unk40;
+    int unk44[8];
+    int unk64;
+    int unk68[16];
+    C_001C0EC0 *func_001C0EC0(int a1, int a2);
+};
+extern int D_0028DDB4;
+
+C_001C0EC0 *C_001C0EC0::func_001C0EC0(int a1, int a2)
+{
+    int i;
+
+    ((C_00157600 *)this)->func_00157600(a2);
+    unk24 = a1;
+    unk2C = 0;
+    unk28 = 0;
+    unk30 = 0;
+    unk34 = 0;
+    unk38 = 0;
+    unk3C = 0;
+    unk40 = 0;
+    for (i = 0; i < 8; i++) {
+        unk44[i] = 0;
+    }
+    unk64 = 0;
+    vtbl = &D_0028DDB4;
+    for (i = 0; i < 16; i++) {
+        unk68[i] = 0;
+    }
+    return this;
+}
+
 C_001C0F20 *C_001C0F20::func_001C0F20(int a, S_001C0F20_Stream *stream, void *owner)
 {
     f28 = a;
@@ -452,31 +573,24 @@ void C_001C1030::func_001C1030(int slot, int value, int key)
   }
 }
 
-void C_001C10D0::func_001C10D0(void)
+/* These three stay together, in this order: only the first of a run of such functions has its first jump threaded. */
+void C_001C0E80::func_001C0E80(void)
 {
-    f2c = 1;
-    if (f30 == 0 || f34 == 0) {
-        if (f30 != 0) {
-            v7();
-        }
-        if (f34 != 0) {
-            v5();
-        }
-    }
+    Select();
     v7();
 }
-extern "C" void _ReadWriteBarrier(void);
-#pragma optimize("a", off)
+
+void C_001C10D0::func_001C10D0(void)
+{
+    ((WidgetBase_001C0E80 *)this)->Select();
+    ((WidgetBase_001C0E80 *)this)->v7();
+}
+
 void C_001C1110::func_001C1110(void)
 {
- f2c=0;
- if (f38 == 0 || f3c == 0) {
-  if (f38 != 0) v7();
-  if (f3c != 0) v5();
- }
- v5();
+    ((WidgetBase_001C0E80 *)this)->Deselect();
+    v5();
 }
-#pragma optimize("", on)
 C_001C1150 *C_001C1150::func_001C1150(int a, int b)
 {
     u32 *p;

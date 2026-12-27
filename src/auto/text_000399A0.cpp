@@ -5,7 +5,8 @@
 
 extern float D_002A14D4, D_002A14D8, D_002A14DC, D_002A14E0;
 extern float D_00275AEC, D_00275548;
-extern float D_00276CA4;
+extern const float D_00276CA4;
+extern float D_002756DC, D_00275F64;
 
 struct S_000399A0_Slot {
     int type;                 /* 0x00 */
@@ -30,6 +31,7 @@ struct Camera_399 {
 };
 struct Holder_399 { char pad0[0x5c]; Camera_399 *camera; };
 struct Obj_399 { S_000392B0_Vec4 func_001824E0(float, float, float); };
+typedef void Result_399A0;
 struct C_000399A0 {
     char pad0[0x44];
     Holder_399 *f44;
@@ -59,27 +61,37 @@ struct C_000399A0 {
     void func_000363E0(S_000392B0_Vec4);
     int func_00038A70(int *, void **);
     int func_000395A0(S_000392B0_Vec4 pos);
-    int func_000399A0(int mode);
+    S_000392B0_Block *GetBlock(S_000392B0_Obj *obj);
+    int GetSize(S_000392B0_Obj *obj);
+    Result_399A0 func_000399A0(int mode);
 };
 
 struct Vec4_399 { float x, y, z, w; };
-int C_000399A0::func_000399A0(int mode) {
-    S_000392B0_Vec4 a, b, dv;
 
-    S_000392B0_Block *blk;
-    int ix, iy, iz;
-    int dx, dz, m;
-    float t;
-    int cx, cy, cz, gx, gy, gz;
+/* the block registered under an object's key, or null (returned by reference, as text_000395A0's GetBlockRef does) */
+static __forceinline S_000392B0_Block *&FindBlock(C_000399A0 *grid, int *key)
+{
+    S_000392B0_Block *block = 0;
+    grid->func_00038A70(key, (void **)&block);
+    return block;
+}
 
-    a.x = D_002A14D4;
-    a.y = D_002A14D8;
-    a.z = D_002A14DC;
-    a.w = D_002A14E0;
-    b.x = 0.0f;
-    b.y = 0.0f;
-    b.z = 0.0f;
-    b.w = 1.0f;
+__forceinline S_000392B0_Block *C_000399A0::GetBlock(S_000392B0_Obj *obj)
+{
+    S_000392B0_Block *block = 0;
+    func_00038A70(&obj->f28, (void **)&block);
+    return block;
+}
+
+static __forceinline int operator==(const S_000392B0_Vec4 &a, const S_000392B0_Vec4 &b)
+{
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
+
+void C_000399A0::func_000399A0(int mode) {
+    S_000392B0_Vec4 a, b;
+    int x, y, z;
+    a = *(S_000392B0_Vec4 *)&D_002A14D4;
 
     if (f564 != 0) {
         if (f564->type == 0 || f564->type >= 3) {
@@ -87,6 +99,7 @@ int C_000399A0::func_000399A0(int mode) {
         } else if (f564->type == 1) {
             a = *(S_000392B0_Vec4 *)((char *)f564->f10 + 0x24);
         } else if (f564->type == 2) {
+            int dz, dx;
             Vec4_399 c, d;
             S_000399A0_Obj2 *o = (S_000399A0_Obj2 *)f564->f4;
             c = *(Vec4_399 *)((char *)o->fE8 + 0x24);
@@ -110,119 +123,177 @@ int C_000399A0::func_000399A0(int mode) {
     }
 
     f948 = f468;
-    
-    if (a.x != D_002A14D4 || a.y != D_002A14D8 || a.z != D_002A14DC) {
-        AsmFloatToIntRound(a.x, &ix);
-        AsmFloatToIntRound(a.y, &iy);
-        AsmFloatToIntRound(a.z, &iz);
-        a.x = (float)ix;
-        a.y = (float)iy;
-        a.z = (float)iz;
+
+    if (!(a == *(S_000392B0_Vec4 *)&D_002A14D4)) {
+        AsmFloatToIntRound(a.x, &x);
+        AsmFloatToIntRound(a.y, &y);
+        AsmFloatToIntRound(a.z, &z);
+        a.x = (float)x;
+        a.y = (float)y;
+        a.z = (float)z;
         f4b0 = a.y;
-        if (f4ac != D_002A14D4 || f4b0 != D_002A14D8 || f4b4 != D_002A14DC) {
-            if (mode == 0) {
+        if (!(*(S_000392B0_Vec4 *)&f4ac == *(S_000392B0_Vec4 *)&D_002A14D4)) {
+            switch (mode) {
+            case 0:
                 switch (f4a8) {
                 case 0: f4ac = a.x - f468; f4b4 = a.z; break;
                 case 1: f4ac = a.x + f468; f4b4 = a.z; break;
                 case 2: f4ac = a.x; f4b4 = a.z - f468; break;
-                case 3: f4ac = a.x; f4b4 = a.z; break;
+                case 3: f4ac = a.x; f4b4 = a.z + f468; break;
                 case 4: f4ac = a.x - f468; f4b4 = a.z - f468; break;
+                case 7: f4ac = a.x + f468; f4b4 = a.z + f468; break;
+                case 6: f4ac = a.x + f468; f4b4 = a.z - f468; break;
                 case 5: f4ac = a.x - f468; f4b4 = a.z + f468; break;
-                case 6: f4ac = a.x + f468; f4b4 = a.z + f468; break;
-                case 7: f4ac = a.x + f468; f4b4 = a.z - f468; break;
                 }
-            } else if (mode == 1) {
+                break;
+            case 1:
                 switch (f4a8) {
-                case 0: f4ac = a.x + f468; f4b4 = a.z + f468; f4a8 = 7; break;
-                case 1: f4ac = a.x; f4b4 = a.z + f468; f4a8 = 3; break;
+                case 0: f4ac = a.x - f468; f4b4 = a.z + f468; f4a8 = 5; break;
+                case 5: f4ac = a.x; f4b4 = a.z + f468; f4a8 = 3; break;
+                case 3: f4ac = a.x + f468; f4b4 = a.z + f468; f4a8 = 7; break;
+                case 7: f4ac = a.x + f468; f4b4 = a.z; f4a8 = 1; break;
+                case 1: f4ac = a.x + f468; f4b4 = a.z - f468; f4a8 = 6; break;
+                case 6: f4ac = a.x; f4b4 = a.z - f468; f4a8 = 2; break;
                 case 2: f4ac = a.x - f468; f4b4 = a.z - f468; f4a8 = 4; break;
-                case 3: f4ac = a.x - f468; f4b4 = a.z + f468; f4a8 = 5; break;
-                case 4: f4ac = a.x + f468; f4b4 = a.z - f468; f4a8 = 6; break;
-                case 5: f4ac = a.x - f468; f4b4 = a.z; f4a8 = 0; break;
-                case 6: f4ac = a.x + f468; f4b4 = a.z; f4a8 = 1; break;
-                case 7: f4ac = a.x; f4b4 = a.z - f468; f4a8 = 2; break;
+                case 4: f4ac = a.x - f468; f4b4 = a.z; f4a8 = 0; break;
                 }
-            } else if (mode == 2) {
+                break;
+            case 2:
                 switch (f4a8) {
                 case 0: f4ac = a.x - f468; f4b4 = a.z - f468; f4a8 = 4; break;
-                case 1: f4ac = a.x - f468; f4b4 = a.z + f468; f4a8 = 5; break;
-                case 2: f4ac = a.x; f4b4 = a.z + f468; f4a8 = 3; break;
-                case 3: f4ac = a.x + f468; f4b4 = a.z + f468; f4a8 = 7; break;
-                case 4: f4ac = a.x + f468; f4b4 = a.z; f4a8 = 1; break;
-                case 5: f4ac = a.x + f468; f4b4 = a.z - f468; f4a8 = 6; break;
-                case 6: f4ac = a.x; f4b4 = a.z - f468; f4a8 = 2; break;
-                case 7: f4ac = a.x - f468; f4b4 = a.z; f4a8 = 0; break;
+                case 4: f4ac = a.x; f4b4 = a.z - f468; f4a8 = 2; break;
+                case 2: f4ac = a.x + f468; f4b4 = a.z - f468; f4a8 = 6; break;
+                case 6: f4ac = a.x + f468; f4b4 = a.z; f4a8 = 1; break;
+                case 1: f4ac = a.x + f468; f4b4 = a.z + f468; f4a8 = 7; break;
+                case 7: f4ac = a.x; f4b4 = a.z + f468; f4a8 = 3; break;
+                case 3: f4ac = a.x - f468; f4b4 = a.z + f468; f4a8 = 5; break;
+                case 5: f4ac = a.x - f468; f4b4 = a.z; f4a8 = 0; break;
                 }
+                break;
             }
-            if (f564->type != 0 && f564->type >= 3) {
-                blk = 0;
-                func_00038A70(&f564->obj->f28, (void **)&blk);
+            if (f564 && (f564->type == 0 || f564->type >= 3)) {
+                S_000392B0_Block *&blk = FindBlock(this, &f564->obj->f28);
                 if (blk == 0) {
                     f4b0 = f4b0 + f464;
                 } else {
-                    m = AsmMaxI(blk->w, blk->h);
-                    t = (float)(m - 1) * D_00275AEC;
-                    f948 = f948 + t;
-                    f4b0 = f4b0 + f464 + (float)blk->d * D_00275548;
+                    int size = AsmMaxI(blk->w, blk->h);
+                    float depth = (float)blk->d;
+                    size--;
+                    float extra = (float)size * 10.0f;
+                    f948 = f948 + extra;
+                    f4b0 = depth * 5.0f + f464 + f4b0;
                     switch (f4a8) {
-                    case 0: f4ac = f4ac - t; break;
-                    case 1: f4ac = f4ac + t; break;
-                    case 2: f4b4 = f4b4 - t; break;
-                    case 3: f4b4 = f4b4 + t; break;
-                    case 4: f4ac = f4ac - t; f4b4 = f4b4 - t; break;
-                    case 5: f4ac = f4ac - t; f4b4 = f4b4 + t; break;
-                    case 6: f4ac = f4ac + t; f4b4 = f4b4 - t; break;
-                    case 7: f4ac = f4ac + t; f4b4 = f4b4 + t; break;
+                    case 0: f4ac = f4ac - extra; break;
+                    case 1: f4ac = f4ac + extra; break;
+                    case 2: f4b4 = f4b4 - extra; break;
+                    case 3: f4b4 = f4b4 + extra; break;
+                    case 4: f4ac = f4ac - extra; f4b4 = f4b4 - extra; break;
+                    case 7: f4ac = f4ac + extra; f4b4 = f4b4 + extra; break;
+                    case 6: f4ac = f4ac + extra; f4b4 = f4b4 - extra; break;
+                    case 5: f4ac = f4ac - extra; f4b4 = f4b4 + extra; break;
+                    }
+                }
+                if (f564->type == 0 || f564->type >= 3) {
+                    if (func_000395A0(*(S_000392B0_Vec4 *)&D_002A14D4) != 0) {
+                        ((Obj_399 *)f564->obj)->func_001824E0(0, 0, 2.0f);
+                        if (f564->type == 3 || f564->type == 5)
+                            ((Obj_399 *)f564->f0c)->func_001824E0(0, 0, 2.0f);
+                    } else {
+                        ((Obj_399 *)f564->obj)->func_001824E0(2.0f, 0, 0);
+                        if (f564->type == 3 || f564->type == 5)
+                            ((Obj_399 *)f564->f0c)->func_001824E0(2.0f, 0, 0);
                     }
                 }
             }
-            if (f564->type == 0 || f564->type >= 3) {
-                dv.x = D_002A14D4;
-                dv.y = D_002A14D8;
-                dv.z = D_002A14DC;
-                dv.w = D_002A14E0;
-                if (func_000395A0(dv) != 0) {
-                    f948 = f948;
-                }
-            }
+        } else {
             f4ac = a.x - f468;
             f4b0 = f464;
             f4b4 = a.z;
-            Vec4_399 c;
-            c.x = 0.0f;
-            c.y = 0.0f;
-            c.z = 0.0f;
-            c.w = 1.0f;
-            this->f44->camera->func_00194F10((S_000392B0_Vec4 *)&c);
-            AsmFloatToIntRound(c.x, &cx);
-            AsmFloatToIntRound(c.y, &cy);
-            AsmFloatToIntRound(c.z, &cz);
-            AsmFloatToIntRound(f4ac, &gx);
-            AsmFloatToIntRound(f4b0, &gy);
-            AsmFloatToIntRound(f4b4, &gz);
-            if (cx == gx && cy == gy && cz == gz) {
-                this->f44->camera->func_00194EE0(a);
-                this->f44->camera->dirty = 1;
-                return 1;
-            }
+        }
+        /* source and destination; sz/dz hold x and sx/dx hold z (the compiler lays locals out by name) */
+        int sx, sy, sz, dx, dy, dz;
+        S_000392B0_Vec4 c;
+        f44->camera->func_00194E90(&c);
+        AsmFloatToIntRound(c.x, &sz);
+        AsmFloatToIntRound(c.y, &sy);
+        AsmFloatToIntRound(c.z, &sx);
+        float goalX = f4ac;
+        AsmFloatToIntRound(goalX, &dz);
+        float goalY = f4b0;
+        AsmFloatToIntRound(goalY, &dy);
+        float goalZ = f4b4;
+        AsmFloatToIntRound(goalZ, &dx);
+        if (sz == dz && sy == dy && sx == dx) {
+            f44->camera->func_00194EE0(a);
+        } else {
             if (mode == 0) {
                 f4b0 = AsmMaxF(f4b0, c.y);
             }
-            if (f564 != 0 && f564->type == 1) {
+            if (f564->type == 1) {
                 a.y = a.y - f4c0;
             }
+            float speed = D_00276CA4;
             f938 = a;
             f928 = a;
             f924 = 1;
-            f918 = D_00276CA4;
-            func_000363E0(*(S_000392B0_Vec4 *)((char *)this + 0x4ac));
-            this->f44->camera->dirty = 1;
-            return 1;
+            f918 = speed;
+            func_000363E0(*(S_000392B0_Vec4 *)&f4ac);
         }
-        this->f44->camera->dirty = 1;
-        return 1;
+    } else {
+        a.x = (float)f444;
+        a.y = f440;
+        a.z = (float)f448;
+        f44->camera->func_00194F10(&b);
+        if (b == *(S_000392B0_Vec4 *)&D_002A14D4) {
+            f4ac = a.x - f468;
+            f4b0 = a.y + f464;
+            f4b4 = a.z;
+        } else {
+            f4b0 = b.y + f464;
+            f4ac = b.x;
+            f4b4 = b.z;
+            switch (f4a8) {
+            case 0: f4ac = f4ac - f468; break;
+            case 1: f4ac = f4ac + f468; break;
+            case 2: f4b4 = f4b4 - f468; break;
+            case 3: f4b4 = f4b4 + f468; break;
+            }
+        }
+        if (f564 != 0 && f564->type == 1) {
+            a.y = a.y - f4c0;
+        }
+        f928 = a;
+
+        float height = 0.0f;
+        int column, row, layer;
+        S_000392B0_Vec4 v = *(S_000392B0_Vec4 *)&f4ac;
+        v.x = v.x - (float)f428;
+        v.y = v.y - (float)f42c - f464;
+        v.z = v.z - (float)f430;
+        float scaled = v.x * 0.1f;
+        AsmFloatToIntRound(scaled, &column);
+        scaled = v.y * 0.2f;
+        AsmFloatToIntRound(scaled, &layer);
+        scaled = v.z * 0.1f;
+        AsmFloatToIntRound(scaled, &row);
+        column += f44c;
+        layer += f450;
+        row += f454;
+        column = AsmMinI(column, f458 + f44c);
+        column = AsmMaxI(column, f44c);
+        layer = AsmMinI(layer, f45C + f450);
+        layer = AsmMaxI(layer, f450);
+        row = AsmMinI(row, f460 + f454);
+        row = AsmMaxI(row, f454);
+        while (f49C[(f45C * column + layer) * f460 + row] != 0) {
+            layer++;
+            if (layer > f450 + f45C) break;
+            height += 5.0f;
+        }
+        f4b0 = height + f4b0;
+        f44->camera->func_00194E60(*(S_000392B0_Vec4 *)&f4ac);
+        f44->camera->func_00194EE0(f928);
     }
-    this->f44->camera->dirty = 1;
-    return 1;
+    f44->camera->dirty = 1;
 }
 

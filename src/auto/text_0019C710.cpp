@@ -5,6 +5,8 @@
 #include <math.h>
 #include "asm_helpers.h"
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 void *func_001E8A44(int size);
 void *func_001E8AA5(int size);
 void func_00129510(int *, int *, float *, float *, int, short, int);
@@ -71,6 +73,7 @@ void D_00021290(void);
 struct S_19CCE0_Rgb16 {
     unsigned short f0, f2, f4;
     S_19CCE0_Rgb16() { f4 = 0; f2 = 0; f0 = 0; }
+    static void *operator new[](unsigned int n) { return func_001E8A44(n); }
 };
 /* the same without constructor */
 struct S_19CCE0_Raw16 {
@@ -81,11 +84,12 @@ struct S_19CCE0_Vec3 {
     S_19CCE0_Vec3() {}
     S_19CCE0_Vec3(float a, float b, float c) { x = a; y = b; z = c; }
     S_19CCE0_Vec3(const S_19CCE0_Vec3 &o) { x = o.x; y = o.y; z = o.z; }
+    static void *operator new[](unsigned int n) { return func_001E8A44(n); }
 };
 struct S_19CCE0_Vec4;
 struct S_19CCE0_V3z {
     float x, y, z;
-    S_19CCE0_V3z() { z = 0; y = 0; x = 0; }
+    S_19CCE0_V3z() { x = y = z = 0; }
     S_19CCE0_V3z &operator=(const S_19CCE0_Vec4 &v);
     static void *operator new[](unsigned int n) { return func_001E8A44(n); }
 };
@@ -108,6 +112,21 @@ struct S_19CCE0_Elem {
     static void *operator new[](unsigned int n) { return func_001E8A44(n); }
 };
 extern "C" float __cdecl sqrtf(float);
+static __forceinline void Put_19CCE0(void *base, int i, const S_19CCE0_V3z &v) { ((S_19CCE0_V3z *)base)[i] = v; }
+static __forceinline void Put_19CCE0(void *base, int i, const S_19CCE0_Rgb16 &v) { ((S_19CCE0_Rgb16 *)base)[i] = v; }
+static __forceinline S_19CCE0_Elem *ElemAt_19CCE0(int base, int i) { return (S_19CCE0_Elem *)base + i; }
+static __forceinline void *NewRgb16_19CCE0(int n)
+{
+    void *p = func_001E8A44(n * 6);
+    if (p) { func_00011FF0(p, 6, n, func_0019B6F0); return p; }
+    return 0;
+}
+static __forceinline void *NewVec3_19CCE0(int n)
+{
+    void *p = func_001E8A44(n * 12);
+    if (p) { func_00011FF0(p, 12, n, D_00021290); return p; }
+    return 0;
+}
 /* the stack frame of func_0019CCE0, laid out as the original has it (0x54 bytes from esp+0x10) */
 struct S_19CCE0_Frame {
     struct SoultreeCollisionObject * volatile self;
@@ -178,6 +197,8 @@ struct SoultreeCollisionObject {
     short unk1CE;
     float unk1D0;
     char *unk1D4;
+    S_19CCE0_Elem *GetFace(int index) { return &((S_19CCE0_Elem *)unk1C4)[index]; }
+    S_19CCE0_Rec *GetVertex(int index) { return &((S_19CCE0_Rec *)unk1C8)[index]; }
     void func_0019CCE0(int file);
     void func_0019C710(float *src, int a2, short a3, int n);
     void func_0019CB00(void);
@@ -286,7 +307,6 @@ void SoultreeCollisionObject::func_0019CCA0(int param_1)
     func_00157A00(param_1);
 }
 
-#pragma optimize("a", on)
 void SoultreeCollisionObject::func_0019CCE0(int file)
 {
     float vx, vy, vz;
@@ -328,9 +348,7 @@ void SoultreeCollisionObject::func_0019CCE0(int file)
         this->unk1B0p = mem;
         for (i = 0; i < this->unk1CC; i++) {
             S_19CCE0_Raw16 s;
-            s.f4 = 0;
-            s.f2 = 0;
-            s.f0 = 0;
+            s.f0 = s.f2 = s.f4 = 0;
             RD_19CCE0(&s.f0, 2);
             RD_19CCE0(&s.f2, 2);
             RD_19CCE0(&s.f4, 2);
@@ -390,7 +408,10 @@ void SoultreeCollisionObject::func_0019CCE0(int file)
         RD_19CCE0(&vx, 4);
         RD_19CCE0(&vy, 4);
         RD_19CCE0(&vz, 4);
-        fx = vx;
+        if (i < (int)e)
+            fx = vx;
+        else
+            fx = vx;
         fy = vy;
         fz = vz;
         S_19CCE0_Vec3 tb(vx, vy, vz);
@@ -407,6 +428,12 @@ void SoultreeCollisionObject::func_0019CCE0(int file)
         RD_19CCE0(&vx, 4);
         RD_19CCE0(&vy, 4);
         RD_19CCE0(&vz, 4);
+        /* equal arms: they leave no code, only register priorities */
+        if (i < (int)rec) {
+            _ReadWriteBarrier();
+        } else {
+            _ReadWriteBarrier();
+        }
         S_19CCE0_Color c;
         rec->col = *c.func_0001AF00(&S_19CCE0_Vec4(vx, vy, vz, 1.0f));
         RD_19CCE0(&rec->f0, 2);

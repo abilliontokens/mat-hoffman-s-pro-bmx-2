@@ -74,6 +74,41 @@ static __forceinline int clamp_168550(const char *s, int size)
     }
     return n;
 }
+static __forceinline int copy_168550(char *dst, const char *s, int size)
+{
+    int n = clamp_168550(s, size);
+
+    memcpy(dst, s, n);
+    dst[n] = 0;
+    return 1;
+}
+static __forceinline int prepareKey_168550(char *key, const char *name)
+{
+    strcpy(key, name);
+    func_000347F0(key);
+    return 1;
+}
+static __forceinline int copyEntry_168550(char *key, char *table, char *entry, char *dst, int size)
+{
+    if (strcmp(key, entry) == 0) {
+        return copy_168550(dst, table + *(int *)(entry + 0x23), size);
+    }
+    return 0;
+}
+#pragma pack(push, 1)
+struct S_00168550_Entry {
+    char name[0x23];
+    int offset;
+    int f27;
+};
+#pragma pack(pop)
+static __forceinline int isOne_168550(int count)
+{
+    if (count == 1) {
+        return 1;
+    }
+    return 0;
+}
 static __forceinline void makeKey_168550(char *key, const char *name)
 {
     char *p = (char *)name;
@@ -364,8 +399,8 @@ void C_001684B0::func_001684F0(int count)
 
 int C_00168280::func_00168550(const char *name, char *dst, int size)
 {
-    char val[0x400];
     char key[0x400];
+    char val[0x400];
     S_00168550_Tokenizer tok;
     char *t;
     char *e;
@@ -379,20 +414,18 @@ int C_00168280::func_00168550(const char *name, char *dst, int size)
     char **list;
 
     if (f4 != 0) {
-        if (f1c != 0) {
-            if (f1c == 1) {
-                strcpy(key, name);
-                func_000347F0(key);
-                t = f4c0;
-                if (strcmp(key, t) != 0) {
-                    return 0;
-                }
-                s = t + *(int *)(t + 0x23);
-                n = clamp_168550(s, size);
-                memcpy(dst, s, n);
-                dst[n] = 0;
-                return 1;
+        if (f1c == 0) {
+            dst[0] = 0;
+            return 0;
+        }
+        if (f1c == 1) {
+            strcpy(key, name);
+            func_000347F0(key);
+            t = f4c0;
+            if (strcmp(key, t) == 0) {
+                return copy_168550(dst, t + *(int *)(t + 0x23), size);
             }
+        } else {
             strcpy(key, name);
             func_000347F0(key);
             lo = 0;
@@ -405,11 +438,7 @@ int C_00168280::func_00168550(const char *name, char *dst, int size)
                 e = t + mid * 0x2b;
                 cmp = strcmp(key, e);
                 if (cmp == 0) {
-                    s = t + *(int *)(e + 0x23);
-                    n = clamp_168550(s, size);
-                    memcpy(dst, s, n);
-                    dst[n] = 0;
-                    return 1;
+                    return copy_168550(dst, t + *(int *)(e + 0x23), size);
                 }
                 if (cmp < 0) {
                     hi = mid;
@@ -420,38 +449,29 @@ int C_00168280::func_00168550(const char *name, char *dst, int size)
             } while (hi - lo > 1);
             e = t + lo * 0x2b;
             if (strcmp(key, e) == 0) {
-                s = t + *(int *)(e + 0x23);
-                n = clamp_168550(s, size);
-                memcpy(dst, s, n);
-                dst[n] = 0;
-                return 1;
+                return copy_168550(dst, t + *(int *)(e + 0x23), size);
             }
             e = t + hi * 0x2b;
-            if (strcmp(key, e) != 0) {
-                return 0;
+            if (strcmp(key, e) == 0) {
+                return copy_168550(dst, t + *(int *)(e + 0x23), size);
             }
-            s = t + *(int *)(e + 0x23);
-            n = clamp_168550(s, size);
-            memcpy(dst, s, n);
-            dst[n] = 0;
-            return 1;
         }
-    } else {
-        count = f1c;
-        list = f20;
-        for (i = 0; i < count; i++) {
-            n = min_168550(0x3ff, strlen(list[i]));
-            func_001E8920(key, list[i], n);
-            key[n] = 0;
-            tok.Tokenizer_SetString(key);
-            s = tok.func_001B4A70(D_0028800C);
-            n = min_168550(0x3ff, strlen(s));
-            func_001E8920(val, s, n);
-            val[n] = 0;
-            s = tok.func_001B4A70(D_002869B4);
-            if (s != 0 && func_001EA426(val, name) == 0) {
-                return store_168550(dst, s, size);
-            }
+        return 0;
+    }
+    count = f1c;
+    list = f20;
+    for (i = 0; i < count; i++) {
+        n = min_168550(0x3ff, strlen(list[i]));
+        func_001E8920(key, list[i], n);
+        key[n] = 0;
+        tok.Tokenizer_SetString(key);
+        s = tok.func_001B4A70(D_0028800C);
+        n = min_168550(0x3ff, strlen(s));
+        func_001E8920(val, s, n);
+        val[n] = 0;
+        s = tok.func_001B4A70(D_002869B4);
+        if (s != 0 && func_001EA426(val, name) == 0) {
+            return store_168550(dst, s, size);
         }
     }
     dst[0] = 0;

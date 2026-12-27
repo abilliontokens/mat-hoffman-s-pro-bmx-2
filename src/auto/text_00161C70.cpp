@@ -192,13 +192,14 @@ struct C_00162610 {
 };
 
 
-void func_00161C70(float t, int n, float *dst, float *src)
+void func_00161C70(float t, int n, float *dst, float *prev)
 {
-    float *prev = src; src += n;
-    for (unsigned i=0; i<(unsigned)n; ++i) {
-        *dst += (*prev * 3.0f - *src) * t * 0.5f;
-        *src++ = *prev++;
-        ++dst;
+    float *out = dst;
+    float *cur = prev;
+    float *src = &prev[n];
+    for (int i = 0; i < n; i++) {
+        *out++ += (*cur * 3.0f - *src) * t * 0.5f;
+        *src++ = *cur++;
     }
 }
 
@@ -294,22 +295,14 @@ void func_00162020(float *out, float *m, int transpose)
  if (transpose) AsmTransposeMatrix(out,t);
  else AsmCopyMatrix(out,t);
 }
-int func_00162210(float *volatile out, float *m)
+int func_00162210(float *out, float *m)
 {
     float det = (VF_00162020(m[10]) * m[5] - m[9] * m[6]) * m[0]
               - (VF_00162020(m[4]) * m[10] - VF_00162020(m[8]) * m[6]) * m[1]
               + (m[9] * m[4] - VF_00162020(m[8]) * m[5]) * m[2];
     if (det == 0.0f) return 0;
     func_00162020(out, m, 1);
-    *(volatile float *)&det = 1.0f / det;
-    for (int i = 8; i > 0; --i) {
-        float *p = out;
-        float *q = out;
-        double s = *(volatile float *)&det;
-        q[0] = p[0] / (1.0 / s);
-        q[1] = p[1] / (1.0 / s);
-        out = p + 2;
-    }
+    AsmScaleMatrix(out, out, 1.0f / det);
     return 1;
 }
 

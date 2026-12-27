@@ -462,23 +462,14 @@ struct C_000B2530 {
 #pragma optimize("a", on)
 void VehicleAI::func_000B2930(void)
 {
-    VehicleV4 v, temp;
+    VehicleV4 v;
     float nearest = 10000.0f;
     float threshold, distance, range;
     v = *(VehicleV4 *)D_002A2DC4;
     for (int i = 0; i < D_002B9120->f578; ++i) {
         if (((S_000B2930_Item *)((volatile S_000B2630_Game *)D_002B9120)->f57C[i])->f3E0 != 0) {
-            VehicleV4 result;
-            VehicleV4 *source = ((S_000B2930_Item *)((volatile S_000B2630_Game *)D_002B9120)->f57C[i])->func_00011E30(&result);
-            const volatile int *bits = (const volatile int *)source;
-            int xb = bits[0], yb = bits[1];
-            ((int *)&v)[0] = xb;
-            int zb = bits[2];
-            ((int *)&v)[1] = yb;
-            int wb = bits[3];
-            ((int *)&v)[2] = zb;
+            v = ((S_000B2930_Item *)((volatile S_000B2630_Game *)D_002B9120)->f57C[i])->func_00011E30();
             float dx = v.x - f7C;
-            ((int *)&v)[3] = wb;
             float dy = v.y - f80;
             float dz = v.z - f84;
             distance = AsmSqrtF(dx*dx + dy*dy + dz*dz);
@@ -497,18 +488,17 @@ void VehicleAI::func_000B2930(void)
         threshold = 0.2f;
     }
     if (nearest < range) {
-        float *p = (float *)&v;
-        float z = p[2] - f84;
-        float y = p[1] - f80;
-        float x = p[0] - f7C;
-        p[3] = 1.0f;
-        p[0] = x;
-        p[1] = y;
-        p[2] = z;
-        AsmVec3Normalize((float *)&v, (float *)&v);
-        temp = *(VehicleV4 *)f3C->f458;
-        float *n = (float *)&temp;
-        float dot = n[2]*p[2] + (n[0]*p[0] + n[1]*p[1]);
+        VehicleV4 delta;
+        float z = v.z - f84;
+        float y = v.y - f80;
+        float x = v.x - f7C;
+        delta.w = 1.0f;
+        delta.x = x;
+        delta.y = y;
+        delta.z = z;
+        AsmVec3Normalize((float *)&delta, (float *)&delta);
+        VehicleV4 temp = *(VehicleV4 *)f3C->f458;
+        float dot = temp.z*delta.z + (temp.x*delta.x + temp.y*delta.y);
         if (dot >= threshold) {
             f2AB = 1;
             f68 = 0;

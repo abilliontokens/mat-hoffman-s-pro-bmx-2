@@ -545,6 +545,16 @@ void func_0014FED0(void) {
     func_001E9B9B();
 }
 
+void func_0014FEE0(void) {
+    int func_001E9D46(...);
+    func_001E9D46();
+}
+
+void func_0014FEF0(void) {
+    int func_001E9F49(...);
+    func_001E9F49();
+}
+
 void func_0014FF00(char *path, char *drive, char *dir, char *fname, char *ext)
 {
  char *dot=0; char *p; char *slash; int n;

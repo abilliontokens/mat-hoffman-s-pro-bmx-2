@@ -527,7 +527,7 @@ C_00089290 *C_00089290::func_00089290(void)
       p->f38 = (p->f38 & 0xff00ff00) | (int)&D_0000FF00; p->flags |= 2;
     }
     { W_Widget *p = w9c;
-      unsigned char flags = p->flags | 2; int color = p->f38; p->flags = flags; color |= 0xff000000; p->f38 = color;
+      p->f38 |= 0xff000000; p->flags |= 2;
     }
     names[0] = (int)&D_002786A0;
     names[1] = (int)&D_0027958C;
@@ -627,7 +627,7 @@ C_00089290 *C_00089290::func_00089290(void)
 
     return this;
 }
-#pragma optimize("", on)
+#pragma optimize("a", on)
 void C_00089FA0::func_00089FA0(void)
 {
     if (unk128 == 0 && unk12C != 0) {

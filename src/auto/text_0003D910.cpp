@@ -22,6 +22,7 @@ struct Obj {
     Sub* f564;
     int func_00038B10(Q*, V4, V4, int*, int*, int*, int);
     int func_00038A70(Q*, Blk**);
+    __forceinline int Cell(int x, int y, int z) { return grid[(x * f45c + y) * f460 + z]; }
     int _func_0003E410();
 };
 extern float D_00276E9C;
@@ -377,7 +378,6 @@ int Obj::_func_0003E410()
     V4 a, b, c;
     int px, py, pz;
     Blk *blk;
-    int w, h, d;
     a.z=0.0f; a.y=0.0f; a.x=0.0f; a.w=1.0f;
     b.z=0.0f; b.y=0.0f; b.x=0.0f; b.w=1.0f;
     c.z=0.0f; c.y=0.0f; c.x=0.0f; c.w=1.0f;
@@ -390,28 +390,27 @@ int Obj::_func_0003E410()
     if(func_00038B10(f564->q+1,a,b,&px,&py,&pz,1)==0) return 0;
     func_00038A70(f564->q+1,&blk);
     if(!blk->flag) return 0;
-    w=blk->w; h=blk->h; d=blk->d;
+    int w=blk->w, h=blk->h, d=blk->d;
     if(d>f45c) d=f45c;
     int top=py+d;
     if(top>=f45c) return 0;
-    int i=0;
-    if(h<=0) return 0;
-    do {
-        int row=(px+i)*f45c;
+    for(int i=0;i<h;i++) {
         int j=0;
-        if(w>0) {
-            int col=px*f45c;
+        int row=(px+i)*f45c;
+        if(j<w) {
+            int col=(px+j)*f45c;
             do {
-                if(b.x>D_00276E9C || b.x<D_00276E98) {
-                    if(grid[(row+top)*f460+j+pz]) return 1;
-                } else {
-                    if(grid[(col+top)*f460+i+pz]) return 1;
-                }
+                int cell;
+                if(b.x>D_00276E9C || b.x<D_00276E98)
+                    cell=(row+top)*f460+j+pz;
+                else
+                    cell=(col+top)*f460+i+pz;
+                if(grid[cell]) return 1;
                 j++;
                 col+=f45c;
             } while(j<w);
         }
-    } while(++i<h);
+    }
     return 0;
 }
 #pragma optimize("", on)

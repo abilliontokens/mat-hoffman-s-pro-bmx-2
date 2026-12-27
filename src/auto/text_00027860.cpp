@@ -89,6 +89,21 @@ static __forceinline void Basis_27860(float *out,float *b,float *c) {
  func_000265C0(out,&origin.x,b,c,0,1);
 }
 
+struct __declspec(align(16)) S_M44_27860 { float m[16]; };
+static __forceinline void AddTo_27860(float *p, const S_V4_27860 &v) {
+ p[0] += v.x;
+ p[1] += v.y;
+ p[2] += v.z;
+}
+struct S_Vec_27860 : S_V4_27860 {
+ S_Vec_27860() {}
+ S_Vec_27860(float ax,float ay,float az,float aw) { x=ax; y=ay; z=az; w=aw; }
+ S_Vec_27860(float ax,float ay,float az) { w=1.0f; x=ax; y=ay; z=az; }
+ S_Vec_27860(const S_Vec_27860 &o) { x=o.x; y=o.y; z=o.z; w=o.w; }
+};
+S_Vec_27860 func_000267F0(const S_Vec_27860 &v, const S_M44_27860 &m);
+S_Vec_27860 func_00026880(float *v, const S_M44_27860 &m);
+
 static __forceinline float Max_27860(float a, float b) { float r; __m128 x = _mm_load_ss(&a); __m128 y = _mm_load_ss(&b); _mm_store_ss(&r, _mm_max_ss(x, y)); return r; }
 static __forceinline float Min_27860(float a, float b) { float r; __m128 x = _mm_load_ss(&a); __m128 y = _mm_load_ss(&b); _mm_store_ss(&r, _mm_min_ss(x, y)); return r; }
 inline void Cross_27860(float *out, float *a, float *b)
@@ -149,6 +164,7 @@ struct C_00027C50 {
 };
 
 float *func_0001E9E0(float *out, float *in);
+V4_00027C50 func_0001E9E0(const V4_00027C50 &in);
 
 struct S_28070_Sound {
     char pad0[0x7C];
@@ -284,38 +300,39 @@ struct C_00027E40 {
 
 void C_00027860::func_00027860(float dt)
 {
-  S_V4_27860 t;
-  __declspec(align(16)) float m[16];
+  S_Vec_27860 t;
   t.z = 0.0f;
   if (this->f1E8->f68 != 0)
   {
+    S_M44_27860 m;
     S_V4Id_27860 v1;
     S_V4Id_27860 v2;
-    float s;
-    float neg;
-    float tmp;
     AsmVec3Cross(&v1.x, this->f10C, this->f1E8->f1A0);
-    tmp = 1.0f;
     AsmVec3Cross(&v2.x, this->f1E8->f1A0, &v1.x);
-    Basis_27860(m, &v2.x, this->f1E8->f1A0);
+    Basis_27860(m.m, &v2.x, this->f1E8->f1A0);
     t = func_00026880(this->f748, m);
-    s = AsmMinF(AsmMaxF(t.z * 0.1f, -1.0f), tmp);
-    neg = -(AsmMaxF(this->f5CC, 0.0f) * this->f5D4);
-    tmp = AsmMinF(this->f59C - this->f744, 0.0f);
-    float force = ((((((tmp * D_002A1150) + neg) - this->f5D0) * this->f1E0->f210) * s) * 32.2f) * this->f1E8->f80;
-    S_V4_27860 r;
-    Force_27860(&r,force,m);
-    float *p = this->f1E0->f130;
-    p[0] += r.x;
-    p[1] += r.y;
-    p[2] += r.z;
+    float s = AsmMinF(AsmMaxF(t.z * 0.1f, -1.0f), 1.0f);
+    float neg = -(AsmMaxF(this->f5CC, 0.0f) * this->f5D4);
+    float compression = this->f59C - this->f744;
+    compression = AsmMinF(compression, 0.0f);
+    float force = compression * D_002A1150 + neg;
+    force = (force - this->f5D0) * this->f1E0->f210 * s;
+    force = force * 32.2f;
+    float scale = this->f1E8->f80;
+    {
+      S_Vec_27860 v;
+      v.w = 1.0f;
+      v.y = v.x = 0.0f;
+      v.z = scale * force;
+      S_Vec_27860 r = func_000267F0(v, m);
+      AddTo_27860(this->f1E0->f130, r);
+    }
   }
   if (this->f1E8->f50 != 0)
   {
     this->f5D8 = t.z * this->f1E8->f80;
   }
-  else
-    if (this->f5CC > D_00275544)
+  else if (this->f5CC > D_00275544)
   {
     this->f5D8 = 0.0f;
   }
@@ -323,12 +340,8 @@ void C_00027860::func_00027860(float dt)
   {
     this->f5DC = t.z * this->f1E8->f80;
   }
-  else
-    if (this->f5CC > D_00275544)
+  else if (this->f5CC > D_00275544)
   {
-    if (1)
-    {
-    }
     this->f5DC = 0.0f;
   }
   this->f5E0 = (dt * this->f5D8) + this->f5E0;
@@ -350,17 +363,19 @@ void C_00027C50::func_00027C50(float scale) {
  a.z=0.0f;a.y=0.0f;a.x=0.0f;a.w=1.0f;
  b.z=0.0f;b.y=0.0f;b.x=0.0f;b.w=1.0f;
  unk230->func_00197B40(&a.x,&b.x);
- V4_00027C50 *p=(V4_00027C50*)func_0001E9E0(&c.x,&a.x);
- a=*p;
+ int *p=(int*)func_0001E9E0(&c.x,&a.x);
+ int *q=(int*)&a;
+ q[0]=p[0];
+ q[1]=p[1];
+ q[2]=p[2];
  float d=a.y*-1.0f;
  d+=a.x*0.0f;
- unsigned int w=*(unsigned int*)&a.w;
  float z=*(volatile float*)&a.z;
- *(volatile unsigned int*)&a.w=w;
- if(w) unk580=(d+z*0.0f)*scale; else unk580=(d+z*0.0f)*scale;
+ *(volatile int*)&q[3]=p[3];
+ unk580=(d+z*0.0f)*scale;
  if(unk580<0.0f)unk580=0.0f;
  unk56C=1;
- if(unk584)unk588=unk584;else unk588=unk584;
+ unk588=unk584;
 }
 #pragma optimize("", on)
 void C_00027D40::func_00027D40(void) {

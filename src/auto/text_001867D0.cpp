@@ -65,9 +65,11 @@ extern "C" void *__cdecl memset(void *dst, int val, unsigned int size);
 extern int D_00289A7C;
 struct C_00186D60 {
     void *vtbl;
-    int f4;
-    int f8;
+    struct SoundObj_00186F50 *f4;
+    struct S_00187080_Desc *f8; /* description being loaded, freed once f4 is made */
     C_00186D60 *func_00186D60(void);
+    int func_00186D80(void *param);
+    int func_00186DE0(int a, int b);
 };
 
 struct C_00187640 {
@@ -236,10 +238,17 @@ struct S_00187400_Desc {
 };
 
 struct C_00187370 {
-    virtual void func_00187390(void *a);
+    virtual int func_00187390(void *a);
     int f4;
     S_00187400_Desc *f8;
     int func_00187400(void *a);
+};
+
+struct C_00187380 {
+    int vtbl;
+    int f4;
+    int f8;
+    int func_00187380(int a);
 };
 
 struct C_00187510 {
@@ -250,6 +259,7 @@ struct C_00187510 {
 };
 
 extern int D_00289AA4;
+extern int D_00289AB4;
 struct C_00187000 {
     void *vtbl;
     int f4;
@@ -333,7 +343,9 @@ struct C_00187250 {
     SoundObj_00186F50 *f4;
     int f8;
     S_00187080_Desc *fC;
-    int func_00187250(int, int);
+    int func_00187250(int a, int b);
+    int func_00187390(void *);
+    static int func_00187380(int);
 };
 struct C_0001DE30 {
     SoundObj_00186F50 *func_0001DE30(void *, int, void *, int, int, int, S36_1A, S16_1A, S16_1A, int, unsigned short, int, int, int, int, int);
@@ -488,6 +500,38 @@ C_00186D60 *C_00186D60::func_00186D60(void)
     return this;
 }
 
+/* 0x186D80, merged into func_00186D60 by the analysis */
+int C_00186D60::func_00186D80(void *param)
+{
+    C_00186C70 *p = (C_00186C70 *)func_001E8A44(sizeof(C_00186C70));
+    if (p) p = p->func_00186C70();
+    else p = 0;
+    f8 = (S_00187080_Desc *)p;
+    if (!((Load_187020 *)p)->Load(param)) {
+        func_001E891B(f8);
+        f8 = 0;
+        return 0;
+    }
+    return 1;
+}
+
+/* 0x186DE0, merged into func_00186D60 by the analysis */
+int C_00186D60::func_00186DE0(int a, int b)
+{
+    S_00187080_Desc *data = f8;
+    int flags = 2;
+    if (data->f124) flags = 3;
+    if (data->f120) flags |= 8;
+    if (data->f164) flags |= 0x20;
+    if (data->f128) flags |= 0x10;
+    f4 = ((C_0001DCF0 *)D_002A8490->f4)->func_0001DCF0(data->f168, a, b, data->f4,
+        *(S36_1A *)data->f13C, *(S16_1A *)data->f108, D_002A90B4,
+        1, (unsigned short)data->f160, flags, data->f134, data->f138, 0, data->f12C);
+    func_001E891B(f8);
+    f8 = 0;
+    return 1;
+}
+
 C_00186EF0* C_00186EF0::func_00186EF0(void) {
     extern int D_00289A88;
     unk0 = (int)&D_00289A88;
@@ -568,11 +612,23 @@ int C_00187080::func_00187080(S_00187080_Owner *owner, int a1, const char *name,
     return 1;
 }
 
+extern int D_00289A68;
+/* the 0x16C-byte description the method at 0x00187390 makes and loads */
+struct TempData_00187390 : C_00186D20 {
+    TempData_00187390 *Init()
+    {
+        ((C_001867D0 *)this)->func_001867D0();
+        *(void **)this = (void *)&D_00289A68;
+        f168 = 0;
+        return this;
+    }
+};
+
 int C_00187250::func_00187250(int a, int b)
 {
     S_00187080_Desc *data = fC;
     int flags = 0;
-    if (data->f124) flags |= 1;
+    if (data->f124) flags = 1;
     if (data->f120) flags |= 8;
     if (data->f164) flags |= 0x20;
     if (data->f128) flags |= 0x10;
@@ -582,6 +638,27 @@ int C_00187250::func_00187250(int a, int b)
     if (fC->f370) f4->v4();
     func_001E891B(fC);
     fC = 0;
+    return 1;
+}
+
+C_00186D60 *__fastcall func_00187370(C_00186D60 *self)
+{
+    self->vtbl = (void *)&D_00289AB4;
+    self->f4 = 0;
+    self->f8 = 0;
+    return self;
+}
+
+int C_00187370::func_00187390(void *stream)
+{
+    TempData_00187390 *mem = (TempData_00187390 *)func_001E8A44(0x16c);
+    TempData_00187390 *data = mem ? mem->Init() : 0;
+    f8 = (S_00187400_Desc *)data;
+    if (!((Load_187020 *)data)->Load(stream)) {
+        func_001E891B(f8);
+        f8 = 0;
+        return 0;
+    }
     return 1;
 }
 

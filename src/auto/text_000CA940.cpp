@@ -235,7 +235,7 @@ struct BmxUIPageGameOptions {
     char pad30C[0x314 - 0x30C];
     s16 f314;
     char pad316[0x320 - 0x316];
-    s32 f320;
+    u32 f320;
     char pad324[4];
     s32 f328;
     char pad32C[0x334 - 0x32C];
@@ -314,7 +314,7 @@ int BmxUIPageGameOptions::func_000CAB90(int a, int b)
     UiObj_CA *ui = f124->f24;
     if (f308 || f124->f25C->f74->func_000301D0() ||
         f124->f138 == 4 || f124->f138 == 3 || !f2C0 ||
-        (f280 && !f284)) goto unhandled;
+        (f280 && !f284)) return 0;
     if (b == D_002A8490->f8->func_00136170(0,2,0)) {
         switch (f2A4) {
         case 1:
@@ -322,18 +322,19 @@ int BmxUIPageGameOptions::func_000CAB90(int a, int b)
             D_002A8490->p2E0->f18 -= 10;
             if (D_002A8490->p2E0->f18 < 0) D_002A8490->p2E0->f18=100;
             D_002A8490->p2E0->f2FC->f28->v30(D_002A8490->p2E0->f18);
-            goto handled;
+            break;
         case 2:
             ui->func_000B9A80(5,1);
             f2BC=1;
             D_002A8490->p2E0->f1C -= 10;
             if (D_002A8490->p2E0->f1C < 0) D_002A8490->p2E0->f1C=100;
             f124->f150->f4C0->v30(D_002A8490->p2E0->f1C);
-            goto handled;
+            break;
         case 3:
             ui->func_000B9A80(2,1);
             f2BC=1;
-            f2E4=!f2E4;
+            if (f2E4) f2E4=0;
+            else f2E4=1;
             if (!f2E4) {
                 for(int off=0x14;off<0x34;off+=4) {
                     Obj15_CA *p=*(Obj15_CA **)((char *)D_002A8490->f8+off);
@@ -345,14 +346,23 @@ int BmxUIPageGameOptions::func_000CAB90(int a, int b)
                     if(p) p->func_0015ABF0(1);
                 }
             }
-            goto saveToggle;
+            D_002A8490->p2E0->f460=f2E4;
+            break;
+        case 5:
+            ui->func_000B9A80(2,1);
+            f2BC=1;
+            if (f2E8) f2E8=0;
+            else f2E8=1;
+            D_002A8490->p2E0->f464=f2E8;
+            break;
         case 4:
             ui->func_000B9A80(2,1);
             f2BC=1;
-            f320=!f320;
-            if(f320) D_002A8490->p2E0->f38C=1;
+            if (f320) f320=0;
+            else f320=1;
+            if (f320) D_002A8490->p2E0->f38C=1;
             else D_002A8490->p2E0->f38C=0;
-            goto handled;
+            break;
         case 0:
             ui->func_000B9A80(2,1);
             f2BC=1;
@@ -361,9 +371,7 @@ int BmxUIPageGameOptions::func_000CAB90(int a, int b)
             } else {
                 f2D4=2; D_002A8490->p2E0->fC=2;
             }
-            goto handled;
-        case 5:
-            goto toggle5;
+            break;
         }
     } else if (b == D_002A8490->f8->func_00136170(1,2,0)) {
         switch (f2A4) {
@@ -375,25 +383,26 @@ int BmxUIPageGameOptions::func_000CAB90(int a, int b)
             } else {
                 f2D4=2; D_002A8490->p2E0->fC=2;
             }
-            goto handled;
+            break;
         case 1:
             f2BC=1;
             D_002A8490->p2E0->f18 += 10;
             if (D_002A8490->p2E0->f18 > 100) D_002A8490->p2E0->f18=0;
             D_002A8490->p2E0->f2FC->f28->v30(D_002A8490->p2E0->f18);
             D_002A8490->p2E0->f2FC->f28->v30(D_002A8490->p2E0->f18);
-            goto handled;
+            break;
         case 2:
             ui->func_000B9A80(5,1);
             f2BC=1;
             D_002A8490->p2E0->f1C += 10;
             if (D_002A8490->p2E0->f1C > 100) D_002A8490->p2E0->f1C=0;
             f124->f150->f4C0->v30(D_002A8490->p2E0->f1C);
-            goto handled;
+            break;
         case 3:
             ui->func_000B9A80(2,1);
             f2BC=1;
-            f2E4=!f2E4;
+            if (f2E4) f2E4=0;
+            else f2E4=1;
             if (!f2E4) {
                 for(int off=0x14;off<0x34;off+=4) {
                     Obj15_CA *p=*(Obj15_CA **)((char *)D_002A8490->f8+off);
@@ -405,23 +414,23 @@ int BmxUIPageGameOptions::func_000CAB90(int a, int b)
                     if(p) p->func_0015ABF0(1);
                 }
             }
-        saveToggle:
             D_002A8490->p2E0->f460=f2E4;
-            goto handled;
+            break;
         case 5:
-        toggle5:
             ui->func_000B9A80(2,1);
             f2BC=1;
-            f2E8=!f2E8;
+            if (f2E8) f2E8=0;
+            else f2E8=1;
             D_002A8490->p2E0->f464=f2E8;
-            goto handled;
+            break;
         case 4:
             ui->func_000B9A80(2,1);
             f2BC=1;
-            f320=!f320;
-            if(f320) D_002A8490->p2E0->f38C=1;
+            if (f320) f320=0;
+            else f320=1;
+            if (f320) D_002A8490->p2E0->f38C=1;
             else D_002A8490->p2E0->f38C=0;
-            goto handled;
+            break;
         }
     } else if (b == D_002A8490->f8->func_00136170(2,2,0)) {
         ui->func_000B9A80(2,1);
@@ -431,7 +440,6 @@ int BmxUIPageGameOptions::func_000CAB90(int a, int b)
         f2D0=f2A4+1;
         f328=1;
         func_001BEC10(a);
-        goto handled;
     } else if (b == D_002A8490->f8->func_00136170(3,2,0)) {
         ui->func_000B9A80(2,1);
         f2C4=f2A4;
@@ -440,10 +448,8 @@ int BmxUIPageGameOptions::func_000CAB90(int a, int b)
         f2D0=f2A4+1;
         f328=1;
         func_001BEB90(a);
-        goto handled;
-    } else {
-        if (b != D_002A8490->f8->func_00136170(5,2,0) &&
-            b != D_002A8490->f8->func_00136170(24,2,0)) goto handled;
+    } else if (b == D_002A8490->f8->func_00136170(5,2,0) ||
+               b == D_002A8490->f8->func_00136170(24,2,0)) {
         if (!f280) {
             ui->func_000B9A80(1,1);
             f2B0=1;
@@ -452,17 +458,11 @@ int BmxUIPageGameOptions::func_000CAB90(int a, int b)
         f280=1;
         f288=0;
         f28C=b;
-        if(f284) {
-            f124->f138=7;
-            f124->f134=4;
-            goto handled;
-        }
-        goto unhandled;
+        if(!f284) return 0;
+        f124->f138=7;
+        f124->f134=4;
     }
-handled:
     return 1;
-unhandled:
-    return 0;
 }
 
 void BmxUIPageGameOptions::func_000CB2D0()

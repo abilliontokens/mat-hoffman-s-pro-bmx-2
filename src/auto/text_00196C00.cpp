@@ -344,8 +344,9 @@ void C_001975A0::func_00196C00(float dt)
                 *(float *)p = fA0[i];
             } else if (f88[i] == 3) {
                 V_00196C00 q1, q2, result;
-                const float *const &src = f9C;
-                q1 = func_00195D40(src[i], src[i+1], src[i+2], src[i+3]);
+                float *base;
+                if (p) base = f9C; else base = f9C;
+                q1 = func_00195D40(base[i], base[i+1], base[i+2], base[i+3]);
                 q2 = func_00195D40(fA0[i], fA0[i+1], fA0[i+2], fA0[i+3]);
                 func_0015C7D0(&q1, &q2, &result, t);
                 *(float *)f7C[i] = result.x;

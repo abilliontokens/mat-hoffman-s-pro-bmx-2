@@ -190,8 +190,8 @@ int C_001D27F0::func_001D1BD0(void)
                 short high = track.posHi[0];
                 short low = track.posLo[0];
                 int delta = high - low;
-                float k = 1.0f;
-                k /= f24 * 58.823528289794921875f;
+                float const & divisor = f24 * 58.823528289794921875f;
+                float k = 1.0f / divisor;
                 (*(LoadingRecord *)((char *)records + offset)).step[1] = (float)delta * k;
                 (*(LoadingRecord *)((char *)records + offset)).step[2] = (float)((*(LoadingRecord *)((char *)records + offset)).posHi[1] - (*(LoadingRecord *)((char *)records + offset)).posLo[1]) * k;
             } else {
@@ -229,8 +229,8 @@ int C_001D27F0::func_001D1BD0(void)
                 short high = track.sizeHi[0];
                 short low = track.sizeLo[0];
                 int delta = high - low;
-                float k = 1.0f;
-                k /= f24 * 58.823528289794921875f;
+                float const & divisor = f24 * 58.823528289794921875f;
+                float k = 1.0f / divisor;
                 (*(LoadingRecord *)((char *)records + offset)).step[3] = (float)delta * k;
                 (*(LoadingRecord *)((char *)records + offset)).step[4] = (float)((*(LoadingRecord *)((char *)records + offset)).sizeHi[1] - (*(LoadingRecord *)((char *)records + offset)).sizeLo[1]) * k;
             } else {

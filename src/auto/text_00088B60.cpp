@@ -240,20 +240,21 @@ void C_00088B60::func_00088B60()
     func_001578D0();
 }
 
-#pragma optimize("j", off)
+#pragma optimize("t", on)
 int C_00088B60::func_00088D20()
 {
  if (*(int*)(*(char**)((char*)D_002A8490+0x2e0)+0x2d4)) return 0;
  if (*(u32*)((char*)D_002A8490+0x10)==f44) {
-  if(!f30) return func_00157960();
+  if(f30) {
   S_00088DD0_Sprite *p=(S_00088DD0_Sprite*)f2C;
-  short alpha=(short)(f48*128.0f);
-  p->f38=((int)alpha<<24)|(p->f38&0xffffff);
+  short alpha=(short)(f48*128.f);
+  p->f38=((u32)alpha<<24)|(p->f38&0xffffff);
   p->Dirty(2);
   ((S_00088DD0_Sprite*)f2C)->func_001D5AD0();
-  return func_00157960();
+  } else {
+   f28->func_001D5AD0();
+  }
  }
- f28->func_001D5AD0();
  return func_00157960();
 }
 #pragma optimize("", on)

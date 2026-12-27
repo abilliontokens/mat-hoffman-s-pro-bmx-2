@@ -320,7 +320,7 @@ int DrawableCube::func_00137F90()
           if (((S_137F90_Obj **) c)[(0x13 + (k * 0x3f)) + j]->v11() != 0)
           {
             int slot = ((0x13 + k * 0x3f) + j) * 4;
-            (*(S_137F90_Obj **)(slot + (char *)this->f28))->v21(0);
+            (*(S_137F90_Obj **)((char *)slot + *(long *)&f28))->v21(0);
             if (D_002BEA90 != 0)
             {
               void *buffer = this->f7d8;

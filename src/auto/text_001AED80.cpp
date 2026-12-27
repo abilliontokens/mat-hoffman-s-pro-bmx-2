@@ -483,13 +483,15 @@ void C_001AF530::func_001AF530(int a)
     f10 = D_002A8490->t;
     if (len > 0) {
         float flen;
-        float r = 0.0f;
+        float r;
         dt *= f0;
         if (f4 & 4) { fC -= dt; } else { fC += dt; }
         flen = (float)len;
         if (fC >= flen) {
-            r = (float)fmod(fC, flen);
-            if (f4 & 1) {
+            float remainder = fmod(fC, flen);
+            bool bounce = (f4 & 1) != 0;
+            r = (float)remainder;
+            if (bounce) {
                 float lo = (float)(len - 1) - r;
                 fC = AsmMaxF(0.0f, lo);
                 f4 |= 4;

@@ -16,8 +16,9 @@ struct C_00157290 {
     undefined4 func_00157290(byte param_1);
 };
 
-extern unsigned int D_002DF910, D_002DF90C;
-extern int D_002DF914, D_002A7A7C, D_002A7A80;
+static unsigned int D_002DF90C, D_002DF910;
+static int D_002DF914;
+static int D_002A7A7C = -1, D_002A7A80 = -1;
 extern char D_00287088[], D_00276F28[], D_00287078[], D_00287070[], D_00287050[], D_00287040[], D_00287038[], D_00287024[], D_00287010[], D_00286FF8[], D_00286FE0[], D_00286FC8[], D_00286FB0[], D_00286F98[], D_00286F94[], D_00286F90[], D_00286F7C[];
 struct FrameStats { int count; char *names; int *sizes; int *counts; };
 extern FrameStats *D_002A83E0;
@@ -369,16 +370,13 @@ int Game::func_00156950()
  for(int j=0;j<4;j++){void*p=FIELD569(this,void*,0x260+j*4);if(p) CALL569(p,0x18);}
  f234=6; f278->v17(); f234=0;
  if((f230&4) && f18) {
- void *text=(void*)f18;
- if((FIELD569(text,unsigned char,0x21)&1) && FIELD569(text,int,0x1938)==D_002A7A7C) {
- func_0013E260(text,D_002A7A7C,D_00287088,0x52,0x280,0x1c0,FIELD569(D_002F07B8,int,4),FIELD569(D_002F07B8,int,0x28));
+ if((FIELD569(f18,unsigned char,0x21)&1) && FIELD569(f18,int,0x1938)==D_002A7A7C) {
+ func_0013E260((void*)f18,D_002A7A7C,D_00287088,0x52,0x280,0x1c0,FIELD569(D_002F07B8,int,4),FIELD569(D_002F07B8,int,0x28));
  func_0013E1F0((void*)f18,D_002A7A7C,D_00276F28,(char*)D_002F07B8+0x388);
  func_0013E1F0((void*)f18,D_002A7A7C,D_00287078,(double)(float &)pad240);
  }
- int line=D_002A7A80; if(line&1) line=D_002A7A80; else line=D_002A7A80;
- if(line<0) { void *p=(void*)f18; if(FIELD569(p,int,0x1934)) line=FIELD569(p,int,0x1934); else line=FIELD569(p,int,0x1934); D_002A7A80=line; FIELD569(p,int,0x1934)=line+1; }
- if(line&1) text=(void*)f18; else text=(void*)f18;
- if((FIELD569(text,unsigned char,0x21)&1) && FIELD569(text,int,0x1938)==line) {
+ if(D_002A7A80<0) D_002A7A80=FIELD569(f18,int,0x1934)++;
+ if((FIELD569(f18,unsigned char,0x21)&1) && FIELD569(f18,int,0x1938)==D_002A7A80) {
  int memory[8]; func_001DD0C8(memory);
  func_0013E260((void*)f18,D_002A7A80,D_00287070);
  func_0013E1F0((void*)f18,D_002A7A80,D_00287050);

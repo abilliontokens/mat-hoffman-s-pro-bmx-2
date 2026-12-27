@@ -90,7 +90,7 @@ struct XboxWater {
 extern int D_0028F7FC;
 extern int D_0028F774;
 extern char D_0028F798[];
-extern char D_001D0E90;
+int func_001D0E90(struct S_001D0E90_Mode *mode);
 extern int D_002F0BB8;
 
 extern "C" int func_001ADCC0(char *buf, int size, const char *fmt, ...);
@@ -232,7 +232,7 @@ C_001D87A0 *C_001D87A0::func_001D87A0(int a1, int a2, int a3, int a4)
     unsigned int i;
 
     f40 = a2;
-    r = func_001D8040(&f44, &D_001D0E90, a1, D_0028F144, D_0028F148, 6, 0);
+    r = func_001D8040(&f44, (void *)func_001D0E90, a1, D_0028F144, D_0028F148, 6, 0);
     if (r == -1) {
         return 0;
     }
@@ -286,7 +286,7 @@ int C_001D8970::func_001D8970(int a1, int a2, int a3)
     if (D_002F0BB8 == 0) {
         return 0;
     }
-    r = func_001D8040(&f44, &D_001D0E90, f44, a1, a2, f60, 0);
+    r = func_001D8040(&f44, (void *)func_001D0E90, f44, a1, a2, f60, 0);
     if (r == -1) {
         return 0;
     }

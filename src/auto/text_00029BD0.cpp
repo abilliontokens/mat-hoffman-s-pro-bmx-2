@@ -369,7 +369,8 @@ struct C_00029E00 {
 };
 extern float D_002756D8, D_002A1154;
 extern double D_002766C8;
-extern float D_002756D4, D_002A1170, D_002A116C, D_002A1168, D_002A1164, D_00275F58, D_00275460, D_002766C4;
+static float D_002A1168 = 15.0f, D_002A116C = 5.0f;
+extern float D_002756D4, D_002A1170, D_002A1164, D_00275F58, D_00275460, D_002766C4;
 void func_00026340(V4_0002A250 *out, V4_0002A250 *in);
 float func_0014F7E0(float x);
 float func_0001C870(float a, int b, float c, float d, float e);
@@ -520,7 +521,7 @@ body:
 #pragma optimize("a", on)
 void C_0002A250::func_0002A250(float dt)
 {
-    float speed;
+    float speed; 
     int sign;
     float step;
     float s1;

@@ -56,6 +56,27 @@ struct C_00136370 {
     C_00135CB0 *fCC0;
     int func_00136370();
 };
+/* one input device of the ControlInterface; f34 and f38 are of kinds that share slot 6 */
+struct S_001363C0_Device {
+    virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0; virtual void v3() = 0;
+    virtual void v4() = 0; virtual void v5() = 0;
+    virtual void Update(float dt) = 0;
+    virtual void v7() = 0; virtual void v8() = 0; virtual void v9() = 0; virtual void v10() = 0;
+    virtual void v11() = 0; virtual void v12() = 0; virtual void v13() = 0; virtual void v14() = 0;
+    virtual void v15() = 0; virtual void v16() = 0; virtual void v17() = 0; virtual void v18() = 0;
+    virtual int IsChanged() = 0;
+    virtual void Refresh() = 0;
+    virtual void v21() = 0;
+    virtual void Poll(float dt) = 0;
+};
+struct C_001363C0 {
+    char pad0[0x14];
+    S_001363C0_Device *devices[8];
+    S_001363C0_Device *f34;
+    S_001363C0_Device *f38;
+    int count;
+    int func_001363C0(float dt);
+};
 extern int D_00284768;
 struct S_Vec3_001358A0 { float x, y, z;
     void Add(const S_Vec3_001358A0 &s) { x+=s.x; y+=s.y; z+=s.z; }
@@ -82,9 +103,10 @@ static inline const V4_001358A0 Sub_001358A0(const S_Vec3_001358A0 &a, const S_V
 {
     V4_001358A0 r;
     r.w = 1.0f;
-    r.x = a.x - b.x;
-    { double z = a.z; double bz = b.z; r.z = z - bz; }
-    r.y = a.y - b.y;
+    float x = a.x - b.x;
+    float y = a.y - b.y;
+    float z = a.z - b.z;
+    r.x = x; r.y = y; r.z = z;
     return r;
 }
 static __forceinline float Sqrt_001358A0(const float &x) { float r; _mm_store_ss(&r, _mm_sqrt_ss(_mm_load_ss(&x))); return r; }
@@ -284,7 +306,7 @@ void C_001358A0::func_001358A0()
 {
  V4_001358A0 d;
  S_Vec3_001358A0 *c = fC;
- if (c) d = Sub_001358A0(f14->pos, *c);
+ if (c) { const S_Vec3_001358A0 &a = f14->pos; V4_001358A0 r; r.w = 1.0f; double x = a.x - c->x; float y = a.y - c->y; float z = a.z - c->z; r.x = x; r.y = y; r.z = z; d = r; }
  else d = Sub_001358A0(f14->pos, f10->pos);
  float l2 = d.y*d.y; l2 += d.z*d.z; l2 += d.x*d.x;
  if (l2 != 0.0f) {
@@ -732,13 +754,39 @@ C_00135E00 *C_00135E00::func_00136320(unsigned int flags)
 
 int C_00136370::func_00136370()
 {
-    C_00135CB0 *p = (C_00135CB0 *)func_001E8A44(0xb90);
-    if (p != 0)
-        p->func_00135CB0();
+    C_00135CB0 *t = (C_00135CB0 *)func_001E8A44(sizeof(C_00135CB0));
+    if (t)
+        t->func_00135CB0();
     else
-        p = 0;
-    fCC0 = p;
-    return unkC = 1;
+        t = 0;
+    fCC0 = t;
+    unkC = 1;
+    return 1;
+}
+
+/* Still part of _func_00136370's symbol: the two methods were merged. */
+int C_001363C0::func_001363C0(float dt)
+{
+    int changed;
+    int i;
+
+    count = 0;
+    if (f38) f38->Update(dt);
+    if (f34) f34->Update(dt);
+    changed = 0;
+    for (i = 0; i < 8; i++) {
+        if (devices[i]) {
+            devices[i]->Poll(dt);
+            if (devices[i]->IsChanged()) changed = 1;
+        }
+    }
+    if (changed) {
+        for (i = 0; i < 8; i++) {
+            if (devices[i]) devices[i]->Refresh();
+        }
+    }
+    ((C_00135EE0 *)this)->func_00135EE0();
+    return 1;
 }
 
 int func_00136460(int param_1, int param_2, int param_3)

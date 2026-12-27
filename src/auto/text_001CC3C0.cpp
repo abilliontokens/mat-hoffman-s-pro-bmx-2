@@ -109,6 +109,8 @@ struct XboxMusic {
     int f1A4;
     int f1A8;
     XboxMusic(int a, S_XboxMusicArg *b, int c);
+    int func_001CD230();
+    int func_001CD240(int index);
 };
 
 struct S_WaveFormat {
@@ -358,6 +360,31 @@ static __forceinline void ClampDistance_001CC4B0(S_3DParams_001CC4B0 *p) {
 static __forceinline int ApplyFactor_001CC4B0(volatile float x, int h) { return func_00221ADB(h, *(volatile int *)&x, 1); }
 static __forceinline int FloatBits_001CC4B0(float value) { return *(int *)&value; }
 static __forceinline int FactorBits_001CC4B0(volatile float value) { _ReadWriteBarrier(); return *(volatile int *)&value; }
+static __forceinline int Call_00221ADB_H(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_V(volatile int *h, int bits) { return func_00221ADB(*h, bits, 1); }
+static __forceinline int Call_00221ADB_VV(volatile int *h, volatile float x) { return func_00221ADB(*h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH(C_001CC3C0 *o, volatile float x) { return func_00221ADB(o->f13C, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PV(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_NV(int h, float x, int apply = 1) { return func_00221ADB(h, *(int *)&x, apply); }
+static __forceinline int Call_00221ADB_FV(int h, float x, int apply = 1) { return func_00221ADB(h, *(volatile int *)&x, apply); }
+static __forceinline int Call_00221ADB_PH4(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH5(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH6(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH7(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH8(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH9(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH10(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH11(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH12(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH13(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH14(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH15(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static __forceinline int Call_00221ADB_PH16(int h, volatile float x) { return func_00221ADB(h, *(volatile int *)&x, 1); }
+static int __fastcall ApplyOwnerFactor_001CC4B0(S_3DParams_001CC4B0 *p, int h) {
+    volatile float x = p->f18;
+    _ReadWriteBarrier();
+    return func_00221ADB(h, *(volatile int *)&x, 1);
+}
 int C_001CC3C0::func_001CC3C0(int param_1)
 {
     int v;
@@ -472,13 +499,14 @@ int C_001CC3C0::func_001CC4B0(int *a, int *b, int *c, int *d)
             { int volume=((S_3DParams_001CC4B0 *)a)->coneVolume; int handle=f13C;
             e = func_002219E9(handle, volume, 1); }
             if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8e8); return 0; }
-            if (d != 0) {
+            do {
+                if (d == 0) break;
                 S_Vec_001CC4B0 *v = (S_Vec_001CC4B0 *)d;
                 e = Call_002219B4(f13C, *(float *)&v->x, *(float *)&v->y, *(float *)&v->z);
                 if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8ed); return 0; }
-            }
+            } while (0);
         }
-        { volatile int factor=*(int *)&((S_3DParams_001CC4B0 *)a)->f18; _ReadWriteBarrier(); e=func_00221ADB(f13C,factor,1); }
+        e = Call_00221ADB_NV(f13C, ((S_3DParams_001CC4B0 *)a)->f18);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8f3); return 0; }
         e = Call_00221B23(f13C, ((S_3DParams_001CC4B0 *)a)->f1C);
         if (e < 0) { func_001CBC10(e, &D_0028EECC, 0x8f4); return 0; }
@@ -647,7 +675,6 @@ int C_001CC3C0::func_001CCF50(float minDist, float maxDist)
  minDist = AsmMaxF(minDist, 1.0f);
  maxDist = AsmMaxF(maxDist, 17.78f * minDist);
  int e;
- int value;
  if (f13C) {
   e = func_00221A2D(f13C,*(int *)&minDist,1);
   if(e<0) { func_001CBC10(e,&D_0028EECC,0xad9); return 0; }
@@ -655,17 +682,18 @@ int C_001CC3C0::func_001CCF50(float minDist, float maxDist)
   e = func_00221A09(h,*(int *)&maxDist,1);
   if(e<0) { func_001CBC10(e,&D_0028EECC,0xada); return 0; }
  } else if(f140) {
-  e = func_00221B73(f140->fC,*(int *)&minDist,1);
+  int h2 = f140->fC;
+  e = func_00221B73(h2,*(int *)&minDist,1);
   if(e<0) { func_001CBC10(e,&D_0028EECC,0xadd); return 0; }
   C_001CC3C0_140 *buffer = f140;
+  h2 = buffer->fC;
   int distance = *(int *)&maxDist;
-  e = func_00221B5B(buffer->fC,distance,1);
-  _ReadWriteBarrier();
+  e = func_00221B5B(h2,distance,1);
   if(e<0) { func_001CBC10(e,&D_0028EECC,0xade); return 0; }
  }
- value = *(int *)&minDist;
- *(int *)&f1C0 = value;
- _ReadWriteBarrier(); f1C4 = maxDist; return 1;
+ f1C0 = minDist;
+ f1C4 = maxDist;
+ return 1;
 }
 #pragma optimize("", on)
 XboxMusic::XboxMusic(int a, S_XboxMusicArg *b, int c)
@@ -715,6 +743,19 @@ bool C_001CD220::func_001CD220(void)
 {
     int state = fCC;
     return state == 1;
+}
+
+int XboxMusic::func_001CD230()
+{
+    return fAC;
+}
+
+int XboxMusic::func_001CD240(int index)
+{
+    if (index < fA8) {
+        return ((C_001CD260_Group *)f34)[index].count;
+    }
+    return 0;
 }
 
 void C_001CD260::func_001CD260()

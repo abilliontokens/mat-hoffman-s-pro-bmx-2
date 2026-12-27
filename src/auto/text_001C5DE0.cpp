@@ -248,87 +248,428 @@ extern __m128 D_002F0840;
 extern __m128 D_002F0830;
 extern __m128 D_002F0820;
 
-static __forceinline int sign_test_1C5DE0(__m128 v, __m128 ref)
-{
-    __m128 a = _mm_add_ps(v, ref);
-    __m128 b = _mm_sub_ps(ref, v);
-    return _mm_movemask_ps(_mm_unpacklo_ps(b, a)) |
-           ((_mm_movemask_ps(_mm_unpackhi_ps(b, a)) << 4) & 0x30);
-}
-
-static __forceinline __m128 bcast_1C5DE0(const float *p)
-{
-    __m128 s = _mm_load_ss(p);
-    return _mm_shuffle_ps(s, s, 0);
-}
-
 int __stdcall func_001C5DE0(float *m, float *a, float *b, int *out)
 {
-    __m128 sign = D_0028E6F0;
-    int andMask = -1;
-    int orMask = 0;
-    __m128 p0, p1, p2, p3;
-    __m128 d0, d1, d2, d3;
-    int k1, k2, k3, k4;
+    int orMask;
+    int andMask;
+    int result;
 
-    if (out == 0) {
-        __m128 av = _mm_loadu_ps(a);
-        __m128 r0 = _mm_mul_ps(_mm_load_ps(m), av);
-        __m128 r1 = _mm_mul_ps(_mm_load_ps(m + 4), av);
-        __m128 r2 = _mm_mul_ps(_mm_load_ps(m + 8), av);
-        __m128 r3 = _mm_mul_ps(_mm_load_ps(m + 12), av);
-        __m128 s0 = _mm_add_ps(_mm_unpacklo_ps(r0, r1), _mm_unpackhi_ps(r0, r1));
-        __m128 s1 = _mm_add_ps(_mm_unpacklo_ps(r2, r3), _mm_unpackhi_ps(r2, r3));
-        __m128 v = _mm_add_ps(_mm_movelh_ps(s0, s1), _mm_movehl_ps(s1, s0));
-        __m128 sg = _mm_and_ps(_mm_shuffle_ps(_mm_movehl_ps(v, v), _mm_movehl_ps(v, v), 0x55), sign);
-        if (sign_test_1C5DE0(v, sg) == 0) {
-            return 1;
-        }
+    __asm {
+        push ebx
+        mov eax, out
+        push edi
+        mov edx, a
+        mov ecx, m
+        push esi
+        test eax, eax
+        jne corners
+        /* no out: if the box centre is inside the frustum, the box is visible */
+        movups xmm4, [edx]
+        movaps xmm0, [ecx]
+        movaps xmm1, [ecx+0x10]
+        movaps xmm2, [ecx+0x20]
+        movaps xmm3, [ecx+0x30]
+        mulps xmm0, xmm4
+        mulps xmm2, xmm4
+        mulps xmm1, xmm4
+        mulps xmm3, xmm4
+        movaps xmm4, xmm0
+        movaps xmm5, xmm2
+        unpcklps xmm0, xmm1
+        unpcklps xmm2, xmm3
+        unpckhps xmm4, xmm1
+        unpckhps xmm5, xmm3
+        addps xmm0, xmm4
+        addps xmm2, xmm5
+        movaps xmm4, xmm0
+        movlhps xmm0, xmm2
+        movhlps xmm2, xmm4
+        addps xmm0, xmm2
+        /* outcode: two bits per axis x, y, z: above |w|, below -|w| */
+        movaps xmm1, xmm0
+        movhlps xmm2, xmm0
+        movaps xmm3, D_0028E6F0
+        shufps xmm2, xmm2, 0x55
+        andps xmm2, xmm3
+        addps xmm1, xmm2
+        subps xmm2, xmm0
+        movaps xmm0, xmm2
+        unpcklps xmm2, xmm1
+        unpckhps xmm0, xmm1
+        movmskps eax, xmm2
+        movmskps ecx, xmm0
+        shl ecx, 4
+        and ecx, 0x30
+        or eax, ecx
+        jne corners
+        mov eax, 1
+        jmp done
+    corners:
+        /* centre outside, or the caller wants the outcodes: test all eight corners */
+        mov andMask, 0xffffffff
+        mov eax, a
+        prefetchnta D_0028E6E0
+        mov orMask, 0
+        mov ecx, b
+        prefetchnta D_0028E6D0
+        /* x and y of the four corners (signs from the two masks), z + dz and z - dz */
+        movups xmm0, [eax]
+        movups xmm5, [ecx]
+        movlhps xmm1, xmm0
+        movhlps xmm2, xmm0
+        shufps xmm0, xmm0, 0
+        movlhps xmm6, xmm5
+        movhlps xmm7, xmm5
+        shufps xmm1, xmm1, 0xff
+        movss xmm3, xmm2
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0xff
+        addss xmm2, xmm7
+        subss xmm3, xmm7
+        xorps xmm5, D_0028E6E0
+        xorps xmm6, D_0028E6D0
+        shufps xmm2, xmm2, 0
+        shufps xmm3, xmm3, 0
+        shufps xmm7, xmm7, 0
+        addps xmm0, xmm5
+        addps xmm1, xmm6
+        movntps D_002F0870, xmm0
+        movntps D_002F0860, xmm1
+        movntps D_002F0850, xmm2
+        movntps D_002F0840, xmm3
+        /* four corners at z + dz: |w|, then x, y and z in clip space */
+        mov edx, m
+        movss xmm4, dword ptr [edx+0x30]
+        movss xmm5, dword ptr [edx+0x34]
+        movss xmm6, dword ptr [edx+0x38]
+        movss xmm7, dword ptr [edx+0x3c]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        shufps xmm7, xmm7, 0
+        mulps xmm0, xmm4
+        mulps xmm1, xmm5
+        mulps xmm2, xmm6
+        addps xmm0, xmm1
+        addps xmm2, xmm7
+        addps xmm0, xmm2
+        movaps xmm4, D_0028E6F0
+        movaps xmm1, D_002F0870
+        movaps xmm2, D_002F0860
+        movaps xmm3, D_002F0850
+        andps xmm0, xmm4
+        movss xmm4, dword ptr [edx]
+        movss xmm5, dword ptr [edx+4]
+        movss xmm6, dword ptr [edx+8]
+        movss xmm7, dword ptr [edx+0xc]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        shufps xmm7, xmm7, 0
+        mulps xmm1, xmm4
+        mulps xmm2, xmm5
+        mulps xmm3, xmm6
+        addps xmm1, xmm2
+        addps xmm3, xmm7
+        addps xmm1, xmm3
+        movaps xmm2, D_002F0860
+        movaps xmm3, D_002F0850
+        movntps D_002F0830, xmm1
+        movaps xmm1, D_002F0870
+        movss xmm4, dword ptr [edx+0x10]
+        movss xmm5, dword ptr [edx+0x14]
+        movss xmm6, dword ptr [edx+0x18]
+        movss xmm7, dword ptr [edx+0x1c]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        shufps xmm7, xmm7, 0
+        mulps xmm1, xmm4
+        mulps xmm2, xmm5
+        mulps xmm3, xmm6
+        addps xmm1, xmm2
+        addps xmm3, xmm7
+        addps xmm1, xmm3
+        movaps xmm2, D_002F0860
+        movaps xmm3, D_002F0850
+        movntps D_002F0820, xmm1
+        movaps xmm1, D_002F0870
+        movss xmm4, dword ptr [edx+0x20]
+        movss xmm5, dword ptr [edx+0x24]
+        movss xmm6, dword ptr [edx+0x28]
+        movss xmm7, dword ptr [edx+0x2c]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        shufps xmm7, xmm7, 0
+        mulps xmm1, xmm4
+        mulps xmm2, xmm5
+        mulps xmm3, xmm6
+        addps xmm1, xmm2
+        addps xmm3, xmm7
+        addps xmm1, xmm3
+        /* outcodes of corners 0..3 in edx, ecx, ebx, eax; with no out, any corner inside means visible */
+        movaps xmm2, xmm0
+        subps xmm2, xmm1
+        addps xmm1, xmm0
+        movaps xmm3, xmm2
+        unpcklps xmm2, xmm1
+        unpckhps xmm3, xmm1
+        movmskps ecx, xmm2
+        movmskps eax, xmm3
+        movaps xmm1, D_002F0830
+        movaps xmm2, D_002F0820
+        movaps xmm3, xmm0
+        mov edx, ecx
+        movaps xmm4, xmm0
+        mov ebx, eax
+        subps xmm3, xmm1
+        shl eax, 2
+        subps xmm4, xmm2
+        shl ebx, 4
+        addps xmm1, xmm0
+        shl ecx, 2
+        addps xmm2, xmm0
+        shl edx, 4
+        movaps xmm5, xmm1
+        and eax, 0x30
+        movaps xmm6, xmm3
+        and ebx, 0x30
+        unpcklps xmm5, xmm2
+        and ecx, 0x30
+        unpcklps xmm6, xmm4
+        and edx, 0x30
+        movaps xmm0, xmm6
+        unpcklps xmm6, xmm5
+        unpckhps xmm0, xmm5
+        movmskps edi, xmm6
+        movmskps esi, xmm0
+        or edx, edi
+        or ecx, esi
+        mov edi, out
+        test edi, edi
+        jne plus_corners23
+        test ecx, ecx
+        jne plus_corner0
+        mov eax, 1
+        jmp done
+    plus_corner0:
+        test edx, edx
+        jne plus_corners23
+        mov eax, 1
+        jmp done
+    plus_corners23:
+        unpckhps xmm3, xmm4
+        unpckhps xmm1, xmm2
+        movaps xmm0, xmm3
+        unpcklps xmm3, xmm1
+        unpckhps xmm0, xmm1
+        movmskps edi, xmm3
+        movmskps esi, xmm0
+        or ebx, edi
+        or eax, esi
+        mov edi, out
+        test edi, edi
+        jne plus_done
+        test eax, eax
+        jne plus_corner2
+        mov eax, 1
+        jmp done
+    plus_corner2:
+        test ebx, ebx
+        jne plus_done
+        mov eax, 1
+        jmp done
+    plus_done:
+        /* gather the and / or of the four outcodes */
+        mov edi, andMask
+        mov esi, orMask
+        and edi, eax
+        or esi, eax
+        and edi, ebx
+        or esi, ebx
+        and edi, ecx
+        or esi, ecx
+        and edi, edx
+        or esi, edx
+        mov andMask, edi
+        mov orMask, esi
+        /* the same for the four corners at z - dz */
+        mov edx, m
+        movaps xmm0, D_002F0870
+        movaps xmm1, D_002F0860
+        movaps xmm2, D_002F0840
+        movss xmm4, dword ptr [edx+0x30]
+        movss xmm5, dword ptr [edx+0x34]
+        movss xmm6, dword ptr [edx+0x38]
+        movss xmm7, dword ptr [edx+0x3c]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        shufps xmm7, xmm7, 0
+        mulps xmm0, xmm4
+        mulps xmm1, xmm5
+        mulps xmm2, xmm6
+        addps xmm0, xmm1
+        addps xmm2, xmm7
+        addps xmm0, xmm2
+        movaps xmm4, D_0028E6F0
+        movaps xmm1, D_002F0870
+        movaps xmm2, D_002F0860
+        movaps xmm3, D_002F0840
+        andps xmm0, xmm4
+        movss xmm4, dword ptr [edx]
+        movss xmm5, dword ptr [edx+4]
+        movss xmm6, dword ptr [edx+8]
+        movss xmm7, dword ptr [edx+0xc]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        shufps xmm7, xmm7, 0
+        mulps xmm1, xmm4
+        mulps xmm2, xmm5
+        mulps xmm3, xmm6
+        addps xmm1, xmm2
+        addps xmm3, xmm7
+        addps xmm1, xmm3
+        movaps xmm2, D_002F0860
+        movaps xmm3, D_002F0840
+        movntps D_002F0830, xmm1
+        movaps xmm1, D_002F0870
+        movss xmm4, dword ptr [edx+0x10]
+        movss xmm5, dword ptr [edx+0x14]
+        movss xmm6, dword ptr [edx+0x18]
+        movss xmm7, dword ptr [edx+0x1c]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        shufps xmm7, xmm7, 0
+        mulps xmm1, xmm4
+        mulps xmm2, xmm5
+        mulps xmm3, xmm6
+        addps xmm1, xmm2
+        addps xmm3, xmm7
+        addps xmm1, xmm3
+        movaps xmm2, D_002F0860
+        movaps xmm3, D_002F0840
+        movntps D_002F0820, xmm1
+        movaps xmm1, D_002F0870
+        movss xmm4, dword ptr [edx+0x20]
+        movss xmm5, dword ptr [edx+0x24]
+        movss xmm6, dword ptr [edx+0x28]
+        movss xmm7, dword ptr [edx+0x2c]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        shufps xmm7, xmm7, 0
+        mulps xmm1, xmm4
+        mulps xmm2, xmm5
+        mulps xmm3, xmm6
+        addps xmm1, xmm2
+        addps xmm3, xmm7
+        addps xmm1, xmm3
+        movaps xmm2, xmm0
+        subps xmm2, xmm1
+        addps xmm1, xmm0
+        movaps xmm3, xmm2
+        unpcklps xmm2, xmm1
+        unpckhps xmm3, xmm1
+        movmskps ecx, xmm2
+        movmskps eax, xmm3
+        movaps xmm1, D_002F0830
+        movaps xmm2, D_002F0820
+        movaps xmm3, xmm0
+        mov edx, ecx
+        movaps xmm4, xmm0
+        mov ebx, eax
+        subps xmm3, xmm1
+        shl eax, 2
+        subps xmm4, xmm2
+        shl ebx, 4
+        addps xmm1, xmm0
+        shl ecx, 2
+        addps xmm2, xmm0
+        shl edx, 4
+        movaps xmm5, xmm1
+        and eax, 0x30
+        movaps xmm6, xmm3
+        and ebx, 0x30
+        unpcklps xmm5, xmm2
+        and ecx, 0x30
+        unpcklps xmm6, xmm4
+        and edx, 0x30
+        movaps xmm0, xmm6
+        unpcklps xmm6, xmm5
+        unpckhps xmm0, xmm5
+        movmskps edi, xmm6
+        movmskps esi, xmm0
+        or edx, edi
+        or ecx, esi
+        mov edi, out
+        test edi, edi
+        jne minus_corners23
+        test ecx, ecx
+        jne minus_corner0
+        mov eax, 1
+        jmp done
+    minus_corner0:
+        test edx, edx
+        jne minus_corners23
+        mov eax, 1
+        jmp done
+    minus_corners23:
+        unpckhps xmm3, xmm4
+        unpckhps xmm1, xmm2
+        movaps xmm0, xmm3
+        unpcklps xmm3, xmm1
+        unpckhps xmm0, xmm1
+        movmskps edi, xmm3
+        movmskps esi, xmm0
+        or ebx, edi
+        or eax, esi
+        mov edi, out
+        test edi, edi
+        jne minus_done
+        test eax, eax
+        jne minus_corner2
+        mov eax, 1
+        jmp done
+    minus_corner2:
+        test ebx, ebx
+        jne minus_done
+        mov eax, 1
+        jmp done
+    minus_done:
+        /* gather the and / or of the last four outcodes */
+        mov edi, andMask
+        mov esi, orMask
+        and edi, eax
+        or esi, eax
+        and edi, ebx
+        or esi, ebx
+        and edi, ecx
+        or esi, ecx
+        and edi, edx
+        or esi, edx
+        mov andMask, edi
+        mov orMask, esi
+        mov eax, out
+        test eax, eax
+        je verdict
+        mov [eax], esi
+    verdict:
+        /* visible unless every corner is outside the same plane */
+        mov eax, 1
+        test edi, edi
+        je done
+        xor eax, eax
+    done:
+        pop esi
+        pop edi
+        pop ebx
+        mov result, eax
     }
-
-    {
-        __m128 av = _mm_loadu_ps(a);
-        __m128 bv = _mm_loadu_ps(b);
-        p0 = _mm_sub_ps(_mm_shuffle_ps(av, av, 0x00), _mm_shuffle_ps(bv, bv, 0x00));
-        p1 = _mm_sub_ps(_mm_shuffle_ps(av, av, 0x55), _mm_shuffle_ps(bv, bv, 0x55));
-        p2 = _mm_add_ps(_mm_shuffle_ps(av, av, 0xaa), _mm_shuffle_ps(bv, bv, 0xaa));
-        p3 = _mm_sub_ps(_mm_shuffle_ps(av, av, 0xaa), _mm_shuffle_ps(bv, bv, 0xaa));
-        _mm_stream_ps((float *)&D_002F0870, p0);
-        _mm_stream_ps((float *)&D_002F0860, p1);
-        _mm_stream_ps((float *)&D_002F0850, p2);
-        _mm_stream_ps((float *)&D_002F0840, p3);
-    }
-
-    d3 = _mm_and_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(p0, bcast_1C5DE0(&m[12])), _mm_mul_ps(p1, bcast_1C5DE0(&m[13]))),
-                               _mm_add_ps(_mm_mul_ps(p2, bcast_1C5DE0(&m[14])), _mm_mul_ps(p3, bcast_1C5DE0(&m[15])))),
-                    sign);
-    d0 = _mm_add_ps(_mm_add_ps(_mm_mul_ps(p0, bcast_1C5DE0(&m[0])), _mm_mul_ps(p1, bcast_1C5DE0(&m[1]))),
-                    _mm_add_ps(_mm_mul_ps(p2, bcast_1C5DE0(&m[2])), _mm_mul_ps(p3, bcast_1C5DE0(&m[3]))));
-    _mm_stream_ps((float *)&D_002F0830, d0);
-    d1 = _mm_add_ps(_mm_add_ps(_mm_mul_ps(p0, bcast_1C5DE0(&m[4])), _mm_mul_ps(p1, bcast_1C5DE0(&m[5]))),
-                    _mm_add_ps(_mm_mul_ps(p2, bcast_1C5DE0(&m[6])), _mm_mul_ps(p3, bcast_1C5DE0(&m[7]))));
-    _mm_stream_ps((float *)&D_002F0820, d1);
-    d2 = _mm_add_ps(_mm_add_ps(_mm_mul_ps(p0, bcast_1C5DE0(&m[8])), _mm_mul_ps(p1, bcast_1C5DE0(&m[9]))),
-                    _mm_add_ps(_mm_mul_ps(p2, bcast_1C5DE0(&m[10])), _mm_mul_ps(p3, bcast_1C5DE0(&m[11]))));
-
-    k1 = sign_test_1C5DE0(d2, d3);
-    k2 = sign_test_1C5DE0(d0, d3);
-    k3 = sign_test_1C5DE0(d1, d3);
-    k4 = sign_test_1C5DE0(d2, d3);
-
-    if (out == 0) {
-        if (k1 == 0) return 1;
-        if (k2 == 0) return 1;
-    }
-
-    andMask &= k1 & k2 & k3 & k4;
-    orMask |= k1 | k2 | k3 | k4;
-
-    if (out != 0) {
-        *out = orMask;
-        return andMask == 0;
-    }
-    return andMask == 0;
+    return result;
 }
 
 void func_001C6380(float *out, float *in) {

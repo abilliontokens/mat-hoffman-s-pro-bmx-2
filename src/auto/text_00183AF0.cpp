@@ -80,6 +80,7 @@ struct BmxSceneMgr {
     Rec12 *objs2;
     float *floats;
     int *ints;
+    int func_001577A0(int child, int b);
 };
 
 struct SceneDispatch {
@@ -470,8 +471,10 @@ int BmxScene::func_00184480(int index)
     unsigned int idx = index;
     if (*(int *)((char *)f344 + idx * 0x160 + 0x11c) == 1) {
         void *m = func_001E8A44(0x44);
-        off = idx * 4;
-        *(void **)((char *)f4b0 + off) = b = m ? ((SceneBounds *)m)->func_001923F0(0x400) : 0;
+        b = m ? ((SceneBounds *)m)->func_001923F0(0x400) : 0;
+        if (b) off = idx * 4; else off = idx * 4;
+        
+        *(void **)((char *)f4b0 + off) = b;
         (*(SceneNode **)((char *)f4a8 + off))->func_00192A90(*(void **)((char *)f4b0 + off));
     } else if (*(int *)((char *)f344 + idx * 0x160 + 0x11c) == 2) {
         void *m = func_001E8A44(0x8b8);
@@ -513,8 +516,10 @@ int BmxScene::func_00184680(int index)
     unsigned int idx = index;
     if (*(int *)((char *)f344 + idx * 0x160 + 0x114) == 1) {
         void *m = func_001E8A44(0x44);
-        off = idx * 4;
-        *(void **)((char *)f4b8 + off) = b = m ? ((SceneBounds *)m)->func_001923F0(0x400) : 0;
+        b = m ? ((SceneBounds *)m)->func_001923F0(0x400) : 0;
+        if (b) off = idx * 4; else off = idx * 4;
+        
+        *(void **)((char *)f4b8 + off) = b;
         (*(SceneNode **)((char *)f4a8 + off))->func_00192AC0(*(void **)((char *)f4b8 + off));
     } else if (*(int *)((char *)f344 + idx * 0x160 + 0x114) == 2) {
         void *m = func_001E8A44(0x8b8);
@@ -551,13 +556,10 @@ int BmxScene::func_00184680(int index)
 }
 int BmxScene::func_00184880(void)
 {
-    int i = 0;
-    if (f38c->count > 0) {
-        do {
-            f38c->objs2[i].dummy1(i, this);
-            func_001577A0(f38c->objs2[i].f4, 2);
-            i++;
-        } while (i < f38c->count);
+    int i;
+    for (i = 0; i < f38c->count; i++) {
+        f38c->objs2[i].dummy1(i, this);
+        f38c->func_001577A0(f38c->objs2[i].f4, 2);
     }
     for (i = 0; i < f340; i++) {
         float *const &f = f38c->floats;

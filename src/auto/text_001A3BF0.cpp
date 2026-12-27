@@ -46,6 +46,38 @@ struct C_001A3BF0 {
     int func_001A3C50(void);
 };
 
+/* a counted list of pointers; Item gives 0 when the index is out of range */
+struct S_001A3CD0_List {
+    int count;
+    int **items;
+
+    int *Item(int i)
+    {
+        int n = *(volatile int *)&count;
+
+        if (n > 0 && items != 0 && i < n) {
+            return items[i];
+        }
+        return 0;
+    }
+};
+
+/* the same object as C_001A3BF0, seen by the methods at 0x1A3CD0 and 0x1A3D40 */
+struct C_001A3CD0 {
+    char pad0[0x1d4];
+    S_001A3CD0_List f1d4;
+    char pad1dc[0x1e8 - 0x1dc];
+    S_001A3CD0_List f1e8;
+    char pad1f0[0x1fc - 0x1f0];
+    int f1fc;
+    int f200;
+
+    int func_001A3CC0(int index);
+    int func_001A3CD0(int index);
+    int func_001A3D30(void);
+    int func_001A3D40(void);
+};
+
 struct Obj_001A4A20 {
     virtual void v0();
     virtual void v1();
@@ -374,14 +406,42 @@ int C_001A3BF0::func_001A3BF0(int idx)
 
 int C_001A3BF0::func_001A3C50(void)
 {
- int index = 1;
- do {
-  if (index > f1c0) break;
-  S_001A3BF0_Obj *object = Item(index - 1)->obj;
-  if (object->v7() != 0) object->v6(0);
-  ++index;
- } while (1);
+ for (int i = 1; i <= f1c0; ++i) {
+  S_001A3BF0_Obj *obj = Item(i - 1)->obj;
+  if (obj->v7()) obj->v6(0);
+ }
  return 1;
+}
+
+int C_001A3CD0::func_001A3CC0(int index)
+{
+    if (f200 != 0) {
+        if (index >= 1 && index <= f1d4.count) {
+            return *f1d4.Item(index - 1);
+        }
+    } else {
+        if (index >= 1 && index <= f1e8.count) {
+            return *f1e8.Item(index - 1);
+        }
+    }
+    return 0;
+}
+
+int C_001A3CD0::func_001A3D30(void)
+{
+    if (f200 != 0) {
+        return *f1d4.Item(f1fc - 1);
+    }
+    return *f1e8.Item(f1fc - 1);
+}
+
+/* 0x1A3D40, merged into func_001A3C50 by the analysis (matches on its own part) */
+int C_001A3CD0::func_001A3D40(void)
+{
+    if (f200 != 0) {
+        return *f1d4.Item(f1fc - 1);
+    }
+    return *f1e8.Item(f1fc - 1);
 }
 
 int C_001A3BF0::func_001A3C4D(void)

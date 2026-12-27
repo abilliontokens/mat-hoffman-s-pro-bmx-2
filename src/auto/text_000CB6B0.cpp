@@ -381,72 +381,74 @@ void C_000CB6B0::func_000CBBF0()
     func_001578D0();
 }
 
-#pragma optimize("s", on)
 int C_000CB6B0::func_000CBD30(int a, int id)
 {
-    C_CBD30_Input *input = f124->f24;
-    if (f124->f25C->f74->func_000301D0()) goto done;
-    if (f124->f138 == 4 || f124->f138 == 3 || f2EC != 0 || f2F0 != 0 || f2C8 != 0 || f2F4 == 4) goto done;
-    if ((f2D0 != 0 || f290 != 0 || f2D4 != 0) && f2D8 == 0) goto done;
-    if (f28C == 0) goto done;
-    if (id == D_002A8490->f8->func_00136170(4,2,0) ||
-        id == D_002A8490->f8->func_00136170(23,2,0)) {
-        goto cancel;
-    } else if (id == D_002A8490->f8->func_00136170(6,2,0)) {
-        if (f350 != 0 || f354 != 0 || f388 != 0 || f360 != 0 || f364 != 0 || f358 != 0 || f2F4 == 0 || f2F4 == 1) goto done;
-        if (f290 == 0) input->func_000B9A80(4,1);
-        if (f2D8 != 0) goto handled;
-        f290 = 1;
-    } else if (id == D_002A8490->f8->func_00136170(2,2,0)) {
-select:
-
-        if (f350 != 0 || f354 != 0 || f388 != 0 || f360 != 0 || f364 != 0 || f2F4 == 2) goto done;
-        input->func_000B9A80(2,1);
-        f304 = f2BC;
-        f288 = 1;
-        f2BC = f2BC == 0;
-        goto handled;
-    } else if (id == D_002A8490->f8->func_00136170(3,2,0)) {
-        goto select;
-    } else if (id == D_002A8490->f8->func_00136170(5,2,0) ||
-               id == D_002A8490->f8->func_00136170(24,2,0)) {
-        if (f350 != 0 || f354 != 0) goto done;
-        if (f2D4 != 0) goto handled;
-        if (f374 != 0 && f324 == 0) {
-            f2D4 = 1;
-            f2E4 = 0;
-            input->func_000B9A80(1,1);
-            goto handled;
-        } else {
-            f284 = 1;
-            f2D4 = 1;
-            f2E4 = 0;
-            input->func_000B9A80(1,1);
-            goto handled;
+    S_000CB940_Page *page = f124;
+    C_CBD30_Input *input = page->f24;
+    if (page->f25C->f74->func_000301D0() || f124->f138 == 4 || f124->f138 == 3 ||
+        f2EC != 0 || f2F0 != 0 || f2C8 != 0 || f2F4 == 4) return 0;
+    if ((f2D0 != 0 || f290 != 0 || f2D4 != 0) && f2D8 == 0) return 0;
+    if (f28C == 0) return 0;
+    if (id != D_002A8490->f8->func_00136170(4,2,0) &&
+        id != D_002A8490->f8->func_00136170(23,2,0)) {
+        if (id == D_002A8490->f8->func_00136170(6,2,0)) {
+            if (f350 != 0 || f354 != 0 || f388 != 0 || f360 != 0 || f364 != 0 || f358 != 0 || f2F4 == 0 || f2F4 == 1) return 0;
+            if (f290 == 0) input->func_000B9A80(4,1);
+            if (f2D8 == 0) {
+                f290 = 1;
+                f2E4 = 0;
+                f2DC = id;
+                f2E0 = a;
+                return 0;
+            }
+        } else if (id == D_002A8490->f8->func_00136170(2,2,0)) {
+            if (f350 != 0 || f354 != 0 || f388 != 0 || f360 != 0 || f364 != 0 || f2F4 == 2) return 0;
+            input->func_000B9A80(2,1);
+            f304 = f2BC;
+            f288 = 1;
+            f2BC = f2BC == 0;
+            return 1;
+        } else if (id == D_002A8490->f8->func_00136170(3,2,0)) {
+            if (f350 != 0 || f354 != 0 || f388 != 0 || f360 != 0 || f364 != 0 || f2F4 == 2) return 0;
+            input->func_000B9A80(2,1);
+            f304 = f2BC;
+            f288 = 1;
+            f2BC = f2BC == 0;
+            return 1;
+        } else if (id == D_002A8490->f8->func_00136170(5,2,0) ||
+                   id == D_002A8490->f8->func_00136170(24,2,0)) {
+            if (f350 != 0 || f354 != 0) return 0;
+            if (f2D4 == 0) {
+                if (f374 != 0 && f324 == 0) {
+                    f2D4 = 1;
+                    f2E4 = 0;
+                    input->func_000B9A80(1,1);
+                } else {
+                    f284 = 1;
+                    f2D4 = 1;
+                    f2E4 = 0;
+                    input->func_000B9A80(1,1);
+                }
+            }
         }
-    } else goto handled;
-    goto record;
-cancel:
-        if (f358 != 0 || f2F4 == 2) goto done;
+    } else {
+        if (f358 != 0 || f2F4 == 2) return 0;
         if (f2D0 == 0) {
             f2F8->func_00093120();
             input->func_000B9A80(4,1);
         }
-        if (f2D8 != 0) goto handled;
-        f2F8->func_00093120();
-        f2D0 = 1;
-        if (f350 != 0 || f388 != 0 || f360 != 0) f284 = 1;
-
-record:
-    f2E4 = 0;
-    f2DC = id;
-    f2E0 = a;
-done:
-    return 0;
-handled:
+        if (f2D8 == 0) {
+            f2F8->func_00093120();
+            f2D0 = 1;
+            if (f350 != 0 || f388 != 0 || f360 != 0) f284 = 1;
+            f2E4 = 0;
+            f2DC = id;
+            f2E0 = a;
+            return 0;
+        }
+    }
     return 1;
 }
-#pragma optimize("", on)
 void C_000CC2B0::func_000CC0B0()
 {
     int i;

@@ -222,33 +222,18 @@ struct C_001AC200 {
 extern "C" char *strcpy(char *, const char *);
 void C_001AB670::func_001AB670(float *v, int a, int b)
 {
-    float zero = 0.0f;
     float zero2 = 0.0f;
     float dot;
-    float t;
     float *fv;
-    { V4P_001AB670 p;
-    fv = field_24->n;
-    {
-        float dy = fv[1] * v[1];
-        double vx = v[0];
-        dot = (dy + (float)(vx * fv[0])) + fv[2] * v[2];
-    }
-    t = -AsmMinF(dot, zero);
-    p.x = t * v[0];
-    p.y = t * v[1];
-    p.z = t * v[2];
-    p.w = 1.0f;
-    field_24->func_00030B20(*(V4_001AB670 *)&p);
-    }
+    field_24->func_00030B20(*(V4_001AB670 *)v * -AsmMinF(((V4_001AB670 *)field_24->n)->Dot(*(V4_001AB670 *)v), 0.0f));
     V4P_001AB670 p;
     fv = field_24->vel;
     {
         float dy = fv[1] * v[1];
-        double vx = fv[0];
+        float vx = fv[0];
         dot = (dy + (float)(vx * v[0])) + fv[2] * v[2];
     }
-    float t2 = -AsmMinF(dot, zero2);
+    double minimum = AsmMinF(dot, zero2); float t2 = -minimum;
     p.x = t2 * v[0];
     p.y = t2 * v[1];
     p.z = t2 * v[2];

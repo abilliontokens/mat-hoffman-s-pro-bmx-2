@@ -84,8 +84,8 @@ struct QuadTree {
     void *vtbl;
     char pad4[8];
     u16 stampC;
-    u8 flagsE;
-    char padF[0x28 - 0xF];
+    union { u8 flagsE; u16 flags; struct { u16 active : 1; u16 rest : 15; }; };
+    char pad10[0x28 - 0x10];
     float f28, f2C, f30, f34;
     char pad38[8];
     float f40, f44;
@@ -463,7 +463,21 @@ void C_0017D190::func_0017D190(void)
     fac = 0;
 }
 
-void QuadTree::func_0017D1B0(void) { if(flagsE & 1) { f94->func_0001E860(); flagsE ^= 1; f9C=0; fA0=0; fA4=0; fAC=0; f8A0=0x80000000; f8A4=0x80000000; f8A8=0x80000000; f8AC=0x80000000; } }
+void QuadTree::func_0017D1B0(void)
+{
+    if (active) {
+        f94->func_0001E860();
+        f9C = 0;
+        active = 0;
+        fA0 = 0;
+        fA4 = 0;
+        fAC = 0;
+        f8A0 = 0x80000000;
+        f8A4 = 0x80000000;
+        f8A8 = 0x80000000;
+        f8AC = 0x80000000;
+    }
+}
 S_QuadTreeListNode **QuadTreeNode::func_0017D210(int x, int y, S_QuadTreeListNode **r, int cx, int cy, int size)
 {
     int half;

@@ -666,6 +666,11 @@ int S_15D0_Pad::func_001D1AB0(int index, float value, int strength)
     return 0;
 }
 
+int S_15D0_Pad::func_001D1B50()
+{
+    return f6B8 != 0;
+}
+
 int S_15D0_Pad::func_001D1B60()
 {
     f6C0 = 0;

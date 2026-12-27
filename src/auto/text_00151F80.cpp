@@ -150,15 +150,15 @@ struct C_00151F80 {
     void func_00150900(S_151F80_Vec *a, S_151F80_Vec *b);
     void func_00151F80(int a0);
     void func_00152BA0(void);
-    S_1528D0_Vec GetPosTmp(void) {
-        if (f2c == 0) {
-            return *(S_1528D0_Vec *)&D_002A789C;
-        }
-        S_1528D0_Vec tmp;
-        f2c->f1a4->f4->func_00199B00(&tmp, 0);
+        __forceinline S_1528D0_Vec GetPosTmp(void) {
+          S_1528D0_Vec tmp;
+          if (f2c == 0) {
+              return *(S_1528D0_Vec *)&D_002A789C;
+          }
+          f2c->f1a4->f4->func_00199B00(&tmp, 0);
         return tmp;
     }
-    S_1528D0_Vec GetPosVal(void) {
+    __forceinline S_1528D0_Vec GetPosVal(void) {
         if (f2c == 0) {
             return *(S_1528D0_Vec *)&D_002A789C;
         }
@@ -290,42 +290,52 @@ void C_00151F80::func_00152300(float dt)
 #pragma optimize("", on)
 void C_00151F80::func_001528D0(float dt)
 {
-  S_151F80_Vec new_var;
   ffc -= D_00286CAC;
-  if ((ff8 == D_00275544) && (f100 == D_00275544)) {
+  if (ff8 == D_00275544 && f100 == D_00275544) {
     ff8 = fe8.x * (-10.0f);
     f100 = fe8.z * (-10.0f);
   }
-  {
   S_151F80_Vec *pos = &fe8;
   *pos = S_151F80_Vec(dt * ff8, dt * ffc, dt * f100) + (*pos);
   S_151F80_Vec v = fe8;
   v.y = 0.0f;
-  float sq = (v.x * v.x) + (v.z * v.z);
-  float len = AsmSqrtF(sq);
+  float len = AsmSqrtF(v.x * v.x + v.z * v.z);
   if (len > D_002A7870) {
-    S_151F80_Vec *pv = &v;
-    func_00150890(pv, pv);
+    func_00150890(&v, &v);
     v = v * D_002A7870;
     fe8.x = v.x;
     fe8.z = v.z;
   }
   if (fe8.y > D_002A786C) fe8.y = D_002A786C;
+  {
+    S_1528D0_Vec p;
+    S_1528D0_Vec tmp;
+    S_1528D0_Vec cur;
+    if (f2c == 0) {
+      *(int *)&tmp.x = *(int *)&D_002A789C.x;
+      *(int *)&cur.y = *(int *)&D_002A78A0;
+      *(int *)&cur.z = *(int *)&D_002A78A4;
+      *(int *)&cur.w = *(int *)&D_002A78A8;
+      pos = &fe8;
+    } else {
+      f2c->f1a4->f4->func_00199B00(&tmp, 0);
+      pos = &fe8;
+      *(int *)&cur.w = *(int *)&tmp.w;
+      *(int *)&cur.z = *(int *)&tmp.z;
+      *(int *)&cur.y = *(int *)&tmp.y;
+    }
+    *(int *)&cur.x = *(int *)&tmp.x;
+    p = cur;
+    S_151F80_Vec d = *pos * dt;
+    float x = d.x;
+    x += tmp.x;
+    p.x = x;
+    S_151F80_Vec e;
+    e = d;
+    p.y += e.y;
+    p.z += e.z;
+    f2c->f1a4->f4->func_00199600(p);
   }
-  S_1528D0_Vec tmp;
-  S_1528D0_Vec q;
-  if (f2c == 0) {
-    q = *((S_1528D0_Vec *) (&D_002A789C));
-  } else {
-    f2c->f1a4->f4->func_00199B00(&tmp, 0);
-    q = tmp;
-  }
-  S_1528D0_Vec p = q;
-  S_151F80_Vec d = fe8 * dt;
-  p.x += d.x;
-  p.y += (new_var = d).y;
-  p.z += d.z;
-  f2c->f1a4->f4->func_00199600(p);
   f2c->f1a4->func_00132D20();
 }
 

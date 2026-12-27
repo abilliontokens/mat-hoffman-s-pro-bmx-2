@@ -235,29 +235,24 @@ extern "C" void *memcpy(void *, const void *, unsigned int);
 #pragma optimize("a", off)
 int C_0013D780::func_0013D780(char *name, int a2, int a3, int *a4, void *a5, int a6, int *a7, int a8)
 {
-    volatile int result = 1;
+    int result = 1;
     int fileTotal = 0;
-    int zero = 0;
     int selected = -1;
-    int remain = 0;
     int flags = 0;
-    unsigned int fileSize;
     int chunkEnd = 0;
     int extraSize = 0;
     int extraStart = 0;
     char key = 0;
-    void *fp = 0;
+    void *fp;
     int idx;
-    int currentIndex;
-    int i;
     int ok;
     int version;
+    unsigned int fileSize;
+    int field1, field2, n;
     int hdr[2];
     int hdr2[2];
     char buf[260];
     S_0013D780_Ent *row;
-    char *cacheBuf;
-    char *ptr;
     char *end;
     int cnt;
     unsigned int chunkSize;
@@ -270,27 +265,24 @@ int C_0013D780::func_0013D780(char *name, int a2, int a3, int *a4, void *a5, int
                 if (e->name && func_001EA426(e->name, (int)name) == 0) {
                     if (!(e->flagsC & 0x20)) return 1;
                     func_0013C5D0(e, 1);
-                    e=last;
+                    e = last;
                 }
                 e++;
             } while (e != last);
         }
     }
-        if (active != -1) {
-            int activeIndex=active;
-            caches[activeIndex].f4 = -1;
-            selected = activeIndex;
-            caches[active].f8 = -0x6000;
-            active = -1;
-            goto have_cache;
-        }
-    {
-        int found;
-        memset(&found,0,sizeof found);
+    if (active != -1) {
+        int activeIndex = active;
+        caches[activeIndex].f4 = -1;
+        selected = activeIndex;
+        caches[active].f8 = -0x6000;
+        active = -1;
+    } else {
+        int found = 0;
         int cacheIndex = 0;
         do {
-            S_0013D780_Cache *slot=&caches[cacheIndex];
-            int st=slot->f4;
+            S_0013D780_Cache *slot = &caches[cacheIndex];
+            int st = slot->f4;
             if (st != -2 && (st == -1 || !(entries[st].f18 & 4))) {
                 selected = cacheIndex;
                 found = 1;
@@ -301,12 +293,11 @@ int C_0013D780::func_0013D780(char *name, int a2, int a3, int *a4, void *a5, int
         } while (cacheIndex < 8 && !found);
         if (!found) selected = -1;
     }
-have_cache:
     if (cur == -1) {
         count++;
         ents = (S_0013D780_Ent *)func_001E83E8(ents, count * 40);
         if (ents == 0) return 0;
-        idx=count-1;
+        idx = count - 1;
         cur = -1;
         row = &ents[idx];
         row->flagsC = 1;
@@ -316,175 +307,180 @@ have_cache:
         row->f8 = 0;
         row->f14 = 0;
         row->f24 = 0;
-        currentIndex=idx;
     } else {
         int scan = cur;
         cur = -1;
-        currentIndex=scan;
-        idx = currentIndex;
+        idx = scan;
         if (count > 1) {
             for (;;) {
                 scan++;
-                if (scan >= count) scan=0;
-                if (scan == currentIndex) break;
+                if (scan >= count) scan = 0;
+                if (scan == idx) break;
                 if (ents[scan].flagsC & 1) { cur = scan; break; }
             }
         }
     }
 
     fp = func_0014FDF0(name, D_00275FB4);
-    if (fp == 0) { result = 0; goto done; }
-    func_0014FED0(fp, 0, 0);
-    if (func_0014FE60(hdr, 8, fp) != 8) { result = 0; goto close_file; }
-    version = hdr[0];
-    fileSize = hdr[1];
-    if ((unsigned)version >= 2 && (unsigned)version <= 3) {
-    flags = 0;
-    a4 = 0;
-    if (version != 2) {
-        func_0014FE60(hdr2, 8, fp);
-        fileSize -= 8;
-        flags = hdr2[0];
-        if (a4) *a4 = hdr2[1];
-    }
-    if (a3 != 0) {
-        if ((flags & 0x80) == 0 || !(flags & 0x400)) goto invalid;
-        key = func_0013AB60(name);
-    }
-    if (flags & 0x40) {
-        func_0014FE60(&extraSize, 4, fp);
-        extraStart = D_0014FEE0(fp);
-        func_0014FED0(fp, extraSize, 1);
-        fileSize += -4 - extraSize;
-    }
-    if (a6 != 0) {
-        chunkEnd = AsmMinI(a6,(int)fileSize);
-        register int readSize = chunkEnd;
-        if (readSize > 0) {
-            func_0014FE60(a5, readSize, fp);
-            *a7 = readSize;
-            fileSize -= readSize;
-        } else {
-            *a7 = 0;
-            fileSize -= readSize;
-        }
-    }
-    if (fileSize > 0) func_0014FED0(fp, fileSize, 1);
-    func_0014FE60(hdr2, 8, fp);
-    cnt = hdr2[0];
-    chunkSize = hdr2[1];
-    chunkEnd = D_0014FEE0(fp) + chunkSize;
-    int n=0; int field1=0; int field2=0;
-    if (selected != -1) {
-    if (chunkSize < 0x6000) {
-        ptr=(char *)caches[selected].f0;
-        func_0014FE60(ptr,chunkSize,fp);
-        fileTotal=0;
-        ok=1;
-        fileSize=cnt;
-        do {
-            n=*(int *)ptr; ptr+=4;
-            memcpy(buf,ptr,n); ptr+=n; buf[n]=0;
-            if (flags&0x400) func_0013AC00((unsigned char *)buf,n,(unsigned char)key);
-            field1=*(int *)ptr; ptr+=4;
-            field2=*(int *)ptr; ptr+=4;
-            if (!func_0013AC40(buf,*(volatile int *)&idx,field1,field2,0,fileSize)) ok=0;
-            ++fileTotal; --fileSize;
-        } while(fileTotal!=cnt);
-    } else {
-        cacheBuf=(char *)caches[selected].f0;
-        char *cacheEnd;
-        ok=1;
-        i=0;
-        remain=chunkSize;
-        cacheEnd=(char *)caches[selected].f0+0x6000;
-        end=cacheEnd;
-        int carry=0;
-        do {
-            int capacity=0x5fff-carry;
-            int bytes=AsmMinI(remain,capacity);
-            remain-=bytes;
-            ptr=cacheBuf;
-            func_0014FE60(cacheBuf+carry,bytes,fp);
-            int left=cnt-i;
-            do {
-                end=ptr;
-                char *limit=cacheEnd;
-                if(limit-ptr<=4) break;
-                n=*(int *)ptr; ptr+=4;
-                if(limit-ptr<=n+8) break;
-                memcpy(buf,ptr,n); ptr+=n; buf[n]=0;
-                if(flags&0x400) func_0013AC00((unsigned char*)buf,n,(unsigned char)key);
-                field1=*(int *)ptr; ptr+=4;
-                field2=*(int *)ptr; ptr+=4;
-                if(!func_0013AC40(buf,*(volatile int *)&idx,field1,field2,0,left)) ok=0;
-                ++i; --left;
-            } while(i!=cnt);
-            char *limit=cacheEnd;
-            carry=limit-end-1;
-            memcpy(cacheBuf,end,carry);
-        } while(i!=cnt);
-    }
-    } else {
-        ok=1;
-        remain = cnt;
-        int rawIndex = 0;
-        do {
-            func_0014FE60(&n, 4, fp);
-            func_0014FE60(buf, n, fp);
-            buf[n] = 0;
-            if (flags & 0x400) func_0013AC00((unsigned char *)buf, n, (unsigned char)key);
-            func_0014FE60(&field1, 4, fp);
-            func_0014FE60(&field2, 4, fp);
-            if (!func_0013AC40(buf,*(volatile int *)&idx, field1, field2, 0, remain)) ok = 0;
-            rawIndex++;
-            remain--;
-        } while (rawIndex != cnt);
-    }
-chunks_done:
-    if (!ok) {
+    if (fp == 0) {
         result = 0;
-        for (i = 0; i < entryCount; i++) {
-            if (entries[i].f0 == *(volatile int *)&idx) func_0013AEC0(i);
-        }
+    } else {
+        func_0014FED0(fp, 0, 0);
+        if (func_0014FE60(hdr, 8, fp) != 8) {
+            result = 0;
+        } else do {
+            version = hdr[0];
+            fileSize = hdr[1];
+            if ((unsigned)version < 2 || (unsigned)version > 3) {
+                result = 0;
+                break;
+            }
+            flags = 0;
+            a4 = 0;
+            if (version != 2) {
+                func_0014FE60(hdr2, 8, fp);
+                fileSize -= 8;
+                flags = hdr2[0];
+                if (a4) *a4 = hdr2[1];
+            }
+            if (a3 != 0) {
+                if ((flags & 0x80) == 0) {
+                    result = 0;
+                    break;
+                }
+                if ((flags & 0x400) == 0) {
+                    result = 0;
+                    break;
+                }
+                key = func_0013AB60(name);
+            }
+            if (flags & 0x40) {
+                func_0014FE60(&extraSize, 4, fp);
+                extraStart = D_0014FEE0(fp);
+                func_0014FED0(fp, extraSize, 1);
+                fileSize += -4 - extraSize;
+            }
+            if (a6 != 0) {
+                chunkEnd = AsmMinI(a6, (int)fileSize);
+                int readSize = chunkEnd;
+                if (readSize > 0) {
+                    func_0014FE60(a5, readSize, fp);
+                    *a7 = readSize;
+                } else {
+                    *a7 = 0;
+                }
+                fileSize -= readSize;
+            }
+            if (fileSize > 0) func_0014FED0(fp, fileSize, 1);
+            func_0014FE60(hdr2, 8, fp);
+            cnt = hdr2[0];
+            chunkSize = hdr2[1];
+            chunkEnd = D_0014FEE0(fp) + chunkSize;
+            n = 0; field1 = 0; field2 = 0;
+            if (selected != -1) {
+                if (chunkSize < 0x6000) {
+                    char *ptr = (char *)caches[selected].f0;
+                    func_0014FE60(ptr, chunkSize, fp);
+                    int i = 0;
+                    ok = 1;
+                    int encoded = flags & 0x400;
+                    int remain = cnt;
+                    do {
+                        n = *(int *)ptr; ptr += 4;
+                        memcpy(buf, ptr, n); ptr += n; buf[n] = 0;
+                        if (encoded) func_0013AC00((unsigned char *)buf, n, key);
+                        field1 = *(int *)ptr; ptr += 4;
+                        field2 = *(int *)ptr; ptr += 4;
+                        if (!func_0013AC40(buf, idx, field1, field2, 0, remain)) ok = 0;
+                        i++; remain--;
+                    } while (i != cnt);
+                } else {
+                    char *cacheBuf = (char *)caches[selected].f0;
+                    char *cacheEnd;
+                    ok = 1;
+                    int i = 0;
+                    int remain = chunkSize;
+                    cacheEnd = (char *)caches[selected].f0 + 0x6000;
+                    end = cacheEnd;
+                    int carry = 0;
+                    do {
+                        int capacity = 0x5fff - carry;
+                        int bytes = AsmMinI(remain, capacity);
+                        remain -= bytes;
+                        char *ptr = cacheBuf;
+                        func_0014FE60(cacheBuf + carry, bytes, fp);
+                        int left = cnt - i;
+                        do {
+                            end = ptr;
+                            char *limit = cacheEnd;
+                            if (limit - ptr <= 4) break;
+                            n = *(int *)ptr; ptr += 4;
+                            if (limit - ptr <= n + 8) break;
+                            memcpy(buf, ptr, n); ptr += n; buf[n] = 0;
+                            if (flags & 0x400) func_0013AC00((unsigned char *)buf, n, key);
+                            field1 = *(int *)ptr; ptr += 4;
+                            field2 = *(int *)ptr; ptr += 4;
+                            if (!func_0013AC40(buf, idx, field1, field2, 0, left)) ok = 0;
+                            i++; left--;
+                        } while (i != cnt);
+                        char *limit = cacheEnd;
+                        carry = limit - end - 1;
+                        memcpy(cacheBuf, end, carry);
+                    } while (i != cnt);
+                }
+            } else {
+                ok = 1;
+                int remain = cnt;
+                int i = 0;
+                do {
+                    func_0014FE60(&n, 4, fp);
+                    func_0014FE60(buf, n, fp);
+                    buf[n] = 0;
+                    if (flags & 0x400) func_0013AC00((unsigned char *)buf, n, key);
+                    func_0014FE60(&field1, 4, fp);
+                    func_0014FE60(&field2, 4, fp);
+                    if (!func_0013AC40(buf, idx, field1, field2, 0, remain)) ok = 0;
+                    i++;
+                    remain--;
+                } while (i != cnt);
+            }
+            if (!ok) {
+                result = 0;
+                for (int i = 0; i < entryCount; i++) {
+                    if (entries[i].f0 == idx) func_0013AEC0(i);
+                }
+            }
+            if (version == 2) {
+                for (int i = 0; i < entryCount; i++) {
+                    if (entries[i].f0 == idx) entries[i].fC -= chunkEnd;
+                }
+            }
+            chunkSize = 0;
+        } while (0);
+        func_0014FED0(fp, 0, 2);
+        fileTotal = D_0014FEE0(fp);
+        func_0014FE50(fp);
     }
-    if (version == 2) {
-        for (i = 0; i < entryCount; i++) {
-            if (entries[i].f0 == *(volatile int *)&idx) entries[i].fC -= chunkEnd;
-        }
-    }
-} else { result=0; }
-goto close_done;
-invalid:
-    result=0;
-close_done:
-    currentIndex=*(volatile int *)&idx;
-close_file:
-    func_0014FED0(fp, 0, 2);
-    fileTotal = D_0014FEE0(fp);
-    func_0014FE50(fp);
-    zero = 0;
-done:
     active = selected;
-    if (result != zero) {
-        row = &ents[currentIndex];
+    if (result != 0) {
+        row = &ents[idx];
         row->flagsC = flags | 2;
-        row->f10 = (void *)zero;
+        row->f10 = 0;
         row->name = (void *)func_001E8AA5((int)strlen(name) + 1);
         strcpy((char *)row->name, name);
         row->f14 = fileTotal;
         row->f18 = chunkEnd;
-        row->f8 = zero;
+        row->f8 = 0;
         row->f20 = extraSize;
         row->f1C = extraStart;
-        row->f24 = (unsigned char)key;
+        row->f24 = key;
         if (a2 != 0) {
             func_0013B760(row, 0);
             func_0013B9C0(row, 0);
         }
     } else {
-        func_0013B840(&ents[currentIndex]);
-        cur = currentIndex;
+        func_0013B840(&ents[idx]);
+        cur = idx;
     }
     return result;
 }

@@ -2,8 +2,11 @@
 #include "common.h"
 #include "ghidra.h"
 #include "string.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 extern float D_00275544;
-extern float D_002B8F90, D_002B8F98, D_002B8FA0, D_002A18EC, D_002A18E8;
+static float D_002B8F90;
+extern float D_002B8F98, D_002B8FA0, D_002A18EC, D_002A18E8;
 struct Rect_523D0 { int left, top, right, bottom; };
 struct Render_523D0 {
  virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -35,6 +38,18 @@ struct C_00168F40 {
 };
 typedef C_00168F40 C_00168280;
 
+/* texture rectangle of a widget, at Img_51F + 0x3C */
+struct UvRect_51F {
+    float u0, v0, u1, v1;
+    void SetStart(const float &u, const float &v, const float &u2) { u0 = u; v0 = v; u1 = u2; }
+    void SetEnd(float v) { v1 = v; }
+};
+/* dirty bits of a widget, at Img_51F + 0x58 */
+struct Dirty_51F {
+    u8 bits;
+    void Mark(int mask) { bits |= mask; }
+};
+
 /* photo-preset widget (0x64 bytes) */
 struct Img_51F {
     char pad0[0x14];
@@ -57,6 +72,7 @@ struct Img_51F {
     union {
         u8 flags;
         struct { u8 f58_0 : 1; u8 f58_1 : 1; u8 f58_2 : 1; };
+        struct { bool moved : 1; bool recolored : 1; bool retextured : 1; } dirty;
     };
                      Img_51F *func_001D5760(void);
     Img_51F *func_001D5810(const char *name, float x, float y, int z);
@@ -69,6 +85,7 @@ struct Img_51F {
     void SetPosition(float x, float y) { if (f14 != x || f18 != y) { f14 = x; f18 = y; f58_0 = 1; } }
     void SetColor(float r, float g, float b, float a) { f3C = r; f40 = g; f44 = b; f48 = a; f58_2 = 1; }
     void SetAlpha(unsigned char alpha) { cb.hi = alpha; f58_1 = 1; }
+    void SetUv(const float &u0, const float &v0, const float &u1, const float &v1) { f3C = u0; f40 = v0; f44 = u1; flags |= 4; f48 = v1; }
 };
 
 struct C_00051CF0_74 {
@@ -457,29 +474,50 @@ int C_00051CF0::func_00052360(int a, int b)
     return func_00033320(a, b);
 }
 
+/* the object the method at 0x00052530 makes for unk1C4 (0xEC bytes) */
+struct RoadTripTimer_52530 {
+    RoadTripTimer_52530 *func_00104120(int a);
+    C_000529D0_1C4 *func_00104170(int a, int b);
+};
+
 void C_00051CF0::func_000523D0() {
  Rect_523D0 r;
  if (unk358 && !*(int *)((char *)D_002A8490 + 0x274)) {
    r.left=0; r.right=640; r.top=0; r.bottom=448;
    ((Render_523D0 *)D_002EFDB8)->v10(&r,241);
- } else if (unk358) {
+  } else if (unk358) {
    Img_51F *img = unk2A8;
-   double alpha = D_002B8F90 + 0.5f;
-   img->f3C=1.0f; img->f40=1.0f; img->f44=D_002B8F90;
-   img->f58_2=1;
-   img->f48=alpha;
+   float alpha = D_002B8F90 + D_002A18EC;
+   float *uv = &img->f3C;
+   uv[0]=1.0f; uv[1]=1.0f; uv[2]=D_002B8F90; img->flags |= 4;
+   _ReadWriteBarrier();
+   uv[3]=alpha;
    D_002B8F90 += D_002A18E8 * *(float *)((char *)D_002A8490+0x244);
-   if (D_002B8F90 > 0.5f) D_002B8F90=0.0f;
-   unk2A8->func_001D5AD0(); unk2AC->func_001D5AD0();
-   unk2B0->func_001D5AD0(); unk2B4->func_001D5AD0();
+   if (D_002B8F90 > D_002A18EC) D_002B8F90=0.0f;
+   unk2A8->func_001D5AD0();
+   unk2AC->func_001D5AD0();
+   unk2B0->func_001D5AD0();
+   unk2B4->func_001D5AD0();
    r.left=0; r.right=640; r.top=0;
    r.bottom=(int)(D_002779FC-D_002B8F98);
    ((Render_523D0 *)D_002EFDB8)->v10(&r,241);
    r.top=r.bottom;
-   r.right=(int)(D_00277A00-D_002B8FA0); r.bottom=448;
+   r.right=(int)(D_00277A00-D_002B8FA0);
+   r.bottom=448;
    ((Render_523D0 *)D_002EFDB8)->v10(&r,241);
- }
+  }
  func_00031410();
+}
+
+/* merged into func_000523D0's symbol until it is cut at 0x00052530 */
+int __fastcall func_00052530(C_00051CF0 *self)
+{
+    char *state = *(char **)((char *)D_002A8490 + 0x2E0);
+    if (*(int *)(state + 8) == 0) {
+        void *p = func_001E8A44(0xec);
+        self->unk1C4 = (p ? ((RoadTripTimer_52530 *)p)->func_00104120(1) : 0)->func_00104170(0xd2, 0x4aa60);
+    }
+    return 1;
 }
 
 int C_00051CF0::func_00052590(int idx)

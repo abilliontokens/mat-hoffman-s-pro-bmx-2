@@ -193,6 +193,7 @@ struct GameObject {
     char pad20;
     u8 f21;
     void func_00157680(void);
+    void func_001576A0(void);
     void func_001576E0(void);
     void func_00157710(void);
     void func_00157740(unsigned int flags);
@@ -298,9 +299,16 @@ void C_00157660::func_00157660(void)
 
 void GameObject::func_00157680(void)
 {
-    GameObject *c;
-    for (c = f10; c != 0; c = c->fC) {
-        if (!(c->f21 & 8)) c->v8();
+    for (GameObject *node = f10; node != 0; node = node->fC) {
+        if (!(node->f21 & 8)) node->v8();
+    }
+}
+
+/* merged into func_00157680's symbol until it is cut at 0x001576A0 */
+void GameObject::func_001576A0(void)
+{
+    for (GameObject *node = f10; node != 0; node = node->fC) {
+        if (!(node->f21 & 8)) node->v9();
     }
 }
 

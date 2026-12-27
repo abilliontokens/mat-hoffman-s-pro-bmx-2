@@ -398,17 +398,26 @@ void C_0011BBB0::func_0011BBB0(V4_0011C3F0 a)
 
 void C_0011C3F0::func_0011C3F0(float *m, float dt)
 {
-    V4_0011C3F0 buf(V4_0011C3F0::NoInit);
+    struct Segment {
+        V4_0011C3F0 points[2];
+        static void *operator new(unsigned int, void *p) { return p; }
+    };
+    struct Work {
+        Work() : buf(V4_0011C3F0::NoInit) {}
+        float data[8];
+        V4_0011C3F0 buf;
+    } work;
+    V4_0011C3F0 &buf = work.buf;
     if (this->f80 != 0) {
         V4_0011C3F0 dir;
         buf = this->f24;
         this->f80->func_000BA430(&buf, &dir, 0, 0);
     }
-    V4_0011C3F0 seg[2];
-    *seg = this->f24;
-    seg->y += 5.0f;
-    *(seg + 1) = this->f24;
-    (seg + 1)->y -= 1000.0f;
+    V4_0011C3F0 *seg = (new (work.data) Segment)->points;
+    seg[0] = this->f24;
+    seg[0].y = seg[0].y + 5.0f;
+    seg[1] = this->f24;
+    seg[1].y = seg[1].y - 1000.0f;
     V4_0011C3F0 hit;
     V4_0011C3F0 nrm;
     if (func_00134DE0(seg, &hit, &nrm, 0, this->fF4, this->fF0, -1, 0, 1) == 0) {

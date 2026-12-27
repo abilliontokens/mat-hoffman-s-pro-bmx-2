@@ -311,8 +311,8 @@ struct C_C5FA0_Mgr {
 struct C_C5FA0_Input { int func_00136170(int, int, int); };
 extern char D_00278070[], D_0027E1DC[], D_00278400[], D_002782AC[];
 extern "C" void *func_001E8920(void *, const void *, int);
-int __stdcall func_001BF050(int);
 struct BmxUIPageParkEditor {
+    int func_001BF050(int a);
     void func_000C59C0();
     void func_000C5EA0();
     void func_001578D0();
@@ -409,48 +409,28 @@ void BmxUIPageParkEditor::func_000C59C0()
     f29C = 1;
     f2A4 = 0;
     for (i = 0; i < 16; i++) {
-        if (sub->func_000BC0F0(i))
-            continue;
-        D_002A8490->p2E0->f2C0->func_0005C1E0(i);
+        if (sub->func_000BC0F0(i) == 0)
+            D_002A8490->p2E0->f2C0->func_0005C1E0(i);
     }
     for (k = 0, off = 0; off < 0x1a80; off += 0x1a8, k++) {
         if (D_002A8490->p2E0->f2C0->func_0005C1D0(k) == 0) {
             if (off == 0x1a8 || off == 0x4f8 || off == 0x9f0 || off == 0xd40 || off == 0x13e0 || off == 0x18d8) {
                 int index = sub->f150->f484->func_0001B3C0(sub->f27c + off);
-                char *obj = (char *)sub->f150->f484->f2c->f28[index]->f1a4;
-                ((S59_Obj *)obj)->v5();
+                ((S59_Obj *)sub->f150->f484->f2c->f28[index]->f1a4)->v5();
             }
         } else if (D_002A8490->p2E0->f4 == 0) {
             if (off == 0x1a8 || off == 0x4f8 || off == 0x9f0 || off == 0xd40 || off == 0x13e0 || off == 0x18d8) {
-                int arg = sub->f27c + off;
-                C_59C0_Tab3 *t = sub->f150->f484;
-                arg = t->func_0001B3C0(arg);
-                C_59C0_Res **entries = sub->f150->f484->f2c->f28;
-                _ReadWriteBarrier();
-                char *obj = (char *)entries[arg]->f1a4;
-                __assume(obj != 0);
-                const int *table = *(const int **)obj;
-                int adjustment = table[1];
-                __assume(table[0] != (int)obj);
-                __assume(table[1] != (int)table);
-                S59_Base &base = *(S59_Base *)(obj + adjustment);
-                base.v5();
+                int index = sub->f150->f484->func_0001B3C0(sub->f27c + off);
+                C_59C0_Res *res = sub->f150->f484->f2c->f28[index];
+                __assume(res != 0);
+                ((S59_Obj *)res->f1a4)->v5();
             }
         } else {
             if (off == 0x1a8 || off == 0x4f8 || off == 0x9f0 || off == 0xd40 || off == 0x13e0 || off == 0x18d8) {
-                int arg = sub->f27c + off;
-                C_59C0_Tab3 *t = sub->f150->f484;
-                arg = t->func_0001B3C0(arg);
-                C_59C0_Res **entries = sub->f150->f484->f2c->f28;
-                _ReadWriteBarrier();
-                char *obj = (char *)entries[arg]->f1a4;
-                __assume(obj != 0);
-                const int *table = *(const int **)obj;
-                int adjustment = table[1];
-                __assume(table[0] != (int)obj);
-                __assume(table[1] != (int)table);
-                S59_Base &base = *(S59_Base *)(obj + adjustment);
-                base.v7();
+                int index = sub->f150->f484->func_0001B3C0(sub->f27c + off);
+                C_59C0_Res *res = sub->f150->f484->f2c->f28[index];
+                __assume(res != 0);
+                ((S59_Obj *)res->f1a4)->v7();
             }
         }
     }

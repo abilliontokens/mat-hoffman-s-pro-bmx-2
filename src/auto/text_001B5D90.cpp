@@ -31,7 +31,7 @@ struct C_001B65F0 {
 struct C_001BBAA0 {
     void func_001BBAA0(void *owner, void *fn);
 };
-extern char D_0001C0B0;
+void __cdecl func_0001C0B0(int a, int b, char *obj, int flag);
 extern char D_0001B360;
 struct S_001B5D90_Item {
     char pad0[4];
@@ -366,7 +366,7 @@ int C_001B5D90::func_001B5D90(S_001B5D90_Param *param, C_001BBAA0 *obj) {
     *item->f78 = 0;
     f200 = param->f3b4;
     if (obj)
-        obj->func_001BBAA0(this, &D_0001C0B0);
+        obj->func_001BBAA0(this, (void *)func_0001C0B0);
     return 1;
 }
 

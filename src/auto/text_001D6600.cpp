@@ -13,13 +13,25 @@ struct TextureInit_001D6B70 {
 };
 extern int D_002A83E0;
 
-extern float D_00275460, D_002755E4, D_002F0B90, D_002ABDD0, D_002ABDD4, D_002ABE5C;
+extern float D_00275460, D_002755E4, D_002ABE5C;
+static float D_002ABDD0 = 1.0f;
+extern float D_002ABDD4;
+static float D_002F0B90;
 extern int D_002ABDCC;
 
 static __forceinline float Advance_001D6600(float &x, short n) { x += (float)n; return x; }
 struct Pair_001D6600 { float x, y; Pair_001D6600(float a, float b) : x(a), y(b) {} };
 struct Scale_001D6600 { char pad0[8]; int f8; int fC; };
 static __forceinline Pair_001D6600 Size_001D6600(Scale_001D6600 *sc) { return Pair_001D6600((float)sc->f8, (float)sc->fC); }
+
+struct Vec2_001D6600 { float x, y; };
+static __forceinline Vec2_001D6600 ToVec2_001D6600(int w, int h) { Vec2_001D6600 r; r.x = (float)w; r.y = (float)h; return r; }
+template <class T> struct TVec2_001D6600 { T x, y; TVec2_001D6600(const T &a, const T &b) : x(a), y(b) {} };
+template <class T> static __forceinline void Set2_001D6600(T &x, T &y, const T &a, const T &b) { x = a; y = b; }
+struct Texels_001D6600 { int h, w; Texels_001D6600(const int &a, const int &b) { w = a; h = b; } };
+static __forceinline float Extent_001D6600(float size, float lo, float hi) { return size * (hi - lo); }
+struct IVec2_001D6600 { int x, y; };
+static __forceinline IVec2_001D6600 GetSize_001D6600(Scale_001D6600 *sc) { return *(IVec2_001D6600 *)&sc->f8; }
 
 struct Owner_001D6600 { Scale_001D6600 *func_0018C070(void); };
 struct Glyph_001D6600 {
@@ -49,6 +61,7 @@ struct Display_001D6600 { char pad0[0x1e0]; unsigned int w; unsigned int h; };
 struct Gfx_001D6600 { int f0; Display_001D6600 *f4; };
 extern Gfx_001D6600 *D_002EFDB8;
 void *__stdcall func_001FF410(void *buffer, int flags);
+static __forceinline Vertex_001D6600 *LockVertices_001D6600(Stream_001D6600 *stream, int flags) { return (Vertex_001D6600 *)func_001FF410(stream->buf, flags); }
 
 static __forceinline void Identity_001D6600(Mat_001D6600 *&p)
 {
@@ -263,135 +276,166 @@ struct XboxTextureMapVtbl {
     virtual int slot8(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9);
 };
 
-#pragma optimize("a", on)
+/* the positions of a glyph's two triangles */
+static __forceinline void QuadPos_001D6600(float *v, float x0, float y0, float x1, float y1, float z)
+{
+  float lx, by, ty, rx;
+  v[0] = z;
+  v[6] = z;
+  v[12] = z;
+  v[18] = z;
+  v[24] = z;
+  v[30] = z;
+  v[-2] = (lx = x0 * D_002ABDD0);
+  double scaleY = D_002ABDD4;
+  v[-1] = (by = (float) (y1 * scaleY));
+  v[4] = lx;
+  v[5] = (ty = y0 * D_002ABDD4);
+  v[10] = (rx = x1 * D_002ABDD0);
+  v[11] = ty;
+  v[16] = rx;
+  v[17] = ty;
+  v[22] = rx;
+  v[23] = by;
+  v[28] = lx;
+  v[29] = by;
+}
+/* a line of text and its drawing */
+struct Text_001D6600 : C_001D6600
+{
+  __forceinline void Draw();
+};
+__forceinline void Text_001D6600::Draw()
+{
+  if (this->f4E & 2)
+  {
+    this->func_001D6440();
+  }
+  Vertex_001D6600 *verts = 0;
+  if (this->f4E & 0xd)
+  {
+    void *buffer = this->f58->buf;
+    verts = (Vertex_001D6600 *) func_001FF410(buffer, 0);
+  }
+  if (this->f4E & 5)
+  {
+    Scale_001D6600 *texture = this->f40->func_0018C070();
+    int texW = *(volatile int *) &texture->f8;
+    int texH = *(volatile int *) &texture->fC;
+    volatile float width = (float) texW;
+    float sizeX = width;
+    volatile float height = (float) texH;
+    float sizeY = height;
+    float x = this->x14;
+    float y = this->y18;
+    float right;
+    float bottom;
+    if (this->f4E & 0x10)
+    {
+      float r = 1.0f / this->f34;
+      this->f4E &= ~0x10;
+      x = x * r;
+      y = y * r;
+    }
+    float pen = x;
+    float baseY = y;
+    float z = this->f3C;
+    int i = 0;
+    if (i < this->f50)
+    {
+      float *v = &verts->z;
+      for (; i < this->f50; i++, v += 36)
+      {
+        Glyph_001D6600 *e = this->f54[this->f0[i]];
+        if (e == 0)
+        {
+          if (this->f54[0] == 0)
+          {
+            continue;
+          }
+          e = this->f54[0];
+        }
+        if (e->f1C != 0)
+        {
+          float lastU;
+          float lastV;
+          float invW;
+          float invH;
+          Vec2_001D6600 tl;
+          Vec2_001D6600 br;
+          pen += (float) e->s14;
+          x = pen - D_002F0B90;
+          right = x + (float) e->s16;
+          y = baseY - D_002F0B90;
+          bottom = y + (float) e->s1A;
+          QuadPos_001D6600(v, x, y, right, bottom, z);
+          x = (float) ((int) (((lastU = width - 1.0f) * e->f4) + D_002ABE5C));
+          y = (float) ((int) (((lastV = height - 1.0f) * e->fC) + D_002ABE5C));
+          tl.x = x * (invW = (double) D_00275460 / width);
+          br.x = ((float) ((int) ((lastU * e->f8) + D_002ABE5C))) * invW;
+          tl.y = y * (invH = (double) D_00275460 / height);
+          br.y = ((float) ((int) ((lastV * e->f10) + D_002ABE5C))) * invH;
+          v[2] = tl.x;
+          v[3] = br.y;
+          v[8] = tl.x;
+          v[9] = tl.y;
+          v[14] = br.x;
+          v[15] = tl.y;
+          v[20] = br.x;
+          v[21] = tl.y;
+          v[26] = br.x;
+          v[27] = br.y;
+          v[32] = tl.x;
+          v[33] = br.y;
+          pen += (float) e->s18;
+        }
+        else
+        {
+          right = x + sizeX * (e->f8 - e->f4);
+          bottom = (float) (double) (sizeY * (e->f10 - e->fC)) + y;
+          QuadPos_001D6600(v, x, y, right, bottom, z);
+          v[2] = e->f4;
+          v[3] = e->f10;
+          v[8] = e->f4;
+          v[9] = e->fC;
+          v[14] = e->f8;
+          v[15] = e->fC;
+          v[20] = e->f8;
+          v[21] = e->fC;
+          v[26] = e->f8;
+          v[27] = e->f10;
+          v[32] = e->f4;
+          v[33] = e->f10;
+          x = right;
+        }
+      }
+    }
+    this->f4E &= ~4;
+    this->f4E &= ~1;
+  }
+  if (this->f4E & 8)
+  {
+    for (int j = 0; j < (this->f50 * 6); j++)
+    {
+      verts[j].color = this->f48;
+    }
+
+    this->f4E &= ~8;
+  }
+  this->f58->count = this->f50 * 6;
+  AsmIdentityMatrix(this->f58->mat.m);
+  this->f58->mat.m[3] = (float) D_002EFDB8->f4->w;
+  this->f58->mat.m[7] = (float) D_002EFDB8->f4->h;
+  this->f58->mat.m[0] = this->f34;
+  this->f58->mat.m[5] = this->f34;
+  if (D_002ABDCC != 0)
+  {
+    ((Draw_001D6600 *) this->f5C)->func_001446B0(this->f58, 0, -1);
+  }
+}
 void C_001D6600::func_001D6600(void)
 {
-    if (this->f4E & 2) {
-        this->func_001D6440();
-    }
-    Vertex_001D6600 *verts = 0;
-    if (this->f4E & 0xd) {
-        verts = (Vertex_001D6600 *)func_001FF410(this->f58->buf, 0);
-    }
-    if (this->f4E & 5) {
-        Scale_001D6600 *sc = this->f40->func_0018C070();
-        int iw = *(volatile int *)&sc->f8;
-        int ih = *(volatile int *)&sc->fC;
-        volatile float width = (float)iw;
-        float height = (float)ih;
-        float fw, fh;
-        fw = width;
-        memcpy(&fh, &height, 4);
-        float x = this->x14;
-        float y = this->y18;
-        float z;
-
-        if (this->f4E & 0x10) {
-            float r = 1.0f / this->f34;
-            this->f4E &= ~0x10;
-            x = x * r;
-            y = y * r;
-        }
-        float pen = x;
-        float baseY = y;
-        z = this->f3C;
-        int i = 0;
-        if (i < this->f50) {
-        float *v = &verts->z;
-        for (; i < this->f50; i++, v += 36) {
-            Glyph_001D6600 *e = this->f54[this->f0[i]];
-
-            if (e == 0) {
-                Glyph_001D6600 *fallback = this->f54[0];
-                if (fallback == 0) {
-                    continue;
-                }
-                e = fallback;
-            }
-            if (e->f1C != 0) {
-                float left, right, bottom;
-                float u0, u1, v0, v1;
-                float wm1, hm1;
-                float lx, rx, ty, by;
-
-                { double offset = (float)e->s14;
-                  pen = offset + pen; }
-                { double penX = pen; left = penX - D_002F0B90; }
-                right = (float)e->s16 + left;
-                { double penY = baseY; y = penY - D_002F0B90; }
-                bottom = (float)e->s1A + y;
-                
-                
-                
-                
-                v[0] = z; v[6] = z; v[18] = z;
-                v[24] = z; v[12] = z; v[30] = z;
-                v[-2] = lx = left * D_002ABDD0; { double sy = D_002ABDD4; v[-1] = by = sy * bottom; }
-                v[4] = lx; v[5] = ty = D_002ABDD4 * y;
-                { double sx = D_002ABDD0; v[10] = rx = sx * right; } v[11] = ty;
-                v[16] = rx; v[17] = ty;
-                v[22] = rx; v[23] = by;
-                v[28] = lx; v[29] = by;
-                x = (float)(int)((wm1 = width - D_00275460) * e->f4 + D_002ABE5C);
-                y = (float)(int)((hm1 = height - D_00275460) * e->fC + D_002ABE5C);
-                float invw = (double)D_00275460 / width;
-                u0 = x * invw;
-                u1 = (float)(int)(wm1 * e->f8 + D_002ABE5C) * invw;
-                float invh = (double)D_00275460 / height;
-                v0 = y * invh;
-                v1 = (float)(int)(hm1 * e->f10 + D_002ABE5C) * invh;
-                v[2] = u0; v[3] = v1;
-                v[8] = u0; v[9] = v0;
-                v[14] = u1; v[15] = v0;
-                v[20] = u1; v[21] = v0;
-                v[26] = u1; v[27] = v1;
-                v[32] = u0; v[33] = v1;
-                { double advance = (float)e->s18;
-                  pen = advance + pen; }
-            } else {
-                float right = (e->f8 - e->f4) * fw + x;
-                float bottom = (e->f10 - e->fC) * fh + y;
-                float lx;
-                float by;
-                float ty;
-                float rx;
-
-                v[0] = z; v[6] = z; v[12] = z;
-                v[18] = z; v[24] = z; v[30] = z;
-                v[-2] = lx = x * D_002ABDD0; { double sy = D_002ABDD4; v[-1] = by = sy * bottom; }
-                v[4] = lx; v[5] = ty = D_002ABDD4 * y;
-                { double sx = D_002ABDD0; v[10] = rx = sx * right; } v[11] = ty;
-                v[16] = rx; v[17] = ty;
-                v[22] = rx; v[23] = by;
-                v[28] = lx; v[29] = by;
-                v[2] = e->f4; v[3] = e->f10;
-                v[8] = e->f4; v[9] = e->fC;
-                v[14] = e->f8; v[15] = e->fC;
-                v[20] = e->f8; v[21] = e->fC;
-                v[26] = e->f8; v[27] = e->f10;
-                v[32] = e->f4; v[33] = e->f10;
-                x = right;
-            }
-        }
-        }
-        this->f4E &= ~4;
-        this->f4E &= ~1;
-    }
-    if (this->f4E & 8) {
-        for (int j = 0; j < this->f50 * 6; j++) {
-            verts[j].color = this->f48;
-        }
-        this->f4E &= ~8;
-    }
-    this->f58->count = this->f50 * 6;
-    AsmIdentityMatrix(this->f58->mat.m);
-    this->f58->mat.m[3] = (float)D_002EFDB8->f4->w;
-    this->f58->mat.m[7] = (float)D_002EFDB8->f4->h;
-    this->f58->mat.m[0] = this->f34;
-    this->f58->mat.m[5] = this->f34;
-    if (D_002ABDCC != 0) {
-        ((Draw_001D6600 *)this->f5C)->func_001446B0(this->f58, 0, -1);
-    }
+  ((Text_001D6600 *) this)->Draw();
 }
 #pragma optimize("", on)
 XboxTextureMap *XboxTextureMap::func_001D6AD0(void *param)
@@ -421,17 +465,29 @@ void XboxTextureMap::func_001D6B00(void)
 }
 
 #pragma optimize("a", on)
-XboxTextureMap *XboxTextureMap::func_001D6B70(void) {
- int dims[2]; XboxTextureMap *q=0;
- if(fB8) {
- func_001FCEA0(fB8,0,dims,0,0x80);
- XboxTextureMap *p=(XboxTextureMap*)func_001E8A44(0x110);
- q=p ? Init_001D6B70(p) : 0;
- if(q != 0) {
- if(q->slot8(dims[1],f8,fC,(dims[0]<<3)/func_001B2910(fA4),fA0,fA4,fA4,0,0)) return q;
- q->slot0(1);
- }
- } return 0;
+XboxTextureMap *XboxTextureMap::func_001D6B70(void)
+{
+    int dims[2];
+
+    if (fB8) {
+        func_001FCEA0(fB8, 0, dims, 0, 0x80);
+        XboxTextureMap *p = (XboxTextureMap *)func_001E8A44(0x110);
+        XboxTextureMap *copy = p ? Init_001D6B70(p) : 0;
+        if (!copy) {
+            return 0;
+        }
+        if (copy->slot8(dims[1], f8, fC, (dims[0] << 3) / func_001B2910(fA4), fA0, fA4, fA4, 0, 0)) {
+            return copy;
+        }
+        copy->slot0(1);
+    }
+    return 0;
+}
+
+/* 0x1D6C30, merged into func_001D6B70 by the analysis: a stub that takes three stack arguments and returns 1 */
+int __stdcall func_001D6C30(int, int, int)
+{
+    return 1;
 }
 #pragma optimize("", on)
 int __stdcall func_001D6C40(int a0, int a1) {

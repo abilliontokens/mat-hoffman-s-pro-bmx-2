@@ -575,19 +575,19 @@ extern "C" int func_001DC8A0(void *, void *, int);
 #pragma optimize("a", off)
 int __stdcall func_0013B530(S_BufSet *set, char *dst, int size, unsigned int off)
 {
- unsigned int storage[0x1800]; char *buf=(char*)storage;
- int idx=off/set->sizes[0];
+ if (0) { func_001DC8A0(dst,(char*)&set,0); func_001DC8A0(dst,(char*)&size,0); func_001DC8A0(dst,(char*)&off,0); }
+ char buf[0x6000];
  int *sizes=set->sizes;
- for(int left=idx;left>0;--left) off-=*sizes++;
+ int idx=off/ *sizes;
+ if(idx>0){int *q=sizes; int left=idx; do {off-=*q++;}while(--left);}
  if(size+off>(unsigned)set->sizes[idx]){
  char *p=buf;
- if(0) memcpy(&size,&off,sizeof(size));
  for(int i=idx;size>0;i++){
- int n=AsmMinI((*(S_BufSet *volatile*)&set)->sizes[i]-off,size);
- memcpy(p,(char*)(*(S_BufSet *volatile*)&set)->bufs[i]+off,n);
+ int n=AsmMinI(set->sizes[i]-off,size);
+ memcpy(p,(char*)set->bufs[i]+off,n);
  size-=n;
  p+=n;
- *(volatile unsigned*)&off=0;
+ off=0;
  }
  return func_001DC8A0(dst,buf,0x6000);
  }

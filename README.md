@@ -1,6 +1,7 @@
 # Mat Hoffman's Pro BMX 2 decompilation
 
-**Progress: 70.1% of the code — 5,185 of 5,556 functions matched** (2026-12-10).
+**Progress: 100% of the game's own code — 6,656 of 6,656 functions matched** (2026-12-27). The 1,636 functions set aside
+(Xbox SDK, C runtime and Bink library code, and a few system stubs) are not counted.
 
 The function map, one square per function of the game's program; green where the C++ in `src/` compiles to the game's
 code exactly (legend: to do, tried, close, working, matched, polished, set aside, not C):

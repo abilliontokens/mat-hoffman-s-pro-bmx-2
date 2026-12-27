@@ -6,7 +6,9 @@ struct S_C7120_Call {
  int func_000301D0();
  int func_00136170(int,int,int);
  void func_000B9A80(int,int);
+ void func_000B9A80(int,bool);
  void func_00094E40(int,int,int);
+ void func_00094E40(int,bool,int);
  int func_0005C1D0(int);
  void func_000BC3E0(int);
  void func_0005B3F0();
@@ -63,10 +65,59 @@ struct S_000C6E70_Widget {
 };
 
 /* BmxUIPageParkLevel (vtable 0x0027E1F4) */
+struct ParkLevelState {
+    char pad0[0x48];
+    int f48;
+    char pad4C[0x150 - 0x4C];
+    char f150[0x40];
+    int f190;
+    char pad194[0x1B0 - 0x194];
+    int f1B0;
+    char pad1B4[0x1F0 - 0x1B4];
+    int f1F0;
+    char f1F4[0x2C0 - 0x1F4];
+    S_C7120_Call *f2C0;
+    char pad2C4[0x2FC - 0x2C4];
+    S_C7120_Call *f2FC;
+    int f300;
+    void func_0005B3F0();
+};
+struct ParkLevelGame {
+    char pad0[8];
+    S_C7120_Call *f8;
+    char padC[0x2E0 - 0xC];
+    ParkLevelState *f2E0;
+};
+struct ParkLevelProfile { char pad0[0x74]; S_C7120_Call *f74; };
+struct ParkLevelEntry { char pad0[0x104]; char name[0x1C]; int *park; int f124; char pad128[0x1A8 - 0x128]; };
+struct ParkLevelPark { char pad0[0x104]; char name[0x1C]; };
+struct ParkLevelMenu {
+    char pad0[0x24];
+    S_C7120_Call *f24;
+    char pad28[0x134 - 0x28];
+    int f134, f138;
+    char pad13C[0x25C - 0x13C];
+    ParkLevelProfile *f25C;
+    char pad260[0x27C - 0x260];
+    ParkLevelEntry *levels;
+    ParkLevelPark *parks;
+    void func_000BC3E0(int);
+};
+#define PARK_GAME (*(ParkLevelGame **)&D_002A8490)
 struct C_000C6E70 {
-    char pad0[0x2D4];
+    char pad0[0x124];
+    ParkLevelMenu *f124;
+    char pad128[0x28C - 0x128];
+    int f28C, f290, f294, f298;
+    float f29C;
+    int f2A0, f2A4, f2A8, f2AC, f2B0;
+    char pad2B4[8];
+    int f2BC, f2C0;
+    char pad2C4[0x2D4 - 0x2C4];
     short f2D4;
-    char pad2D6[0x2F0 - 0x2D6];
+    char pad2D6[0x2E0 - 0x2D6];
+    int f2E0;
+    char pad2E4[0x2F0 - 0x2E4];
     S_000C6E70_Widget *f2F0;
     S_000C6E70_Widget *f2F4;
     S_000C6E70_Widget *f2F8;
@@ -83,6 +134,31 @@ struct C_000C6E70 {
     void func_000C6CA0();
     void func_000C6D70();
     void func_00157960();
+};
+
+extern float D_0027DE74, D_00278C48;
+/* BmxUIPageParkLevel as its update method (0x000C76B0) sees it */
+struct ParkLevelPageUpdate {
+    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
+    virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();
+    virtual void v08(); virtual void v09(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual int onKey(int,int);
+    char pad4[0x290 - 4];
+    int f290, f294, f298;
+    float f29C;
+    int f2A0, f2A4;
+    char pad2A8[0x2BC - 0x2A8];
+    int f2BC, f2C0;
+    float f2C4;
+    int f2C8, f2CC, f2D0, f2D4;
+    float f2D8, f2DC;
+    char pad2E0[0x2F0 - 0x2E0];
+    unsigned char *f2F0;
+    void func_001BED00(float);
 };
 
 struct BmxUIPageTwoPlayer {
@@ -187,55 +263,127 @@ return;
 }
 
 int C_000C6E70::func_000C7120(int a,int b) {
- S_C7120_Call *sound=C7120_P(C7120_P(this,0x124),0x24);
- if(C7120_P(C7120_P(C7120_P(this,0x124),0x25c),0x74)->func_000301D0()) return 0;
- if(C7120_I(C7120_P(this,0x124),0x138)==4 || C7120_I(C7120_P(this,0x124),0x138)==3) return 0;
- if(!C7120_I(this,0x2bc)) return 0;
- if((C7120_I(this,0x290)||C7120_I(this,0x294))&&!C7120_I(this,0x298))return 0;
- if(b==C7120_P(D_002A8490,8)->func_00136170(4,2,0)||b==C7120_P(D_002A8490,8)->func_00136170(23,2,0)) {
-  if(!C7120_I(this,0x290)){C7120_I(this,0x2ac)=1;sound->func_000B9A80(4,1);}
-  if(!C7120_I(this,0x298)){
-   C7120_I(this,0x290)=1; C7120_I(this,0x29c)=0; C7120_I(this,0x2a0)=b;C7120_I(C7120_P(D_002A8490,0x2e0),0x300)=a; return 0;
+ S_C7120_Call *sound=f124->f24;
+ if(f124->f25C->f74->func_000301D0()) return 0;
+ if(f124->f138==4 || f124->f138==3) return 0;
+ if(!f2BC) return 0;
+ if((f290||f294)&&!f298) return 0;
+ if(b==PARK_GAME->f8->func_00136170(4,2,0)||b==PARK_GAME->f8->func_00136170(23,2,0)) {
+  if(!f290) {
+   f2AC=1;
+   sound->func_000B9A80(4,1);
   }
-  char *parks=(char*)C7120_P(C7120_P(this,0x124),0x280);
-  char *levels=(char*)C7120_P(C7120_P(this,0x124),0x27c);
+  if(!f298) {
+   f290=1;
+   f29C=0;
+   f2A0=b;
+   PARK_GAME->f2E0->f300=a;
+   return 0;
+  }
+  ParkLevelPark *parks=f124->parks;
+  ParkLevelEntry *levels=f124->levels;
   int index;
-  do {index=func_00011260(0,14);}while(!C7120_P(C7120_P(D_002A8490,0x2e0),0x2c0)->func_0005C1D0(index));
-  char *level=levels+index*0x1a8;
-  unsigned int park=**(unsigned int**)(level+0x120);
-  C7120_I(C7120_P(D_002A8490,0x2e0),0x1f0)=C7120_I(C7120_P(D_002A8490,0x2e0),0x190);
-  C7120_I(C7120_P(D_002A8490,0x2e0),0x190)=index;
-  C7120_I(level,0x124)=0;
-  char *name=level+0x104;
-  { int length=(int)strlen(name); int limit=7; int len=AsmMinI(length,limit);
-  func_001E8920((char*)C7120_P(D_002A8490,0x2e0)+0x150,name,len);
-  *((char*)C7120_P(D_002A8490,0x2e0)+0x150+len)=0;
+  do {
+   index=func_00011260(0,14);
+  } while(!PARK_GAME->f2E0->f2C0->func_0005C1D0(index));
+  int park=*levels[index].park;
+  PARK_GAME->f2E0->f1F0=PARK_GAME->f2E0->f190;
+  PARK_GAME->f2E0->f190=index;
+  levels[index].f124=0;
+  {
+   int length=(int)strlen(levels[index].name);
+   int limit=7;
+   int len=AsmMinI(limit,length);
+   func_001E8920(PARK_GAME->f2E0->f150,levels[index].name,len);
+   PARK_GAME->f2E0->f150[len]=0;
   }
-  C7120_I(C7120_P(D_002A8490,0x2e0),0x1b0)=0;
-  name=parks+park*0x120+0x104;
-  { int length=(int)strlen(name); int len=AsmMinI(7,length);
-  func_001E8920((char*)C7120_P(D_002A8490,0x2e0)+0x1f4,name,len);
-  *((char*)C7120_P(D_002A8490,0x2e0)+0x1f4+len)=0;
+  PARK_GAME->f2E0->f1B0=0;
+  {
+   int length=(int)strlen(parks[park].name);
+   int limit=7;
+   int len=AsmMinI(limit,length);
+   func_001E8920(PARK_GAME->f2E0->f1F4,parks[park].name,len);
+   PARK_GAME->f2E0->f1F4[len]=0;
   }
-  C7120_P(this,0x124)->func_000BC3E0(0);
-  switch(C7120_I(this,0x28c)) {
-   case 2:C7120_I(C7120_P(D_002A8490,0x2e0),0x48)=10;C7120_P(D_002A8490,0x2e0)->func_0005B3F0();C7120_I(C7120_P(this,0x124),0x138)=8;C7120_I(this,0x2e0)=2;return 1;
-   case 1:C7120_I(C7120_P(D_002A8490,0x2e0),0x48)=9;C7120_P(D_002A8490,0x2e0)->func_0005B3F0();C7120_I(C7120_P(this,0x124),0x138)=8;C7120_I(this,0x2e0)=1;return 1;
-   case 0:C7120_I(C7120_P(D_002A8490,0x2e0),0x48)=8;C7120_P(D_002A8490,0x2e0)->func_0005B3F0();C7120_I(C7120_P(this,0x124),0x138)=8;C7120_I(this,0x2e0)=0;return 1;
+  f124->func_000BC3E0(0);
+  switch(f28C) {
+  case 0:
+   PARK_GAME->f2E0->f48=8;
+   PARK_GAME->f2E0->func_0005B3F0();
+   f124->f138=8;
+   f2E0=0;
+   break;
+  case 1:
+   PARK_GAME->f2E0->f48=9;
+   PARK_GAME->f2E0->func_0005B3F0();
+   f124->f138=8;
+   f2E0=1;
+   break;
+  case 2:
+   PARK_GAME->f2E0->f48=10;
+   PARK_GAME->f2E0->func_0005B3F0();
+   f124->f138=8;
+   f2E0=2;
+   break;
   }
- } else if(b==C7120_P(D_002A8490,8)->func_00136170(2,2,0)){
- sound->func_000B9A80(2,1);C7120_I(this,0x2b0)=1;C7120_I(this,0x2c0)=C7120_I(this,0x28c);if(--C7120_I(this,0x28c)<0)C7120_I(this,0x28c)=2;C7120_I(this,0x2e0)=C7120_I(this,0x28c);return 1;
- } else if(b==C7120_P(D_002A8490,8)->func_00136170(3,2,0)){
- sound->func_000B9A80(2,1);C7120_I(this,0x2b0)=1;C7120_I(this,0x2c0)=C7120_I(this,0x28c);if(++C7120_I(this,0x28c)>2)C7120_I(this,0x28c)=0;C7120_I(this,0x2e0)=C7120_I(this,0x28c);return 1;
- }else if(b==C7120_P(D_002A8490,8)->func_00136170(5,2,0)||b==C7120_P(D_002A8490,8)->func_00136170(24,2,0)){
- if(!C7120_I(this,0x294)){
- sound->func_000B9A80(1,1);C7120_P(C7120_P(D_002A8490,0x2e0),0x2fc)->func_00094E40(2,1,500);
- C7120_I(this,0x2ac)=1;C7120_I(this,0x294)=1;C7120_I(this,0x29c)=0;C7120_I(this,0x2a0)=b;C7120_I(this,0x2a4)=a;
- }
- if(C7120_I(this,0x298)){C7120_I(C7120_P(this,0x124),0x138)=7;C7120_I(C7120_P(this,0x124),0x134)=8;return 1;}
- return 0;
+ } else if(b==PARK_GAME->f8->func_00136170(2,2,0)) {
+  sound->func_000B9A80(2,1);
+  f2B0=1;
+  f2C0=f28C;
+  if(--f28C<0) f28C=2;
+  f2E0=f28C;
+ } else if(b==PARK_GAME->f8->func_00136170(3,2,0)) {
+  sound->func_000B9A80(2,1);
+  f2B0=1;
+  f2C0=f28C;
+  if(++f28C>2) f28C=0;
+  f2E0=f28C;
+ } else if(b==PARK_GAME->f8->func_00136170(5,2,0)||b==PARK_GAME->f8->func_00136170(24,2,0)) {
+  if(!f294) {
+   sound->func_000B9A80(1,1);
+   PARK_GAME->f2E0->f2FC->func_00094E40(2,1,500);
+   f2AC=1;
+  }
+  f294=1;
+  f29C=0;
+  f2A0=b;
+  f2A4=a;
+  if(f298) {
+   f124->f138=7;
+   f124->f134=8;
+   return 1;
+  }
+  return 0;
  }
  return 1;
+}
+
+extern "C" void __fastcall func_000C76B0(ParkLevelPageUpdate *self, int unused, float dt)
+{
+ if(self->f290 || self->f294) {
+  self->f29C+=dt;
+  if(self->f29C>=D_0027DE74) {
+   self->f298=1;
+   self->onKey(self->f2A4,self->f2A0);
+   self->f29C=0;
+  }
+ }
+ if(self->f2CC!=self->f2F0[0x3B]) {
+  if(self->f2D8>=self->f2DC) {
+   self->f2D4=self->f2CC;
+  } else {
+   self->f2D4=self->f2D0+(int)((self->f2CC-self->f2D0)*(self->f2D8/self->f2DC));
+   self->f2D8+=dt;
+  }
+ }
+ if(self->f2C8 && !self->f2BC) {
+  self->f2C4+=dt;
+  if(self->f2C4>=D_00278C48) {
+   self->f2BC=1;
+   self->f2C8=0;
+  }
+ }
+ self->func_001BED00(dt);
 }
 
 BmxUIPageTwoPlayer *BmxUIPageTwoPlayer::func_000C77D0(int a)

@@ -76,6 +76,17 @@ static __forceinline int Quantize_00176630(const int &v)
     if (v - q > 0x40000) q += 0x80000;
     return q;
 }
+/* v / 0x80000 * 0x80000, rounding toward zero. Spelled out only because the target object labels the
+ * division's 0x7ffff bias as the symbol D_0007FFFF; the plain division gives the same machine code. */
+static __forceinline int Trunc19_00176630(int v)
+{
+    __int64 w = v;
+    ((int *)&w)[1] &= (int)&D_0007FFFF;
+    ((int *)&w)[0] += ((int *)&w)[1];
+    ((int *)&w)[0] >>= 19;
+    return ((int *)&w)[0] * 0x80000;
+}
+
 static __forceinline int Upper_00176630(int v)
 {
     return v >= 0x1000000 ? 0xffffff : v;
@@ -265,15 +276,15 @@ u32 _func_00176630(u8 *src, int fmt, int width, int height, int srcWidth, int ds
             r = cur[2];
             if (r < 0) qR = 0;
             else if (r >= 0x1000000) qR = 0xffffff;
-            else { qR = r / 0x80000 * 0x80000; if (r - qR > (int)&D_00040000) qR += (int)&D_00080000; }
+            else { qR = Trunc19_00176630(r); if (r - qR > (int)&D_00040000) qR += (int)&D_00080000; }
             g = cur[1];
             if (g < 0) qG = 0;
             else if (g >= 0x1000000) qG = 0xffffff;
-            else { qG = g / 0x80000 * 0x80000; if (g - qG > (int)&D_00040000) qG += (int)&D_00080000; }
+            else { qG = Trunc19_00176630(g); if (g - qG > (int)&D_00040000) qG += (int)&D_00080000; }
             b = cur[0];
             if (b < 0) qB = 0;
             else if (b >= 0x1000000) qB = 0xffffff;
-            else { qB = b / 0x80000 * 0x80000; if (b - qB > (int)&D_00040000) qB += (int)&D_00080000; }
+            else { qB = Trunc19_00176630(b); if (b - qB > (int)&D_00040000) qB += (int)&D_00080000; }
             if (pal != 0) {
                 u16 p;
                 iR = Upper_00176630(qR);

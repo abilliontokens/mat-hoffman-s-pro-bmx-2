@@ -51,6 +51,7 @@ extern int D_00276CE4;
 extern int D_002A8490;
 void func_001E891B(void *p);
 void __stdcall func_00035300(void *a, int b);
+struct C_35300 { void func_00035300(void *a, int b); };
 
 void *func_001E8A44(int size);
 struct V4_378D0 {
@@ -142,13 +143,14 @@ void func_00037840(int a1, S_00037840_B *a2, int a3, int a4)
 {
     if (!a4) return;
     char *p = *(char **)(D_002A8490 + 0x2a4);
+    C_35300 *player = (C_35300 *)p;
     p = *(char **)(p + 0x64);
     p = *(char **)(p + 0x4e0);
     p = *(char **)(p + 0x1a8);
-    unsigned int owner = *(unsigned int *)(p + 0x1e0);
-    _ReadWriteBarrier();
-    if (owner == *(unsigned int *)(a1 + 0x64)) {
-        func_00035300(&a2->f24, a2->fDC);
-        a2->func_001BB4D0(0);
+    int owner = *(int *)(p + 0x1e0);
+    S_00037840_B *item = a2;
+    if (owner == *(int *)(a1 + 0x64)) {
+        player->func_00035300(&item->f24, item->fDC);
+        item->func_001BB4D0(0);
     }
 }

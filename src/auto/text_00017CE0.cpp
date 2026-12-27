@@ -217,6 +217,11 @@ struct TikiHuntState {
     int func_00018140(float dt);
 };
 
+/* the object a pose slot holds: its position is at +0x24 */
+struct S_TikiPoseObj {
+    char pad0[0x24];
+    S_00017DA0_Vec pos;
+};
 struct TikiPoseState {
  void *vtbl;
  int f4;
@@ -225,7 +230,58 @@ struct TikiPoseState {
  int func_00018430(float dt);
 };
 extern int D_002A0700[];
-int __stdcall func_00017AD0(S_00017DA0_Vec *, S_00017DA0_Vec *, S_00017DA0_Vec *, int);
+/* same-TU copy of the callee in text_00017600.cpp (the original file holds both stretches) */
+extern float D_002755E8, D_00275544;
+extern unsigned char D_002A4330;
+extern int D_002BA148;
+struct S_00017AD0_Node { char pad0[2]; unsigned char f2; char pad3[0x41]; int f44; };
+struct S_00017AD0_Iter {
+    char pad0[0x40];
+    void func_001A46F0(void);
+    void func_001A4790(int a, int b, float *center, float *half, int c, int d, int e);
+    S_00017AD0_Node *func_001A4840(void);
+    void func_001A4A20(void);
+};
+int func_00134A10(S_00017DA0_Vec *seg, void *obj, S_00017DA0_Vec *out, S_00017DA0_Vec *hit);
+__declspec(noinline) int S_TikiOwner::func_00017AD0(S_00017DA0_Vec *a, S_00017DA0_Vec *b, S_00017DA0_Vec *out, int all)
+{
+    int result = 0;
+    S_00017DA0_Vec seg[2], hit;
+    float center[4], half[4];
+    S_00017AD0_Iter iter;
+    S_00017AD0_Node *node;
+
+    seg[0] = *a;
+    seg[1] = *b;
+    center[0] = (seg[0].x + seg[1].x) * D_002755E8;
+    center[2] = (seg[0].z + seg[1].z) * D_002755E8;
+    center[1] = 0.0f;
+    center[3] = 1.0f;
+    half[0] = (seg[0].x - seg[1].x) * D_002755E8;
+    half[2] = (seg[0].z - seg[1].z) * D_002755E8;
+    half[3] = 1.0f;
+    *(int *)&half[1] = 0x7effffff;
+    if (half[0] < D_00275544) half[0] = -half[0];
+    if (half[2] < D_00275544) half[2] = -half[2];
+    iter.func_001A46F0();
+    iter.func_001A4790(0, 1, center, half, 0, 0, 0);
+    for (node = iter.func_001A4840(); node != 0; node = iter.func_001A4840()) {
+        if (node->f2 == D_002A4330) {
+            int flags = node->f44;
+            char *obj = (char *)node - 0x24;
+            if (!(flags & D_002BA148) && flags != 0) {
+                obj[0xa7] |= 0x10;
+                if (func_00134A10(seg, obj, out, &hit) != 0) {
+                    result = 1;
+                    seg[1] = *out;
+                    if (all == 0) break;
+                }
+            }
+        }
+    }
+    iter.func_001A4A20();
+    return result;
+}
 
 /* TikiBlockState */
 struct TikiBlockState {
@@ -452,11 +508,11 @@ change:
  return 1;
 }
 
-#pragma optimize("b", off)
 int TikiPoseState::func_00018430(float dt)
 {
  if(owner->f3c->f10==1) owner->func_001C6DA0(owner->f730,1);
- int i; int *p;
+ int i;
+ int *p;
  for(i=0,p=(int *)((char *)owner+0x3b4);i<6;i++,p+=10) {
   if(p[-1]==1 && p[0]==0) goto found;
  }
@@ -465,12 +521,9 @@ int TikiPoseState::func_00018430(float dt)
   *(int *)((char *)owner+0x3b4+i*0x28)=1;
   S_00017DA0_Vec out;
   out.z=0;out.y=0;out.x=0;out.w=1.0f;
-  S_00017DA0_Vec *src=(S_00017DA0_Vec *)(*(char **)((char *)owner+0x3a4+i*0x28)+0x24);
-  S_00017DA0_Vec b;
-  S_00017DA0_Vec a=*src;
-  b.x=src->x;b.y=src->y;
-  __int64 zw=*(__int64 *)&src->z;
-  *(__int64 *)&b.z=zw;
+  S_TikiPoseObj *obj=*(S_TikiPoseObj **)((char *)owner+0x3a4+i*0x28);
+  S_00017DA0_Vec a=obj->pos;
+  S_00017DA0_Vec b=obj->pos;
   b.y=0;
   if(owner->func_00017AD0(&a,&b,&out,1)==1)
    *(float *)((char *)owner+0x3ac+i*0x28)=out.y;
@@ -487,7 +540,6 @@ int TikiPoseState::func_00018430(float dt)
  }
  return 1;
 }
-#pragma optimize("", on)
 extern int D_00275854;
 AiTikiGod *AiTikiGod::func_000185A0(int a0)
 {

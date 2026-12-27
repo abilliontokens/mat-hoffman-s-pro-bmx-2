@@ -866,43 +866,7 @@ void C_001C0C50::func_001C0DD0(int a, int b, int c)
     }
 }
 
-void C_001C0E80::func_001C0E80(void)
-{
-    unk2C = 1;
-    if (unk30 == 0 || unk34 == 0) {
-        if (unk30 != 0) {
-            v7();
-        }
-        if (unk34 != 0) {
-            v5();
-        }
-    }
-    v7();
-}
 
-C_001C0EC0 *C_001C0EC0::func_001C0EC0(int a1, int a2)
-{
-    int i;
-
-    ((C_00157600 *)this)->func_00157600(a2);
-    unk24 = a1;
-    unk2C = 0;
-    unk28 = 0;
-    unk30 = 0;
-    unk34 = 0;
-    unk38 = 0;
-    unk3C = 0;
-    unk40 = 0;
-    for (i = 0; i < 8; i++) {
-        unk44[i] = 0;
-    }
-    unk64 = 0;
-    vtbl = &D_0028DDB4;
-    for (i = 0; i < 16; i++) {
-        unk68[i] = 0;
-    }
-    return this;
-}
 C_001C0730 *C_001C0730::func_001C0730(int a1, int a2)
 {
     float *p;

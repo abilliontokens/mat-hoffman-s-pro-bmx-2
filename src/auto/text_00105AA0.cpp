@@ -160,7 +160,7 @@ void C_00105B30::func_00105B30(int unused)
     f844 = f834;
     f864 = v;
 }
-#pragma optimize("", on)
+#pragma optimize("a", on)
 void C_001067B0::func_00105CB0(void)
 {
     int range,random;
@@ -253,9 +253,8 @@ void C_001067B0::func_00105CB0(void)
             if(!f117C) {
                 int amount=(int)(F(0x744) / *(float*)(I(0x1ec)+0x3c)*D_00275994);
                 if(amount<0)amount=0;else if(amount>100)amount=100;
-                {Vec4_00105B30*src;
-                if(f1168){src=(Vec4_00105B30*)((char*)f1E8+0x120);goto copyVec;}
-                if(f1170){src=(Vec4_00105B30*)((char*)f1E8+0x130);copyVec:*(int*)&v.x=*(volatile int*)&src->x;*(int*)&v.y=*(volatile int*)&src->y;*(int*)&v.z=*(volatile int*)&src->z;*(int*)&v.w=*(volatile int*)&src->w;}}
+                if(f1168) v=*(Vec4_00105B30*)((char*)f1E8+0x120);
+                else if(f1170) v=*(Vec4_00105B30*)((char*)f1E8+0x130);
                 f1244->v38(4,v,amount);
             }
         }
@@ -273,22 +272,24 @@ void C_001067B0::func_00105CB0(void)
             if(f1168)v=*(Vec4_00105B30*)((char*)f1E8+0x120);
             else if(f1170)v=*(Vec4_00105B30*)((char*)f1E8+0x130);
             f1244->v41(id,v,(int)value,100,1);
-            I(0x2014)=*(volatile int*)&id;
+            
         }else {
             float value=D_00275544;
             if(F(0x744)>D_00282A58)value=F(0x744);
-            if(f1168){Vec4_00105B30*src=(Vec4_00105B30*)((char*)f1E8+0x120);*(int*)&v.x=*(volatile int*)&src->x;*(int*)&v.y=*(volatile int*)&src->y;*(int*)&v.z=*(volatile int*)&src->z;*(int*)&v.w=*(volatile int*)&src->w;}
-            else if(f1170){Vec4_00105B30*src=(Vec4_00105B30*)((char*)f1E8+0x130);*(int*)&v.x=*(volatile int*)&src->x;*(int*)&v.y=*(volatile int*)&src->y;*(int*)&v.z=*(volatile int*)&src->z;*(int*)&v.w=*(volatile int*)&src->w;}
-            f1244->v44(v,(int)value,100);
-            I(0x2014)=*(volatile int*)&id;
+            if(f1168)v=*(Vec4_00105B30*)((char*)f1E8+0x120);
+            else if(f1170)v=*(Vec4_00105B30*)((char*)f1E8+0x130);
+            int volume = (int)value;
+            f1244->v44(v,volume,100);
+            
         }
+        I(0x2014)=id;
     }else if(I(0x2014)){
         f1244->v47(I(0x2014));I(0x2014)=0;
     }
     if(!f1178 && I(0x2014)){f1244->v47(I(0x2014));I(0x2014)=0;}
     F(0x2018)=F(0x744);I(0x474)=I(0x470);
 }
-
+#pragma optimize("", on)
 void C_001067B0::func_001067B0(void)
 {
     if (f15A4->func_001A2EF0(3)->v7()) {

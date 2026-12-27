@@ -113,10 +113,11 @@ struct S_00156030_Player {
     char pad_3A0[0x3bc - 0x3a0];
     int unk3BC;
     int unk3C0;
-    char pad_3C4[0x3d4 - 0x3c4];
+    int unk3C4, unk3C8, unk3CC, unk3D0;
     int unk3D4;
     int unk3D8;
     int unk3DC, unk3E0;
+    float unk3E4;
     void func_001C6DA0(int param_1, int param_2);
     void Flinch(void)
     {
@@ -234,6 +235,13 @@ struct S_1561_Arg1 {
     S_1561_Arg1Sub *unk2C;
     void func_00150900(S_1561_V4 *a, S_1561_V4 *b);
 };
+/* the rotation of the arg's attached object, or the default one */
+static __forceinline void GetRotation1561(S_1561_Arg1 *arg, S_1561_V4 *out)
+{
+    S_1561_Arg1Sub *sub = arg->unk2C;
+    if (sub == 0) *out = D_002A79B8;
+    else ((S_1561_1A4Out *)sub->unk1A4)->unk4->func_00199B00(out, 0);
+}
 struct S_1561_Stream { void func_00168BE0(const char *key, const char *def, char *dst, int size); };
 struct S_1561_Cam { void func_00199110(int a, void *pos, void *dir, int b, int c, int d); };
 struct S_1561_F3C { char pad0[4]; S_1561_Cam *unk4; };
@@ -331,11 +339,7 @@ void C_1558::func_00155BE0(S_1558_V4 *out, int a, int b)
 
 void TikiPlayerIdleState::func_00155C30()
 {
-    const int selectedIdleAnimation = unk8->unk3BC;
-    if (selectedIdleAnimation)
-        unk8->func_001C6DA0(selectedIdleAnimation, 1);
-    else
-        unk8->func_001C6DA0(0, 1);
+    unk8->func_001C6DA0(unk8->unk3BC, 1);
 }
 
 int TikiPlayerIdleState::func_00155C50(int arg)
@@ -348,12 +352,64 @@ int TikiPlayerIdleState::func_00155C50(int arg)
         unk8->unk384->func_0008AB90(unk8->unk394);
         return 1;
     }
-    if (*(float *)((char *)unk8 + 0x3e4) > 0.5f)
+    if (unk8->unk3E4 > 0.25f)
         unk8->unk384->func_0008AB90(unk8->unk390);
-    float *velocityComponentsIdle = (float *)((char *)unk8->unk39C + 0xe8);
-    float z = velocityComponentsIdle[2], y = velocityComponentsIdle[1], x = velocityComponentsIdle[0];
-    if (AsmSqrtF(x*x + y*y + z*z) > 1.0f)
+    float *v = (float *)((char *)unk8->unk39C + 0xe8);
+    float z = v[2], y = v[1], x = v[0];
+    if (AsmSqrtF(x * x + y * y + z * z) > 1.0f)
         unk8->unk384->func_0008AB90(unk8->unk38C);
+    return 1;
+}
+
+/* the state the player's unk38C points to: its methods follow in the original, at 0x00155D60 and 0x00155D80 */
+struct C_00155D60 {
+    char pad0[8];
+    S_00156030_Player *unk8;
+    void func_00155D60();
+};
+
+void C_00155D60::func_00155D60()
+{
+    unk8->func_001C6DA0(unk8->unk3C4, 1);
+}
+
+int __fastcall func_00155D80(C_00155D60 *self, int unused, int arg)
+{
+    if (self->unk8->unk39C->unk588) {
+        self->unk8->unk384->func_0008AB90(self->unk8->unk398);
+        return 1;
+    }
+    if (self->unk8->unk3E0 > self->unk8->unk39C->unk584) {
+        self->unk8->unk384->func_0008AB90(self->unk8->unk394);
+        return 1;
+    }
+    S_1558_Vec4 forward;
+    S_1558_Vec4 up;
+    S_1558_V4 side; side.z = 0; side.y = 0; side.x = 0; side.w = 1;
+    ((S_1558_Cfg *)self->unk8->unk39C)->func_00150900(&forward, &up);
+    S_1558_Vec4 dir;
+    func_001553E0(&dir, (S_1558_V4 *)((char *)self->unk8->unk39C + 0xe8));
+    AsmVec3Cross(&side.x, &forward.x, &up.x);
+    float d = forward.z * dir.z + forward.x * dir.x + forward.y * dir.y;
+    if (d > 0.7071f) {
+        if (self->unk8->unkC4 != self->unk8->unk3C4)
+            self->unk8->func_001C6DA0(self->unk8->unk3C4, 1);
+    } else if (d < -0.7071f) {
+        if (self->unk8->unkC4 != self->unk8->unk3D0)
+            self->unk8->func_001C6DA0(self->unk8->unk3D0, 1);
+    } else {
+        float s = side.z * dir.z + side.x * dir.x + side.y * dir.y;
+        if (s >= 0.0f && self->unk8->unkC4 != self->unk8->unk3C8)
+            self->unk8->func_001C6DA0(self->unk8->unk3C8, 1);
+        else if (s < 0.0f && self->unk8->unkC4 != self->unk8->unk3CC)
+            self->unk8->func_001C6DA0(self->unk8->unk3CC, 1);
+    }
+    if (self->unk8->unk3E4 > 0.25f)
+        self->unk8->unk384->func_0008AB90(self->unk8->unk390);
+    float *v = (float *)((char *)self->unk8->unk39C + 0xe8);
+    float z = v[2], y = v[1], x = v[0];
+    if (AsmSqrtF(x * x + y * y + z * z) < 1.0f)
+        self->unk8->unk384->func_0008AB90(self->unk8->unk388);
     return 1;
 }
 
@@ -384,46 +440,63 @@ void TikiPlayerFlinchState::func_001560A0(void)
 
 int TikiPlayerAirborneState::func_001560D0(int param_1) {
     S_00156030_Player *p = unk8;
-    if (p->unk39C->unk588 != 0) {
+    if (p->unk39C->unk588) {
         p->unk384->func_0008AB90(p->unk398);
-        return sizeof(char);
+        return 1;
     }
     if (p->unk3E0 > p->unk39C->unk584) {
         p->unk384->func_0008AB90(p->unk394);
-        return sizeof(char);
+        return 1;
     }
-    if (p->unk3C->unk10 != 0) {
+    if (p->unk3C->unk10) {
         p->unk384->func_0008AB90(p->unk388);
-        return sizeof(char);
+        return 1;
     }
-    return sizeof(char);
+    return 1;
+}
+
+/* the next state's methods, merged after func_001560D0 */
+struct C_00156150 {
+    char pad0[8];
+    S_00156030_Player *unk8;
+    void func_00156150(void);
+    int func_00156170(int param_1);
+};
+
+void C_00156150::func_00156150(void)
+{
+    unk8->func_001C6DA0(unk8->unk3DC, 1);
+}
+
+int C_00156150::func_00156170(int param_1)
+{
+    S_00156030_Player *p = unk8;
+    if (p->unk39C->unk588 == 0) {
+        p->unk384->func_0008AB90(p->unk388);
+    }
+    return 1;
 }
 
 #pragma optimize("g", on)
 C_1561 *C_1561::func_001561A0(S_1561_Stream *stream, S_1561_Arg1 *arg1)
 {
-    struct { char save1[0x104]; char save2[0x104]; char buf[0x104]; } L;
-    S_1561_Vecs V;
-    struct { int limit, length; } clamp;
-    int n;
+    S_1561_Vec4 a;
+    struct Orientation { S_1561_V4 c; S_1561_Vec4 b; } V;
+    char buf[0x104];
+    char save1[0x104];
+    char save2[0x104];
     void *mem;
     C_1561 *p;
-    S_1561_Arg1Sub *sub;
-    arg1->func_00150900(&V.a, &V.b);
-    sub = arg1->unk2C;
-    if (sub == 0) {
-        V.c = D_002A79B8;
-    } else {
-        ((S_1561_1A4Out *)sub->unk1A4)->unk4->func_00199B00(&V.c, 0);
-    }
-    stream->func_00168BE0(D_00275AE4, D_00275630, L.buf, 0x104);
+    arg1->func_00150900(&a, &V.b);
+    GetRotation1561(arg1, &V.c);
+    stream->func_00168BE0(D_00275AE4, D_00275630, buf, 0x104);
     this->unk39C = arg1;
-    { clamp.length = strlen(D_002A5EA0); clamp.limit = 0x103; n = AsmMinI(clamp.limit, clamp.length); func_001E8920(L.save1, D_002A5EA0, n); L.save1[n] = 0; }
-    { clamp.length = strlen(D_002A60B0); clamp.limit = 0x103; n = AsmMinI(clamp.limit, clamp.length); func_001E8920(L.save2, D_002A60B0, n); L.save2[n] = 0; }
+    { int length, limit; length = strlen(D_002A5EA0); limit = 0x103; int n = AsmMinI(limit, length); func_001E8920(save1, D_002A5EA0, n); save1[n] = 0; }
+    { int length, limit; length = strlen(D_002A60B0); limit = 0x103; int n = AsmMinI(limit, length); func_001E8920(save2, D_002A60B0, n); save2[n] = 0; }
     func_001ADCC0(D_002A5EA0, 0x104, D_00275678, D_002A5870, D_002A45E0);
     func_001ADCC0(D_002A60B0, 0x104, D_00275678, D_002A5870, D_002A5FA8);
-    this->func_001C76B0(L.buf, 0, &V.c, 0, 0, D_002A79C8, D_002A79C8);
-    this->unk3C->unk4->func_00199110(0, &V.a, &D_002A79D8, 0, 1, 0);
+    this->func_001C76B0(buf, 0, &V.c, 0, 0, D_002A79C8, D_002A79C8);
+    this->unk3C->unk4->func_00199110(0, &a, &D_002A79D8, 0, 1, 0);
     mem = func_001E8A44(0x6c);
     this->unk384 = mem ? ((S_1561_Machine *)mem)->func_001AC080() : 0;
     mem = func_001E8A44(0x10);
@@ -466,8 +539,8 @@ C_1561 *C_1561::func_001561A0(S_1561_Stream *stream, S_1561_Arg1 *arg1)
     this->unkC0[7].unk54 = 1;
     this->unk3BC[8] = this->func_001C6E30(D_00286EA0);
     this->unkC0[8].unk54 = 0;
-    { clamp.length = strlen(L.save1); clamp.limit = 0x103; n = AsmMinI(clamp.limit, clamp.length); func_001E8920(D_002A5EA0, L.save1, n); D_002A5EA0[n] = 0; }
-    { clamp.length = strlen(L.save2); clamp.limit = 0x103; n = AsmMinI(clamp.limit, clamp.length); func_001E8920(D_002A60B0, L.save2, n); D_002A60B0[n] = 0; }
+    { int length, limit; length = strlen(save1); limit = 0x103; int n = AsmMinI(limit, length); func_001E8920(D_002A5EA0, save1, n); D_002A5EA0[n] = 0; }
+    { int length, limit; length = strlen(save2); limit = 0x103; int n = AsmMinI(limit, length); func_001E8920(D_002A60B0, save2, n); D_002A60B0[n] = 0; }
     return this;
 }
 #pragma optimize("", on)

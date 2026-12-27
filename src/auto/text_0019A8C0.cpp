@@ -472,13 +472,11 @@ void SoultreeObject::func_0019B400(void)
 {
     SoultreeObject *arr[256];
     char names[256][256];
-    S_0019A8C0_Mgr *saved;
-    int n;
-    int i;
-    int j;
-    saved = f170;
+    int i, j;
+
+    S_0019A8C0_Mgr *saved = f170;
     f170 = 0;
-    n = f194->func_00168F40(D_0028B170);
+    int n = f194->func_00168F40(D_0028B170);
     f190 = n;
     arr[0] = this;
     for (i = 1; i < n; i++) {
@@ -507,15 +505,15 @@ void SoultreeObject::func_0019B400(void)
                 if (func_001EA426(names[i], arr[j]->f28) == 0) {
                     SoultreeObject *child = arr[i];
                     SoultreeObject *parent = arr[j];
-                    S_0019A8C0_Child *sib;
-                    if (child->f170 != 0) {
+
+                    if (child->f170) {
                         parent->f170->func_0019A210(child);
                     }
                     child->f170 = (S_0019A8C0_Mgr *)parent;
-                    sib = parent->f174;
-                    if (sib == 0) {
+                    S_0019A8C0_Child *sib = parent->f174;
+                    if (!sib) {
                         parent->f174 = (S_0019A8C0_Child *)child;
-                    } else if (sib->f178 == 0) {
+                    } else if (!sib->f178) {
                         sib->f178 = (S_0019A8C0_Child *)child;
                         child->f17c = sib;
                     } else {

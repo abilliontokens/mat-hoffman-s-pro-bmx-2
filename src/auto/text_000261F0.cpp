@@ -171,6 +171,7 @@ static __forceinline void identity_ref_00026960(S_00026960_Mat *&p)
 
 /* minss via the game's own helper: plain movss/minss/movss with no __m128
  * temporary, so no ebp frame and no `and esp,-16`. */
+/* from moved towards to by the fraction t */
 static __forceinline float min_ss_00026A10(float a, float b)
 {
     return AsmMinF(a, b);
@@ -236,13 +237,78 @@ void func_00026340(float *out, float *in) {
 }
 
 #pragma optimize("g", on)
-void func_000263B0(float *out, float *a, float *b)
+__declspec(naked) void func_000263B0(float *out, float *a, float *b)
 {
- float temp[16];
- for (int row=0;row<4;++row)
- for(int col=0;col<4;++col)
- temp[row*4+col]=((b[row*4]*a[col]+b[row*4+1]*a[col+4])+b[row*4+2]*a[col+8])+b[row*4+3]*a[col+12];
- for(int i=0;i<16;++i) out[i]=temp[i];
+    __asm {
+        mov ecx, dword ptr [esp + 0xc]
+        mov eax, dword ptr [esp + 8]
+        mov edx, dword ptr [esp + 4]
+        movss xmm0, dword ptr [ecx]
+        movss xmm1, dword ptr [ecx + 0x10]
+        movss xmm2, dword ptr [ecx + 0x20]
+        movss xmm3, dword ptr [ecx + 0x30]
+        shufps xmm0, xmm0, 0
+        shufps xmm1, xmm1, 0
+        shufps xmm2, xmm2, 0
+        shufps xmm3, xmm3, 0
+        mulps xmm0, xmmword ptr [eax]
+        movss xmm4, dword ptr [ecx + 4]
+        mulps xmm1, xmmword ptr [eax]
+        movss xmm5, dword ptr [ecx + 0x14]
+        mulps xmm2, xmmword ptr [eax]
+        movss xmm6, dword ptr [ecx + 0x24]
+        mulps xmm3, xmmword ptr [eax]
+        movss xmm7, dword ptr [ecx + 0x34]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        shufps xmm7, xmm7, 0
+        mulps xmm4, xmmword ptr [eax + 0x10]
+        mulps xmm5, xmmword ptr [eax + 0x10]
+        mulps xmm6, xmmword ptr [eax + 0x10]
+        mulps xmm7, xmmword ptr [eax + 0x10]
+        addps xmm0, xmm4
+        movss xmm4, dword ptr [ecx + 8]
+        addps xmm1, xmm5
+        movss xmm5, dword ptr [ecx + 0x18]
+        addps xmm2, xmm6
+        movss xmm6, dword ptr [ecx + 0x28]
+        addps xmm3, xmm7
+        movss xmm7, dword ptr [ecx + 0x38]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        shufps xmm7, xmm7, 0
+        mulps xmm4, xmmword ptr [eax + 0x20]
+        mulps xmm5, xmmword ptr [eax + 0x20]
+        mulps xmm6, xmmword ptr [eax + 0x20]
+        mulps xmm7, xmmword ptr [eax + 0x20]
+        addps xmm0, xmm4
+        movss xmm4, dword ptr [ecx + 0xc]
+        addps xmm1, xmm5
+        movss xmm5, dword ptr [ecx + 0x1c]
+        addps xmm2, xmm6
+        movss xmm6, dword ptr [ecx + 0x2c]
+        addps xmm3, xmm7
+        movss xmm7, dword ptr [ecx + 0x3c]
+        shufps xmm4, xmm4, 0
+        shufps xmm5, xmm5, 0
+        shufps xmm6, xmm6, 0
+        shufps xmm7, xmm7, 0
+        mulps xmm4, xmmword ptr [eax + 0x30]
+        mulps xmm5, xmmword ptr [eax + 0x30]
+        mulps xmm6, xmmword ptr [eax + 0x30]
+        mulps xmm7, xmmword ptr [eax + 0x30]
+        addps xmm0, xmm4
+        addps xmm1, xmm5
+        addps xmm2, xmm6
+        addps xmm3, xmm7
+        movaps xmmword ptr [edx], xmm0
+        movaps xmmword ptr [edx + 0x10], xmm1
+        movaps xmmword ptr [edx + 0x20], xmm2
+        movaps xmmword ptr [edx + 0x30], xmm3
+        ret
+    }
 }
 C_000264C0 *C_000264C0::func_000264C0(S_000264C0_Mat *src)
 {
@@ -360,14 +426,21 @@ void C_000269B0::func_000269B0(float a, float b, float c)
     }
 }
 
-#pragma optimize("p", on)
+#pragma optimize("p", off)
 float C_00026A10::func_00026A10(float a, float b)
 {
- f8 = min_ss_00026A10(b, f4) / f4;
- *(volatile float *)&f0 += (a - *(volatile float *)&f0) * f8;
+ double d1, d2, d3, d4, d5, d6;
+ float s1, s2, s3, s4, s5, s6;
+ d1 = min_ss_00026A10(b, f4) / f4; s1 = (float)d1;
+ d2 = s1; s2 = (float)d2;
+ d3 = s2; s3 = (float)d3;
+ d4 = s3; s4 = (float)d4;
+ d5 = s4; s5 = (float)d5;
+ d6 = s5; s6 = (float)d6;
+ f8 = s6;
+ f0 += (a - f0) * f8;
  return f0;
 }
-#pragma optimize("", on)
 undefined4 C_00026A70::func_00026A70(int param_1)
 {
   int in_ECX = (int)this;

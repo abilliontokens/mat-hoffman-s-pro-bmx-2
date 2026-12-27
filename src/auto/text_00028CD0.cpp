@@ -3,6 +3,8 @@
 #include "ghidra.h"
 #include <string.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 #include "string.h"
 struct C_00029290 {
     undefined4 func_00029290(void);
@@ -39,7 +41,12 @@ struct C_295D0 {
  char p0[0x1e0]; Q_292C0_Aux *f1e0; char p1e4[0x1c]; Q_292C0_Obj *f200; char p204[0x18]; C_295D0_Event *f21c; char p220[0x10]; Q_292C0_Orient *f230; char p234[0x470]; int f6a4,f6a8; char p6ac[0x20]; Q_292C0 f6cc,f6dc; float f6ec,f6f0; int f6f4; char p6f8[0xc]; int f704; char p708[4]; int f70c; char p710[4]; int f714;
  int func_000295D0(int); void func_00027C30();
 };
-struct C_28CD0_Call { void func_0005DA40(void *); void func_0005DA80(int); int func_00026A70(int); void func_000B6080(void *); void func_00026130(); };
+struct C_28CD0_Call {
+    char pad0[0x1d8];
+    struct Mode { char pad0[0x68]; int f68; } *f1d8;
+    void func_0005DA40(void *); void func_0005DA80(int); void func_000B6080(void *); void func_00026130();
+    __declspec(noinline) int func_00026A70(int id) { if (f1d8 != 0 && f1d8->f68 == id) return 1; return 0; }
+};
 static __forceinline float abs_28CD0(float v)
 {
     volatile float t = v;
@@ -89,6 +96,26 @@ struct S_28CD0 {
     char pad744[0x760 - 0x744];
     float f760;
 };
+/* vector with constructors and the compiler's own copy */
+__declspec(noinline) void func_00026340(Q_292C0 *out, Q_292C0 *in) { AsmVec3Normalize(&out->x, &in->x); }
+struct Vec_28CD0 : Q_292C0 {
+    void Normalize() { func_00026340(this, this); }
+    Vec_28CD0() { z=0; y=0; x=0; w=1.0f; }
+    Vec_28CD0(float a, float b, float c) { x=a; y=b; z=c; w=1.0f; }
+};
+float func_0001E960(float);
+__declspec(noinline) Vec_28CD0 func_0001E9E0(const Vec_28CD0 *v) {
+    float t = v->x * v->x + v->y * v->y + v->z * v->z;
+    float inv = func_0001E960(t);
+    return Vec_28CD0(inv * v->x, inv * v->y, inv * v->z);
+}
+__declspec(noinline) Vec_28CD0 func_0001C610(const Vec_28CD0 *a, const Vec_28CD0 *b) {
+    return Vec_28CD0(b->z * a->y - b->y * a->z, b->x * a->z - b->z * a->x, b->y * a->x - b->x * a->y);
+}
+void func_00026340(Q_292C0 *, Q_292C0 *);
+/* the horizontal direction of v */
+static __forceinline void Flatten_28CD0(Vec_28CD0 *v) { v->y = 0; func_00026340(v, v); }
+static __forceinline Vec_28CD0 &Horizontal_28CD0(Vec_28CD0 &out, const Vec_28CD0 &v) { out = v; out.y = 0; return out; }
 struct C_28CD0 : S_28CD0 { void func_00028CD0(void *); void func_00027C30(); };
 void func_00026340(Q_292C0 *, Q_292C0 *);
 float func_0014F510(float);
@@ -192,114 +219,97 @@ struct C_000298F0 {
 #pragma optimize("a", on)
 void C_28CD0::func_00028CD0(void *arg0)
 {
-    V4_000298F0 g, e, b;
-    V4_000298F0 vectors[6];
-#define h vectors[0]
-#define f vectors[1]
-#define a vectors[2]
-#define c vectors[3]
-#define d vectors[4]
-#define up vectors[5]
-    V4_000298F0 neg, cross;
-    V4_000298F0 *p;
+    Vec_28CD0 a, b, c, d, e, f, g, h;
+    int active = f478;
+    Vec_28CD0 up(0, 1.0f, 0);
+    Q_292C0 neg;
     S_28CD0 *state;
-#define THIS this
-#define SELF this
-#define ARG ((S_28CD0_Arg *)arg0)
 
-    a.z = 0; a.y = 0; a.x = 0; a.w = 1;
-    b.z = 0; b.y = 0; b.x = 0; b.w = 1;
-    c.z = 0; c.y = 0; c.x = 0; c.w = 1;
-    d.z = 0; d.y = 0; d.x = 0; d.w = 1;
-    e.z = 0; e.y = 0; e.x = 0; e.w = 1;
-    f.z = 0; f.y = 0; f.x = 0; f.w = 1;
-    g.z = 0; g.y = 0; g.x = 0; g.w = 1;
-    h.z = 0; h.y = 0; h.x = 0; h.w = 1;
-    int active = THIS->f478;
-    up.x = 0; up.y = 1; up.z = 0; up.w = 1;
     if (active == 0) {
         return;
     }
-    if (THIS->f760 < 0.0f) {
-        THIS->f470 = 0;
+    if (f760 < 0.0f) {
+        f470 = 0;
         return;
     }
-    if (ARG->f8 == 0) {
-        THIS->f470 = 0;
+    if (((S_28CD0_Arg *)arg0)->f8 == 0) {
+        f470 = 0;
         return;
     }
-    THIS->f230->func_00197B40((Q_292C0 *)&a, (Q_292C0 *)&b);
+    f230->func_00197B40(&a, &b);
     f = a;
     f.y = 0;
-    func_00026340((Q_292C0 *)&f, (Q_292C0 *)&f);
-    p = (V4_000298F0 *)&SELF->f1e0->f238;
-    pair_copy_295D0(*(Q_292C0 *)&c, *(Q_292C0 *)p);
+    func_00026340(&f, &f);
+    c = *(Vec_28CD0 *)&f1e0->f238;
     e = c;
     e.y = 0;
-    func_00026340((Q_292C0 *)&e, (Q_292C0 *)&e);
-    func_00026340((Q_292C0 *)&d, (Q_292C0 *)&c);
-    p = (V4_000298F0 *)&ARG->f40;
-    pair_copy_295D0(*(Q_292C0 *)&g, *(Q_292C0 *)p);
-    func_00026340((Q_292C0 *)&g, (Q_292C0 *)&g);
-    if (AsmAbsF(g.y) > 0.1f) goto fail;
+    e.Normalize();
+    func_00026340(&d, &c);
+    g = *(Vec_28CD0 *)&((S_28CD0_Arg *)arg0)->f40;
+    func_00026340(&g, &g);
+    if (AsmAbsF(g.y) > 0.1f) {
+        f470 = 0;
+        return;
+    }
     h = g;
     h.y = 0;
-    func_00026340((Q_292C0 *)&h, (Q_292C0 *)&h);
-    neg = *(V4_000298F0 *)func_0001E9E0((Q_292C0 *)&up,
-        func_0001C610((Q_292C0 *)&cross, (Q_292C0 *)&h, (Q_292C0 *)&up));
-    up.x = neg.x * D_00275F58;
-    up.y = neg.y * D_00275F58;
-    up.z = neg.z * D_00275F58;
-    if (func_0014F510((float)(1.5707961469888687 - SELF->f4ac)) < AsmAbsF(g.x * d.x + g.y * d.y + g.z * d.z)) goto fail;
-    SELF->f210->func_0005DA40(ARG);
-    SELF->f210->func_0005DA80(2);
+    h.Normalize();
+    neg = func_0001E9E0(&func_0001C610(&h, &up));
+    Vec_28CD0 side(neg.x * -1.0f, neg.y * -1.0f, neg.z * -1.0f);
+    {
+        double dx = g.x, dy = d.y, dz = g.z;
+        float dot = dx * d.x;
+        dot += dy * g.y;
+        dot += dz * d.z;
+        if (func_0014F510((float)(1.5707961469888687 - f4ac)) < AsmAbsF(dot)) {
+            f470 = 0;
+            return;
+        }
+    }
+    f210->func_0005DA40(arg0);
+    f210->func_0005DA80(2);
     state = this;
     if (state->f1e8->func_00026A70(D_002B9108) != 0 || state->f680 != 0) {
         state->f480 = 0;
-        SELF->f218->func_000B6080(SELF->f210);
+        f218->func_000B6080(f210);
     } else {
-        if (ARG->f10 == 0) {
+        if (((S_28CD0_Arg *)arg0)->f10 == 0) {
             state->f480 = 1;
-            SELF->f214->func_000B6080(SELF->f210);
-            goto done;
+            f214->func_000B6080(f210);
         } else {
             state->f480 = (state->f684 != 0) + 2;
-            if (ARG->f10 == 1) {
-                if ((float)((double)neg.x * e.x + neg.y * e.y + neg.z * e.z) >= 0.0f) {
-fail:
-                    SELF->f470 = 0;
+            if (((S_28CD0_Arg *)arg0)->f10 == 1) {
+                double nx = neg.x, ny = neg.y, nz = neg.z;
+                float dot = nx * e.x;
+                dot += ny * e.y;
+                dot += nz * e.z;
+                if (dot >= 0.0f) {
+                    f470 = 0;
                     return;
                 }
             } else {
-                if (up.x * e.x + up.y * e.y + up.z * e.z >= 0.0f) {
-                    SELF->f470 = 0;
+                double nx = side.x, ny = side.y, nz = side.z;
+                float dot = nx * e.x;
+                dot += ny * e.y;
+                dot += nz * e.z;
+                if (dot >= 0.0f) {
+                    f470 = 0;
                     return;
                 }
             }
+            f214->func_000B6080(f210);
+            f5f4->func_00026130();
+            f484 = 0;
+            f488 = 0;
         }
-        SELF->f214->func_000B6080(SELF->f210);
-        SELF->f5f4->func_00026130();
-        SELF->f484 = 0;
-        SELF->f488 = 0;
     }
-done:
-    SELF->f468 = 1;
-    SELF->f470 = 1;
+    f468 = 1;
+    f470 = 1;
     func_00027C30();
-    SELF->f47c = 1;
-    SELF->f738 = 0;
-    SELF->f740 = 0;
-    p = (V4_000298F0 *)&SELF->f1e0->f238;
-    *p = *(V4_000298F0 *)&D_002A10F0;
-#undef h
-#undef f
-#undef a
-#undef c
-#undef d
-#undef up
-#undef THIS
-#undef SELF
-#undef ARG
+    f47c = 1;
+    f738 = 0;
+    f740 = 0;
+    f1e0->f238 = D_002A10F0;
 }
 #pragma optimize("", on)
 undefined4 C_00029290::func_00029290(void)

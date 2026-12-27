@@ -3,6 +3,8 @@
 #include <xmmintrin.h>
 #include <math.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 static __forceinline void Sqrt_00021AB0(float *dst, float square) { _mm_store_ss(dst, _mm_sqrt_ss(*(__m128 *)&square)); }
 
 extern float D_002760D0, D_002760C0, D_002760B0;
@@ -323,6 +325,25 @@ static __forceinline bool CheckCyclic_21B90(int slot)
     if (end < begin) end += divisor;
     if (slot < begin) slot += divisor;
     return slot >= begin && slot < end;
+}
+
+static __forceinline bool InRange_21B90(S_00021A50_Mgr *g, int slot)
+{
+    int first = g->f4c * 3;
+    int divisor = g->f50;
+    int begin = first % divisor;
+    int end = (first + 3) % divisor;
+    if (end < begin) end += divisor;
+    if (slot < begin) slot += divisor;
+    if (slot >= begin && slot < end) return true;
+    return false;
+}
+
+static __forceinline float Speed_21B90()
+{
+    int idx = *(int *)(*(char **)(D_002A8490 + 0x2a4) + 0x120);
+    char *p = *(char **)(*(char **)(*(char **)((char *)D_002B9120 + 0x4e0) + 0x1a8 + idx * 4) + 0x1e0);
+    return Length_21B90(*(V4_000212A0 *)(p + 0x238));
 }
 
 struct C_00021A50 {
@@ -666,33 +687,77 @@ float func_00021AB0(V4_000212A0 *v, float maxLen, int idx)
 }
 
 #pragma optimize("", on)
+static __forceinline void Move_21B90(C_00021B90 *self, V4_000212A0 &delta, V4_000212A0 &v)
+{
+ func_000212C0((float*)&v,(float*)&v);
+ AddTo_21B90(delta,Scale_21B90(v,10.0f));
+ if(Length_21B90(*(V4_000212A0*)&D_002B7E18->f84)>self->f50->f20) {
+  V4_000212A0 dir;
+  float angle=(float)func_001E8833()*0.000030517578125f;
+  angle*=0.5235988f;
+  func_00158390(angle,*(V4_000212A0*)&D_002A0F94,*(V4_000212A0*)&D_002B7E18->f84,&dir);
+  float r=(float)func_001E8833()*0.000030517578125f;
+  AddTo_21B90(delta,Sub_21B90(Scale_21B90(Scale_21B90(dir,230.0f),self->f40),Scale_21B90(Scale_21B90(dir,r),30.0f)));
+ }
+ delta.y-=self->f40*6.44f;
+ if(self->f10) {
+  V4_000212A0 n;
+  func_00021330(&n,(V4_000212A0*)self,&self->f30);
+  float len=AsmSqrtF(n.x*n.x+n.z*n.z+n.y*n.y);
+  if((0.4f/self->f50->f1c)*self->f40>len) SubFrom_21B90(delta,n);
+  else {
+   V4_000212A0 normalized(0);
+   V4_000212A0 *p=(V4_000212A0*)func_0001E9E0(&normalized,&n);
+   SubFrom_21B90(delta,Scale_21B90(*p,(0.4f/self->f50->f1c)*self->f40));
+  }
+ }
+ *(V4_000212A0*)self=Add_21B90(delta,*(V4_000212A0*)self);
+ float height=func_00021AB0((V4_000212A0*)self,self->f50->f24,self->f48)*0.035f;
+ self->f4=height+self->f4;
+ self->f40=0.0f;
+}
+
 int C_00021B90::func_00021B90(float dt, V4_000212A0 v, float a6)
 {
  f40 += dt;
  V4_000212A0 delta(0);
  delta=*(V4_000212A0*)&D_002A0F74;
  S_00021A50_Mgr *g;
- bool active=false;
+ int divisor,slot,begin,end,cur;
+ bool fast=false;
  if(a6<3.0f) {
   int idx=*(int*)(*(char**)(D_002A8490+0x2a4)+0x120);
   char *p=*(char**)(*(char**)(*(char**)((char*)D_002B9120+0x4e0)+0x1a8+idx*4)+0x1e0);
   float speed=Length_21B90(*(V4_000212A0*)(p+0x238));
-  active = f50->f1c*2.0f<speed;
+  if(f50->f1c*2.0f<speed) fast=true;
  }
- if(!active) {
+ if(fast) {
+  func_000212C0((float*)&v,(float*)&v);
+  AddTo_21B90(delta,Scale_21B90(v,10.0f));
   g=D_002B7E18;
-  int divisor=g->f50;
-  int slot=f48;
-  int begin=(g->f4c*3)%divisor;
-  int end=(g->f4c*3+3)%divisor;
+  /* no code: keeps g in ebx */
+  if((char)(int)g>0) { _ReadWriteBarrier(); } else { _ReadWriteBarrier(); }
+ } else {
+  g=D_002B7E18;
+  cur=g->f4c;
+  slot=f48;
+  divisor=g->f50;
+  begin=(cur*3)%divisor;
+  end=(cur*3+3)%divisor;
   if(end<begin) end+=divisor;
+  /* no code: keeps divisor in ecx */
+  if((char)divisor>0) { _ReadWriteBarrier(); } else { _ReadWriteBarrier(); }
+  if((char)divisor>0) { _ReadWriteBarrier(); } else { _ReadWriteBarrier(); }
+  if((char)divisor>0) { _ReadWriteBarrier(); } else { _ReadWriteBarrier(); }
   if(slot<begin) slot+=divisor;
-  if(slot<begin || slot>=end) return 0;
+  /* one-pass loop: places the range check after the move code */
+  int tries=0;
+  do {
+   if(slot>=begin && slot<end) break;
+   tries=1;
+   if(tries) return 0;
+  } while(!tries);
  }
-move:
- func_000212C0((float*)&v,(float*)&v);
- AddTo_21B90(delta,Scale_21B90(v,10.0f));
- g=D_002B7E18;
  if(Length_21B90(*(V4_000212A0*)&g->f84)>f50->f20) {
   V4_000212A0 dir;
   float angle=(float)func_001E8833()*0.000030517578125f;
@@ -705,9 +770,10 @@ move:
  if(f10) {
   V4_000212A0 n;
   func_00021330(&n,(V4_000212A0*)this,&f30);
-  float len=AsmSqrtF(n.y*n.y+n.z*n.z+n.x*n.x);
-  if((0.4f/f50->f1c)*f40>len) SubFrom_21B90(delta,n);
-  else {
+  float len=AsmSqrtF(n.x*n.x+n.z*n.z+n.y*n.y);
+  if((0.4f/f50->f1c)*f40>len) {
+   SubFrom_21B90(delta,n);
+  } else {
    V4_000212A0 normalized(0);
    V4_000212A0 *p=(V4_000212A0*)func_0001E9E0(&normalized,&n);
    SubFrom_21B90(delta,Scale_21B90(*p,(0.4f/f50->f1c)*f40));
@@ -719,4 +785,3 @@ move:
  f40=0.0f;
  return 1;
 }
-#pragma optimize("", on)

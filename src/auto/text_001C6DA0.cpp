@@ -1,6 +1,9 @@
 /* 8 functions from 0x001C6DA0 to 0x001C76B0, found by Ghidra. */
 #include "common.h"
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+
 int func_001EA426(const char *a, const char *b);
 void *func_001E83E8(void *block, unsigned int size);
 void *func_001E8A44(int size);
@@ -41,13 +44,17 @@ struct C_00198330 {
     void func_00199A70(C_00198330 *a0, Vec4 *a1);
 };
 
+struct C_001C6DA0_Entry;
+
 struct C_001C6DA0_Mgr {
     char pad0[4];
     C_00198330 *unk4;
     char pad8[8];
     int unk10;
-    void func_00166C80(int a, int b);
-    void func_00164820(int a);
+    int func_00166C80(int a, int b);
+    int func_00164820(int a);
+    int GetMode() { return unk10; }
+    void Play(C_001C6DA0_Entry *&entries, int idx, int arg);
 };
 
 struct C_001C6DA0_Entry {
@@ -57,6 +64,22 @@ struct C_001C6DA0_Entry {
     void *unk48;
     void *unk4C;
     char pad50[8];
+};
+
+inline void C_001C6DA0_Mgr::Play(C_001C6DA0_Entry *&entries, int idx, int arg) {
+    int mode = GetMode();
+    int offset = idx * sizeof(C_001C6DA0_Entry);
+    if (mode == 0) {
+        func_00166C80(((C_001C6DA0_Entry *)((char *)entries + offset))->unk40, arg);
+    } else {
+        func_00164820(((C_001C6DA0_Entry *)((char *)entries + offset))->unk40);
+    }
+}
+
+struct C_001C6DA0_List {
+    C_001C6DA0_Entry *items;
+    C_001C6DA0_Entry &operator[](int i) { return items[i]; }
+    int GetAnim(int i) { return items[i].unk40; }
 };
 
 struct C_001C6DA0 {
@@ -130,20 +153,22 @@ static C_001C65E0 *init_001C7250(C_001C65E0 *p)
 
 
 
-#pragma optimize("", on)
-#pragma optimize("t", on)
-void C_001C6DA0::func_001C6DA0(int idx, int arg)
-{
- C_001C6DA0_Mgr *mgr = unk3C;
- int mode = mgr->unk10;
- int off = idx * 0x58;
- if (mode == 0) { arg += mode; }
- if (mode == 0) mgr->func_00166C80(*(int *)((char *)unkC0 + off + 0x40), arg);
- else mgr->func_00164820(*(int *)((char *)unkC0 + off + 0x40));
- S_001C6DA0_V4 *dst = &unkD4;
- int old = unkC4; unkC4 = idx; unkCC = 0; unkC8 = old; *dst = D_002AB798;
+void C_001C6DA0::func_001C6DA0(int idx, int arg) {
+    C_001C6DA0_Mgr *mgr = unk3C;
+    if (mgr->unk10 == 0) {
+        mgr->func_00166C80(unkC0[idx].unk40, arg);
+        unkC8 = unkC4;
+        unkC4 = idx;
+        unkCC = 0;
+        unkD4 = D_002AB798;
+        return;
+    }
+    mgr->func_00164820(unkC0[idx].unk40);
+    unkC8 = unkC4;
+    unkC4 = idx;
+    unkCC = 0;
+    unkD4 = D_002AB798;
 }
-#pragma optimize("", on)
 int C_001C6DA0::func_001C6E30(const char *name)
 {
     for (int i = 0; i < unkBC; i++) {

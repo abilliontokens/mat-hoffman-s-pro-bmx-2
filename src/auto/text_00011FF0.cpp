@@ -349,11 +349,11 @@ int AIPedFallState::func_00012150(int arg)
 {
     S_11FF0_Mgr *mgr = D_002A8490->f2a4;
     int *statePtr = &mgr->f1c8;
-    int state = *statePtr;
+    int state = mgr ? *statePtr : *statePtr;
     if (state != 1) {
         S_11FF0_Owner *ped = owner;
         if (ped->f3c->f10 == 1) {
-            if (statePtr != (int *)0x1c8 && state == 0) ped->f3bc = 3;
+            if (mgr && state == 0) ped->f3bc = 3;
             ped->f384->func_0008AB90(ped->f39c);
         }
     }

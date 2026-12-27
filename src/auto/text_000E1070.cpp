@@ -408,7 +408,7 @@ int C_000E1070::func_000E1070(int a0, int a1)
             f284 = a0;
             if (!f294) return 0;
             f124->f138 = 7;
-            if (D_002A8490->p2E0->f0 >= 2) {
+            if (D_002A8490->p2E0->f0 > 1) {
                 mgr->func_000BA9D0(1)->f360 = 15;
                 mgr->func_000BA9D0(10)->f304 = 1.0f;
                 f124->f134 = 10;
@@ -438,7 +438,11 @@ int C_000E1070::func_000E1070(int a0, int a1)
         f124->f134 = 3;
         D_002A8490->p2E0->func_0005B220();
         f2B4 = 1;
-        break;
+    c = mgr->func_000BA9D0(3);
+    c->f59C = 1;
+    c->f5A0 = 0;
+    mgr->func_000BB7C0(D_002A8490->p2E0->f190);
+        goto done;
     case 2:
         D_002A8490->p2E0->f10 = 300.0f;
         D_002A8490->p2E0->f14 = 2;
@@ -447,7 +451,11 @@ int C_000E1070::func_000E1070(int a0, int a1)
         f124->f134 = 3;
         D_002A8490->p2E0->func_0005B220();
         f2B4 = 2;
-        break;
+    c = mgr->func_000BA9D0(3);
+    c->f59C = 1;
+    c->f5A0 = 0;
+    mgr->func_000BB7C0(D_002A8490->p2E0->f190);
+        goto done;
     case 3:
         D_002A8490->p2E0->f10 = 600.0f;
         D_002A8490->p2E0->f14 = 3;

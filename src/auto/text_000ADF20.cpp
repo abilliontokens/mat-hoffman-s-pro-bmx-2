@@ -20,6 +20,49 @@ struct C_000ADF20_Obj {
     static void *operator new(unsigned int size) { return func_001E8A44(size); }
 };
 
+/* the trigger actions BmxTriggerActionCreation makes, by their constructors */
+struct TriggerAction_000ADF70 {
+    TriggerAction_000ADF70 *func_000A88A0();
+    TriggerAction_000ADF70 *func_000A89F0();
+    TriggerAction_000ADF70 *func_000A8AF0();
+    TriggerAction_000ADF70 *func_000A8BC0();
+    TriggerAction_000ADF70 *func_000A8C90();
+    TriggerAction_000ADF70 *func_000A8D70();
+    TriggerAction_000ADF70 *func_000A8DB0();
+    TriggerAction_000ADF70 *func_000A8E20();
+    TriggerAction_000ADF70 *func_000A8EB0();
+    TriggerAction_000ADF70 *func_000A8FA0();
+    TriggerAction_000ADF70 *func_000A9030();
+    TriggerAction_000ADF70 *func_000A90B0();
+    TriggerAction_000ADF70 *func_000ABD60();
+    TriggerAction_000ADF70 *func_000ABE10();
+    TriggerAction_000ADF70 *func_000AC140();
+    TriggerAction_000ADF70 *func_00156800();
+};
+extern int D_0027C28C;
+/* kind 0xc: its constructor is inline */
+struct NamedTriggerAction_000ADF70 {
+    void *vtbl;
+    char pad4[0x108];
+    char f10c;
+    char pad10d[0x148 - 0x10d];
+    int f148;
+    void func_001B59E0();
+    NamedTriggerAction_000ADF70() {
+        func_001B59E0();
+        vtbl = (void *)&D_0027C28C;
+        f10c = 0;
+        f148 = 0;
+    }
+    static void *operator new(unsigned int size) { return func_001E8A44(size); }
+};
+struct TriggerActionCreation_001BA660 {
+    void func_001BA660(int *kind, void **out);
+};
+struct BmxTriggerActionCreation : TriggerActionCreation_001BA660 {
+    void func_000ADF70(int *kind, void **out);
+};
+
 struct GrindElem {
     void func_000A83C0();
 };
@@ -126,6 +169,82 @@ template <class T> inline T min_000AE780(T a, T b)
     return a > b ? b : a;
 }
 
+/* what a trigger's action calls when it fires, by kind */
+typedef void (*TriggerCallback_000AE2C0)(int a, int b, void *action, int active);
+void func_0001C020(int a, int b, void *action, int active);
+void func_0001C040(int a, int b, void *action, int active);
+void func_0001C0B0(int a, int b, void *action, int active);
+void func_000A7EC0(int a, int b, void *action, int active);
+void func_000A7F50(int a, int b, void *action, int active);
+void func_000A7FA0(int a, int b, void *action, int active);
+void func_000A7FE0(int a, int b, void *action, int active);
+void func_000A8320(int a, int b, void *action, int active);
+void func_000A8710(int a, int b, void *action, int active);
+void func_000ABD00(int a, int b, void *action, int active);
+void func_000ABDF0(int a, int b, void *action, int active);
+void func_000ABE60(int a, int b, void *action, int active);
+void func_00171F30(int a, int b, void *action, int active);
+void func_001BA540(int a, int b, void *action, int active);
+
+extern "C" int strcmp(const char *a, const char *b);
+#pragma intrinsic(strcmp)
+extern char D_00276980[], D_0027CB24[], D_0027823C[], D_0027A84C[], D_0027CB18[];
+extern char D_00275630[], D_0027CB08[], D_0027CAF8[], D_0027CAE0[], D_0027CAD4[];
+
+/* the action whose callback is func_000AE280 */
+struct TriggerAction_000AE280 {
+    char pad0[0x18];
+    int f18;
+    int f1c;
+    void *f20;
+    void func_000A84A0(void *a, int b);
+};
+
+struct TriggerNode_000AE2C0 {
+    char pad0[0x78];
+    int f78;
+    char pad7c[0xa0 - 0x7c];
+    char name[1];
+};
+struct TriggerNodes_000AE2C0 {
+    char pad0[0x24];
+    int count;
+    TriggerNode_000AE2C0 **arr;
+};
+struct TriggerWorld_000AE2C0 {
+    char pad0[0x3ac];
+    TriggerNodes_000AE2C0 *nodes;
+};
+struct TriggerActionBase_000AE2C0 {
+    virtual void v0(C_000AE780Parser *parser, TriggerWorld_000AE2C0 *world);
+    int kind;
+    char pad8[0x114 - 8];
+    char name[1];
+};
+struct TriggerCreator_000AE2C0 {
+    virtual void v0(int *kind, TriggerActionBase_000AE2C0 **out);
+    virtual int v1(char *name);
+};
+struct Trigger_000AE2C0 {
+    int f0;
+    int count;
+    TriggerActionBase_000AE2C0 **actions;
+    int *fc;
+    TriggerCallback_000AE2C0 *callbacks;
+    void **targets;
+    char pad18[0x24 - 0x18];
+    char f24[0x104];
+    char f128[6][0x78];
+    int f3f8;
+    char pad3fc[4];
+    float f400;
+    float f404;
+    int func_000AE2C0(C_000AE780Parser *parser, char *section, TriggerCreator_000AE2C0 *creator,
+                      TriggerWorld_000AE2C0 *world, int e);
+    int func_000ADF70(C_000AE780Parser *parser, char *section, TriggerCreator_000AE2C0 *creator,
+                      TriggerWorld_000AE2C0 *world, int e);
+};
+
 #include "ghidra.h"
 struct C_000AE740 {
     undefined4 func_000AE740(byte param_1);
@@ -137,6 +256,183 @@ void __stdcall func_000ADF20(int *param_1, C_000ADF20_Obj **param_2)
     C_000ADF20_Obj *p = new C_000ADF20_Obj;
     *param_2 = p;
     p->f4 = *param_1;
+}
+
+/* func_000AE280 and func_000AE2C0 are merged into func_000ADF70's symbol until it is cut at those addresses */
+void BmxTriggerActionCreation::func_000ADF70(int *kind, void **out)
+{
+    TriggerAction_000ADF70 *p;
+    int k = *kind;
+
+    if (k == 0xc) {
+        *out = new NamedTriggerAction_000ADF70;
+    } else if (k == 0xf) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x1d0);
+        *out = p ? p->func_000A88A0() : 0;
+    } else if (k == 0x1b) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x110);
+        *out = p ? p->func_000A89F0() : 0;
+    } else if (k == 0x10) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x1d0);
+        *out = p ? p->func_000A8AF0() : 0;
+    } else if (k == 0x11) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x1c0);
+        *out = p ? p->func_000A8C90() : 0;
+    } else if (k == 0x12) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x10c);
+        *out = p ? p->func_000A8D70() : 0;
+    } else if (k == 0xd) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x110);
+        *out = p ? p->func_000A8DB0() : 0;
+    } else if (k == 0xe) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x184);
+        *out = p ? p->func_000A8E20() : 0;
+    } else if (k == 0x15) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x124);
+        *out = p ? p->func_000A8EB0() : 0;
+    } else if (k == 0x18) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x214);
+        *out = p ? p->func_000A8FA0() : 0;
+    } else if (k == 0x13) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x148);
+        *out = p ? p->func_000A9030() : 0;
+    } else if (k == 0x14) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x110);
+        *out = p ? p->func_000A90B0() : 0;
+    } else if (k == 0x16) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x110);
+        *out = p ? p->func_00156800() : 0;
+    } else if (k == 0x17) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x148);
+        *out = p ? p->func_000A8BC0() : 0;
+    } else if (k == 0x19) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x114);
+        *out = p ? p->func_000ABD60() : 0;
+    } else if (k == 0x1a) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x300);
+        *out = p ? p->func_000AC140() : 0;
+    } else if (k == 0x1c) {
+        p = (TriggerAction_000ADF70 *)func_001E8A44(0x10c);
+        *out = p ? p->func_000ABE10() : 0;
+    } else {
+        func_001BA660(kind, out);
+    }
+}
+
+void func_000AE280(void *a, int b, TriggerAction_000AE280 *action, int active)
+{
+    if (active) {
+        action->func_000A84A0(a, 1);
+        action->f20 = a;
+        action->f18 = 1;
+        action->f1c = 1;
+    } else {
+        action->f18 = 0;
+        action->f20 = 0;
+    }
+}
+
+int Trigger_000AE2C0::func_000AE2C0(C_000AE780Parser *parser, char *section, TriggerCreator_000AE2C0 *creator,
+                                    TriggerWorld_000AE2C0 *world, int e)
+{
+    int kind = 0;
+    TriggerNode_000AE2C0 *node;
+    char key[0x104];
+    char name[0x104];
+    int i, j;
+
+    parser->func_00168BE0(D_00276980, D_0027CB24, f24, -1);
+    parser->func_00168C20(D_0027823C, 0, &f3f8);
+    parser->func_00168C20(D_0027A84C, 0, &count);
+    for (i = 0; i < 6; i++) {
+        func_001ADCC0(key, 0x104, D_0027CB18, i + 1);
+        parser->func_00168BE0(key, D_00275630, f128[i], -1);
+    }
+    parser->func_00168C50(D_0027CB08, 0, &f400);
+    parser->func_00168C50(D_0027CAF8, 0, &f404);
+    if (count) {
+        targets = (void **)func_001E8A44(count * 4);
+        callbacks = (TriggerCallback_000AE2C0 *)func_001E8A44(count * 4);
+        actions = (TriggerActionBase_000AE2C0 **)func_001E8A44(count * 4);
+        fc = (int *)func_001E8A44(count * 4);
+        for (i = 0; i < count; i++) {
+            func_001ADCC0(key, 0x104, D_0027CAE0, section, i + 1);
+            if (parser->func_00169710(key)) {
+                parser->func_00168BE0(D_0027CAD4, D_002764F0, name, -1);
+                fc[i] = 0;
+                kind = creator->v1(name);
+                creator->v0(&kind, &actions[i]);
+                if (kind) {
+                    targets[i] = actions[i];
+                    actions[i]->kind = kind;
+                    actions[i]->v0(parser, world);
+                    int index = -1;
+                    switch (kind) {
+                    case 0x15:
+                        callbacks[i] = func_000A7FA0;
+                        break;
+                    case 0x18:
+                        callbacks[i] = func_000A7FE0;
+                        break;
+                    case 0xe:
+                        callbacks[i] = func_000A7F50;
+                        break;
+                    case 0xd:
+                        callbacks[i] = func_000A7EC0;
+                        break;
+                    case 0xc:
+                        callbacks[i] = func_000A8710;
+                        break;
+                    case 7:
+                        callbacks[i] = func_000A8320;
+                        targets[i] = actions[i];
+                        break;
+                    case 6:
+                        callbacks[i] = func_001BA540;
+                        targets[i] = actions[i];
+                        break;
+                    case 1: {
+                        callbacks[i] = func_0001C020;
+                        TriggerNodes_000AE2C0 *nodes = world->nodes;
+                        int n = nodes->count;
+                        for (j = 0; j < n && index == -1; j++) {
+                            if (strcmp(actions[i]->name, nodes->arr[j]->name) == 0) {
+                                index = j;
+                            }
+                        }
+                        node = nodes->arr[index];
+                        node->f78 = 0;
+                        targets[i] = node;
+                        break;
+                    }
+                    case 2:
+                        callbacks[i] = func_0001C040;
+                        break;
+                    case 3:
+                        callbacks[i] = func_0001C0B0;
+                        targets[i] = node;
+                        break;
+                    case 9:
+                        callbacks[i] = func_00171F30;
+                        break;
+                    case 0x19:
+                        callbacks[i] = func_000ABD00;
+                        targets[i] = actions[i];
+                        break;
+                    case 0x1a:
+                        callbacks[i] = func_000ABE60;
+                        targets[i] = actions[i];
+                        break;
+                    case 0x1c:
+                        callbacks[i] = func_000ABDF0;
+                        targets[i] = actions[i];
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return 1;
 }
 
 void Grinds::func_000AE6E0() {

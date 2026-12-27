@@ -3,10 +3,11 @@
 extern int D_0027F2D4;
 struct S_59A0_Q { void func_0005BED0(int a, int b, float *f, char *s); };
 struct S_59A0_A { char pad[0x2c0]; S_59A0_Q *q; };
-struct S_59A0_X { char pad[0xf68]; int v; };
+struct S_59A0_X { char pad[0x838]; int unk838; char pad83c[0x928 - 0x83c]; int unk928; char pad92c[0xf68 - 0x92c]; int v; };
+struct S_59A0_Input { int func_00136170(int a, int b, int c); };
 struct S_59A0_Y { char pad[4]; S_59A0_X *x; };
 struct S_59A0_Res { int *func_0018C160(char *name); };
-struct S_59A0_B { char pad[0x2e0]; S_59A0_A *a; char pad2[4]; S_59A0_Y *b; S_59A0_Res *res; };
+struct S_59A0_B { char pad[8]; S_59A0_Input *input; char padc[0x2e0 - 0xc]; S_59A0_A *a; char pad2[4]; S_59A0_Y *b; S_59A0_Res *res; };
 extern S_59A0_B *D_002A8490;
 extern float D_0027F2BC, D_00279F74, D_0027F2B8, D_0027F2B4;
 extern char D_0027F2C0[];
@@ -87,7 +88,18 @@ struct S_000D6A60_Res {
     void func_00103260(int a);
 };
 
+struct HOF2Sound { void func_000B9A80(int a, int b); };
+struct HOF2Fade { int func_000301D0(); };
+struct HOF2FadeOwner { char pad0[0x74]; HOF2Fade *unk74; };
+
 struct S_000D6A60_Owner {
+    char pad0[0x24];
+    HOF2Sound *unk24;
+    char pad28[0x134 - 0x28];
+    int unk134;
+    int unk138;
+    char pad13c[0x25c - 0x13c];
+    HOF2FadeOwner *unk25C;
     S_000D6A60_Res *func_000BA9B0(int a);
 };
 
@@ -143,9 +155,11 @@ struct BmxUIPageHOF2 {
 
 struct NodeHOF2 {
     void func_001D6600();
+    void func_0005E840(int a);
 };
 
 struct MgrHOF2 {
+    void func_000BF860(int a, int b, int c, int d);
     char pad0[0x24];
     ElemHOF2 *unk24;
     ElemHOF2 *unk28;
@@ -316,18 +330,101 @@ BmxUIPageHOF2 *BmxUIPageHOF2::func_000D5E80(int a, int b, int c)
 
 void BmxUIPageHOF2::func_000D62A0()
 {
- char *resourceNames[3] = { D_00278690, D_002786A0, D_00278678 };
- for (int index=0;3>index;++index) {
- S_59A0_Res *resources = D_002A8490->res;
- HOF2Resource **resource = (HOF2Resource **)resources->func_0018C160(resourceNames[index]);
- if(resource && *resource) (*resource)->func_0018C070()->Clamp();
- }
- for(int pair=0;2>pair;++pair) {
- if(arr2C4[pair]) arr2C4[pair]->func_001D5AA0()->Clamp();
- if(arr2CC[pair]) arr2CC[pair]->func_001D5AA0()->Clamp();
- }
- for(int entry=0;2>entry;++entry) if(arr2FC[entry]) arr2FC[entry]->func_001D5AA0()->Clamp();
- func_001578D0();
+    char *names[3];
+    int i;
+
+    names[0] = D_00278690;
+    names[1] = D_002786A0;
+    names[2] = D_00278678;
+    for (i = 0; i < 3; i++) {
+        S_59A0_Res *manager = D_002A8490->res;
+        HOF2Resource **res = (HOF2Resource **)manager->func_0018C160(names[i]);
+        if (res && *res) (*res)->func_0018C070()->Clamp();
+    }
+    for (i = 0; i < 2; i++) {
+        if (arr2C4[i]) arr2C4[i]->func_001D5AA0()->Clamp();
+        if (arr2CC[i]) arr2CC[i]->func_001D5AA0()->Clamp();
+    }
+    for (i = 0; i < 2; i++) {
+        if (arr2FC[i]) arr2FC[i]->func_001D5AA0()->Clamp();
+    }
+    func_001578D0();
+}
+
+/* 0x000D6430 and 0x000D64B0 are still part of _func_000D62A0's symbol. */
+void __fastcall func_000D6430(BmxUIPageHOF2 *self)
+{
+    self->unk29C = 1;
+    self->unk2A4 = 1;
+    self->unk280 = 0;
+    self->unk284 = 0;
+    self->unk294 = 0;
+    self->unk298 = 0;
+    self->unk2AC = 0;
+    self->unk2A8 = 0;
+    D_002B91AC->unk34->func_0005E840(D_002A8490->b->x->unk928);
+    D_002B91AC->func_000BF860(1, 0x17b, 0x184, 0);
+    D_002B91AC->unk3C->func_0005E840(D_002A8490->b->x->unk838);
+}
+
+int __fastcall func_000D64D0(BmxUIPageHOF2 *self, int, int value, int button)
+{
+    HOF2Sound *sound = self->f124->unk24;
+    if (self->f124->unk25C->unk74->func_000301D0()) return 0;
+    if (self->f124->unk138 == 4 || self->f124->unk138 == 3) return 0;
+    if ((self->unk280 || self->unk298 || self->unk294) && !self->unk284) return 0;
+    if (!self->unk2A4) return 0;
+    if (button == D_002A8490->input->func_00136170(0, 2, 0)) {
+        if (!self->unk298) {
+            sound->func_000B9A80(2, 1);
+            self->unk2A0 = 1;
+        }
+        if (!self->unk284) {
+            self->unk298 = 1;
+            self->unk290 = 0;
+            self->unk288 = button;
+            self->unk28C = value;
+            return 0;
+        }
+        self->f124->unk138 = 7;
+        self->f124->unk134 = 6;
+        self->unk298 = 0;
+        self->unk284 = 0;
+        return 1;
+    }
+    if (button == D_002A8490->input->func_00136170(1, 2, 0)) {
+        if (!self->unk294) {
+            sound->func_000B9A80(2, 1);
+            self->unk2A0 = 1;
+        }
+        if (!self->unk284) {
+            self->unk294 = 1;
+            self->unk290 = 0;
+            self->unk288 = button;
+            self->unk28C = value;
+            return 0;
+        }
+        self->f124->unk138 = 7;
+        self->f124->unk134 = 0x11;
+        self->unk294 = 0;
+        self->unk284 = 0;
+        return 1;
+    }
+    if (button == D_002A8490->input->func_00136170(5, 2, 0) ||
+        button == D_002A8490->input->func_00136170(0x18, 2, 0)) {
+        if (!self->unk280) {
+            self->unk2A0 = 1;
+            sound->func_000B9A80(1, 1);
+        }
+        self->unk280 = 1;
+        self->unk290 = 0;
+        self->unk288 = button;
+        self->unk28C = value;
+        if (!self->unk284) return 0;
+        self->f124->unk138 = 7;
+        self->f124->unk134 = 0x17;
+    }
+    return 1;
 }
 
 void BmxUIPageHOF2::func_000D6710()

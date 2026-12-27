@@ -431,20 +431,18 @@ struct C_001AE810 {
 #pragma optimize("p", off)
 void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4, int a5, int a6)
 {
-    int format;
-    S_ADFD0_Tex *t;
-    int b;
     S_ADFD0_Mat mat;
     int bounds[4];
     int dest[4];
     float u0, v0, u1, v1;
     float fx, fy, fz, fw;
+    int b;
     int q0, q1;
     unsigned char cr, cg, cb;
     S_ADFD0_Vtx *p;
 
     AsmIdentityMatrix(mat.m);
-    t = tex;
+    S_ADFD0_Tex *t = tex;
     if (rect != 0) {
         bounds[0] = rect[0];
         bounds[2] = rect[2];
@@ -484,7 +482,7 @@ void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4,
     if(a6) func_001FD020(&D_00040354, 0x203);
     else func_001FD020(&D_00040354, 0x207);
     func_00200390(0, t->fB8);
-    format = t->fA4;
+    int format = t->fA4;
     fx = (float)dest[0];
     fz = (float)dest[2];
     fy = (float)dest[1];
@@ -497,7 +495,6 @@ void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4,
     case 0xf:
         b = 0;
         break;
-        b = format;
     case 0x12:
     case 0x1c:
     case 0x1e:
@@ -512,8 +509,8 @@ void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4,
             q1 = ((S_ADFD0_RootX *)D_002EFDB8)->cam->f1E4;
         }
     }
-    ((volatile float *)mat.m)[3] = (float)q0;
-    ((volatile float *)mat.m)[7] = (float)q1;
+    mat.m[3] = (float)q0;
+    mat.m[7] = (float)q1;
     if (b != 0) {
         u0 = (float)bounds[0];
         u1 = (float)bounds[2];
@@ -529,7 +526,8 @@ void C_001ADFD0::func_001ADFD0(float *srcf, S_ADFD0_Tex *tex, int *rect, int a4,
     p = (S_ADFD0_Vtx *)func_001FF410(buffer, 0);
     cb = this->f26;
     cg = this->f25;
-    cr = this->f24;
+    if (format == 6) cr = this->f24;
+    else cr = this->f24;
     p[0].x = fx;
     p[0].y = fw;
     p[0].z = this->f68;

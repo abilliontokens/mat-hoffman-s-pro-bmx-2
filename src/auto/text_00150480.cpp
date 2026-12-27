@@ -1,6 +1,10 @@
 /* 9 functions from 0x00150480 to 0x00151130, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+extern "C" unsigned int __cdecl _rotl(unsigned int, int);
+#pragma intrinsic(_rotl)
 extern int D_002B911C, D_002B9110;
 static inline float abs_150970(float v) { return AsmAbsF(v); }
 struct C_00150F60 {
@@ -29,6 +33,8 @@ static __forceinline unsigned int SetChannel_1504D0(unsigned int col, int shift,
 {
     return (col & ~(0xff << shift)) | (value << shift);
 }
+static __forceinline int GetRed_1504D0(unsigned int col) { return (col >> 16) & 0xff; }
+static __forceinline int GetGreen_1504D0(unsigned int col) { return (col >> 8) & 0xff; }
 void __stdcall func_001FD400(int);
 struct C_00150480 {
     char pad0[0x21];
@@ -47,6 +53,7 @@ struct S_002EFDB8 {
 extern S_002EFDB8 *D_002EFDB8;
 
 struct V3_150810 { float x, y, z; };
+/* one 8-bit channel of a packed ARGB colour */
 struct C_00150810 {
     char pad0[0x24];
     int unk24;
@@ -160,6 +167,21 @@ struct State_150A80 { char p0[0x64]; void *f64; char p68[0x1c]; Vec4_150900 f84,
 struct Path_150A80 { char p0[0x74]; Vec4_150900 *f74,*f78; int f7c,f80; };
 struct Arg_150A80 { char p0[0x50]; int f50; Path_150A80 *f54; char p58[8]; State_150A80 *f60; int f64,f68; };
 struct Check_150A80 { char p0[0x4f4]; int f4f4; };
+/* the two functions still merged into _func_00150A80: 0x150BA0 and 0x150D30 */
+struct State_150BA0 { char p0[0x64]; Arg_150A80 *f64; char p68[0x1c]; Vec4_150F80 f84,f94; char pa4[0x20]; int fc4; float fc8,fcc,fd0; };
+struct Path_150BA0 { char p0[0x74]; Vec4_150F80 *f74,*f78; int f7c,f80; };
+struct Base_150D30 { virtual void v0(); virtual void v4(); virtual void v8(); virtual void vc(); virtual void v10(); virtual void v14(int a); };
+struct Node_150D30 : virtual Base_150D30 { V_150F80 *f4; };
+struct Owner_150D30 { char p0[0x1a4]; Node_150D30 *f1a4; };
+struct Pickup_150D30 { int f0; Owner_150D30 *f4; char p8[0x78]; Base_150D30 *f80; float f84; int f88,f8c; };
+struct Items_150D30 { Pickup_150D30 *func_0004AA80(int id); };
+struct Count_150D30 { int f0; };
+struct Game_150D30 { char p0[0x2a4]; Items_150D30 *f2a4; char p2a8[0x38]; Count_150D30 *f2e0; };
+struct Player_150D30 { char p0[0x60]; void *f60; char p64[0x514]; int f578; char p57c[8]; int f584; char p588[0x14]; Base_150D30 *f59c,*f5a0; };
+struct Players_150D30 { char p0[0x4e4]; Player_150D30 *f4e4[4]; Player_150D30 *GetPlayer(int i) { return f4e4[i]; } };
+static inline Players_150D30 *GetPlayers_150D30() { return (Players_150D30 *)D_002B9120; }
+extern const char D_00286BC4[], D_00286BB0[];
+int func_001ADCC0(char *buf, int size, const char *fmt, ...);
 struct C_00150F80 { int u[445]; void func_00150F80(); };
 __forceinline void Vec4_150900::reset_150F80(int *flag) {
     *(int *)&x=D_002A789C; *(int *)&y=D_002A78A0; *(int *)&z=D_002A78A4;
@@ -222,45 +244,55 @@ int C_00150810::func_001504D0(int a0, int a1)
         return 1;
     }
     if (func_00135C70(0x13, 0, a0, 1)) {
-        int c = ((unsigned char *)&unk24)[2];
-        if (c >= 0xff) return 0;
-        unk24 = (unk24 & 0xff00ffff) | ((c + 1) << 16);
-        func_00150390(unk24, unk30, unk34, 1);
+        int c = GetRed_1504D0(unk24);
+        if (c < 0xff) {
+            unk24 = (unk24 & 0xff00ffff) | ((c + 1) << 16);
+            func_00150390(unk24, unk30, unk34, 1);
+        }
         return 1;
     }
     if (func_00135C70(0x13, 0, a0, 4)) {
-        int c = ((unsigned char *)&unk24)[2];
-        if (c <= 0) return 0;
-        unk24 = (unk24 & 0xff00ffff) | ((short)(c - 1) << 16);
-        func_00150390(unk24, unk30, unk34, 1);
+        int c = GetRed_1504D0(unk24);
+        if (c > 0) {
+            int red = (c > 0 ? c - 1 : c) << 16;
+            __assume(red != 1);
+            red |= unk24 & 0xff00ffff;
+            unk24 = red;
+            func_00150390(red, unk30, unk34, 1);
+        }
         return 1;
     }
     if (func_00135C70(0x22, 0, a0, 1)) {
-        int c = ((unsigned char *)&unk24)[1];
-        if (c >= 0xff) return 0;
-        unk24 = (unk24 & 0xffff00ff) | ((c + 1) << 8);
-        func_00150390(unk24, unk30, unk34, 1);
+        int c = GetGreen_1504D0(unk24);
+        if (c < 0xff) {
+            unk24 = (unk24 & 0xffff00ff) | ((c + 1) << 8);
+            func_00150390(unk24, unk30, unk34, 1);
+        }
         return 1;
     }
     if (func_00135C70(0x22, 0, a0, 4)) {
-        int c = ((unsigned char *)&unk24)[1];
-        if (c <= 0) return 0;
-        unk24 = (unk24 & 0xffff00ff) | ((short)(c - 1) << 8);
-        func_00150390(unk24, unk30, unk34, 1);
+        int c = GetGreen_1504D0(unk24);
+        if (c > 0) {
+            int green = (c > 0 ? c - 1 : c) << 8;
+            unk24 = (unk24 & 0xffff00ff) | green;
+            func_00150390(unk24, unk30, unk34, 1);
+        }
         return 1;
     }
     if (func_00135C70(0x30, 0, a0, 1)) {
         int c = unk24 & 0xff;
-        if (c >= 0xff) return 0;
-        unk24 = (unk24 & 0xffffff00) | (c + 1);
-        func_00150390(unk24, unk30, unk34, 1);
+        if (c < 0xff) {
+            unk24 = (unk24 & 0xffffff00) | (c + 1);
+            func_00150390(unk24, unk30, unk34, 1);
+        }
         return 1;
     }
     if (func_00135C70(0x30, 0, a0, 4)) {
         int c = unk24 & 0xff;
-        if (c <= 0) return 0;
-        unk24 = (unk24 & 0xffffff00) | (c - 1);
-        func_00150390(unk24, unk30, unk34, 1);
+        if (c > 0) {
+            unk24 = (unk24 & 0xffffff00) | (c - 1);
+            func_00150390(unk24, unk30, unk34, 1);
+        }
         return 1;
     }
     return 0;
@@ -277,17 +309,16 @@ void *C_001507E0::func_001507E0(int flags) {
 
 C_00150810 *C_00150810::func_00150810(int a0, float a1, float a2, float a3, float a4, float a5) {
     func_001D3F50();
-    *(int *)&unk4C = *(volatile int *)&a5;
     unk44 = a3;
-    *(int *)&unk48 = *(volatile int *)&a4;
-    unk2C = (a3 - a4) * a1 + a4;
-    *(int *)&unk30 = *(volatile int *)&a1;
-    float t = (unk2C - a5) * (D_00275460 - a2);
+    unk48 = a4;
+    unk4C = a5;
     unk3C = 1;
     unk24 = a0;
     unk38 = 0x100;
+    unk30 = a1;
     unk34 = a2;
-    unk28 = t;
+    unk2C = (a3 - a4) * a1 + a4;
+    unk28 = (unk2C - a5) * (1.0f - a2);
     D_002EFDB8->unk2C = a0;
     unk50 = 1;
     return this;
@@ -334,31 +365,99 @@ void func_00150970(char *a, char *b) {
  } else a[0xa7] &= ~0x20;
 }
 
-#pragma optimize("g", off)
-void func_00150A80(Arg_150A80 *a,Arg_150A80 *b) {
- int ignored=D_002B911C;
- if(b->f68==ignored) return;
- if(b->f68==D_002B9110) return;
- State_150A80 *state=a->f60;
- state->f64=b;
- Path_150A80 *path=a->f54;
- Vec4_150900 *p94=&state->f94,*p84=&state->f84;
- p94->reset_150A80();
- p84->reset_150A80();
- if(path->f80>0) {
- *p84=path->f78[0];
- *p94=path->f74[0];
- }
- state->fd8=1;
- if(b->f50==1 && b->f68==D_002BA148) {
- Check_150A80 *check=*(Check_150A80**)((char*)D_002B9120+0x528);
- if(check) {
- if(check->f4f4==1) state->fd8=0;
- else state->fdc=1;
- }
- }
+void func_00150A80(Arg_150A80 *a, Arg_150A80 *b)
+{
+    if (b->f68 == D_002B911C || b->f68 == D_002B9110) return;
+    State_150A80 *state = a->f60;
+    state->f64 = b;
+    Path_150A80 *path = a->f54;
+    *(Vec4_150F80 *)&state->f94 = *(Vec4_150F80 *)&D_002A789C;
+    *(Vec4_150F80 *)&state->f84 = *(Vec4_150F80 *)&D_002A789C;
+    if (path->f80 > 0) {
+        *(Vec4_150F80 *)&state->f84 = *(Vec4_150F80 *)&path->f78[0];
+        *(Vec4_150F80 *)&state->f94 = *(Vec4_150F80 *)&path->f74[0];
+    }
+    state->fd8 = 1;
+    if (b->f50 == 1 && b->f68 == D_002BA148) {
+        Check_150A80 *check = *(Check_150A80 **)((char *)D_002B9120 + 0x528);
+        if (check) {
+            if (check->f4f4 == 1) state->fd8 = 0;
+            else state->fdc = 1;
+        }
+    }
 }
-#pragma optimize("", on)
+
+/* exact against 0x150BA0..0x150D2A; pairs with the game once _func_00150A80 is cut */
+void func_00150BA0(Arg_150A80 *a, Arg_150A80 *b)
+{
+    if (b->f68 == D_002B911C || b->f68 == D_002B9110) return;
+    State_150BA0 *state = (State_150BA0 *)a->f60;
+    Path_150BA0 *path = (Path_150BA0 *)a->f54;
+    for (int i = 0; i < path->f80; i++) {
+        Vec4_150F80 *pos = &state->f84;
+        if (pos->x == *(float *)&D_002A789C && pos->y == *(float *)&D_002A78A0 && pos->z == *(float *)&D_002A78A4) goto take;
+        {
+            float x = pos->x - state->fc8, y = pos->y - state->fcc, z = pos->z - state->fd0;
+            float cur = AsmSqrtF(z * z + y * y + x * x);
+            Vec4_150F80 *p = &path->f78[i];
+            float px = p->x - state->fc8, py = p->y - state->fcc, pz = p->z - state->fd0;
+            float dist = AsmSqrtF(pz * pz + py * py + px * px);
+            if (cur > dist) {
+take:
+                *pos = path->f78[i];
+                state->f94 = path->f74[i];
+                state->f64 = b;
+            }
+        }
+    }
+    state->fc4 = 1;
+}
+
+/* exact against 0x150D30 to the end of the merged symbol */
+void func_00150D30(void *who, int id, int unused, int on)
+{
+    char buf[0x20];
+    if (on) {
+        Items_150D30 *items = ((Game_150D30 *)D_002A8490)->f2a4;
+        Pickup_150D30 *item = items->func_0004AA80(id);
+        if (item) {
+            int i;
+            Players_150D30 *players;
+            if (item->f88 > 0) {
+                for (i = 0; i < ((Game_150D30 *)D_002A8490)->f2e0->f0; i++) {
+                    players = GetPlayers_150D30();
+                    if (who == players->GetPlayer(i)->f60 && players->GetPlayer(i)->f578 < 10) {
+                        GetPlayers_150D30()->GetPlayer(i)->f578++;
+                        item->f80->v10();
+                        item->f4->f1a4->f4->func_00198390();
+                        item->f4->f1a4->v10();
+                        item->f84 = 60.0f;
+                        func_001ADCC0(buf, 0x20, D_00286BC4, item->f88);
+                        GetPlayers_150D30()->GetPlayer(i)->f59c->v14(0);
+                    }
+                }
+            }
+            players = GetPlayers_150D30();
+            if (item->f8c > 0) {
+                for (i = 0; i < ((Game_150D30 *)D_002A8490)->f2e0->f0; i++) {
+                    players = GetPlayers_150D30();
+                    if (who == players->GetPlayer(i)->f60 && players->GetPlayer(i)->f584 < 1000) {
+                        GetPlayers_150D30()->GetPlayer(i)->f584 += item->f8c;
+                        if (GetPlayers_150D30()->GetPlayer(i)->f584 > 1000)
+                            GetPlayers_150D30()->GetPlayer(i)->f584 = 1000;
+                        item->f80->v10();
+                        item->f4->f1a4->f4->func_00198390();
+                        item->f4->f1a4->v10();
+                        item->f84 = 60.0f;
+                        func_001ADCC0(buf, 0x20, D_00286BB0, item->f8c);
+                        GetPlayers_150D30()->GetPlayer(i)->f5a0->v14(0);
+                    }
+                }
+            }
+        }
+    }
+}
+
 
 void C_00150F60::func_00150F60(int a0, int a1) {
     int func_001D3F50(...);

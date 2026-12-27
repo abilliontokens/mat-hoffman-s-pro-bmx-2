@@ -244,6 +244,40 @@ struct C_CarProceduralOutVT {
     virtual V4_0012FCF0 *v52(V4_0012FCF0 *out, f32 t);
 };
 
+/* vector and spline views used by the segment length pass */
+struct V4L_0012F490 {
+    f32 x, y, z, w;
+    V4L_0012F490() { x = y = z = 0.0f; w = 1.0f; }
+    V4L_0012F490(f32 a, f32 b, f32 c, f32 d) { x = a; y = b; z = c; w = d; }
+    V4L_0012F490 Minus(const V4L_0012F490 &b) const { return V4L_0012F490(x - b.x, y - b.y, z - b.z, 1.0f); }
+    f32 Length() const { return AsmSqrtF(z * z + y * y + x * x); }
+};
+
+struct Spline_0012F490 {
+    u32 count;
+    u32 f4;
+    S_0012F0F0_Key *arr;
+};
+
+struct C_0012F490 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
+    virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24();
+    virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29();
+    virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34();
+    virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
+    virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43(); virtual void v44();
+    virtual void v45(); virtual void v46(); virtual void v47(); virtual void v48(); virtual void v49();
+    virtual void v50(); virtual f32 v51(f32 a, f32 b); virtual V4L_0012F490 v52(f32 t);
+    char pad4[0x4C0];
+    f32 f4C4;
+    char pad4C8[0x50];
+    Spline_0012F490 *f518;
+    void func_0012F490();
+};
+
 /* the 0x18-byte block CarProceduralExtended::f518 points to */
 struct S_0012F518 {
     u32 count; /* number of 0x28-byte elements in arr */
@@ -326,28 +360,23 @@ V4C_0012F0F0 C_CarProceduralExtended::func_0012F0F0(f32 t)
 
 C_0012F460::C_0012F460() {}
 
-#pragma optimize("e", off)
-void C_CarProceduralExtended::func_0012F490()
+void C_0012F490::func_0012F490()
 {
-V4_0012FCF0 p; f32 dt; u32 i; f32 t0;
-i=0;
-if(f518->count-1!=0) do {
-S_0012F518 *ar=*(S_0012F518* volatile*)&f518; register S_0012F0F0_Key *k=(S_0012F0F0_Key*)ar->arr+i;
-t0=k->time*f4C4;
-dt=k[1].time*f4C4; dt-=t0;
-k->f4=0;
-((C_CarProceduralOutVT*)this)->v52(&p,t0);
-for(u32 j=1;j<=10;j++){
-V4_0012FCF0 tmp;
-V4_0012FCF0 cur=*((C_CarProceduralOutVT*)this)->v52(&tmp,t0+((f32)j*dt)*D_002756DC);
-f32 dx=cur.x-p.x; double dy=cur.y-p.y; double dz=cur.z-p.z;
-double length=dz*dz; length+=dy*dy; length+=dx*dx;
-((S_0012F0F0_Key*)f518->arr)[i].f4+=AsmSqrtF(length);
-p=cur;
-}
-i++;
-}while(i<f518->count-1);
-((S_0012F0F0_Key*)f518->arr)[f518->count-1].f4=0;
+    for (u32 k = 0; k < f518->count - 1; ++k) {
+        double keyTime = f518->arr[k].time;
+        S_0012F0F0_Key *key = &f518->arr[k];
+        f32 start = keyTime * f4C4;
+        f32 span = (f32)(key[1].time * f4C4) - start;
+        key->f4 = 0.0f;
+        V4L_0012F490 prev(v52(start));
+        for (u32 i = 1; i <= 10; ++i) {
+            V4L_0012F490 current;
+            current = v52((f32)i * span * 0.1f + start);
+            f518->arr[k].f4 += current.Minus(prev).Length();
+            prev = current;
+        }
+    }
+    f518->arr[f518->count - 1].f4 = 0.0f;
 }
 #pragma optimize("", on)
 void C_CarProceduralExtended::func_0012F600(f32 param_1, int param_2)

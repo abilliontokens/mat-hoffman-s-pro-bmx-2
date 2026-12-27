@@ -822,18 +822,41 @@ void __cdecl func_0001C020(int a, int b, C_0001B910 *obj, int flag)
 
 void __cdecl func_0001C040(int a, int b, char *obj, int flag)
 {
-    if (flag == 0) return;
-    C_0001BAC0 *manager = (C_0001BAC0 *)D_002B7C88;
-    S_0001BAC0_List *entries = manager->f2c;
-    int index = *(int *)(obj + 0x110);
-    if (entries && index < entries->f24 && index >= 0) {
-        S_0001BAC0_Obj *entry = entries->f28[index];
-        entry->f78[entry->f84] = 0;
-        entry->f88 = ~0u;
-        entry->f90 = ~0u;
+    if (flag) {
+        S_0001BAC0_List *entries = ((C_0001BAC0 *)D_002B7C88)->f2c;
+        int index = *(int *)(obj + 0x110);
+        if (entries && index < entries->f24 && index >= 0) {
+            S_0001BAC0_Obj *entry = entries->f28[index];
+            entry->f78[entry->f84] = 0;
+            entry->f88 = -1;
+            entry->f90 = -1;
+        }
+        ((C_0001BAC0 *)D_002B7C88)->func_0001BB00(*(int *)(obj + 0x110), (int)(obj + 0x18c), 0);
     }
-    manager = (C_0001BAC0 *)D_002B7C88;
-    manager->func_0001BB00(*(int *)(obj + 0x110), (int)(obj + 0x18c), 0);
+}
+
+/* second callback, at 0x0001C0B0 (still merged with func_0001C040) */
+void __cdecl func_0001C0B0(int a, int b, char *obj, int flag)
+{
+    if (flag) {
+        S_0001C1E0_List *entries = ((C_0001C1E0 *)D_002B7C88)->f2c;
+        if (entries && entries->f24) {
+            int index = -1;
+            for (int i = 0; i < entries->f24 && index == -1; i++) {
+                if (!strcmp(obj + 0x110, (char *)entries->f28[i] + 0xa0))
+                    index = i;
+            }
+            ((C_0001C1E0 *)D_002B7C88)->func_0001BE90(entries->f28[index], 0, 1, 1);
+            int found = 0;
+            for (int j = 0; j < (*(S_0001C1E0_List **)(obj + 0x200))->f24 && !found; j++) {
+                char *item = (char *)(*(S_0001C1E0_List **)(obj + 0x200))->f28[j];
+                if (!strcmp(obj + 0x188, item + 0x18)) {
+                    *(unsigned char *)(*(char **)(item + 4) + 0x2ec) &= 0xef;
+                    found = 1;
+                }
+            }
+        }
+    }
 }
 
 int C_0001C1E0::func_0001C1E0(int idx, int b, int c, int d)

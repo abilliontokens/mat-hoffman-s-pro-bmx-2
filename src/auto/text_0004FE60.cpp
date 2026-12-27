@@ -20,7 +20,9 @@ extern V_002EFDB8 *D_002EFDB8;
 void func_001E891B(void *p);
 
 struct S_002A8490 {
-    char pad0[0x270];
+    char pad0[0x124];
+    int unk124;
+    char pad128[0x148];
     int unk270;
     int unk274;
     char pad278[0x68];
@@ -30,6 +32,10 @@ struct S_2e0 {
     int count;
     int pad4;
     int unk8;
+    int padc;
+    float unk10;
+    char pad14[0xc];
+    int unk20;
 };
 extern S_002A8490 *D_002A8490;
 void *func_001E8A44(int size);
@@ -124,11 +130,28 @@ struct S_000508C0_Item {
     virtual void vf3();
     virtual void vf4();
     virtual void vf5();
-    char pad4[0x958];
+    virtual void vf6();
+    virtual void vf7();
+    char pad4[0x954];
+    float unk958;
     int unk95c;
-    char pad960[0x848];
+    char pad960[0xe0];
+    int unka40;
+    char pada44[8];
+    float unka4c;
+    int unka50;
+    float unka54;
+    int unka58;
+    char pada5c[0x5fc];
+    float unk1058;
+    char pad105c[0x14c];
     int unk11a8;
     void func_00108680(int a);
+    int func_00108660();
+    int func_00108670();
+    void func_001084E0();
+    void func_0010C090(void *a, void *b, int c, int d);
+    void func_0010E810();
 };
 
 struct S_000508C0_List {
@@ -139,7 +162,8 @@ struct S_000508C0_List {
 };
 
 struct S_000508C0_Owner {
-    char pad0[0x4e0];
+    char pad0[0x4dc];
+    char *unk4dc;
     S_000508C0_List *list;
 };
 
@@ -147,6 +171,35 @@ struct S_000508C0_Overlay {
     void func_00086C10(int a0);
     void func_00086C20(int a0);
     void func_000867F0(int a0);
+    void func_00086910(int a0);
+    void func_00086A40(int a0);
+    void func_00086B20(int a0);
+    void func_00086C30(int a0);
+    void func_00086C40(float a0);
+    int func_00086C60();
+    int func_00086C70(int a0);
+};
+
+struct S_0004FFD0_Rules {
+    int func_0005B960(int type, float value);
+};
+struct S_0004FFD0_Hud {
+    void func_00086C30(int a0);
+    void func_000847A0();
+};
+struct S_0004FFD0_Camera {
+    void func_0002EF70(int a0, int a1);
+};
+struct S_0004FFD0_Results {
+    char pad0[0x168];
+    int unk168;
+    void func_00067D80(int a0);
+    void func_000684B0();
+};
+struct S_0004FFD0_Winner {
+    char pad0[0xb8];
+    int unkb8;
+    void func_0006D280();
 };
 
 /* BmxEventMountVert */
@@ -192,13 +245,25 @@ struct BmxEventMountVert {
     virtual void vf38();
     virtual void vf39();
     virtual void vf40();
-    char pad4[0x60];
+    char pad4[0x40];
+    S_0004FFD0_Camera *unk44;
+    char pad48[0x1c];
     S_000508C0_Owner *unk64;
-    char pad68[0xa8];
+    S_0004FFD0_Rules *unk68;
+    char pad6c[0x24];
+    int unk90;
+    char pad94[0x7c];
     int unk110;
     char pad114[0xc];
     int unk120;
-    char pad124[0x160];
+    float unk124;
+    float unk128;
+    char pad12c[0x44];
+    S_0004FFD0_Hud *unk170[8];
+    S_0004FFD0_Results *unk190;
+    char pad194[0x60];
+    int unk1f4;
+    char pad1f8[0x8c];
     int unk284;
     int unk288[8];
     S_000508C0_Overlay *unk2a8;
@@ -206,8 +271,61 @@ struct BmxEventMountVert {
     int unk2b0;
     int unk2b4;
     int unk2b8[8];
-    char pad2d8[4];
+    S_0004FFD0_Winner *unk2d8;
     int unk2dc;
+    int unk2e0;
+    void func_0004FFD0(float dt);
+    void func_00157A00(float dt);
+    void func_00031260(float dt);
+    void func_00032A20();
+    /* changes the state; defined in the class, so mostly inlined */
+    inline void func_0004F820(unsigned int state) {
+        unk2a8->func_00086C10(0);
+        unk2a8->func_00086C20(0);
+        switch (state) {
+        case 0:
+            unk2a8->func_000867F0(1);
+            unk64->list->items[unk120]->unk95c = 1;
+            unk110 = 0;
+            break;
+        case 2:
+            unk2a8->func_00086910(1);
+            unk2a8->func_00086C10(1);
+            unk64->list->items[unk120]->unk95c = 1;
+            unk110 = 0;
+            break;
+        case 1:
+            unk110 = 1;
+            unk2a8->func_00086C10(0);
+            unk2a8->func_00086C20(1);
+            unk64->list->items[unk120]->unk95c = 0;
+            unk64->list->items[unk120]->unk958 = 0.1f;
+            break;
+        case 3:
+            unk110 = 1;
+            unk2a8->func_00086C20(1);
+            unk2a8->func_00086C10(1);
+            unk64->list->items[unk120]->unk95c = 0;
+            unk64->list->items[unk120]->unk958 = 0.1f;
+            break;
+        case 5:
+            unk2a8->func_00086A40(1);
+            unk64->list->items[unk120]->unk95c = 1;
+            unk110 = 0;
+            break;
+        case 4:
+            unk2a8->func_00086B20(1);
+            unk64->list->items[unk120]->unk95c = 1;
+            unk110 = 0;
+            break;
+        case 6:
+            unk2d8->unkb8 = unk2b4 + 1;
+            func_00032A20();
+            unk2d8->func_0006D280();
+            break;
+        }
+        unk2dc = state;
+    }
     int func_000508C0();
     void func_00034090();
     void func_0004FAC0();
@@ -216,6 +334,37 @@ struct BmxEventMountVert {
 };
 extern char D_00277830;
 int func_001EA426(const char *a, const char *b);
+
+/* the next rider still in; its body is in sight here, as in the original file */
+__declspec(noinline) void BmxEventMountVert::func_0004FAC0()
+{
+    int *p;
+    int i;
+
+    unk64->list->items[unk120]->vf5();
+    do {
+        if (++unk120 >= unk90) {
+            unk120 = 0;
+        }
+    } while (unk2b8[unk120] == 0);
+    unk44->func_0002EF70((int)unk64->list->items[unk120], 0);
+    unk64->list->items[unk120]->func_0010C090(unk64->unk4dc + 0x24, unk64->unk4dc + 0xA4, 0, 1);
+    unk64->list->items[unk120]->vf7();
+    unk64->list->items[unk120]->func_0010E810();
+    unk2a8->func_00086C70(unk120);
+    if (unk170[0] != 0) {
+        unk170[0]->func_00086C30((int)unk64->list->items[unk120]);
+        unk170[0]->func_000847A0();
+    }
+    unk2b0 = 1;
+    p = unk288;
+    for (i = 0; i < 8; i++) {
+        p[i] = 0;
+    }
+    unk2ac = 0;
+    unk128 = D_002A8490->unk2e0->unk10;
+    unk124 = 0;
+}
 
 BmxEventMountVert *BmxEventMountVert::func_0004FE60()
 {
@@ -247,6 +396,214 @@ BmxEventMountVert *BmxEventMountVert::func_0004FE60()
     return this;
 }
 
+void BmxEventMountVert::func_0004FFD0(float dt)
+{
+    int i;
+    int all;
+
+    if (unk1f4 != 0) {
+        func_00157A00(dt);
+        return;
+    }
+    if (D_002A8490->unk124 != 0) {
+        func_00031260(dt);
+        return;
+    }
+    if (unk284 == 9) {
+        switch (unk2dc) {
+        case 0:
+            if (unk2e0) {
+                unk2a8->func_000867F0(0);
+                func_0004F820(1);
+            }
+            break;
+        case 2:
+            if (unk2e0) {
+                unk2a8->func_00086910(0);
+                unk2a8->func_00086C10(0);
+                unk2a8->func_00086C20(0);
+                unk110 = 1;
+                unk2a8->func_00086C20(1);
+                unk2a8->func_00086C10(1);
+                unk64->list->items[unk120]->unk95c = 0;
+                unk64->list->items[unk120]->unk958 = 0.1f;
+                unk2dc = 3;
+            }
+            break;
+        case 5:
+            if (unk2e0) {
+                func_0004FAC0();
+                unk2a8->func_00086A40(0);
+                unk2a8->func_00086C10(0);
+                unk2a8->func_00086C20(0);
+                unk2a8->func_00086910(1);
+                unk2a8->func_00086C10(1);
+                unk64->list->items[unk120]->unk95c = 1;
+                unk110 = 0;
+                unk2dc = 2;
+            }
+            break;
+        case 4:
+            if (unk2e0) {
+                func_0004FAC0();
+                unk2a8->func_00086B20(0);
+                unk2a8->func_00086C10(0);
+                unk2a8->func_00086C20(0);
+                unk2a8->func_00086910(1);
+                unk2a8->func_00086C10(1);
+                unk64->list->items[unk120]->unk95c = 1;
+                unk110 = 0;
+                unk2dc = 2;
+            }
+            break;
+        }
+    }
+    unk2e0 = 0;
+    if (unk2dc != 5 && unk2dc != 4) {
+        if (unk2ac == 0) {
+            if (D_002A8490->unk2e0->unk20 == 0) {
+                extern float D_00275544;
+                if (unk128 <= D_00275544) unk2ac = 1;
+            } else {
+                if (unk124 > D_002A8490->unk2e0->unk10) unk2ac = 1;
+            }
+        }
+        if (unk2a8) {
+            unk2a8->func_00086C40(unk128);
+        }
+        all = 1;
+        for (i = 0; i < unk90; i++) {
+            if (!unk64->list->items[i]->func_00108660()) all = 0;
+        }
+        if (unk284 == 8) {
+            if (all && unk2ac == 0) {
+                unk128 = 0;
+                unk124 = D_002A8490->unk2e0->unk10;
+            }
+        } else {
+            for (i = 0; i < unk90; i++) {
+                if (unk288[i] && unk2ac == 0) {
+                    unk128 = 0;
+                    unk124 = D_002A8490->unk2e0->unk10;
+                }
+            }
+        }
+        if (unk2ac && unk2b0) {
+            if (unk284 == 8) {
+                for (i = 0; i < unk90; i++) {
+                    if (!unk64->list->items[i]->func_00108670()) {
+                        unk170[i]->func_000847A0();
+                    }
+                    unk64->list->items[i]->func_001084E0();
+                }
+            } else {
+                unk64->list->items[unk120]->func_001084E0();
+            }
+            unk2b0 = 0;
+        }
+        if (unk2ac) {
+            if (unk284 == 9) {
+                if (unk64->list->items[unk120]->func_00108660()) {
+                    for (i = 0; i < unk90; i++) {
+                        if (unk288[i] == 0) {
+                            unk64->list->items[i]->unka40 = 0;
+                            unk190->func_00067D80(i);
+                        }
+                    }
+                    switch (unk2dc) {
+                    case 3: {
+                        int player = unk120;
+                        int score = unk64->list->items[player]->unka40;
+                        if (score >= unk2a8->func_00086C60()) {
+                            unk2a8->func_00086C30(score);
+                            unk2a8->func_00086C10(0);
+                            unk2a8->func_00086C20(0);
+                            unk2a8->func_00086B20(1);
+                            unk64->list->items[unk120]->unk95c = 1;
+                            unk110 = 0;
+                            unk2dc = 4;
+                        } else {
+                            int left = 0;
+                            unk2b8[player] = 0;
+                            for (i = 0; i < unk90; i++) {
+                                if (unk2b8[i]) {
+                                    left++;
+                                    unk2b4 = i;
+                                }
+                            }
+                            if (left > 1) {
+                                unk2a8->func_00086C10(0);
+                                unk2a8->func_00086C20(0);
+                                unk2a8->func_00086A40(1);
+                                unk64->list->items[unk120]->unk95c = 1;
+                                unk110 = 0;
+                                unk2dc = 5;
+                            } else {
+                                unk2a8->func_00086C10(0);
+                                unk2a8->func_00086C20(0);
+                                unk2d8->unkb8 = unk2b4 + 1;
+                                func_00032A20();
+                                unk2d8->func_0006D280();
+                                unk2dc = 6;
+                            }
+                        }
+                        break;
+                    }
+                    case 1: {
+                        int tries = unk64->list->items[unk120]->unka40;
+                        if (tries == 0) {
+                            func_0004FAC0();
+                            unk2a8->func_00086C10(0);
+                            unk2a8->func_00086C20(0);
+                            unk2a8->func_000867F0(1);
+                            unk64->list->items[unk120]->unk95c = 1;
+                            unk110 = 0;
+                            unk2dc = 0;
+                            vf40();
+                            unk190->func_00067D80(unk120);
+                        } else {
+                            unk2a8->func_00086C30(tries);
+                            func_0004FAC0();
+                            unk2a8->func_00086C10(0);
+                            unk2a8->func_00086C20(0);
+                            unk2a8->func_00086910(1);
+                            unk2a8->func_00086C10(1);
+                            unk64->list->items[unk120]->unk95c = 1;
+                            unk110 = 0;
+                            unk2dc = 2;
+                            vf40();
+                        }
+                        break;
+                    }
+                    }
+                }
+                func_00031260(dt);
+                return;
+            }
+            if (all) {
+                for (i = 0; i < unk90; i++) {
+                    if (unk288[i] == 0) {
+                        unk64->list->items[i]->unka40 = 0;
+                        unk190->func_00067D80(i);
+                    }
+                }
+                if (unk190->unk168 == 0) {
+                    func_00032A20();
+                    i = 0;
+                    do {
+                        if (!unk68->func_0005B960(3, (float)unk64->list->items[i]->unka58) &&
+                            !unk68->func_0005B960(1, unk64->list->items[i]->unka4c) &&
+                            !unk68->func_0005B960(4, (float)unk64->list->items[i]->unka40) &&
+                            !unk68->func_0005B960(2, unk64->list->items[i]->unk1058))
+                            unk68->func_0005B960(0, unk64->list->items[i]->unka54);
+                    } while (++i < unk64->list->count);
+                    unk190->func_000684B0();
+                }
+            }
+        }
+    }
+    func_00031260(dt);
+}
 int BmxEventMountVert::func_000508C0() {
     int i;
     func_00034090();

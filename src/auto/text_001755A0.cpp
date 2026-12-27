@@ -85,190 +85,286 @@ int func_00175840(unsigned short *dst, unsigned short *src, int width, int heigh
     }
     return 1;
 }
-#pragma optimize("y", off)
-int func_00175A10(unsigned short *dst, unsigned short *src, int width, int height, int dstPitch, int srcPitch, unsigned char flags, unsigned short key)
+/* Halves a 1555 image. flags: 1 = fast average, 2 = average without pixels of the colour key, 0 = plain average. */
+int func_00175A10(unsigned short *dst, unsigned short *src, int width, int height, int dstPitch, int srcPitch, int flags, unsigned short key)
 {
-    unsigned short *srow;
-    unsigned short *drow;
+    unsigned short p0, p1, p2, p3;
     unsigned short *s;
     unsigned short *d;
-    int sum;
-    int pair;
-    int a;
-    int b;
     int x;
     int y;
-    srow = src;
-    drow = dst;
     if (flags & 1) {
-        int rowOffset = srcPitch * 2;
+        int rowBytes = srcPitch * 2;
+        unsigned short *srow = src;
+        unsigned short *drow = dst;
         for (y = height; y > 0; --y) {
-            s = srow;
-            d = drow;
-            for (x = height; x != 0; --x) {
-                sum = 0;
-                pair = *(unsigned int *)s;
-                a = pair & 0xffff;
-                b = (unsigned int)pair >> 16;
-                sum += (b * 0x8000) & 0x1f00000;
-                sum += (a & 0x3e0) << 15;
-                sum += b & 0x7c1f;
-                sum += a & 0x7c1f;
-                s = (unsigned short *)((char *)s + rowOffset);
-                pair = *(unsigned int *)s;
-                a = pair & 0xffff;
-                b = (unsigned int)pair >> 16;
-                sum += (b * 0x8000) & 0x1f00000;
-                sum += (a & 0x3e0) << 15;
-                sum += b & 0x7c1f;
-                sum += a & 0x7c1f;
-                s = (unsigned short *)((char *)s - rowOffset);
-                sum = (unsigned int)sum >> 2;
-                *d = (unsigned short)((sum & 0x7c1f) + ((sum >> 15) & 0x3e0));
-                s += 2;
-                ++d;
+            int count = height;  /* the original counts height here, not width */
+            unsigned short *s = srow;
+            unsigned short *d = drow;
+            unsigned int sum;
+            /* two pixels per load; green is summed in the high half, red and blue in the low half */
+            __asm {
+                mov esi, s
+                mov edi, d
+            next_pixel:
+                mov eax, [esi]
+                mov sum, 0
+                mov ecx, eax
+                shr eax, 16
+                and ecx, 0xffff
+                mov edx, ecx
+                mov ebx, eax
+                shl ebx, 15
+                and edx, 0x3e0
+                shl edx, 15
+                and ebx, 0x1f00000
+                and eax, 0x7c1f
+                add sum, ebx
+                and ecx, 0x7c1f
+                add sum, edx
+                add esi, rowBytes
+                add sum, eax
+                mov eax, [esi]
+                add sum, ecx
+                mov ecx, eax
+                shr eax, 16
+                and ecx, 0xffff
+                mov edx, ecx
+                mov ebx, eax
+                shl ebx, 15
+                and edx, 0x3e0
+                shl edx, 15
+                and ebx, 0x1f00000
+                and eax, 0x7c1f
+                add ebx, sum
+                and ecx, 0x7c1f
+                add ebx, edx
+                add ebx, eax
+                sub esi, rowBytes
+                add ebx, ecx
+                shr ebx, 2
+                mov eax, ebx
+                and eax, 0x7c1f
+                shr ebx, 15
+                and ebx, 0x3e0
+                add eax, ebx
+                mov [edi], ax
+                add esi, 4
+                add edi, 2
+                dec count
+                jne next_pixel
             }
-            srow = (unsigned short *)((char *)srow + srcPitch * 4);
+            srow += srcPitch * 2;
             drow += dstPitch;
         }
-    } else if (flags & 2) {
+        return 1;
+    }
+    unsigned short *srow = src;
+    unsigned short *drow = dst;
+    if (flags & 2) {
         for (y = height; y > 0; --y) {
             s = srow;
             d = drow;
             for (x = width; x > 0; --x) {
-                unsigned short c = s[srcPitch];
-                unsigned short e = s[srcPitch + 1];
-                unsigned short p0 = s[0];
-                unsigned short p1 = s[1];
                 int n = 0, blue = 0, green = 0, red = 0;
-                if (p0 != key) { red += (p0 >> 7) & 0xf8; green += (p0 >> 2) & 0xf8; blue += (p0 & 31) << 3; ++n; }
-                if (p1 != key) { red += (p1 >> 7) & 0xf8; green += (p1 >> 2) & 0xf8; blue += (p1 & 31) << 3; ++n; }
-                if (c != key) { red += (c >> 7) & 0xf8; green += (c >> 2) & 0xf8; blue += (c & 31) << 3; ++n; }
-                if (e != key) { red += (e >> 7) & 0xf8; green += (e >> 2) & 0xf8; blue += (e & 31) << 3; ++n; }
-                int out = key;
-                if (n >= 1) {
-                    int t = (red + n * 4) / n;
-                    t = (t & 0xfff8) << 5;
-                    t |= (green + n * 4) / n;
-                    t = (t & 0xfff8) << 2;
-                    t |= ((blue + n * 4) / n) >> 3;
-                    out = t;
+                p0 = s[0];
+                p1 = s[1];
+                p2 = s[srcPitch];
+                p3 = s[srcPitch + 1];
+                if (p0 != key) {
+                    red += (p0 >> 7) & 0xf8;
+                    green += (p0 >> 2) & 0xf8;
+                    blue += (p0 & 31) << 3;
+                    ++n;
                 }
-                *d++ = (unsigned short)out;
+                if (p1 != key) {
+                    red += (p1 >> 7) & 0xf8;
+                    green += (p1 >> 2) & 0xf8;
+                    blue += (p1 & 31) << 3;
+                    ++n;
+                }
+                if (p2 != key) {
+                    red += (p2 >> 7) & 0xf8;
+                    green += (p2 >> 2) & 0xf8;
+                    blue += (p2 & 31) << 3;
+                    ++n;
+                }
+                if (p3 != key) {
+                    red += (p3 >> 7) & 0xf8;
+                    green += (p3 >> 2) & 0xf8;
+                    blue += (p3 & 31) << 3;
+                    ++n;
+                }
+                if (n >= 1)
+                    *d++ = (unsigned short)(((red + n * 4) / n >> 3 << 10) | ((green + n * 4) / n >> 3 << 5) | ((blue + n * 4) / n >> 3));
+                else
+                    *d++ = key;
                 s += 2;
             }
-            srow = (unsigned short *)((char *)srow + srcPitch * 4);
+            srow += srcPitch * 2;
             drow += dstPitch;
         }
-    } else {
-        for (y = height; y > 0; --y) {
-            s = srow;
-            d = drow;
-            for (x = width; x > 0; --x) {
-                unsigned short c = s[srcPitch];
-                unsigned short p0 = s[0];
-                unsigned short p1 = s[1];
-                unsigned short e = s[srcPitch + 1];
-                int red = (((e >> 7) & 0xf8) + ((c >> 7) & 0xf8) + ((p1 >> 7) & 0xf8) + ((p0 >> 7) & 0xf8) + 2) >> 5;
-                int green = (((e >> 2) & 0xf8) + ((c >> 2) & 0xf8) + ((p1 >> 2) & 0xf8) + ((p0 >> 2) & 0xf8) + 2) >> 5;
-                int blue = (((e & 31) + (c & 31) + (p1 & 31) + (p0 & 31)) * 8 + 2) >> 5;
-                *d++ = (unsigned short)((((red << 5) | green) << 5) | blue);
-                s += 2;
-            }
-            srow = (unsigned short *)((char *)srow + srcPitch * 4);
-            drow += dstPitch;
+        return 1;
+    }
+    for (y = height; y > 0; --y) {
+        s = srow;
+        d = drow;
+        for (x = width; x > 0; --x) {
+            p0 = s[0];
+            p1 = s[1];
+            p2 = s[srcPitch];
+            p3 = s[srcPitch + 1];
+            int red = (((p3 >> 7) & 0xf8) + ((p2 >> 7) & 0xf8) + ((p1 >> 7) & 0xf8) + ((p0 >> 7) & 0xf8) + 2) >> 5;
+            int green = (((p3 >> 2) & 0xf8) + ((p2 >> 2) & 0xf8) + ((p1 >> 2) & 0xf8) + ((p0 >> 2) & 0xf8) + 2) >> 5;
+            int blue = (((p3 & 31) + (p2 & 31) + (p1 & 31) + (p0 & 31)) * 8 + 2) >> 5;
+            *d++ = (unsigned short)((((red << 5) | green) << 5) | blue);
+            s += 2;
         }
+        srow += srcPitch * 2;
+        drow += dstPitch;
     }
     return 1;
 }
-#pragma optimize("", on)
-int func_00175E30(unsigned short *dst, unsigned short *src, int width, int height, int dstPitch, int srcPitch, unsigned char flags, unsigned short key)
+/* Halves a 565 image. flags: 1 = fast average, 2 = average without pixels of the colour key, 0 = plain average. */
+int func_00175E30(unsigned short *dst, unsigned short *src, int width, int height, int dstPitch, int srcPitch, int flags, unsigned short key)
 {
-    int y;
+    unsigned short p0, p1, p2, p3;
+    unsigned short *s;
+    unsigned short *d;
     int x;
+    int y;
     if (flags & 1) {
+        int rowBytes = srcPitch * 2;
         unsigned short *srow = src;
         unsigned short *drow = dst;
         for (y = height; y > 0; --y) {
-            unsigned int *p = (unsigned int *)srow;
+            int count = height;  /* the original counts height here, not width */
+            unsigned short *s = srow;
             unsigned short *d = drow;
-            for (x = height; x != 0; --x) {
-                unsigned int sum = 0;
-                unsigned int a;
-                unsigned int b;
-                a = *p & (unsigned int)D_0000FFFF;
-                b = *p >> 16;
-                sum += (b << 15) & 0x3f00000;
-                sum += (a & 0x7e0) << 15;
-                sum += b & (unsigned int)D_0000F81F;
-                sum += a & (unsigned int)D_0000F81F;
-                p = (unsigned int *)((unsigned short *)p + srcPitch);
-                a = *p & (unsigned int)D_0000FFFF;
-                b = *p >> 16;
-                sum += (b << 15) & 0x3f00000;
-                sum += (a & 0x7e0) << 15;
-                sum += b & (unsigned int)D_0000F81F;
-                sum += a & (unsigned int)D_0000F81F;
-                p = (unsigned int *)((unsigned short *)p - srcPitch);
-                sum >>= 2;
-                *d = (unsigned short)((sum & (unsigned int)D_0000F81F) + ((sum >> 15) & 0x7e0));
-                p++;
-                ++d;
+            unsigned int sum;
+            /* two pixels per load; green is summed in the high half, red and blue in the low half */
+            __asm {
+                mov esi, s
+                mov edi, d
+            next_pixel:
+                mov eax, [esi]
+                mov sum, 0
+                mov ecx, eax
+                shr eax, 16
+                and ecx, OFFSET D_0000FFFF
+                mov edx, ecx
+                mov ebx, eax
+                shl ebx, 15
+                and edx, 0x7e0
+                shl edx, 15
+                and ebx, 0x3f00000
+                and eax, OFFSET D_0000F81F
+                add sum, ebx
+                and ecx, OFFSET D_0000F81F
+                add sum, edx
+                add esi, rowBytes
+                add sum, eax
+                mov eax, [esi]
+                add sum, ecx
+                mov ecx, eax
+                shr eax, 16
+                and ecx, OFFSET D_0000FFFF
+                mov edx, ecx
+                mov ebx, eax
+                shl ebx, 15
+                and edx, 0x7e0
+                shl edx, 15
+                and ebx, 0x3f00000
+                and eax, OFFSET D_0000F81F
+                add ebx, sum
+                and ecx, OFFSET D_0000F81F
+                add ebx, edx
+                add ebx, eax
+                sub esi, rowBytes
+                add ebx, ecx
+                shr ebx, 2
+                mov eax, ebx
+                and eax, OFFSET D_0000F81F
+                shr ebx, 15
+                and ebx, 0x7e0
+                add eax, ebx
+                mov [edi], ax
+                add esi, 4
+                add edi, 2
+                dec count
+                jne next_pixel
             }
             srow += srcPitch * 2;
             drow += dstPitch;
         }
-    } else if (flags & 2) {
-        unsigned short *srow = src;
-        unsigned short *drow = dst;
+        return 1;
+    }
+    unsigned short *srow = src;
+    unsigned short *drow = dst;
+    if (flags & 2) {
         for (y = height; y > 0; --y) {
-            unsigned short *s = srow;
-            unsigned short *d = drow;
+            s = srow;
+            d = drow;
             for (x = width; x > 0; --x) {
-                unsigned short c = s[srcPitch];
-                unsigned short e = s[srcPitch + 1];
-                unsigned short a = s[0];
-                unsigned short b = s[1];
-                int count = 0, blue = 0, green = 0, red = 0;
-                if (a != key) { red += (a >> 8) & 0xf8; green += (a >> 3) & 0xfc; blue += (a & 31) << 3; ++count; }
-                if (b != key) { red += (b >> 8) & 0xf8; green += (b >> 3) & 0xfc; blue += (b & 31) << 3; ++count; }
-                if (c != key) { red += (c >> 8) & 0xf8; green += (c >> 3) & 0xfc; blue += (c & 31) << 3; ++count; }
-                if (e != key) { red += (e >> 8) & 0xf8; green += (e >> 3) & 0xfc; blue += (e & 31) << 3; ++count; }
-                int out = key;
-                if (count >= 1) {
-                    int t = (red + count * 4) / count;
-                    t = (t & (unsigned int)D_0000FFF8) << 5;
-                    t |= (green + count * 2) / count;
-                    t = (t & (unsigned int)D_0000FFFC) << 3;
-                    t |= ((blue + count * 4) / count) >> 3;
-                    out = t;
+                int n = 0, blue = 0, green = 0, red = 0;
+                p0 = s[0];
+                p1 = s[1];
+                p2 = s[srcPitch];
+                p3 = s[srcPitch + 1];
+                if (p0 != key) {
+                    red += (p0 >> 8) & 0xf8;
+                    green += (p0 >> 3) & 0xfc;
+                    blue += (p0 & 31) << 3;
+                    ++n;
                 }
-                *d++ = (unsigned short)out;
+                if (p1 != key) {
+                    red += (p1 >> 8) & 0xf8;
+                    green += (p1 >> 3) & 0xfc;
+                    blue += (p1 & 31) << 3;
+                    ++n;
+                }
+                if (p2 != key) {
+                    red += (p2 >> 8) & 0xf8;
+                    green += (p2 >> 3) & 0xfc;
+                    blue += (p2 & 31) << 3;
+                    ++n;
+                }
+                if (p3 != key) {
+                    red += (p3 >> 8) & 0xf8;
+                    green += (p3 >> 3) & 0xfc;
+                    blue += (p3 & 31) << 3;
+                    ++n;
+                }
+                int out;  /* apart from the store, so that the masks stay 32-bit */
+                if (n >= 1)
+                    out = ((((((red + n * 4) / n) & (int)D_0000FFF8) << 5 | (green + n * 2) / n) & (int)D_0000FFFC) << 3) | ((blue + n * 4) / n >> 3);
+                if (n < 1)
+                    *d++ = key;
+                else
+                    *d++ = (unsigned short)out;
                 s += 2;
             }
             srow += srcPitch * 2;
             drow += dstPitch;
         }
-    } else {
-        unsigned short *srow = src;
-        unsigned short *drow = dst;
-        for (y = height; y > 0; --y) {
-            unsigned short *s = srow;
-            unsigned short *d = drow;
-            for (x = width; x > 0; --x) {
-                unsigned short c = s[srcPitch];
-                unsigned short a = s[0];
-                unsigned short b = s[1];
-                unsigned short e = s[srcPitch + 1];
-                int red = (((e >> 8) & 0xf8) + ((c >> 8) & 0xf8) + ((b >> 8) & 0xf8) + ((a >> 8) & 0xf8) + 8) >> 5;
-                int green = (((e >> 3) & 0xfc) + ((c >> 3) & 0xfc) + ((b >> 3) & 0xfc) + ((a >> 3) & 0xfc) + 4) >> 4;
-                int blue = (((e & 31) + (c & 31) + (b & 31) + (a & 31)) * 8 + 8) >> 5;
-                *d++ = (unsigned short)((((red << 6) | green) << 5) | blue);
-                s += 2;
-            }
-            srow += srcPitch * 2;
-            drow += dstPitch;
+        return 1;
+    }
+    for (y = height; y > 0; --y) {
+        s = srow;
+        d = drow;
+        for (x = width; x > 0; --x) {
+            p0 = s[0];
+            p1 = s[1];
+            p2 = s[srcPitch];
+            p3 = s[srcPitch + 1];
+            int red = (((p3 >> 8) & 0xf8) + ((p2 >> 8) & 0xf8) + ((p1 >> 8) & 0xf8) + ((p0 >> 8) & 0xf8) + 8) >> 5;
+            int green = (((p3 >> 3) & 0xfc) + ((p2 >> 3) & 0xfc) + ((p1 >> 3) & 0xfc) + ((p0 >> 3) & 0xfc) + 4) >> 4;
+            int blue = (((p3 & 31) + (p2 & 31) + (p1 & 31) + (p0 & 31)) * 8 + 8) >> 5;
+            *d++ = (unsigned short)((((red << 6) | green) << 5) | blue);
+            s += 2;
         }
+        srow += srcPitch * 2;
+        drow += dstPitch;
     }
     return 1;
 }

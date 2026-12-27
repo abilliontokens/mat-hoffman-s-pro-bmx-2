@@ -4,7 +4,8 @@
 #include <xmmintrin.h>
 extern float D_002755E4;
 struct Vertex_001D5AD0 { float x,y; int z,color; int u,v; };
-extern float D_00275544, D_002ABDD0, D_002ABDD4;
+extern float D_00275544;
+static float D_002ABDD0 = 1.0f, D_002ABDD4 = 1.0f; /* screen scale, as in text_001D6600.cpp */
 extern int D_002ABDC4;
 extern unsigned char *D_002EFDB8;
 void * __stdcall func_001FF410(void *, int);
@@ -466,44 +467,68 @@ void C_001D5760::func_001D5AD0()
         v = (Vertex_001D5AD0 *)func_001FF410(buffer, 0);
     }
     if (f58 & 1) {
-        float u = f28 * f24, vv = f2c * f24;
-        float p, q, s, t;
-        if (f54) { p = v4.x-u; q = v4.y-vv; s = v4.x+u; t = v4.y+vv; }
-        else { p = v4.x; q = v4.y; s = p+u; t = vv+q; }
-        float zz = *(float *)&f34;
+        float w = f28 * f24;
+        float h = f2c * f24;
+        float x0, y0, x1, y1;
+        if (f54) {
+            x0 = v4.x - w;
+            y0 = v4.y - h;
+            x1 = v4.x + w;
+            y1 = v4.y + h;
+        } else {
+            x0 = v4.x;
+            y0 = v4.y;
+            x1 = x0 + w;
+            double bottom = h;
+            bottom += y0;
+            y1 = (float)bottom;
+        }
+        float z = *(float *)&f34;
         if (*(float *)&f30 != D_00275544) {
             float cs = 0, sn = 0;
-            p -= v14.x; q -= v14.y; s -= v14.x; t -= v14.y;
+            float dx0 = x0 - v14.x;
+            float dy0 = y0 - v14.y;
+            float dx1 = x1 - v14.x;
+            float dy1 = y1 - v14.y;
             func_0014F670(*(float *)&f30, &sn, &cs);
-            float pc=p*cs, ps=p*sn, qc=q*cs, qs=q*sn, sc=s*cs, ss=s*sn, tc=t*cs, ts=t*sn;
-            v[0].x=(pc-qs+v14.x)*D_002ABDD0;
-            double y0 = qc + ps;
-            v[0].y=(y0+v14.y)*D_002ABDD4; *(float *)&v[0].z=zz;
-            v[1].x=(pc-ts+v14.x)*D_002ABDD0;
-            double y1 = tc + ps;
-            v[1].y=(y1+v14.y)*D_002ABDD4; *(float *)&v[1].z=zz;
-            v[2].x=(sc-qs+v14.x)*D_002ABDD0;
-            double y2 = ss + qc;
-            v[2].y=(y2+v14.y)*D_002ABDD4; *(float *)&v[2].z=zz;
-            v[3].x=(sc-ts+v14.x)*D_002ABDD0;
-            double y3 = tc + ss;
-            v[3].y=(y3+v14.y)*D_002ABDD4;
+            float x0c = dx0 * cs, x0s = dx0 * sn;
+            float y0c = dy0 * cs, y0s = dy0 * sn;
+            float x1c = dx1 * cs, x1s = dx1 * sn;
+            float y1c = dy1 * cs, y1s = dy1 * sn;
+            v[0].x = (v14.x + (x0c - y0s)) * D_002ABDD0;
+            v[0].y = (v14.y + (x0s + y0c)) * D_002ABDD4;
+            *(float *)&v[0].z = z;
+            v[1].x = (v14.x + (x0c - y1s)) * D_002ABDD0;
+            v[1].y = (v14.y + (x0s + y1c)) * D_002ABDD4;
+            *(float *)&v[1].z = z;
+            v[2].x = (v14.x + (x1c - y0s)) * D_002ABDD0;
+            v[2].y = (v14.y + (x1s + y0c)) * D_002ABDD4;
+            *(float *)&v[2].z = z;
+            v[3].x = (v14.x + (x1c - y1s)) * D_002ABDD0;
+            v[3].y = (v14.y + (x1s + y1c)) * D_002ABDD4;
+            *(float *)&v[3].z = z;
         } else {
-            v[1].x=v[0].x=p*D_002ABDD0;
-            v[2].y=v[0].y=D_002ABDD4*q;
-            v[3].y=v[1].y=D_002ABDD4*t;
-            v[3].x=v[2].x=D_002ABDD0*s;
-            *(float *)&v[0].z=zz; *(float *)&v[1].z=zz; *(float *)&v[2].z=zz;
+            v[0].x = x0 * D_002ABDD0;
+            v[0].y = y0 * D_002ABDD4;
+            *(float *)&v[0].z = z;
+            v[1].x = x0 * D_002ABDD0;
+            v[1].y = y1 * D_002ABDD4;
+            *(float *)&v[1].z = z;
+            v[2].x = x1 * D_002ABDD0;
+            v[2].y = y0 * D_002ABDD4;
+            *(float *)&v[2].z = z;
+            v[3].x = x1 * D_002ABDD0;
+            v[3].y = y1 * D_002ABDD4;
+            *(float *)&v[3].z = z;
         }
-        *(float *)&v[3].z=zz; f58&=~1;
+        f58 &= ~1;
     }
-    if (f58&2) { v[0].color=f38; v[1].color=f38; v[2].color=f38; v[3].color=f38; f58&=~2; }
-    if (f58&4) { v[0].u=f3c; v[0].v=f44; v[1].u=f3c; v[1].v=*(int *)&f48; v[2].u=*(int *)&f40; v[2].v=f44; v[3].u=*(int *)&f40; v[3].v=*(int *)&f48; f58&=~4; }
-    float *m = (float *)((char *)f60+0x20);
-    AsmIdentityMatrix(m);
-    *(float *)((char *)f60+0x2c) = (float)*(unsigned int *)(*(char **)(D_002EFDB8+4)+0x1e0);
-    *(float *)((char *)f60+0x3c) = (float)*(unsigned int *)(*(char **)(D_002EFDB8+4)+0x1e4);
-    if (D_002ABDC4) ((Draw_001D5AD0 *)f5c)->func_001446B0(f60,0,-1);
+    if (f58 & 2) { v[0].color = f38; v[1].color = f38; v[2].color = f38; v[3].color = f38; f58 &= ~2; }
+    if (f58 & 4) { v[0].u = f3c; v[0].v = f44; v[1].u = f3c; v[1].v = *(int *)&f48; v[2].u = *(int *)&f40; v[2].v = f44; v[3].u = *(int *)&f40; v[3].v = *(int *)&f48; f58 &= ~4; }
+    AsmIdentityMatrix((char *)f60 + 0x20);
+    *(float *)((char *)f60 + 0x2c) = (float)*(unsigned int *)(*(char **)(D_002EFDB8 + 4) + 0x1e0);
+    *(float *)((char *)f60 + 0x3c) = (float)*(unsigned int *)(*(char **)(D_002EFDB8 + 4) + 0x1e4);
+    if (D_002ABDC4) ((Draw_001D5AD0 *)f5c)->func_001446B0(f60, 0, -1);
 }
 
 void C_001D5E90::func_001D5F00(int param)

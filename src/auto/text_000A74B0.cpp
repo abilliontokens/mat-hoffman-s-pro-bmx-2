@@ -357,7 +357,23 @@ struct Hook_000A79E0 {
     char pad34[0x2c];
     S_A7FE0_Ent **f60;
     void func_000216F0(char *a, int b, Obj_000A79E0 *c);
+    void func_000255D0(void *pos, float radius, float t, int chance);
 };
+struct Object_000A7F50 {
+    int func_0018C890(const char *name);
+};
+struct Entry_000A7F50 {
+    Object_000A7F50 *object;
+    char pad4[0x50 - 0x4];
+    int f50;
+    char pad54[0x60 - 0x54];
+};
+struct Manager_000A7F50 {
+    char pad0[0x158];
+    Entry_000A7F50 *entries;
+    int func_0018D970(const char *name);
+};
+extern Manager_000A7F50 *D_002EFE08;
 extern "C" int func_001EA426(const char *a, const char *b);
 struct S_A7FE0_Vec3 {
     float x, y, z;
@@ -679,28 +695,40 @@ void func_000A7E30(char *a, char *b, int c, volatile int d)
     }
 }
 
-void func_000A7EC0(char *a, char *b, char *c, volatile int d)
+void func_000A7EC0(char *a, char *b, char *c, int d)
 {
-    if (d && D_002A8490->f2A4->f1C8 == 0) {
+    if (d) {
         Sub_000A82C0 *sub = D_002A8490->f2A4;
-        int id = *(int *)(a + 0x64);
-        List_000A7E30 *list = sub->f64->f4E0;
-        int count = list->count;
-        int found = 0;
-        Node_000A7E30 *node;
-        int i = 0;
-        if (count > 0) {
-            node = (Node_000A7E30 *)d;
-            do {
-                if (found) break;
-                node = list->items[i];
+        if (sub->f1C8 == 0) {
+            Owner_000A7E30 *owner = sub->f64;
+            int id = *(int *)(a + 0x64);
+            int found = 0;
+            Node_000A7E30 *node;
+            for (int i = 0; i < owner->f4E0->count && !found; i++) {
+                node = owner->f4E0->items[i];
                 if (node->f1E0 == id) found = 1;
-                ++i;
-            } while (i < count);
+            }
+            if (found) node->f1214 = 1;
+            sub->func_00052590(((Ctx_000A7EC0 *)c)->f10C - 1);
         }
-        if (found) node->f1214 = 1;
-        sub->func_00052590((*(int *)(c + 0x10c)) + -1);
     }
+}
+
+void func_000A7F50(char *a, char *b, char *c, int d)
+{
+    if (d) {
+        int index = D_002EFE08->func_0018D970(c + 0x10c);
+        if (index != -1) {
+            if (!D_002EFE08->entries[index].f50)
+                D_002EFE08->entries[index].object->func_0018C890(c + 0x148);
+        }
+    }
+}
+
+void func_000A7FA0(char *a, char *b, char *c, int d)
+{
+    if (d && D_002B7E18)
+        D_002B7E18->func_000255D0(c + 0x10c, *(float *)(c + 0x11c), *(float *)(c + 0x120), 0);
 }
 
 void func_000A7FE0(int a0, S_A7FE0_Obj *obj, S_A7FE0_Req *req, int enabled)

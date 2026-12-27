@@ -240,6 +240,29 @@ struct S_0023EC71_Req {
     int fC;
 };
 
+/* the caller's packet (S_0023EB1F_Req and one more word), and a pool node that holds a copy of it */
+struct S_0023F024_Packet {
+    int f0;
+    int f4;
+    int f8;
+    unsigned int *status;
+    int f10;
+    int f14;
+};
+
+struct S_0023F024_Node {
+    S_0023EA00_Link link;
+    void *owner;
+    S_0023F024_Packet packet;
+};
+
+/* holds a critical section for the length of a scope */
+struct S_0023F024_Lock {
+    void *cs;
+    __forceinline S_0023F024_Lock(void *section) : cs(section) { RtlEnterCriticalSection(section); }
+    __forceinline ~S_0023F024_Lock() { RtlLeaveCriticalSection(cs); }
+};
+
 /* the file stream: reads windows of f94 bytes from the handle f50 */
 struct C_0023EC71 {
     char pad0[0x3c];
@@ -635,22 +658,90 @@ int __stdcall func_0023EF7B(S_0023EF7B_Src *src, S_0023EF7B_Out *out)
     return 0;
 }
 
-void C_0023EFB0_Pump::func_0023EFB0(int a0, int a1, int a2)
+void C_0023EFB0::func_0023EFB0(void)
 {
- unsigned int result;
- if(f8C > 0) {
- do {
- if(func_001DDDD6(f4C,0)==0) break;
- RtlEnterCriticalSection(f6c);
- if(fA4.next != &fA4) {
- result=func_0023EC71(f34,f94,fA4.next);
- RtlLeaveCriticalSection(f6c);
- if(result==0x80004004u) break;
- } else { RtlLeaveCriticalSection(f6c); }
- } while(f8C > 0);
- }
- f68=0;
- func_001DE7C2(0);
+    C_0023EFB0_Pump *self = (C_0023EFB0_Pump *)this;
+
+    while (self->f8C > 0) {
+        if (func_001DDDD6(self->f4C, 0) == 0) {
+            break;
+        }
+        RtlEnterCriticalSection(self->f6c);
+        if (self->fA4.next != &self->fA4) {
+            int hr = self->func_0023EC71(self->f34, self->f94, self->fA4.next);
+            RtlLeaveCriticalSection(self->f6c);
+            if (hr == 0x80004004) {
+                break;
+            }
+        } else {
+            RtlLeaveCriticalSection(self->f6c);
+        }
+    }
+    self->f68 = 0;
+    func_001DE7C2(0);
+}
+
+/* merged with the function above in the target; one block's place still differs */
+int __stdcall func_0023F024(S_0023F23E_Obj *self, int unused, S_0023F024_Packet *packet)
+{
+    int result;
+    void *cs;
+
+    if (self->fB4 != 0 || self->f50 != -1) {
+        if (self->fB4 != 0) {
+            cs = self->pad6C;
+
+            RtlEnterCriticalSection(cs);
+            if (self->f9c.next == &self->f9c) {
+                result = 0x8007000E;
+                goto unlock;
+            }
+            {
+                S_0023F024_Node *node = (S_0023F024_Node *)self->f9c.prev;
+                S_0023EA00_Link *next = node->link.next;
+                S_0023EA00_Link *prev = node->link.prev;
+                S_0023EA00_Link *head;
+
+                prev->next = next;
+                next->prev = prev;
+                (*(int *)&self->pad8C[4])++;
+                node->owner = self;
+                node->packet = *packet;
+                head = (S_0023EA00_Link *)&self->fA4;
+                if (head->next != head) {
+                    prev = head->prev;
+                    node->link.next = head;
+                    node->link.prev = prev;
+                    prev->next = &node->link;
+                    head->prev = &node->link;
+                    RtlLeaveCriticalSection(cs);
+                    result = 0x8000000A;
+                } else {
+                    prev = head->prev;
+                    node->link.next = head;
+                    node->link.prev = prev;
+                    prev->next = &node->link;
+                    head->prev = &node->link;
+                    result = 0;
+                }
+                if (result == 0x8000000A) {
+                    if (packet->status != 0) {
+                        *packet->status = result;
+                    }
+                    return 0;
+                }
+                goto unlock;
+            }
+        }
+        int hr = ((C_0023EFB0_Pump *)self)->func_0023EC71((int)self->f34, self->f94, 0);
+        if (hr < 0) {
+            return hr;
+        }
+    }
+    return func_0023EB1F((S_0023EB1F_Obj *)self, (S_0023EB1F_Req *)packet);
+unlock:
+    RtlLeaveCriticalSection(cs);
+    return result;
 }
 
 unsigned int __stdcall func_0023F0F4(int p1, C_0023EC0D *obj, unsigned int a, unsigned int b, int *out)

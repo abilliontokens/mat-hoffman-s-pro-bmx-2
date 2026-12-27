@@ -43,6 +43,20 @@ struct Q_000551B0_Item {
     int f68;
 };
 
+struct Q_00055290_Src {
+    char pad0[0x74];
+    V_000551B0 *f74;
+    V_000551B0 *f78;
+    int f7c;
+    int count;
+};
+struct Q_00055290_Owner {
+    char pad0[0x54];
+    Q_00055290_Src *f54;
+    char pad58[8];
+    Q_000551B0_Dst *f60;
+};
+
 struct S_00054430_V4 {
     float x, y, z, w;
     S_00054430_V4() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
@@ -415,5 +429,21 @@ void func_000551B0(Q_000551B0_Owner *a, Q_000551B0_Item *b)
   s->f11c = d->f24;
  }
  s->f12c = 1;
+}
+
+void func_00055290(Q_00055290_Owner *a, Q_000551B0_Item *b)
+{
+    int kind = b->f68;
+    if (kind == D_002BA160 || kind == D_002B9118 || kind == D_002B9108 || kind == D_002B9114 || kind == D_002B910C || kind == D_002B9110) {
+        Q_00055290_Src *d = a->f54;
+        Q_000551B0_Dst *s = a->f60;
+        s->f11c = D_002A1A64;
+        s->f10c = D_002A1A64;
+        if (d->count > 0) {
+            s->f10c = d->f78[0];
+            s->f11c = d->f74[0];
+        }
+        s->f12c = 1;
+    }
 }
 

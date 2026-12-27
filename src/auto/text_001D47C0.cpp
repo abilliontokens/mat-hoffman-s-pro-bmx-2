@@ -1,6 +1,8 @@
 /* 28 functions from 0x001D47C0 to 0x001D5760, found by Ghidra. */
 #include "common.h"
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 #include <xmmintrin.h>
 #include <string.h>
 
@@ -120,6 +122,13 @@ struct C_001D5610 {
     S_001D5610_Obj *f4;
     void *func_001D5610(int flags);
 };
+
+/* create a vertex buffer of `length` bytes, as the Direct3D call that returns an HRESULT */
+static __forceinline long CreateVertexBuffer(unsigned int length, void **buffer)
+{
+    *buffer = func_001FF3C0(length);
+    return *buffer ? 0L : (long)0x8007000E;
+}
 
 struct C_001D5660 {
     void *vtbl;
@@ -858,18 +867,14 @@ int C_001D5640::func_001D5640(u8 param_1)
 
 void C_001D5660::func_001D5660(int count, int arg2)
 {
-    void **slot;
     int i;
+
     f8 = count;
     fC = count;
-    slot = &f14;
-    *slot = func_001FF3C0(f8 * 0x18);
-    unsigned int size = fC;
-    size = (unsigned int)((short *)0 + size);
-    f64 = (short *)func_001E8A44(size);
+    CreateVertexBuffer(f8 * 0x18, &f14);
+    f64 = (short *)func_001E8A44(fC * sizeof(short));
     for (i = 0; i < fC; i++) {
-        short *indices = f64;
-        indices[i] = (short)i;
+        f64[i] = (short)i;
     }
     f10 = arg2;
     S_001D5660_Mat *matrix = &f20;

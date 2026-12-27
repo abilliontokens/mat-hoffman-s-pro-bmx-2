@@ -1,5 +1,6 @@
 /* 15 functions from 0x00184930 to 0x001858A0, found by Ghidra. */
 #include "common.h"
+#include "asm_helpers.h"
 
 struct S_001852C0_Notify {
     virtual void v0();
@@ -281,7 +282,9 @@ extern C_0015B4E0 *D_002E28F4;
 /* BasicScene */
 struct C_00184930 {
     void *vtbl;
-    char pad4[0x2c];
+    char pad4[0x20];
+    int f24;
+    char pad28[0x30 - 0x28];
     char f30[0x104];
     char f134[0x104];
     char pad238[0x340 - 0x238];
@@ -290,7 +293,17 @@ struct C_00184930 {
     int f348;
     char pad34c[0x350 - 0x34c];
     int f350;
-    char pad354[0x388 - 0x354];
+    /* lightning: f354 counts up to f360 (dark), then to f36c (flash), then both are drawn again */
+    float f354;
+    float f358;
+    float f35c;
+    float f360;
+    float f364;
+    float f368;
+    float f36c;
+    float f370[4];
+    unsigned char f380;
+    char pad381[0x388 - 0x381];
     S_00184D10_Info *f388;
     char pad38c[4];
     S_00184930_Col *f390;
@@ -722,18 +735,170 @@ int C_00184930::func_001852A0(void)
 
 int C_00184930::func_001852C0(int arg)
 {
-    S_001852C0_Notify *volatile receiver = (S_001852C0_Notify *)f3a0;
+    S_001852C0_Notify *receiver = (S_001852C0_Notify *)f3a0;
     if (receiver)
         receiver->v28(f4c0, arg);
     return 1;
 }
 
+/* Used by the scene methods from 0x00185300 to 0x00185610, still merged with func_001852F0. */
+struct S_00185340_Object {
+    char pad0[0x28];
+    char f28[1];
+};
+struct S_001853D0_Model {
+    char pad0[4];
+    void *f4;
+    char pad8[0x138 - 8];
+    char f138[1];
+};
+struct S_001853D0_Actor {
+    char pad0[0x300];
+    char f300[0x100];
+    void *f400;
+};
+struct S_001853D0_Elem {
+    void *vtbl;
+    int f4;
+    char pad8[0x58 - 8];
+    S_001853D0_Actor *f58;
+    char pad5c[0x1a4 - 0x5c];
+    S_001853D0_Model *f1a4;
+};
+struct S_001853D0_List {
+    char pad0[0x24];
+    int f24;
+    S_001853D0_Elem **f28;
+};
+struct S_00185470_Vt : S_00184DD0_Vt {
+    virtual void v66(); virtual void v67(); virtual void v68(); virtual void v69();
+    virtual void v70(); virtual void v71(); virtual void v72(); virtual void v73();
+    virtual void v74(); virtual void v75(); virtual void v76(); virtual void v77();
+    virtual void v78(); virtual void v79(); virtual void v80(); virtual void v81();
+    virtual void v82(); virtual void v83(); virtual void v84(); virtual void v85();
+    virtual void v86(); virtual void v87(); virtual void v88(); virtual void v89();
+    virtual void v90(); virtual void v91(); virtual void v92(); virtual void v93();
+    virtual void v94(); virtual void v95();
+};
+struct S_00185470_Renderer {
+    void func_0015E360(float *color);
+    void func_0015E3C0(void);
+};
+struct S_00185470_Base {
+    void func_00157A00(float dt);
+    void func_00157A90(int a);
+};
+struct S_001855C0_Engine { void func_0001CD40(void); void func_0001CD50(void); };
+struct S_001855C0_Global { char pad0[4]; S_001855C0_Engine *f4; };
+extern S_001855C0_Global *D_002A8490;
+char *func_001E8AF0(const char *s, const char *sub);
+int func_001E8833(void);
+/* 0 <= result < 1 */
+static inline float RandomUnit(void) { return func_001E8833() * (1.0f / 32768.0f); }
+
 void C_00184930::func_001852F0(void)
 {
-    S_00185220_Notify *notification = static_cast<S_00185220_Notify *>(f3a0);
-    if (!notification)
-        return;
-    return notification->v29();
+    S_00185220_Notify *obj = (S_00185220_Notify *)f3a0;
+    if (obj)
+        obj->v29();
+}
+
+int __fastcall func_00185300(C_00184930 *self, int unused, int arg)
+{
+    S_001852C0_Notify *receiver = (S_001852C0_Notify *)self->f3a4;
+    if (receiver)
+        receiver->v28(self->f4c0, arg);
+    return 1;
+}
+
+void __fastcall func_00185330(C_00184930 *self)
+{
+    S_00185220_Notify *obj = (S_00185220_Notify *)self->f3a4;
+
+    if (obj)
+        obj->v29();
+}
+
+/* the object of the f3a8 lists whose name is part of `name` */
+void *__fastcall func_00185340(C_00184930 *self, int unused, char *name)
+{
+    if (strcmp(name, "") != 0) {
+        for (int i = 0; i < self->f340; i++) {
+            S_00184BB0_List *list = self->f3a8[i];
+            for (int j = 0; j < list->f24; j++) {
+                S_00185340_Object *obj = (S_00185340_Object *)((S_00185220_Elem *)list->f28[j])->f8;
+                if (obj && func_001E8AF0(name, obj->f28))
+                    return obj;
+            }
+        }
+    }
+    return 0;
+}
+
+/* the same for the f3ac list */
+void *__fastcall func_001853D0(C_00184930 *self, int unused, char *name)
+{
+    if (strcmp(name, "") != 0) {
+        for (int i = 0; i < ((S_001853D0_List *)self->f3ac)->f24; i++) {
+            S_001853D0_Elem *e = ((S_001853D0_List *)self->f3ac)->f28[i];
+            void *obj;
+            char *objName;
+            if (!e)
+                continue;
+            if (e->f4 == 1) {
+                S_001853D0_Model *model = e->f1a4;
+                if (!model)
+                    continue;
+                obj = model->f4;
+                if (!obj)
+                    continue;
+                objName = model->f138;
+            } else if (e->f4 == 2) {
+                S_001853D0_Actor *actor = e->f58;
+                obj = actor->f400;
+                if (!obj)
+                    continue;
+                objName = actor->f300;
+            } else {
+                continue;
+            }
+            if (func_001E8AF0(name, objName))
+                return obj;
+        }
+    }
+    return 0;
+}
+
+void __fastcall func_00185470(C_00184930 *self, int unused, float dt)
+{
+    if (self->f24) {
+        self->f24 = 0;
+        ((S_00185470_Vt *)self)->v95();
+    }
+    if (self->f380 & 1) {
+        if (self->f354 > self->f360)
+            ((S_00185470_Renderer *)D_002E2930)->func_0015E360(self->f370);
+        else
+            ((S_00185470_Renderer *)D_002E2930)->func_0015E3C0();
+        if (self->f354 > self->f36c) {
+            self->f354 = 0;
+            float dark = RandomUnit();
+            self->f360 = AsmMaxF(dark * self->f358, self->f35c);
+            float flash = RandomUnit();
+            self->f36c = AsmMinF(self->f368, flash * self->f364) + self->f360;
+        }
+        self->f354 += dt;
+    }
+    ((S_00185470_Base *)self)->func_00157A00(dt);
+}
+
+void __fastcall func_001855C0(C_00184930 *self, int unused, int arg)
+{
+    if (arg)
+        D_002A8490->f4->func_0001CD40();
+    else
+        D_002A8490->f4->func_0001CD50();
+    ((S_00185470_Base *)self)->func_00157A90(arg);
 }
 
 extern "C" void * __cdecl memcpy(void *, const void *, unsigned int);
@@ -751,18 +916,18 @@ void S_00185610_Scene::func_00185610(S_00185610_Out *out)
     S_00185610_Link *l = node->f24;
     float dist;
     float inv;
+
     for (; l != 0; l = l->next) {
         if (l->test->func_0017A1D0(pos, D_002A9118, &dist) != 0) {
             float w = (D_002A9118 - dist) / D_002A9118;
-            S_00185610_Elem *o = &f344[l->node->f3c];
-            S_00185610_Vec4 q = o->f134;
-            float *scalars = &o->f144;
+            int index = l->node->f3c;
+            S_00185610_Vec4 q = f344[index].f134;
             total += w;
             v.x += q.x * w;
             v.y += q.y * w;
             v.z += q.z * w;
-            px += w * scalars[0];
-            py += w * scalars[1];
+            px += w * f344[index].f144;
+            py += w * f344[index].f148;
         }
     }
     inv = D_00275460 / total;

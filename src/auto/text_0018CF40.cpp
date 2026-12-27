@@ -403,77 +403,60 @@ int C_0018D580::func_0018DA00(int index, const char *name)
 Value_0018DA90 C_0018D580::func_0018DA90(int type, int index, const char *name, int *out)
 {
     Value_0018DA90 result;
-    int (&value)[17]=result.value;
     char buffer[256] = "";
-    value[16] = -1;
-    int length = strlen(name);
-    int limit = 255;
-    int copySize = AsmMinI(limit, length);
-    func_001E8920(buffer, name, copySize);
-    buffer[copySize] = 0;
-    length = 0;
-    for (int k = 0; buffer[k]; k++) if (buffer[k] == '.') length++;
-    int i = 0;
-    int size = 0;
+    result.value[16] = -1;
+    {
+        int length = strlen(name);
+        int limit = 255;
+        int size = AsmMinI(limit, length);
+        func_001E8920(buffer, name, size);
+        buffer[size] = 0;
+    }
+    int dots = 0;
+    for (int k = 0; buffer[k]; k++) {
+        if (buffer[k] == '.') dots++;
+    }
+    int slot = 0;
     char *token = func_001E95A4(buffer, D_0027CEF0);
     if (type == 1) {
-        int offset = index * 0x38; char *base = *(char *volatile *)((char*)this + 0x164);
-        char *list = offset + base;
-        int count = *(int *)(list + 0x30);
-        limit = count;
-        if (count>0) {
-        char *items = *(char **)(list + 0x2c);
-        for (i = 0; i < count; i++, count = *(volatile int *)&limit) {
-            if (strcmp(token, *(char **)(items + i * 16)) == 0) {
-                int id = *(int *)(items + i * 16 + 8);
-                size = (id >> 16) & 255;
+        for (int i = 0; i < SubList(index)->count; i++) {
+            if (strcmp(token, (char *)SubList(index)->items[i].f0) == 0) {
+                int id = SubList(index)->items[i].f8;
+                slot = (id >> 16) & 255;
                 *out = id;
-                value[16] = i;
+                result.value[16] = i;
                 break;
             }
-        }
         }
     } else if (type == 2) {
-        int offset = index * 0x60; char *base = *(char *volatile *)((char*)this + 0x158);
-        char *list = offset + base;
-        int count = *(int *)(list + 0x58);
-        if(count>0) {
-        char *items = *(char **)(list + 0x54);
-        for (i = 0; i < count; i++) {
-            if (strcmp(token, items + i * 0x1c0) == 0) {
-                size = (*(int *)(items + i * 0x1c0 + 0x18) >> 16) & 255;
+        for (int i = 0; i < NamedList(index)->count; i++) {
+            if (strcmp(token, NamedList(index)->items[i].name) == 0) {
+                slot = (*(int *)&NamedList(index)->items[i].name[0x18] >> 16) & 255;
                 *out = i;
-                value[16] = i;
+                result.value[16] = i;
                 break;
             }
         }
-    }
     }
     token = func_001E95A4(0, D_0027CEF0);
     if (!token) return result;
-    if (value[16] != -1) {
-        int last=length-1;
-        limit = 0;
-        length=last;
-        do {
-            if (limit == length) {
-                char *list = *(char **)((char*)this + 0x17c) + size * 8;
-                int count = *(int *)(list + 4);
-                char *items = *(char **)list;
-                for (i = 0; i < count; i++) {
-                    if (strcmp(token, *(char **)(items + i * 24)) == 0) {
-                        int high = *(int *)(items + i * 24 + 8);
-                        int low = *(int *)(items + i * 24 + 4);
-                        *out = low;
-                        value[16] = (value[16] & 255) | (high << 16);
+    if (result.value[16] != -1) {
+        int depth = 0;
+        while (1) {
+            if (depth == dots - 1) {
+                for (int i = 0; i < ((C_0018D7B0 *)this)->slots[slot].f4; i++) {
+                    if (strcmp(token, (char *)((C_0018D7B0 *)this)->slots[slot].recs[i].f0) == 0) {
+                        int high = ((C_0018D7B0 *)this)->slots[slot].recs[i].f8;
+                        *out = ((C_0018D7B0 *)this)->slots[slot].recs[i].f4;
+                        result.value[16] = (result.value[16] & 255) | (high << 16);
                         break;
                     }
                 }
             }
             token = func_001E95A4(0, D_0027CEF0);
-            if (token == 0) break;
-            ++limit;
-        } while (1);
+            if (!token) break;
+            depth++;
+        }
     }
     return result;
 }

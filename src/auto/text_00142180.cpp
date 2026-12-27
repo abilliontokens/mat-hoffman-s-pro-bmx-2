@@ -298,18 +298,18 @@ void C_001425B0::func_00142180(int buffer, int dst, int src, int count, int clea
     Vertex_00142180 *out = (Vertex_00142180 *)func_001FF410(buf, 0);
     int i = 0;
     int j;
-    int s = src + 1;
+    
 #define COPY_00142180(D, S) \
-    out[D].x = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).x; \
-    out[D].y = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).y; \
-    out[D].z = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).z; \
-    out[D].a = *(float *)&f58 - (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).d; \
-    out[D].b = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).a; \
-    out[D].c = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).b; \
-    out[D].d = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).c; \
-    out[D].e = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).h; \
-    out[D].f = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).g * 2.0f; \
-    out[D].g = (*(Particle_00142180 *)((char *)f10 - (-(S) * 44))).e; \
+    out[D].x = ((Particle_00142180 *)((S)+(int)f10))->x; \
+    out[D].y = ((Particle_00142180 *)((int)f10+(clear ? (S) : (S))))->y; \
+    out[D].z = ((Particle_00142180 *)((int)f10+(clear ? (S) : (S))))->z; \
+    out[D].a = *(float *)&f58 - ((Particle_00142180 *)((int)f10+(clear ? (S) : (S))))->d; \
+    out[D].b = ((Particle_00142180 *)((int)f10+(clear ? (S) : (S))))->a; \
+    out[D].c = ((Particle_00142180 *)((int)f10+(clear ? (S) : (S))))->b; \
+    out[D].d = ((Particle_00142180 *)((int)f10+(clear ? (S) : (S))))->c; \
+    out[D].e = ((Particle_00142180 *)((int)f10+(clear ? (S) : (S))))->h; \
+    out[D].f = ((Particle_00142180 *)((unsigned)(S)+(unsigned)f10))->g * 2.0f; \
+    out[D].g = ((Particle_00142180 *)((unsigned)(S)+(unsigned)f10))->e; \
     out[D].l = fEC; \
     out[D].h = f64.y; \
     out[D].i = f70.y; \
@@ -317,16 +317,19 @@ void C_001425B0::func_00142180(int buffer, int dst, int src, int count, int clea
     out[D].k = f80;
     if (count >= 4) {
         do {
-            COPY_00142180(dst + i, s - 1)
-            COPY_00142180(dst + i + 1, src + i + 1)
-            COPY_00142180(dst + i + 2, s + 1)
-            COPY_00142180(dst + i + 3, s + 2)
+            unsigned s = (src+i)*44+44;
+            COPY_00142180(dst + i, (src+i+2)*44-88)
+            
+            COPY_00142180(dst + i + 1, (const unsigned char *)s)
+
+            COPY_00142180(dst + i + 2, (src+i+2)*44)
+            COPY_00142180(dst + i + 3, (src+i+3)*44)
             i += 4;
-            s += 4;
+            
         } while (i + 3 < count);
     }
     for (; i < count; i++) {
-        COPY_00142180(dst + i, src + i)
+        COPY_00142180(dst + i, (src + i)*44)
     }
 #undef COPY_00142180
     if (clear) {

@@ -1355,12 +1355,16 @@ void func_001E83DF();
 void func_001E83DF(void);
 void func_001E8390(void *p)
 {
+    int func_001EB302(...);
     unsigned int hdr;
     if (p == 0) return;
     if (D_002FB364 == 3) {
         func_001EB390(4);
-        __try { hdr = 0; }
-        __finally { }
+        __try {
+            hdr = 0;
+        } __finally {
+            func_001EB302(4);
+        }
         if (hdr != 0) return;
     }
     func_001DF59C(func_001DF5B3(), 0, p);
@@ -1372,7 +1376,3 @@ void func_001E83DD()
 
 #pragma optimize("", on)
 
-void func_001E83DF(void) {
-    int func_001EB302(...);
-    func_001EB302(4);
-}

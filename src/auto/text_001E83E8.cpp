@@ -39,7 +39,7 @@ void *func_001E83E8(void *block, unsigned int size)
                     result = (void *)func_001E148B(func_001DF5B3(), 0, block, size);
                 }
             }
-            if (!(result == 0 && D_002F69EC != 0)) return result;
+            if (result != 0 || D_002F69EC == 0) return result;
             if (func_001EB3BE(size) == 0) return 0;
         }
     } else {
@@ -56,10 +56,6 @@ void *func_001E83E8(void *block, unsigned int size)
 }
 #pragma optimize("", on)
 
-void func_001E848F(void) {
-    int func_001EB302(...);
-    func_001EB302(4);
-}
 
 #pragma optimize("t", off)
 void *func_001E8498(void *block, unsigned int size, unsigned int z)

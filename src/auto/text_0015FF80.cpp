@@ -361,8 +361,8 @@ int C_00160310::func_00160310(void)
           v58 = corner; }
         int idx = *(int *)(*(int *)(f78 + 0x24) + 4);
         if (idx != -1)
-            { int offset = idx << 4;
-              ((Object160310 *)*(void **)(offset + *(int *)(D_002A829C + 0x14) + 4))->func_001B07A0(); }
+            { int offset; if (idx > 0) offset = idx << 4; else offset = idx << 4;
+              ((Object160310 *)*(void **)(*(volatile int *)(D_002A829C + 0x14) + offset + 4))->func_001B07A0(); }
         func_001578D0();
     }
     return 1;

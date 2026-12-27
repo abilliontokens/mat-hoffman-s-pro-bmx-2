@@ -132,8 +132,14 @@ struct C_000E35E0 {
     char pad2CE[0x12];
     C_000E3C90_Widget *f2E0[10];
     char pad308[0x18];
-    C_000E3D30_Item *f320[8][8];
-    int f420[8];
+    union {
+        C_000E3D30_Item *f320[8][8];
+        struct { C_000E3D30_Item *row0[8], *row1[8], *row2[8], *row3[8], *row4[8], *row5[8], *row6[8], *row7[8]; };
+    };
+    union {
+        int f420[8];
+        struct { int cur0, cur1, cur2, cur3, cur4, cur5, cur6, cur7; };
+    };
     void func_000E3D30(void);
     void func_000E35E0(int param_1);
     void func_000E3790(void);
@@ -307,56 +313,26 @@ void C_000E35E0::func_000E3C90(void) {
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 void C_000E35E0::func_000E3D30(void) {
-    int i;
     (f2A4 ? D_002B91AC->f68 : D_002B91AC->f50)->func_001D5AD0();
     (f2A8 ? D_002B91AC->f6C : D_002B91AC->f54)->func_001D5AD0();
-    for (i = 0; i < f280; i++) {
-        C_000E3D30_Item *p;
-        if (i == 0) {
-            p = f320[0][f420[0]];
-            p->w38 = (f2CC << 24) | (p->w38 & 0xffffff);
-            p->flags |= 2;
-            f320[0][f420[0]]->func_001D5AD0();
-        } else if (i == 1) {
-            p = f320[1][f420[1]];
-            p->w38 = (f2CC << 24) | (p->w38 & 0xffffff);
-            _ReadWriteBarrier();
-            p->flags |= 2;
-            f320[1][f420[1]]->func_001D5AD0();
-        } else if (i == 2) {
-            p = f320[2][f420[2]];
-            p->w38 = (f2CC << 24) | (p->w38 & 0xffffff);
-            _ReadWriteBarrier();
-            p->flags |= 2;
-            f320[2][f420[2]]->func_001D5AD0();
-        } else if (i == 3) {
-            p = f320[3][f420[3]];
-            p->w38 = (f2CC << 24) | (p->w38 & 0xffffff);
-            _ReadWriteBarrier();
-            p->flags |= 2;
-            f320[3][f420[3]]->func_001D5AD0();
-        } else if (i == 4) {
-            p = f320[4][f420[4]];
-            p->w38 = (f2CC << 24) | (p->w38 & 0xffffff);
-            _ReadWriteBarrier();
-            p->flags |= 2;
-            f320[4][f420[4]]->func_001D5AD0();
-        } else if (i == 5) {
-            p = f320[5][f420[5]];
-            p->w38 = (f2CC << 24) | (p->w38 & 0xffffff);
-            _ReadWriteBarrier();
-            p->flags |= 2;
-            f320[5][f420[5]]->func_001D5AD0();
-        } else if (i == 6) {
-            p = f320[6][f420[6]];
-            p->w38 = (f2CC << 24) | (p->w38 & 0xffffff);
-            _ReadWriteBarrier();
-            p->flags |= 2;
-            f320[6][f420[6]]->func_001D5AD0();
-        } else if (i == 7) {
-            f320[7][f420[7]]->func_00051120(f2CC);
-            f320[7][f420[7]]->func_001D5AD0();
-        }
+    for (int i = 0; i < f280; i++) {
+        if (i == 0) f320[0][f420[0]]->func_00051120(f2CC);
+        else if (i == 1) f320[1][f420[1]]->func_00051120(f2CC);
+        else if (i == 2) f320[2][f420[2]]->func_00051120(f2CC);
+        else if (i == 3) f320[3][f420[3]]->func_00051120(f2CC);
+        else if (i == 4) f320[4][f420[4]]->func_00051120(f2CC);
+        else if (i == 5) f320[5][f420[5]]->func_00051120(f2CC);
+        else if (i == 6) f320[6][f420[6]]->func_00051120(f2CC);
+        else if (i == 7) f320[7][f420[7]]->func_00051120(f2CC);
+
+        if (i == 0) f320[0][f420[0]]->func_001D5AD0();
+        else if (i == 1) f320[1][f420[1]]->func_001D5AD0();
+        else if (i == 2) f320[2][f420[2]]->func_001D5AD0();
+        else if (i == 3) f320[3][f420[3]]->func_001D5AD0();
+        else if (i == 4) f320[4][f420[4]]->func_001D5AD0();
+        else if (i == 5) f320[5][f420[5]]->func_001D5AD0();
+        else if (i == 6) f320[6][f420[6]]->func_001D5AD0();
+        else if (i == 7) f320[7][f420[7]]->func_001D5AD0();
     }
     S_002B91AC *g = D_002B91AC;
     g->f24->func_001D5AD0();

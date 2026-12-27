@@ -139,6 +139,9 @@ void Walker::func_001C7EB0(float dt)
         if (dt > 0.0f) {
             unk3C->func_001670C0(dt, unk378, 0);
             unkCC = dt + unkCC;
+            struct LocalState { Vec4W D; int b2; } local;
+            Vec4W C;
+            float saved = C.y;
             EntryW *e = &unkC0[unkC4];
             if (e->p44 != 0) {
                 while (unkCC > unkC0[unkC4].p40->dur) {
@@ -146,44 +149,38 @@ void Walker::func_001C7EB0(float dt)
                     pos = pos - *e->p44;
                 }
             }
-            Vec4W D;
-            D.z = 0.0f;
-            D.y = 0.0f;
-            D.x = 0.0f;
-            D.w = 1.0f;
+
+            local.D.x = local.D.y = local.D.z = 0.0f;
+            local.D.w = 1.0f;
             if (e->p44 != 0) {
-                D = ((C67V *)unkC0[unkC4].p44)->func_001C67C0(unkCC);
+                local.D = ((C67V *)unkC0[unkC4].p44)->func_001C67C0(unkCC);
             } else {
-                D = D_002AB798;
+                local.D = D_002AB798;
             }
-            D = D - pos;
-            Vec4W C;
-            C.z = 0.0f;
-            C.y = 0.0f;
-            C.x = 0.0f;
+            local.D = local.D - pos;
+            C.x = C.y = C.z = 0.0f;
             C.w = 1.0f;
-            pos = D + pos;
+            pos = pos + local.D;
             unk3C->unk4->func_00199A70(0, &C);
-            D = unk3C->unk4->func_00197EC0((float *)&D);
-            C = C + D;
+            local.D = unk3C->unk4->func_00197EC0(&local.D.x);
+            C = C + local.D;
             Vec4W E = C;
             v29(&E, 0, 0);
-            unkD0 = ((int *)&E)[1];
-            C.y = E.y;
+            C.y = *(float *)&unkD0 = E.y;
             unk3C->unk4->func_00199790(0, &C);
             if (unkC0[unkC4].f54 != 0) {
                 int ns = func_001C6820(unkCC);
                 if (ns != unkB8) {
-                    int b1 = 0;
                     int old = unkB8;
-                    int b2 = b1;
+                    int b1 = 0;
+                    local.b2 = 0;
                     if (old == 1) {
                         b1 = 1;
                     } else if (old == 2) {
-                        b2 = 1;
+                        local.b2 = 1;
                     } else if (old == 3) {
+                        local.b2 = 1;
                         b1 = 1;
-                        b2 = b1;
                     }
                     unkB8 = ns;
                     if (!b1) {
@@ -196,7 +193,7 @@ void Walker::func_001C7EB0(float dt)
                             PushHist(20, unk40->func_00199B00(0));
                         }
                     }
-                    if (!b2) {
+                    if (!local.b2) {
                         if (ns == 2 || ns == 3) {
                             func_001C6EA0(unk44, &f80, &f90);
                             PushHist(10, unk44->func_00199B00(0));
@@ -209,7 +206,7 @@ void Walker::func_001C7EB0(float dt)
                 }
             }
             if (unk370 != 0 && unk364 != 0) {
-                C.y = C.y + unk368;
+                C.y += unk368;
                 MatW mat;
                 func_00026960(&mat);
                 mat.m[3] = C.x;
@@ -219,9 +216,9 @@ void Walker::func_001C7EB0(float dt)
                 unk364->func_00133F10(0);
                 if (unk364->fA7 & 0x20) {
                     Vec4W *v = &unk364->f54->v40;
-                    C.x = C.x - v->x;
-                    C.y = C.y - v->y;
-                    C.z = C.z - v->z;
+                    C.x -= v->x;
+                    C.y -= v->y;
+                    C.z -= v->z;
                     mat.m[3] = C.x;
                     mat.m[7] = C.y;
                     mat.m[11] = C.z;
@@ -229,35 +226,31 @@ void Walker::func_001C7EB0(float dt)
                     unk364->func_00133F10(0);
                     if (unk364->fA7 & 0x20) {
                         v = &unk364->f54->v40;
-                        C.x = C.x - v->x;
-                        C.y = C.y - v->y;
-                        C.z = C.z - v->z;
+                        C.x -= v->x;
+                        C.y -= v->y;
+                        C.z -= v->z;
                     }
-                    C.y = C.y - unk368;
+                    C.y -= unk368;
                     unk3C->unk4->func_00199790(0, &C);
                 }
             }
             if (unkB0 != 0 && unkC0[unkC4].f54 != 0 && unk3C->unk4->f1A0 == 0) {
                 Vec4W B;
-                B.z = 0.0f;
-                B.y = 0.0f;
-                B.x = 0.0f;
+                B.x = B.y = B.z = 0.0f;
                 B.w = 1.0f;
                 unk40->func_00199A70(0, &B);
-                float saved = B.y;
+                saved = B.y;
                 v29(&B, 0, 0);
-                B.y = B.y + unkB4;
+                B.y += unkB4;
                 if (B.y > saved) {
                     unk48->func_001A0C90(B);
                 }
-                B.z = 0.0f;
-                B.y = 0.0f;
-                B.x = 0.0f;
+                B.x = B.y = B.z = 0.0f;
                 B.w = 1.0f;
                 unk44->func_00199A70(0, &B);
                 saved = B.y;
                 v29(&B, 0, 0);
-                B.y = B.y + unkB4;
+                B.y += unkB4;
                 if (B.y > saved) {
                     unk4C->func_001A0C90(B);
                 }

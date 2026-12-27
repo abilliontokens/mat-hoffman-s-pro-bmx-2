@@ -25,13 +25,15 @@ extern char D_00276F08[];
 extern char D_00276D54[];
 
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct Vec4_3B0A0 {
     float x, y, z, w;
     Vec4_3B0A0() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
     Vec4_3B0A0(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
     float LengthSq() const { return z*z + y*y + x*x; }
-    Vec4_3B0A0 operator-(const Vec4_3B0A0 &v) const { double dz=z; return Vec4_3B0A0(x-v.x, y-v.y, (float)dz-v.z, 1.0f); }
+    Vec4_3B0A0 operator-(const Vec4_3B0A0 &v) const { return Vec4_3B0A0(x-v.x, y-v.y, z-v.z, 1.0f); }
 };
 struct S_3B0A0_Gfx {
     int f0;
@@ -216,16 +218,17 @@ __forceinline void S_3B0A0_Obj::Setup_34A40(void *a1, void *a2, void *a3, char *
             if (m > ex) { use_m: t = (float)m; } else t = (float)ex;
         }
     }
-    t = t * D_0027653C;
-    t = t * D_002766C8;
+    t = t * 15.0f;
+    float dist = (float)(t * 1.5);
     v34.y = a5;
     v54.x = v34.x;
-    v54.y = D_00276220 * t + a5;
-    v54.z = v34.z - t * D_00276D50;
+    v54.y = a5 + (0.4f * dist);
+    v54.z = v34.z - (dist * (2.0f / 3.0f));
     v24 = v34 - v54;
     f38 = AsmSqrtF(v24.LengthSq());
     func_00034820(&v24.x, &v24.x);
     AsmVec3Cross(&v64.x, &v24.x, D_002A14E4);
+    _ReadWriteBarrier(); _ReadWriteBarrier();
     f34->f5c->func_00194E60(v54);
     f34->f5c->f4 = 0;
     f34->f5c->func_00194F90(60.0f);
@@ -239,13 +242,14 @@ void C_0003BB60::func_0003B0A0()
         char *mgr = *(char **)((char *)this + 0x64);
         int sel = ((S_3B0A0_Elem *)*(char **)(mgr + 0x5a4))[*(int *)((char *)this + 0x47c)].f44 + *(int *)((char *)this + 0x480);
 
+        const volatile int &value35c = *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x35c);
         ((S_3B0A0_Obj *)*(void **)((char *)this + 0x540))->Setup_34A40(
             Get_3B0A0((int *)((char *)this + 0x5c8), sel),
             Get_3B0A0((int *)((char *)this + 0x5c8), sel + 1), 0,
             *(char **)((char *)this + 0x64), *(float *)((char *)this + 0x440), *(int *)((char *)this + 0x47c),
             *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x360),
             *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x358),
-            *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x35c));
+            value35c);
     } else if (func_001E8AF0(*(char **)(*(char **)((char *)this + 0x64) + 0x5a4) + *(int *)((char *)this + 0x47c) * 72, D_00276F00)) {
         void *a3 = *(int *)((char *)this + 0x480) == 0 ? *(void **)((char *)this + 0x590) : *(void **)((char *)this + 0x594);
         char *mgr = *(char **)((char *)this + 0x64);
@@ -260,13 +264,14 @@ void C_0003BB60::func_0003B0A0()
         char *mgr = *(char **)((char *)this + 0x64);
         int sel = ((S_3B0A0_Elem *)*(char **)(mgr + 0x5a4))[*(int *)((char *)this + 0x47c)].f44 + *(int *)((char *)this + 0x480);
 
+        const volatile int &value35c = *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x35c);
         ((S_3B0A0_Obj *)*(void **)((char *)this + 0x540))->Setup_34A40(
             Get_3B0A0((int *)((char *)this + 0x5c8), sel),
             *(void **)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x310), 0,
             *(char **)((char *)this + 0x64), *(float *)((char *)this + 0x440), *(int *)((char *)this + 0x47c),
             *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x360),
             *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x358),
-            *(int *)(Get_3B0A0((int *)(mgr + 0x5a8), sel) + 0x35c));
+            value35c);
     }
 }
 

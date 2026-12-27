@@ -1,5 +1,6 @@
 /* 1 function from 0x000CCBE0 to 0x000CDEB0, found by Ghidra. */
 #include "common.h"
+#include <string.h>
 
 /* BmxUIPageRider, vtable slot 31: builds the rider page's UI text/sprite objects */
 void *func_001E8A44(unsigned int size);
@@ -50,25 +51,157 @@ struct S_CCBE0_Text {
 struct S_CCBE0_Mgr {
     int *func_0018C160(const char *name);
 };
+struct S_CD880_Record {
+    int f0;
+};
+struct S_CD880_Records {
+    S_CD880_Record *func_0005C020(int level);
+    int func_0005C1D0(int flag);
+    void func_0005C1E0(int flag);
+};
+struct S_CD880_Game {
+    char pad0[4];
+    int f4;
+    char pad8[0x190 - 8];
+    int f190;
+    char pad194[0x2c0 - 0x194];
+    S_CD880_Records *f2c0;
+    char pad2c4[0x320 - 0x2c4];
+    int f320;
+};
+struct S_CD880_Strings {
+    char pad0[0x7c8];
+    const char *f7c8;
+    char pad7cc[0x838 - 0x7cc];
+    const char *f838;
+    char pad83c[0x950 - 0x83c];
+    const char *f950;
+    char pad954[0xab8 - 0x954];
+    const char *fab8;
+    char padabc[0xf30 - 0xabc];
+    const char *ff30;
+};
+struct S_CD880_StringTable {
+    char pad0[4];
+    S_CD880_Strings *f4;
+};
 struct S_CCBE0_Root {
-    char pad0[0x2ec];
+    char pad0[0x2e0];
+    S_CD880_Game *f2e0;
+    char pad2e4[4];
+    S_CD880_StringTable *f2e8;
     S_CCBE0_Mgr *f2ec;
 };
 extern S_CCBE0_Root *D_002A8490;
 
+/* the button help bar at the bottom of the page */
+struct S_CD880_Label {
+    void func_0005E840(const char *name);
+};
+struct S_CD880_Help {
+    char pad0[0x34];
+    S_CD880_Label *f34[5];
+    void func_000BF860(int slot, int x, int y, int a);
+};
+extern S_CD880_Help *D_002B91AC;
+
+/* the rider model's parts: shown and hidden through a virtual base */
+struct S_CD880_Node {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+};
+struct S_CD880_Mesh : virtual S_CD880_Node {
+};
+struct S_CD880_Part {
+    char pad0[0x1a4];
+    S_CD880_Mesh *f1a4;
+};
+struct S_CD880_PartList {
+    char pad0[0x28];
+    S_CD880_Part **f28;
+};
+struct S_CD880_Model {
+    char pad0[0x2c];
+    S_CD880_PartList *f2c;
+    int func_0001B3C0(const char *name);
+};
+struct S_CD880_Rider {
+    char pad0[0x484];
+    S_CD880_Model *f484;
+};
+struct S_CD880_PartName {
+    char name[0x1a8];
+};
+struct S_CD880_Menu {
+    char pad0[0x150];
+    S_CD880_Rider *f150;
+    char pad154[0x264 - 0x154];
+    int f264;
+    char pad268[0x274 - 0x268];
+    int f274;
+    char pad278[4];
+    S_CD880_PartName *f27c;
+    char pad280[0x298 - 0x280];
+    int f298;
+    int func_000BC0F0(int i);
+};
+
 struct C_000CCBE0 {
-    char pad0[0x390];
+    char pad0[0x124];
+    S_CD880_Menu *f124;
+    char pad128[0x390 - 0x128];
     S_CCBE0_Sprite *f390[16];
     char pad3d0[0x3f8 - 0x3d0];
     S_CCBE0_Sprite *f3F8[2];
     S_CCBE0_Sprite *f400[16];
-    char pad440[0x480 - 0x440];
+    int f440[16];
     S_CCBE0_Text *f480;
-    char pad484[0x550 - 0x484];
+    int f484, f488;
+    int pad48c;
+    int f490;
+    int pad494;
+    int f498, f49c, f4a0, f4a4, f4a8;
+    int pad4ac[2];
+    float f4b4;
+    int f4b8;
+    int pad4bc;
+    int f4c0;
+    float f4c4, f4c8, f4cc;
+    float f4d0, f4d4;
+    int f4d8, f4dc;
+    float f4e0, f4e4, f4e8, f4ec, f4f0, f4f4;
+    int f4f8;
+    int pad4fc;
+    int f500;
+    int pad504[2];
+    float f50c, f510;
+    float f514;
+    int f518, f51c, f520, f524, f528, f52c, f530, f534, f538, f53c, f540, f544;
+    int pad548[2];
     S_CCBE0_Sprite *f550;
+    int f554, f558, f55c, f560;
+    int pad564;
+    S_CCBE0_Text *f568;
+    int f56c;
+    int pad570;
+    int f574, f578, f57c, f580, f584, f588, f58c, f590;
+    int pad594;
+    int f598;
+    int pad59c[3];
+    int f5a8, f5ac;
+    int pad5b0;
+    int f5b4;
     void func_001BE4F0(int a, int b, int c);
     void func_001577A0(void *obj, int a);
+    void func_001BEF90(int a);
     C_000CCBE0 *func_000CCBE0(int a, int b, int c);
+    void func_000CD880();
 };
 
 C_000CCBE0 *C_000CCBE0::func_000CCBE0(int a, int b, int c)
@@ -478,3 +611,177 @@ C_000CCBE0 *C_000CCBE0::func_000CCBE0(int a, int b, int c)
     (*(S_CCBE0_Text **)((char *)this + 0x594))->func_001B1980();
     return this;
 }
+
+void C_000CCBE0::func_000CD880()
+{
+    S_CD880_Menu *menu = f124;
+    S_CD880_Part *part;
+    S_CD880_PartName *names;
+    int i;
+
+    func_001BEF90(1);
+    f480->func_001B1980();
+    f568->func_001B1980();
+    f5a8 = 0;
+    f5ac = 0;
+    f500 = 0;
+    f484 = 0;
+    f488 = 0;
+    f5b4 = 0;
+    if (menu->f264 == 0 || menu->f264 == 1) {
+        for (i = 0; i < 16; i++) {
+            f440[i] = 0;
+        }
+        f490 = 0;
+    } else if (menu->f264 == 2) {
+        f490 = 1;
+    } else if (menu->f264 == 3) {
+        f490 = 2;
+    } else if (menu->f264 == 4) {
+        f490 = 3;
+    } else if (menu->f264 == 5) {
+        f490 = 4;
+    } else if (menu->f264 == 6) {
+        f490 = 5;
+    } else if (menu->f264 == 7) {
+        f490 = 6;
+    } else if (menu->f264 == 8) {
+        f490 = 7;
+    }
+    f4dc = 0;
+    f4d8 = 0;
+    f498 = 0;
+    f4a0 = 0;
+    f4a4 = 0;
+    f49c = 0;
+    f4b4 = 0.0f;
+    f4a8 = 0;
+    f4b8 = 1;
+    f4c0 = 0;
+    f56c = 1;
+    f584 = 0;
+    f588 = 0;
+    f58c = 0;
+    f598 = 0;
+    f590 = 0;
+    if (D_002A8490->f2e0->f4 == 0) {
+        if (D_002A8490->f2e0->f320 != 0 && menu->f298 == 0) {
+            for (i = 0; i < 16; i++) {
+                if (menu->func_000BC0F0(i) == 0) {
+                    D_002A8490->f2e0->f2c0->func_0005C1E0(i);
+                }
+            }
+        }
+    } else {
+        for (i = 0; i < 16; i++) {
+            if (menu->func_000BC0F0(i) == 0) {
+                D_002A8490->f2e0->f2c0->func_0005C1E0(i);
+            }
+        }
+    }
+    for (i = 0; i < 16; i++) {
+        if (D_002A8490->f2e0->f2c0->func_0005C1D0(i) == 0) {
+            if (i == 1 || i == 3 || i == 6 || i == 8 || i == 12 || i == 15) {
+                part = menu->f150->f484->f2c->f28[menu->f150->f484->func_0001B3C0(menu->f27c[i].name)];
+                part->f1a4->v5();
+            }
+        } else if (D_002A8490->f2e0->f4 == 0) {
+            if (i == 1 || i == 3 || i == 6 || i == 8 || i == 12 || i == 15) {
+                names = menu->f27c;
+                part = menu->f150->f484->f2c->f28[menu->f150->f484->func_0001B3C0(names[i].name)];
+                part->f1a4->v5();
+            }
+        } else {
+            if (i == 1 || i == 3 || i == 6 || i == 8 || i == 12 || i == 15) {
+                names = menu->f27c;
+                part = menu->f150->f484->f2c->f28[menu->f150->f484->func_0001B3C0(names[i].name)];
+                part->f1a4->v7();
+            }
+        }
+    }
+    f4f8 = menu->f274;
+    if (D_002A8490->f2e0->f4 == 0) {
+        int level;
+        switch (D_002A8490->f2e0->f190) {
+        case 0:
+            level = 0;
+            break;
+        case 2:
+            level = 1;
+            break;
+        case 4:
+            level = 2;
+            break;
+        case 5:
+            level = 3;
+            break;
+        case 7:
+            level = 4;
+            break;
+        case 9:
+            level = 5;
+            break;
+        case 10:
+            level = 6;
+            break;
+        case 11:
+            level = 7;
+            break;
+        case 13:
+            level = 8;
+            break;
+        case 14:
+            level = 9;
+            break;
+        default:
+            goto done;
+        }
+        f560 = D_002A8490->f2e0->f2c0->func_0005C020(level)->f0 == 0;
+    } else {
+        f560 = 0;
+    }
+done:
+    f4c4 = 0.0f;
+    f4c8 = 0.0f;
+    f4cc = 0.0f;
+    f4d0 = 0.0f;
+    f4d4 = 0.0f;
+    f4e0 = 0.0f;
+    f4e4 = 0.0f;
+    f4e8 = 0.0f;
+    f4ec = 0.0f;
+    f4f0 = 0.0f;
+    f4f4 = 0.0f;
+    f50c = 0.0f;
+    f510 = 0.0f;
+    f514 = 0.0f;
+    f518 = 0;
+    f51c = 0;
+    f520 = 0;
+    f524 = 0;
+    f528 = 1;
+    f52c = 0;
+    f530 = 0;
+    f534 = 0;
+    f53c = 0;
+    f540 = 0;
+    f544 = 0;
+    f554 = 0;
+    f558 = 0;
+    f55c = 0;
+    f574 = 0;
+    f538 = 0;
+    f578 = 0;
+    f57c = 0;
+    f580 = 0;
+    D_002B91AC->f34[0]->func_0005E840(D_002A8490->f2e8->f4->ff30);
+    D_002B91AC->func_000BF860(0, 0x1eb, 0x184, 0);
+    D_002B91AC->f34[1]->func_0005E840(D_002A8490->f2e8->f4->f7c8);
+    D_002B91AC->func_000BF860(1, 0x17e, 0x184, 0);
+    D_002B91AC->f34[2]->func_0005E840(D_002A8490->f2e8->f4->f838);
+    D_002B91AC->func_000BF860(2, 0xb2, 0x184, 0);
+    D_002B91AC->f34[3]->func_0005E840(D_002A8490->f2e8->f4->f950);
+    D_002B91AC->func_000BF860(3, 0x34, 0x184, 0);
+    D_002B91AC->f34[4]->func_0005E840(D_002A8490->f2e8->f4->fab8);
+}
+

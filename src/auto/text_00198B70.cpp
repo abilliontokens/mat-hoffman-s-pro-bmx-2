@@ -309,12 +309,15 @@ void C_00198B70::func_00199110(C_00198B70 *other, float *a, float *b, int c, int
  m[2]=a[0]; m[6]=a[1]; m[10]=a[2]; m[14]=0;
  m[3]=t[0]; m[7]=t[1]; m[11]=t[2]; m[15]=1;
  } else func_000265C0(m,t,a,b,c,d);
- if(other==this) func_0011ACC0(&fB0,m,fB0.m);
- else {
- if(other) { other->func_00197AA0(); float *src=other->fF0.m; float *const &ref=src; float *mid=m; float *const &midref=mid; float *dst=m; float *const &dstref=dst; func_0011ACC0(dstref,midref,ref); }
+ if(other==this) {
+ func_0011ACC0(&fB0,m,fB0.m);
+ func_001982F0();
+ if(f180&1) { f180&=0xfe; if(f174) f174->func_00197B10(); }
+ return;
+ }
+ if(other) { other->func_00197AA0(); func_0011ACC0(m,m,other->fF0.m); }
  func_00198EF0(&fB0,this,m);
  fB0.m[3]=t[0]; fB0.m[7]=t[1]; fB0.m[11]=t[2];
- }
  func_001982F0();
  if(f180&1) { f180&=0xfe; if(f174) f174->func_00197B10(); }
 }

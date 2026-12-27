@@ -49,6 +49,9 @@ struct Sub3C {
     void func_001673B0(char *s, int a, int b, int c, int d);
     void func_001646B0();
 };
+/* Sub3C seen as a class with a virtual base (its first word is the vbtable) */
+struct VBase3C { int unk0; };
+struct VSub3C : virtual VBase3C { Sub4 *f4; };
 struct Elem58 {
     char name[0x40];
     int f40; int f44; int f48; int f4C; int f50; int f54;
@@ -74,6 +77,7 @@ struct Obj {
     void func_001C76B0(int a, int b, int c, int d, int e, int f2, int g, int h, int i, int j, int k, int l, int m);
     void func_001C76B0(int a, int b, int c, int d, int e, V4 first, V4 second);
     void func_00167750();
+    void func_001577A0(void *a, int b);
     void func_001C6870(Elem58 *entry);
 };
 void *func_001E8A44(int size);
@@ -89,28 +93,27 @@ extern "C" char *strcpy(char *dst, const char *src);
 #pragma intrinsic(strcpy)
 static __forceinline void *SubBase(Sub3C *sub) { return sub == 0 ? 0 : (char *)sub + (int)sub->vtbl[1]; }
 
-#pragma optimize("y", on)
-void Obj::func_001C76B0(int a, int b, int c, int d, int e, int f2, int g, int h, int i2, int j, int k, int l, int m)
+#pragma optimize("y",on)
+void Obj::func_001C76B0(int a, int b, int c, int d, int e, V4 first, V4 second)
 {
     IniObj *ini;
-    int *vv;
     __declspec(align(16)) char buffers[5][256];
     int flag;
     int n;
     int i;
-    void *mem;
+    Node170 *s2;
     D_002F088C = (int)((RegObj *)D_002A4334)->func_00132E20(D_0028E838);
     fB0 = b;
     f37C = e;
-    mem = func_001E8A44(0x4cc);
-    ini = mem ? ((MObj *)mem)->func_00168280() : 0;
+    { void *mem = func_001E8A44(0x4cc);
+    ini = mem ? ((MObj *)mem)->func_00168280() : 0; }
     ini->func_00169490(a, 0);
     ini->func_00169710(D_00287E90);
     ini->func_00168550(D_0028E82C, buffers[1], -1);
-    mem = func_001E8A44(0x244);
-    f3C = mem ? (Sub3C *)((MObj *)mem)->func_00164440(1, 1) : 0;
+    { void *mem = func_001E8A44(0x244);
+    f3C = mem ? (Sub3C *)((MObj *)mem)->func_00164440(1, 1) : 0; }
     f3C->func_001673B0(buffers[1], d, 1, 1, 1);
-    func_001577A0(f3C == 0 ? 0 : (void *)((char *)f3C + (int)f3C->vtbl[1]), -1);
+    func_001577A0((VBase3C *)(VSub3C *)f3C, -1);
     f3C->func_001646B0();
     { Mtx matrices[2];
     AsmIdentityMatrix(&matrices[0]);
@@ -120,88 +123,77 @@ void Obj::func_001C76B0(int a, int b, int c, int d, int e, int f2, int g, int h,
     ini->func_00168550(D_0028E820, buffers[4], -1);
     ini->func_00168550(D_0028E814, buffers[3], -1);
     f40 = f3C->f4->func_00198330(buffers[4]);
-    v70 = *(V4 *)&f2;
+    v70 = first;
     f44 = f3C->f4->func_00198330(buffers[3]);
-    vv = vA0.v;
-    vv[0] = j;
-    vv[1] = k;
-    vv[2] = l;
-    vv[3] = m;
-    { Node170 *s1; Node170 *s2; Node170 *node;
-    s1 = f40->f170;
+    vA0 = second;
+    { Node170 *s1 = f40->f170;
     s2 = s1->f170;
-    node = (Node170 *)func_001E8A44(0x54);
+    Node170 *node = (Node170 *)func_001E8A44(0x54);
     f48 = node ? node->func_0019FD20(s2, s1, f40, v70) : 0;
-    f48->f40 = 0;
-    s1 = f44->f170;
+    f48->f40 = 0; }
+    { Node170 *s1 = f44->f170;
     s2 = s1->f170;
-    node = (Node170 *)func_001E8A44(0x54);
+    Node170 *node = (Node170 *)func_001E8A44(0x54);
     f4C = node ? node->func_0019FD20(s2, s1, f44, vA0) : 0;
     f4C->f40 = 0; }
     flag = 0;
     ini->func_00168A10(D_0028E808, &flag);
     fBC = 0;
     func_001ADCC0(buffers[0], 0x100, D_0028E7FC, fBC + 1);
-    if (ini->func_00169710(buffers[0])) {
-        do { int tmp; int tmp2;
-            fC0 = (Elem58 *)func_001E83E8(fC0, (fBC + 1) * 0x58);
-            fC0[fBC].f44 = 0;
-            fC0[fBC].f48 = 0;
-            ini->func_00168550(D_0028E7F0, &fC0[fBC], -1);
-            ini->func_00168550(D_0027BC8C, buffers[2], -1);
-            ini->func_00168A10(D_0028E7D8, &tmp2);
-            ini->func_00168C20(D_0028E7D0, 1, &tmp);
-            fC0[fBC].f40 = ((G162Obj *)D_002EF7D0)->func_00162B20(buffers[2], 1);
-            fC0[fBC].f54 = tmp;
-            if (tmp2 != 0)
-                fC0[fBC].f44 = func_001C7250(fC0[fBC].f40);
-            else
-                func_001C64A0(fC0[fBC].f40);
-            fC0[fBC].f50 = 0;
-            fC0[fBC].f4C = 0;
-            func_001C6870(&fC0[fBC]);
-            fBC++;
-            func_001ADCC0(buffers[0], 0x100, D_0028E7FC, fBC + 1);
-        } while (ini->func_00169710(buffers[0]));
-    }
-    if (flag != 0) {
-    if (ini != 0) {
-        ini->func_001691E0();
-        func_001E891B(ini);
-    }
-    mem = func_001E8A44(0x4cc);
-    ini = mem ? ((MObj *)mem)->func_00168280() : 0;
-    ini->func_00169490((int)buffers[1], 0);
-    ini->func_00169710(D_00277298);
-    int tmp = 0;
-    int off;
-    ini->func_00168A10(D_00277288, &tmp);
-    
-    n = 0;
-    if (tmp > 0) do {
-        func_001ADCC0(buffers[0], 0x100, D_0028E7C4, n + 1);
-        ini->func_00169710(buffers[0]);
-        ini->func_00168550(D_00276980, buffers[2], -1);
-        i = 0;
-        if (fBC > 0) { off = 0; do {
-            if (func_001EA426(buffers[2], (char *)fC0 + off) == 0)
-                goto nextEntry;
-            ++i; off += 0x58;
-        } while(i < fBC); }
+    while (ini->func_00169710(buffers[0])) {
+        int tmp; int tmp2;
         fC0 = (Elem58 *)func_001E83E8(fC0, (fBC + 1) * 0x58);
-        fC0[fBC].f54 = 1;
         fC0[fBC].f44 = 0;
         fC0[fBC].f48 = 0;
-        strcpy(fC0[fBC].name, buffers[2]);
-        fC0[fBC].f40 = ((G162Obj *)D_002EF7D0)->func_00162B20(fC0[fBC].name, 1);
-        fC0[fBC].f44 = func_001C7250(fC0[fBC].f40);
+        ini->func_00168550(D_0028E7F0, &fC0[fBC], -1);
+        ini->func_00168550(D_0027BC8C, buffers[2], -1);
+        ini->func_00168A10(D_0028E7D8, &tmp2);
+        ini->func_00168C20(D_0028E7D0, 1, &tmp);
+        fC0[fBC].f40 = ((G162Obj *)D_002EF7D0)->func_00162B20(buffers[2], 1);
+        fC0[fBC].f54 = tmp;
+        if (tmp2 != 0)
+            fC0[fBC].f44 = func_001C7250(fC0[fBC].f40);
+        else
+            func_001C64A0(fC0[fBC].f40);
         fC0[fBC].f50 = 0;
         fC0[fBC].f4C = 0;
         func_001C6870(&fC0[fBC]);
         fBC++;
-nextEntry:
-        ++n;
-    } while(n < tmp);
+        func_001ADCC0(buffers[0], 0x100, D_0028E7FC, fBC + 1);
+    }
+    if (flag != 0) {
+        int count;
+        if (ini != 0) {
+            ini->func_001691E0();
+            func_001E891B(ini);
+        }
+        { void *mem = func_001E8A44(0x4cc);
+        ini = mem ? ((MObj *)mem)->func_00168280() : 0; }
+        ini->func_00169490((int)buffers[1], 0);
+        ini->func_00169710(D_00277298);
+        count = 0;
+        ini->func_00168A10(D_00277288, &count);
+        for (n = 0; n < count; n++) {
+            func_001ADCC0(buffers[0], 0x100, D_0028E7C4, n + 1);
+            ini->func_00169710(buffers[0]);
+            ini->func_00168550(D_00276980, buffers[2], -1);
+            for (i = 0; i < fBC; i++) {
+                if (func_001EA426(buffers[2], fC0[i].name) == 0)
+                    goto nextEntry;
+            }
+            fC0 = (Elem58 *)func_001E83E8(fC0, (fBC + 1) * 0x58);
+            fC0[fBC].f54 = 1;
+            fC0[fBC].f44 = 0;
+            fC0[fBC].f48 = 0;
+            strcpy(fC0[fBC].name, buffers[2]);
+            fC0[fBC].f40 = ((G162Obj *)D_002EF7D0)->func_00162B20(fC0[fBC].name, 1);
+            fC0[fBC].f44 = func_001C7250(fC0[fBC].f40);
+            fC0[fBC].f50 = 0;
+            fC0[fBC].f4C = 0;
+            func_001C6870(&fC0[fBC]);
+            fBC++;
+nextEntry:;
+        }
     }
     f3C->f10 = 1;
     if (c != 0)

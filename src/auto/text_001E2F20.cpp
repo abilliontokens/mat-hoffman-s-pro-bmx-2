@@ -184,16 +184,18 @@ static __declspec(noinline) void func_001E32D0(int n, int *ip, float *a)
     if ((m << 3) == l) {
         for (k = 0; k < m; k++) {
             for (j = 0; j < k; j++) {
-                j1 = 2 * j + ip[k];
+                int j1 = 2 * j + ip[k];
                 k1 = 2 * k + ip[j];
-                xr = a[j1];
-                xi = a[j1 + 1];
-                yr = a[k1];
-                yi = a[k1 + 1];
-                a[j1] = yr;
-                a[j1 + 1] = yi;
-                a[k1] = xr;
-                a[k1 + 1] = xi;
+                {
+                    double zr = a[j1];
+                    double zi = a[j1 + 1];
+                    yr = a[k1];
+                    yi = a[k1 + 1];
+                    a[j1] = yr;
+                    a[j1 + 1] = yi;
+                    a[k1] = zr;
+                    a[k1 + 1] = zi;
+                }
                 j1 += m2;
                 k1 += 2 * m2;
                 xr = a[j1];
@@ -206,14 +208,16 @@ static __declspec(noinline) void func_001E32D0(int n, int *ip, float *a)
                 a[k1 + 1] = xi;
                 j1 += m2;
                 k1 -= m2;
-                xr = a[j1];
-                xi = a[j1 + 1];
-                yr = a[k1];
-                yi = a[k1 + 1];
-                a[j1] = yr;
-                a[j1 + 1] = yi;
-                a[k1] = xr;
-                a[k1 + 1] = xi;
+                {
+                    double wr = a[j1];
+                    xi = a[j1 + 1];
+                    yr = a[k1];
+                    yi = a[k1 + 1];
+                    a[j1] = yr;
+                    a[j1 + 1] = yi;
+                    a[k1] = wr;
+                    a[k1 + 1] = xi;
+                }
                 j1 += m2;
                 k1 += 2 * m2;
                 xr = a[j1];
@@ -239,26 +243,26 @@ static __declspec(noinline) void func_001E32D0(int n, int *ip, float *a)
     } else {
         for (k = 1; k < m; k++) {
             for (j = 0; j < k; j++) {
-                k1 = 2 * j + ip[k];
-                j1 = 2 * k + ip[j];
-                xr = a[k1];
-                xi = a[k1 + 1];
-                yr = a[j1];
-                yi = a[j1 + 1];
-                a[k1] = yr;
-                a[k1 + 1] = yi;
-                a[j1] = xr;
-                a[j1 + 1] = xi;
-                k1 += m2;
+                j1 = 2 * j + ip[k];
+                k1 = 2 * k + ip[j];
+                xr = a[j1];
+                xi = a[j1 + 1];
+                yr = a[k1];
+                yi = a[k1 + 1];
+                a[j1] = yr;
+                a[j1 + 1] = yi;
+                a[k1] = xr;
+                a[k1 + 1] = xi;
                 j1 += m2;
-                xr = a[k1];
-                xi = a[k1 + 1];
-                yr = a[j1];
-                yi = a[j1 + 1];
-                a[k1] = yr;
-                a[k1 + 1] = yi;
-                a[j1] = xr;
-                a[j1 + 1] = xi;
+                k1 += m2;
+                xr = a[j1];
+                xi = a[j1 + 1];
+                yr = a[k1];
+                yi = a[k1 + 1];
+                a[j1] = yr;
+                a[j1 + 1] = yi;
+                a[k1] = xr;
+                a[k1 + 1] = xi;
             }
         }
     }

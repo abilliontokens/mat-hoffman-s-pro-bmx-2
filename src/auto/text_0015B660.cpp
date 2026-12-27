@@ -369,10 +369,21 @@ void C_0015C190::func_0015B8A0(int idx, S_0015C190_Vec3 *pos, float *t, S_0015C1
 
 void BezierPositionController::func_0015B940(int idx)
 {
-    void *previousAllocation = unk14;
+    void *p = unk14;
     unk10 = idx;
-    unsigned int bytes = (unsigned int)idx * 5u * 8u;
-    unk14 = func_001E83E8(previousAllocation, bytes);
+    unk14 = func_001E83E8(p, idx * 40);
+}
+
+/* The constructor at 0x15B970, still part of _func_0015B940's symbol. */
+ByteAxisRotationController *__fastcall func_0015B970(ByteAxisRotationController *self)
+{
+    self->unk4 = 0;
+    self->unk8 = 1;
+    self->unkC = 0;
+    self->unk10 = 0;
+    self->vtbl = &D_00287804;
+    self->unk14 = 0;
+    return self;
 }
 
 void ByteAxisRotationController::func_0015B990()
@@ -399,10 +410,19 @@ void ByteAxisRotationController::func_0015BA00(int index, int *time, void *q) {
 }
 
 void ByteAxisRotationController::func_0015BA40(int count) {
-    unk10 = count;
-    void *oldBuffer = unk14;
-    unsigned int byteCount = (unsigned int)count * 8u;
-    unk14 = func_001E83E8(oldBuffer, byteCount);
+    unk14 = func_001E83E8(unk14, (unk10 = count) * 8);
+}
+
+/* The constructor at 0x15BA70, still part of _func_0015BA40's symbol. */
+ShortAxisRotationController *__fastcall func_0015BA70(ShortAxisRotationController *self)
+{
+    self->unk4 = 0;
+    self->unk8 = 1;
+    self->unkC = 0;
+    self->unk10 = 0;
+    self->vtbl = &D_00287824;
+    self->unk14 = 0;
+    return self;
 }
 
 void C_0015BA90::func_0015BA90() {

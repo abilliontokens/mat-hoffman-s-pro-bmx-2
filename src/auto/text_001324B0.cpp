@@ -241,7 +241,10 @@ int func_001325D0(float *p)
     return r;
 }
 
-struct ClipVertex_132650 { float x,y,z,w; };
+struct ClipVertex_132650 {
+    float x,y,z,w;
+    ClipVertex_132650 &operator=(const ClipVertex_132650 &o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
+};
 
 extern float D_002B9E20[32][4];
 extern float D_00275460;
@@ -249,89 +252,114 @@ extern unsigned int D_002BA020;
 int func_001325D0(float *v);
 int func_00132650(float *out, float *in, int n)
 {
-    int i, plane, ca, cb, neg, axis, bit;
-    int cnt;
-    float *src, *dst, *prev, *cur, *s, *d;
-    double da;
-    float db, t, k;
+  struct Vtx
+  {
+    float x, y, z, w;
+    Vtx() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+  };
+  static Vtx bufs[2][16];
+  int i;
+  int plane;
+  float *s;
+  float *d;
+  if (n > 10)
+  {
+    return 0;
+  }
+  s = in;
+  for (i = 0; i < n; s += 4, ++i)
+  {
+    d = &bufs[0][i].x;
+    d[0] = in[i * 4];
+    d[1] = s[1];
+    d[2] = s[2];
+    d[3] = s[3];
+  }
 
-    if (!(D_002BA020 & 1)) {
-        D_002BA020 |= 1;
-        d = (float *)D_002B9E20;
-        for (i = 0x20; i != 0; i--) {
-            d[0] = d[1] = d[2] = 0.0f;
-            d[3] = 1.0f;
-            d += 4;
+  for (plane = 5; plane >= 0; plane--)
+  {
+    int neg = plane & 1;
+    int axis = plane >> 1;
+    int bit = 1 << plane;
+    Vtx *src = bufs[neg ^ 1];
+    Vtx *dst = bufs[neg];
+    Vtx *prev = &src[n - 1];
+    int cnt = 0;
+    for (i = 0; i < n; i++)
+    {
+      Vtx *cur = &src[i];
+      int ca = func_001325D0(&prev->x) & bit;
+      int cb = func_001325D0(&cur->x) & bit;
+      if (!(ca | cb))
+      {
+        dst[cnt].x = prev->x;
+        dst[cnt].y = prev->y;
+        dst[cnt].z = prev->z;
+        dst[cnt].w = prev->w;
+        cnt++;
+      }
+      else if (!(ca & cb))
+      {
+        float da;
+        float db;
+        float t;
+        float k;
+        if (neg)
+        {
+          da = (&prev->x)[axis] + prev->w;
+          db = (&cur->x)[axis] + cur->w;
         }
-    }
-    if (n > 10) {
-        return 0;
-    }
-    s = in;
-    for (i = 0; i < n; s += 4, ++i) {
-        d = D_002B9E20[i];
-        d[0]=in[i*4]; d[1]=s[1]; d[2]=s[2]; d[3]=s[3];
-    }
-    for (plane = 5; plane >= 0; plane--) {
-        neg = plane & 1;
-        bit = 1 << plane;
-        axis = plane >> 1;
-        dst = (float *)((char *)D_002B9E20 + neg * 0x100);
-        src = (float *)((char *)D_002B9E20 + (neg ^ 1) * 0x100);
-        prev = src + n * 4 - 4;
-        cnt = 0;
-        cur = src;
-        for (i = 0; i < n; i++) {
-            ca = func_001325D0(prev) & bit;
-            cb = func_001325D0(cur) & bit;
-            if (!(ca | cb)) {
-                dst[0] = prev[0];
-                dst[1] = prev[1];
-                dst[2] = prev[2];
-                dst[3] = prev[3];
-                cnt++;
-                dst += 4;
-            } else if (!(ca & cb)) {
-                if (neg) { da = prev[axis] + prev[3]; db = cur[axis] + cur[3]; }
-                else { da = prev[axis] - prev[3]; db = cur[axis] - cur[3]; }
-                t = D_00275460 / (da - db);
-                if (ca) {
-                    cnt++;
-                    k = -(t * db);
-                    dst[0] = cur[0] + (prev[0] - cur[0]) * k;
-                    dst[1] = cur[1] + (prev[1] - cur[1]) * k;
-                    dst[2] = cur[2] + (prev[2] - cur[2]) * k;
-                    dst[3] = cur[3] + (prev[3] - cur[3]) * k;
-                } else {
-                    k = da * t;
-                    dst[0] = prev[0];
-                    dst[1] = prev[1];
-                    dst[2] = prev[2];
-                    dst[3] = prev[3];
-                    dst += 4;
-                    cnt += 2;
-                    dst[0] = prev[0] + (cur[0] - prev[0]) * k;
-                    dst[1] = prev[1] + (cur[1] - prev[1]) * k;
-                    dst[2] = prev[2] + (cur[2] - prev[2]) * k;
-                    dst[3] = prev[3] + (cur[3] - prev[3]) * k;
-                }
-                dst += 4;
-            }
-            prev = cur;
-            cur += 4;
+        else
+        {
+          da = (&prev->x)[axis] - prev->w;
+          db = (&cur->x)[axis] - cur->w;
         }
-        n = cnt;
-        if (n == 0) {
-            return 0;
+        t = 1.0f / (float)(da - db);
+        if (ca)
+        {
+          k = -(t * db);
+          dst[cnt].x = cur->x + ((prev->x - cur->x) * k);
+          dst[cnt].y = cur->y + ((prev->y - cur->y) * k);
+          dst[cnt].z = cur->z + ((prev->z - cur->z) * k);
+          dst[cnt].w = cur->w + ((prev->w - cur->w) * k);
+          cnt++;
         }
+        else
+        {
+          k = da * t;
+          dst[cnt].x = prev->x;
+          dst[cnt].y = prev->y;
+          dst[cnt].z = prev->z;
+          dst[cnt].w = prev->w;
+          cnt++;
+          dst[cnt].x = prev->x + ((cur->x - prev->x) * k);
+          dst[cnt].y = prev->y + ((cur->y - prev->y) * k);
+          dst[cnt].z = prev->z + ((cur->z - prev->z) * k);
+          dst[cnt].w = prev->w + ((cur->w - prev->w) * k);
+          cnt++;
+        }
+      }
+      prev = cur;
     }
-    s = (float *)D_002B9E20;
-    for (i=0;i<n;s+=4,i++) {
-        d=out+i*4;
-        d[0]=s[0]; d[1]=s[1];
-        d[2]=((float *)D_002B9E20)[i*4+2]; d[3]=((float *)D_002B9E20)[i*4+3];
+
+    n = cnt;
+    if (n == 0)
+    {
+      return 0;
     }
-    return n;
+  }
+
+  s = &bufs[0][0].x;
+  for (i = 0; i < n; s += 4, i++)
+  {
+    d = out + (i * 4);
+    d[0] = s[0];
+    d[1] = s[1];
+    d[2] = bufs[0][i].z;
+    d[3] = bufs[0][i].w;
+  }
+
+  return n;
 }
 #pragma optimize("", on)
 Class_002845AC *Class_002845AC::func_001328F0(int a, int mostDerived)

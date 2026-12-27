@@ -113,18 +113,20 @@ int C_000F83C0::func_000F83C0(void) {
    (f4a4?D_002B91AC->f74:D_002B91AC->f5c)->func_001D5AD0();
  }
  if(!owner->f25c->f74->func_000301D0()&&!f484) {
-  for(int i=0;i<8;++i) if(i==f490) {
-   int n = ((const int*)D_002A8490->f2e0->f300)[i];
-   __assume((unsigned)i < 8);
-   switch(n) { default: {
+  unsigned bias=0x300-0x390;
+  int i=0;
+  S_F83C0_Node **slot=f390;
+  bias-=(unsigned)this;
+  for(;i<8;i++,++slot) if(i==f490) {
+   int n=*(int*)((unsigned)D_002A8490->f2e0+(unsigned)slot+bias);
+   if(n!=-1) {
     S_F83C0_Node *p=((S_F83C0_Node**)pad3b0)[n];
-    int alpha = f4cc * 0x1000000;
-    p->f38=alpha|(p->f38&0xffffff); p->f58|=2;
+    p->f38=(p->f38&0xffffff)|(f4cc<<24); p->f58|=2;
     ((S_F83C0_Node**)pad3b0)[n]->func_001D5AD0();
-   } case -1: break; }
-   S_F83C0_Node *p=f390[i];
+   }
+   S_F83C0_Node *p=(*slot);
    p->f38=(p->f38&0xffffff)|(f4cc<<24); p->f58|=2;
-   f390[i]->func_001D5AD0();
+   (*slot)->func_001D5AD0();
   }
  }
  S_F83C0_Mgr *mgr=D_002B91AC;

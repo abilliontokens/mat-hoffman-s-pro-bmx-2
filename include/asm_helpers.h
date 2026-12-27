@@ -49,6 +49,20 @@ static __forceinline int AsmMaxI(int a, int b)
     return r;
 }
 
+/* absolute value of int x (0 - x, then cmovg). Proven on _func_00082250. */
+static __forceinline int AsmAbsI(int x)
+{
+    int r;
+    __asm {
+        mov eax, x
+        xor ecx, ecx
+        sub ecx, eax
+        cmovg eax, ecx
+        mov r, eax
+    }
+    return r;
+}
+
 /* ---- floats ------------------------------------------------------------------------------------------------ */
 
 /* square root of x (sqrtss). Proven on _func_00011000 (its out-of-line copy), _func_00011170, _func_001AE530@8. */
@@ -221,6 +235,29 @@ static __forceinline void AsmCopyMatrix(void *dst, const void *src)
     }
 }
 
+/* dst = src * s, all 16 elements (4x4). Proven on _func_00162210. */
+static __forceinline void AsmScaleMatrix(float *dst, const float *src, float s)
+{
+    __asm {
+        movss xmm4, s
+        mov eax, src
+        mov edx, dst
+        shufps xmm4, xmm4, 0
+        movaps xmm0, [eax]
+        movaps xmm1, [eax+0x10]
+        movaps xmm2, [eax+0x20]
+        movaps xmm3, [eax+0x30]
+        mulps xmm0, xmm4
+        mulps xmm1, xmm4
+        mulps xmm2, xmm4
+        mulps xmm3, xmm4
+        movaps [edx], xmm0
+        movaps [edx+0x10], xmm1
+        movaps [edx+0x20], xmm2
+        movaps [edx+0x30], xmm3
+    }
+}
+
 /* dst.xyz = m (3 rows of 4) * (v.x, v.y, v.z, 1), dst.w = 1. Proven on _func_00030AC0, _func_00197F70@8. */
 static __forceinline void AsmTransformPoint(float *dst, const float *v, const float *m)
 {
@@ -318,6 +355,18 @@ static __forceinline void AsmRdtsc(unsigned int *lo, unsigned int *hi)
     }
     *lo = l;
     *hi = h;
+}
+
+/* the 64-bit time stamp counter (rdtsc into an 8-byte local). Proven on _func_0015A660. */
+static __forceinline __int64 AsmRdtsc64(void)
+{
+    __int64 t;
+    __asm {
+        rdtsc
+        mov dword ptr t, eax
+        mov dword ptr t+4, edx
+    }
+    return t;
 }
 
 /* dst = rigid-transform inverse of 4x4 matrix src (3x3 transpose + negated rotated translation, row 3 copied).

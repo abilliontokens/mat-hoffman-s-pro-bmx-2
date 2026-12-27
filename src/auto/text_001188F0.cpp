@@ -202,7 +202,6 @@ void Obj::func_001188F0(int arg)
     M4 m;
     Vec4 vectors[3];
     float p18, p1c;
-    Node1188F0 *n;
 
     if (*(int *)((int)p950 + 0xbc) == 0) {
         ((Cam1188F0 *)*(int *)(f1e0 + 0x22c))->func_00199C20(0, &m);
@@ -236,326 +235,316 @@ void Obj::func_001188F0(int arg)
     if (f20a0 == 0) {
         ((Self1188F0 *)this)->func_001138E0(arg);
     }
-    {
-        int below;
-        p1c = 0.0f;
-        p18 = 0.0f;
-        ((Node1188F0 *)f230)->func_00198040(&vectors[1], (Vec4 *)(((char *)this) + 0x9c));
-        below = 0;
-        if (vectors[1].z <= -20.0f) below = 1;
-        {
-            goto dispatch;
-        process_state:
-            if (f15dc != f15d8) {
-                if (f15dc == 10 && f470 != 0) goto state_changed;
-                if (f15d8 == 10 && f470 != 0) goto state_changed;
-                if (f15d8 == 0x11 || f15dc == 0xc || f15d8 == 0xc || f15dc == 0xd || f15d8 == 0xd) goto state_changed;
-                f1608 = 1;
-                f1610 = 1;
-            state_changed:
-                if (f15dc == 1) {
-                    f15e0 = func_00029BD0();
+    int below;
+    p1c = 0.0f;
+    p18 = 0.0f;
+    ((Node1188F0 *)f230)->func_00198040(&vectors[1], (Vec4 *)(((char *)this) + 0x9c));
+    below = 0;
+    if (vectors[1].z <= -20.0f) below = 1;
+    do {
+        switch (f15d8) {
+        case 0:
+            if (f15dc == 0) {
+                if (f1178 == 0) {
+                    f15dc = 8;
+                    break;
                 }
-                if (f15dc == 6) {
-                    int o = *(int *)(*(int *)(D_002A8490 + 8) + 0x14 + f970 * 4);
-                    ((Audio1188F0 *)o)->vF(0, 0.3f, 200);
-                }
-                f15fc = (f15d8 == 0x10 ? 2 : 0);
-                f15d8 = f15dc;
-                f15f4 = p18;
-                f1600 = p1c;
-                f15e4 = 0;
-                f15e8 = 0;
-                f163c = 0;
-                f113c = 0;
-            }
-            ((Self1188F0 *)this)->func_00113F00(arg);
-            return;
-        dispatch:
-            switch (f15d8) {
-            case 0:
-                if ((f15dc) == 0) {
-                    if (f1178 == 0) {
-                        (f15dc) = 8;
-                        break;
-                    }
-                    if (f1f88 == 0 || f9a0 != 0.0f || f20a0 != 0) {
-                        if (*(float *)(f1ec + 0x34) * 0.75f > f744) {
-                            (f15dc) = 1;
-                            break;
-                        }
-                    }
-                    if (f4f8 != 0 && f698 != 4) {
-                        (f15dc) = (f698 != 2 ? 4 : 3);
-                        break;
-                    }
-                    if (f20ac != 0) {
-                        (f15dc) = (f9d0 ? 0x11 : 0x12);
-                        break;
-                    }
-                    if (below) (f15dc) = 6;
-                }
-                break;
-            case 0x12:
-                if (f20ac == 0) {
-                    (*(int *)((char *)this + 0x15dc)) = 0;
-                } else if (f9d0 != 0) {
-                    (*(int *)((char *)this + 0x15dc)) = 0x11;
-                }
-                break;
-            case 0x11:
-                if ((*(int *)((char *)this + 0x15dc)) == 0x11 && (f15f4 >= 1.0f)) {
-                    f9d0 = 0;
-                    f20ac = 0;
-                    ((Self1188F0 *)this)->func_0002D270();
-                    ((Cam1188F0 *)*(int *)(f1e0 + 0x22c))->func_00199C20(0, &m);
-                    ((Cam1188F0 *)*(int *)(fa00 + 4))->func_0019AD60(0, &m);
-                    (*(int *)((char *)this + 0x15dc)) = (f1178 ? 0 : 8);
-                }
-                break;
-            case 5:
-                if (f15dc == 5) {
-                    if (f1174) f15dc = 7;
-                    if (f15f4 >= 1.0f) f15dc = (f1178 ? 0 : 8);
-                    else if (f20ac) { if (f9d0) f15dc = 17; }
-                    else if (below) f15dc = 6;
-                }
-                if (f4f8 && f698 != 4) f15dc = (f698 != 2 ? 4 : 3);
-                break;
-            case 6:
-                if (f15dc == 6 && f15f4 >= 1.0f) f15dc = (f1178 ? 0 : 8);
-                if (f4f8 && f698 != 4) f15dc = (f698 != 2 ? 4 : 3);
-                break;
-            case 7:
-                if (f15dc == 7) {
-                    if (f15f4 >= 1.0f) f15dc = (f1178 ? 0 : 8);
-                    else if (f20ac) { if (f9d0) f15dc = 17; }
-                    else if (below) f15dc = 6;
-                }
-                if (f4f8 && f698 != 4) f15dc = (f698 != 2 ? 4 : 3);
-                break;
-            case 3:
-                if ((*(int *)((char *)this + 0x15dc)) == 3) {
-                    if ((f15f4 >= 1.0f)) {
-                        (*(int *)((char *)this + 0x15dc)) = (f1178 ? 5 : 8);
-                    } else {
-                        if (below)
-                            (*(int *)((char *)this + 0x15dc)) = 6;
-                    }
-                } else if ((*(int *)((char *)this + 0x15dc)) == 8) {
-                    p1c = f9f8;
-                }
-                break;
-            case 4:
-                if ((*(int *)((char *)this + 0x15dc)) == 4) {
-                    if ((f15f4 >= 1.0f) ||
-                        (f1178 != 0 && (f15f4 >= 0.5f))) {
-                        if (f1178 != 0) {
-                            if (*(int *)(f1084 + 0x2c) == -1) {
-                                (*(int *)((char *)this + 0x15dc)) = 5;
-                            }
-                        } else {
-                            (*(int *)((char *)this + 0x15dc)) = 8;
-                        }
-                    } else {
-                        if (below)
-                            (*(int *)((char *)this + 0x15dc)) = 6;
-                    }
-                } else if ((*(int *)((char *)this + 0x15dc)) == 8) {
-                    p1c = f9f8;
-                }
-                break;
-            case 8:
-                if ((*(int *)((char *)this + 0x15dc)) == 8) {
-                    if (f1178 != 0) {
-                        int c = *(int *)(f1084 + 0x2c);
-                        if (c != -1) {
-                            f15dc = c >= 1000 ? 11 : 9;
-                        } else {
-                            f15dc = 5;
-                        }
-                    } else if (below) {
-                        f15dc = 6;
+                if (f1f88 == 0 || f9a0 != 0.0f || f20a0 != 0) {
+                    if (*(float *)(f1ec + 0x34) * 0.75f > f744) {
+                        f15dc = 1;
+                        continue;
                     }
                 }
                 if (f4f8 != 0 && f698 != 4) {
-                    (*(int *)((char *)this + 0x15dc)) = (f698 != 2 ? 4 : 3);
+                    f15dc = (f698 != 2) + 3;
+                    continue;
                 }
-                if (f11dc != 0) {
-                    (*(int *)((char *)this + 0x15dc)) = 10;
-                    f1608 = 1;
+                if (f20ac != 0) {
+                    f15dc = (f9d0 ? 0x11 : 0x12);
+                    continue;
+                }
+                if (below) f15dc = 6;
+            }
+            continue;
+        case 0x12:
+            if (f20ac == 0) {
+                f15dc = 0;
+            } else if (f9d0 != 0) {
+                f15dc = 0x11;
+            }
+            continue;
+        case 0x11:
+            if (f15dc == 0x11 && f15f4 >= 1.0f) {
+                f9d0 = 0;
+                f20ac = 0;
+                ((Self1188F0 *)this)->func_0002D270();
+                ((Cam1188F0 *)*(int *)(f1e0 + 0x22c))->func_00199C20(0, &m);
+                ((Cam1188F0 *)*(int *)(fa00 + 4))->func_0019AD60(0, &m);
+                f15dc = f1178 ? 0 : 8;
+            }
+            continue;
+        case 5:
+            if (f15dc == 5) {
+                if (f1174) f15dc = 7;
+                if (f15f4 >= 1.0f) f15dc = f1178 ? 0 : 8;
+                else if (f20ac) { if (f9d0) f15dc = 17; }
+                else if (below) f15dc = 6;
+            }
+            if (f4f8 && f698 != 4) f15dc = (f698 != 2) + 3;
+            continue;
+        case 6:
+            if (f15dc == 6 && f15f4 >= 1.0f) f15dc = f1178 ? 0 : 8;
+            if (f4f8 && f698 != 4) f15dc = (f698 != 2) + 3;
+            continue;
+        case 7:
+            if (f15dc == 7) {
+                if (f15f4 >= 1.0f) f15dc = f1178 ? 0 : 8;
+                else if (f20ac) { if (f9d0) f15dc = 17; }
+                else if (below) f15dc = 6;
+            }
+            if (f4f8 && f698 != 4) f15dc = (f698 != 2) + 3;
+            continue;
+        case 3:
+            if (f15dc == 3) {
+                if (f15f4 >= 1.0f) {
+                    f15dc = (f1178 ? 5 : 8);
+                } else {
+                    if (below) f15dc = 6;
+                }
+            } else if (f15dc == 8) {
+                p1c = f9f8;
+            }
+            continue;
+        case 4:
+            if (f15dc == 4) {
+                if (f15f4 >= 1.0f || (f1178 != 0 && f15f4 >= 0.5f)) {
+                    if (f1178 != 0) {
+                        if (*(int *)(f1084 + 0x2c) == -1) {
+                            f15dc = 5;
+                        }
+                    } else {
+                        f15dc = 8;
+                        break;
+                    }
+                } else {
+                    if (below) f15dc = 6;
+                }
+            } else if (f15dc == 8) {
+                p1c = f9f8;
+            }
+            continue;
+        case 8:
+            if (f15dc == 8) {
+                if (f1178 != 0) {
+                    int c = *(int *)(f1084 + 0x2c);
+                    if (c != -1) {
+                        f15dc = c >= 1000 ? 11 : 9;
+                    } else {
+                        f15dc = 5;
+                    }
+                } else if (below) {
+                    f15dc = 6;
+                }
+            }
+            if (f4f8 != 0 && f698 != 4) {
+                f15dc = (f698 != 2) + 3;
+            }
+            if (f11dc != 0) {
+                f15dc = 10;
+                f1608 = 1;
+                f1610 = 1;
+            }
+            continue;
+        case 2:
+            if (f15dc == 2 && f15f4 >= 1.0f) {
+                f15dc = 0;
+            }
+            continue;
+        case 1:
+            if (f15dc == 1) {
+                if (f634 != 0) {
+                    f15dc = 0x10;
+                    f1130 = 0;
+                }
+                if (f1f88 != 0 && f20a0 == 0 && f9a0 == 0.0f) {
+                    f15dc = 2;
+                    f1130 = 0;
+                }
+                if (f454 != 0) {
+                    f15dc = 0xb;
+                }
+            }
+            continue;
+        case 0x10:
+            if (f15dc == 0x10) {
+                if (f15f4 >= 1.0f || f20a0 != 0 || f634 == 0) {
+                    f15dc = 1;
+                    p18 = 1.0f;
+                }
+                if (f1f88 != 0) {
+                    f15dc = 2;
+                }
+            }
+            continue;
+        case 0xf:
+            if (f15dc == 0xf && (*(int *)(f20c + 0x30) == 0 || f20a0 != 0)) {
+                f15dc = 1;
+            }
+            break;
+        case 0xe:
+            if (f15dc == 0xe && f69c == 0) {
+                f15dc = 8;
+                continue;
+            }
+            break;
+        case 0xc:
+            if (f15dc == 0xc) {
+                if (f1634 != 0) {
+                    f15dc = 8;
+                    if (*(int *)(*(int *)(D_002A8490 + 0x2a4) + 0x1c4) != 0) {
+                        ((Manager1188F0 *)*(int *)(*(int *)(D_002A8490 + 0x2a4) + 0x1c4))->func_001048E0();
+                    }
                     f1610 = 1;
+                    f1634 = 0;
                 }
-                break;
-            case 2:
-                if ((*(int *)((char *)this + 0x15dc)) == 2 && (f15f4 >= 1.0f)) {
-                    (*(int *)((char *)this + 0x15dc)) = 0;
-                }
-                break;
-            case 1:
-                if ((*(int *)((char *)this + 0x15dc)) == 1) {
-                    if (f634 != 0) {
-                        (*(int *)((char *)this + 0x15dc)) = 0x10;
-                        f1130 = 0;
+                if (f15f4 >= 1.0f) {
+                    f704 = 0;
+                    ((Self1188F0 *)this)->func_00108690_4(arg);
+                    if (*(int *)(*(int *)(D_002A8490 + 0x2a4) + 0x1c4) != 0) {
+                        ((Manager1188F0 *)*(int *)(*(int *)(D_002A8490 + 0x2a4) + 0x1c4))->func_001048C0();
                     }
-                    if (f1f88 != 0 && f20a0 == 0 && f9a0 == 0.0f) {
-                        (*(int *)((char *)this + 0x15dc)) = 2;
-                        f1130 = 0;
-                    }
-                    if (f454 != 0) {
-                        (*(int *)((char *)this + 0x15dc)) = 0xb;
-                    }
+                    f15f4 = -1.0f;
+                    f160c = 1;
+                    f1634 = 1;
                 }
-                break;
-            case 0x10:
-                if ((*(int *)((char *)this + 0x15dc)) == 0x10) {
-                    if ((f15f4 >= 1.0f) || f20a0 != 0 || f634 == 0) {
-                        (*(int *)((char *)this + 0x15dc)) = 1;
-                        p18 = 1.0f;
+                if (f4f8 != 0 && f698 != 4) {
+                    f15dc = (f698 != 2) + 3;
+                }
+            }
+            break;
+        case 0xd:
+            if (f15dc == 0xd) {
+                if (f1638 != 0) {
+                    f15dc = 8;
+                    f1610 = 1;
+                    f1638 = 0;
+                }
+                if (f15f4 >= 1.0f) {
+                    f70c = 0;
+                    ((Self1188F0 *)this)->func_00108690_4(0);
+                    f15f4 = 0.0f;
+                    f160c = 1;
+                    f1638 = 1;
+                }
+            }
+            break;
+        case 9:
+            if (f15dc == 9) {
+                int *pi = *(int **)(((char *)this) + 0x1084);
+                int count = *pi;
+                if (pi[0xb] >= 1000) {
+                    f15dc = 0xb;
+                    break;
+                }
+                int hit = 0;
+                if (count > 0) {
+                    double time = 1.0f - f15f4;
+                    double limit = *(float *)(*(int *)(f24 + 0x52c) + 0x1ebc + pi[0xb] * 4);
+                    if (time <= limit) hit = 1;
+                }
+                if (f15f4 >= 1.0f || hit) {
+                    pi[0xb] = -1;
+                    if (hit) {
+                        f1608 = 1;
+                        f1610 = 1;
+                        f15f4 = 0.0f;
+                    } else {
+                        f15dc = (f1178 ? 5 : 8);
+                        f1110 = 0;
                     }
-                    if (f1f88 != 0) {
-                        (*(int *)((char *)this + 0x15dc)) = 2;
-                    }
+                    break;
                 }
-                break;
-            case 0xf:
-                if ((*(int *)((char *)this + 0x15dc)) == 0xf &&
-                    (*(int *)(f20c + 0x30) == 0 || f20a0 != 0)) {
-                    (*(int *)((char *)this + 0x15dc)) = 1;
+                if (f112c == 0) {
+                    break;
                 }
-                goto process_state;
-            case 0xe:
-                if ((*(int *)((char *)this + 0x15dc)) == 0xe && f69c == 0) {
-                    (*(int *)((char *)this + 0x15dc)) = 8;
+                pi[0xb] = -1;
+                f15dc = 5;
+                f112c = 0;
+            } else {
+                f1110 = 0;
+            }
+            break;
+        case 0xb:
+            if (f15dc == 0xb) {
+                if (f454 == 0) {
+                    f15dc = 0;
                 }
-                goto process_state;
-            case 0xc:
-                if ((*(int *)((char *)this + 0x15dc)) == 0xc) {
-                    if (f1634 != 0) {
-                        (*(int *)((char *)this + 0x15dc)) = 8;
+                if (f1178 != 0 && f117c != 0 && f680 != 0) {
+                    f15dc = 8;
+                    ((Self1188F0 *)this)->func_0010DCB0();
+                }
+                if (f4f8 != 0 && f698 != 4) {
+                    f15dc = (f698 != 2) + 3;
+                    ((Self1188F0 *)this)->func_0010DCB0();
+                }
+            }
+            break;
+        case 10:
+            if (f15dc == 10) {
+                if (f470 != 0) {
+                    if (f47c == 4) {
+                        ((Self1188F0 *)this)->func_00028070();
+                        p18 = -1.0f;
+                        f1610 = 1;
+                        f47c = 0;
                         if (*(int *)(*(int *)(D_002A8490 + 0x2a4) + 0x1c4) != 0) {
                             ((Manager1188F0 *)*(int *)(*(int *)(D_002A8490 + 0x2a4) + 0x1c4))->func_001048E0();
                         }
-                        f1610 = 1;
-                        f1634 = 0;
+                        f15dc = 0;
+                        f1628 = 1;
                     }
-                    if ((f15f4 >= 1.0f)) {
-                        f704 = 0;
-                        ((Self1188F0 *)this)->func_00108690_4(arg);
-                        if (*(int *)(*(int *)(D_002A8490 + 0x2a4) + 0x1c4) != 0) {
-                            ((Manager1188F0 *)*(int *)(*(int *)(D_002A8490 + 0x2a4) + 0x1c4))->func_001048C0();
-                        }
-                        f15f4 = -1.0f;
-                        f160c = 1;
-                        f1634 = 1;
-                    }
-                    if (f4f8 == 0 || f698 == 4) {
-                        goto process_state;
-                    }
-                    (*(int *)((char *)this + 0x15dc)) = (f698 != 2 ? 4 : 3);
+                    break;
                 }
-                goto process_state;
-            case 0xd:
-                if ((*(int *)((char *)this + 0x15dc)) == 0xd) {
-                    if (f1638 != 0) {
-                        (*(int *)((char *)this + 0x15dc)) = 8;
-                        f1610 = 1;
-                        f1638 = 0;
-                    }
-                    if ((f15f4 >= 1.0f)) {
-                        f70c = 0;
-                        ((Self1188F0 *)this)->func_00108690_4(0);
-                        f15f4 = 0.0f;
-                        f160c = 1;
-                        f1638 = 1;
-                    }
+                if (f468 == 0) {
+                    f15dc = 8;
+                    f1608 = 1;
+                    f1610 = 1;
+                    f1628 = 1;
                 }
-                goto process_state;
-            case 9:
-                if (f15dc == 9)
-                {
-                    int *pi = *(int **)(((char *)this) + 0x1084);
-                    int count = *pi;
-                    if (pi[0xb] >= 1000) {
-                        (*(int *)((char *)this + 0x15dc)) = 0xb;
-                        break;
-                    }
-                    below = 0;
-                    if (count > 0) {
-                        double time = 1.0f - f15f4;
-                        double limit = *(float *)(*(int *)(f24 + 0x52c) + 0x1ebc + pi[0xb] * 4);
-                        if (time <= limit) below = 1;
-                    }
-                    if ((f15f4 >= 1.0f) || below) {
-                        pi[0xb] = -1;
-                        if (below) {
-                            f1608 = 1;
-                            f1610 = 1;
-                            f15f4 = 0.0f;
-                        } else {
-                            (*(int *)((char *)this + 0x15dc)) = (f1178 ? 5 : 8);
-                            f1110 = 0;
-                        }
-                        break;
-                    }
-                    if (f112c == 0) {
-                        break;
-                    }
-                    pi[0xb] = -1;
-                    (*(int *)((char *)this + 0x15dc)) = 5;
-                    f112c = 0;
-                } else {
-                    f1110 = 0;
+                if (f4f8 != 0) {
+                    f15dc = (f698 != 2) + 3;
+                    f1628 = 1;
                 }
-                break;
-            case 0xb:
-                if ((*(int *)((char *)this + 0x15dc)) == 0xb) {
-                    if (f454 == 0) {
-                        (*(int *)((char *)this + 0x15dc)) = 0;
-                    }
-                    if (f1178 != 0 && f117c != 0 && f680 != 0) {
-                        (*(int *)((char *)this + 0x15dc)) = 8;
-                        ((Self1188F0 *)this)->func_0010DCB0();
-                    }
-                    if (f4f8 == 0 || f698 == 4) {
-                        goto process_state;
-                    }
-                    (*(int *)((char *)this + 0x15dc)) = (f698 != 2 ? 4 : 3);
-                    ((Self1188F0 *)this)->func_0010DCB0();
-                }
-                goto process_state;
-            case 10:
-                if ((*(int *)((char *)this + 0x15dc)) == 10) {
-                    if (f470 != 0) {
-                        if (f47c == 4) {
-                            ((Self1188F0 *)this)->func_00028070();
-                            p18 = -1.0f;
-                            f1610 = 1;
-                            f47c = 0;
-                            if (*(int *)(*(int *)(D_002A8490 + 0x2a4) + 0x1c4) != 0) {
-                                ((Manager1188F0 *)*(int *)(*(int *)(D_002A8490 + 0x2a4) + 0x1c4))->func_001048E0();
-                            }
-                            (*(int *)((char *)this + 0x15dc)) = 0;
-                            f1628 = 1;
-                        }
-                    } else {
-                        if (f468 == 0) {
-                            (*(int *)((char *)this + 0x15dc)) = 8;
-                            f1608 = 1;
-                            f1610 = 1;
-                            f1628 = 1;
-                        }
-                        if (f4f8 != 0) {
-                            (*(int *)((char *)this + 0x15dc)) = (f698 != 2 ? 4 : 3);
-                            f1628 = 1;
-                        }
-                    }
-                }
-                break;
             }
-            goto process_state;
+            continue;
+        default:
+            continue;
         }
+        below = 0;
+    } while (0);
+    if (f15dc != f15d8) {
+        if (!(f15dc == 10 && f470 != 0) && !(f15d8 == 10 && f470 != 0) &&
+            f15d8 != 0x11 && f15dc != 0xc && f15d8 != 0xc && f15dc != 0xd && f15d8 != 0xd) {
+            f1608 = 1;
+            f1610 = 1;
+        }
+        if (f15dc == 1) {
+            f15e0 = func_00029BD0();
+        }
+        if (f15dc == 6) {
+            int o = *(int *)(*(int *)(D_002A8490 + 8) + 0x14 + f970 * 4);
+            ((Audio1188F0 *)o)->vF(0, 0.3f, 200);
+        }
+        f15fc = f15d8 == 0x10 ? 2 : 0;
+        f15d8 = f15dc;
+        f15f4 = p18;
+        f1600 = p1c;
+        f15e4 = 0;
+        f15e8 = 0;
+        f163c = 0;
+        f113c = 0;
     }
+    ((Self1188F0 *)this)->func_00113F00(arg);
 }
 void Obj::func_00119680(int a)
 {

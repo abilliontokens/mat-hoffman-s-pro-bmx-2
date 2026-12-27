@@ -521,14 +521,14 @@ void C_0008B710::func_0008B710() {
 if(unk54==0) {
 if(unk4c && (int)strlen(unk24->str)<40) {
 int w=unk24->func_001D6290();
-float pos[4]; pos[0]=unk24->x; float y0=unk24->y;
+float pos[4]; pos[0]=unk24->x; float &y0=unk24->y;
 int half; *(volatile int *)&half=w/2; *(volatile float *)&pos[1]=(float)(y0+0.0);
-float x=pos[0]; float y=pos[1]; float offset=(float)half;
+float x=pos[0]; float y=pos[1];
 C_0008B710_Item *p=unk28;
-p->func_0005E920(x+offset,y);
+p->func_0005E920(x+(float)half,y);
 p=unk28;
 if(p->unk44!=D_0028F5DC) {p->unk44=D_0028F5DC;p->unk4e|=6;}
-unk2c->func_0005E920(x+offset,y);
+unk2c->func_0005E920(x+(float)half,y);
 p=unk2c;
 if(p->unk44!=D_0028F5DC) {p->unk44=D_0028F5DC;p->unk4e|=6;}
 unk2c->func_001D6600();

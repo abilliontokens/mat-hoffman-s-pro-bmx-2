@@ -106,6 +106,80 @@ struct XboxVideoCard_001D7D50 {
     XboxVideoCard_001D7D50 *func_001D7D50(void);
 };
 
+/* the same card seen by its constructor, without the volatile members */
+struct VideoCardInit_001D7D50 {
+    void *vtbl;
+    char pad4[0x68];
+    int f6C;
+    char pad70[0x5B4 - 0x70];
+    int a5B4[0x40];
+    int f6B4;
+    int f6B8;
+    int f6BC;
+    int f6C0;
+    int f6C4;
+    int f6C8;
+    int f6CC;
+    int f6D0;
+    int a6D4[0xC0];
+    u8 b0 : 1;
+    u8 b1 : 1;
+    char pad9D5[3];
+    int f9D8;
+};
+
+struct VideoCard {
+    void *vtbl;
+    char pad4[0x3C];
+    VideoCard();
+};
+
+/* XboxVideoCard+0x6C: the card's own render state */
+struct XboxVideoState {
+    int f0;
+    char pad4[0x6BC - 0x70];
+    int f650;
+    int f654;
+    int f658;
+    int f65C;
+    int f660;
+    int f664;
+    int a668[0xC0];
+    u8 mode : 2;
+    u8 rest : 6;
+    int limit;
+    void Init()
+    {
+        f650 = 0;
+        f0 = -1;
+        limit = 500;
+        mode = 0;
+    }
+};
+
+struct XboxVideoCard : VideoCard {
+    char pad40[0x6C - 0x40];
+    int f6C;
+    char pad70[0x5B4 - 0x70];
+    int a5B4[0x40];
+    int f6B4;
+    int f6B8;
+    int f6BC;
+    int f6C0;
+    int f6C4;
+    int f6C8;
+    int f6CC;
+    int f6D0;
+    int a6D4[0xC0];
+    struct Vsync {
+        u8 mode : 2;
+        u8 rest : 6;
+        int limit;
+        void Init(int n) { limit = n; mode = 0; }
+    } vsync;
+    XboxVideoCard();
+};
+
 struct XboxVideoCard_001D8310 {
     virtual void v0() = 0;
     virtual void v1() = 0;
@@ -582,23 +656,18 @@ int func_001D7D40()
 
 extern "C" void _ReadWriteBarrier(void);
 #pragma optimize("t", on)
-XboxVideoCard_001D7D50 *XboxVideoCard_001D7D50::func_001D7D50(void)
+XboxVideoCard::XboxVideoCard()
 {
-    ((C_001C3D90 *)this)->func_001C3D90();
-    vtbl = (void *)&D_0028F774;
+    vtbl = &D_0028F774;
     _ReadWriteBarrier();
-    memset(a5B4, 0, 0x100);
+    memset(a5B4, 0, sizeof(a5B4));
     D_002F0BB8 = 0;
-    f6BC = 0;
-    f6C = -1;
-    f9D8 = 500;
-    f9D4b.b01 = 0;
+    ((XboxVideoState *)&f6C)->Init();
     f6C4 = 0;
     f6C8 = 0;
     f6CC = 0;
     f6D0 = 0;
-    memset(a6D4, 0, 0x300);
-    return this;
+    memset(a6D4, 0, sizeof(a6D4));
 }
 #pragma optimize("", on)
 int __stdcall func_001D7DD0(Vec4_001D7DD0 *p, int b, int c, float d)

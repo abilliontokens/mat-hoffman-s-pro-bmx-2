@@ -47,7 +47,10 @@ struct S_DD1B0_Text {
 
 /* the text sprite object (0x64 bytes) */
 struct S_DD1B0_Sprite {
-    char pad0[0x28];
+    char pad0[4];
+    float f4;
+    int f8;
+    char padC[0x1c];
     int f28;
     char pad2C[0x0c];
     int f38;
@@ -103,7 +106,9 @@ int func_001ADCC0(char *, int, const char *, ...);
 struct C_DD1B0 {
     char pad0[0x124];
     S_DD720_Owner *f124;
-    char pad128[0x158];
+    char pad128[0x20];
+    int f148[8];
+    char pad168[0x118];
     int f280, f284;
     int f288;
     char pad28c[8];
@@ -117,11 +122,12 @@ struct C_DD1B0 {
     S_DD1B0_Sprite *f2ec;
     float f2f0;
     int f2f4, f2f8, f2fc, f300, f304, f308, f30c, f310, f314;
-    char pad318[0x10];
+    float f318, f31c;
+    char pad320[8];
     S_DD1B0_Text *f328;
     S_DD1B0_Text *f32c;
     S_DD1B0_Font *f330;
-    char pad334[4];
+    int f334;
     int f338, f33c;
     S_DD1B0_Sprite *f340[2];
     void func_001BE4F0(char *name, char *file, void *input);
@@ -130,6 +136,22 @@ struct C_DD1B0 {
     int func_000DD720(int, int);
     void func_000DDDC0();
     void func_001578D0();
+    void func_001BED00(float dt);
+    void func_000DDF00(float dt);
+    void func_000DE0E0();
+    void func_000DE220();
+};
+static float D_002B91BC;
+/* the page's vtable, seen from func_000DDF00 (slot 28 handles a key) */
+struct C_DD1B0_Vtbl {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual int v28(int a, int key);
 };
 
 C_DD1B0 *C_DD1B0::func_000DD1B0(char *name, char *file, void *input)
@@ -321,19 +343,118 @@ accept:
  return 1;
 }
 
-void C_DD1B0::func_000DDDC0(){
-const char *names[3]={D_002786A0,D_00278690,D_00278678};
-int i=0;
-do {
-S_DD1B0_Mgr *mgr=D_002A8490->f2ec;
-int *entry=mgr->func_0018C160(names[i]);
-if(entry && *entry){S_DD1B0_Size *size=((S_DD1B0_Item*)*entry)->func_0018C070();if(D_00275AEC>size->x)size->x=10.0f;
-if(D_00275AEC<size->y || size->y>size->x)size->y=10.0f;}
-} while(++i<3);
-if(f2ec){S_DD1B0_Size *size=f2ec->func_001D5AA0();if(D_00275AEC>size->x)size->x=10.0f;
-if(D_00275AEC<size->y || size->y>size->x)size->y=10.0f;}
-for(int j=0;j<2;++j)if(f340[j]){S_DD1B0_Size *size=f340[j]->func_001D5AA0();if(D_00275AEC>size->x)size->x=10.0f;
-if(D_00275AEC<size->y || size->y>size->x)size->y=10.0f;}
-func_001578D0();
+void C_DD1B0::func_000DDDC0()
+{
+    const char *names[3] = { D_002786A0, D_00278690, D_00278678 };
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        S_DD1B0_Mgr *mgr = D_002A8490->f2ec;
+        int *entry = mgr->func_0018C160(names[i]);
+        if (entry && *entry) {
+            S_DD1B0_Size *size = ((S_DD1B0_Item *)*entry)->func_0018C070();
+            if (10.0f > size->x) size->x = 10.0f;
+            if (10.0f < size->y || size->y > size->x) size->y = 10.0f;
+        }
+    }
+    if (f2ec) {
+        S_DD1B0_Size *size = f2ec->func_001D5AA0();
+        if (10.0f > size->x) size->x = 10.0f;
+        if (10.0f < size->y || size->y > size->x) size->y = 10.0f;
+    }
+    for (i = 0; i < 2; i++) {
+        if (f340[i]) {
+            S_DD1B0_Size *size = f340[i]->func_001D5AA0();
+            if (10.0f > size->x) size->x = 10.0f;
+            if (10.0f < size->y || size->y > size->x) size->y = 10.0f;
+        }
+    }
+    func_001578D0();
+}
+
+/* The three methods below are still part of func_000DDDC0's symbol. */
+void C_DD1B0::func_000DDF00(float dt)
+{
+    D_002B91BC += dt;
+    if (f308 || f304) {
+        if (*(float *)&f300 >= 0.3f && D_002B91BC >= 0.15) {
+            for (int i = 0; i < 8; i++) f148[i] = 1;
+            D_002B91BC = 0.0f;
+        }
+        *(float *)&f300 += dt;
+    }
+    *(float *)&f284 += dt;
+    if (*(float *)&f284 >= 0.5f) {
+        f284 = 0;
+        f288 = f288 == 0;
+    }
+    if (f2dc || f2e0) {
+        *(float *)&f2d8 += dt;
+        if (*(float *)&f2d8 >= 0.25f) {
+            f2e4 = 1;
+            ((C_DD1B0_Vtbl *)this)->v28(f2d4, f2d0);
+            f2d8 = 0;
+            f2dc = 0;
+            f2e0 = 0;
+        }
+    }
+    if (f33c && !f2f4) {
+        *(float *)&f338 += dt;
+        if (*(float *)&f338 >= 0.25f) {
+            f2f4 = 1;
+            f33c = 0;
+        }
+    }
+    int alpha = *((unsigned char *)f2ec + 0x3b);
+    if (f30c != alpha) {
+        if (f318 >= f31c) {
+            f314 = f30c;
+        } else {
+            float range = (float)(f30c - f310);
+            f314 = f310 + (int)(range * (f318 / f31c));
+            f318 += dt;
+        }
+    }
+    func_001BED00(dt);
+}
+
+void C_DD1B0::func_000DE0E0()
+{
+    int n;
+    S_DD1B0_Out out;
+
+    f328->func_001B17D0(D_002A8490->f2e0 + 0x254);
+    strcpy(f2c0, D_002A8490->f2e0 + 0x254);
+    f2bc = strlen(f328->func_001B17F0());
+    f32c->func_001B17D0(f2c0 + f2bc - 1);
+    f2c0[f2bc - 1] = 0;
+    f328->func_001B17D0(f2c0);
+    f328->func_001B15F0();
+    n = f328->func_001B1800();
+    f328->func_001B1810(&out);
+    f32c->func_001B1A30((float)n + out.x, out.y, 0.0f);
+    f32c->func_001B15F0();
+    f2f0 = (float)n + out.x - D_00275AEC;
+    S_DD1B0_Sprite *o = f2ec;
+    float x = f2f0;
+    if (o->f4 != x || o->f8 != 0x432f0000) {
+        o->f4 = x;
+        o->f8 = 0x432f0000;
+        o->f58 |= 1;
+    }
+}
+
+void C_DD1B0::func_000DE220()
+{
+    char letter[0x104];
+
+    func_000DE0E0();
+    f334 = 0;
+    ((C_000DC270_UI *)f32c)->func_001B1980();
+    ((C_000DC270_UI *)f328)->func_001B1980();
+    ((C_000DC270_UI *)f32c)->func_001B1860(0, -1.0f, 0, 1.15f, 0, 0, 0, 0xff, 1.15f, 0, 0.25f, 0.0f, 0);
+    ((C_000DC270_UI *)f328)->func_001B1860(0, -1.0f, 0, 1.15f, 0, 0, 0, 0xff, 1.15f, 0, 0.25f, 0.0f, 0);
+    strcpy(letter, f32c->func_001B17F0());
+    f280 = func_001E8AF0(f294.s, letter) - f294.s;
 }
 

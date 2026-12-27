@@ -30,7 +30,7 @@ struct C_00187670 {
     S_00187670_Elem *f28;
     int func_00187670(C_001877F0Param *stream);
     int func_00187774(int a, int b, int c, int d);
- int func_00187773(int a, int b, int c, int d);
+ int func_00187770(int a, int b, int c, int d);
 };
 
 extern int D_00289BE0;
@@ -394,23 +394,41 @@ static __forceinline int Min_00187670(int a, int b) { return a > b ? b : a; }
 extern "C" char *strcpy(char *, const char *);
 int C_00187670::func_00187670(C_001877F0Param *stream)
 {
- char buf[0x104]; char saved[0x104]; int i; int n;
- S_00187670_Elem *p; S_00187670_Elem *r;
- stream->func_00168C20((void *)&D_00289BE0, 0, &f24);
- n=f24; if(n==0) return 0;
- p=(S_00187670_Elem *)func_001E8A44(n*0x10);
- if(p!=0) { func_00011FF0(p,0x10,n,(void *)&func_00187000); r=p; } else {r=0;}
- f28=r; strcpy(saved,stream->section);
- for(i=0;i<f24;i++) {func_001ADCC0(buf,0x104,(const char *)&D_00289BD0,saved,i+1);stream->func_00169710(buf);f28[i].v0(stream);}
- stream->func_00169710(saved); return 1;
+    char buf[0x104];
+    char saved[0x104];
+    int i;
+    int n;
+    S_00187670_Elem *p;
+    S_00187670_Elem *r;
+
+    stream->func_00168C20((void *)&D_00289BE0, 0, &f24);
+    n = f24;
+    if (n == 0)
+        return 0;
+    p = (S_00187670_Elem *)func_001E8A44(n * sizeof(*p));
+    if (p != 0) {
+        func_00011FF0(p, 0x10, n, (void *)&func_00187000);
+        r = p;
+    } else {
+        r = 0;
+    }
+    f28 = r;
+    strcpy(saved, stream->section);
+    for (i = 0; i < f24; i++) {
+        func_001ADCC0(buf, 0x104, (const char *)&D_00289BD0, saved, i + 1);
+        stream->func_00169710(buf);
+        f28[i].v0(stream);
+    }
+    stream->func_00169710(saved);
+    return 1;
 }
 
 #pragma optimize("s", off)
-int C_00187670::func_00187773(int a, int b, int c, int d)
+int C_00187670::func_00187770(int a, int b, int c, int d)
 {
-    for (int i = 0; i < f24; i = i + 1) {
-        const int length = strlen(f28[i].fC->name);
-        if (length != 0) {
+    int i;
+    for (i = 0; i < f24; i++) {
+        if (strlen(f28[i].fC->name) != 0) {
             f28[i].v2(a, b, c, d);
         } else {
             f28[i].v1(b, d);

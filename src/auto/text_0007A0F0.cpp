@@ -532,7 +532,8 @@ void *BmxObjectivesMenu::func_0007A0F0(int a)
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2c8/4+counter]); if(p->f44!=D_0028F5E0) { p->f44=D_0028F5E0; p->f4E|=6; } }
     w[0x2dc/4+counter]=(int)CreateLabel7();
     ((C_0007A0F0_L *)w[0x2dc/4+counter])->func_001D5FA0(font,(int)D_00278690,45,0);
-    { float height=((C_0007A0F0_L *)font)->func_0018C210(); double index=(float)counter; float y=index*height+D_00278F60; C_0007A0F0_L *p=(C_0007A0F0_L *)w[0x2dc/4+counter]; if(p->f4==0x43a00000) { if(p->y8==y) goto positionDone7; p->y8=y; } else { p->y8=y; } p->f4E|=6; p->f4=0x43a00000; positionDone7:; }
+    { float height = ((C_0007A0F0_L *)font)->func_0018C210(); float row = (float)counter;
+    SetLabelPosition7((C_0007A0F0_L *)w[0x2dc/4+counter], LabelPosition7(320.0f, (float)(height*row)+D_00278F60)); }
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2dc/4+counter]); unsigned c=p->f48; if(c!=0xffcccccc) { p->f4E|=8; p->f48=(c&0xffcccccc)|0xcccccc; } }
     { C_0007A0F0_L *p=((C_0007A0F0_L *)w[0x2dc/4+counter]); if(p->f44!=D_0028F5E0) { p->f44=D_0028F5E0; p->f4E|=6; } }
     }

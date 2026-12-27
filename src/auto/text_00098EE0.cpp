@@ -258,13 +258,15 @@ void C_00097FD0::func_00098EE0(S_00099A60_arg *a, int b)
       }
       for (i = 0; i < 12; i++)
       {
-        if (*(i * 0x78 + (char *)list[j] + 0x1910) != 0)
+        int index;
+        if (special) index = i; else index = i;
+        if ((list[j]->f1910[index])[0] != 0)
         {
           found = -1;
           for (n = 0; (n < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (found == (-1)); n++)
           {
             char *rn = ((char *) ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[n]) + 0xa0;
-            if (func_001EA426((i * 0x78 + (char *)list[j] + 0x1910), rn) == 0)
+            if (func_001EA426((list[j]->f1910[index]), rn) == 0)
             {
               found = n;
             }
@@ -275,13 +277,13 @@ void C_00097FD0::func_00098EE0(S_00099A60_arg *a, int b)
             mgr->f484->func_0001B8A0(mgr->f3ac->arr[found]);
           }
         }
-        if (*(i * 0x78 + (char *)list[j] + 0x290) != 0)
+        if ((list[j]->f290[index])[0] != 0)
         {
           found = -1;
           for (n = 0; (n < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (found == (-1)); n++)
           {
             char *rn = ((char *) ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[n]) + 0xa0;
-            if (!func_001EA426((i * 0x78 + (char *)list[j] + 0x290), rn))
+            if (!func_001EA426((list[j]->f290[index]), rn))
             {
               found = n;
             }
@@ -318,16 +320,17 @@ void C_00097FD0::func_00098EE0(S_00099A60_arg *a, int b)
                 if ((*((int *) (((char *) item) + 4))) == 4)
                 {
                   found = -1;
-                  for (q = 0; (q < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (found == (-1)); q++)
+                  for (int q = 0; (q < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (found == (-1)); q++)
                   {
-                    if (!func_001EA426(((char *) item) + 0x110, ((char *) ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[q]) + 0xa0))
+                    char *resource = ((char *) ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[q]) + 0xa0;
+                    if (!func_001EA426(((char *) item) + 0x110, resource))
                     {
                       found = q;
                     }
                   }
 
                   {
-                    S_00098EE0_mgr *const &mgr = (S_00098EE0_mgr *const &) unk198->f64;
+                    S_00098EE0_mgr *mgr = (S_00098EE0_mgr *)unk198->f64;
                     mgr->f484->func_0001B8A0(mgr->f3ac->arr[found]);
                   }
                 }
@@ -335,9 +338,12 @@ void C_00097FD0::func_00098EE0(S_00099A60_arg *a, int b)
                   if ((*((int *) (((char *) item) + 4))) == 1)
                 {
                   found = -1;
-                  for (q = 0; (q < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (found == (-1)); q++)
+                  for (int q = 0; (q < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (found == (-1)); q++)
                   {
-                    if (!func_001EA426(((char *) item) + 0x114, ((char *) ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[q]) + 0xa0))
+                    void *entry;
+                    if (found) entry = ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[q]; else entry = ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[q];
+                    char *name = (char *)item + 0x114;
+                    if (!func_001EA426(name, (char *)entry + 0xa0))
                     {
                       found = q;
                     }
@@ -355,10 +361,11 @@ void C_00097FD0::func_00098EE0(S_00099A60_arg *a, int b)
             if (buf[0] != 0)
             {
               found = 0;
-              for (q = 0; (q < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (!found); q++)
+              for (int q = 0; (q < ((S_00098EE0_mgr *) unk198->f64)->f3ac->count) && (!found); q++)
               {
-                void *item = ((S_00098EE0_mgr *) unk198->f64)->f3ac->arr[q];
-                if (!func_001EA426(((char *) item) + 0xa0, buf))
+                void **items = ((S_00098EE0_mgr *)unk198->f64)->f3ac->arr;
+                void *item = items[q];
+                if (!func_001EA426((char *)((int *)item + 40), buf))
                 {
                   ((S_00098EE0_mgr *) unk198->f64)->f484->func_0001B8A0(item);
                   found = 1;

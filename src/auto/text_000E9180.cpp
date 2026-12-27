@@ -73,6 +73,7 @@ struct Vec_0E9180 {
     Vec_0E9180(float a,float b,float c,float d) : x(a),y(b),z(c),w(d) {}
     Vec_0E9180 operator*(float s) const { return Vec_0E9180(s*x,s*y,s*z,1); }
     Vec_0E9180 operator+(const Vec_0E9180 &b) const { return Vec_0E9180(b.x+x,b.y+y,b.z+z,1); }
+    Vec_0E9180 &operator+=(const Vec_0E9180 &b) { x+=b.x; y+=b.y; z+=b.z; return *this; }
 };
 static __forceinline void cross_0E9180(Vec_0E9180 * volatile out,const Vec_0E9180 * volatile a,const float *b) {
     const Vec_0E9180 *pa=a;
@@ -124,12 +125,8 @@ struct Transform_0E9180 {
     void func_00197E70(void *);
     void func_001996A0(int, Vec_0E9180);
 };
-struct Model_0E9180 {
-    int *vbtable;
-    Transform_0E9180 *transform;
-    V_0E9180 *interfacePtr() { return (V_0E9180 *)((char *)this + vbtable[1]); }
-};
-struct Item_0E9180 { char pad[0x1a4]; Model_0E9180 *model; };
+struct Model_0E9180 { int *vbtable; Transform_0E9180 *transform; V_0E9180 *interfacePtr() { return (V_0E9180 *)((char *)this + vbtable[1]); } };
+struct Item_0E9180 { char pad[0x1a4]; Model_0E9180 *model; V_0E9180 *interfacePtr() { return (V_0E9180 *)((char *)model + model->vbtable[1]); } };
 struct List_0E9180 : V_0E9180 { char pad[0x24]; Item_0E9180 **items; };
 struct Query_0E9180 { int func_0005C1D0(int); };
 struct Timer_0E9180 { void func_001C4B60(int,int); int func_001C3F10(); };
@@ -230,10 +227,8 @@ struct C_000E9180 {
 };
 
 typedef void (__fastcall *VF_0E9180)(void *self, int dummy, int a, int b);
-#pragma optimize("a", on)
 void C_000E9180::func_000E9180(float dt)
 {
-    
     S_0E9180_124 *m = f124;
     int b, v;
     C_000E9180 *p;
@@ -262,7 +257,6 @@ void C_000E9180::func_000E9180(float dt)
         p->f4ec += dt;
         p=this;
         if (p->f4ec >= 0.5f) {
-
             if (p->f4e0) {
                 this->f288=m->func_000BE020(1);
                 m->f150->f484->func_0001C1E0(this->f28c,0,1,0);
@@ -273,7 +267,6 @@ void C_000E9180::func_000E9180(float dt)
                 this->f4d4=m->f288;
                 this->f4e0=0;
             }
-
             p=this;
             if (p->f4dc) {
                 this->f288=m->func_000BE020(1);
@@ -285,7 +278,6 @@ void C_000E9180::func_000E9180(float dt)
                 this->f4d4=m->f288;
                 this->f4dc=0;
             }
-
             p=this;
             if (p->f4e8) {
                 this->f28c=m->func_000BDF30(1);
@@ -297,7 +289,6 @@ void C_000E9180::func_000E9180(float dt)
                 this->f4d0=m->f28c;
                 this->f4e8=0;
             }
-
             p=this;
             if (p->f4e4) {
                 this->f28c=m->func_000BDF30(1);
@@ -318,7 +309,6 @@ void C_000E9180::func_000E9180(float dt)
         else { b=p->f480; p->f484=(int)((float)(p->f47c-b)*(p->f488/p->f48c))+b;
         this->f488 = dt+this->f488; }
     }
-
     p=this;
     if (p->f78c) {
         if (p->f784) {
@@ -332,26 +322,10 @@ void C_000E9180::func_000E9180(float dt)
             Vec_0E9180 pos=*(Vec_0E9180 *)(camera+0x170);
             Vec_0E9180 dir=*(Vec_0E9180 *)(camera+0x180);
             Vec_0E9180 cross;
-            cross.z=0; cross.y=0; cross.x=0; cross.w=1;
             item->model->transform->func_00197E70(&this->f4f0);
-            Vec_0E9180 scaled;
-            {
-            scaled.x=dir.x*17.0f;
-            scaled.y=dir.y*17.0f;
-            scaled.z=dir.z*17.0f;
-            Vec_0E9180 result;
-            { double x=scaled.x; x+=pos.x; result.x=x; }
-            result.y=pos.y+scaled.y;
-            result.z=pos.z+scaled.z;
-            result.w=1;
-            pos=result;
-            }
+            pos=pos+dir*17.0f;
             AsmVec3Cross(&cross.x,&dir.x,&D_002A33B8);
-            Vec_0E9180 up,side;
-            up.x=D_002A33B8*-3.0f; up.y=D_002A33BC*-3.0f; up.z=D_002A33C0*-3.0f;
-            side.x=cross.x*-4.0f; side.y=cross.y*-4.0f; side.z=cross.z*-4.0f;
-            Vec_0E9180 offset(side.x+up.x,side.y+up.y,side.z+up.z,1);
-            pos.x+=offset.x; pos.y+=offset.y; pos.z+=offset.z;
+            pos+=cross*-4.0f+Vec_0E9180(D_002A33B8*-3.0f,D_002A33BC*-3.0f,D_002A33C0*-3.0f,1);
             item->model->transform->func_001996A0(0,pos);
             m->f150->f484->func_0001B910(item);
             item=m->f150->f484->f2c->items[this->f288];
@@ -382,8 +356,7 @@ void C_000E9180::func_000E9180(float dt)
                 int i,off;
                 for(i=0,off=0;off<0x1a80;off+=0x1a8,++i) {
                     Query_0E9180 *query=*(Query_0E9180 **)(*(char **)((char *)D_002A8490+0x2e0)+0x2c0);
-                    int active=query->func_0005C1D0(i);
-                    if (!active) {
+                    if (!query->func_0005C1D0(i)) {
                         if(off==0x1a8||off==0x4f8||off==0x9f0||off==0xd40||off==0x13e0||off==0x18d8) {
                             int id=m->f150->f484->func_0001B3C0(m->f27c+off);
                             m->f150->f484->f2c->items[id]->model->interfacePtr()->v14();
@@ -398,10 +371,7 @@ void C_000E9180::func_000E9180(float dt)
             }
             if (*(int *)(*(char **)((char *)D_002A8490+0x2e0)+0x324)==1) {
                 m->f150->f484->f2c->items[this->f28c]->model->interfacePtr()->v14();
-                Item_0E9180 *item=m->f150->f484->f2c->items[this->f288];
-                Model_0E9180 *model=item->model;
-                V_0E9180 *iface=model->interfacePtr();
-                iface->v14();
+                m->f150->f484->f2c->items[this->f288]->interfacePtr()->v14();
             }
             this->f788=0;
             this->func_001BEB00();
@@ -411,14 +381,14 @@ void C_000E9180::func_000E9180(float dt)
                 this->f124->f138=7; this->f124->f134=2;
             } else if (this->f124->f134!=0x1b) {
                 switch(m->f264) {
-                case 0: this->f124->f138=7; p=this; p->f124->f134=3; break;
-                case 1: p=this; p->f124->f138=7; this->f124->f134=3; break;
+                case 0: this->f124->f138=7; this->f124->f134=3; break;
+                case 1: this->f124->f138=7; this->f124->f134=3; break;
                 case 2: this->f124->f138=7; this->f124->f134=3; break;
-                case 3: this->f124->f138=7; p=this; p->f124->f134=3; break;
-                case 4: p=this; p->f124->f138=7; this->f124->f134=3; break;
+                case 3: this->f124->f138=7; this->f124->f134=3; break;
+                case 4: this->f124->f138=7; this->f124->f134=3; break;
                 case 5: this->f124->f138=7; this->f124->f134=3; break;
-                case 6: this->f124->f138=7; p=this; p->f124->f134=3; break;
-                case 7: p=this; p->f124->f138=7; this->f124->f134=3; break;
+                case 6: this->f124->f138=7; this->f124->f134=3; break;
+                case 7: this->f124->f138=7; this->f124->f134=3; break;
                 case 8: this->f124->f138=7; this->f124->f134=3; break;
                 }
             }
@@ -433,7 +403,7 @@ void C_000E9180::func_000E9180(float dt)
     else { this->f78c=1; this->f468=0; }
     this->func_001BED00(dt);
 }
-#pragma optimize("a", off)
+
 void C_000E9FD0::func_000E9FD0(void) {
     int func_001BF220(...);
     unk784 = 1;

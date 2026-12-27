@@ -9,6 +9,7 @@ extern int D_002BA148;
 extern int D_002B911C;
 extern int D_000B6160;
 void func_000B6140();
+void func_000B6160();
 void *func_001E8A44(int size);
 
 extern int D_0027D4C4;
@@ -183,7 +184,7 @@ C_000B6640 *C_000B6640::func_000B6640(int a0, int a1)
     unk1D4->func_0017F0A0(2);
     func_001577A0(unk1D4, -1);
     unk1D4->func_00133660(D_002BA154);
-    unk1D4->unk9C = (void *)&D_000B6160;
+    unk1D4->unk9C = (void *)func_000B6160;
     unk1D4->unk60 = this;
     unk1D4->unk64 = unk88;
     unk1D0->func_00133660(D_002BA154);

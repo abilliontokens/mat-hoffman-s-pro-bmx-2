@@ -157,6 +157,9 @@ struct STV_1959E0 {
     int f70;
     float f74;
     float f78;
+    Item_001955F0 &Item(int index) { return items[index]; }
+    void ResetTimer() { f74 = 0.0f; }
+    void Select(int index) { cur = index; ResetTimer(); }
     int func_001959E0(float dt, float *pos, Vec4_195D40 *out);
 };
 int func_00134DE0(V4f_001956F0 *seg, V4f_001956F0 *hitPos, V4f_001956F0 *hitNormal, int a, int b, int c, int d, int e, int f);
@@ -332,7 +335,8 @@ int C_001956F0::func_001956F0(const char *name)
     return 1;
 }
 
-#pragma optimize("", on)
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 int STV_1959E0::func_001959E0(float dt, float *pos, Vec4_195D40 *out)
 {
     V4f_001956F0 seg[2];
@@ -360,10 +364,8 @@ int STV_1959E0::func_001959E0(float dt, float *pos, Vec4_195D40 *out)
                 hit = 1;
             }
         }
-        float dx = pos[0] - ((float *)&items[i])[0];
-        float dy = pos[1] - ((float *)&items[i])[1];
-        float dz = pos[2] - ((float *)&items[i])[2];
-        float dd = dx * dx + dy * dy + dz * dz;
+        V4f_001956F0 delta = *(V4f_001956F0 *)pos - *(V4f_001956F0 *)&items[i];
+        float dd = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
         if (best > dd && !hit) {
             best = dd;
             bestIdx = i;
@@ -372,21 +374,15 @@ int STV_1959E0::func_001959E0(float dt, float *pos, Vec4_195D40 *out)
     if (bestIdx != cur) {
         if (f74 >= f78 || cur == -1) {
             cur = bestIdx;
-            f74 = 0.0;
-            bestIdx = cur;
+            f74 = 0;
         } else {
             f74 = dt + f74;
         }
     }
-    int offset = (int)((unsigned int)cur * 9u);
-    const double *base = (const double *)items;
-    Vec4_195D40 copy = *(const Vec4_195D40 *)(base + offset);
-    out[0] = copy;
+    *out = items[cur].a;
     if (cur != prev) {
         prev = cur;
-        float random = Rand01_001959E0() * D_00275994;
-        int offset = cur * sizeof(Item_001955F0);
-        if (random < ((Item_001955F0 *)((char *)items + offset))->f30) {
+        if (Rand01_001959E0() * D_00275994 < items[cur].f30) {
             f6c = 1;
         } else {
             f6c = 0;

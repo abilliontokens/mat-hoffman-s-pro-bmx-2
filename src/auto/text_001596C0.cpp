@@ -188,33 +188,34 @@ struct L_001596C0 {
 
 #pragma optimize("", on)
 void GrindLineManager::func_001596C0(Scene_1596 *scene) {
+ int i;
  int j=0;
- int i=0;
- if(unk28>0) do {
- VectorState_1596 l; l.skip=0;
- Scene_1596 *active=*(Scene_1596 *volatile *)&scene;
- if(active && this->unk34[i]->unk18) {
- char name[64]; strcpy(name,(*(GrindLine ** volatile *)&this->unk34)[i]->unk18);
- int found=0;
- j=0;
- if(active->count>0) do {
+ for(i=0;i<unk28;i++) {
+ int found;
+ V4 ext;
+ V4 center;
+ int skip=0;
+ if(scene && unk34[i]->unk18) {
+ char name[64]; strcpy(name,unk34[i]->unk18);
+ found=0;
+ for(j=0;j<scene->count;j++) {
  if(found) break;
- Item_1596 *item=active->items[j];
- if(item->type==1) {
- if(!func_001EA426(item->name,this->unk34[i]->unk18)) {
+ if(scene->items[j]->type==1) {
+ Item_1596 *item=scene->items[j];
+ if(!func_001EA426(item->name,unk34[i]->unk18)) {
  Ref_1596 *ref=item->ref;
- if(ref) { this->unk34[i]->unk50=ref->skeleton->func_00198330(this->unk34[i]->unk1C); found=1; }
+ if(ref) { unk34[i]->unk50=ref->skeleton->func_00198330(unk34[i]->unk1C); found=1; }
  }
  } else {
- Item_1596 *other=(*(Item_1596 ** volatile *)&active->items)[j];
+ Item_1596 *other=scene->items[j];
  char path[64]; strcpy(path,(char *)other->node+0x300);
  char *dot=func_001E8AC0(path,'.'); if(dot) memset(dot,0,strlen(dot));
- if(!func_001EA426(path,this->unk34[i]->unk18)) {
+ if(!func_001EA426(path,unk34[i]->unk18)) {
  other->node->enable(0,1); other->node->set(0.0001f);
- this->unk34[i]->unk50=other->node->xf; this->unk34[i]->unk8=0; found=1;
+ unk34[i]->unk50=other->node->xf; unk34[i]->unk8=0; found=1;
  }
  }
- }while(++j<(active=scene)->count);
+ }
  if(!found) {
  if(D_002B9134) {
  for(int k=0;k<D_002B9134->count;k++) {
@@ -223,40 +224,34 @@ void GrindLineManager::func_001596C0(Scene_1596 *scene) {
  if(!func_001EA426(path,name)) {
  D_002B9134->items[k]->node->enable(0,1);
  D_002B9134->items[k]->node->func_0012FE50(0.0001f,0);
- this->unk34[i]->unk50=D_002B9134->items[k]->node->xf;
- this->unk34[i]->unk8=0; found=1; break;
+ unk34[i]->unk50=D_002B9134->items[k]->node->xf;
+ unk34[i]->unk8=0; found=1; break;
  }
  }
  }
- if(!found) l.skip=1;
+ if(!found) skip=1;
  }
  }
- GrindLine *line=this->unk34[i];
- if(line->unk50) {
- line->unk4=1;
- V4 tmp, tmp2;
- 
- V4 *r0=((Xf *)this->unk34[i]->unk50)->func_00197F70(&tmp,&((GL2 *)this->unk34[i])->s0);
-  ((GL2 *)this->unk34[i])->p0=*r0;
- 
- V4 *r1=((Xf *)this->unk34[i]->unk50)->func_00197F70(&tmp2,&((GL2 *)this->unk34[i])->s1);
-  ((GL2 *)this->unk34[i])->p1=*r1;
-  this->unk34[i]->unk54=(int)this->unk34[i]->unk50;
- } else line->unk4=0;
- 
- l.center.z=0;l.center.y=0;l.center.x=0;l.center.w=1;
- l.ext.z=0;l.ext.y=0;l.ext.x=0;l.ext.w=1;
- 
- l.center=v4scale(Mid_1596((GL2 *)this->unk34[i]),0.5f);
- l.ext=v4scale(Delta_1596((GL2 *)this->unk34[i]),0.5f);
- l.ext.x=AsmAbsF(l.ext.x);
- l.ext.y=AsmAbsF(l.ext.y);
- l.ext.z=AsmAbsF(l.ext.z);
+ if(unk34[i]->unk50) {
+ unk34[i]->unk4=1;
+ ((GL2 *)unk34[i])->p0=((Xf *)unk34[i]->unk50)->func_00197F70(&((GL2 *)unk34[i])->s0);
+ ((GL2 *)unk34[i])->p1=((Xf *)unk34[i]->unk50)->func_00197F70(&((GL2 *)unk34[i])->s1);
+ unk34[i]->unk54=(int)unk34[i]->unk50;
+ } else unk34[i]->unk4=0;
+ center.z=0;center.y=0;center.x=0;center.w=1;
+ ext.z=0;ext.y=0;ext.x=0;ext.w=1;
+ {
+ double x=unk34[i]->unk20.x;
+ center=v4scale(v4(x+unk34[i]->unk30.x,unk34[i]->unk30.y+unk34[i]->unk20.y,unk34[i]->unk30.z+unk34[i]->unk20.z),0.5f);
+ }
+ ext=v4scale(v4sub(((GL2 *)unk34[i])->p1,((GL2 *)unk34[i])->p0),0.5f);
+ ext.x=AsmAbsF(ext.x);
+ ext.y=AsmAbsF(ext.y);
+ ext.z=AsmAbsF(ext.z);
  int kind;
- 
- if(this->unk34[i]->unk4) { int n=*(int *)this->pad30; ++n; kind=2; *(int *)this->pad30=n; } else { int n=this->unk2C; ++n; kind=1; this->unk2C=n; }
- if(!l.skip) {  int id=this->unk38; GL2 *g=(GL2 *)this->unk34[i]; g->sh->func_001938C0(g,id,kind,&l.center,&l.ext,0); }
- }while(++i<this->unk28);
+ if(unk34[i]->unk4) { kind=2; (*(int *)pad30)++; } else { kind=1; unk2C++; }
+ if(!skip) ((GL2 *)unk34[i])->sh->func_001938C0((GL2 *)unk34[i],unk38,kind,&center,&ext,0);
+ }
 }
 void GrindLineManager::func_00159C40(GL2 *g)
 {

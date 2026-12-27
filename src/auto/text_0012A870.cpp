@@ -106,7 +106,7 @@ struct C_0012B330 {
 extern float D_00275544;
 extern int *D_002EFDB8;
 extern const float D_00284038;
-extern const float D_0028403C;
+extern "C" { static const float D_0028403C = 100000.0f; }
 
 void func_0012A380(void *dst, int param);
 extern int *D_002EFDB8;
@@ -503,9 +503,8 @@ void C_0012AAB0::func_0012AAB0(float param)
 void C_0012AAE0::func_0012AAE0(float param1, float param2)
 {
     float maximum = AsmMaxF(D_00284038, param1);
-    int minimum = *(const int *)&D_0028403C;
     f1fc = maximum;
-    f200 = AsmMinF(*(float *)&minimum, param2);
+    f200 = AsmMinF(D_0028403C, param2);
     ((C_0012AAE0_VCall *)this)->v29(f1fc, f200);
 }
 #pragma optimize("", on)

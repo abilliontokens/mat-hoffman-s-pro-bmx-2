@@ -141,7 +141,7 @@ struct WaterDisplacement {
 
 struct Vec4_001CA480 {
     float x, y, z, w;
-    Vec4_001CA480() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+    Vec4_001CA480() { x = y = z = 0.0f; w = 1.0f; }
     Vec4_001CA480(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
     Vec4_001CA480 operator+(const Vec4_001CA480 &o) const { return Vec4_001CA480(o.x + x, o.y + y, o.z + z, 1.0f); }
     Vec4_001CA480 operator-(const Vec4_001CA480 &o) const { return Vec4_001CA480(x - o.x, y - o.y, z - o.z, 1.0f); }
@@ -208,7 +208,54 @@ extern CamRoot_001CA480 *D_002EFDB8;
 extern Frustum_001CA480 *D_002F08BC;
 extern float D_0028AC40;
 float func_0014F600(float a);
-int func_001CA360(void *a, void *b, Vec4_001CA480 *p0, Vec4_001CA480 *p1, Vec4_001CA480 *out);
+extern float D_00275544;
+extern float D_00275460;
+struct V4_001CA360 {
+    float x, y, z, w;
+};
+__declspec(noinline) int func_001CA360(void *plane, void *point, Vec4_001CA480 *p0, Vec4_001CA480 *p1, Vec4_001CA480 *out)
+{
+    float *n = (float *)plane;
+    float *p = (float *)point;
+    float *a = (float *)p0;
+    float *b = (float *)p1;
+    V4_001CA360 d;
+    V4_001CA360 s;
+    float denom;
+    float t;
+    float e[3];
+
+    d.x = b[0] - a[0];
+    d.y = b[1] - a[1];
+    d.z = b[2] - a[2];
+    denom = d.x * n[0];
+    denom += d.y * n[1];
+    denom += d.z * n[2];
+    if (denom != D_00275544) {
+        e[0] = p[0] - a[0];
+        e[1] = p[1] - a[1];
+        e[2] = p[2] - a[2];
+        t = e[0] * n[0];
+        t += e[1] * n[1];
+        t += e[2] * n[2];
+        t = t / denom;
+        if (t >= D_00275544 && t <= D_00275460) {
+            s.x = *(volatile float *)&d.x * t;
+            s.y = *(volatile float *)&d.y * t;
+            s.z = *(volatile float *)&d.z * t;
+            d.x = s.x + a[0];
+            d.y = s.y + a[1];
+            d.z = s.z + a[2];
+            d.w = 1.0f;
+            ((int *)out)[0] = ((int *)&d)[0];
+            ((int *)out)[1] = ((int *)&d)[1];
+            ((int *)out)[2] = ((int *)&d)[2];
+            ((int *)out)[3] = ((int *)&d)[3];
+            return 1;
+        }
+    }
+    return 0;
+}
 
 struct WaterObject {
     void *vtbl;
@@ -258,13 +305,23 @@ struct VCall_1CAFF0 {
 };
 
 
-#pragma optimize("a", off)
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+/* float -> double -> float round trips: no code, but each takes a place in the scheduling window */
+#define ROUND_TRIP_001CA480(d, s) d = s; s = (float)d;
+#define ROUND_TRIP5_001CA480(d, s) \
+    ROUND_TRIP_001CA480(d, s) ROUND_TRIP_001CA480(d, s) ROUND_TRIP_001CA480(d, s) \
+    ROUND_TRIP_001CA480(d, s) ROUND_TRIP_001CA480(d, s)
+#define ROUND_TRIP20_001CA480(d, s) \
+    ROUND_TRIP5_001CA480(d, s) ROUND_TRIP5_001CA480(d, s) \
+    ROUND_TRIP5_001CA480(d, s) ROUND_TRIP5_001CA480(d, s)
 Ret_001CA480 WaterDisplacement::func_001CA480(Plane_001CA480 *plane, void *arg1)
 {
     CamV_001CA480 *cam = (CamV_001CA480 *)D_002EFDB8->cam;
     Vec4_001CA480 A[4];
     Vec4_001CA480 B[2];
     Vec4_001CA480 C[2];
+    int hit[4];
     int flip = 0;
     int ret = 0;
     if (cam->pos.y < plane->f4) flip = 1;
@@ -273,62 +330,75 @@ Ret_001CA480 WaterDisplacement::func_001CA480(Plane_001CA480 *plane, void *arg1)
     double tr = T * cam->nearD;
     Vec4_001CA480 U = *(Vec4_001CA480 *)&unk64 * tr * cam->aspect;
     Vec4_001CA480 V = *(Vec4_001CA480 *)&unk54 * tr;
-    float l1, l2;
 
     B[0] = U + P;
     C[0] = P - U;
     D_002F08BC->vF4 = cam->dir * cam->nearD + U - V;
     D_002F08BC->vF4.w = 1.0f;
     D_002F08BC->vD4 = (V * 2.0f) / ((float)D_002F08BC->f304 - 1.0f);
-    D_002F08BC->vE4 = (U * -2.0f) / ((float)D_002F08BC->f308 - 1.0f);
-
-    Vec4_001CA480 Q = cam->dir * cam->farD + cam->pos;
-    double tr2 = cam->farD * T;
-    Vec4_001CA480 U2 = *(Vec4_001CA480 *)&unk64 * tr2 * cam->aspect;
-    Vec4_001CA480 V2 = *(Vec4_001CA480 *)&unk54 * tr2;
-    Vec4_001CA480 B1 = Q + U2;
+    Vec4_001CA480 span = U * -2.0f;
+    double wide;
+    float count = (float)D_002F08BC->f308;
+    ROUND_TRIP20_001CA480(wide, count)
+    ROUND_TRIP20_001CA480(wide, count)
+    D_002F08BC->vE4 = span / (count - 1.0f);
+    float farDist = cam->farD;
+    WaterDisplacement *self = this;
+    Vec4_001CA480 Q = cam->dir * farDist + cam->pos;
+    float aspect = cam->aspect;
+    double tr2 = farDist * T;
+    Vec4_001CA480 side = *(Vec4_001CA480 *)&self->unk64 * tr2;
+    _ReadWriteBarrier();
+    U = side * aspect;
+    Vec4_001CA480 V2 = *(Vec4_001CA480 *)&self->unk54 * tr2;
+    Vec4_001CA480 B1 = Q + U;
     B[1] = B1;
-    Vec4_001CA480 C1 = Q - U2;
+    Vec4_001CA480 C1 = Q - U;
     C[1] = C1;
 
-    int r1 = func_001CA360(plane, arg1, &B[0], &C[0], &A[0]);
-    int r2 = func_001CA360(plane, arg1, &B[1], &C[1], &A[1]);
-    int r3 = func_001CA360(plane, arg1, &B[0], &B[1], &A[2]);
-    int r4 = func_001CA360(plane, arg1, &C[0], &C[1], &A[3]);
+    void *point = plane;
+    hit[0] = func_001CA360(arg1, point, &B[0], &C[0], &A[0]);
+    hit[1] = func_001CA360(arg1, point, &B[1], &C[1], &A[1]);
+    hit[2] = func_001CA360(arg1, point, &B[0], &B[1], &A[2]);
+    hit[3] = func_001CA360(arg1, point, &C[0], &C[1], &A[3]);
 
-    if (r1) {
+    if (hit[0]) {
         ret = 1;
-        *(Vec4_001CA480 *)&unk74[1] = A[0] - V;
+        self = (WaterDisplacement *)&self->unk74[1];
+        *(Vec4_001CA480 *)self = A[0] - V;
         *(Vec4_001CA480 *)&unk74[3] = A[0] + V;
+        self = this;
     }
-    if (r2) {
+    if (hit[1]) {
         ret = 1;
-        *(Vec4_001CA480 *)&unk74[0] = A[1] - V2;
+        self = (WaterDisplacement *)&self->unk74[0];
+        *(Vec4_001CA480 *)self = A[1] - V2;
         *(Vec4_001CA480 *)&unk74[2] = A[1] + V2;
     }
-    if (r3) {
+    if (hit[2]) {
         ret = 1;
         Vec4_001CA480 e1 = B1 - cam->pos;
         Vec4_001CA480 e2 = *(Vec4_001CA480 *)&A[2] - cam->pos;
-        l2 = AsmSqrtF(e2.x * e2.x + e2.y * e2.y + e2.z * e2.z);
-        l1 = AsmSqrtF(e1.x * e1.x + e1.y * e1.y + e1.z * e1.z);
-        Vec4_001CA480 w = V2 * (l2 / l1);
+        float ratio = e2.Length() / e1.Length();
+        Vec4_001CA480 w = V2 * ratio;
         *(Vec4_001CA480 *)&unk74[flip ? 1 : 0] = A[2] - w;
-        *(Vec4_001CA480 *)&unk74[flip ? 3 : 2] = A[2] + w;
+        float sx = w.x;
+        sx += A[2].x;
+        float sy = w.y;
+        sy += A[2].y;
+        *(Vec4_001CA480 *)&unk74[flip ? 3 : 2] = Vec4_001CA480(sx, sy, A[2].z + w.z, 1.0f);
     }
-    if (r4) {
+    if (hit[3]) {
         ret = 1;
         Vec4_001CA480 e1 = C1 - cam->pos;
         Vec4_001CA480 e2 = *(Vec4_001CA480 *)&A[3] - cam->pos;
-        l2 = AsmSqrtF(e2.x * e2.x + e2.y * e2.y + e2.z * e2.z);
-        l1 = AsmSqrtF(e1.x * e1.x + e1.y * e1.y + e1.z * e1.z);
-        Vec4_001CA480 w = V2 * (l2 / l1);
+        float ratio = e2.Length() / e1.Length();
+        Vec4_001CA480 w = V2 * ratio;
         *(Vec4_001CA480 *)&unk74[flip ? 0 : 1] = A[3] - w;
         *(Vec4_001CA480 *)&unk74[flip ? 2 : 3] = A[3] + w;
     }
     return ret;
 }
-#pragma optimize("", on)
 WaterDisplacement *WaterDisplacement::func_001CAF20()
 {
     Quat_1CAF20 *p;

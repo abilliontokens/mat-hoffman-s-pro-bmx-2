@@ -35,6 +35,34 @@ void func_001E891B(void *);
 extern "C" char *strcat(char *,const char *);
 #pragma intrinsic(strcat)
 
+/* one array of emitters per particle type */
+#define ALLOC_EMITTERS(p, T) \
+    p = (T **)func_001E8A44(f8->f328 * 4); \
+    for (i = 0; i < f8->f328; i++) \
+        p[i] = new T(1); \
+    f4 = (void **)p; \
+    break
+/* the same, with an untyped copy of the array pointer */
+#define ALLOC_ITEMS(p, T) \
+    items = (void **)func_001E8A44(f8->f328 * 4); \
+    p = (T **)items; \
+    for (i = 0; i < f8->f328; i++) \
+        items[i] = new T(1); \
+    f4 = items; \
+    break
+/* sets up the next unused emitter of the current type and registers it */
+#define SETUP_EMITTER(p) if (v2(r, p[used], node)) r->registry->func_001577A0(p[used], 0x402); break
+#define SETUP_NEXT_EMITTER() \
+    switch (fC) { \
+    case 0: SETUP_EMITTER(p0); \
+    case 1: SETUP_EMITTER(p1); \
+    case 2: SETUP_EMITTER(p2); \
+    case 8: SETUP_EMITTER(p8); \
+    case 9: SETUP_EMITTER(p9); \
+    case 11: SETUP_EMITTER(p11); \
+    case 12: SETUP_EMITTER(p12); \
+    }
+
 struct V4_1B7570 { float x, y, z, w; };
 
 struct Reader_1B7570 {
@@ -147,201 +175,135 @@ int SceneParticleEmitter::func_001B7670(Reader_1B7570 *r)
     return f8->v0(r);
 }
 
-int SceneParticleEmitter::func_001B76A0(Reader_1B7570 *r) {
-if (!func_001EA426(f8->f214,D_00284A98)) return 0;
-fC=f8->f8;
-char drive[4],path[0x104],name[0x100],ext[0x100];
-void **items;
-C_0016ABE0 **p0;
-C_0016B770 **p1;
-C_0016BE40 **p2;
-C_0016C5B0 **p8;
-C_0016CE80 **p9;
-C_0016D620 **p11;
-C_0016DA40 **p12;
-if(f8->f328>0) {
-switch(fC) {
-case 0: {
-p0=(C_0016ABE0**)(items=(void**)func_001E8A44(f8->f328*4));
-int i=0;
-for(;i<f8->f328;++i) {
-items[i]=new C_0016ABE0(1);
+int SceneParticleEmitter::func_001B76A0(Reader_1B7570 *r)
+{
+    C_0016ABE0 **p0;
+    C_0016B770 **p1;
+    C_0016BE40 **p2;
+    C_0016C5B0 **p8;
+    C_0016CE80 **p9;
+    C_0016D620 **p11;
+    C_0016DA40 **p12;
+    char drive[3], dir[0x100], fname[0x104], ext[0x100];
+    struct { int n; } total;
+    int i;
 
-}
-f4=items;
-break;
-}
-case 1: {
-p1=(C_0016B770**)(items=(void**)func_001E8A44(f8->f328*4));
-for(int i=0;i<f8->f328;++i) {
-items[i]=new C_0016B770(1);
-
-}
-f4=items;
-break;
-}
-case 2: {
-p2=(C_0016BE40**)(items=(void**)func_001E8A44(f8->f328*4));
-for(int i=0;i<f8->f328;++i) {
-items[i]=new C_0016BE40(1);
-
-}
-f4=items;
-break;
-}
-case 8: {
-p8=(C_0016C5B0**)(items=(void**)func_001E8A44(f8->f328*4));
-for(int i=0;i<f8->f328;++i) {
-items[i]=new C_0016C5B0(1);
-
-}
-f4=items;
-break;
-}
-case 9: {
-p9=(C_0016CE80**)(items=(void**)func_001E8A44(f8->f328*4));
-for(int i=0;i<f8->f328;++i) {
-items[i]=new C_0016CE80(1);
-
-}
-f4=items;
-break;
-}
-case 11: {
-p11=(C_0016D620**)(items=(void**)func_001E8A44(f8->f328*4));
-for(int i=0;i<f8->f328;++i) {
-items[i]=new C_0016D620(1);
-
-}
-f4=items;
-break;
-}
-case 12: {
-p12=(C_0016DA40**)(items=(void**)func_001E8A44(f8->f328*4));
-for(int i=0;i<f8->f328;++i) {
-items[i]=new C_0016DA40(1);
-
-}
-f4=items;
-break;
-}
-default:return 0;
-}
-f10=f8->f328;f14=f8->f32C;
-
-if(func_001EA426(f8->fC,D_00284A98)) {
-int used=0; int g; int j;
-for(g=0;g<r->f340;++g) {
-Group_1B76A0 *group=r->groups[g];
-for(j=0;j<group->count;++j) {
-Item_1B76A0 *item=group->items[j];
-if(item && item->node && !func_001EA426((char*)item->node+0x28,f8->fC)) {
-Node_1B76A0 *node=item->node;
-if(func_001EA426(f8->f110,D_00284A98)) node=node->func_00198330(f8->f110);
-switch(fC) {
-case 0: if(v2(r,p0[used],node)) r->registry->func_001577A0(p0[used],0x402); break;
-case 1: if(v2(r,p1[used],node)) r->registry->func_001577A0(p1[used],0x402); break;
-case 2: if(v2(r,p2[used],node)) r->registry->func_001577A0(p2[used],0x402); break;
-case 8: if(v2(r,p8[used],node)) r->registry->func_001577A0(p8[used],0x402); break;
-case 9: if(v2(r,p9[used],node)) r->registry->func_001577A0(p9[used],0x402); break;
-case 11: if(v2(r,p11[used],node)) r->registry->func_001577A0(p11[used],0x402); break;
-case 12: if(v2(r,p12[used],node)) r->registry->func_001577A0(p12[used],0x402); break;
-}
-if(++used>=f8->f328) break;
-}
-}
-if(used>=f8->f328) break;
-}
-Group_1B76A0 *group=r->special;
-if(group && used<f8->f328) {
-for(j=0;j<group->count;++j) {
-Special_1B76A0 *sp=(Special_1B76A0*)group->items[j];
-if(sp) {
-
-Node_1B76A0 *node;
-if(sp->kind==1) {
-func_0014FF00(sp->f1a4+0x48,drive,ext,path,name);
-strcat(path,name);
-if(!func_001EA426(path,f8->fC)) {
-node=*(Node_1B76A0**)(sp->f1a4+0x288);
-if(func_001EA426(f8->f110,D_00284A98)) node=node->func_00198330(f8->f110);
-switch(fC) { case 0: if(v2(r,p0[used],node)) r->registry->func_001577A0(p0[used],0x402); break;
-case 1: if(v2(r,p1[used],node)) r->registry->func_001577A0(p1[used],0x402); break;
-case 2: if(v2(r,p2[used],node)) r->registry->func_001577A0(p2[used],0x402); break;
-case 8: if(v2(r,p8[used],node)) r->registry->func_001577A0(p8[used],0x402); break;
-case 9: if(v2(r,p9[used],node)) r->registry->func_001577A0(p9[used],0x402); break;
-case 11: if(v2(r,p11[used],node)) r->registry->func_001577A0(p11[used],0x402); break;
-case 12: if(v2(r,p12[used],node)) r->registry->func_001577A0(p12[used],0x402); break; }
-if(++used>=f8->f328) break;
-}
-} else if(sp->kind==2) {
-func_0014FF00(sp->f58+0x300,drive,ext,path,name);
-strcat(path,name);
-if(!func_001EA426(path,f8->fC)) {
-node=*(Node_1B76A0**)(sp->f58+0x22c);
-if(func_001EA426(f8->f110,D_00284A98)) node=node->func_00198330(f8->f110);
-switch(fC) { case 0: if(v2(r,p0[used],node)) r->registry->func_001577A0(p0[used],0x402); break;
-case 1: if(v2(r,p1[used],node)) r->registry->func_001577A0(p1[used],0x402); break;
-case 2: if(v2(r,p2[used],node)) r->registry->func_001577A0(p2[used],0x402); break;
-case 8: if(v2(r,p8[used],node)) r->registry->func_001577A0(p8[used],0x402); break;
-case 9: if(v2(r,p9[used],node)) r->registry->func_001577A0(p9[used],0x402); break;
-case 11: if(v2(r,p11[used],node)) r->registry->func_001577A0(p11[used],0x402); break;
-case 12: if(v2(r,p12[used],node)) r->registry->func_001577A0(p12[used],0x402); break; }
-if(++used>=f8->f328) break;
-}
-}
-}
-}
-}
-} else {
-if(!v2(r,((void**)f4)[0],0)) return 0;
-r->registry->func_001577A0(((void**)f4)[0],0x402);
-}
-func_001E891B(f8); f8=0;
-return 1;
-}
-return 0;
+    if (!func_001EA426(f8->f214, "NONE"))
+        return 0;
+    fC = f8->f8;
+    total.n = f8->f328;
+    if (total.n > 0) {
+        switch (fC) {
+        case 0: ALLOC_EMITTERS(p0, C_0016ABE0);
+        case 1: ALLOC_EMITTERS(p1, C_0016B770);
+        case 2: ALLOC_EMITTERS(p2, C_0016BE40);
+        case 8: ALLOC_EMITTERS(p8, C_0016C5B0);
+        case 9: ALLOC_EMITTERS(p9, C_0016CE80);
+        case 11: ALLOC_EMITTERS(p11, C_0016D620);
+        case 12: ALLOC_EMITTERS(p12, C_0016DA40);
+        default:
+            return 0;
+        }
+        f10 = f8->f328;
+        f14 = f8->f32C;
+        if (func_001EA426(f8->fC, "NONE")) {
+            int used = 0;
+            int j;
+            for (i = 0; i < r->f340; i++) {
+                Group_1B76A0 *group = r->groups[i];
+                for (j = 0; j < group->count; j++) {
+                    Item_1B76A0 *item = group->items[j];
+                    if (item && item->node && !func_001EA426((char *)item->node + 0x28, f8->fC)) {
+                        Node_1B76A0 *node = item->node;
+                        if (func_001EA426(f8->f110, "NONE"))
+                            node = node->func_00198330(f8->f110);
+                        SETUP_NEXT_EMITTER();
+                        if (++used >= f8->f328)
+                            break;
+                    }
+                }
+                if (used >= f8->f328)
+                    break;
+            }
+            Group_1B76A0 *special = r->special;
+            if (special && used < f8->f328) {
+                for (j = 0; j < special->count; j++) {
+                    Special_1B76A0 *sp = (Special_1B76A0 *)special->items[j];
+                    if (sp) {
+                        Node_1B76A0 *node;
+                        if (sp->kind == 1) {
+                            func_0014FF00(sp->f1a4 + 0x48, drive, dir, fname, ext);
+                            strcat(fname, ext);
+                            if (!func_001EA426(fname, f8->fC)) {
+                                node = *(Node_1B76A0 **)(sp->f1a4 + 0x288);
+                                if (func_001EA426(f8->f110, "NONE"))
+                                    node = node->func_00198330(f8->f110);
+                                SETUP_NEXT_EMITTER();
+                                if (++used >= f8->f328)
+                                    break;
+                            }
+                        } else if (sp->kind == 2) {
+                            func_0014FF00(sp->f58 + 0x300, drive, dir, fname, ext);
+                            strcat(fname, ext);
+                            if (!func_001EA426(fname, f8->fC)) {
+                                node = *(Node_1B76A0 **)(sp->f58 + 0x22c);
+                                if (func_001EA426(f8->f110, "NONE"))
+                                    node = node->func_00198330(f8->f110);
+                                SETUP_NEXT_EMITTER();
+                                if (++used >= f8->f328)
+                                    break;
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            if (!v2(r, ((void **)f4)[0], 0))
+                return 0;
+            r->registry->func_001577A0(((void **)f4)[0], 0x402);
+        }
+        func_001E891B(f8);
+        f8 = 0;
+        return 1;
+    }
+    return 0;
 }
 
 int SceneParticleEmitter::func_001B7FE0(Reader_1B7570 *r, void *emitter, Node_1B76A0 *node) {
- Emitter_1B7FE0 *particleEmitter=(Emitter_1B7FE0 *)emitter;
+ Emitter_1B7FE0 *e=(Emitter_1B7FE0 *)emitter;
  switch(fC) {
  case 0:
- particleEmitter->func_0016AD20(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
- if(!node) { particleEmitter->func_0011CA60(f8->f318); particleEmitter->func_0011CA60(f8->f318); }
- goto finish;
+ e->func_0016AD20(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
+ if(!node) { e->func_0011CA60(f8->f318); e->func_0011CA60(f8->f318); }
+ break;
  case 1:
- particleEmitter->func_0016B7A0(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
- if(!node) { particleEmitter->func_0016B8B0(f8->f318,0.5f); particleEmitter->func_0016B8B0(f8->f318,0.5f); }
- goto finish;
+ e->func_0016B7A0(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
+ if(!node) { e->func_0016B8B0(f8->f318,0.5f); e->func_0016B8B0(f8->f318,0.5f); }
+ break;
  case 2:
- particleEmitter->func_0016BEC0(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
- if(!node) { particleEmitter->func_0011CA60(f8->f318); particleEmitter->func_0011CA60(f8->f318); }
- goto finish;
+ e->func_0016BEC0(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
+ if(!node) { e->func_0011CA60(f8->f318); e->func_0011CA60(f8->f318); }
+ break;
  case 8:
- particleEmitter->func_0016C640(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
- if(!node) { particleEmitter->func_0011CA60(f8->f318); particleEmitter->func_0011CA60(f8->f318); }
- goto finish;
+ e->func_0016C640(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
+ if(!node) { e->func_0011CA60(f8->f318); e->func_0011CA60(f8->f318); }
+ break;
  case 9:
- particleEmitter->func_0016CF10(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
- if(!node) { particleEmitter->func_0011CA60(f8->f318); particleEmitter->func_0011CA60(f8->f318); }
- goto finish;
+ e->func_0016CF10(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
+ if(!node) { e->func_0011CA60(f8->f318); e->func_0011CA60(f8->f318); }
+ break;
  case 11:
- particleEmitter->func_0016D6A0(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
- if(!node) { particleEmitter->func_0011CA60(f8->f318); particleEmitter->func_0011CA60(f8->f318); }
- goto finish;
+ e->func_0016D6A0(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
+ if(!node) { e->func_0011CA60(f8->f318); e->func_0011CA60(f8->f318); }
+ break;
  case 12:
- particleEmitter->func_0016DAC0(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
- if(f14) { particleEmitter->v30(); particleEmitter->v6(); } else { particleEmitter->v31(); particleEmitter->v4(); }
+ e->func_0016DAC0(*(void **)((char *)r+0x488),f8->f214,node,&f8->f318);
+ if(f14) { e->v30(); e->v6(); } else { e->v31(); e->v4(); }
  return 1;
- default:return 0;
+ default:
+ return 0;
  }
-finish:
- if(f14) { particleEmitter->v30(); particleEmitter->v6(); } else { particleEmitter->v31(); particleEmitter->v4(); }
+ if(f14) { e->v30(); e->v6(); } else { e->v31(); e->v4(); }
  return 1;
-}
-
-void func_001B826C(void)
-{
 }
 

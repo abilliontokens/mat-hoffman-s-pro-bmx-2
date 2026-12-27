@@ -125,6 +125,9 @@ static __forceinline float Max_00171BA0(float a, float b) { float r; _mm_store_s
 static __forceinline void SqrtR_00171BA0(float *r, const float &x) { _mm_store_ss(r, _mm_sqrt_ss(_mm_load_ss(&x))); }
 static __forceinline void MaxR_00171BA0(float *r, const float &a, const float &b) { _mm_store_ss(r, _mm_max_ss(_mm_load_ss(&a), _mm_load_ss(&b))); }
 
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+
 struct V3_00171BA0 {
     float x, y, z, w;
     V3_00171BA0() {}
@@ -133,6 +136,12 @@ struct V3_00171BA0 {
     V3_00171BA0 ScaleFirst(float s) const {
         double a=x;
         return V3_00171BA0(a*s,y*s,z*s);
+    }
+    V3_00171BA0 ScaleAll(const float &s) const {
+        double xx=x; xx*=s;
+        double yy=y; yy*=s;
+        double zz=z; zz*=s;
+        return V3_00171BA0(xx,yy,zz);
     }
     V3_00171BA0 ScaleNext(float s) const {
         double b=y;
@@ -161,7 +170,7 @@ struct V4_170DB0 {
     V4_170DB0 operator-(const V4_170DB0 &b) const { return V4_170DB0(x - b.x, y - b.y, z - b.z, 1.0f); }
     V4_170DB0 operator*(float s) const { return V4_170DB0(x * s, y * s, z * s, 1.0f); }
 };
-struct G_170E40 { char pad[0x248]; float scale; };
+struct G_170E40 { char pad[0x248]; float scale; float pad24C[7]; V4_170DB0 *f284; };
 extern G_170E40 *D_002A8490;
 struct Model_170DB0 { V4_170DB0 func_00198040(V4_170DB0 *); V4_170DB0 func_00197EC0(V4_170DB0 *); };
 struct PhysicsAnimatedBody {
@@ -220,7 +229,40 @@ struct PhysicsAnimatedBody {
     V4_170DB0 func_00170DB0();
     V4_170DB0 func_00170E40();
     V4_170DB0 func_00170F00();
+ V4_170DB0 func_00170F90();
+    void func_00170FA0(int a);
 };
+
+/* a vector that starts as (0, 0, 0, 1) */
+struct V4_170F90 {
+    float x, y, z, w;
+    V4_170F90() { z = 0.0f; y = 0.0f; x = 0.0f; w = 1.0f; }
+    V4_170F90(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    V4_170F90 operator+(const V4_170F90 &b) const { return V4_170F90(b.x + x, b.y + y, b.z + z, 1.0f); }
+    V4_170F90 operator*(float s) const { return V4_170F90(s * x, s * y, s * z, 1.0f); }
+};
+
+/* a point (w = 1) from its three coordinates */
+static __forceinline V4_170F90 Pt_170F90(const float &x, const float &y, const float &z)
+{
+    V4_170F90 v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    return v;
+}
+
+struct C_00170FA0 {
+    char pad0[0x214];
+    int unk214;
+    char pad218[0x6C];
+    float m284[16];
+    float m2C4[16];
+    float m2FC[16];
+    float m33C[16];
+};
+
+struct U_170FA0 { __m128 v; float f[4]; int i[4]; };
 
 V4_170DB0 PhysicsAnimatedBody::func_00170DB0() { local = getLocal(); world = model->func_00198040(&local); return world; }
 
@@ -232,11 +274,25 @@ V4_170DB0 PhysicsAnimatedBody::func_00170E40() {
     local = V4_170DB0(a.x - b.x, a.y - b.y, a.z - b.z, 1.0f) * D_002A8490->scale;
     return local;
 }
-#pragma optimize("", on)
+
 V4_170DB0 PhysicsAnimatedBody::func_00170F00() {
     f258 = v44();
     f268 = model->func_00197EC0(&f258);
     return f268;
+}
+
+/* still part of func_00170F00's symbol */
+V4_170DB0 PhysicsAnimatedBody::func_00170F90() {
+    V4_170F90 forwardCross;
+    V4_170F90 upCross;
+    V4_170F90 oldUp = Pt_170F90(m280[1], m280[5], m280[9]);
+    V4_170F90 up = Pt_170F90(m2c0[1], m2c0[5], m2c0[9]);
+    V4_170F90 previousForward = Pt_170F90(m280[2], m280[6], m280[10]);
+    V4_170F90 forward = Pt_170F90(m2c0[2], m2c0[6], m2c0[10]);
+    AsmVec3Cross(&forwardCross.x, &previousForward.x, &forward.x);
+    AsmVec3Cross(&upCross.x, &oldUp.x, &up.x);
+    *(V4_170F90 *)&f258 = (forwardCross + upCross) * D_002A8490->scale;
+    return f258;
 }
 
 void C_00171230::func_00171230(int a) {
@@ -435,24 +491,29 @@ int C_00171340::func_00171B70(int value)
     return result;
 }
 
-void C_00171BA0::func_00171BA0(float x, float y, float z, float w)
+void C_00171BA0::func_00171BA0(V3_00171BA0 input)
 {
     float v[4];
     v[2]=0.0f;v[1]=0.0f;v[0]=0.0f;v[3]=1.0f;
     func_001712D0(v,&f150);
     V3_00171BA0 &up=*(V3_00171BA0*)v;
-    double dy=y;
+    double dy=input.y;
     dy*=v[1];
-    float dx=x;
+    float dx=input.x;
     dx*=v[0];
     float d=dy+dx;
-    float dz=z;
+    double dz=input.z;
     dz*=v[2];
     d+=dz;
-    V3_00171BA0 r=V3_00171BA0(x,y,z)-up*d;
+    V3_00171BA0 r=input-up.ScaleAll(d);
     float len2=f150*f150+f154*f154+f158*f158;
     float len=AsmSqrtF(len2);
     float t=AsmMaxF(d-len,0.0f);
-    *(V3_00171BA0*)&f150 += up.ScaleNext(t)+r;
+    const V3_00171BA0 &scaled=up.ScaleNext(t);
+    V3_00171BA0 add;
+    add.x=scaled.x+r.x; add.y=scaled.y+r.y;
+    _ReadWriteBarrier();
+    add.z=scaled.z+r.z;
+    *(V3_00171BA0*)&f150+=add;
 }
 

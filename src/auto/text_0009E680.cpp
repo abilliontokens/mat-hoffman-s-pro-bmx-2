@@ -357,10 +357,13 @@ int C_0009EDF0::func_0009EF60(float dt)
     }
     if (f1dc > f1e4) f1cc &= 0xfd;
     f1dc += dt;
-    Vec4f delta(0);
     Vec4f diff = Sub9E(v34, v24);
     ::func_00011170((float *)&diff);
-    delta = diff;
+    Vec4f delta(0);
+    delta.x = diff.x;
+    delta.y = diff.y;
+    delta.z = diff.z;
+    delta.w = diff.w;
     func_0009DA90((float *)&diff, (float *)&diff);
     float speed = f214;
     f1f0 = speed * f17c;
@@ -377,17 +380,22 @@ int C_0009EDF0::func_0009EF60(float dt)
     int i = 0;
     if (total > 0) do {
         if (f64->count11C < f64->cap124) {
-            Particle9E *p;
             float n = (float)i;
             Vec4f vel = *(Vec4f *)&f1fc;
-            vel.x += (((float)func_001E8833() * D_002754B0) * f210) * f1fc;
-            vel.y += (((float)func_001E8833() * D_002754B0) * f210) * f200;
-            vel.z += (((float)func_001E8833() * D_002754B0) * f210) * f204;
-            Vec4f velocity = Sub9E(vel * speed, Div9E(delta, dt));
-            Vec4f traveled = ScaleR9E(vel * speed, dt);
-            Vec4f offset = Sub9E(AddC9E(start, Scale9E(velocity, step)) * n, traveled);
-            Pool9E *pool = *(Pool9E **)((char *)this + 0x64);
-            p = (Particle9E *)pool->arr12C[pool->count11C];
+            { float r = (float)func_001E8833() * D_002754B0;
+              r *= *(volatile float *)&f210; r *= f1fc; vel.x += r; }
+            { float r = (float)func_001E8833() * D_002754B0;
+              r *= f210; r *= f200; vel.y += r; }
+            { float r = (float)func_001E8833() * D_002754B0;
+              r *= f210; r *= f204; vel.z += r; }
+            double inv = 1.0f / dt;
+            Vec4f di(0);
+            di.x = delta.x * inv;
+            di.y = delta.y * inv;
+            di.z = delta.z * inv;
+            Vec4f velocity = vel * speed - di;
+            Vec4f offset = AddC9E(start, Scale9E(velocity, step)) * n - vel * speed * dt;
+            Particle9E *p = (Particle9E *)f64->arr12C[f64->count11C];
             p->f2C = ((float)func_001E8833() * D_002754B0) * (f170 * 0.5f);
             p->v0 = offset + v34;
             p->f28 = f188;
@@ -399,7 +407,7 @@ int C_0009EDF0::func_0009EF60(float dt)
             p->f34 = 1.0f / lifetime;
             p->v10 = velocity;
             p->f44 = f190;
-            ++f64->count11C;
+            f64->count11C++;
             f188++;
             if (f188 >= f1ac) f188 = f1a8;
         }

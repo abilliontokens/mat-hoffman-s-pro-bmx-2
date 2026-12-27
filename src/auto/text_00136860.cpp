@@ -1,5 +1,7 @@
 /* 9 functions from 0x00136860 to 0x00137810, found by Ghidra. */
 #include "common.h"
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 #include "ghidra.h"
 extern char D_00284914[], D_00284908[], D_002848F8[], D_002848EC[];
 extern char D_00276974[], D_00276968[], D_002848DC[], D_002848D0[];
@@ -365,15 +367,12 @@ void C_00136BE0::func_00136BE0(char *name)
 int func_00136FE0(void)
 {
  Vtx_00136FE0 v[25];
- int face,i,b,bu,j,a,au,idx,n,k,row;
+ int face,i,bu,j,au,a,b,idx,n,k,row;
  float *p;
- Vtx_00136FE0 *rptr;
+ float *rptr;
  for(face=0;face<6;face++) {
- rptr=v;
- for(i=0,bu=-256;i<5;bu+=128,i++) {
- for(j=0,au=-256,p=&rptr->pos.y;j<5;j++,p+=6,au+=128) {
- int a=256-j*128;
- int b=256-i*128;
+ for(i=0,bu=-256,rptr=&v[0].pos.y,b=256;b>-384;i++,bu+=128,b-=128) {
+ for(p=rptr,j=0,au=-256,a=256,rptr+=30;a>-384;j++,p+=6,a-=128,au+=128) {
  switch(face) {
  case 0: p[-1]=au*D_00275994; p[0]=b*D_00275994; p[1]=25600.0f; D_002BE9A0[0][1]=0; D_002BE9A0[0][0]=0; D_002BE9A0[0][2]=-1; break;
  case 1: p[-1]=-25600.0f; p[0]=b*D_00275994; p[1]=au*D_00275994; D_002BE9A0[1][1]=0; D_002BE9A0[1][2]=0; D_002BE9A0[1][0]=1; break;
@@ -384,7 +383,6 @@ int func_00136FE0(void)
  }
  *(int*)(p+2)=-1; p[3]=j*D_00278C48; p[4]=i*D_00278C48;
  }
- rptr+=5;
  }
  idx=0;n=0;
  for(row=0;row<4;row++){
@@ -401,15 +399,32 @@ D_002BA728[face*96+n+0].pos=v[idx].pos; D_002BA728[face*96+n+0].color=-1; D_002B
 }
 #pragma optimize("", on)
 int C_001376B0::func_001376B0(Cube *arg){
-float *p;int i,j,k;f28=arg;arg->func_001369E0(f7C0);
+int face,i,j,n;
+f28=arg;arg->func_001369E0(f7C0);
 if(func_001B2810(f28->unk3C)){
-p=D_002BA73C;do{for(k=0;k<4;k++){
-float *q=p;short count=4;p+=0x240/4;do{
-q[-1]=0.03125f;q[0]=0.03125f;q[5]=0.96875f;q[6]=0.03125f;q[11]=0.96875f;q[12]=0.96875f;q[17]=0.03125f;q[18]=0.96875f;q[23]=0.03125f;q[24]=0.03125f;q[29]=0.96875f;q[30]=0.96875f;q+=0x90/4;
-}while(--count);}}while((int)p<(int)D_002BDD3C);return 1;}
-int g=0;arg=(Cube *)D_002BA73C;do{i=0;do{j=0;
-do{Vtx_00136FE0 *q=(Vtx_00136FE0 *)((float*)arg-5);float v=D_00275460/(float)func_00136460(((CubeGroup *)((char *)f28->groups+g))->sizes,j,i);
-q[0].u=v;q[0].v=v;float w=D_00275460-v;q[1].u=w;q[1].v=v;q[2].u=w;q[2].v=w;q[3].u=v;q[3].v=w;q[4].u=v;q[4].v=v;q[5].u=w;q[5].v=w;++j;arg=(Cube *)((float*)arg+0x90/4);
-}while(j<4); arg=(Cube *)*(float *volatile *)&arg;
-}while(++i<4);g+=sizeof(CubeGroup);}while((int)arg<(int)D_002BDD3C);return 1;}
+for(face=0;face<6;face++){
+n=0;
+for(i=0;i<4;i++) for(j=0;j<4;j++){
+D_002BA728[face*96+n+0].u=0.03125f;D_002BA728[face*96+n+0].v=0.03125f;
+D_002BA728[face*96+n+1].u=0.96875f;D_002BA728[face*96+n+1].v=0.03125f;
+D_002BA728[face*96+n+2].u=0.96875f;D_002BA728[face*96+n+2].v=0.96875f;
+D_002BA728[face*96+n+3].u=0.03125f;D_002BA728[face*96+n+3].v=0.96875f;
+D_002BA728[face*96+n+4].u=0.03125f;D_002BA728[face*96+n+4].v=0.03125f;
+D_002BA728[face*96+n+5].u=0.96875f;D_002BA728[face*96+n+5].v=0.96875f;
+n+=6;
+}}
+return 1;}
+for(face=0;face<6;face++){
+n=0;
+for(i=0;i<4;i++) for(j=0;j<4;j++,n+=6){
+float v=1.0f/(float)func_00136460(((CubeGroup *)f28->groups)[face].sizes,j,i);
+D_002BA728[face*96+n+0].u=v;D_002BA728[face*96+n+0].v=v;
+float w=1.0f-v;
+D_002BA728[face*96+n+1].u=w;D_002BA728[face*96+n+1].v=v;
+D_002BA728[face*96+n+2].u=w;D_002BA728[face*96+n+2].v=w;
+D_002BA728[face*96+n+3].u=v;D_002BA728[face*96+n+3].v=w;
+D_002BA728[face*96+n+4].u=v;D_002BA728[face*96+n+4].v=v;
+D_002BA728[face*96+n+5].u=w;D_002BA728[face*96+n+5].v=w;
+}}
+return 1;}
 

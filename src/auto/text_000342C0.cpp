@@ -5,6 +5,8 @@
 #include "asm_helpers.h"
 extern "C" float __cdecl sqrtf(float);
 #pragma intrinsic(sqrtf)
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 extern float D_00275460;
 extern float D_002755E8;
 extern float D_002755EC;
@@ -528,7 +530,6 @@ void C_00034A40::func_00034A40(void *a1, void *a2, void *a3, S_00034A40_Tab *a4,
   Vec4 v64;
   Vec4 v34;
   Vec4 v74;
-  S_00034A40_G *new_var;
   int ex;
   int ey;
   int ez;
@@ -539,7 +540,7 @@ void C_00034A40::func_00034A40(void *a1, void *a2, void *a3, S_00034A40_Tab *a4,
   {
     return;
   }
-  (new_var = (S_00034A40_G *) D_002EFDB8)->v7(1);
+  ((S_00034A40_G *) D_002EFDB8)->v7(1);
   ((S_00034A40_G *) D_002EFDB8)->v8();
   ex = a4->f5a4[a6].f38;
   ey = a4->f5a4[a6].f3c;
@@ -613,12 +614,13 @@ void C_00034A40::func_00034A40(void *a1, void *a2, void *a3, S_00034A40_Tab *a4,
   v54.y = a5 + (0.4f * d);
   v54.z = v34.z - (d * (2.0f / 3.0f));
   v24 = v34 - v54;
-  this->f38 = AsmSqrtF(((v24.z * v24.z) + (v24.y * v24.y)) + (v24.x * v24.x));
-  func_00034820(&v24.x, &v24.x);
-  Cross_34A40(&v64, &v24, (const Vec4 *) D_002A14E4);
-  ((S_34A40_GfxI *) this->f34->f5c)->func_00194E60(v54);
-  this->f34->f5c->f4 = 0;
-  this->f34->f5c->func_00194F90(60.0f);
-  this->f34->f5c->func_00194EB0(v24);
-  this->f34->f5c->func_00194F60(v64);
+  this->f38 = AsmSqrtF(v24.LengthSq());
+  func_00034820(&v24, &v24);
+  AsmVec3Cross(&v64.x, &v24.x, D_002A14E4);
+  _ReadWriteBarrier(); _ReadWriteBarrier();
+  f34->f5c->func_00194E60(v54);
+  f34->f5c->f4 = 0;
+  f34->f5c->func_00194F90(60.0f);
+  f34->f5c->func_00194EB0(v24);
+  f34->f5c->func_00194F60(v64);
 }

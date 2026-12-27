@@ -355,19 +355,20 @@ struct C_00032060 {
     int func_00032150(float value, char *name);
 };
 
-int C_00032560::func_00032560(int delta)
+int C_00032560::func_00032560(int step)
 {
   S_32560_Root *root = (S_32560_Root *) D_002A8490;
+  int delta;
   int ret = 1;
   switch (root->f2e0->f8)
   {
     case 2:
     {
-      int step = delta;
+      
       delta = f24->f1e8;
       if ((delta != 0) && (delta != 0x280))
       {
-        delta += step;
+        delta = step + delta;
         if (delta <= 0)
         {
           delta = 0;
@@ -398,18 +399,17 @@ int C_00032560::func_00032560(int delta)
 
     case 1:
     {
-      int step = delta;
-      step = 0;
+      
       delta = f24->f1ec;
-      if ((delta != step) && (delta != 0x1c0))
+      if ((delta != 0) && (delta != 0x1c0))
       {
-        delta += step;
+        delta = step + delta;
         if (delta <= 0)
         {
-          delta = step;
-          ret = step;
+          delta = 0;
+          ret = 0;
           root->v0F(f28, 0, 0, 0);
-          f28->func_0012B190(step, step, f28->f204, f28->f208);
+          f28->func_0012B190(0, 0, f28->f204, f28->f208);
         }
         else
           if (delta >= 0x1c0)
@@ -421,13 +421,13 @@ int C_00032560::func_00032560(int delta)
         }
         else
         {
-          f24->func_0012B190(step, 0, f24->f204, delta);
+          f24->func_0012B190(0, 0, f24->f204, delta);
           f28->func_0012B190(0, delta, f28->f204, f28->f208 - delta);
         }
       }
       else
       {
-        return step;
+        return 0;
       }
       break;
     }

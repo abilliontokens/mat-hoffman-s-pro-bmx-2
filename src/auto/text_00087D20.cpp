@@ -1,5 +1,6 @@
 /* 7 functions from 0x00087D20 to 0x00088B60, found by Ghidra. */
 #include "common.h"
+#include <string.h>
 
 extern int D_002798B4;
 extern int D_0027993C;
@@ -145,6 +146,13 @@ struct S_00087D20_Label {
     int f44;
     char pad48[0x4E - 0x48];
     unsigned char b4e;
+    void SetAlign(int align)
+    {
+        if (f44 != align) {
+            f44 = align;
+            b4e |= 6;
+        }
+    }
     void SetPos(float x, float y)
     {
         if (f4 != x || f8 != y) {
@@ -174,8 +182,82 @@ struct C_00087D20 {
     S_00087D20_Label *f28;
     S_00087D20_Sprite *f2C;
     S_00087D20_Sprite *f30;
+    char pad34[0x38 - 0x34];
+    float f38;             /* blink timer */
+    int f3C;               /* blink on/off */
+    struct S_00087D20_Blink *f40;
+    char f44[0x40];        /* formatted clock */
     void func_00087D20();
+    void func_00088140(float dt);
+    void func_00088240();
+    int func_00088370();
+    void func_00157A00(float dt);
+    void func_001578D0();
+    int func_00157960();
 };
+
+/* what func_00088140 pokes each time the clock blinks on */
+struct S_00087D20_Blink {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5(int on);
+};
+
+extern float D_00275AEC, D_002755E8, D_00279884;
+extern char D_00279630[], D_00278690[], D_0027958C[], D_00278AEC[];
+void func_00082250(char *buf, float t, int a2);
+
+/* texture whose LOD range func_00088240 clamps */
+struct S_00087D20_Texture {
+    char pad0[0x10];
+    float f10;
+    float f14;
+    void Clamp()
+    {
+        if (D_00275AEC > f10) f10 = 10.0f;
+        if (D_00275AEC < f14 || f14 > f10) f14 = 10.0f;
+    }
+};
+struct S_00087D20_Font { S_00087D20_Texture *func_0018C070(); };
+struct S_00087D20_Fonts { S_00087D20_Font **func_0018C160(char *name); };
+struct S_00087D20_SpriteOps {
+    S_00087D20_Texture *func_001D5AA0();
+    void func_001D5AD0();
+};
+struct S_00087D20_LabelOps {
+    void func_0005E840(char *text);
+    void func_0005E9A0(unsigned int color);
+    void func_001D6600();
+};
+struct S_00087D20_Viewport {
+    int x, y, w, h;
+    float zmin, zmax;
+};
+struct S_00087D20_Camera {
+    char pad0[0x1E0];
+    S_00087D20_Viewport f1E0;
+    void func_0012B2B0(S_00087D20_Viewport *set, S_00087D20_Viewport *old);
+};
+struct S_00087D20_Renderer { char pad0[4]; S_00087D20_Camera *f4; };
+extern S_00087D20_Renderer *D_002EFDB8;
+
+struct S_00087D20_Rules { char pad0[0x20]; int f20; char pad24[0x2D4 - 0x24]; int f2D4; };
+struct S_00087D20_Clock { char pad0[0x124]; float f124; float f128; };
+struct S_00087D20_Game {
+    char pad0[0x270];
+    int f270;              /* views */
+    int f274;              /* current view */
+    char pad278[0x2A4 - 0x278];
+    S_00087D20_Clock *f2A4;
+    char pad2A8[0x2E0 - 0x2A8];
+    S_00087D20_Rules *f2E0;
+    char pad2E4[0x2EC - 0x2E4];
+    S_00087D20_Fonts *f2EC;
+};
+#define GAME_87D20 ((S_00087D20_Game *)D_002A8490)
 
 struct S_00088720_Global {
     char pad0[0x10];
@@ -239,8 +321,9 @@ struct DirectionArrowOverlay {
 void C_00087D20::func_00087D20()
 {
     S_00087D20_Frame fr;
-    int alignment;
-    S_00087D20_Label *label;
+    int val;
+    S_00087D20_Label *p;
+
     fr.vLabel1.z = 0.0f;
     fr.vLabel1.y = 0.0f;
     fr.vLabel1.x = 0.0f;
@@ -260,10 +343,10 @@ void C_00087D20::func_00087D20()
     fr.cfg.func_00168280();
     func_001ADCC0(fr.path, 0x104, D_0027953C, D_002A5348);
     if (fr.cfg.func_00169490(fr.path, 0) == 0) goto done;
-    alignment = *(int *)(*(int *)((char *)D_002A8490 + 0x2e0) + 8);
-    if (alignment == 0) {
+    val = *(int *)(*(int *)((char *)D_002A8490 + 0x2e0) + 8);
+    if (val == 0) {
         func_001ADCC0(fr.section, 0x104, D_00279870);
-    } else if (alignment == 2) {
+    } else if (val == 2) {
         func_001ADCC0(fr.section, 0x104, D_00279854);
     } else {
         func_001ADCC0(fr.section, 0x104, D_00279838);
@@ -283,24 +366,141 @@ void C_00087D20::func_00087D20()
     f24->SetPos(fr.vLabel1.x, fr.vLabel1.y);
     f28->SetPos(fr.vLabel2.x, fr.vLabel2.y);
     switch (fr.c1[0]) {
-    case 'l': case 'L': alignment = D_0028F5DC; break;
-    case 'R': case 'r': alignment = D_0028F5EC; break;
-    case 'C': case 'c': alignment = D_0028F5E0; break;
-    default: goto second;
+    case 'l':
+    case 'L':
+        val = D_0028F5DC;
+        break;
+    case 'R':
+    case 'r':
+        val = D_0028F5EC;
+        break;
+    case 'C':
+    case 'c':
+        val = D_0028F5E0;
+        break;
+    default:
+        goto second;
     }
-    label = f24;
-    if (label->f44 != alignment) { label->f44 = alignment; label->b4e |= 6; }
+    p = f24;
+    if (p->f44 != val) {
+        p->f44 = val;
+        p->b4e |= 6;
+    }
 second:
     switch (fr.c2[0]) {
-    case 'l': case 'L': alignment = D_0028F5DC; break;
-    case 'R': case 'r': alignment = D_0028F5EC; break;
-    case 'C': case 'c': alignment = D_0028F5E0; break;
-    default: goto done;
+    case 'l':
+    case 'L':
+        val = D_0028F5DC;
+        break;
+    case 'R':
+    case 'r':
+        val = D_0028F5EC;
+        break;
+    case 'C':
+    case 'c':
+        val = D_0028F5E0;
+        break;
+    default:
+        goto done;
     }
-    label = f28;
-    if (label->f44 != alignment) { label->f44 = alignment; label->b4e |= 6; }
+    p = f28;
+    if (p->f44 != val) {
+        p->f44 = val;
+        p->b4e |= 6;
+    }
 done:
     fr.cfg.func_001691E0();
+}
+
+/* 0x88140, 0x88240 and 0x88370 are still merged into func_00087D20's symbol: drafts read from its bytes */
+void C_00087D20::func_00088140(float dt)
+{
+    float t;
+    int up = GAME_87D20->f2E0->f20;
+
+    if (up == 0) {
+        t = GAME_87D20->f2A4->f128;
+    } else {
+        t = GAME_87D20->f2A4->f124;
+    }
+    if (t < D_00275544) t = 0.0f;
+    func_00082250(f44, t, 1);
+    if (up == 0 && t <= D_00279884 && t > D_00275544 && GAME_87D20->f2E0->f20 == 0) {
+        f38 += dt;
+        if (f38 >= D_002755E8) {
+            f38 = 0.0f;
+            f3C = f3C == 0;
+            if (f3C) f40->v5(1);
+        }
+    } else {
+        f38 = 0.0f;
+        f3C = 1;
+    }
+    func_00157A00(dt);
+}
+
+void C_00087D20::func_00088240()
+{
+    char *names[3];
+    int i;
+
+    names[0] = D_00279630;
+    names[1] = D_00278690;
+    names[2] = D_0027958C;
+    for (i = 0; i < 3; i++) {
+        S_00087D20_Fonts *fonts = GAME_87D20->f2EC;
+        S_00087D20_Font **font = fonts->func_0018C160(names[i]);
+        if (font && *font) (*font)->func_0018C070()->Clamp();
+    }
+    if (f2C) ((S_00087D20_SpriteOps *)f2C)->func_001D5AA0()->Clamp();
+    if (f30) ((S_00087D20_SpriteOps *)f30)->func_001D5AA0()->Clamp();
+    func_001578D0();
+}
+
+int C_00087D20::func_00088370()
+{
+    char text[0x40];
+    float t;
+    int i;
+
+    if (GAME_87D20->f2E0->f2D4 != 0) return 0;
+    if (GAME_87D20->f274 < GAME_87D20->f270 - 1) return 1;
+    S_00087D20_Camera *camera = D_002EFDB8->f4;
+    S_00087D20_Viewport old;
+    /* the original reads f270 again here */
+    if (*(volatile int *)&GAME_87D20->f270 > 1) {
+        S_00087D20_Viewport view = camera->f1E0;
+        view.x = 0;
+        view.y = 0;
+        view.w = 640;
+        view.h = 448;
+        camera->func_0012B2B0(&view, &old);
+    }
+    memset(text, 0, sizeof(text));
+    if (GAME_87D20->f2E0->f20 == 0) {
+        t = GAME_87D20->f2A4->f128;
+    } else {
+        t = GAME_87D20->f2A4->f124;
+    }
+    ((S_00087D20_SpriteOps *)f2C)->func_001D5AD0();
+    ((S_00087D20_SpriteOps *)f30)->func_001D5AD0();
+    func_001ADCC0(text, sizeof(text), D_00278AEC, f44);
+    ((S_00087D20_LabelOps *)f28)->func_0005E840(text);
+    if (t > D_00279884 && GAME_87D20->f2E0->f20 == 0) {
+        ((S_00087D20_LabelOps *)f24)->func_0005E9A0(0xFFCCCCCC);
+        ((S_00087D20_LabelOps *)f28)->func_0005E9A0(0xFFBFA35A);
+        ((S_00087D20_LabelOps *)f24)->func_001D6600();
+        ((S_00087D20_LabelOps *)f28)->func_001D6600();
+    } else {
+        for (i = 0; i < 2; i++) {
+            if (f3C == 1 && GAME_87D20->f2E0->f20 == 0 && i == 1) {
+                ((S_00087D20_LabelOps *)f28)->func_0005E9A0(0xFFB73614);
+            }
+            ((S_00087D20_LabelOps *)(&f24)[i])->func_001D6600();
+        }
+    }
+    if (GAME_87D20->f270 > 1) camera->func_0012B2B0(&old, 0);
+    return func_00157960();
 }
 
 SplitScreenSeparator *SplitScreenSeparator::func_00088530(int param_1)

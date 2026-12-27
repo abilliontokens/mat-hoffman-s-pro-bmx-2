@@ -242,11 +242,12 @@ extern "C" void *memcpy(void *, const void *, unsigned int);
 #pragma intrinsic(memcpy)
 void This_001A96D0::func_001A9990(V4_001A96D0 p, Other_001A9990 *other)
 {
-    V4_001A96D0 t;
     V4_001A96D0 a;
     V4_001A96D0 b;
-    V4_001A96D0 d;
+    V4_001A96D0 pivot;
     V4_001A96D0 c;
+    V4_001A96D0 t;
+    V4_001A96D0 d;
     t = p - *(V4_001A96D0 *)&f114;
     a = t;
     a = ((Frame_001A9990 *)f24)->f22c->func_00198040(&a);
@@ -255,8 +256,8 @@ void This_001A96D0::func_001A9990(V4_001A96D0 p, Other_001A9990 *other)
     t += *(V4_001A96D0 *)&((Frame_001A9990 *)f24)->f238;
     if (other == 0) d = *(V4_001A96D0 *)&D_002AA248;
     else {
-        func_00030AC0(&d, &other->f190, (float *)(other->f22c + 0xf0));
-        c = p - d;
+        func_00030AC0(&pivot, &other->f190, (float *)(other->f22c + 0xf0));
+        c = p - pivot;
         const float *src = &c.x;
         const float *rhs;
         memcpy(&rhs, &src, sizeof(rhs));

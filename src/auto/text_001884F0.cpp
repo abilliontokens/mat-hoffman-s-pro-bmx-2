@@ -407,12 +407,10 @@ void C_001884F0::func_001884F0(void *stream)
     p->v0(stream);
 }
 
-#pragma optimize("a", off)
+#pragma optimize("p", off)
 int C_00188519::func_00188520(P_00188519 *p)
 {
- unsigned int size=5;
- int different=memcmp(fc+4,D_002764F0,size);
- if (different == 0) return different;
+ if (!strcmp((char*)fc+4,"none")) return 0;
  func_001ADCC0(fc+0x144,0x104,D_0027C588,fc+4);
  O_00188519 *o=(O_00188519*)func_001E8A44(0x1e0);
  f8=o?o->func_00143580(1):0;

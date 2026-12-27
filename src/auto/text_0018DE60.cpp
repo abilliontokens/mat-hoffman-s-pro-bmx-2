@@ -61,9 +61,46 @@ template <class T> inline const T &min_0018DE60(const T &a, const T &b)
 extern char *D_002A96A4[];
 int func_001E91F4(const char *s);
 
+struct C_0018E0E0_Item {
+    char *str;
+    int f4;
+    char pad8[0x14];
+};
+
+struct C_0018E0E0_Group {
+    char name[0x20];
+    C_0018E0E0_Item *items;
+    int count;
+    char pad28[0x10];
+};
+
 struct C_0018E0E0 {
-    int func_0018D900(int a);
-    int func_0018DA00(int a, const char *name);
+    char pad0[0x164];
+    C_0018E0E0_Group *entries;
+    int entryCount;
+    __declspec(noinline) int func_0018D900(const char *name)
+    {
+        int i;
+
+        for (i = 0; i < entryCount; i++) {
+            if (strcmp(entries[i].name, name) == 0) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    __declspec(noinline) int func_0018DA00(int index, const char *name)
+    {
+        int i;
+        int count = entries[index].count;
+
+        for (i = 0; i < count; i++) {
+            if (strcmp(name, entries[index].items[i].str) == 0) {
+                return entries[index].items[i].f4;
+            }
+        }
+        return -1;
+    }
     void func_0018DE60(int a, C_0018DE60_Arg *arg, int idx, int kind, const char *name, int type);
     C_0018DA90_Result func_0018DA90(int kind, int idx, const char *name, unsigned int *out);
     void func_0018E0E0(C_0018E0E0_Arg *arg, int idx);
@@ -213,7 +250,7 @@ struct C_0018E7D0 {
 };
 
 extern "C" void _ReadWriteBarrier(void);
-#pragma optimize("a", on)
+#pragma optimize("", on)
 void C_0018E0E0::func_0018DE60(int a, C_0018DE60_Arg *arg, int idx, int kind, const char *name, int type)
 {
     int r;
@@ -228,60 +265,45 @@ void C_0018E0E0::func_0018DE60(int a, C_0018DE60_Arg *arg, int idx, int kind, co
     int n = AsmMinI(max, len);
     func_001E8920(arg->f20[idx].name, name, n);
     arg->f20[idx].name[n] = 0;
-    const char *valueName = *(const char *volatile *)&name;
-    if (valueName[0] == '$')
+    if (name[0] == '$')
         return;
-    int valueKind = *(volatile int *)&kind;
     if ((char)type == 1
-        && (valueKind == 13 || valueKind == 14 || valueKind == 10 || valueKind == 11 || valueKind == 12
-            || valueKind == 2 || valueKind == 19 || valueKind == 20 || valueKind == 21)) {
-        C_0018E0E0 *self = this;
-        int const &id = a;
-        _ReadWriteBarrier();
-        int lookup = id;
-        r = self->func_0018D900(lookup);
+        && (kind == 13 || kind == 14 || kind == 10 || kind == 11 || kind == 12
+            || kind == 2 || kind == 19 || kind == 20 || kind == 21)) {
+        r = func_0018D900((const char *)a);
         if (r != -1) {
             unsigned int out = 0;
-            C_0018DA90_Result res = self->func_0018DA90(1, r, valueName, &out);
-            int *field = (int *)(idx * sizeof(C_0018DE60_Entry));
+            C_0018DA90_Result res = func_0018DA90(1, r, name, &out);
             if (res.f40 != -1)
-                ((int *)((char *)field + (unsigned int)arg->f20))[17] = res.f40;
+                arg->f20[idx].f44 = res.f40;
             else
-                ((int *)((char *)field + (unsigned int)arg->f20))[17] = -1;
-            valueName = *(const char *volatile *)&name;
-            valueKind = *(volatile int *)&kind;
+                arg->f20[idx].f44 = -1;
         }
     }
-    if (valueKind == 15) {
+    if (kind == 15) {
         s = D_002A96A4[0];
         i = 1;
         while (s != 0) {
-            if (strcmp(valueName, s) == 0) {
+            if (strcmp(name, s) == 0) {
                 arg->f20[idx].f44 = i;
                 return;
             }
             s = D_002A96A4[i++];
         }
-    } else if (valueKind == 3) {
-        int id = a;
-        int lookup = id;
-        C_0018E0E0 *self = this;
-        _ReadWriteBarrier();
-        r = self->func_0018D900(id);
+    } else if (kind == 3) {
+        r = func_0018D900((const char *)a);
         if (r == -1)
             return;
-        r = self->func_0018DA00(r, valueName);
-        if (r == -1)
-            arg->f20[idx].f44 = -1;
+        int value = func_0018DA00(r, name);
+        if (value != -1)
+            arg->f20[idx].f44 = value;
         else
-            goto storeResult;
-    } else if (valueKind == 16 || valueKind == 17 || valueKind == 18) {
-        r = func_001E91F4(valueName);
-storeResult:
-        arg->f20[idx].f44 = r;
+            arg->f20[idx].f44 = -1;
+    } else if (kind == 16 || kind == 17 || kind == 18) {
+        int value = func_001E91F4(name);
+        arg->f20[idx].f44 = value;
     }
 }
-#pragma optimize("", on)
 void C_0018E0E0::func_0018E0E0(C_0018E0E0_Arg *arg, int idx)
 {
   int i;

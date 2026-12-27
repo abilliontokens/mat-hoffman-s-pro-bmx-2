@@ -98,6 +98,7 @@ static __forceinline void Xform_00198120(C_00197EC0_Vec4 *out, const M_00198040 
     out->w = 1.0f;
 }
 
+
 struct C_00197EC0 {
     char padF0[0xF0];
     float fF0;
@@ -332,9 +333,18 @@ C_00197EC0_Vec4 C_00197EC0::func_00197F70(float *vin)
     return q;
 }
 
-void func_0001C680(C_00197EC0_Vec4 *out, C_00197EC0_Vec4 v, float *m);
+/* rotates v by m; seeing the body tells the compiler that out isn't kept */
+__declspec(noinline) void func_0001C680(C_00197EC0_Vec4 *out, C_00197EC0_Vec4 v, float *m)
+{
+    C_00197EC0_Vec4 r;
+    r.x = v.y * m[1] + v.z * m[2] + v.x * m[0];
+    r.y = v.y * m[5] + v.z * m[6] + v.x * m[4];
+    r.z = v.y * m[9] + v.z * m[10] + v.x * m[8];
+    r.w = 1.0f;
+    *out = r;
+}
 #pragma optimize("t",on)
-C_00197EC0_Vec4 *C_00197EC0::func_00198040(C_00197EC0_Vec4 *out, C_00197EC0_Vec4 *v)
+C_00197EC0_Vec4 C_00197EC0::func_00198040(C_00197EC0_Vec4 *v)
 {
     C_00197EC0_Vec4 q;
     M_00198040 m;
@@ -343,11 +353,7 @@ C_00197EC0_Vec4 *C_00197EC0::func_00198040(C_00197EC0_Vec4 *out, C_00197EC0_Vec4
     AsmCopyMatrix(&m, &fF0);
     func_0011AC30(&m, &m);
     func_0001C680(&q, *v, (float *)&m);
-    int *dst=(int*)out;
-    const int *src=(const int*)&q;
-    int x=src[0], y=src[1];
-    dst[0]=x; x=src[2]; dst[1]=y; y=src[3]; dst[2]=x; dst[3]=y;
-    return out;
+    return q;
 }
 C_00197EC0_Vec4 C_00197EC0::func_00198120(float *v)
 {

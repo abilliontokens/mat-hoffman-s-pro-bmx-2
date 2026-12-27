@@ -14,6 +14,12 @@ struct C_00185B10 {
     C_00185B10 *func_00185B10(void);
 };
 
+struct C_00185790 {
+    virtual int dummy0(int param_1);
+    char pad4[0x20];
+    C_00185790 *func_00185790(void);
+};
+
 struct C_00157600 {
     int func_00157600(int param_1);
     void func_001577A0(int object, int kind);
@@ -399,7 +405,8 @@ struct BasicScene {
     char pad4[0x28 - 4];
     int f28;
     int f2c;
-    char pad30[0x340 - 0x30];
+    char pad30[0x33c - 0x30];
+    C_00185790 *f33c;
     int f340;
     SceneEntry *f344;
     int f348;
@@ -438,6 +445,7 @@ struct BasicScene {
     void func_001898D0(void);
     int func_00189720(void);
     void func_00189770(void);
+    int func_00189A40(void);
     int func_00189AA0(void);
     int func_00189220(const char *name);
     void func_00189420(void);
@@ -794,6 +802,18 @@ void BasicScene::func_00189940(void)
             ((PhysicsVCall_189940 *)f49c[k])->v1(f28);
         }
     }
+}
+
+int BasicScene::func_00189A40(void)
+{
+    void *mem = func_001E8A44(sizeof(C_00185790));
+    f33c = mem != 0 ? ((C_00185790 *)mem)->func_00185790() : 0;
+    if (f33c->dummy0(f28) == 0) {
+        func_001E891B(f33c);
+        f33c = 0;
+        return 0;
+    }
+    return 1;
 }
 
 int BasicScene::func_00189AA0(void)

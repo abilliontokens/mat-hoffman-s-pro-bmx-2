@@ -275,14 +275,19 @@ void *C_00092890::func_000928F0(void)
 /* vtable slot 14 (0x929A0): the analysis merged it into func_000928F0.
    Only diff left: target keeps *r in eax (`mov eax,[eax]; test eax,eax; ...
    mov ecx,eax`), this builds `mov ecx,[eax]; test ecx,ecx`. */
-#pragma optimize("c", off)
-void C_00092890::func_000929A0(void)
+#pragma optimize("s", on)
+void C_00092890::func_000929A0()
 {
-    S_00093140_Obj **r = D_002A8490->f2ec->func_0018C160(&D_0027958C);
-    if (r != 0 && *r != 0) {
-        S_000929A0_Clamp *o = ((S_000929A0_Mid *)*r)->func_0018C070();
-        if (D_00275AEC > o->f10) o->f10 = 10.0f;
-        if (D_00275AEC < o->f14 || o->f14 > o->f10) o->f14 = 10.0f;
+    int *r = (int *)D_002A8490->f2ec->func_0018C160(&D_0027958C);
+    if (r) {
+        int value;
+        if ((unsigned int)r > 0) value = *r;
+        else value = *r;
+        if (value) {
+            S_000929A0_Clamp *o = ((S_000929A0_Mid *)value)->func_0018C070();
+            if (D_00275AEC > o->f10) *(volatile long *)&o->f10 = 0x41200000;
+            if (D_00275AEC < o->f14 || o->f14 > o->f10) *(volatile long *)&o->f14 = 0x41200000;
+        }
     }
     func_001578D0();
 }

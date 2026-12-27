@@ -49,12 +49,13 @@ struct Vec4_001747F0_POD {
 struct __declspec(align(16)) Mat4_001747F0 {
     Vec4_001747F0 r0, r1, r2, r3;
     __forceinline void Assign(const Mat4_001747F0 &src) { AsmCopyMatrix(this, &src); }
+    __forceinline Mat4_001747F0 &operator=(const Mat4_001747F0 &src) { AsmCopyMatrix(this, &src); return *this; }
 };
 extern float D_00275544, D_00275460;
 extern Vec4_001747F0 D_002A8C18;
 struct Body_001747F0 {
     Vec4_001747F0 *func_00197F70(Vec4_001747F0 *out, Vec4_001747F0 *in);
-    void func_0019AD60(int a, Mat4_001747F0 *m);
+    void func_0019AD60(void *a, const void *m);
     Vec4_001747F0_POD func_00197EC0(Vec4_001747F0 *in);
     void func_00199CF0(Vec4_001747F0 v, float d);
     void func_00199CF0(Vec4_001747F0_POD v, float d);
@@ -69,11 +70,64 @@ struct Body2_001747F0 {
     Vec4_001747F0_POD *func_00197EC0(Vec4_001747F0_POD *out, Vec4_001747F0 *in);
 };
 void func_0001C680(Vec4_001747F0 *out, Vec4_001747F0 m, void *p);
-Vec4_001747F0_POD func_001742F0(void *a, void *b);
-Vec4_001747F0_POD func_00174110(void *in);
-Mat4_001747F0 func_001741C0(void *in);
+extern float D_002755E8, D_00277FBC;
+/* the quaternion helpers of text_00173B00.cpp, which the original had in this function's file */
+__declspec(noinline) Vec4_001747F0_POD func_00174110(const Vec4_001747F0_POD *q)
+{
+    Vec4_001747F0_POD r;
+    float sum = q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w;
+    if (sum != D_00275544) {
+        float inv = D_00275460 / AsmSqrtF(sum);
+        r.x = inv * q->x;
+        r.y = inv * q->y;
+        r.z = inv * q->z;
+        r.w = inv * q->w;
+    } else {
+        r.x = r.y = r.z = r.w = 0.0f;
+    }
+    return r;
+}
+Mat4_001747F0 func_001741C0(const Vec4_001747F0_POD *q);
+__declspec(noinline) Mat4_001747F0 *func_001741C0(Mat4_001747F0 *out, const Vec4_001747F0_POD *q)
+{
+    Mat4_001747F0 r;
+    float b2 = q->y + q->y;
+    float c2 = q->z + q->z;
+    float d2 = q->w + q->w;
+    float ab = b2 * q->x;
+    float ac = c2 * q->x;
+    float ad = d2 * q->x;
+    float bc = c2 * q->y;
+    float bd = d2 * q->y;
+    float cd = d2 * q->z;
+    float bb = b2 * q->y;
+    float cc = c2 * q->z;
+    float dd = d2 * q->w;
+    r.r3 = Vec4_001747F0(0.0f, 0.0f, 0.0f, 1.0f);
+    r.r0 = Vec4_001747F0(D_00275460 - (dd + cc), bc - ad, bd + ac, 0.0f);
+    r.r1 = Vec4_001747F0(bc + ad, D_00275460 - (dd + bb), cd - ab, 0.0f);
+    r.r2 = Vec4_001747F0(bd - ac, cd + ab, D_00275460 - (cc + bb), 0.0f);
+    out->r0 = r.r0;
+    out->r1 = r.r1;
+    out->r2 = r.r2;
+    out->r3 = r.r3;
+    return out;
+}
+__declspec(noinline) Vec4_001747F0_POD func_001742F0(const Vec4_001747F0_POD *a, const Vec4_001747F0 *b)
+{
+    Vec4_001747F0_POD r;
+    r.x = (a->z * b->y + b->z * a->w + a->y * b->x) * D_00277FBC;
+    r.y = (a->x * b->x + a->z * b->z - a->w * b->y) * D_002755E8;
+    r.z = (a->x * b->y + b->x * a->w - a->y * b->z) * D_002755E8;
+    r.w = (a->y * b->y + b->z * a->x - a->z * b->x) * D_002755E8;
+    return r;
+}
 Mat4_001747F0 *func_001741C0(Mat4_001747F0 *out, void *in);
-float func_00011170(const void *v);
+float func_00011000(float x);
+__declspec(noinline) float func_00011170(const Vec4_001747F0_POD *v)
+{
+    return func_00011000(v->x * v->x + v->y * v->y + v->z * v->z);
+}
 
 struct R_001747F0 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -155,6 +209,7 @@ int R_001747F0::func_001747F0(int a)
 {
     Mat4_001747F0 m;
     float len2;
+    Vec4_001747F0 cur;
 
     if (p22C != 0 && i1B4 != 0) {
         v5C = v238;
@@ -166,7 +221,7 @@ int R_001747F0::func_001747F0(int a)
             if (i280 == 0) { v238.x = 0; v6C.x = 0; v2BC.x = 0; }
             if (i284 == 0) { v238.y = 0; v6C.y = 0; v2BC.y = 0; }
             if (i288 == 0) { v238.z = 0; v6C.z = 0; v2BC.z = 0; }
-            len2 = (float)Dot_001747F0(v6C, v6C);
+            len2 = Dot_001747F0(v6C, v6C);
             if (len2 > f218) {
                 v6C *= AsmSqrtF(f218 / len2);
             }
@@ -203,29 +258,28 @@ int R_001747F0::func_001747F0(int a)
         v2E8.z = v7C.z;
         fn234(a, 3, &v268, &v2E8);
 
-        R_001747F0 *self = this;
-        len2 = Dot_001747F0(self->v268, self->v268);
-        if (len2 > self->f224) {
-            v268 *= AsmSqrtF(self->f224 / len2);
+        len2 = Dot_001747F0(v268, v268);
+        if (len2 > f224) {
+            v268 *= AsmSqrtF(f224 / len2);
         }
-        self = (R_001747F0 *)((char *)&v1A0 - 0x1a0);
-        self->v2C8 = func_001742F0(&self->v1A0, &self->v268);
+        v2C8 = func_001742F0(&v1A0, &v268);
         fn234(a, 4, &v1A0, &v2C8);
 
         v1A0 = func_00174110(&v1A0);
-        { Mat4_001747F0 rotation = func_001741C0(&v1A0);
-        m.Assign(rotation); }
+        {
+            Mat4_001747F0 rot;
+            m = *func_001741C0(&rot, &v1A0);
+        }
         p22C->func_0019AD60(0, &m);
         if (v160 != D_002A8C18) {
-            Vec4_001747F0_POD result = p22C->func_00197EC0(&v160);
-            Vec4_001747F0_POD dir = result;
+            Vec4_001747F0_POD dir;
+            dir = p22C->func_00197EC0(&v160);
             float d = func_00011170(&dir);
             if (d != D_00275544) {
                 dir *= 1.0f / d;
                 p22C->func_00199CF0(dir, d);
             }
         }
-        Vec4_001747F0 cur;
         p22C->func_00197F70(&cur, &v190);
         v4C += v150 - cur;
         p22C->func_00199960(0, &v4C);

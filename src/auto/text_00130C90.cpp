@@ -178,13 +178,13 @@ extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 int C_00130C90::func_00130C90(char *name, int arg)
 {
-    float f[6];
     char big[0x400];
     char s1[0x100];
-    char line[0x400];
-    char buf[0x100];
-    char s2[0x100];
-    struct {unsigned int ticks;} scan;
+
+
+
+    struct { float f[6]; char s2[256]; char buf[256]; char line[1024]; } data;
+    unsigned int ticks;
     S_00130C90_Vec4 vv[2];
     int node;
     int h;
@@ -192,7 +192,7 @@ int C_00130C90::func_00130C90(char *name, int arg)
     S_00130C90_Key *keys;
     int count;
 
-    func_001ADCC0(buf, 0x100, D_002843B0, arg);
+    func_001ADCC0(data.buf, 0x100, D_002843B0, arg);
     func_00030F30(name, D_002843A8);
     h = -1;
     node = 0;
@@ -218,8 +218,8 @@ int C_00130C90::func_00130C90(char *name, int arg)
         f518->count = 0;
         f518->fC = 0;
         while (!D_002BEAAC->func_0013AFB0(h)) {
-            D_002BEAAC->func_0013C6E0(h, line, 0x400);
-            if (func_001E8BB0(line, D_0027626C, 5) == 0) {
+            D_002BEAAC->func_0013C6E0(h, data.line, 0x400);
+            if (func_001E8BB0(data.line, D_0027626C, 5) == 0) {
                 f518->count++;
             }
         }
@@ -234,18 +234,18 @@ int C_00130C90::func_00130C90(char *name, int arg)
         f518->keys = keys;
         i = -1;
         while (!D_002BEAAC->func_0013AFB0(h)) {
-            D_002BEAAC->func_0013C6E0(h, line, 0x400);
-            if (func_001E8BB0(line, D_0027626C, 5) == 0) {
+            D_002BEAAC->func_0013C6E0(h, data.line, 0x400);
+            if (func_001E8BB0(data.line, D_0027626C, 5) == 0) {
                 i++;
-                func_001E8B76(&line[0], D_00279058, big, &scan.ticks);
-                f518->keys[i].time = (float)scan.ticks;
-            } else if (func_001E8BB0(&line[0], D_00276260, 9) == 0) {
+                func_001E8B76(&data.line[0], D_00279058, big, &ticks);
+                f518->keys[i].time = (float)ticks;
+            } else if (func_001E8BB0(&data.line[0], D_00276260, 9) == 0) {
                 vv[1].x = vv[1].y = vv[1].z = 0;
                 vv[0].x = vv[0].y = vv[0].z = 0;
                 vv[1].w = 1.0f;
                 vv[0].w = 1.0f;
-                func_001E8B76(line, D_00276234, s1, s2, &f[0], &f[1], &f[2], &f[3], &f[4], &f[5], &vv[0].x, &vv[0].z, &vv[0].y, &vv[1].x, &vv[1].z, &vv[1].y);
-                if (func_001EA426(s2, buf) != 0 || func_001EA426(s2, D_00284398) != 0) {
+                func_001E8B76(data.line, D_00276234, s1, data.s2, &data.f[0], &data.f[1], &data.f[2], &data.f[3], &data.f[4], &data.f[5], &vv[0].x, &vv[0].z, &vv[0].y, &vv[1].x, &vv[1].z, &vv[1].y);
+                if (func_001EA426(data.s2, data.buf) != 0 || func_001EA426(data.s2, D_00284398) != 0) {
                     f518->keys[i].v8 = vv[1];
                     f518->keys[i].v18 = vv[0];
                 }
@@ -265,7 +265,6 @@ reuse:
     f518 = (S_00130C90_Track *)node;
     f518->refs++;
     return 1;
-
 }
 void func_001310E0(float *out, float *in) {
     AsmVec3Normalize(out, in);

@@ -10,10 +10,57 @@ extern int D_002B90A8;
 struct OverlaySound { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void play(int); };
 struct OverlayScoreList { void func_00109C70(void *); };
 struct OverlayScore { void func_001094B0(); };
-struct OverlayUpdate : C_0008FCB0 { void func_00090EC0(float); void func_00157A00(float); };
+struct OverlayUpdate : C_0008FCB0 { void func_00090EC0(float); void func_00157A00(float); void Commas(char *a); };
 extern float D_0027A0B4,D_0027A0A0,D_00279B54,D_00275548,D_00275994;
 extern char D_00277038[],D_0027A0A4[];
+/* writes the digits of a into textDC with a comma before every third one */
+__forceinline void OverlayUpdate::Commas(char *a)
+{
+    int r = strlen(a) % 3;
+    int k = 0;
+    for (int i = 0; i < (int)strlen(a); i++) {
+        if (i <= r - 1) {
+            textDC[k++] = a[i];
+        } else if (i != 0 && ((i - r) == 0 || (i - r) % 3 == 0)) {
+            textDC[k++] = ',';
+            textDC[k++] = a[i];
+        } else {
+            textDC[k++] = a[i];
+        }
+    }
+}
 struct V4_0008FCB0 { float x, y, z, w; };
+struct V2_0008FCB0 { float x, y; };
+/* a score colour, r g b a from 0 to 255 */
+struct Color_0008FCB0 : V4_0008FCB0 {
+    Color_0008FCB0() {}
+    Color_0008FCB0(float r, float g, float b, float a) { x = r; y = g; z = b; w = a; }
+    void Set(float r, float g, float b, float a) { x = r; y = g; z = b; w = a; }
+    void operator+=(const Color_0008FCB0 &o) { x += o.x; y += o.y; z += o.z; }
+    void operator-=(const Color_0008FCB0 &o) { x -= o.x; y -= o.y; z -= o.z; }
+    void operator*=(float s) { x *= s; y *= s; z *= s; }
+    Color_0008FCB0 operator-(const Color_0008FCB0 &o) const { return Color_0008FCB0(x - o.x, y - o.y, z - o.z, 1.0f); }
+    Color_0008FCB0 operator+(const Color_0008FCB0 &o) const { return Color_0008FCB0(x + o.x, y + o.y, z + o.z, 1.0f); }
+    Color_0008FCB0 operator*(float s) const { return Color_0008FCB0(s * x, s * y, s * z, 1.0f); }
+};
+/* a colour as an opaque 0xffRRGGBB */
+static __forceinline unsigned int PackColor_0008FCB0(Color_0008FCB0 c)
+{
+    return 0xff000000 | ((unsigned char)(int)c.x << 16) | ((unsigned char)(int)c.y << 8) | (unsigned char)(int)c.z;
+}
+/* the same three operations out of line, returning the colour by value */
+__declspec(noinline) Color_0008FCB0 func_00011110(const Color_0008FCB0 &a, const Color_0008FCB0 &b)
+{
+    return Color_0008FCB0(a.x - b.x, a.y - b.y, a.z - b.z, 1.0f);
+}
+__declspec(noinline) Color_0008FCB0 func_00011140(const Color_0008FCB0 &a, float s)
+{
+    return Color_0008FCB0(s * a.x, s * a.y, s * a.z, 1.0f);
+}
+__declspec(noinline) Color_0008FCB0 func_000110E0(const Color_0008FCB0 &a, const Color_0008FCB0 &b)
+{
+    return Color_0008FCB0(a.x + b.x, a.y + b.y, a.z + b.z, 1.0f);
+}
 /* the vector helpers' bodies, visible here as in the original build: the compiler sees that they keep no
    pointer they get, which lets the score-colour copies below be scheduled as in the game */
 __declspec(noinline) float *func_00011110(float *out, float *a, float *b)
@@ -46,11 +93,12 @@ int C_0008FCB0::func_0008FCB0()
     S_0008FCB0_Render *render;
     S_0008FCB0_Game *game = (S_0008FCB0_Game *)D_002A8490;
     if (game->f2E0->f2D4 != 0) return 0;
-    if (game->f274 < game->f270 - 1) goto done;
+    if (game->f274 < game->f270 - 1) return 1;
     render = D_002EFDB8->f4;
     if (((S_0008FCB0_Game *)D_002A8490)->f270 > 1) {
         view = render->f1E0;
-        view.x = 0; view.y = 0; view.w = 640; view.h = 448;
+        view.x = 0;
+        view.y = 0; view.w = 640; view.h = 448;
         render->func_0012B2B0(&view, &saved);
     }
     fD3C->func_001D5AD0();
@@ -176,28 +224,28 @@ int C_0008FCB0::func_0008FCB0()
             }
             int score = f134;
             if (score <= 1000) {
-                float delta[4];
-                float color[4];
-                float f = score * 0.001f;
-                delta[0] = -95.0f*f; delta[1] = 11.0f*f; delta[2] = -35.0f*f;
-                color[0] = delta[0]+143.0f; color[1] = delta[1]+61.0f; color[2] = delta[2]+173.0f;
-                f178->func_0005E9A0(0xff000000 | ((unsigned char)(int)color[0] << 16) | ((unsigned char)(int)color[1] << 8) | (unsigned char)(int)color[2]);
+                Color_0008FCB0 first(143.0f, 61.0f, 173.0f, 255.0f);
+                Color_0008FCB0 last(48.0f, 72.0f, 138.0f, 255.0f);
+                last -= first;
+                last *= score * 0.001f;
+                first += last;
+                f178->func_0005E9A0(0xff000000 | ((unsigned char)(int)first.x << 16) | ((unsigned char)(int)first.y << 8) | (unsigned char)(int)first.z);
             } else if (score <= 2500) {
-                float delta[4];
-                float color[4];
-                float f = (score - 1000.0f) * 0.00066666666f;
-                delta[0] = 0.0f*f; delta[1] = 65.0f*f; delta[2] = -15.0f*f;
-                color[0] = delta[0]+48.0f; color[1] = delta[1]+72.0f; color[2] = delta[2]+138.0f;
-                f178->func_0005E9A0(0xff000000 | ((unsigned char)(int)color[0] << 16) | ((unsigned char)(int)color[1] << 8) | (unsigned char)(int)color[2]);
+                Color_0008FCB0 first(48.0f, 72.0f, 138.0f, 255.0f);
+                Color_0008FCB0 last(48.0f, 137.0f, 123.0f, 255.0f);
+                last -= first;
+                last *= (score - 1000.0f) * 0.00066666666f;
+                first += last;
+                f178->func_0005E9A0(0xff000000 | ((unsigned char)(int)first.x << 16) | ((unsigned char)(int)first.y << 8) | (unsigned char)(int)first.z);
             } else if (score <= 5000) {
-                V4_0008FCB0 color, first, last;
-                float scaled[4];
-                color.x = 48.0f; color.y = 137.0f; color.z = 123.0f; color.w = 255.0f;
-                first = color;
-                color.x = 48.0f; color.y = 137.0f; color.z = 48.0f; color.w = 255.0f;
-                last = color;
-                last = *(V4_0008FCB0 *)func_00011110(&color.x, &last.x, &first.x);
-                color = *(V4_0008FCB0 *)func_000110E0(&last.x, &first.x, func_00011140(scaled, &last.x, (f134-2500.0f)*0.0004f));
+                Color_0008FCB0 first, last, diff, color;
+                first = Color_0008FCB0(48.0f, 137.0f, 123.0f, 255.0f);
+                last = Color_0008FCB0(48.0f, 137.0f, 48.0f, 255.0f);
+                diff = func_00011110(last, first);
+                {
+                    Color_0008FCB0 sum;
+                    color = *(Color_0008FCB0 *)func_000110E0(&sum.x, &first.x, (float *)&func_00011140(diff, (f134-2500.0f)*0.0004f));
+                }
                 f178->func_0005E9A0(0xff000000 | ((unsigned char)(int)color.x << 16) | ((unsigned char)(int)color.y << 8) | (unsigned char)(int)color.z);
             } else if (!f158) {
                 f158 = 1;
@@ -221,18 +269,20 @@ int C_0008FCB0::func_0008FCB0()
                 fD14->func_0005E800(fD24,fD28);
                 t = f178;
                 float scale = t->f34;
-                float px = t->f4, py = t->f8;
-                int alpha = t->f4C;
-                if ((short)alpha >= 4) alpha -= 4; else alpha = 0;
-                py -= 1.0f;
+                short alpha = t->f4C;
+                V4_0008FCB0 pos;
+                pos.x = t->f4; pos.y = t->f8;
+                if (alpha >= 4) alpha -= 4;
+                else alpha = 0;
+                pos.y -= 1.0f;
                 if (!fD90 && !fD94 &&
-                    ((fD98 == 0 && (short)alpha <= 64) ||
-                     (fD98 == 1 && (short)alpha <= 100) ||
-                     (fD98 == 2 && (short)alpha <= 64))) {
+                    ((fD98 == 0 && alpha <= 64) ||
+                     (fD98 == 1 && alpha <= 100) ||
+                     (fD98 == 2 && alpha <= 64))) {
                     fD90 = 2; fD94 = 1;
                 }
                 f178->func_00082400(alpha);
-                f178->func_0005E920(px,py);
+                f178->func_0005E920(pos.x,pos.y);
                 t = f178;
                 if (t->f3C != 1.0f) { t->f3C = 1.0f; t->f4E |= 4; }
                 if (f160 == 2) {
@@ -249,7 +299,7 @@ int C_0008FCB0::func_0008FCB0()
                 fD14->func_001D5AD0();
             }
         } else if (f13C == 1) {
-            if (!(D_002B90A8 & 1)) { D_002B90A8 |= 1; D_002B90A4 = f178->f34; }
+            static float baseScale = f178->f34;
             if (fD30 == 0.0f) {
                 fD08->func_001B1980();
                 fD08->func_001B2270(0xffb73614);
@@ -259,7 +309,7 @@ int C_0008FCB0::func_0008FCB0()
                     fD0C->func_001B2270(0xffb73614);
                     fD0C->func_001B1860(0,-1.0f,128,1.0f,0,0,0,0,1.0f,0,D_00279128*0.5f,0,0);
                 }
-                D_002B90A4 = f178->f34;
+                baseScale = f178->f34;
             }
             int alpha;
             AsmFloatToIntRound((1.0f-fD30/(D_00279128*0.5f))*255.0f,&alpha);
@@ -276,12 +326,13 @@ int C_0008FCB0::func_0008FCB0()
             t->f38 = (t->f38 & 0xffffff) | ((short)alpha << 24); t->f58 |= 2;
             t = f174;
             t->f38 = (t->f38 & 0xffffff) | ((short)alpha << 24); t->f58 |= 2;
-            float f = 1.0f-fD30/D_00279128;
+            float f = fD30/D_00279128;
+            f = 1.0f-f;
             AsmFloatToIntRound(f*255.0f,&alpha);
             f178->func_0005E840(textDC);
             f178->func_0005E9A0(0xffb73614);
             f178->func_00082400(alpha);
-            float scale = D_002B90A4 * 2.0f - f * D_002B90A4;
+            float scale = baseScale * 2.0f - f * baseScale;
             t = f178;
             if (scale != t->f34) { t->f34 = scale; t->f4E |= 6; }
             if (fD30 <= D_00279128) {
@@ -294,8 +345,9 @@ int C_0008FCB0::func_0008FCB0()
         }
     } else if (f13C != 0) func_000843E0(0);
     func_00157960();
-    if (((S_0008FCB0_Game *)D_002A8490)->f270 > 1) render->func_0012B2B0(&saved, 0);
-done:
+    if (((S_0008FCB0_Game *)D_002A8490)->f270 > 1) {
+        render->func_0012B2B0(&saved, 0);
+    }
     return 1;
 }
 
@@ -340,28 +392,21 @@ void OverlayUpdate::func_00090EC0(float dt) {
  f134=(int)(f134*f138);fD9C=1;f160=2;f130=score;
  if(*(int*)(*(char**)(D_002A8490+0x2e0)+4)!=3) {
  *(int*)((char*)f44+0xa40)+=score;
- if(score>*(int*)((char*)f44+0xa58))*(int*)((char*)f44+0xa58)=score;
+ if(score>*(int*)((char*)f44+0xa58)) {
+ *(int*)((char*)f44+0xa58)=score;
  (*(OverlayScoreList**)((char*)f44+0xa60))->func_00109C70(*(void**)((char*)f44+0xa64));
+ }
  (*(OverlayScore**)((char*)f44+0xa64))->func_001094B0();
  }
  if(f134>=D_0027A0B4)(*(OverlaySound**)((char*)this+0xd34))->play(0);
  if(!fD8)func_000843E0(0);
  }
  if(fD9C) {
- char digits[15]={0};
- for(int i=0;i<64;i++)textDC[i]=0;
+ char digits[16]; memset(digits,0,15);
+ memset(textDC,0,64);
  func_001ADCC0(digits,15,D_00277038,f134);
- char mult[25];
- unsigned int first=strlen(mult)%3;
- int n=0;
- for(int i=0;i<(int)strlen(digits);i++) {
- if(i<=(int)first-1)textDC[n]=digits[i];
- else {
- int k=i-(int)first;
- if(i && k && k%3==0)textDC[n++]=',';
- textDC[n]=digits[i];
- }++n;
- }
+ char mult[26];
+ Commas(digits);
  func_001ADCC0(mult,25,D_0027A0A4,(double)f138);
  f16C->func_0005E840(mult);
  fD9C=0;
@@ -378,8 +423,11 @@ void OverlayUpdate::func_00090EC0(float dt) {
  if(f134*f138>(*(float*)((char*)this+0xd54))) {
  int denom=((*(int*)((char*)this+0xd74))*2+1)**(int*)(f48->f52C+0x634c);
  fD64=fD64+((f134*f138-(*(float*)((char*)this+0xd54)))/denom)**(float*)(f48->f52C+0x6350);
- if(fD64>=*(float*)(f48->f52C+0x6350))fD64=*(float*)(f48->f52C+0x6350);
- ++(*(int*)((char*)this+0xd74));(*(float*)((char*)this+0xd54))=f134*f138;
+ if(fD64>=*(float*)(f48->f52C+0x6350)) {
+ fD64=*(float*)(f48->f52C+0x6350);
+ ++(*(int*)((char*)this+0xd74));
+ }
+ (*(float*)((char*)this+0xd54))=f134*f138;
  }
  }
  fD50=fD64 / *(float*)(f48->f52C+0x6350);
@@ -393,7 +441,7 @@ void OverlayUpdate::func_00090EC0(float dt) {
  (*(float*)((char*)this+0xd60))=dt+(*(float*)((char*)this+0xd60));
  if((*(float*)((char*)this+0xd60))>=D_00275548) {
  (*(float*)((char*)this+0xd58))-=D_00275994;(*(float*)((char*)this+0xd60))=0;
- fD50=(*(float*)((char*)this+0xd58)) * (1.0 / *(int*)(f48->f52C+0x634c));
+ {float divisor=(double)*(int*)(f48->f52C+0x634c); const float &value=*(float*)((char*)this+0xd58); fD50=value/divisor;}
  }
  }
  if(fD64==0 && fD50<1) {
@@ -403,7 +451,7 @@ void OverlayUpdate::func_00090EC0(float dt) {
  if(score-(*(float*)((char*)this+0xd54))!=(*(float*)((char*)this+0xd5c))) {
  (*(float*)((char*)this+0xd58))=(*(float*)((char*)this+0xd58))+(score-(*(float*)((char*)this+0xd54))-(*(float*)((char*)this+0xd5c)));
  (*(float*)((char*)this+0xd5c))=f134*f138-(*(float*)((char*)this+0xd54));
- fD50=(*(float*)((char*)this+0xd58)) * (1.0 / *(int*)(f48->f52C+0x634c));
+ {float divisor=(double)*(int*)(f48->f52C+0x634c); const float &value=*(float*)((char*)this+0xd58); fD50=value/divisor;}
  if(fD50>1)fD50=1;
  if(*(int*)&fD50==0x3f800000) {
  fD64=*(float*)(f48->f52C+0x6350);(*(float*)((char*)this+0xd68))=0;(*(int*)((char*)this+0xd6c))=0;(*(float*)((char*)this+0xd54))=f134*f138;

@@ -58,7 +58,7 @@ struct S_000D1980_Mgr {
     char pad0[0x150];
     S_000D1980_Group *f150;
     char pad154[0x270 - 0x154];
-    S_000D1050_View * volatile f270;
+    S_000D1050_View *f270;
 };
 
 /* per-profile save record: two arrays of 8 flags */
@@ -137,8 +137,9 @@ struct S_000D1050_Hud {
 
 extern S_000D1050_Root *D_002A8490;
 extern S_000D1050_Hud *D_002B91AC;
-extern const float D_0027DE70;
-extern const float D_0027ED00;
+/* the view's height: a margin added to the panel's own size */
+static float D_0027DE70 = 16.0f;
+static float D_0027ED00 = 174.0f;
 extern char D_002A64D0[];
 extern char D_00275678[];
 extern char D_0027ECF0[], D_0027ECE4[], D_0027ECD8[], D_0027ECCC[], D_0027ECBC[], D_0027ECB0[], D_0027ECA0[], D_0027EC94[];
@@ -318,14 +319,12 @@ void C_000D0FD0::func_000D1050()
             f2040++;
     }
     if (D_002A8490->f2E0->f4 == 0) {
-        int *dst = f1FF0;
-        int offset = 0x5EC - (int)f1FF0;
-        i = 8;
-        do {
-            S_000D1050_Save *save = D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8);
-            *dst = *(int *)((char *)save + (int)dst + offset) != 0;
-            ++dst;
-        } while (--i);
+        for (i = 0; i < 8; i++) {
+            if (D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8)->f5EC[i] != 0)
+                f1FF0[i] = 1;
+            else
+                f1FF0[i] = 0;
+        }
     }
     f1FE0 = 0;
     f203C = 0;
@@ -340,40 +339,34 @@ void C_000D0FD0::func_000D1050()
             } else if (D_002A8490->f2E0->f4 == 0) {
                 switch (i) {
                 case 0:
-                    if (v >= D_002A8490->f2E0->f2E8) f470=4; else f470=0;
+                    if (v >= D_002A8490->f2E0->f2E8) f470 = 4; else f470 = 0;
                     f470 = v >= D_002A8490->f2E0->f2E0 ? 4 : 0;
                     f470 = v >= D_002A8490->f2E0->f2EC ? 4 : 0;
                     break;
                 case 3:
-                    if (v >= D_002A8490->f2E0->f2E4) f470=4; else f470=0;
+                    if (v >= D_002A8490->f2E0->f2E4) f470 = 4; else f470 = 0;
                     f470 = v >= D_002A8490->f2E0->f2F0 ? 4 : 0;
                     break;
                 case 2:
-                    if (v >= D_002A8490->f2E0->f2F0) f470=4; else f470=0;
-                    if (v >= D_002A8490->f2E0->f2F8 && f2040 >= 7)
-                        f470 = 4;
-                    else
-                        f470 = 0;
+                    if (v >= D_002A8490->f2E0->f2F0) f470 = 4; else f470 = 0;
+                    if (v >= D_002A8490->f2E0->f2F8 && f2040 >= 7) f470 = 4; else f470 = 0;
                     break;
                 case 5:
                     f470 = v >= D_002A8490->f2E0->f2E4 ? 4 : 0;
                     break;
                 case 7:
-                    if (v >= D_002A8490->f2E0->f2F8 && f2040 >= 7)
-                        f470 = 4;
-                    else
-                        f470 = 0;
+                    if (v >= D_002A8490->f2E0->f2F8 && f2040 >= 7) f470 = 4; else f470 = 0;
                     break;
                 case 4:
-                    if (v >= D_002A8490->f2E0->f2E0) f470=4; else f470=0;
+                    if (v >= D_002A8490->f2E0->f2E0) f470 = 4; else f470 = 0;
                     f470 = v >= D_002A8490->f2E0->f2F4 ? 4 : 0;
                     break;
                 case 1:
-                    if (v >= D_002A8490->f2E0->f2EC) f470=4; else f470=0;
+                    if (v >= D_002A8490->f2E0->f2EC) f470 = 4; else f470 = 0;
                     f470 = v >= D_002A8490->f2E0->f2F4 ? 4 : 0;
                     break;
                 case 6:
-                    if (v >= D_002A8490->f2E0->f2EC) f470=4; else f470=0;
+                    if (v >= D_002A8490->f2E0->f2EC) f470 = 4; else f470 = 0;
                     f470 = v >= D_002A8490->f2E0->f2E0 ? 4 : 0;
                     break;
                 }
@@ -421,11 +414,9 @@ void C_000D0FD0::func_000D1050()
         D_002A8490->f2E0->f2FC->func_00094E40(2, 100, 500);
         D_002A8490->f2E0->f2FC->func_00094E40(3, 100, 500);
     }
-    owner = *(S_000D1980_Mgr * volatile *)&owner;
-    double viewAngle = D_0027ED00 + D_0027DE70;
     owner->f270->f34 = 1;
     owner->f270->f38 = 0;
-    owner->f270->func_000BC4C0(32.0f, (float)viewAngle);
+    owner->f270->func_000BC4C0(32.0f, D_0027ED00 + D_0027DE70);
     owner->f270->func_000BC4A0(1.07f, 0.95f);
     owner->f270->func_00093280(1.0f);
     f3CC = 1;

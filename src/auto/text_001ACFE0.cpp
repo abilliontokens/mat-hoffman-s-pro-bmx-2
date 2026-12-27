@@ -8,7 +8,6 @@ extern int D_0028C1DC;
 extern int D_0028C1F0;
 extern int D_002AA2D4;
 extern int D_002EFFD0;
-extern u16 D_001ADCB0;
 extern int D_002AA470;
 extern int D_0028C1B0;
 extern int D_002ABE74;
@@ -53,7 +52,50 @@ static __declspec(noinline) char *func_001ACCF0(int flag, int *sign, unsigned va
 }
 
 extern char D_0028C154[], D_0028C140[];
-static __declspec(noinline) char *func_001ACF30(unsigned value, char *end, int shift, char fmt, int *len)
+/* func_001ACCF0 where the original inlined it: decimal digits of num, written backwards from end */
+static __forceinline char *Conv10(int num, int isUnsigned, int *isNegative, char *end, int *len)
+{
+    char *p = end;
+    unsigned int magnitude = num;
+    if (isUnsigned) {
+        *isNegative = 0;
+    } else {
+        *isNegative = num < 0;
+        if (*isNegative)
+            magnitude = -num;
+    }
+    do {
+        unsigned int q = magnitude / 10;
+        *--p = (char)(magnitude - q * 10) + '0';
+        magnitude = q;
+    } while (magnitude);
+    *len = end - p;
+    return p;
+}
+static __forceinline int StringLength(const char *s) { return strlen(s); }
+static __forceinline char *ConvString(char *s, int *len) { *len = strlen(s); return s; }
+/* the same for the widest integer type, which is 32 bits here as well */
+static __forceinline char *Conv10Quad(int num, int isUnsigned, int *isNegative, char *end, int *len)
+{
+    char *p = end;
+    if (isUnsigned ? (unsigned int)num <= 0xffffffffU : num <= 0x7fffffff)
+        return Conv10(num, isUnsigned, isNegative, end, len);
+    if (isUnsigned) {
+        *isNegative = 0;
+    } else {
+        *isNegative = num < 0;
+        if (*isNegative)
+            num = -num;
+    }
+    do {
+        int q = num / 10;
+        *--p = (char)(num - q * 10) + '0';
+        num = q;
+    } while (num);
+    *len = end - p;
+    return p;
+}
+static __declspec(noinline) char *func_001ACF30(unsigned value, int shift, char *end, char fmt, int *len)
 {
     char *start=end;
     unsigned mask=(1U<<shift)-1;
@@ -68,14 +110,71 @@ static __declspec(noinline) char *func_001ACF80(int value, int shift, char *star
     int mask=(1<<shift)-1;
     const char *digits=fmt=='X'?D_0028C154:D_0028C140;
     if((unsigned)value<=0xffffffffU)
-        return func_001ACF30((unsigned)value,start,shift,fmt,len);
+        return func_001ACF30((unsigned)value,shift,start,fmt,len);
     do { char c=digits[value & mask]; --end; *end=c; value >>= shift; } while(value);
     *len=start-end;
     return end;
 }
 
+/* strlen counting in the caller's own variable */
+static __forceinline void SetLength_001ACFE0(unsigned int *len, const char *s)
+{
+    char c;
+    *len = (unsigned int)s;
+    unsigned int first = *len + 1;
+    do { c = *(const char *)(*len)++; } while (c);
+    *len -= first;
+}
 int func_001EA211(int c);
-char *func_001AC940(int *sign, char *digits, double value, int ndec, int *decpt, int mode);
+double func_001EA2BA(double value, double *ipart);
+static __declspec(noinline) char *func_001AC940(int *sign, char *buf, double arg, int ndigits, int *decpt, int eflag)
+{
+    char *p;
+    double fi, fj;
+    int dp;
+    if (ndigits >= 79) ndigits = 78;
+    dp = 0;
+    *sign = 0;
+    p = buf;
+    if (arg < 0.0) { *sign = 1; arg = -arg; }
+    arg = func_001EA2BA(arg, &fi);
+    if (fi != 0.0) {
+        char *p1 = buf + 0x50;
+        while (p1 > buf && fi != 0.0) {
+            fj = func_001EA2BA(fi * 0.1, &fi);
+            *--p1 = '0' - (int)((fj + 0.03) * -10.0);
+            dp++;
+        }
+        while (p1 < buf + 0x50) *p++ = *p1++;
+    } else if (arg > 0.0) {
+        while ((fj = arg * 10.0) < 1.0) { arg = fj; dp--; }
+    }
+    char *p1;
+    int offset; if (ndigits) offset=ndigits; else offset=ndigits;
+    char *base; if (ndigits) base=buf; else base=buf;
+    p1 = offset + base;
+    if (eflag == 0) p1 += dp;
+    *decpt = dp;
+    if (p1 < buf) { buf[0] = 0; return buf; }
+    while (p <= p1 && p < buf + 0x50) {
+        arg = func_001EA2BA(arg * 10.0, &fj);
+        *p++ = (int)fj + '0';
+    }
+    if (p1 >= buf + 0x50) { buf[0x4f] = 0; return buf; }
+    p = p1;
+    *p1 += 5;
+    while (*p1 > '9') {
+        *p1 = '0';
+        if (p1 > buf) { ++*--p1; }
+        else {
+            *p1 = '1';
+            ++*decpt;
+            if (eflag == 0) { if (p > buf) *p = '0'; p++; }
+        }
+    }
+    *p = 0;
+    return buf;
+}
 static __declspec(noinline) char *func_001ACD40(int ndec, char fmt, double value, int alt, int *sign, char *buf, int *outlen)
 {
  int decpt; char expbuf[10]; char digits[0x50]; char *src; char *p=buf; int esign; unsigned int len; char format;
@@ -211,22 +310,23 @@ struct SpriteTweak {
 int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmtArg, void *b)
 {
  const char *&fmt=fmtArg;
- unsigned int *&args=(unsigned int *&)b;
+ va_list &args=(va_list &)b;
+ char *s;
  char *end=range->end;
- char *out=range->cur;
+ char *out;
  char sign, pad;
  char small[2];
  char buffer[512];
- char *s=0;
- int length,negative;
- int precision=0,width=0;
- unsigned int count=0;
+ int length;
+ int negative;
+ int precision,width;
+ unsigned int count;
  unsigned int value;
- *(volatile unsigned int *)&value=0;
  double number;
- char c=*fmt;
- if(c) do {
-  if(c!='%') {
+ count=0; width=0; precision=0; value=0; s=0;
+ out=range->cur;
+ while(*fmt) {
+  if(*fmt!='%') {
    if(out>=end) {
     range->cur=out;
     if(((int (*)(S_001ACFE0_Range *))callback)(range)) return -1;
@@ -237,8 +337,8 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmtA
    goto next;
   }
   {
-   int alternate,plus,space,right,emit,hasWidth,hasPrecision,kind;
-   emit=right=1; space=plus=alternate=0; sign=0; pad=' ';
+   int emit,right,space,plus,alternate,hasWidth,hasPrecision,kind;
+   right=emit=1; alternate=plus=space=0; sign=0; pad=' ';
    ++fmt;
    if(!func_001EA23F(*fmt)) {
     for(;;) {
@@ -255,139 +355,144 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmtA
      while(func_001EA268(*fmt)) width=width*10+*fmt++-'0';
      hasWidth=1;
     } else if(*fmt=='*') {
-     width=(int)*args++; ++fmt; hasWidth=1;
+     width=va_arg(args,int); ++fmt; hasWidth=1;
      if(width<0) {right=0;width=-width;}
     } else hasWidth=0;
     if(*fmt=='.') {
-     ++fmt; hasPrecision=1;
+     hasPrecision=1; ++fmt;
      if(func_001EA268(*fmt)) {
       precision=*fmt++-'0';
       while(func_001EA268(*fmt)) precision=precision*10+*fmt++-'0';
      } else if(*fmt=='*') {
-      precision=(int)*args++; ++fmt;
+      precision=va_arg(args,int); ++fmt;
       if(precision<0) precision=0;
-     } else hasPrecision=0;
+     } else precision=0;
     } else hasPrecision=0;
-   } else {hasWidth=hasPrecision=0;}
-   if(!func_001E8BB0(fmt,D_0028C17C,3)) {fmt+=3;kind=0;}
-   else if(*fmt=='q') {++fmt;kind=0;}
-   else if(*fmt=='l') {++fmt;kind=1;}
-   else if(*fmt=='h') {++fmt;kind=2;}
+   } else {hasPrecision=hasWidth=0;}
+   if(!func_001E8BB0(fmt,D_0028C17C,3)) {kind=0;fmt+=3;}
+   else if(*fmt=='q') {kind=0;++fmt;}
+   else if(*fmt=='l') {kind=1;++fmt;}
+   else if(*fmt=='h') {kind=2;++fmt;}
    else kind=3;
-   c=*fmt;
-   switch(c) {
-   case 'U':
+   switch(*fmt) {
    case 'u':
     if(kind==0) {
-     unsigned int n=*args++;
-     s=buffer+512; negative=0;
-     if(n<=0xffffffffU) {
-      do {unsigned int q=n/10;*--s=(char)(n-q*10)+'0';n=q;}while(n);
-     } else {
-      int v=(int)n;
-      do {int q=v/10;*--s=(char)(v-q*10)+'0';v=q;}while(v);
-     }
+     int n=va_arg(args,int);
+     s=Conv10Quad(n,1,&negative,buffer+sizeof(buffer),&length);
     } else {
-     if(kind==1) value=*args++;
-     else if(kind==2) value=(unsigned short)*args++;
-     else value=*args++;
-     s=buffer+512; negative=0;
-     unsigned int n=value;
-     do {unsigned int q=n/10;*--s=(char)(n-q*10)+'0';n=q;}while(n);
+     if(kind==1) value=va_arg(args,unsigned int);
+     else if(kind==2) value=(unsigned short)va_arg(args,unsigned int);
+     else value=va_arg(args,unsigned int);
+     s=Conv10(value,1,&negative,buffer+sizeof(buffer),&length);
     }
-    length=buffer+512-s;
     if(hasPrecision && length<precision) {int n=precision-length;length+=n;do {*--s='0';}while(--n);}
     break;
-   case 'd': case 'i':
-    ++args;
+   case 'd': case 'i': {
     if(kind==0) {
-     int n=(int)args[-1];
-     s=buffer+512;
-     if(n<=0x7fffffff) {
-      negative=n<0;
-      if(negative)n=-n;
-      unsigned int v=(unsigned)n;
-      do {unsigned q=v/10;*--s=(char)(v-q*10)+'0';v=q;}while(v);
-     } else {
-      negative=n<0;
-      if(negative)n=-n;
-      do {int q=n/10;*--s=(char)(n-q*10)+'0';n=q;}while(n);
-     }
-     length=buffer+512-s;
+     int n=va_arg(args,int);
+     s=Conv10Quad(n,0,&negative,buffer+sizeof(buffer),&length);
     } else {
-     if(kind==1)value=args[-1];
-     else if(kind==2)value=(short)args[-1];
-     else value=args[-1];
-     s=func_001ACCF0(0,&negative,value,buffer+512,&length);
+     if(kind==1)value=va_arg(args,int);
+     else if(kind==2)value=(short)va_arg(args,int);
+     else value=va_arg(args,int);
+     s=func_001ACCF0(0,&negative,value,buffer+sizeof(buffer),&length);
     }
     if(hasPrecision && length<precision) {int n=precision-length;length+=n;do {*--s='0';}while(--n);}
     if(negative)sign='-'; else if(plus)sign='+';else if(space)sign=' ';
     break;
+   }
    case 'o': {
-    value=*args++;
-    if(kind==2)value=(unsigned short)value;
-    s=buffer+512;
-    do {*--s=D_0028C118[value&7];value>>=3;}while(value);
-    length=buffer+512-s;
+    if(!kind) {int n=va_arg(args,int);s=func_001ACF80(n,3,buffer+sizeof(buffer),*fmt,&length);}
+    else {
+     unsigned int bits;
+     if(kind==1)bits=va_arg(args,unsigned int);
+     else if(kind==2)bits=(unsigned short)va_arg(args,unsigned int);
+     else bits=va_arg(args,unsigned int);
+     s=func_001ACF30(bits,3,buffer+sizeof(buffer),*fmt,&length);
+    }
     if(hasPrecision && length<precision) {int n=precision-length;length+=n;do {*--s='0';}while(--n);}
     if(alternate && *s!='0'){*--s='0';++length;}
     break;
    }
    case 'x': case 'X': {
-    unsigned int original=value=*args++;
-    if(kind==2)value=(unsigned short)value;
-    char *digits=*fmt=='X'?D_0028C12C:D_0028C118;
-    s=buffer+512;
-    do {*--s=digits[value&15];value>>=4;}while(value);
-    length=buffer+512-s;
+    if(!kind) {int n=va_arg(args,int);s=func_001ACF80(n,4,buffer+sizeof(buffer),*fmt,&length);}
+    else {
+     unsigned int bits;
+     if(kind==1)bits=va_arg(args,unsigned int);
+     else if(kind==2)bits=(unsigned short)va_arg(args,unsigned int);
+     else bits=va_arg(args,unsigned int);
+     s=func_001ACF30(bits,4,buffer+sizeof(buffer),*fmt,&length);
+    }
     if(hasPrecision && length<precision) {int n=precision-length;length+=n;do {*--s='0';}while(--n);}
-    if(alternate && original) {*--s=*fmt;*--s='0';length+=2;}
+    if(alternate && value) {*--s=*fmt;*--s='0';length+=2;}
     break;
    }
    case 's':
-    s=(char *)*args++;
-    if(s) {length=strlen(s);if(hasPrecision && precision<length)length=precision;}
-    else {s=D_0028C174;length=6;}
-    pad=' ';break;
+    s=va_arg(args,char *);
+    if(s) {
+     length=strlen(s);
+     length=hasPrecision && precision<length ? precision : length;
+    }
+    else {
+     s=D_0028C174;
+     length=6;
+    }
+    pad=' ';
+    break;
    case 'e': case 'E': case 'f': {
-    args+=2;
-    number=*(double *)(args-2);
-    s=func_001ACD40(hasPrecision?precision:6,*fmt,number,alternate,&negative,buffer+1,&length);
+    number=va_arg(args,double);
+    s=func_001ACD40(!hasPrecision?6:precision,*fmt,number,alternate,&negative,buffer+1,&length);
     if(negative)sign='-';else if(plus)sign='+';else if(space)sign=' ';
     break;
    }
    case 'g': case 'G': {
-    int p=hasPrecision?precision:6;
-    if(!p)precision=p=1;
-    s=func_001ACB40(*(double *)((args+=2)-2),p,buffer+1,alternate);
-    if(*s=='-'){sign='-';++s;}else if(plus)sign='+';else if(space)sign=' ';
-    char *e;
-    length=strlen(s);
+    if(!hasPrecision)precision=6;
+    else if(!precision)precision=1;
+    s=func_001ACB40(va_arg(args,double),precision,buffer+1,alternate);
+    if(*s=='-'){sign='-';length=(int)s++;++length;}else {if(plus)sign='+';else if(space)sign=' ';length=(int)s;}
+    {
+     int first=length+1;
+     char c;
+     do {c=*(const char *)length;++length;} while(c);
+     length-=first;
+    }
     if(alternate && !func_001E9260(s,'.')){s[length++]='.';s[length]=0;}
-    if(*fmt=='G'){e=func_001E9260(s,'e');if(e)*e='E';}
+    if(*fmt=='G') {
+     char *e=func_001E9260(s,'e');
+     if(e) *e='E';
+    }
     break;
    }
-   case 'c': small[0]=(char)*args++;s=small;length=1;pad=' ';break;
+   case 'c': small[0]=(char)va_arg(args,int);s=small;length=1;pad=' ';break;
    case '%': small[0]='%';s=small;length=1;pad=' ';break;
    case 'n':
-    if(kind==2) *(short *)*args++=(short)count;
-    else *(int *)*args++=count;
+    if(kind==0) *va_arg(args,int *)=count;
+    else if(kind==1) *va_arg(args,long *)=count;
+    else if(kind==2) *va_arg(args,short *)=(short)count;
+    else *va_arg(args,int *)=count;
     emit=0;break;
-   case 'p':
+   case 'p': {
+    unsigned int address;
     ++fmt;
-    if(!*fmt) goto done;
-    if(*fmt!='p'){s=D_0028C168;length=8;sign=0;break;}
-    value=*args++;s=buffer+512;
-    do {*--s=D_0028C118[value&15];value>>=4;}while(value);
-    length=buffer+512-s;pad=' ';break;
-   case 0: goto done;
-   default: small[0]='%';small[1]=c;s=small;length=2;pad=' ';break;
+    switch(*fmt) {
+    case 0: continue;
+    case 'p':
+     address=va_arg(args,unsigned int);s=buffer+sizeof(buffer);
+     do {*--s=D_0028C118[address&15];address>>=4;}while(address);
+     length=buffer+sizeof(buffer)-s;pad=' ';break;
+    default:
+     s=D_0028C168;length=8;sign=0;break;
+    }
+    break;
+   }
+   case 0: continue;
+   default: small[0]='%';small[1]=*fmt;s=small;length=2;pad=' ';break;
    }
    if(sign && s!=D_0028C174 && s!=small){*--s=sign;++length;}
    if(hasWidth && right==1 && width>length) {
     if(pad=='0' && sign) {
      if(out>=end){range->cur=out;if(((int (*)(S_001ACFE0_Range *))callback)(range))return -1;out=range->cur;end=range->end;}
-     *out++=*s++;++count;--length;--width;
+     *out++=*s;++count;++s;--length;--width;
     }
     do {
      if(out>=end){range->cur=out;if(((int (*)(S_001ACFE0_Range *))callback)(range))return -1;out=range->cur;end=range->end;}
@@ -398,7 +503,7 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmtA
     int n=length;
     while(n) {
      if(out>=end){range->cur=out;if(((int (*)(S_001ACFE0_Range *))callback)(range))return -1;out=range->cur;end=range->end;}
-     *out++=*s++;++count;--n;
+     *out++=*s;++count;++s;--n;
     }
    }
    if(hasWidth && !right && width>length) {
@@ -410,12 +515,16 @@ int func_001ACFE0(const u16 *callback, S_001ACFE0_Range *range, const char *fmtA
   }
 next:
   ++fmt;
-  c=*fmt;
- } while(c);
-done:
+ }
  range->cur=out;
  if(out>=end && ((int (*)(S_001ACFE0_Range *))callback)(range))return -1;
  return count;
+}
+
+/* 0x001ADCB0 (still merged with func_001ACFE0): the buffer is full, stop formatting */
+int func_001ADCB0(S_001ACFE0_Range *)
+{
+    return -1;
 }
 
 int func_001ADCC0(char *buf, int count, int a3, int a4)
@@ -428,7 +537,7 @@ int func_001ADCC0(char *buf, int count, int a3, int a4)
     }
     range.cur = buf;
     range.end = buf + count - 1;
-    n = func_001ACFE0(&D_001ADCB0, &range, (const char *)a3, (unsigned int *)&a4);
+    n = func_001ACFE0((const u16 *)func_001ADCB0, &range, (const char *)a3, (unsigned int *)&a4);
     *range.cur = 0;
     if (n == -1) {
         n = count;
@@ -446,7 +555,7 @@ int func_001ADD20(char *buf, int count, int a3, void *a4)
     }
     range.cur = buf;
     range.end = buf + count - 1;
-    n = func_001ACFE0(&D_001ADCB0, &range, (const char *)a3, (unsigned int *)a4);
+    n = func_001ACFE0((const u16 *)func_001ADCB0, &range, (const char *)a3, (unsigned int *)a4);
     *range.cur = 0;
     if (n == -1) {
         n = count;

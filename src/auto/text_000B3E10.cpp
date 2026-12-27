@@ -273,6 +273,18 @@ struct C_000B4300 {
     char f2a9;
     char pad2aa;
     char f2ab;
+    __forceinline int FindEntry(S_B4530_List *list, S_B3E10_Info *info, S_B4530_Ent **entry)
+    {
+        int index = info->f4b8 - 1;
+
+        for (int i = 0; i < list->f40; i++) {
+            if (list->f50[i]->f0 == f50 && list->f50[i]->f4 == index && info->f518->f14 == 0) {
+                *entry = list->f50[i];
+                return 1;
+            }
+        }
+        return 0;
+    }
     int func_000B4530(float dt);
     void func_000B2630(void);
     void func_000B2930(void);
@@ -301,6 +313,12 @@ struct C_000B4300 {
         _ReadWriteBarrier();
         D_002EFE08->func_0018CF40(f38, fn, a, b, c, 1);
     }
+    void B4300_RegVia(volatile B4300_Cb &fn, B4300_Cb cb, const char *a, const char *b, const char *c)
+    {
+        fn = cb;
+        _ReadWriteBarrier();
+        D_002EFE08->func_0018CF40(f38, fn, a, b, c, 1);
+    }
 };
 
 
@@ -319,8 +337,7 @@ void C_000B4300::func_000B3E10(void)
     char path2[0x104];
     S_B3E10_Info *info;
     S_B3E10_Obj *o;
-    long limit;
-    B4300_Cb callback;
+    int limit;
 
     if (func_001EA426(this->f3c->f3c, D_002764F0) == 0)
         return;
@@ -385,18 +402,18 @@ void C_000B4300::func_000B3E10(void)
         D_002A60B0[n4] = 0;
     }
     if (D_002EFE08->func_0018E740(this, D_0027D1E0) == 0) {
-        callback = &C_000B4300::func_000B3330;
-        B4300_Cb volatile &cb = callback;
-        B4300_Reg(cb, D_0027D1BC, D_0027D1D0, D_0027D1D8);
-        cb = B4300_CbOf(D_000B1E50);
-        B4300_Reg(cb, D_0027D1AC, D_0027D1D0, D_0027D1D8);
-        cb = B4300_CbOf(D_000B1E60);
-        B4300_Reg(cb, D_0027D194, D_0027D1A4, D_0027D1D8);
-        cb = B4300_CbOf(D_000B1E70);
-        B4300_Reg(cb, D_0027D178, D_0027D18C, D_0027D1D8);
-        info = this->f3c;
-        D_002EFE08->func_00191270(this, D_0027D1E0, (S_B4300_Stream *)info->f348, info->f384);
+        volatile B4300_Cb fn;
+        volatile B4300_Cb cb1 = &C_000B4300::func_000B3330;
+        B4300_RegVia(fn, cb1, D_0027D1BC, D_0027D1D0, D_0027D1D8);
+        volatile B4300_Cb cb2 = &C_000B4300::func_000B1E50;
+        B4300_RegVia(fn, cb2, D_0027D1AC, D_0027D1D0, D_0027D1D8);
+        volatile B4300_Cb cb3 = &C_000B4300::func_000B1E60;
+        B4300_RegVia(fn, cb3, D_0027D194, D_0027D1A4, D_0027D1D8);
+        volatile B4300_Cb cb4 = &C_000B4300::func_000B1E70;
+        B4300_RegVia(fn, cb4, D_0027D178, D_0027D18C, D_0027D1D8);
     }
+    info = this->f3c;
+    D_002EFE08->func_00191270(this, D_0027D1E0, (S_B4300_Stream *)info->f348, info->f384);
     this->v70();
     info = this->f3c;
     if (info != 0) {
@@ -459,30 +476,28 @@ C_000B4300 *C_000B4300::func_000B4300(S_B4300_Stream * volatile a, S_B4300_Strea
 int C_000B4300::func_000B4530(float dt)
 {
     float tmp[4];
-    int zero;
-    memset(&zero,0,sizeof zero);
 
-    if (f1a0 == (char)zero) {
+    if (f1a0 == 0) {
         int id = D_002A829C->func_001617F0(f9c, 1);
         f3c->f400->func_00181DB0(id);
         f3c->f400->func_001820B0((void *)func_00192300, this, id);
         f1a0 = 1;
     }
-    if (D_002A8490->f124 == zero) {
-        if (D_002A8490->f2a4->f1c8 == zero) {
-            if (f1a2 == (char)zero) {
-                f3c->f400->func_00199A70(zero, f7c);
-                if (f2a8 == (char)zero) {
-                    if (f2a9 == (char)zero) {
-                        if (f2ab == (char)zero)
+    if (D_002A8490->f124 == 0) {
+        if (D_002A8490->f2a4->f1c8 == 0) {
+            if (f1a2 == 0) {
+                f3c->f400->func_00199A70(0, f7c);
+                if (f2a8 == 0) {
+                    if (f2a9 == 0) {
+                        if (f2ab == 0)
                             func_000B2630();
-                        if (f74 == zero)
+                        if (f74 == 0)
                             func_000B2930();
                     }
                     func_000B3C30();
-                    if (f70 == 1 && f2a9 == (char)zero)
+                    if (f70 == 1 && f2a9 == 0)
                         func_000B3B40();
-                } else if (f74 == zero) {
+                } else if (f74 == 0) {
                     func_000B2510(0x5a);
                     func_000B2450(f64);
                     float d = func_00011170(func_00011110(tmp, f8c, f7c));
@@ -491,7 +506,7 @@ int C_000B4300::func_000B4530(float dt)
                     } else if (f64 != D_00275544) {
                         f64 = 0.0f;
                         f68 = 0.0f;
-                        if (f78 != zero)
+                        if (f78 != 0)
                             f44->f28->f8->func_001A2AA0(2);
                     }
                 }
@@ -518,40 +533,17 @@ int C_000B4300::func_000B4530(float dt)
                 }
                 if (f5c >= 0x5a) {
                     f5c = 0x5a;
-                    f1a1 = (char)zero;
-                } else if (f5c <= zero) {
-                    f5c = zero;
-                    f1a1 = (char)zero;
+                    f1a1 = 0;
+                } else if (f5c <= 0) {
+                    f5c = 0;
+                    f1a1 = 0;
                 }
             }
-            if (f3c->func_0012FE50(dt * f64, zero) == 0) {
-                S_B3E10_Info *owner=f3c;
-                unsigned int k = owner->f4b8 - 1;
-                S_B4530_List *l = D_002B9134;
-                int n = l->f40;
-                S_B3E10_Info *volatile info = owner;
-                int i;
-                i=0;
-                if (n > zero) {
-                u32 key;
-                S_B4530_Ent **volatile rows=l->f50;
-                S_B4530_Ent **scan=l->f50;
-                key=f50;
-                do {
-                    if ((*scan)->f0 == key && (*scan)->f4 == k) {
-                        S_B3E10_Info *current=info;
-                        int flag=current->f518->f14;
-                        if(flag == 0) goto found;
-                    }
-                    ++i;
-                    ++scan;
-                } while (i<n);
-                goto done;
-found:
-                S_B4530_Ent *selected=rows[i];
-                func_000B2C20(selected->fC, selected->f10);
-done:
-                ;
+            if (f3c->func_0012FE50(dt * f64, 0) == 0) {
+                S_B4530_Ent *entry = 0;
+
+                if (FindEntry(D_002B9134, f3c, &entry)) {
+                    func_000B2C20(entry->fC, entry->f10);
                 }
             }
         } else {

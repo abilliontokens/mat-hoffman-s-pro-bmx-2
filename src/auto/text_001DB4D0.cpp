@@ -4,11 +4,15 @@
 #include <new>
 struct WaterVec { float x,y,z,w; WaterVec(){ x=y=z=0; w=1; } WaterVec(float a,float b,float c,float d):x(a),y(b),z(c),w(d){} };
 struct WaterPosition { void func_00199A70(int,WaterVec*); };
+static void WaterStore(WaterVec *v, WaterVec w) { *v=w; }
 struct WaterGlobals { char pad[0x2c]; char *entries; };
 extern WaterGlobals *D_002F08BC;
-extern float D_002AC808,D_002AC804,D_002AC800,D_002AC7FC;
-extern const float D_002AC828,D_002AC824,D_002AC820,D_002AC81C;
-extern const float D_002AC818,D_002AC814,D_002AC810,D_002AC80C;
+extern float D_002AC808,D_002AC804,D_002AC800;
+static float D_002AC7FC = -128.0f;
+extern const float D_002AC828,D_002AC824,D_002AC820;
+extern const float D_002AC818,D_002AC814,D_002AC810;
+static float D_002AC81C = -256.0f;
+static float D_002AC80C = -128.0f;
 struct WaterConfig {
  char pad0[0x54]; int f54; char pad58[0x10]; int f68;
  char pad6C[0x64]; void *fD0;
@@ -115,7 +119,7 @@ int func_001DB560(char *owner,char *arg) {
  float x=(p.x-*(float*)(entry+8))*D_002AC804+offset.x;
  float z=(p.z-*(float*)(entry+16))*D_002AC800+offset.z;
  *a=WaterVec(D_002AC808,0,0,0);
- *b=WaterVec(0,D_002AC7FC,0,0);
+ *b=WaterVec(0.0f,D_002AC7FC,0,0);
  *c=WaterVec(x,z,1,0);
  return 0;
  } return 1;

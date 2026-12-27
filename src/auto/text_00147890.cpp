@@ -348,9 +348,11 @@ int C_00147890::func_00147890(char *name)
 }
 
 #pragma optimize("s", on)
-void C_00148740::func_00148740(unsigned int flags)
+__declspec(naked) void C_00148740::func_00148740(unsigned int flags)
 {
-    C_001490A0 *p = (C_001490A0 *)((unsigned int)this - 4u);
-    p->func_001490A0(flags);
+    __asm {
+        sub ecx, 4
+        jmp C_001490A0::func_001490A0
+    }
 }
 #pragma optimize("", on)

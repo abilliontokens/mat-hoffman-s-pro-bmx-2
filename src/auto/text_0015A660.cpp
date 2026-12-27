@@ -14,6 +14,48 @@ struct S_0015A660_Locals { C_0015A660 *volatile self; unsigned __int64 prev, fre
 #pragma pack(pop)
 #pragma pack(push,4)
 struct S_0015A660_Counters { unsigned __int64 prev, freq, cur; };
+int __stdcall func_001DD117(unsigned __int64 *p);
+int __stdcall func_001DD128(unsigned __int64 *p);
+/* count the time stamp ticks in one second of the performance counter */
+static __forceinline int MeasureTicks_0015A660(__int64 *ticks)
+{
+ unsigned __int64 prev, freq, cur;
+ if (!func_001DD128(&freq)) return 0;
+ __int64 total=0;
+ unsigned int beginLo, beginHi, endLo, endHi;
+ func_001DD117(&prev);
+ AsmRdtsc(&beginLo, &beginHi);
+ while (total < (__int64)freq) {
+ func_001DD117(&cur);
+ total += cur-prev;
+ prev=cur;
+ }
+ AsmRdtsc(&endLo, &endHi);
+ __int64 begin, end;
+ ((unsigned int *)&begin)[0]=beginLo;
+ ((unsigned int *)&begin)[1]=beginHi;
+ ((unsigned int *)&end)[0]=endLo;
+ ((unsigned int *)&end)[1]=endHi;
+ *ticks=end-begin;
+ return 1;
+}
+/* wait one second of the performance counter; the time stamp at its start */
+static __forceinline int WaitSecond_0015A660(unsigned int *beginLo, unsigned int *beginHi)
+{
+ unsigned __int64 prev, freq, cur;
+ if (!func_001DD128(&freq)) return 0;
+ __int64 total=0;
+ func_001DD117(&prev);
+ AsmRdtsc(beginLo, beginHi);
+ while (total < (__int64)freq) {
+ func_001DD117(&cur);
+ total += cur-prev;
+ prev=cur;
+ }
+ return 1;
+}
+/* one reading of the performance counter */
+struct Count_0015A660 { unsigned __int64 value; Count_0015A660() {} };
 union S_0015A660_Stamp { struct { unsigned int lo, hi; }; __int64 value; };
 #pragma pack(pop)
 void func_001D3F50(void);
@@ -22,6 +64,11 @@ int __stdcall func_001DD117(unsigned __int64 *p);
 extern "C" unsigned __int64 __rdtsc();
 #pragma intrinsic(__rdtsc)
 extern float D_00276278;
+/* the meter's rate from the time stamp ticks counted in one second */
+static __forceinline void SetRate_0015A660(C_0015A660 *self, __int64 ticks)
+{
+ self->f28=D_00276278/ticks;
+}
 
 struct HMRec {
     int f00;
@@ -426,25 +473,22 @@ struct JoystickDevice {
 #pragma optimize("a", on)
 void *C_0015A660::func_0015A660()
 {
- S_0015A660_Counters b;
- func_001D3F50();
- if (func_001DD128(&b.freq)) {
- __int64 total=0;
- unsigned int begin[2], end[2];
- if (0) { func_001DD117((unsigned __int64 *)begin); func_001DD117((unsigned __int64 *)end); }
- func_001DD117(&b.prev);
- AsmRdtsc(&begin[0], &begin[1]);
- while (total < (__int64)b.freq) {
- func_001DD117(&b.cur);
- total += b.cur-b.prev;
- b.prev=b.cur;
- }
- AsmRdtsc(&end[0], &end[1]);
- __int64 ticks=*(unsigned __int64 *)end-*(unsigned __int64 *)begin;
- f28=D_00276278/ticks;
- return this;
- }
- return 0;
+    __int64 prev, freq, cur, end, begin;
+    func_001D3F50();
+    if (func_001DD128((unsigned __int64 *)&freq)) {
+        __int64 total = 0;
+        func_001DD117((unsigned __int64 *)&prev);
+        begin = AsmRdtsc64();
+        while (total < freq) {
+            func_001DD117((unsigned __int64 *)&cur);
+            total += cur - prev;
+            prev = cur;
+        }
+        end = AsmRdtsc64();
+        f28 = D_00276278 / (end - begin);
+        return this;
+    }
+    return 0;
 }
 #pragma optimize("", on)
 void C_0015A740::func_0015A740(void)

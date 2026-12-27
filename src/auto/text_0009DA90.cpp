@@ -288,10 +288,13 @@ int C_0009DFC0::func_0009DC50(float dt) {
  for(int i=0;i<count;i++){
  if(f64->f11c<f64->f124){
  float index=(float)i;
- float r=(float)func_001E8833()*D_002754B0;
- P_9E120 *p=f64->f12c[f64->f11c];
- V4_9E120 random; random.x=vel.x*r; { double y=vel.y; *(unsigned int *)&p->f2c = f1F0; random.y=(float)y*r; } random.z=vel.z*r; random.w=1.0f;
- V4_9E120 scaled=random*interval;
+ int seed=func_001E8833();
+ P_9E120 **particles=f64->f12c;
+ float r=(float)seed*D_002754B0;
+ P_9E120 *p=particles[f64->f11c];
+ V4_9E120 random=vel*(double)r;
+ p->f2c=*(float*)&f1F0;
+  V4_9E120 scaled=random*interval;
  V4_9E120 displacement=V4_9E120(step.x+scaled.x,step.y+scaled.y,step.z+scaled.z)*index;
  p->pos=V4_9E120(pos.x+displacement.x,pos.y+displacement.y,pos.z+displacement.z);
  p->f28=f188; p->f38=f178; p->f40=f174; p->f48=this;

@@ -195,44 +195,58 @@ struct C_000DCBF0 {
 #pragma optimize("t", on)
 int C_000DCC20::func_000DCE10(void)
 {
- int storage[0x41];
- char *buf=(char*)storage;
- void *mem=0;
- int ret;
- if(unk2D0!=0){
- mem=func_001E8A44((int)&D_00080000);
- int src,dst;
- if(unk2D8>unk2DC){src=4;dst=0;}else{src=0;dst=4;}
- int i;
- for(i=0;i<4;i++){
- void *s=arr368[src+i]->v40(0,0,0);
- void *d=arr368[dst+i]->v40(0,0,0);
- memcpy(d,s,0x20000);
- arr368[src+i]->v44(0);arr368[dst+i]->v44(0);
- }
- func_001ADCC0(buf,0x104,&D_00277A04,&D_00277A0C,unk2D8);
- int r=D_002A8490->f2E0->f2CC->func_001D4590((char*)unk2BC->func_000928D0(),buf,(int)mem,(int)&D_00080000);
- if(r!=1){
- if(r==-1){
- r=(int)func_001E8A44((int)&D_00080000);
- unsigned int *z=(unsigned int*)(void*)r;
- unsigned int n=(unsigned int)&D_00020000;
- __assume(n>0);
- while(n--)*z++=0;
- D_002A8490->f2E0->f2CC->func_001D4440((char*)unk2BC->func_000928D0(),buf,(int)(void*)r,(int)&D_00080000);
- func_001E891B((void*)r);
- }else{ret=0;goto done;}
- }
- D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8);
- D_002A8490->f2E0->f2C0->func_0005C6A0();
- for(i=0;i<4;i++){
- void*d=arr368[src+i]->v40(0,0,0);
- memcpy(d,(char*)mem+i*(int)&D_00020000,0x20000);
- arr368[src+i]->v44(0);
- }
- }
- ret=1;
+    char buf[0x104];
+    void *mem = 0;
+    int ret;
+
+    if (unk2D0 != 0) {
+        mem = func_001E8A44((int)&D_00080000);
+        int src, dst;
+        if (unk2D8 > unk2DC) {
+            src = 4;
+            dst = 0;
+        } else {
+            src = 0;
+            dst = 4;
+        }
+        int i;
+        for (i = 0; i < 4; i++) {
+            void *s = arr368[src + i]->v40(0, 0, 0);
+            void *d = arr368[dst + i]->v40(0, 0, 0);
+            memcpy(d, s, 0x20000);
+            arr368[src + i]->v44(0);
+            arr368[dst + i]->v44(0);
+        }
+        func_001ADCC0(buf, 0x104, &D_00277A04, &D_00277A0C, unk2D8);
+        int r = D_002A8490->f2E0->f2CC->func_001D4590((char *)unk2BC->func_000928D0(), buf, (int)mem, (int)&D_00080000);
+        if (r != 1) {
+            if (r == -1) {
+                void *tmp;
+                if (mem) tmp = func_001E8A44((int)&D_00080000);
+                else tmp = func_001E8A44((int)&D_00080000);
+                unsigned int *z = (unsigned int *)tmp;
+                unsigned int n = (unsigned int)&D_00020000;
+                __assume(n > 0);
+                while (n--) *z++ = 0;
+                D_002A8490->f2E0->f2CC->func_001D4440((char *)unk2BC->func_000928D0(), buf, (int)tmp, (int)&D_00080000);
+                func_001E891B(tmp);
+            } else {
+                ret = 0;
+                goto done;
+            }
+        }
+        D_002A8490->f2E0->f2C0->func_0005C020(D_002A8490->f2E0->f2D8);
+        D_002A8490->f2E0->f2C0->func_0005C6A0();
+        for (i = 0; i < 4; i++) {
+            void *d = arr368[src + i]->v40(0, 0, 0);
+            memcpy(d, (char *)mem + i * (int)&D_00020000, 0x20000);
+            arr368[src + i]->v44(0);
+        }
+    }
+    ret = 1;
 done:
- if(mem!=0)func_001E891B(mem);
- return ret;
+    if (mem != 0) {
+        func_001E891B(mem);
+    }
+    return ret;
 }

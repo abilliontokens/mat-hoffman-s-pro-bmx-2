@@ -763,31 +763,31 @@ void *C_001BF430::func_001BF430(int a0, int a1)
 
 void C_001BF490::func_001BF490(C_001BF490_Item *a0)
 {
-    long off = 0;
-    const int * volatile flag = a0->unk44;
-    do {
-        if (*flag != 0) {
-            S_001BF3C0_List *list = *(S_001BF3C0_List **)((char *)unk2C + off);
+    for (int i = 0; i < 8; i++) {
+        if (a0->unk44[i] != 0) {
+            S_001BF3C0_List *list = unk2C[i];
             if (list->head == 0) {
                 S_001BF3C0_Node *node = (S_001BF3C0_Node *)func_001E8A44(0xc);
                 list->head = node;
-                node->unk0 = a0;
-                node->unk8 = 0;
-                node->unk4 = 0;
+                if ((int)node > 0) {
+                    node->unk4 = 0;
+                    node->unk8 = 0;
+                    node->unk0 = a0;
+                } else {
+                    node->unk4 = 0;
+                    node->unk8 = 0;
+                    node->unk0 = a0;
+                }
                 list->tail = node;
             } else {
                 list->tail->unk8 = (S_001BF3C0_Node *)func_001E8A44(0xc);
-                S_001BF3C0_Node *node = list->tail->unk8;
-                list->tail = node;
-                node->unk0 = a0;
+                list->tail = list->tail->unk8;
+                list->tail->unk0 = a0;
                 list->tail->unk4 = 0;
-                if (list->tail->unk8) list->tail->unk8 = 0;
-                else list->tail->unk8 = 0;
+                list->tail->unk8 = 0;
             }
         }
-        off += 4;
-        flag++;
-    } while (off < 0x20);
+    }
 }
 
 undefined4 C_001BF520::func_001BF520(byte param_1)

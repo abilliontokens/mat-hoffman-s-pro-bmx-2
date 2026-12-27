@@ -33,6 +33,7 @@ struct S_13910_Owner {
     float func_00012510(int *p, int w);
     void func_001C6DA0(int a, int b);
     void func_00011440(S_13910_Vec v);
+    float func_00011730(S_13910_Vec *p, int i);
 };
 struct S_12B00_G { char pad[0x238]; int f238; };
 extern S_12B00_G *D_002A8490;
@@ -65,11 +66,94 @@ struct S_12B00_L {
 static __forceinline S_13910_Vec sub12(const S_13910_Vec &a, const S_13910_Vec &b) { return S_13910_Vec(a.x-b.x,a.y-b.y,a.z-b.z); }
 static __forceinline S_13910_Vec add12(const S_13910_Vec &a, const S_13910_Vec &b) { return S_13910_Vec(a.x+b.x,a.y+b.y,a.z+b.z); }
 static __forceinline S_13910_Vec mul12(const S_13910_Vec &a, float b) { return S_13910_Vec(a.x*b,a.y*b,a.z*b); }
+static __forceinline S_13910_Vec scale12(float s, const S_13910_Vec &a) { return S_13910_Vec(s*a.x,s*a.y,s*a.z); }
 static __forceinline void set12(S_13910_Vec &o, float a, float b, float c) { o.x=a; o.y=b; o.z=c; o.w=1.0f; }
 static __forceinline void sub12to(S_13910_Vec &o, const S_13910_Vec &a, const S_13910_Vec &b) { set12(o,a.x-b.x,a.y-b.y,a.z-b.z); }
 static __forceinline float dot12(const S_13910_Vec &a, const S_13910_Vec &b) { return a.y*b.y+a.x*b.x+a.z*b.z; }
 static __forceinline void cross12(S_13910_Vec *out,const S_13910_Vec *a,const S_13910_Vec *b) { AsmVec3Cross(&out->x,&a->x,&b->x); }
+static __forceinline S_13910_Vec *crossto12(S_13910_Vec *out,const S_13910_Vec *a,const S_13910_Vec *b) { AsmVec3Cross(&out->x,&a->x,&b->x); return out; }
+static __forceinline void norm12(S_13910_Vec &v) { func_000111B0(&v, &v); }
+static __forceinline void dir12(S_13910_Vec &o, const S_13910_Vec &a, const S_13910_Vec &b) { set12(o,a.x-b.x,a.y-b.y,a.z-b.z); func_000111B0(&o, &o); }
+static __forceinline float dotxyz12(const S_13910_Vec &a, const S_13910_Vec &b) { float d=a.x*b.x; d+=a.y*b.y; d+=a.z*b.z; return d; }
+static __forceinline float dotyxz12(const S_13910_Vec &a, const S_13910_Vec &b) { const float *p=&a.x; float d=p[1]*b.y; d+=p[0]*b.x; d+=p[2]*b.z; return d; }
+static __forceinline float dotpy12(const S_13910_Vec &a, const S_13910_Vec &b) { const float *p=&a.x; const float *q=&b.x; float d=p[1]*q[1]; d+=p[0]*q[0]; d+=p[2]*q[2]; return d; }
+static __forceinline float dotpx12(const S_13910_Vec &a, const S_13910_Vec &b) { const float *p=&a.x; float d=p[0]*b.x; d+=p[1]*b.y; d+=p[2]*b.z; return d; }
+static __forceinline S_13910_Vec *zero12(S_13910_Vec *v) { v->z=0; v->y=0; v->x=0; v->w=1; return v; }
+static __forceinline S_13910_Vec *newcross12(S_13910_Vec *out,const S_13910_Vec *a,const S_13910_Vec *b) { zero12(out); AsmVec3Cross(&out->x,&a->x,&b->x); return out; }
+static __forceinline float dotdx12(const S_13910_Vec &a, const S_13910_Vec &b) { return (float)((double)a.x*b.x+(double)a.y*b.y+(double)a.z*b.z); }
+static __forceinline float dotmy12(const S_13910_Vec &a, const S_13910_Vec &b) { float d=a.y*b.y; d+=a.x*b.x; d+=a.z*b.z; return d; }
 static __forceinline float sqrt12(float f) { return _mm_sqrt_ss(*(__m128 *)&f).m128_f32[0]; }
+__declspec(noinline) S_13910_Vec func_00011140(const S_13910_Vec &in, float s) { return S_13910_Vec(s*in.x,s*in.y,s*in.z); }
+__declspec(noinline) S_13910_Vec func_000110E0(const S_13910_Vec &a, const S_13910_Vec &b) { return S_13910_Vec(a.x+b.x,a.y+b.y,a.z+b.z); }
+static __forceinline float dotn12(const S_13910_Vec &a, const S_13910_Vec &b) { return a.z*b.z+a.y*b.y+a.x*b.x; }
+static __forceinline float dist12(const S_13910_Vec &a, const S_13910_Vec &b) { float x=a.x-b.x,y=a.y-b.y,z=a.z-b.z; return AsmSqrtF(z*z+y*y+x*x); }
+
+/* the pedestrian's own methods from the neighbouring files; seen here so the compiler knows they keep no address */
+__declspec(noinline) void S_13910_Owner::func_00011BE0(int *index, int *distance)
+{
+    *index = -1;
+    *(float *)distance = 1000000.0f;
+    for (int i = 0; i < *(int *)&D_002B9120->f4e0->pad[0x24]; ++i) {
+        S_13910_Vec v, temp;
+        if (D_002B9120->f4e0->ents[i]->f950->fbc) v = *D_002B9120->f4e0->ents[i]->fa00->f4->func_00199B00(&temp, 0);
+        else v = D_002B9120->f4e0->ents[i]->f834;
+        float d = dist12(pos, v);
+        if (*index == -1 || d < *(float *)distance) {
+            *index = i;
+            *(float *)distance = d;
+        }
+    }
+}
+__declspec(noinline) float S_13910_Owner::func_00011730(S_13910_Vec *p, int i)
+{
+    S_13910_Row *path = D_002B9120->f588[f3b4];
+    S_13910_Vec a = path->points[i];
+    a.y = p->y;
+    int next = i + 1;
+    if (next >= path->count) next = 0;
+    S_13910_Vec b = path->points[next];
+    S_13910_Vec dir(b.x - a.x, 0.0f, b.z - a.z);
+    float length = AsmSqrtF(dir.z*dir.z + dir.y*dir.y + dir.x*dir.x);
+    norm12(dir);
+    S_13910_Vec e = sub12(*p, a);
+    norm12(e);
+    if (dot12(e, dir) < 0.0f) return dist12(*p, a);
+    float da = dist12(*p, a);
+    if (da > length) { b.y = a.y; return dist12(*p, b); }
+    return dist12(*p, add12(mul12(dir, da), a));
+}
+__declspec(noinline) float S_13910_Owner::func_00012510(int *p, int start)
+{
+    S_13910_Row *path = D_002B9120->f588[f3b4];
+    float best = 100000.0f;
+    int idx = start - 1;
+    for (int i = 0; i < 3; i++) {
+        int j = idx;
+        if (j < 0) j = path->count + j;
+        else if (j >= path->count) j = j - path->count;
+        float v = func_00011730((S_13910_Vec *)p, j);
+        if (v < best) best = v;
+        idx++;
+    }
+    return best;
+}
+
+/* cosine between the direction from `from` to `to` and a unit vector */
+static __forceinline float facing12(const S_13910_Vec &to, const S_13910_Vec &from, const S_13910_Vec &unit)
+{
+ S_13910_Vec dir=sub12(to,from); func_000111B0(&dir,&dir);
+ return dotyxz12(dir,unit);
+}
+
+/* stand still where we are and drop out of the fight animation */
+static __forceinline void stop12(AIPedFightState *state)
+{
+ state->destination=state->f8->pos;
+ S_13910_Owner *owner=state->f8;
+ void *g=*(void **)((char *)D_002A8490+0x2a4);
+   if(g&&!*(int *)((char *)g+0x1c8)) *(int *)((char *)state->f8+0x3bc)=8;
+  (*(S_12B00_Anim **)((char *)owner+0x384))->func_0008AB90(*(int *)((char *)owner+0x3a8));
+}
 
 #pragma optimize("", on)
 void AIPedFightState::func_00012B00(int a0)
@@ -96,23 +180,23 @@ void AIPedFightState::func_00012B00(int a0)
  float distance;
  float speed=*(float *)((char *)D_002B9120->f4e0->ents[a]+0x1194);
  S_13910_Vec side, cross;
+ {
+ S_13910_Vec d, along;
  if(!a0) {
-  int index=this->f8->func_000119D0(&this->f8->pos);
-  S_13910_Vec *point=&row->points[index];
- S_13910_Vec d=sub12(*point,this->f8->pos); func_000111B0(&d,&d);
-  int next=index+1; if(next>=row->count) next=0;
-  point=&row->points[next];
- S_13910_Vec e=sub12(*point,this->f8->pos); func_000111B0(&e,&e);
-  if(e.y*d.y+e.x*d.x+e.z*d.z>0) {next=index; if(--index<0) index=row->count-1;}
+  int prev=this->f8->func_000119D0(&this->f8->pos);
+  sub12to(d,row->points[prev],this->f8->pos); func_000111B0(&d,&d);
+  int next=prev+1; if(next>=row->count) next=0;
+  S_13910_Vec e=sub12(row->points[next],this->f8->pos); func_000111B0(&e,&e);
+  if(dotyxz12(e,d)>0) {next=prev; if(--prev<0) prev=row->count-1;}
   else {
-   S_13910_Vec along=sub12(row->points[next],row->points[index]);func_000111B0(&along,&along);
-   S_13910_Vec offset=sub12(this->f8->pos,row->points[index]);func_000111B0(&offset,&offset);
-   if(dot12(offset,along)<0.3535f){next=index;if(--index<0)index=row->count-1;}
+   S_13910_Vec path=sub12(row->points[next],row->points[prev]);func_000111B0(&path,&path);
+   S_13910_Vec offset=sub12(this->f8->pos,row->points[prev]);func_000111B0(&offset,&offset);
+   if(dotxyz12(offset,path)<0.3535f){next=prev;if(--prev<0)prev=row->count-1;}
   }
-  S_13910_Vec along=sub12(row->points[next],row->points[index]);func_000111B0(&along,&along);
+  sub12to(along,row->points[next],row->points[prev]);func_000111B0(&along,&along);
   S_13910_Vec previous=sub12(destination,this->f8->pos);func_000111B0(&previous,&previous);
-  int direction;
-  if(along.x*toSelf.x+along.y*toSelf.y+along.z*toSelf.z>0 && previous.y*toTarget.y+previous.x*toTarget.x+previous.z*toTarget.z<0.875f) {direction=1;index=next;}else direction=0;
+  int direction,index;
+  if(dotxyz12(along,toSelf)>0 && dotyxz12(previous,toTarget)<0.875f) {direction=1;index=next;}else {direction=0;index=prev;}
   S_13910_Vec delta=sub12(row->points[index],this->f8->pos);
   distance=AsmSqrtF(delta.x*delta.x+delta.y*delta.y+delta.z*delta.z);
   if(distance<2) {
@@ -127,95 +211,68 @@ void AIPedFightState::func_00012B00(int a0)
    double y=dir.y; double z=dir.z;
    destination=add12(this->f8->pos,S_13910_Vec(dir.x*distance,(float)(y*distance),(float)(z*distance)));
   }else destination=row->points[index];
- if(D_002B9134) {
-  for(int i=0;i<D_002B9134->count;i++) {
-   S_13910_Vec delta=sub12(D_002B9134->items[i]->pos,this->f8->pos);
-   float len=AsmSqrtF(delta.x*delta.x+delta.y*delta.y+delta.z*delta.z);
-   if(len<=12) {
-    func_000111B0(&delta,&delta);
-    if(delta.y*dir.y+delta.x*dir.x+delta.z*dir.z>0.7071f) {
-  destination=this->f8->pos;
-  S_13910_Owner *owner=f8;
-  void *g=*(void **)((char *)D_002A8490+0x2a4);
-  if(g&&!*(int *)((char *)g+0x1c8)) {
-   *(int *)((char *)f8+0x3bc)=8;
-   (*(S_12B00_Anim **)((char *)owner+0x384))->func_0008AB90(*(int *)((char *)owner+0x3a8));
+  if(D_002B9134) {
+   for(int i=0;i<D_002B9134->count;i++) {
+    S_13910_Vec delta=sub12(D_002B9134->items[i]->pos,this->f8->pos);
+    float len=AsmSqrtF(delta.x*delta.x+delta.y*delta.y+delta.z*delta.z);
+    if(len<=12) {
+     func_000111B0(&delta,&delta);
+     if(dotyxz12(delta,dir)>0.7071f) {stop12(this);return;}
+    }
+   }
   }
   return;
-
-}
+ }
+ }
+ side.z=0; side.y=0; side.x=0; side.w=1;
+ int direction=dotxyz12(*newcross12(&cross,&up,&forward),toSelf)>0?0:1;
+ int attempts=0;
+ for(;;) {
+  ++attempts;
+  if(direction==1) {
+   cross12(&side,&D_002A051C,&toTarget);
+   distance=row->f8*0.8f;
+   S_13910_Vec candidate=add12(pos,mul12(side,distance));
+   if(this->f8->func_00012510((int *)&candidate,this->f8->f3b0)>row->f8) {
+    if(dotxyz12(toSelf,forward)>=0.85f) {if(attempts!=1)break;direction=0;}
+    else direction=-1;
+   }else goto update;
+  }else if(direction==0) {
+   cross12(&side,&toTarget,&D_002A051C);
+   distance=row->f8*0.8f;
+   S_13910_Vec candidate=add12(pos,mul12(side,distance));
+   if(this->f8->func_00012510((int *)&candidate,this->f8->f3b0)>row->f8) {
+    if(dotxyz12(toSelf,forward)>=0.85f) {if(attempts!=1)break;direction=1;}
+    else direction=-1;
+   }else goto update;
+  }else {
+   S_13910_Vec scaled,candidate;
+   {
+    side=S_13910_Vec(-forward.x,-forward.y,-forward.z);
+    distance=row->f8*0.8f;
+    func_000110E0(&candidate,&pos,func_00011140(&scaled,&side,distance));
    }
+   if(this->f8->func_00012510((int *)&candidate,this->f8->f3b0)>row->f8) {
+    if(!moving) {stop12(this);return;}
+   }
+   goto update;
   }
  }
-
- return;
- } else {
-  side.z=0; side.y=0; side.x=0; side.w=1;
-  cross.z=0; cross.y=0; cross.x=0; cross.w=1;
-  cross12(&cross,&up,&forward);
-  int direction=dot12(cross,toSelf)>0?0:1;
-  unsigned int attempts=0;
-  for(;;) {
-   ++attempts;
-   if(direction==1) {
-    cross12(&side,&D_002A051C,&toTarget);
-    distance=row->f8*0.8f;
-    S_13910_Vec candidate=add12(pos,mul12(side,distance));
-    if(this->f8->func_00012510((int *)&candidate,this->f8->f3b0)>row->f8) {
-     if(dot12(toSelf,forward)>=0.85f) {if(attempts!=1)break;direction=0;}
-     else direction=-1;
-    }else goto update;
-   }else if(direction==0) {
-    cross12(&side,&toTarget,&D_002A051C);
-    distance=row->f8*0.8f;
-    S_13910_Vec candidate=add12(pos,mul12(side,distance));
-    if(this->f8->func_00012510((int *)&candidate,this->f8->f3b0)>row->f8) {
-     if(dot12(toSelf,forward)>=0.85f) {if(attempts!=1)break;direction=1;}
-     else direction=-1;
-    }else goto update;
-   }else {
-fb:
-    {
-    S_13910_Vec scaled,candidate;
-    {
-     side=S_13910_Vec(-forward.x,-forward.y,-forward.z);
-     distance=row->f8*0.8f;
-     func_000110E0(&candidate,&pos,func_00011140(&scaled,&side,distance));
-    }
-    if(this->f8->func_00012510((int *)&candidate,this->f8->f3b0)>row->f8) {
-     if(!moving) goto stop;
-     this->f8->func_00011440(side);
-    }
-    goto update;
-    }
-   }
-  }
-  if(moving) goto update;
-  goto stop;
+ if(!moving) {stop12(this);return;}
 update:
-  destination=add12(f8->pos,mul12(side,distance));
-  goto obstacles;
-stop:
-  destination=this->f8->pos;
-  S_13910_Owner *owner=f8;
-  void *g=*(void **)((char *)D_002A8490+0x2a4);
-  if(g&&!*(int *)((char *)g+0x1c8)) {
-   *(int *)((char *)f8+0x3bc)=8;
-   (*(S_12B00_Anim **)((char *)owner+0x384))->func_0008AB90(*(int *)((char *)owner+0x3a8));
-  }
-  return;
-obstacles:
+ this->f8->func_00011440(side);
+ destination=add12(this->f8->pos,mul12(side,distance));
  if(D_002B9134) {
   for(int i=0;i<D_002B9134->count;i++) {
    S_13910_Vec delta=sub12(D_002B9134->items[i]->pos,this->f8->pos);
    float len=AsmSqrtF(delta.x*delta.x+delta.y*delta.y+delta.z*delta.z);
    if(len<=12) {
     func_000111B0(&delta,&delta);
-    if(delta.y*side.y+delta.x*side.x+delta.z*side.z>0.7071f)goto stop;
+    if(dotxyz12(delta,side)>0.7071f) {stop12(this);return;}
    }
   }
  }
-}}
+}
 #pragma optimize("", on)
 void AIPedFightState::func_00013910()
 {

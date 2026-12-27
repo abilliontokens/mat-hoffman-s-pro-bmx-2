@@ -18,6 +18,7 @@ extern float D_002756E8;
 struct V4_0012FE50 {
     float x, y, z, w;
     V4_0012FE50() { x = y = z = 0.0f; w = 1.0f; }
+    V4_0012FE50(float ax, float ay, float az) : x(ax), y(ay), z(az), w(1.0f) {}
     void Assign(const V4_0012FE50 &v) { x = v.x; y = v.y; z = v.z; w = v.w; }
 };
 
@@ -40,19 +41,11 @@ static __forceinline V4_0012FE50 operator*(const V4_0012FE50 &a, float s)
 }
 static __forceinline V4_0012FE50 operator+(const V4_0012FE50 &a, const V4_0012FE50 &b)
 {
-    V4_0012FE50 r;
-    r.x = a.x + b.x;
-    r.y = a.y + b.y;
-    r.z = a.z + b.z;
-    return r;
+    return V4_0012FE50(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 static __forceinline V4_0012FE50 operator-(const V4_0012FE50 &a, const V4_0012FE50 &b)
 {
-    V4_0012FE50 r;
-    r.x = a.x - b.x;
-    r.y = a.y - b.y;
-    r.z = a.z - b.z;
-    return r;
+    return V4_0012FE50(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 static __forceinline float Dot_0012FE50(const V4_0012FE50 &a, const V4_0012FE50 &b)
 {
@@ -160,8 +153,8 @@ struct C_0012FE50 {
     virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
     virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43(); virtual void v44();
     virtual void v45(); virtual void v46(); virtual void v47(); virtual void v48(); virtual void v49();
-    virtual void v50(); virtual float v51(float a, float b); virtual V4_0012FE50 *sample2(V4_0012FE50 *out,float t);
-    V4_0012FE50 v52(float t) { float data[4]; return *sample2((V4_0012FE50*)data,t); }
+    virtual void v50(); virtual float v51(float a, float b); virtual V4_0012FE50 v52(float t);
+    V4_0012FE50 *sample2(V4_0012FE50 *out,float t) { *out = v52(t); return out; }
     V4_0012FE50 *sample(V4_0012FE50 *out,float t) { typedef V4_0012FE50 *(__fastcall *Fn)(void*,int,V4_0012FE50*,float); return ((Fn)(*(void***)this)[52])(this,(int)out,out,t); }
     char pad4[0x4c - 4];
     V4_0012FE50 f4c;
@@ -232,7 +225,7 @@ int C_0012FE50::func_0012FE50(float dt, int b)
         Spline_0012FE50 *s = f518;
         f510 = (float)fmod((double)(dt + f510), (double)(s->arr[s->count - 1].time * f4c4));
     }
-    __declspec(align(16)) V4_0012FE50 a;
+    V4_0012FE50 a;
     V4_0012FE50 c;
     if (f4a4 == 0) {
         float vv[8];
@@ -259,50 +252,51 @@ int C_0012FE50::func_0012FE50(float dt, int b)
     } else {
         t = f510;
     }
-    float sampleData[4];
-    V4_0012FE50 *sample=(V4_0012FE50*)sampleData;
-    f438 = *sample2(sample,t);
-    float ddata[4];
-    V4_0012FE50 &d=*(V4_0012FE50*)ddata;
-    Difference_0012FE50(d, f438, f428);
-    if (D_002844CC <= d.x && D_002844CC <= d.y && D_002844CC <= d.z &&
-        d.x <= D_0027D268 && d.y <= D_0027D268 && d.z <= D_0027D268) {
-        f428 = f438;
-        return ret;
-    }
-    f428 = f438;
-    d.y = 0.0f;
-    if (f4b4 > 0) {
-        float o1data[4];
-        V4_0012FE50 &o1=*(V4_0012FE50*)o1data;
-        o1.z=0.0f;
-        func_00030A30(&o1, d, (char *)f400 + 0xf0);
-        f4dc += (f518->f10 + f514) * f4d4 * o1.z * dt;
-        f4dc = (float)fmod((double)f4dc, D_002843A0);
-        float ang = f4dc;
-        if (ang > D_002756D0) {
-            ang -= D_002756B8;
-        } else if (ang < D_002756E8) {
-            ang += D_002756B8;
+    f438 = *&v52(t);
+    float bufData[4];
+    V4_0012FE50 &buf = *(V4_0012FE50 *)bufData;
+    {
+        char ddata[16];
+        V4_0012FE50 &d = *(V4_0012FE50 *)ddata;
+        Difference_0012FE50(d, f438, f428);
+        if (D_002844CC <= d.x && D_002844CC <= d.y && D_002844CC <= d.z &&
+            d.x <= D_0027D268 && d.y <= D_0027D268 && d.z <= D_0027D268) {
+            f428 = f438;
+            return ret;
         }
-        f4dc = ang;
+        f428 = f438;
+        d.y = 0.0f;
+        if (f4b4 > 0) {
+            char o1data[16];
+            V4_0012FE50 &o1 = *(V4_0012FE50 *)o1data;
+            o1.z = 0.0f;
+            func_00030A30(&o1, d, (char *)f400 + 0xf0);
+            f4dc += (f518->f10 + f514) * f4d4 * o1.z * dt;
+            f4dc = (float)fmod((double)f4dc, D_002843A0);
+            float ang = f4dc;
+            if (ang > D_002756D0) {
+                ang -= D_002756B8;
+            } else if (ang < D_002756E8) {
+                ang += D_002756B8;
+            }
+            f4dc = ang;
+        }
+        buf = d;
     }
-    V4_0012FE50 buf = d;
     func_0012EEC0(&buf, &buf);
     if (f4ac != 0) {
         f458 = buf;
     } else {
-        f458 = f458 * f4f0 + buf * (1.0f - f4f0);
+        V4_0012FE50 &dest = f458;
+        dest = dest * f4f0 + buf * (1.0f - f4f0);
     }
     if (f4a0 != 0 && f4b4 > 0) {
         float t2 = v51(t, -f4e4);
-        const V4_0012FE50 *position=&f438;
-        const V4_0012FE50 &rr = *sample2(sample,t2);
-        float o2data[4];
-        V4_0012FE50 &o2=*(V4_0012FE50*)o2data;
-        o2.x=o2.z=0.0f;
-        V4_0012FE50 &d2=d;
-        Difference_0012FE50(d2, rr, *position);
+        const V4_0012FE50 *position = &f438;
+        V4_0012FE50 d2 = v52(t2) - *position;
+        char o2data[16];
+        V4_0012FE50 &o2 = *(V4_0012FE50 *)o2data;
+        o2.x = o2.z = 0.0f;
         func_00030A30(&o2, d2, (char *)f400 + 0xf0);
         f4e0 = func_0014FBA0(o2.x, o2.z);
         f4e0 = AsmMinF(AsmMaxF(f4e0, -0.5235987305641174f), 0.5235987305641174f);
@@ -326,7 +320,8 @@ int C_0012FE50::func_0012FE50(float dt, int b)
                 CamData_0012FE50 *cd = f408->f54;
                 float s = (D_00275460 - cd->f94) * f4d8;
                 s = s + s - f4d8;
-                V4_0012FE50 r = D_002A4130 * s + o;
+                const V4_0012FE50 &offset = D_002A4130 * s;
+                V4_0012FE50 r(offset.x + o.x, offset.y + o.y, offset.z + o.z);
                 if (r.y > e.y) {
                     e = r;
                     f = cd->f20;
@@ -355,7 +350,15 @@ int C_0012FE50::func_0012FE50(float dt, int b)
         } else if (Dot_0012FE50(f, f468) > D_00276080) {
             f468 = f468 * f4f4 + f * (1.0f - f4f4);
         }
-        a = f458 - f468 * Dot_0012FE50(f468, f458);
+        const V4_0012FE50 &dir = f458;
+        const V4_0012FE50 &up = f468;
+        float dotY = up.y * dir.y;
+        double dirX = dir.x;
+        double dotX = dirX * up.x;
+        double upZ = up.z;
+        double dotZ = upZ * dir.z;
+        double dotXY = dotY + dotX;
+        a = f458 - f468 * (dotXY + dotZ);
         f400->func_00198F50(&a, &f468, 0, 1, 0);
     }
     V4_0012FE50 g;

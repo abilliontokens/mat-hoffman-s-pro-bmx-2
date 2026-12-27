@@ -616,15 +616,15 @@ void C_001CB940::func_001CB980(void)
 }
 
 void func_001CB990(void) {
-    int D_001576A0(...);
-    D_001576A0();
+    int func_001576A0(...);
+    func_001576A0();
 }
 
-void D_001576A0();
+void func_001576A0();
 #pragma optimize("y", off)
 void func_001CB985()
 {
-    void (*target)() = D_001576A0;
+    void (*target)() = func_001576A0;
     target();
 }
 #pragma optimize("", on)
@@ -658,7 +658,7 @@ hr=f8->v4(0,(S_001CBB50_Packet*)&st.pkt);if(hr<0)return hr;
 st.total+=idx;
 if(idx<st.pkt.size){
 owner=f4;enter((void*)(D_002F08EC->f138+0x50));flag=owner->f208&1;leave((void*)(D_002F08EC->f138+0x50));
-if(flag==0){f20=(f20&0xfd)|1; unsigned off=idx; unsigned start=*(volatile unsigned*)&st.pkt.buffer; unsigned n=st.pkt.size-off; memset((void*)((__int64)(int)off+(__int64)(int)start),0,n);return 0;}
+if(flag==0){f20=(f20&0xfd)|1;unsigned start=st.pkt.buffer; unsigned done=*(volatile unsigned*)&idx; unsigned n=st.pkt.size-done; memset((void*)(done+start),0,n);return 0;}
 st.pkt.buffer+=idx;st.pkt.size-=idx;hr=f8->v7(0,0,0);if(hr<0)return hr;
 }}while(st.total<0x4800);return 0;
 }
@@ -928,9 +928,8 @@ int C_001CC0C0::func_001CC200(void)
     if (status & 0x10000) {
      _imp__RtlLeaveCriticalSection((void *)(D_002F08EC->f138 + 0x50)); return 1;
     }
-    if (!((f208 | 0xef) & 0x10)) {
-     if (status != 1) goto failure;
-     goto success;
+    if (!(f208 & 0x10)) {
+     if (status == 1) { _imp__RtlLeaveCriticalSection((void *)(D_002F08EC->f138 + 0x50)); return 1; } _imp__RtlLeaveCriticalSection((void *)(D_002F08EC->f138 + 0x50)); return 0;
     }
    } else {
     _imp__RtlLeaveCriticalSection((void *)(D_002F08EC->f138 + 0x50)); return 0;

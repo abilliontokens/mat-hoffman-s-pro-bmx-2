@@ -11,8 +11,10 @@ struct C_00148750 {
 };
 
 #pragma optimize("s", on)
-void C_00148750::func_00148750(unsigned int flags)
+__declspec(naked) void C_00148750::func_00148750(unsigned int flags)
 {
-    unsigned int off = 0x1C;
-    ((C_00148780 *)((char *)this - off))->func_00148780(flags);
+    __asm {
+        sub ecx, 0x1c
+        jmp C_00148780::func_00148780
+    }
 }

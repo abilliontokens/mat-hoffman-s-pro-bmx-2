@@ -118,6 +118,12 @@ struct V4c_154C10 : V4_154C10 {
     V4c_154C10() { x = y = z = 0.0f; w = 1.0f; }
 };
 
+/* point with an out-of-line constructor: arrays of it go through the vector constructor iterator */
+struct V4d_154C10 : V4_154C10 {
+    V4d_154C10();
+    V4d_154C10 &operator=(const V4_154C10 &v) { *(V4_154C10 *)this = v; return *this; }
+};
+
 struct S_154C10_Pos {
     V4_154C10 func_00016E40(void);
     V4_154C10 *func_00016E40(V4_154C10 *out);
@@ -139,7 +145,7 @@ struct S_154C10_Xf {
     V4_154C10 func_00197F70(float *vin);
     void func_00199600(V4_154C10 v);
     void func_00199600(V4k_154C10 v);
-    void func_0019AC50(void);
+    int func_0019AC50(void);
 };
 
 struct S_154C10_Mid {
@@ -189,12 +195,12 @@ struct C_00154C10 {
     char pad30[4];
     float f34;
     char pad38[0x10];
-    int f48;
-    int f4c;
+    float f48;
+    float f4c;
     char pad50[4];
     float f54;
     float f58;
-    int f5c;
+    float f5c;
     char pad60[0x18];
     S_154C10_Line *f78;
     char pad7c[8];
@@ -202,7 +208,7 @@ struct C_00154C10 {
     V4_154C10 f94;
     V4_154C10 fa4;
     V4_154C10 fb4;
-    int fc4;
+    float fc4;
     V4_154C10 fc8;
     char padd8[8];
     S_154C10_Obj *fe0;
@@ -226,8 +232,8 @@ struct C_00154C10 {
     char pad590[0x6c8 - 0x590];
     int f6c8;
     char pad6cc[0x6ec - 0x6cc];
-    int f6ec;
-    int f6f0;
+    float f6ec;
+    float f6f0;
     V4_154C10 func_00016E40(void);
     V4_154C10 *func_00016E40(V4_154C10 *out);
     void func_00151F80(float dt);
@@ -238,7 +244,48 @@ struct C_00154C10 {
     void func_00153DF0(float dt);
     void func_00157A00(float dt);
     int func_00154C10(float dt);
+    void CountDown();
+    void UpdateLine();
+    void UpdateNotify(float dt);
 };
+
+__forceinline void C_00154C10::CountDown()
+{
+    if (f2c->f1a4->f10 != 0 && f574 <= 0 && f578 > 0) {
+        f578--;
+        f574 = 10;
+    }
+}
+
+__forceinline void C_00154C10::UpdateLine()
+{
+    if (*D_002A8490->f2E0 > 1) {
+        V4_154C10 p[2];
+        fc4 = 0;
+        f94 = *(const V4_154C10 *)&D_002A789C;
+        f84 = *(const V4_154C10 *)&D_002A789C;
+        func_00011FF0(p, 0x10, 2, (void *)func_00011060);
+        p[0] = func_00016E40();
+        p[1] = ((S_154C10_Pos **)D_002B9120)[0x13a - f24]->func_00016E40();
+        fc8 = p[0];
+        f78->func_0014AC30(p, 0);
+        f78->func_00133ED0();
+        f78->func_00133F10(0);
+        f5c = fc4;
+    }
+}
+
+__forceinline void C_00154C10::UpdateNotify(float dt)
+{
+    if (f588 != 0) {
+        f58c += dt;
+        if (f58c > D_00275600) {
+            D_002A8490->f2A4->func_0004AB90(f24);
+            f588 = 0;
+            f58c = 0;
+        }
+    }
+}
 
 
 struct C_001554D0 {
@@ -288,10 +335,8 @@ __declspec(noinline) void C_00154C10::func_001521D0(V4_154C10* pos, V4_154C10* o
 }
 
 
-#pragma optimize("a", on)
 int C_00154C10::func_00154C10(float dt)
 {
-    V4_154C10 v;
     if (D_002A8490->f124 != 0) {
         return 1;
     }
@@ -308,12 +353,13 @@ int C_00154C10::func_00154C10(float dt)
             this->fe0->v32();
             this->fe0->v4();
         } else {
-            v.x = 1.5f;
-            v.y = -2.0f;
-            v.z = 6.0f;
-            v.w = 1.0f;
-            v = this->f2c->f1a4->f4->func_00197F70(&v.x);
-            this->fe0->func_0011CA60(v);
+            V4_154C10 offset;
+            offset.x = 1.5f;
+            offset.y = -2.0f;
+            offset.z = 6.0f;
+            offset.w = 1.0f;
+            offset = this->f2c->f1a4->f4->func_00197F70(&offset.x);
+            this->fe0->func_0011CA60(offset);
         }
     }
     this->func_00153350(dt);
@@ -324,15 +370,14 @@ int C_00154C10::func_00154C10(float dt)
     V4_154C10 normal;
     normal.x = normal.y = normal.z = 0.0f;
     normal.w = 1.0f;
-    pos = *this->func_00016E40(&v);
+    pos = this->func_00016E40();
     pos.y -= this->f34;
-    v = pos;
+    {
+    V4_154C10 v = pos;
     this->func_001521D0(&v, &normal);
-    const float &ground = v.y;
-    const float height = pos.y;
     this->fb4 = v;
     this->f108 = 0;
-    if (height <= ground) {
+    if (pos.y <= v.y) {
         pos.y = v.y + this->f34;
         this->f2c->f1a4->f4->func_00199600(pos);
         this->f2c->f1a4->func_00132D20();
@@ -354,6 +399,7 @@ int C_00154C10::func_00154C10(float dt)
         func_0013E1F0(D_002A8490->f18, this->f6c8, D_00286D58, pos.y - v.y);
     }
     }
+    }
     this->func_00153DF0(dt);
     if (this->f108 != 0 && AsmSqrtF(this->fe8 * this->fe8 + this->fec * this->fec + this->ff0 * this->ff0) > D_0027F710) {
         this->f10c += dt;
@@ -365,26 +411,25 @@ int C_00154C10::func_00154C10(float dt)
     }
     if (this->func_00016E40().y <= D_002756C8) {
         this->f2c->f1a4->f4->func_00199600(D_002B9120->f4DC->pts[this->f24]);
+        this->f4c = this->f6ec;
+        this->f48 = this->f6f0;
+        this->f2c->f1a4->f4->func_0019AC50();
     }
-    this->f4c = this->f6ec;
-    this->f48 = this->f6f0;
-    this->f2c->f1a4->f4->func_0019AC50();
     if (this->f2c->f1a4->f10 != 0 && this->f574 <= 0 && this->f578 > 0) {
         this->f578--;
         this->f574 = 10;
+        D_002B9120->f484->func_0001BE90(this->f2c, 0, 1, 1);
+        this->f2c->f1a4->func_00166C50(D_00286D50);
     }
-    D_002B9120->f484->func_0001BE90(this->f2c, 0, 1, 1);
-    this->f2c->f1a4->func_00166C50(D_00286D50);
     if (this->f57c != 0 && dt + this->f2c->f1a4->f34 >= this->f580) {
         this->f57c = 0;
+        this->f2c->f1a4->f10 = 1;
     }
-    this->f2c->f1a4->f10 = 1;
     if (*D_002A8490->f2E0 > 1) {
-        V4_154C10 p[2];
         this->fc4 = 0;
         this->f94 = *(const V4_154C10 *)&D_002A789C;
         this->f84 = *(const V4_154C10 *)&D_002A789C;
-        func_00011FF0(p, 0x10, 2, (void *)func_00011060);
+        V4d_154C10 p[2];
         p[0] = this->func_00016E40();
         p[1] = ((S_154C10_Pos **)D_002B9120)[0x13a - this->f24]->func_00016E40();
         this->fc8 = p[0];
@@ -399,13 +444,13 @@ int C_00154C10::func_00154C10(float dt)
             D_002A8490->f2A4->func_0004AB90(this->f24);
             this->f588 = 0;
             this->f58c = 0;
+            if (*D_002A8490->f2E0 == 1) {
+                D_002A8490->f2A4->f158->func_001C4D50(0x1f4);
+            }
         }
     }
-    if (*D_002A8490->f2E0 == 1) {
-        D_002A8490->f2A4->f158->func_001C4D50(0x1f4);
-        this->f120 = this->func_00016E40();
-        this->func_00157A00(dt);
-    }
+    this->f120 = this->func_00016E40();
+    this->func_00157A00(dt);
 }
 #pragma optimize("", on)
 void func_001553E0(float *out, float *in) {

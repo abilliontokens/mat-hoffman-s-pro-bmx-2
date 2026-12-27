@@ -190,7 +190,7 @@ void S2CBC0::func_0002CBC0(float dt)
     f5c0 = f5ec->func_000260F0() * f5b8;
 
     { V4_2CBC0 m; m = f230->func_00197F70(f210->mat38);
-        b = Sub_2CBC0(f210->f30->v20, m); }
+        V4_2CBC0 delta; const float *v=f210->f30->v20; delta.w=1.0f; float x=v[0]-m.x; float y=v[1]-m.y; float z=v[2]-m.z; delta.x=x; delta.y=y; delta.z=z; b=delta; }
     dot = b.y * f210->f30->v40[1];
         dot += b.x * f210->f30->v40[0];
         dot += b.z * f210->f30->v40[2];
@@ -220,13 +220,13 @@ void S2CBC0::func_0002CBC0(float dt)
         f724 = f210->f30;
         { V4_2CBC0 m; m = f230->func_00197F70(f210->mat48);
         b = Sub_2CBC0(f210->f34->v20, m); }
-        dot = b.y * f210->f34->v40[1];
-        dot += b.x * f210->f34->v40[0];
-        dot += b.z * f210->f34->v40[2];
+        float py = b.y * f210->f34->v40[1];
+float px = b.x * f210->f34->v40[0];
+double pz = b.z * f210->f34->v40[2];dot=py+px+pz;
         V4_2CBC0 nearest2 = Sub_2CBC0(f210->f34->v20, Scale_2CBC0(f210->f34->v40, dot));
         { V4_2CBC0 delta; const float *v = f210->f34->v20;
  double x = v[0]-nearest2.x; double y = v[1]-nearest2.y;
- delta.x=x; delta.y=y; delta.w=1.0f; delta.z=v[2]-nearest2.z; memcpy(&b,&delta,8); memcpy(&b.z,&delta.z,8); }
+ float z=v[2]-nearest2.z; delta.x=x; delta.y=y; delta.z=z; delta.w=1.0f; b=delta; }
         a = Sub_2CBC0(f210->f34->v30, nearest2);
             s = b.y * b.y;
         s += b.x * b.x;
@@ -265,12 +265,12 @@ void S2CBC0::func_0002D270()
   V4_2D270 d = (position - Pt_2D270(m2[3], m2[7], m2[11])) * D_002A8490->f248;
   V4_2D270 forwardCross;
   V4_2D270 upCross;
-  V4_2D270 currentUp = Pt_2D270(m1[1], m1[5], m1[9]);
-  V4_2D270 oldUp = Pt_2D270(m2[1], m2[5], m2[9]);
+  V4_2D270 previousUp = Pt_2D270(m1[1], m1[5], m1[9]);
+  V4_2D270 up = Pt_2D270(m2[1], m2[5], m2[9]);
   V4_2D270 forward = Pt_2D270(m1[2], m1[6], m1[10]);
   V4_2D270 oldForward = Pt_2D270(m2[2], m2[6], m2[10]);
   AsmVec3Cross(&forwardCross.x, &oldForward.x, &forward.x);
-  AsmVec3Cross(&upCross.x, &oldUp.x, &currentUp.x);
+  AsmVec3Cross(&upCross.x, &up.x, &previousUp.x);
   V4_2D270 v = (forwardCross + upCross) * D_002A8490->f248;
   V4_2D270 velocityCross;
   AsmVec3Cross(&velocityCross.x, &f1e0->f268, &position.x);

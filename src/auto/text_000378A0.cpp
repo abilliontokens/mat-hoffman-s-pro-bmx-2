@@ -117,9 +117,10 @@ struct V4_378D0 {
 inline void *operator new[](unsigned int, V4_378D0 *p) { return p; }
 extern float D_002A14D4, D_002A14D8, D_002A14DC, D_002A14E0;
 inline void V4_378D0::identity() { x = D_002A14D4; y = D_002A14D8; z = D_002A14DC; w = D_002A14E0; }
-extern const float D_00276CA4;
+static float D_00276CA4 = 0.175f;
 struct Arr_378D0 {
     int count; void *data; int grow; int cap; unsigned char owned : 1;
+    Arr_378D0() { data = 0; count = 0; grow = 0; cap = 0; owned = 0; }
     void init() { data = 0; count = 0; grow = 0; cap = 0; owned = 0; }
     void alloc(int n) { data = func_001E8A44(n * 4); grow = 16; cap = n; owned = 1; }
 };
@@ -129,9 +130,14 @@ struct C_378D0_Sub {
     void func_00157600(int a);
     C_378D0_Sub() { func_00157600(1); vtbl = &D_00276CE4; f24 = 0; f2C = 0; f28 = 0; f30 = 0; f34 = 0; f3C = 0; f40 = 0; }
 };
-struct C_000378D0 {
+struct C_000378D0_Base {
     void *vtbl;
     char pad4[0x280];
+    void func_00030F90(int a);
+    C_000378D0_Base() {}
+    C_000378D0_Base(int a) { func_00030F90(a); vtbl = &D_00276DDC; }
+};
+struct C_000378D0 : C_000378D0_Base {
     int f284; unsigned char f288; int f28C; int f290;
     V4_378D0 v294[3];
     int f2C4;
@@ -152,8 +158,45 @@ struct C_000378D0 {
     int f910, f914; float f918; int f91C, f920, f924;
     V4_378D0 v928, v938;
     int f948;
-    void func_00030F90(int a);
+    C_000378D0(int a);
     C_000378D0 *func_000378D0(int a);
+};
+
+struct EventBase_378D0 {
+    void *vtbl;
+    char pad4[0x280];
+    EventBase_378D0(int a);
+};
+struct EventMid_378D0 : EventBase_378D0 {
+    EventMid_378D0(int a) : EventBase_378D0(a) { vtbl = &D_00276DDC; }
+};
+struct Arr2_378D0 {
+    int count; void *data; int grow; int cap; union { unsigned char flags; unsigned char owned : 1; };
+    Arr2_378D0() { data = 0; count = 0; grow = 0; cap = 0; owned = 0; }
+    void alloc(int n) { data = func_001E8A44(n * 4); grow = 16; cap = n; owned = 1; }
+};
+struct EventEditor_378D0 : EventMid_378D0 {
+    int f284; unsigned char f288; int f28C; int f290;
+    V4_378D0 v294, v2A4, v2B4;
+    int f2C4;
+    int f2C8[0x12];
+    int pad310[2];
+    int f318, f31C, f320;
+    char s324[50], s356[50], s388[50], s3BA[50];
+    char pad3EC[0x34];
+    int f420, f424;
+    int f428[0x13];
+    int f474, f478, f47C, f480, f484, f488, f48C, f490, f494, f498, f49C, f4A0, f4A4, f4A8;
+    V4_378D0 v4AC, v4BC, v4CC, v4DC, v4EC, v4FC, v50C, v51C, v52C;
+    int f53C;
+    C_378D0_Sub *f540;
+    int f544, f548, f54C, f550, f554, f558, f55C, f560, f564, f568, f56C, f570, f574, f578, f57C, f580, f584, f588, f58C, f590, f594, f598, f59C;
+    Arr2_378D0 a, b, c, d;
+    V4_378D0 v5F0[50];
+    int f910; float f914, f918, f91C, f920, f924;
+    V4_378D0 v928, v938;
+    float f948;
+    EventEditor_378D0(int a);
 };
 
 struct C_000378A0 {
@@ -202,26 +245,15 @@ void *C_000378A0::func_000378A0(int flags)
     return this;
 }
 
-C_000378D0 *C_000378D0::func_000378D0(int a)
+EventEditor_378D0::EventEditor_378D0(int param) : EventMid_378D0(param)
 {
-    V4_378D0 *v;
-    unsigned int i;
-    func_00030F90(a);
-    vtbl = &D_00276DDC;
-    v294[0].init(); v294[1].init(); v294[2].init();
-    for (i = 0; i < 9; i++) v4AC[i].init();
-    arr[0].init(); arr[1].init(); arr[2].init(); arr[3].init();
-    v = v5F0;
-    for (i = 50; i != 0; i--) { v->init(); v++; }
-    v928.init2();
-    v938.init2();
     f284 = 0;
     f288 = 0;
     f290 = 0;
     f28C = -1;
-    v294[0].identity();
-    v294[1].identity();
-    v294[2].identity();
+    v294 = *(V4_378D0 *)&D_002A14D4;
+    v2A4 = *(V4_378D0 *)&D_002A14D4;
+    v2B4 = *(V4_378D0 *)&D_002A14D4;
     f2C8[0] = 0; f2C8[1] = 0; f2C8[2] = 0; f2C8[3] = 0; f2C8[4] = 0; f2C8[5] = 0;
     f2C8[6] = 0; f2C8[7] = 0; f2C8[8] = 0; f2C8[9] = 0; f2C8[10] = 0; f2C8[11] = 0;
     f2C8[12] = 0; f2C8[13] = 0; f2C8[14] = 0; f2C8[15] = 0; f2C8[16] = 0; f2C8[17] = 0;
@@ -240,39 +272,36 @@ C_000378D0 *C_000378D0::func_000378D0(int a)
     f490 = 0; f494 = 0; f498 = 0; f49C = 0; f4A0 = 0;
     f4A4 = -1;
     f4A8 = 0;
-    v4AC[0].identity(); v4AC[1].identity(); v4AC[2].identity();
-    v4AC[3].identity(); v4AC[4].identity(); v4AC[5].identity();
-    v4AC[6].identity(); v4AC[7].identity(); v4AC[8].x = D_002A14D4;
-    v4AC[8].y = D_002A14D8;
-    v4AC[8].z = D_002A14DC;
-    int lastW = *(int *)&D_002A14E0;
-    *(int *)&v4AC[8].w = lastW;
+    v4AC = *(V4_378D0 *)&D_002A14D4;
+    v4BC = *(V4_378D0 *)&D_002A14D4;
+    v4CC = *(V4_378D0 *)&D_002A14D4;
+    v4DC = *(V4_378D0 *)&D_002A14D4;
+    v4EC = *(V4_378D0 *)&D_002A14D4;
+    v4FC = *(V4_378D0 *)&D_002A14D4;
+    v50C = *(V4_378D0 *)&D_002A14D4;
+    v51C = *(V4_378D0 *)&D_002A14D4;
+    v52C = *(V4_378D0 *)&D_002A14D4;
     f53C = 0;
-    C_378D0_Sub *p = new C_378D0_Sub;
-    f540 = p;
+    f540 = new C_378D0_Sub;
     f544 = 0; f548 = 0; f54C = 0; f550 = 0; f554 = 0; f558 = 0; f55C = 0;
     f560 = 0; f564 = 0; f568 = 0; f56C = 0; f570 = 0; f574 = 0;
     f578 = -1;
     f57C = 0; f580 = 0; f584 = 0;
     f2C4 = 0;
     f588 = 0; f58C = 0; f590 = 0; f594 = 0; f598 = 0; f59C = 0;
-    arr[0].alloc(200);
-    arr[1].alloc(300);
-    arr[2].alloc(50);
-    arr[3].data = func_001E8A44(200);
-    arr[3].owned = 1;
-    arr[3].cap = 50;
-    arr[3].grow = 16;
-    const float *defaultPtr = &D_00276CA4;
-    const float *const &defaultRef = defaultPtr;
-    float defaultValue = *defaultRef;
-    f910 = 0; f920 = 0; f924 = 0;
-    *(float *)&f918 = defaultValue;
-    f91C = 0; f914 = 0;
-    v928.identity();
-    v938.identity();
-    f948 = 0;
-    return this;
+    a.alloc(200);
+    b.alloc(300);
+    c.alloc(50);
+    d.alloc(50);
+    f910 = 0;
+    f920 = 0.0f;
+    f924 = 0.0f;
+    f918 = D_00276CA4;
+    f91C = 0.0f;
+    f914 = 0.0f;
+    v928 = *(V4_378D0 *)&D_002A14D4;
+    v938 = *(V4_378D0 *)&D_002A14D4;
+    f948 = 0.0f;
 }
 
 
@@ -316,8 +345,7 @@ void BmxEventEditor::func_000382D0(int mode)
 {
     V4_382D0 v;
     V4_382D0 a, b, c, d;
-    float sy, sx;
-    float sz;
+    float sy, sx, sz;
     a.init(); b.init(); c.init(); d.init();
     a = *(V4_382D0 *)((char *)f564->f10 + 0x24);
     d = v4BC;
@@ -341,16 +369,15 @@ void BmxEventEditor::func_000382D0(int mode)
     case 4: if (d.y > 5.0f) d.y -= 5.0f; break;
     }
     if (v4BC != d) {
-        goto doX;
-doY:
+        if (d.x > 1.0f)
+            sy = 1.0f + (d.x - 5.0f) * 0.2f;
+        else
+            sy = 1.0f + (d.x - 1.0f) * 0.2f;
         sx = 1.0f + (d.y - 5.0f) * 0.2f;
-        goto doZ;
-doX:
-        sy = 1.0f + ((d.x > 1.0f ? d.x - 5.0f : d.x - 1.0f) * 0.2f);
-        goto doY;
-doZ:
-        double z = d.z > 1.0f ? d.z - 5.0f : d.z - 1.0f;
-        sz = 1.0f + (float)z * 0.2f;
+        if (d.z > 1.0f)
+            sz = 1.0f + (d.z - 5.0f) * 0.2f;
+        else
+            sz = 1.0f + (d.z - 1.0f) * 0.2f;
         f564->f8->func_0019A0A0(sy, sx, *(unsigned int *)&sz);
         v = a;
         v.y = a.y - d.y;

@@ -13,6 +13,7 @@ struct V4_172BB0 {
     __forceinline V4_172BB0 ScaleV(float scale) const { return V4_172BB0(x * scale, y * scale, z * scale); }
     __forceinline V4_172BB0 Scale(float scale) const { V4_172BB0 r; r.x = x * scale; r.y = y * scale; r.z = z * scale; r.w = 1.0f; return r; }
 
+    __forceinline V4_172BB0 ScaleBy(const float &scale) const { V4_172BB0 r; r.x = x * scale; float sy = y * scale; r.w = 1.0f; r.y = sy; r.z = z * scale; return r; }
     __forceinline void operator+=(V4_172BB0 v) { x += v.x; y += v.y; z += v.z; }
     __forceinline void operator*=(double s) { x *= s; y *= s; z *= s; }
 };
@@ -229,7 +230,7 @@ void C_00172BB0::func_00172BB0(float dt)
         float z = v->z, y = v->y, x = v->x;
         fc4->f28 = AsmSqrtF(x*x + y*y + z*z);
     }
-    { float speed = fc4->f28; float drag = speed; drag *= fe0; drag *= speed; V4_172BB0 const &scaled = dir.Scale(-drag); fc4->f130 += (dir = scaled); }
+    { float speed = fc4->f28; fc4->f130 += (dir = dir.ScaleBy(-(speed * fe0 * speed))); }
     { S_001730B0_Obj *body = fc4; body->f140 += (*(V4_172BB0 *)&body->f268) * -fe4; }
     if (fa4 != 0) {
         ground = fc4->f4c;

@@ -128,12 +128,44 @@ struct C_001C21B0 {
     void func_001C21B0();
 };
 
-struct C_001C2210 {
-    void **vtbl;
+/* UIWidget's part that the widgets' overrides call */
+struct WidgetBase_001C2210 : VCall8 {
     char pad4[0x28];
-    u32 unk2C;
-    u32 unk30;
-    u32 unk34;
+    int unk2C;
+    int unk30;
+    int unk34;
+    int unk38;
+    int unk3C;
+    inline void Select()
+    {
+        unk2C = 1;
+        if (!(unk30 && unk34)) {
+            if (unk30) {
+                v7();
+            }
+            if (unk34) {
+                v5();
+            }
+        }
+    }
+    inline void Deselect()
+    {
+        unk2C = 0;
+        if (!(unk38 && unk3C)) {
+            if (unk38) {
+                v7();
+            }
+            if (unk3C) {
+                v5();
+            }
+        }
+    }
+};
+
+struct C_001C2210 : WidgetBase_001C2210 {
+    bool HasBoth() const { return unk30 && unk34; }
+    bool HasFirst() const { return unk30 != 0; }
+    bool HasSecond() const { return unk34 != 0; }
     void func_001C2210();
 };
 
@@ -154,23 +186,19 @@ struct C_001C2160 {
     void func_00157660();
 };
 
-struct C_001C2250 {
-    void **vtbl;
+/* scope guard with an empty destructor */
+struct Scope_001C2250 {
+    Scope_001C2250() {}
+    ~Scope_001C2250() {}
+};
+
+struct C_001C2250 : VCall8 {
     char pad4[0x28];
-    u32 unk2C;
+    int unk2C;
     char pad30[0x8];
-    u32 unk38;
-    u32 unk3C;
+    int unk38;
+    int unk3C;
     void func_001C2250();
-    void ReleaseChildren()
-    {
-        if (unk38 != 0) {
-            ((VCall8 *)this)->v7();
-        }
-        if (unk3C != 0) {
-            ((VCall8 *)this)->v5();
-        }
-    }
 };
 
 struct C_001C2670 {
@@ -315,16 +343,19 @@ void C_001C2190::func_001C2190(int a0) {
     func_00157A00(a0);
 }
 
+/* These three stay together, in this order: only the first of a run of such functions has its first jump threaded. */
 void C_001C21B0::func_001C21B0() {
-    unk2C = 1;
-    if (!(unk30 && unk34)) {
-        if (unk30) {
-            ((VCall8 *)this)->v7();
-        }
-        if (unk34) {
-            ((VCall8 *)this)->v5();
-        }
-    }
+    ((WidgetBase_001C2210 *)this)->Select();
+}
+
+void C_001C2210::func_001C2210()
+{
+    Select();
+}
+
+void C_001C2250::func_001C2250()
+{
+    ((WidgetBase_001C2210 *)this)->Deselect();
 }
 
 void C_001C21F0::func_001C21F0(int a0) {
@@ -332,27 +363,6 @@ void C_001C21F0::func_001C21F0(int a0) {
     func_00157A00(a0);
 }
 
-#pragma optimize("a", off)
-void C_001C2210::func_001C2210() {
-    unk2C = 1;
-    if (!(unk30 && unk34)) {
-        unsigned int child = unk30;
-        switch (child) {
-        case 0: break;
-        default: ((VCall8 *)this)->v7(); break;
-        }
-        if (unk34) ((VCall8 *)this)->v5();
-    }
-}
-#pragma optimize("", on)
-void C_001C2250::func_001C2250() {
- unk2C = 0;
- if (!(unk38 && unk3C)) {
- if ((int)unk38 != unk2C) ((VCall8 *)this)->v7();
- if (unk3C) ((VCall8 *)this)->v5();
- }
-}
-#pragma optimize("", on)
 void C_001C2290::func_001C2290(void) {
     unk2C = 0;
 }

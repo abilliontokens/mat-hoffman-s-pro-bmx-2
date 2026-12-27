@@ -491,13 +491,12 @@ int C_001C3720::func_001C3720(int offset, int count, int a2)
     return 0;
 }
 
-#pragma optimize("g", off)
-void C_001C3720::func_001C3760(void *src, int index, int size)
+#pragma optimize("w", off)
+int __fastcall func_001C3760(C_001C3720 *obj, int, void *src, int index, int size)
 {
-    char *dst = (char *)f14->f4;
-    memcpy(dst + index * fC, src, (unsigned int)size);
+    int offset = index * obj->fC; memcpy((char *)obj->f14->f4 + offset, src, size);
+    return size;
 }
-
 #pragma optimize("", on)
 int C_001C3720::func_001C37A0(C_001C3720 *src, int dstIndex, int srcIndex, int size)
 {

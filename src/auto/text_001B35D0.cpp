@@ -96,68 +96,51 @@ int func_0014FDF0(void*,void*);
 int func_0014FE80(void*,int,int,int);
 void func_0014FE50(int);
 extern char D_00282960[];
-int i,off;
+struct Rgb { u8 b,g,r; };
+int i,j;
 unsigned short o;
 int f=func_0014FDF0(d->f1c,D_00282960);
 if(!f)return 0;
 d->f13=(u8)flags; d->f2=2;
-if(func_0014FE80(d,1,1,f)!=1||func_0014FE80(&d->f1,1,1,f)!=1||func_0014FE80(&d->f2,1,1,f)!=1||func_0014FE80(&d->f4,2,1,f)!=1||func_0014FE80(&d->f6,2,1,f)!=1||func_0014FE80(&d->f8,1,1,f)!=1||func_0014FE80(&d->fa,2,1,f)!=1||func_0014FE80(&d->fc,2,1,f)!=1)goto fail;
-{
-short *w=&d->fe;
-if(func_0014FE80(w,2,1,f)!=1||func_0014FE80(&d->f10,2,1,f)!=1)goto fail;
-u8 *b=&d->f12;
-if(func_0014FE80(b,1,1,f)!=1||func_0014FE80(&d->f13,1,1,f)!=1)goto fail;
-if(*b==24){
-unsigned stride=a;
-if(!a)stride=(unsigned)(*w*3)/3;
-i=0;
-if(d->f10<=0)goto success;
-volatile int step=*w;
-off=0; step=stride*3;
-do{
-char *p=(char*)d->f14+off; int n=*w;
-if(func_0014FE80(p,3,n,f)!=n)goto fail;
-++i; off+=step;
-}while(i<d->f10);
-goto success;
+if(func_0014FE80(d,1,1,f)!=1||func_0014FE80(&d->f1,1,1,f)!=1||func_0014FE80(&d->f2,1,1,f)!=1||func_0014FE80(&d->f4,2,1,f)!=1||func_0014FE80(&d->f6,2,1,f)!=1||func_0014FE80(&d->f8,1,1,f)!=1||func_0014FE80(&d->fa,2,1,f)!=1||func_0014FE80(&d->fc,2,1,f)!=1||func_0014FE80(&d->fe,2,1,f)!=1||func_0014FE80(&d->f10,2,1,f)!=1||func_0014FE80(&d->f12,1,1,f)!=1||func_0014FE80(&d->f13,1,1,f)!=1)goto fail;
+if(d->f12==24){
+unsigned pitch=a;
+if(!pitch)pitch=d->fe*sizeof(Rgb);
+pitch/=sizeof(Rgb);
+for(i=0;i<d->f10;i++){
+Rgb *row=(Rgb*)d->f14+i*pitch;
+if(func_0014FE80(row,sizeof(Rgb),d->fe,f)!=d->fe)goto fail;
 }
-if(*b==32){
-int width=*w,n=d->f10*width;
+}else if(d->f12==32){
+int width=d->fe,n=d->f10*width;
 unsigned *p=(unsigned*)d->f14;
 for(i=0;i<n;i+=width){
 if(func_0014FE80(p,4,width,f)!=width)goto fail;
 p+=width;
 }
-goto success;
-}
-unsigned stride=a;
-if(!a)stride=(unsigned)(*w*2)/2;
-i=0;
-if(mask==0x3e0){
-if(d->f10<=0)goto success;
-volatile int step=*w;
-off=0; step=stride*2;
-do{
-char *p=(char*)d->f14+off; int n=*w;
-if(func_0014FE80(p,2,n,f)!=n)goto fail;
-off+=step;
-}while(++i<d->f10);
 }else{
-if(d->f10<=0)goto success;
-short j;
-int off=0; int step=stride*2;
-do{
-unsigned short *p=(unsigned short*)((char*)d->f14+off);
-for(j=0;j<*w;p++,j++){
-unsigned short v=*p;
-o=(unsigned short)(((v>>1)&0x7fe0)|(v&31));
-if(func_0014FE80(&o,2,1,f)!=1)goto fail;
+/* the 16-bit paths leave the file open when a write fails */
+unsigned pitch=a;
+if(!pitch)pitch=d->fe*sizeof(u16);
+pitch/=sizeof(u16);
+if(mask==0x3e0){
+for(i=0;i<d->f10;i++){
+u16 *row=(u16*)d->f14+i*pitch;
+if(func_0014FE80(row,sizeof(u16),d->fe,f)!=d->fe)return 0;
 }
-off+=step;
-}while(++i<d->f10);
+}else{
+for(i=0;i<d->f10;i++){
+u16 *p=(u16*)d->f14+i*pitch;
+for(j=0;j<d->fe;j++){
+u16 v=*p;
+o=(u16)(((v>>1)&0x7fe0)|(v&31));
+if(func_0014FE80(&o,2,1,f)!=1)return 0;
+p++;
 }
 }
-success:func_0014FE50(f);return 1;
+}
+}
+func_0014FE50(f);return 1;
 fail:func_0014FE50(f);return 0;
 }
 

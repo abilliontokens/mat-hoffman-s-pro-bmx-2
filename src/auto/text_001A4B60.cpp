@@ -13,6 +13,7 @@ extern "C" void *__cdecl memset(void *dst, int val, unsigned int size);
 struct C_00157600 {
     void func_00157600(void *a);
     void func_00157660(void);
+    void func_00157A00(float dt);
 };
 
 extern "C" int func_001ADCC0(char *buf, int size, const char *fmt, ...);
@@ -86,7 +87,9 @@ struct C_SphereCollisionObject {
     int f48;
     char pad4c[0x8];
     void *f54;
-    char pad58[0x50];
+    char pad58[0x4e];
+    char fA6;
+    u8 fA7;
     Vec4 fA8;
     char padB8[0x8];
     __declspec(align(16)) f32 matrix[16];
@@ -97,6 +100,7 @@ struct C_SphereCollisionObject {
     void *f110;
     int func_001A4B60(char *other);
     void func_00133E60();
+    void func_001A5240(f32 dt);
     void func_001A52D0(void *a);
     void func_001A5370(void);
     void func_001A53C0(f32 *center, f32 *extent);
@@ -331,6 +335,17 @@ int C_001A4FC0::func_001A4FC0(char *a)
     }
     return 0;
 }
+
+void C_SphereCollisionObject::func_001A5240(f32 dt)
+{
+    if (fA6) {
+        S_001A53C0_V4 v = *(S_001A53C0_V4 *)&fA8 * f10C;
+        func_00030AC0(&v.x, (float *)&fA8, matrix);
+    }
+    fA7 &= ~0x10;
+    ((C_00157600 *)this)->func_00157A00(dt);
+}
+
 #pragma optimize("", on)
 void C_001A52C0::func_001A52C0(void)
 {

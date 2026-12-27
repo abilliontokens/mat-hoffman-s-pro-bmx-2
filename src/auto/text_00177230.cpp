@@ -338,23 +338,77 @@ u32 func_00177CA0(u8 *dst, u8 *src, int width, int height, int dstPitch, int src
   return 1;
 }
 
-static __declspec(noinline) int func_00177D60(int width, u16 *dst, u32 *src, int dstPitch, int height, u8 *tbl);
-extern void func_sink(void *, void *, void *, void *);
-static __declspec(noinline) int func_00177D60(int width, u16 *dst, u32 *src, int dstPitch, int height, u8 *tbl)
+static __declspec(noinline) void func_00177D60(int width, u16 *dst, u32 *src, int dstPitch, int height, u8 *tbl)
 {
-  int n = width / 8;
-  int x;
-  func_sink(&src, &dstPitch, &height, &tbl);
-  while (height > 0) {
-    for (x = n; x > 0; x--) {
-      dst[0] = tbl[src[1] & 0x7fff] | (tbl[(src[1] >> 16) & 0x7fff] << 8);
-      dst[1] = tbl[src[0] & 0x7fff] | (tbl[(src[0] >> 16) & 0x7fff] << 8);
-      src += 2;
+    int n = width / 8;
+    u16 *row = dst;
+    int count = n;
+    __asm {
+        mov esi, tbl
+        mov edi, src
+        mov eax, 0
+        mov ecx, 0
+    L_2b:
+        mov edx, row
+        mov ecx, n
+        mov count, ecx
+        mov esi, tbl
+        mov eax, dword ptr [edi + 4]
+        mov ecx, dword ptr [edi + 4]
+        shr ecx, 0x10
+        and eax, 0x7fff
+        and ecx, 0x7fff
+        mov bh, byte ptr [esi + ecx]
+        mov bl, byte ptr [esi + eax]
+        mov eax, count
+        push ebp
+        mov ebp, eax
+    L_57:
+        mov eax, dword ptr [edi]
+        mov ecx, dword ptr [edi]
+        shr ecx, 0x10
+        and eax, 0x7fff
+        and ecx, 0x7fff
+        shl ebx, 0x10
+        add edi, 8
+        mov bh, byte ptr [esi + ecx]
+        mov bl, byte ptr [esi + eax]
+        mov ecx, dword ptr [edi + 4]
+        shr ecx, 0x10
+        mov eax, dword ptr [edi + 4]
+        and ecx, 0x7fff
+        mov dword ptr [edx], ebx
+        and eax, 0x7fff
+        add edx, 4
+        mov bh, byte ptr [esi + ecx]
+        mov bl, byte ptr [esi + eax]
+        mov ecx, dword ptr [edi]
+        shr ecx, 0x10
+        mov eax, dword ptr [edi]
+        and ecx, 0x7fff
+        shl ebx, 0x10
+        and eax, 0x7fff
+        mov bh, byte ptr [esi + ecx]
+        mov bl, byte ptr [esi + eax]
+        mov ecx, dword ptr [edi + 0xc]
+        shr ecx, 0x10
+        mov eax, dword ptr [edi + 0xc]
+        and ecx, 0x7fff
+        mov dword ptr [edx], ebx
+        add edx, 4
+        and eax, 0x7fff
+        mov bh, byte ptr [esi + ecx]
+        add edi, 8
+        mov bl, byte ptr [esi + eax]
+        dec ebp
+        jne L_57
+        pop ebp
+        mov edx, row
+        add edx, dstPitch
+        mov row, edx
+        dec height
+        jne L_2b
     }
-    dst += dstPitch;
-    height--;
-  }
-  return 0;
 }
 
 u32 func_00177E50(u8 *dst, u8 *src, int width, int height, int dstPitch, int srcPitch, int a7, C_00135410 *pal)

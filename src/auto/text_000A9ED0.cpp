@@ -49,6 +49,7 @@ extern Vec4_A9ED0 D_002A2754;
 extern float D_00275544;
 static inline bool IsZero_A9ED0(const Vec4_A9ED0 &v) { return v.x == D_002A2734 && v.y == D_002A2738 && v.z == D_002A273C; }
 static inline double Dot_A9ED0(const Vec4_A9ED0 &a, const Vec4_A9ED0 &b) { double y = a.y; double r = y * b.y; double x = a.x; r += x * b.x; double z = a.z; r += z * b.z; return r; }
+static inline Vec4_A9ED0 Scale_A9ED0(const Vec4_A9ED0 &a, float s) { return Vec4_A9ED0(a.x * s, a.y * s, a.z * s, 1.0f); }
 extern "C" float func_001E8F70(float);
 extern "C" void func_00158390(float,Vec4_A9ED0,Vec4_A9ED0,Vec4_A9ED0 *);
 static __forceinline void normalize_A9ED0(float * volatile out,float * volatile in) {
@@ -112,12 +113,18 @@ void BMXCameraFacingObjects::func_000A9ED0()
                 P=this->f28[i]->f11C;
                 if(!IsZero_A9ED0(P)) {
                     this->f28[i]->f15C[j]->func_001994C0(0,&axis.x,&v2.x);
-                    double d=Dot_A9ED0(P,axis);
+                    float d;
+                    d=axis.x*P.x;
+                    { float y=axis.y*P.y; d+=y; }
+                    { float z=axis.z*P.z; d+=z; }
                     B=axis;
-                    const Vec4_A9ED0 &plane=P;
-                    axis=axis-plane*d;
+                    axis=axis-Scale_A9ED0(P,d);
                     AsmVec3Normalize(&axis.x,&axis.x);
-                    q=q-P*Dot_A9ED0(P,q);
+                    double d2;
+                    d2=q.x*P.x;
+                    { float y=q.y*P.y; d2+=y; }
+                    { float z=q.z*P.z; d2+=z; }
+                    q=q-P*d2;
                     AsmVec3Normalize(&q.x,&q.x);
                     float dotZ=axis.z*q.z;
                     float dotXY=axis.y*q.y+axis.x*q.x;
@@ -171,49 +178,89 @@ CameraVectors_A9ED0::CameraVectors_A9ED0()
 
 void WaterInclusionBoxes_A9ED0::func_000AAA80()
 {
-    Vec4_A9ED0 up;
-    Vec4_A9ED0 dir;
-    Vec4_A9ED0 cam = *(Vec4_A9ED0*)(*(char**)((char*)D_002EFDB8 + 4) + 0x170);
-    int i;
-    int found = 0;
+  Vec4_A9ED0 up;
+  Vec4_A9ED0 dir;
+  Vec4_A9ED0 cam = *((Vec4_A9ED0 *) ((*((char **) (((char *) D_002EFDB8) + 4))) + 0x170));
+  int i;
+  int found = 0;
+  i = found;
+  if (f24)
+  {
 
-    if (f24) {
-        i = 0;
-        if (i < f24) do {
-            WaterBox_A9ED0 *b = f28 + i;
-            Vec4_A9ED0 lo = b->lo, hi = b->hi;
-            if (cam.x > lo.x && cam.x < hi.x && cam.y > lo.y && cam.y < hi.y && cam.z > lo.z && cam.z < hi.z) {
-                if (cam.x - lo.x < b->f20) {
-                    dir = func_000110B0(D_002A2744);
-                } else if (hi.x - cam.x < b->f20) {
-                    dir = D_002A2744;
-                } else if (cam.z - lo.z < b->f20) {
-                    dir = func_000110B0(D_002A2764);
-                } else if (hi.z - cam.z < b->f20) {
-                    dir = D_002A2764;
-                } else if (cam.y - lo.y < b->f20) {
-                    dir = func_000110B0(D_002A2754);
-                } else if (hi.y - cam.y < b->f20) {
-                    dir = D_002A2754;
-                } else {
-                    goto foundBox;
-                }
-                if (b->f24 == 0.0f) { found = 1; break; }
-                up = *(Vec4_A9ED0*)(*(char**)((char*)D_002EFDB8 + 4) + 0x180);
-                func_000A0980(&up, &up);
-                long double z = up.z;
-                long double dotZ = z * dir.z;
-                if (func_0014F7E0((up.x * dir.x + up.y * dir.y) + dotZ) > f28[i].f24) {
-                    goto foundBox;
-                }
-            }
-        } while (++i < f24);
-        goto storeFound;
-foundBox:
-        found = 1;
-storeFound:
-        D_002AB7EC = found;
+    WaterBox_A9ED0 *base;
+    if (i < f24)
+    {
+      base = f28;
+      do
+      {
+        WaterBox_A9ED0 *b = base + i;
+        Vec4_A9ED0 lo = b->lo;
+        Vec4_A9ED0 hi = b->hi;
+        if ((((((cam.x > lo.x) && (cam.x < hi.x)) && (cam.y > lo.y)) && (cam.y < hi.y)) && (cam.z > lo.z)) && (cam.z < hi.z))
+        {
+          if ((cam.x - lo.x) < b->f20)
+          {
+            dir = func_000110B0(D_002A2744);
+            goto checkAngle;
+          }
+          else
+            if ((hi.x - cam.x) < b->f20)
+          {
+            dir = D_002A2744;
+            goto checkAngle;
+          }
+          else
+            if ((cam.z - lo.z) < b->f20)
+          {
+            dir = func_000110B0(D_002A2764);
+          }
+          else
+            if ((hi.z - cam.z) < b->f20)
+          {
+            dir = D_002A2764;
+          }
+          else
+            if ((cam.y - lo.y) < b->f20)
+          {
+            dir = func_000110B0(D_002A2754);
+          }
+          else
+            if ((hi.y - cam.y) < b->f20)
+          {
+            dir = D_002A2754;
+          }
+          else
+          {
+            goto foundBox;
+          }
+          checkAngle:
+          if (b->f24 == 0.0f)
+          {
+            found = 1;
+            break;
+          }
+          up = *((Vec4_A9ED0 *) ((*((char **) (((char *) D_002EFDB8) + 4))) + 0x180));
+          func_000A0980(&up, &up);
+          double z = up.z;
+          float dotZ = z * dir.z;
+          float angle = func_0014F7E0(((dir.x * up.x) + (dir.y * up.y)) + dotZ);
+          base = f28;
+          if (angle > base[i].f24)
+          {
+            goto foundBox;
+          }
+        }
+      }
+      while ((++i) < f24);
     }
-    func_001578D0();
+    goto storeFound;
+    foundBox:
+    found = 1;
+
+    storeFound:
+    D_002AB7EC = found;
+
+  }
+  func_001578D0();
 }
 

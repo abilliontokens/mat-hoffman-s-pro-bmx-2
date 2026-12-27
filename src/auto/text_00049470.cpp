@@ -3,7 +3,7 @@
 #include "asm_helpers.h"
 
 extern int D_0027718C;
-extern char D_00277160[], D_00277150[], D_00277140[];
+extern char D_00277160[], D_00277150[], D_00277140[], D_00277170[];
 struct S_00049470_This {
     void *vtbl;
     char pad4[0x60];
@@ -156,6 +156,8 @@ struct Tab_49470 {
         return 0;
     }
 };
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 /* the whole Sub::func_00034A40 (with its a3 path), for inlining */
 static __forceinline void Camera2_49470(Sub_49470 *o, C_00198390 *a1, C_00198390 *a2, Nested_49470 *a3, Tab_49470 *a4, float a5, int a6, int a7, int a8, int a9)
 {
@@ -214,17 +216,17 @@ static __forceinline void Camera2_49470(Sub_49470 *o, C_00198390 *a1, C_00198390
             if (m > x) t = (float)m; else t = (float)x;
         }
     }
-    t = t * D_0027653C;
-    t = t * D_002766C8;
+    t = t * 15.0f;
+    float dist = (float)(t * 1.5);
     v40.y = a5;
     v60.x = v40.x;
-    double cameraY = D_00276220 * t;
-    v60.y = (float)cameraY + a5;
-    v60.z = v40.z - t * D_00276D50;
+    v60.y = a5 + (0.4f * dist);
+    v60.z = v40.z - (dist * (2.0f / 3.0f));
     v30 = v40 - v60;
     o->f38 = AsmSqrtF(v30.LengthSq());
     func_00034820(&v30, &v30);
     AsmVec3Cross(&v70.x, &v30.x, &D_002A14E4.x);
+    _ReadWriteBarrier(); _ReadWriteBarrier();
     o->f34->f5c->func_00194E60(v60);
     o->f34->f5c->f4 = 0;
     o->f34->f5c->func_00194F90(60.0f);
@@ -498,6 +500,23 @@ void func_00049A50(S_00049A20_Arg *arg, int index) {
  C_00198390 *p=(D_002B9120->**(Lookup *)&D_002B9120->vtbl[0x180/4])(D_00277140);
  if (p) p->func_00198390();
  }
+}
+
+/* still merged into func_00049A50's symbol in the target */
+void func_00049B50(S_00049A20_Arg *arg, int index)
+{
+    int func_001ADCC0(char *, int, const char *, ...);
+    char name[32];
+    S_00049A20_Inner *a = arg->f2E4->f0;
+
+    ++index;
+    if (index < 6) {
+        func_001ADCC0(name, sizeof(name), D_00277170, index);
+        a->f4->func_001983A0();
+        a->func_00164820(D_002EF7D0->func_00162B20(name, 1));
+        a->f4->func_00198E60();
+        a->f4->func_0019ABA0(*D_002B9120->f4A8, 2);
+    }
 }
 
 C_00049BD0* C_00049BD0::func_00049BD0(void) {

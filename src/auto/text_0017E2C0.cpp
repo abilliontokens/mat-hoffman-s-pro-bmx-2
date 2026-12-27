@@ -197,7 +197,23 @@ struct V4C_0017E7C0 {
 
 /* bounds of a RadiusLineCollisionObject: capsule from (fF0..) to (f100..) swept by a radius, as centre + half extents */
 extern float D_002755E8;
-void func_0001C680(V4C_0017E7C0 *out, V4C_0017E7C0 v, float *m);
+struct Bounds_0017E920 {
+    float endpoint[4];
+    __forceinline Bounds_0017E920() {}
+    V4C_0017E7C0 axes[3];
+};
+
+/* same-TU body of the game's rotate-by-matrix (its own copy is at 0x1C680): seeing that `out` does not escape lets
+   MSVC move loads of the result over later stores, as in the original */
+__declspec(noinline) void func_0001C680(V4C_0017E7C0 *out, V4C_0017E7C0 v, float *m)
+{
+    V4C_0017E7C0 r;
+    r.x = v.y * m[1] + v.z * m[2] + v.x * m[0];
+    r.y = v.y * m[5] + v.z * m[6] + v.x * m[4];
+    r.z = v.y * m[9] + v.z * m[10] + v.x * m[8];
+    r.w = 1.0f;
+    *out = r;
+}
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -211,6 +227,20 @@ static __forceinline float Abs_0017E920(volatile float f)
     return *(float *)&i;
 }
 
+/* the same, taking the vector as a plain struct */
+struct Value_0017E920 { float x, y, z, w; };
+__declspec(noinline) void func_0001C680(void *out, Value_0017E920 value, void *matrix)
+{
+    const float *m = (const float *)matrix;
+    const V4C_0017E7C0 &v = *(const V4C_0017E7C0 *)&value;
+    V4C_0017E7C0 r;
+    r.x = v.y * m[1] + v.z * m[2] + v.x * m[0];
+    r.y = v.y * m[5] + v.z * m[6] + v.x * m[4];
+    r.z = v.y * m[9] + v.z * m[10] + v.x * m[8];
+    r.w = 1.0f;
+    *(V4C_0017E7C0 *)out = r;
+}
+
 struct C_0017E920 {
     char pad0[0xB0];
     float mB0[12];
@@ -221,12 +251,6 @@ struct C_0017E920 {
     void func_0017E920(V4C_0017E7C0 *centre, float *extent);
 };
 void func_00030AC0(V4C_0017E7C0 *out, void *v, void *m);
-void func_0017E5B0(V4C_0017E7C0 *a, V4C_0017E7C0 *b);
-
-__forceinline void Xform_0017E7C0(V4C_0017E7C0 *out, float *m, float *vin)
-{
-    AsmTransformPoint(&out->x, vin, m);
-}
 
 struct C_0017E6F0 {
     virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0C();
@@ -361,6 +385,16 @@ void C_0017E6F0::func_0017E6F0(Vec4_0017E6F0 a, Vec4_0017E6F0 b, float r)
     float *m = mB0;
     AsmIdentityMatrix(m);
 }
+/* normalise the direction between the two end points, moved by the object's matrix (the result is not used) */
+void RadiusLineCollisionObject::func_0017E7C0()
+{
+    V4C_0017E7C0 ends[2];
+    AsmTransformPoint(&ends[0].x, (float *)&fF0, (float *)((char *)this + 0xB0));
+    func_00030AC0(&ends[1], &f100, (char *)this + 0xB0);
+    V4C_0017E7C0 delta = ends[1] - ends[0];
+    V4C_0017E7C0 dir;
+    func_0017E5B0(&dir.x, &delta.x);
+}
 
 void RadiusLineCollisionObject::func_0017E8E0(int param_1)
 {
@@ -373,53 +407,36 @@ void RadiusLineCollisionObject::func_0017E8E0(int param_1)
 
 void C_0017E920::func_0017E920(V4C_0017E7C0 *centre, float *extent)
 {
-  V4C_0017E7C0 v[3];
-  V4C_0017E7C0 c;
-  V4C_0017E7C0 *new_var;
-  V4C_0017E7C0 a = (*((V4C_0017E7C0 *) (&fF0))) * f11C;
-  V4C_0017E7C0 b = (*((V4C_0017E7C0 *) (&f100))) * f11C;
-  const V4C_0017E7C0 &end = b;
-  V4C_0017E7C0 lo;
-  V4C_0017E7C0 hi;
-  float r;
-  r = f118 * f110;
-  if (a.x < end.x) { lo.x = a.x - r; hi.x = end.x + r; }
-  else { lo.x = end.x - r; hi.x = a.x + r; }
-  if (a.y < end.y) { lo.y = a.y - r; hi.y = end.y + r; }
-  else { lo.y = end.y - r; hi.y = a.y + r; }
-  if (a.z < end.z) { lo.z = a.z - r; hi.z = end.z + r; }
-  else { lo.z = end.z - r; hi.z = a.z + r; }
-  double scale = 0.5f;
-  c = (hi + lo) * scale;
-  V4C_0017E7C0 e;
-  e = (hi - lo) * scale;
-  v[0] = V4C_0017E7C0(e.x, 0.0f, 0.0f, 1.0f);
-  v[1] = V4C_0017E7C0(0.0f, e.y, 0.0f, 1.0f);
-  v[2] = V4C_0017E7C0(0.0f, 0.0f, e.z, 1.0f);
-  V4C_0017E7C0 first = v[0];
-  AsmTransformPoint(&centre->x, &c.x, mB0);
-  new_var = &v[1];
-  func_0001C680(&v[0], first, mB0);
-  func_0001C680(new_var, v[1], mB0);
-  func_0001C680(&v[2], v[2], mB0);
-  {
-    float a0 = AsmAbsF(v[0].x);
-    float a1 = AsmAbsF(v[1].x);
-    float a2 = AsmAbsF(v[2].x);
-    extent[0] = a2 + a1 + a0;
-  }
-  {
-    float a0 = AsmAbsF(v[0].y);
-    float a1 = AsmAbsF(v[1].y);
-    float a2 = AsmAbsF(v[2].y);
-    extent[1] = a2 + a1 + a0;
-  }
-  {
-    float a0 = AsmAbsF(v[0].z);
-    float a1 = AsmAbsF(v[1].z);
-    float a2 = AsmAbsF(v[2].z);
-    extent[2] = a2 + a1 + a0;
-  }
+    V4C_0017E7C0 axes[3];
+    V4C_0017E7C0 c;
+    V4C_0017E7C0 half;
+    {
+        V4C_0017E7C0 a = *(V4C_0017E7C0 *)&fF0 * f11C;
+        V4C_0017E7C0 b = *(V4C_0017E7C0 *)&f100 * f11C;
+        V4C_0017E7C0 lo;
+        V4C_0017E7C0 hi;
+        float r = f118 * f110;
+
+        if (a.x < b.x) { lo.x = a.x - r; hi.x = b.x + r; }
+        else { lo.x = b.x - r; hi.x = a.x + r; }
+        if (a.y < b.y) { lo.y = a.y - r; hi.y = b.y + r; }
+        else { lo.y = b.y - r; hi.y = a.y + r; }
+        if (a.z < b.z) { lo.z = a.z - r; hi.z = b.z + r; }
+        else { lo.z = b.z - r; hi.z = a.z + r; }
+        c = (hi + lo) * 0.5f;
+        half = (hi - lo) * 0.5f;
+    }
+    axes[0] = V4C_0017E7C0(half.x, 0.0f, 0.0f, 1.0f);
+    axes[1] = V4C_0017E7C0(0.0f, half.y, 0.0f, 1.0f);
+    axes[2] = V4C_0017E7C0(0.0f, 0.0f, half.z, 1.0f);
+    Value_0017E920 first = *(Value_0017E920 *)&axes[0];
+    AsmTransformPoint(&centre->x, &c.x, mB0);
+    func_0001C680(&axes[0], first, mB0);
+    func_0001C680(&axes[1], *(Value_0017E920 *)&axes[1], mB0);
+    func_0001C680(&axes[2], *(Value_0017E920 *)&axes[2], mB0);
+    extent[0] = AsmAbsF(axes[0].x) + AsmAbsF(axes[1].x) + AsmAbsF(axes[2].x);
+    extent[1] = AsmAbsF(axes[0].y) + AsmAbsF(axes[1].y) + AsmAbsF(axes[2].y);
+    extent[2] = AsmAbsF(axes[0].z) + AsmAbsF(axes[1].z) + AsmAbsF(axes[2].z);
 }
 
 void *C_0017EE30::func_0017EE30(unsigned int flags) {
@@ -471,6 +488,11 @@ int RadiusLineCollisionObject::func_0017EE60(S_0017EE60 *s)
         }
     }
     return 0;
+}
+
+void func_0017F040(void) {
+    int func_0017EE60(...);
+    func_0017EE60();
 }
 
 C_0017F050 *C_0017F050::func_0017F050(int a0) {

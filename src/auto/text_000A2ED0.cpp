@@ -415,13 +415,12 @@ int BmxScene::func_000A3450()
     return 1;
 }
 
-#pragma optimize("g", off)
+#pragma optimize("gty", on)
 int BmxScene::func_000A3480()
 {
     func_001ADCC0(D_002A48F8, 0x104, D_00275678, D_002A5870, D_002A47F0);
     return 1;
 }
-
 #pragma optimize("", on)
 void BmxScene::func_000A34B0()
 {

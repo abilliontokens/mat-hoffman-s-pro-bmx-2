@@ -3,6 +3,8 @@
 #include "ghidra.h"
 #include <xmmintrin.h>
 #include "asm_helpers.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 struct C_00129900 {
     void func_00129900(void);
 };
@@ -25,11 +27,14 @@ struct S_00129050_Vec4 {
         w = 1.0f;
     }
     S_00129050_Vec4(float ax, float ay, float az, float aw) : x(ax), y(ay), z(az), w(aw) {}
-    S_00129050_Vec4 operator*(float scale) const {
-        S_00129050_Vec4 r;
-        r.x = x * scale; r.y = y * scale; r.z = z * scale;
-        return r;
+    S_00129050_Vec4(float ax, float ay, float az) { x = ax; y = ay; z = az; w = 1.0f; }
+    __forceinline S_00129050_Vec4 operator*(float scale) const {
+        return S_00129050_Vec4(x * scale, y * scale, z * scale, 1.0f);
     }
+    __forceinline void Scale(float scale) { x *= scale; y *= scale; z *= scale; }
+    __forceinline void SetScaled(const S_00129050_Vec4 &a, float scale) { x = a.x * scale; y = a.y * scale; z = a.z * scale; }
+    __forceinline S_00129050_Vec4 &operator*=(float scale) { x *= scale; y *= scale; z *= scale; return *this; }
+    __forceinline float Dot(const S_00129050_Vec4 &b) const { return x * b.x + y * b.y + z * b.z; }
     S_00129050_Vec4 operator-(const S_00129050_Vec4 &b) const {
         return S_00129050_Vec4(x-b.x, y-b.y, z-b.z, 1.0f);
     }
@@ -115,6 +120,11 @@ struct S_00128930_Mat {
     float m[4][4];
 };
 
+struct S_00128930_HitFlags {
+    unsigned char fl0 : 1;
+    unsigned char fl1 : 1;
+};
+
 /* accumulator of ray hits, D_002B92EC */
 struct S_00128930_Hit {
     S_00129050_Vec4 v0;
@@ -136,8 +146,14 @@ struct S_00128930_Hit {
     float *f8C;
     short *f90;
     float t;
-    unsigned char fl0 : 1;
-    unsigned char fl1 : 1;
+    union {
+        struct {
+            unsigned char fl0 : 1;
+            unsigned char fl1 : 1;
+        };
+        unsigned char flags;
+        S_00128930_HitFlags bits;
+    };
 };
 
 extern S_00128930_Hit *D_002B92EC;
@@ -276,43 +292,280 @@ static __forceinline float Sqrt_00128930(float x) { float r; _mm_store_ss(&r, _m
 static __forceinline float Min_00128930(float a, float b) { float r; _mm_store_ss(&r, _mm_min_ss(_mm_load_ss(&a), _mm_load_ss(&b))); return r; }
 static __forceinline float Max_00128930(float a, float b) { float r; _mm_store_ss(&r, _mm_max_ss(_mm_load_ss(&a), _mm_load_ss(&b))); return r; }
 
-void func_00030AC0(void *out, void *v, void *m);
+__declspec(noinline) void func_00030AC0(void *out, void *v, void *m) { AsmTransformPoint((float *)out, (float *)v, (float *)m); }
 extern "C" void * __cdecl memcpy(void *, const void *, unsigned int);
 #pragma optimize("y", on)
-int func_00128930(S_00128930_Leaf *arg, float *seg, short id, S_00128930_Mat *mat)
+/* slot of `id` in the hit's list; *found says whether it is there */
+static __forceinline int Find_128930(S_00128930_Hit *h, short id, int *found)
+{
+    int i = 0;
+    *found = 0;
+    while (i < h->count && !*found) {
+        if (h->f90[i] == id) *found = 1; else i++;
+    }
+    return i;
+}
+/* makes the segment the closest hit so far, but for its second flag */
+#define SET_CLOSEST_00128930() \
+    flags = h->bits; h->t = t; flags.fl0 = 0; h->bits = flags; \
+    h->v0 = *(S_00129050_Vec4 *)seg; h->v1 = *(S_00129050_Vec4 *)(end); \
+    h->v3 = hitB; h->v2 = hitA;
+#define SAME_ARMS_00128930(cond) if (cond) { _ReadWriteBarrier(); } else { _ReadWriteBarrier(); }
+/* The ray/triangle test and the two normal interpolators, as matched in text_00123F20.cpp, text_00124760.cpp and
+   text_00125540.cpp. The original compiled func_00128930 in the same file as these: it knows that the hit point's
+   address isn't kept by them (the normal's is), and orders its copies accordingly. */
+extern float D_00275544;
+void func_0011F0E0(S_00129050_Vec4 *a, S_00129050_Vec4 *b, S_00129050_Vec4 *c, void *indices, void **data);
+void func_0011F210(S_00129050_Vec4 *a, S_00129050_Vec4 *b, S_00129050_Vec4 *c, void *indices, void **data);
+static __forceinline S_00129050_Vec4 Add_00128930(const S_00129050_Vec4 &a, const S_00129050_Vec4 &b) { return S_00129050_Vec4(a.x + b.x, a.y + b.y, a.z + b.z, 1.0f); }
+static __forceinline float Dot_00128930(const S_00129050_Vec4 &a, const S_00129050_Vec4 &b) { return (0, a.y * b.y + a.x * b.x) + a.z * b.z; }
+/* a + (b - a) * t */
+static __forceinline S_00129050_Vec4 Lerp_00128930(const S_00129050_Vec4 &a, const S_00129050_Vec4 &b, float t) { return Add_00128930(b * t, a * (1.0f - t)); }
+/* the mean of two normals, reflected about n */
+static __forceinline S_00129050_Vec4 Reflect_00128930(const S_00129050_Vec4 &n, const S_00129050_Vec4 &n0, const S_00129050_Vec4 &n1)
+{
+    S_00129050_Vec4 m = Add_00128930(n1, n0) * 0.5f;
+    float d = Dot_00128930(m, n);
+    d += d;
+    return n * d - m;
+}
+
+__declspec(noinline) void func_00123F20(S_00129050_Vec4 *out, const S_00129050_Vec4 *p, const S_00129050_Vec4 *n, const S_00129050_Vec4 *a, const S_00129050_Vec4 *b, const S_00129050_Vec4 *c, const S_00129050_Vec4 *na, const S_00129050_Vec4 *nb, const S_00129050_Vec4 *nc)
+{
+    S_00129050_Vec4 nrm[2];
+    S_00129050_Vec4 pos[2];
+    const S_00129050_Vec4 *vtx[4];
+    const S_00129050_Vec4 *vnm[4];
+    int cnt = 0;
+    int j;
+    float t;
+
+    if (AsmAbsF(n->x) > AsmAbsF(n->z)) {
+        if (a->z != b->z && ((a->z <= p->z && b->z >= p->z) || (a->z >= p->z && b->z <= p->z))) {
+            vtx[0] = a; vtx[1] = b; vnm[0] = na; vnm[1] = nb;
+            cnt = 2;
+        }
+        if (b->z != c->z && ((b->z <= p->z && c->z >= p->z) || (b->z >= p->z && c->z <= p->z))) {
+            vtx[cnt] = b; vtx[cnt + 1] = c; vnm[cnt] = nb; vnm[cnt + 1] = nc;
+            cnt += 2;
+        }
+        if (c->z != a->z && ((c->z <= p->z && a->z >= p->z) || (c->z >= p->z && a->z <= p->z))) {
+            vtx[cnt] = c; vtx[cnt + 1] = a; vnm[cnt] = nc; vnm[cnt + 1] = na;
+        }
+        for (j = 0; j < 2; j++) {
+            t = (p->z - vtx[2 * j]->z) / (vtx[2 * j + 1]->z - vtx[2 * j]->z);
+            pos[j] = Lerp_00128930(*vtx[2 * j], *vtx[2 * j + 1], t);
+            nrm[j] = Lerp_00128930(*vnm[2 * j], *vnm[2 * j + 1], t);
+        }
+        if (AsmAbsF(n->y) > AsmAbsF(n->x))
+            t = (p->x - pos[0].x) / (pos[1].x - pos[0].x);
+        else
+            t = (p->y - pos[0].y) / (pos[1].y - pos[0].y);
+    } else {
+        if (a->x != b->x && ((a->x <= p->x && b->x >= p->x) || (a->x >= p->x && b->x <= p->x))) {
+            vtx[0] = a; vtx[1] = b; vnm[0] = na; vnm[1] = nb;
+            cnt = 2;
+        }
+        if (b->x != c->x && ((b->x <= p->x && c->x >= p->x) || (b->x >= p->x && c->x <= p->x))) {
+            vtx[cnt] = b; vtx[cnt + 1] = c; vnm[cnt] = nb; vnm[cnt + 1] = nc;
+            cnt += 2;
+        }
+        if (c->x != a->x && ((c->x <= p->x && a->x >= p->x) || (c->x >= p->x && a->x <= p->x))) {
+            vtx[cnt] = c; vtx[cnt + 1] = a; vnm[cnt] = nc; vnm[cnt + 1] = na;
+        }
+        for (j = 0; j < 2; j++) {
+            t = (p->x - vtx[2 * j]->x) / (vtx[2 * j + 1]->x - vtx[2 * j]->x);
+            pos[j] = Lerp_00128930(*vtx[2 * j], *vtx[2 * j + 1], t);
+            nrm[j] = Lerp_00128930(*vnm[2 * j], *vnm[2 * j + 1], t);
+        }
+        if (AsmAbsF(n->y) > AsmAbsF(n->z))
+            t = (p->z - pos[0].z) / (pos[1].z - pos[0].z);
+        else
+            t = (p->y - pos[0].y) / (pos[1].y - pos[0].y);
+    }
+    *out = Lerp_00128930(nrm[0], nrm[1], t);
+    AsmVec3Normalize(&out->x, &out->x);
+}
+
+__declspec(noinline) void func_00124760(S_00129050_Vec4 *out, const S_00129050_Vec4 *p, const S_00129050_Vec4 *n, const S_00129050_Vec4 *a, const S_00129050_Vec4 *b, const S_00129050_Vec4 *c, const S_00129050_Vec4 *na, const S_00129050_Vec4 *nb, const S_00129050_Vec4 *nc)
+{
+    S_00129050_Vec4 nrm[2];
+    S_00129050_Vec4 pos[2];
+    const S_00129050_Vec4 *vtx[4];
+    const S_00129050_Vec4 *vnm[4];
+    int cnt = 0;
+    int j;
+    float t;
+
+    if (AsmAbsF(n->x) > AsmAbsF(n->z)) {
+        if ((a->z <= p->z && b->z > p->z) || (a->z >= p->z && b->z < p->z)) {
+            vtx[0] = a; vtx[1] = b; vnm[0] = na; vnm[1] = nb;
+            cnt = 2;
+        }
+        if ((b->z <= p->z && c->z > p->z) || (b->z >= p->z && c->z < p->z)) {
+            vtx[cnt] = b; vtx[cnt + 1] = c; vnm[cnt] = nb; vnm[cnt + 1] = nc;
+            cnt += 2;
+        }
+        if ((c->z <= p->z && a->z > p->z) || (c->z >= p->z && a->z < p->z)) {
+            vtx[cnt] = c; vtx[cnt + 1] = a; vnm[cnt] = nc; vnm[cnt + 1] = na;
+        }
+        for (j = 0; j < 2; j++) {
+            t = (p->z - vtx[2 * j]->z) / (vtx[2 * j + 1]->z - vtx[2 * j]->z);
+            S_00129050_Vec4 r = Reflect_00128930(*n, *vnm[2 * j], *vnm[2 * j + 1]);
+            pos[j] = Lerp_00128930(*vtx[2 * j], *vtx[2 * j + 1], t);
+            nrm[j] = Add_00128930(Add_00128930(r * t, *vtx[2 * j + 1]), (*vtx[2 * j + 1] * t) * t);
+        }
+        if (AsmAbsF(n->y) > AsmAbsF(n->x))
+            t = (p->x - pos[0].x) / (pos[1].x - pos[0].x);
+        else
+            t = (p->y - pos[0].y) / (pos[1].y - pos[0].y);
+    } else {
+        if ((a->x <= p->x && b->x > p->x) || (a->x >= p->x && b->x < p->x)) {
+            vtx[0] = a; vtx[1] = b; vnm[0] = na; vnm[1] = nb;
+            cnt = 2;
+        }
+        if ((b->x <= p->x && c->x > p->x) || (b->x >= p->x && c->x < p->x)) {
+            vtx[cnt] = b; vtx[cnt + 1] = c; vnm[cnt] = nb; vnm[cnt + 1] = nc;
+            cnt += 2;
+        }
+        if ((c->x <= p->x && a->x > p->x) || (c->x >= p->x && a->x < p->x)) {
+            vtx[cnt] = c; vtx[cnt + 1] = a; vnm[cnt] = nc; vnm[cnt + 1] = na;
+        }
+        for (j = 0; j < 2; j++) {
+            t = (p->x - vtx[2 * j]->x) / (vtx[2 * j + 1]->x - vtx[2 * j]->x);
+            S_00129050_Vec4 r = Reflect_00128930(*n, *vnm[2 * j], *vnm[2 * j + 1]);
+            pos[j] = Lerp_00128930(*vtx[2 * j], *vtx[2 * j + 1], t);
+            nrm[j] = Add_00128930(Add_00128930(r * t, *vtx[2 * j + 1]), (*vtx[2 * j + 1] * t) * t);
+        }
+        if (AsmAbsF(n->y) > AsmAbsF(n->z))
+            t = (p->z - pos[0].z) / (pos[1].z - pos[0].z);
+        else
+            t = (p->y - pos[0].y) / (pos[1].y - pos[0].y);
+    }
+    S_00129050_Vec4 r = Reflect_00128930(*n, nrm[0], nrm[1]);
+    *out = Add_00128930(Add_00128930(r * t, nrm[0]), (nrm[1] * t) * t);
+    AsmVec3Normalize(&out->x, &out->x);
+}
+
+/* where the line at height v crosses the edge a-b */
+static __forceinline double EdgeX_00128930(const float *a, const float *b, float v) { return (v - a[1]) * (b[0] - a[0]) / (b[1] - a[1]) + a[0]; }
+
+__declspec(noinline) int func_00125540(S_00128930_Leaf *tri, S_00129050_Vec4 dir, S_00129050_Vec4 org, float len, S_00129050_Vec4 *outHit, S_00129050_Vec4 *outNormal, float *outT)
+{
+    S_00129050_Vec4 n, e2, e1, a, b, c;
+    S_00129050_Vec4 hit;
+    float d, t;
+    float ax, ay, az;
+    float a2d[2], b2d[2], c2d[2], p2d[2];
+    double u1, u2;
+
+    func_0011F0E0(&a, &b, &c, tri, (void **)D_002B92F4);
+    e2 = b - a;
+    e1 = c - a;
+    AsmVec3Cross(&n.x, &e2.x, &e1.x);
+    AsmVec3Normalize(&n.x, &n.x);
+    d = Dot_00128930(dir, n);
+    if (d >= 0.0f)
+        return 0;
+    if (len <= 0.0f)
+        return 0;
+    t = Dot_00128930(n, a - org) / (d * len);
+    if (!(t >= 0.0f))
+        return 0;
+    if (!(t <= 1.0f))
+        return 0;
+    hit = Add_00128930(org, (dir * t) * len);
+    ax = AsmAbsF(n.x);
+    ay = AsmAbsF(n.y);
+    az = AsmAbsF(n.z);
+    if (az > ax && az > ay) {
+        a2d[0] = a.x; a2d[1] = a.y; b2d[0] = b.x; b2d[1] = b.y; c2d[0] = c.x; c2d[1] = c.y;
+        p2d[0] = hit.x; p2d[1] = hit.y;
+    } else if (ay > ax) {
+        a2d[0] = a.x; a2d[1] = a.z; b2d[0] = b.x; b2d[1] = b.z; c2d[0] = c.x; c2d[1] = c.z;
+        p2d[0] = hit.x; p2d[1] = hit.z;
+    } else {
+        a2d[0] = a.y; a2d[1] = a.z; b2d[0] = b.y; b2d[1] = b.z; c2d[0] = c.y; c2d[1] = c.z;
+        p2d[0] = hit.y; p2d[1] = hit.z;
+    }
+    if (p2d[1] <= a2d[1] && p2d[1] >= b2d[1]) {
+        u1 = EdgeX_00128930(a2d, b2d, p2d[1]);
+        u2 = p2d[1] > c2d[1] ? EdgeX_00128930(a2d, c2d, p2d[1]) : EdgeX_00128930(b2d, c2d, p2d[1]);
+    } else if (p2d[1] <= b2d[1] && p2d[1] >= a2d[1]) {
+        u1 = EdgeX_00128930(a2d, b2d, p2d[1]);
+        u2 = p2d[1] > c2d[1] ? EdgeX_00128930(b2d, c2d, p2d[1]) : EdgeX_00128930(a2d, c2d, p2d[1]);
+    } else if (p2d[1] <= c2d[1] && p2d[1] >= b2d[1]) {
+        u1 = EdgeX_00128930(b2d, c2d, p2d[1]);
+        u2 = p2d[1] > a2d[1] ? EdgeX_00128930(a2d, c2d, p2d[1]) : EdgeX_00128930(a2d, b2d, p2d[1]);
+    } else if (p2d[1] <= b2d[1] && p2d[1] >= c2d[1]) {
+        u1 = EdgeX_00128930(b2d, c2d, p2d[1]);
+        u2 = p2d[1] > a2d[1] ? EdgeX_00128930(a2d, b2d, p2d[1]) : EdgeX_00128930(a2d, c2d, p2d[1]);
+    } else if (p2d[1] <= a2d[1] && p2d[1] >= c2d[1]) {
+        u1 = EdgeX_00128930(a2d, c2d, p2d[1]);
+        u2 = p2d[1] > b2d[1] ? EdgeX_00128930(a2d, b2d, p2d[1]) : EdgeX_00128930(b2d, c2d, p2d[1]);
+    } else if (p2d[1] <= c2d[1] && p2d[1] >= a2d[1]) {
+        u1 = EdgeX_00128930(a2d, c2d, p2d[1]);
+        u2 = p2d[1] > b2d[1] ? EdgeX_00128930(b2d, c2d, p2d[1]) : EdgeX_00128930(a2d, b2d, p2d[1]);
+    } else {
+        return 0;
+    }
+    if (!((p2d[0] <= u1 && p2d[0] >= u2) || (p2d[0] <= u2 && p2d[0] >= u1))) return 0;
+    if (outT && (t < *outT || *outT < 0.0f)) {
+        *outT = t;
+        if (outHit)
+            *outHit = hit;
+        if (outNormal) {
+            int mode;
+            if (((void **)D_002B92F4)[1] != 0 && (mode = D_002B9344) != 0) {
+                S_00129050_Vec4 a2, b2, c2;
+                func_0011F210(&a2, &b2, &c2, tri, (void **)D_002B92F4);
+                if (mode == 1)
+                    func_00123F20(outNormal, outHit, &n, &a, &b, &c, &a2, &b2, &c2);
+                else
+                    func_00124760(outNormal, outHit, &n, &a, &b, &c, &a2, &b2, &c2);
+            } else {
+                *outNormal = n;
+            }
+        }
+    }
+    return 1;
+}
+int func_00128930(S_00128930_Leaf *leaf, float *seg, short id, S_00128930_Mat *mat)
 {
     int func_00125540(S_00128930_Leaf *l, S_00129050_Vec4 dir, S_00129050_Vec4 org, float len, S_00129050_Vec4 *b, S_00129050_Vec4 *a, float *t);
     S_00129050_Vec4 hitB;
     S_00129050_Vec4 hitA;
     S_00129050_Vec4 q[2];
     S_001293F0_Vec4 s;
-    S_00128930_Leaf *leaf = arg;
     S_00128930_Hit *h;
-    float t, len, inv, u;
+    float t, len, inv;
     double k;
-    int i, found;
+    int i; int found; int last;
     s.x = (float)leaf->sx * D_002B9348;
     s.y = (float)leaf->sy * D_002B9348;
     s.z = (float)leaf->sz * D_002B9348;
     h = D_002B92EC;
     AsmTransformPoint(&q[0].x, seg, (float *)mat);
-    func_00030AC0(&q[1], seg + 4, mat);
-    S_00129050_Vec4 vectors[2] = { S_00129050_Vec4(), S_00129050_Vec4(q[1].x-q[0].x, q[1].y-q[0].y, q[1].z-q[0].z, 1.0f) };
-    S_00129050_Vec4 &d = vectors[1];
+    float *end = seg + 4;
+    func_00030AC0(&q[1], end, mat);
+    S_00129050_Vec4 d(q[1].x-q[0].x, q[1].y-q[0].y, q[1].z-q[0].z, 1.0f);
     t = -1.0f;
-    S_00129050_Vec4 &dn = vectors[0];
-    dn = d;
+    S_00129050_Vec4 dir = d;
+    S_00129050_Vec4 &dn = dir;
     len = AsmSqrtF(d.x * d.x + d.y * d.y + d.z * d.z);
     inv = D_00275460 / len;
-    dn.x *= inv; dn.y *= inv; dn.z *= inv;
+    dir.x *= inv; dn.y *= inv; dn.z *= inv;
     if (func_00125540(leaf, dn, q[0], len, &hitB, &hitA, &t)) {
     if (h == 0) return 1;
     if (h->f70 != 0) {
+        S_00128930_HitFlags flags;
         i = 0; found = 0;
-        if (0 < h->count) {
+        last = h->count;
+        if (last > 0) {
             do {
-                if (found) break;
+                if (found != 0) break;
                 if (h->f90[i] == id) found = 1; else i++;
+                SAME_ARMS_00128930(last > 0) SAME_ARMS_00128930(last > 1)
             } while (i < h->count);
         }
         if (found) {
@@ -320,33 +573,31 @@ int func_00128930(S_00128930_Leaf *arg, float *seg, short id, S_00128930_Mat *ma
                 double time = t; h->f84[i] = 0; h->f8C[i] = time; h->f78[i] = hitB; h->f74[i] = hitA;
             }
         } else {
-            double time = t;
-            h->f84[h->count] = 0;
-            h->f8C[h->count] = time;
+            h->f84[last] = 0;
+            h->f8C[h->count] = t;
             h->f90[h->count] = id;
-            dn.x = (0, len * dn.x); { double y = dn.y; dn.y = y * len; } dn.z = (0, dn.z * len);
             h->f70[h->count][0] = *(S_00129050_Vec4 *)seg;
-            h->f70[h->count][1] = *(S_00129050_Vec4 *)(seg + 4);
+            h->f70[h->count][1] = *(S_00129050_Vec4 *)(end);
             h->f78[h->count] = hitB;
-            len = (0, D_00275460 - t);
             h->f74[h->count] = hitA;
             h->count++;
-            d.x = dn.x * len; d.y = dn.y * len; d.z = dn.z * len;
-            k = (0, d.y * s.y + d.x * s.x) + d.z * s.z;
-            dn.x = s.x * k; dn.y = s.y * k; dn.z = s.z * k;
-            h->minv[0] = AsmMinF(dn.x, h->minv[0]);
+            dn = S_00129050_Vec4(dir.x * len, dn.y * len, dn.z * len, 1.0f) * (1.0f - t);
+            k = (0, dn.y * s.y + dir.x * s.x) + dn.z * s.z;
+            { double x = s.x * k; double y = s.y * k; double z = s.z * k;
+            dn = S_00129050_Vec4(x, y, z, 1.0f); }
+            h->minv[0] = AsmMinF(dir.x, h->minv[0]);
             h->minv[1] = AsmMinF(dn.y, h->minv[1]);
             h->minv[2] = AsmMinF(dn.z, h->minv[2]);
-            h->maxv[0] = AsmMaxF(dn.x, h->maxv[0]);
+            h->maxv[0] = AsmMaxF(dir.x, h->maxv[0]);
             h->maxv[1] = AsmMaxF(dn.y, h->maxv[1]);
             h->maxv[2] = AsmMaxF(dn.z, h->maxv[2]);
         }
         if (t <= h->t) {
-            h->t = t; h->fl0 = 0;
-            h->v0 = *(S_00129050_Vec4 *)seg;
-            h->v1 = *(S_00129050_Vec4 *)(seg + 4);
+            flags = h->bits; h->t = t; flags.fl0 = 0; h->bits = flags;
+            if ((int)end > 0) { h->v0 = *(S_00129050_Vec4 *)seg; h->v1 = *(S_00129050_Vec4 *)(end); } else if ((int)end > 1) { h->v0 = *(S_00129050_Vec4 *)seg; h->v1 = *(S_00129050_Vec4 *)(end); } else { h->v0 = *(S_00129050_Vec4 *)seg; h->v1 = *(S_00129050_Vec4 *)(end); }
             h->v3 = hitB; h->v2 = hitA;
-            h->fl1 = (*(int *)(D_002B92F4 + 4) != 0 && D_002B9344 != 0);
+            flags.fl1 = (*(int *)(D_002B92F4 + 4) != 0 && D_002B9344 != 0);
+            h->bits = flags;
         }
     } else {
         if (t < h->t) {
@@ -378,7 +629,23 @@ int func_00129050(unsigned int a0, unsigned int a1)
 
 extern "C" int func_00122400(float *pa, float *pb, float *pos, float f, float radius, void *m);
 int func_001236A0(unsigned short a0, unsigned short a1);
-#pragma optimize("y", off)
+/* each node's box against the other's bounding sphere */
+static __forceinline int NodeTestR_00129110(const S_001293F0_Vec4 &bMax, const S_001293F0_Vec4 &bMin, const S_001293F0_Vec4 &aMax, const S_001293F0_Vec4 &aMin,
+                                     const S_00129110_Node *na, const S_00129110_Node *nb)
+{
+    return func_00122400((float *)&aMin, (float *)&aMax, (float *)&bMin, nb->f4, nb->f4 * nb->f4, &D_002B92A0) &&
+           func_00122400((float *)&bMin, (float *)&bMax, (float *)&aMin, na->f4, na->f4 * na->f4, &D_002B9300);
+}
+static __forceinline int BoxNodeTestR_00129110(const S_001293F0_Vec4 &aMax, const S_001293F0_Vec4 &aMin, S_001293F0_Vec4 &bMin,
+                                               const S_00129110_Node *na, const S_00129110_Node *nb)
+{
+    bMin.x = nb->min[0];
+    bMin.y = nb->min[1];
+    bMin.z = nb->min[2];
+    bMin.w = 1.0f;
+    return NodeTestR_00129110(S_001293F0_Vec4(*(S_001293F0_Vec3 *)nb->max), bMin, aMax, aMin, na, nb);
+}
+#pragma optimize("a", on)
 int func_00129110(unsigned short a0, unsigned short a1)
 {
     unsigned int aLeaf = a0 & 0x8000;
@@ -392,55 +659,28 @@ int func_00129110(unsigned short a0, unsigned short a1)
             return ((int (*)(unsigned short, unsigned short))func_00129050)(a0, a1);
         }
     } else if (!bLeaf) {
-        float aMin[4];
-        float bMin[4];
-        S_001293F0_Vec4 aMaxV;
-        float *aMax = (float *)&aMaxV;
-        S_001293F0_Vec4 bMaxV;
-        float *bMax = (float *)&bMaxV;
-
         na = &((S_00129110_Node *)D_002B92E8->nodes)[a0];
         nb = &((S_00129110_Node *)D_002B9290->nodes)[a1];
-        aMin[0] = na->min[0];
-        aMin[1] = na->min[1];
-        aMin[2] = na->min[2];
-        aMin[3] = 1.0f;
-        unsigned t2 = ((unsigned *)na->max)[2];
-        unsigned t1 = ((unsigned *)na->max)[1];
-        unsigned t0 = ((unsigned *)na->max)[0];
-        ((unsigned *)aMax)[0] = t0;
-        bMin[0] = nb->min[0];
-        ((unsigned *)aMax)[1] = t1;
-        bMin[1] = nb->min[1];
-        ((unsigned *)aMax)[2] = t2;
-        bMin[2] = nb->min[2];
-        bMin[3] = 1.0f;
-        float radius = nb->f4;
-        unsigned bx = ((unsigned *)nb->max)[0], by = ((unsigned *)nb->max)[1], bz = ((unsigned *)nb->max)[2];
-        ((unsigned *)bMax)[0] = bx;
-        ((unsigned *)bMax)[1] = by;
-        ((unsigned *)bMax)[2] = bz;
-        aMaxV.w = bMaxV.w = 1.0f;
-        if (func_00122400(aMin, aMax, bMin, nb->f4, radius * radius, &D_002B92A0)) {
-            if (func_00122400(bMin, bMax, aMin, na->f4, na->f4 * na->f4, &D_002B9300)) {
-                r = 0;
-                if (na->f0 > nb->f0) {
-                    if (func_00129110(na->child0, a1)) {
-                        r = 1;
-                    }
-                    if (func_00129110(na->child1, a1)) {
-                        r = 1;
-                    }
-                } else {
-                    if (func_00129110(a0, nb->child0)) {
-                        r = 1;
-                    }
-                    if (func_00129110(a0, nb->child1)) {
-                        r = 1;
-                    }
+        S_001293F0_Vec4 aMin(*(S_001293F0_Vec3 *)na->min);
+        S_001293F0_Vec4 bMin;
+        if (BoxNodeTestR_00129110(S_001293F0_Vec4(*(S_001293F0_Vec3 *)na->max), aMin, bMin, na, nb)) {
+            r = 0;
+            if (na->f0 > nb->f0) {
+                if (func_00129110(na->child0, a1)) {
+                    r = 1;
                 }
-                return r;
+                if (func_00129110(na->child1, a1)) {
+                    r = 1;
+                }
+            } else {
+                if (func_00129110(a0, nb->child0)) {
+                    r = 1;
+                }
+                if (func_00129110(a0, nb->child1)) {
+                    r = 1;
+                }
             }
+            return r;
         }
         return 0;
     }
@@ -469,7 +709,7 @@ int func_00129110(unsigned short a0, unsigned short a1)
     }
     return 0;
 }
-#pragma optimize("y", on)
+#pragma optimize("", on)
 
 #pragma optimize("y", on)
 

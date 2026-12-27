@@ -110,7 +110,22 @@ struct C_001B59E0 {
 struct TriggerCallback_ABE40 {
     void func_001BBAA0(void *action, void *callback);
 };
-extern char D_000ABDF0[];
+void func_000ABD00(int a, int b, void *action, int active);
+void func_000ABDF0(int a, int b, void *action, int active);
+
+struct Actor_000ABDF0 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
+    virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
+    virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
+    virtual void v40(); virtual void v41();
+};
 
 /* UnlockChadTriggerAction */
 struct C_000ABE10 {
@@ -132,6 +147,7 @@ struct C_000ABD80 {
     int field_110;
     void func_001B5A00(void *a, void *b);
     void func_000ABD80(C_000ABD80_P1 *a, void *b);
+    int func_000ABDD0(void *a, TriggerCallback_ABE40 *b);
 };
 
 void *func_001E8A44(int size);
@@ -562,14 +578,31 @@ struct C_000AC160 {
 };
 
 #pragma optimize("t", on)
-void C_000ABD80::func_000ABD80(C_000ABD80_P1 *reader, void *context)
+void C_000ABD80::func_000ABD80(C_000ABD80_P1 *a, void *b)
 {
-    C_000ABD80_P1 &input = *reader;
-    input.func_00168C20(&D_0027C80C, 0, &field_10C);
-    input.func_00168C50(&D_0027C800, 0, &field_110);
-    func_001B5A00(&input, context);
+    a->func_00168C20(&D_0027C80C, 0, &field_10C);
+    a->func_00168C50(&D_0027C800, 0, &field_110);
+    func_001B5A00(a, b);
 }
 #pragma optimize("", on)
+
+/* func_000ABDD0 and func_000ABDF0 are merged into func_000ABD80's symbol until it is cut at 0x000ABDC4 */
+void func_000ABD00(int a, int b, void *action, int active);
+
+int C_000ABD80::func_000ABDD0(void *a, TriggerCallback_ABE40 *b)
+{
+    if (b != 0)
+        b->func_001BBAA0(this, (void *)func_000ABD00);
+    return 1;
+}
+
+/* trigger callback of UnlockChadTriggerAction */
+void func_000ABDF0(int a, int b, void *action, int active)
+{
+    if (active)
+        ((Actor_000ABDF0 *)D_002A8490->field_2A4)->v41();
+}
+
 C_000ABE10 *C_000ABE10::func_000ABE10()
 {
     ((C_001B59E0 *)this)->func_001B59E0();
@@ -586,7 +619,7 @@ void func_000ABE30(void) {
 int C_000ABE10::func_000ABE40(void *a, TriggerCallback_ABE40 *b)
 {
     if (b != 0)
-        b->func_001BBAA0(this, D_000ABDF0);
+        b->func_001BBAA0(this, (void *)func_000ABDF0);
     return 1;
 }
 

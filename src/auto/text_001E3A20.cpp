@@ -162,35 +162,52 @@ static __declspec(noinline) void func_001E4220(float *a) {
  a[28]=r7;a[29]=i7;
 }
 
-static __declspec(noinline) void func_001E4300(float *a) {
-double r2=a[2],i2=a[3],r6=a[6],i6=a[7];
-volatile float r4=a[4],i4=a[5],r8=a[8],i8=a[9],r10=a[10],i10=a[11],r12=a[12],i12=a[13];
-volatile float r16=a[16],i16=a[17],r20=a[20],i20=a[21],r24=a[24],i24=a[25];
-a[8]=r6;a[9]=i6;
-a[16]=r2;a[17]=i2;
-a[2]=a[30];a[3]=a[31];
-a[4]=a[14];a[5]=a[15];
-a[6]=a[22];a[7]=a[23];
-a[10]=a[26];a[11]=a[27];
-a[12]=r10;a[13]=i10;
-a[14]=a[18];a[15]=a[19];
-a[18]=a[28];a[19]=a[29];
-a[20]=r12;a[21]=i12;
-a[22]=r20;a[23]=i20;
-a[24]=r4;a[25]=i4;
-a[26]=r24;a[27]=i24;
-a[28]=r8;a[29]=i8;
-a[30]=r16;a[31]=i16;
+__declspec(noinline) static void func_001E4300(float *a)
+{
+ float r1=a[2], i1=a[3], r2=a[4], i2=a[5], r3=a[6], i3=a[7];
+ float r4=a[8], i4=a[9], r5=a[10], i5=a[11], r6=a[12], i6=a[13];
+ float r8=a[16], i8=a[17], r10=a[20], i10=a[21], r12=a[24], i12=a[25];
+ a[2]=a[30];a[3]=a[31];
+ a[4]=a[14];a[5]=a[15];
+ a[6]=a[22];a[7]=a[23];
+ a[8]=r3;a[9]=i3;
+ a[10]=a[26];a[11]=a[27];
+ a[12]=r5;a[13]=i5;
+ a[14]=a[18];a[15]=a[19];
+ a[16]=r1;a[17]=i1;
+ a[18]=a[28];a[19]=a[29];
+ a[20]=r6;a[21]=i6;
+ a[22]=r10;a[23]=i10;
+ a[24]=r2;a[25]=i2;
+ a[26]=r12;a[27]=i12;
+ a[28]=r4;a[29]=i4;
+ a[30]=r8;a[31]=i8;
 }
 
 static __declspec(noinline) void func_001E4430(float *a) {
- double savedReal=a[2], savedImag=a[3];
- float tail[2];
- tail[0]=a[6];tail[1]=a[7];
+ float r1=a[2], i1=a[3], r3=a[6], i3=a[7];
  a[2]=a[8];a[3]=a[9];
- a[8]=savedReal;a[9]=savedImag;
  a[6]=a[12];a[7]=a[13];
- a[12]=tail[0];a[13]=tail[1];
+ a[8]=r1;a[9]=i1;
+ a[12]=r3;a[13]=i3;
+}
+
+static __declspec(noinline) void func_001E4480(float *a) {
+ float x1r, x1i, x2r, x2i, x3r, x3i, x4r, x4i, x5r, x5i, x6r, x6i, x7r, x7i;
+ x1r=a[2];x1i=a[3];
+ x2r=a[4];x2i=a[5];
+ x3r=a[6];x3i=a[7];
+ x4r=a[8];x4i=a[9];
+ x5r=a[10];x5i=a[11];
+ x6r=a[12];x6i=a[13];
+ x7r=a[14];x7i=a[15];
+ a[2]=x7r;a[3]=x7i;
+ a[4]=x3r;a[5]=x3i;
+ a[6]=x5r;a[7]=x5i;
+ a[8]=x1r;a[9]=x1i;
+ a[10]=x6r;a[11]=x6i;
+ a[12]=x2r;a[13]=x2i;
+ a[14]=x4r;a[15]=x4i;
 }
 
 void func_001E4D60(int, float *, float *);
@@ -198,7 +215,6 @@ void func_001E7410(int, float *, int, float *);
 void func_001E5F20(const float *, float *);
 void func_001E6B50(float *, const float *);
 extern "C" void D_001E4300(void);
-extern "C" void D_001E4480(void);
 void D_001E7010(float *);
 void func_001E7F90(float *input, float *w, int n, int *ip, int nw)
 {
@@ -226,7 +242,7 @@ void func_001E7F90(float *input, float *w, int n, int *ip, int nw)
             func_001E4300(a);
         } else {
             func_001E6B50(a, (const float *)w);
-            D_001E4480();
+            func_001E4480(a);
         }
         return;
     }

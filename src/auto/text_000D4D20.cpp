@@ -154,6 +154,7 @@ struct S_D54C0_Input { int func_00136170(int, int, int); };
 struct S_59A0_B { char pad0[8]; S_D54C0_Input *f8; char pad[0x2e0-12]; S_59A0_A *a; char pad2[4]; S_59A0_Y *b; S_59A0_Res *res; };
 extern S_59A0_B *D_002A8490;
 extern float D_0027F2BC, D_00279F74, D_0027F2B8, D_0027F2B4;
+extern float D_0027DE74, D_00278C48;
 extern char D_0027F2C0[];
 extern int D_0028F5DC;
 extern char D_0027958C[], D_00278690[], D_002786A0[], D_00278678[];
@@ -166,7 +167,9 @@ struct BmxUIPageHOF {
     void *vtbl;
     char pad4[0x124 - 4];
     S_000D5B90_Owner *f124;
-    char pad128[0x280 - 0x128];
+    char pad128[0x148 - 0x128];
+    int unk148[8];
+    char pad168[0x280 - 0x168];
     u32 unk280;
     u32 unk284;
     u32 unk288;
@@ -203,7 +206,21 @@ struct BmxUIPageHOF {
     void func_000D5270();
     void func_000D5400();
     int func_000D54C0(int a, int b);
+    void func_000D5700(float dt);
+    void func_000D5710(float dt);
+    void func_001BED00(float dt);
     void func_001578D0();
+};
+/* the page's vtable, seen from func_000D5700 (slot 28 handles a key) */
+struct BmxUIPageHOF_Vtbl {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual int v28(int a, int key);
 };
 
 BmxUIPageHOF *BmxUIPageHOF::func_000D4D20(int a0)
@@ -387,7 +404,7 @@ int BmxUIPageHOF::func_000D54C0(int a, int b)
     S_D54C0_Sound *sound = f124->f24;
     if (f124->f25c->f74->func_000301D0()) return 0;
     if (f124->f138 == 4 || f124->f138 == 3) return 0;
-    if (unk2A4 == 0) return 0;
+    if (!unk2A4) return 0;
     if ((unk280 || unk298 || unk294) && !unk284) return 0;
     if (b == D_002A8490->f8->func_00136170(0, 2, 0)) {
         if (!unk298) { sound->func_000B9A80(2, 1); unk2A0 = 1; }
@@ -407,6 +424,43 @@ int BmxUIPageHOF::func_000D54C0(int a, int b)
     }
     return 1;
 }
+
+void BmxUIPageHOF::func_000D5710(float dt)
+{
+    if (unk298 || unk294) {
+        for (int i = 0; i < 8; i++) unk148[i] = 0;
+    }
+    if (unk280 || unk298 || unk294) {
+        *(float *)&unk290 += dt;
+        if (*(float *)&unk290 >= D_0027DE74) {
+            unk290 = 0;
+            unk284 = 1;
+            ((BmxUIPageHOF_Vtbl *)this)->v28(unk28C, unk288);
+            unk280 = 0;
+            unk298 = 0;
+            unk294 = 0;
+        }
+    }
+    int alpha = *((unsigned char *)arr2FC[0] + 0x3b);
+    if ((int)unk2B0 != alpha) {
+        if (*(float *)&unk2BC >= *(float *)&unk2C0) {
+            unk2B8 = unk2B0;
+        } else {
+            float range = (float)(int)(unk2B0 - unk2B4);
+            unk2B8 = unk2B4 + (int)(range * (*(float *)&unk2BC / *(float *)&unk2C0));
+            *(float *)&unk2BC += dt;
+        }
+    }
+    if (unk2AC && !unk2A4) {
+        *(float *)&unk2A8 += dt;
+        if (*(float *)&unk2A8 >= D_00278C48) {
+            unk2A4 = 1;
+            unk2AC = 0;
+        }
+    }
+    func_001BED00(dt);
+}
+
 #pragma optimize("", on)
 void BmxUIPageHOF::func_000D5860()
 {

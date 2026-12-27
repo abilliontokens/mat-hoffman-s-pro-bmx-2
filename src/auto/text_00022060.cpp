@@ -184,7 +184,11 @@ struct Obj_B70 {
     void func_00199110(int a, V4_B70 *b, char *c, int d, int e, int f);
     void func_00199600(V4_B70 v);
 };
-struct Hold_B70 { char pad0[4]; Obj_B70 *o; char pad8[8]; int f10; };
+struct Hold_B70 {
+    char pad0[4]; Obj_B70 *o; char pad8[8]; int f10;
+    void func_00166C80(void *node, int a);
+    void func_00164820(void *node);
+};
 struct Y_B70 { void *f0; char pad4[4]; void *f8; };
 struct Own_B70 { char pad0[0x1a4]; Hold_B70 *h; char pad1a8[4]; Y_B70 *y; };
 struct P_B70 { float x, y, z, pad[3]; };
@@ -192,6 +196,12 @@ struct T_B70 { char pad0[0x18]; P_B70 *pts; char pad1c[0x10]; char f2c; char f2d
 struct E_B70 {
     char pad0[0x28]; Own_B70 *own; T_B70 *t; int f30, f34, f38, f3c, f40, pad44, f48;
     V4_B70 a; V4_B70 b; char pad6c[0xc]; char f78, f79, pad7a, f7b;
+    __forceinline void PlayAnim(int idx)
+    {
+        Hold_B70 *mgr = own->h;
+        if (mgr->f10 == 0) mgr->func_00166C80(((void **)own->y)[idx], 1);
+        else mgr->func_00164820(((void **)own->y)[idx]);
+    }
 };
 struct Row_B70 { int count; int f4; int pad8[2]; int *f10; };
 struct G_B70 { char pad0[0x124]; int f124; char pad128[0x110]; int f238; char pad23c[0xa4]; struct { char pad[0x10]; float f10; } *f2e0; };
@@ -530,52 +540,30 @@ void C_B70::func_00022B70()
         for (j = 0; j < rows[i]->count; j++) rows[i]->f10[j * 4 + 3] = 0;
     }
     for (i = 0; i < f30; i++) {
-        E_B70 *e = ents[i];
-        e->f48 = 0;
+        ents[i]->f48 = 0;
         ents[i]->f7b = 1;
         ents[i]->f78 = 0;
-        e = ents[i];
-        e->f30 = e->f3c;
-        int k = ents[i]->f30;
-        ents[i]->t = D_002B7E18->ts[k];
-        e = ents[i];
-        e->f34 = e->f40;
-        e = ents[i];
-        e->f38 = e->f34 + 1;
-        e = ents[i];
-        if (e->t->f2c == 1) {
-            e->f79 = 1;
-            e = ents[i];
+        ents[i]->f30 = ents[i]->f3c;
+        ents[i]->t = D_002B7E18->ts[ents[i]->f30];
+        ents[i]->f34 = ents[i]->f40;
+        ents[i]->f38 = ents[i]->f34 + 1;
+        if (ents[i]->t->f2c == 1) {
+            ents[i]->f79 = 1;
+            E_B70 *e = ents[i];
             P_B70 *p = &e->t->pts[e->f38];
             e->a.x = p->x; e->a.y = p->y; e->a.z = p->z; e->a.w = 1.0f;
-            Own_B70 *o = ents[i]->own;
-            Hold_B70 *h = o->h;
-            Y_B70 *y = *(Y_B70 *volatile *)&o->y;
-            int state = *(volatile int *)&h->f10;
-            void *handle = y->f8;
-            if (state == 0) func_00166C80(handle, 1);
-            else func_00164820(handle);
+            ents[i]->PlayAnim(2);
         } else {
-            e->f79 = 0;
-            e = ents[i];
-            if (e->t->f2f == 0) e->t->f2d = 1;
-            e = ents[i];
-            e->own->h->o->func_00199110(0, (V4_B70 *)((char *)e->t + 0x1c), (char *)&D_002A0F94, 0, 1, 1);
-            e = ents[i];
-            e->a = e->b;
-            Own_B70 *o = ents[i]->own;
-            Hold_B70 *h = *(Hold_B70 *volatile *)&o->h;
-            int state = h->f10;
-            Y_B70 *y = o->y;
-            void *handle = y->f0;
-            if (state == 0) func_00166C80(handle, 1);
-            else func_00164820(handle);
+            ents[i]->f79 = 0;
+            if (ents[i]->t->f2f == 0) ents[i]->t->f2d = 1;
+            ents[i]->own->h->o->func_00199110(0, (V4_B70 *)((char *)ents[i]->t + 0x1c), (char *)&D_002A0F94, 0, 1, 1);
+            ents[i]->a = ents[i]->b;
+            ents[i]->PlayAnim(0);
         }
-        e = ents[i];
+        E_B70 *e = ents[i];
         P_B70 *p = &e->t->pts[e->f34];
         e->b.x = p->x; e->b.y = p->y; e->b.z = p->z; e->b.w = 1.0f;
-        e = ents[i];
-        e->own->h->o->func_00199600(e->b);
+        ents[i]->own->h->o->func_00199600(ents[i]->b);
     }
 }
 void *C_00022DF0::func_00022DF0(int flags)

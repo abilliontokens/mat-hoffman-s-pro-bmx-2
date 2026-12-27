@@ -856,10 +856,7 @@ unsigned char S_001EF033::func_001EF518()
 char *S_001EF033::func_001EF527(char *dst, int n)
 {
     char *res = 0;
-    if (f8 != 0) {
-        if (n > 0 && dst != 0) res = f8->func_001EF26D(dst, n);
-        else if (n < 0 && dst != 0) res = f8->func_001EF26D(dst, n);
-    }
+    if (f8 && dst && n) res = f8->func_001EF26D(dst, n);
     return res;
 }
 
